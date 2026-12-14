@@ -13,7 +13,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Per gli anni successivi manca ancora l’indice annuo.": "The annual index is not yet available for later years.",
   "Indice dei prezzi per confrontare il patrimonio al netto dell’inflazione: calcolo del portale":
     "Price index for an inflation-adjusted wealth comparison: portal calculation",
-  "Totale dei contribuenti": "Total taxpayers",
   "Il confronto corretto per l’inflazione non è disponibile: manca un indice dei prezzi per gli anni del patrimonio.":
     "The inflation-adjusted comparison is unavailable: there is no price index for the wealth years.",
   "Corretto per l’inflazione, il confronto arriva al {0}: da {1}\u00a0euro nel {2} a {3}\u00a0euro nel {4}, tutti espressi in euro del {5}.":
@@ -32,8 +31,6 @@ export const EN: Readonly<Record<string, string>> = {
 
   "{0} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.":
     "The total includes {0} taxpayers whom we cannot allocate precisely to the bands. This is the difference calculated by the portal between the official total and the published counts, not a sixth income band.",
-  "Le barre mostrano i conteggi pubblicati. Per una piccola parte dei contribuenti non conosciamo la fascia precisa: il totale li comprende. Apri una fascia per vedere i limiti possibili.":
-    "The bars show the published counts. For a small number of taxpayers the exact band is unknown; the total includes them. Open a band to see its possible range.",
 
   "Rapporto non calcolabile su una previsione non positiva.": "The ratio cannot be calculated when the forecast is zero or negative.",
   "Previsione definitiva: {0}\u00a0miliardi.": "Final forecast: {0}\u00a0billion.",
@@ -74,10 +71,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Anticipo per capacità lavorativa ridotta": "Early retirement for reduced work capacity",
   "Dato non disponibile: {0}.": "Data unavailable: {0}.",
   "Le {0} categorie disponibili sommano il totale.": "The {0} available categories add up to the total.",
-  "Contribuenti per fascia di reddito complessivo, {0}, persone nei conteggi pubblicati": "Taxpayers by total-income band, {0}, people in published counts",
-  "{0} contribuenti": "{0} taxpayers",
-  "Quota della fascia: {0}.": "Share of the band: {0}.",
-  "Totale nella fascia: {0} contribuenti. Quota possibile: {1}.": "Total in the band: {0} taxpayers. Possible share: {1}.",
   "Conteggi pubblicati": "Published counts",
   "Totale possibile": "Possible total",
   "Contribuenti per fascia di reddito complessivo, anno d’imposta {0} (MEF). Fasce, quote e limiti possibili: calcoli del portale. I conteggi pubblicati escludono {1} contribuenti nelle celle nascoste; il totale ufficiale li comprende.":
@@ -1460,39 +1453,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Fino a {0}": "Up to {0}",
   "Oltre {0}": "Over {0}",
   "Oltre {0}, fino a {1}": "Over {0}, up to {1}",
-  "fra {0} e {1}": "between {0} and {1}",
   "qualsiasi importo": "any amount",
-  "{0}–{1}\u00a0€": "€{0} to {1}",
+  "{0}–{1}\u00a0€": "{0} to {1}\u00a0euros",
   "{0}–{1} anni": "Ages {0} to {1}",
   "{0}–{1}%": "{0} to {1}%",
   "{0}–{1}": "{0} to {1}",
-  "meno della metà": "less than half",
-  "più della metà": "more than half",
-  "Contribuenti con un reddito complessivo fino a {0}, anno d’imposta {1}": "Taxpayers with total income up to {0}, {1} tax year",
-  "Su {0} contribuenti. Le dichiarazioni sono state presentate nel {1}.": "Out of {0} taxpayers. The returns were filed in {1}.",
-  "Su {0} contribuenti: {1}. Le dichiarazioni sono state presentate nel {2}.": "Out of {0} taxpayers: {1}. The returns were filed in {2}.",
 
-  "Classi MEF comprese: da «{0}» a «{1}» ({2} classi). Contribuenti: {3}.": "MEF classes included: from «{0}» to «{1}» ({2} classes). Taxpayers: {3}.",
-  "Classi MEF comprese: da «{0}» a «{1}» ({2} classi). Contribuenti: {3}, perché il MEF non pubblica alcune celle con pochi contribuenti.":
-    "MEF classes included: from «{0}» to «{1}» ({2} classes). Taxpayers: {3}, because the MEF does not publish some cells with few taxpayers.",
-  "Nel {0} circa {1} contribuenti su 100 hanno dichiarato fino a {2} di reddito complessivo. Le dichiarazioni sono quelle presentate nel {3}.":
-    "In {0}, about {1} in every 100 taxpayers reported total income of up to {2}. These are the tax returns filed in {3}.",
-  "Nel {0} fra {1} e {2} contribuenti su 100 hanno dichiarato fino a {3} di reddito complessivo. Le dichiarazioni sono quelle presentate nel {4}.":
-    "In {0}, between {1} and {2} in every 100 taxpayers reported total income of up to {3}. These are the tax returns filed in {4}.",
   "Media: {0}.": "Mean: {0}.",
   "La media si può calcolare solo dove il MEF pubblica tutti gli importi: {0}.": "The mean can be calculated only where the MEF publishes every amount: {0}.",
   "La media non si può calcolare per nessuna età: il MEF non pubblica tutti gli importi.":
     "The mean cannot be calculated for any age group: the MEF does not publish every amount.",
-  "Classe della mediana {0}, anno d’imposta {1}": "Median class for taxpayers {0}, {1} tax year",
-  "Classi del reddito complessivo per età, {0}, euro l’anno": "Total-income classes by age, {0}, euros a year",
-  "mediana {0}": "median {0}",
-  "Media non disponibile: il MEF non pubblica tutti gli importi di questa età.":
-    "Mean not available: the MEF does not publish every amount for this age group.",
-  "Media {0} (calcolo del portale).": "Mean {0} (portal calculation).",
-  "Le classi ufficiali del reddito complessivo, anno d’imposta {0}": "The official total-income classes, {0} tax year",
-  "{0} classi": "{0} classes",
-  "Da «{0}» a «{1}» euro, di ampiezze diverse; l’ultima non ha un limite superiore.":
-    "From «{0}» to «{1}» euros, of different widths; the last one has no upper limit.",
 
   Fascia: "Band",
   "Classi MEF": "MEF classes",
@@ -1513,17 +1483,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Comprende i redditi oltre {0}: la classe non ha un limite superiore.": "It contains incomes over {0}: the class has no upper limit.",
   "Comprende i redditi da {0} incluso fino a zero escluso.": "It contains incomes from {0} included up to zero excluded.",
   "Comprende i redditi oltre {0} e fino a {1} incluso.": "It contains incomes over {0} and up to {1} included.",
-  "Nell’anno d’imposta {0} questa classe conta {1} contribuenti, di tutte le età.": "In the {0} tax year this class has {1} taxpayers, of all ages.",
-  "Nell’anno d’imposta {0} questa classe conta fra {1} e {2} contribuenti, di tutte le età: il MEF non pubblica alcune celle con pochi contribuenti.":
-    "In the {0} tax year this class has between {1} and {2} taxpayers, of all ages: the MEF does not publish some cells with few taxpayers.",
   "{0}: classe MEF «{1}»": "{0}: MEF class «{1}»",
-  "Nella prima domanda sta nella fascia «{0}».": "In the first question it falls in the band «{0}».",
-  "Il reddito medio della classe non si può calcolare: il MEF non pubblica tutti i suoi importi.":
-    "The class’s mean income cannot be calculated: the MEF does not publish all its amounts.",
-  "Reddito medio della classe: {0} (ammontare MEF diviso per i contribuenti, calcolo del portale).":
-    "Mean income of the class: {0} (MEF amount divided by taxpayers, portal calculation).",
-  "Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene.":
-    "Type an annual total income, even zero or negative, to see the MEF class that contains it.",
   "Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.": "This is not an amount: type digits only, for example 25,000 or −1,500.",
   "Non è stato possibile caricare le classi MEF: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
     "The MEF classes could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details.",
@@ -2090,5 +2050,25 @@ export const EN: Readonly<Record<string, string>> = {
   "In Italia nel {0}, al 20% più ricco ogni 100\u00a0euro di reddito": "In Italy in {0}, to the richest 20% out of every 100\u00a0euros of income",
   "Su 100 persone in Italia nel {0}, a rischio di povertà": "Out of 100 people in Italy in {0}, at risk of poverty",
   "Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di {0} l’anno.":
-    "It means an income that is low compared with the others: for someone living alone, less than {0} a year."
+    "It means an income that is low compared with the others: for someone living alone, less than {0} a year.",
+  "Su 100 contribuenti nel {0}, hanno dichiarato fino a {1}": "Out of 100 taxpayers in {0}, reported up to {1}",
+  "I contribuenti sono {0}. Le dichiarazioni sono quelle presentate nel {1}.": "There are {0} taxpayers. The returns are those filed in {1}.",
+  "Nel {0}, su 100 contribuenti, {1} hanno dichiarato fino a {2} di reddito.": "In {0}, out of 100 taxpayers, {1} reported an income of up to {2}.",
+  "Nel {0}, su 100 contribuenti, fra {1} e {2} hanno dichiarato fino a {3} di reddito.":
+    "In {0}, out of 100 taxpayers, between {1} and {2} reported an income of up to {3}.",
+  "Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.":
+    "Type an annual income, even zero or negative. It stays on this page: it is not sent or saved.",
+  "Nel {0} in questa classe: {1} contribuenti, di tutte le età.": "In {0} in this class: {1} taxpayers, of all ages.",
+  "Nel {0} in questa classe: fra {1} e {2} contribuenti, di tutte le età.": "In {0} in this class: between {1} and {2} taxpayers, of all ages.",
+  "Le fasce più sottili, dall’alto: {0}.": "The thinnest bands, from the top: {0}.",
+  "da «{0}» a «{1}» ({2} classi)": "from «{0}» to «{1}» ({2} classes)",
+  "{0}: classe «{1}»": "{0}: class «{1}»",
+  "fino a {0}": "up to {0}",
+  "In fondo, in ordine: {0}.": "At the bottom, in order: {0}.",
+  "Su 100 contribuenti {0} nel {1}, hanno dichiarato più di {2}": "Out of 100 taxpayers {0} in {1}, reported more than {2}",
+  "È una delle {0} classi, cioè gruppi di importo, in cui il fisco conta i redditi.":
+    "It is one of the {0} classes, that is groups of amounts, in which the tax office counts incomes.",
+  "Quanto hanno dichiarato in media non si può calcolare: il MEF non pubblica tutti gli importi della classe.":
+    "What they reported on average cannot be calculated: the MEF does not publish every amount of the class.",
+  "In media hanno dichiarato {0}.": "On average they reported {0}."
 };

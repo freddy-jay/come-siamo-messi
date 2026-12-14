@@ -6,14 +6,13 @@
 //
 // Quello che un browser non può verificare sta in fondo al file, in un commento, e nel rapporto.
 import assert from "node:assert/strict";
-import { assertComposition } from "./composition-geometry.ts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page, Request, Route } from "playwright";
 import { revenueCollectionTotals } from "../../src/site/budget-totals.ts";
 import { must } from "../../src/site/errors.ts";
 import { locateIncome, parseIncomeInput } from "../../src/site/income-classes.ts";
-import { ageRows, distributionFigures, incomeTexts, placementText } from "../../src/site/income-model.ts";
+import { ageRows, ageShares, distributionFigures, incomeTexts, placementText } from "../../src/site/income-model.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import { BASKET_IDS, OUTFLOW_IDS, PAGE_CASE, basketComparison, earningsFor, findCase, journey, roundedJourney } from "../../src/site/euro-journey-model.ts";
 import { estimateIrpef } from "../../src/site/irpef.ts";
@@ -356,7 +355,8 @@ check(run, "TAS-33", "mai lo scontrino, una stima dell'imposta personale o l'imp
 // TAS-25 era già ritirato).
 
 // ═══ /redditi (RED) ══════════════════════════════════════════════════════════════════════════
-// Sul modello A2 dal 29 ottobre 2026: tre domande (cinque fasce, classi per età, ricerca della classe).
+// Sul modello A2 dal 29 ottobre 2026, dal 14 dicembre 2026 su «Il dato parla da sé»: tre domande (cinque
+// fasce in proporzione, 100 quadratini per età, ricerca della classe), senza richiami né didascalie.
 // Frasi e cifre attese escono da src/site/income-model.ts sullo snapshot, come le scrive build-leads.
 
 const INCOME = "/redditi";
@@ -406,13 +406,18 @@ for (const lang of LANGS_BOTH) {
   check(
     run,
     "RED-22",
-    `la prima frase dà la quota fino a 20.000 euro con anno d'imposta e anno delle dichiarazioni, già nell'HTML (${lang})`,
+    `la prima frase dice quanti contribuenti su 100 hanno dichiarato fino a 20.000 euro, con l'anno, già nell'HTML; l'anno delle dichiarazioni è nei dettagli (${lang})`,
     async ({ open }) => {
       const page = await open(INCOME, { lang });
       const expected = redText(lang, "inc-lead");
-      assert.ok(expected.includes(String(income.taxYear)) && expected.includes(String(income.declarationYear)), expected);
+      assert.ok(expected.includes(String(income.taxYear)) && expected.includes("100"), expected);
       assert.equal(await servedText(page, "#redditi-intro-answer"), expected, "la frase è già nell'HTML servito");
       assert.equal(plain(await page.locator("#redditi-intro-answer").innerText()), expected, "e a dati arrivati resta la stessa");
+      const note = page.locator('#apertura-dettagli [data-lead="inc-total-note"]');
+      assert.equal(await isShown(note), false, "il totale e l'anno delle dichiarazioni non sono in vista");
+      await page.locator("#apertura-dettagli > summary").click();
+      assert.equal(plain(await note.innerText()), redText(lang, "inc-total-note"));
+      assert.ok(redText(lang, "inc-total-note").includes(String(income.declarationYear)));
     }
   );
 
@@ -428,73 +433,134 @@ for (const lang of LANGS_BOTH) {
   });
 }
 
-check(run, "RED-24", "domanda 1: totale e cinque fasce, con conteggi non assegnabili e intervalli nei dettagli", async ({ open }) => {
-  const page = await open(INCOME, { width: 1280, height: 900 });
-  const card = page.locator("#apertura");
-  const figures = must(distributionFigures(income), "fasce");
-  assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-share-value"));
-  assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(plain), [
-    redText("it", "inc-total-name"),
-    ...figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-name`))
-  ]);
-  const known = figures.rows.map(row =>
-    income.groups.reduce((sum, group) => sum + row.classes.reduce((subtotal, index) => subtotal + (group.counts[index] ?? 0), 0), 0)
-  );
-  const unallocated = income.total - known.reduce((sum, count) => sum + count, 0);
-  const integer = new Intl.NumberFormat("it-IT");
-  assert.deepEqual(
-    (await card.locator(".bar-row-figure").allInnerTexts()).map(plain),
-    [income.total, ...known].map(value => integer.format(value))
-  );
-  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "la prima fascia è la risposta");
-  assert.equal(
-    italianNumber(plain(await card.locator(".bar-scale > span").last().innerText())),
-    income.total,
-    "scala in contribuenti, con il totale ufficiale"
-  );
-  await assertComposition(card.locator(".answer-bars"), income.total, known);
-  for (const [index, row] of figures.rows.entries()) {
-    const range = card.locator(`[data-lead="inc-band-${String(index + 1)}-range"]`);
-    assert.equal(await isShown(range), false, "gli intervalli sono nei dettagli della fascia");
-    await card.locator(".bar-row-more > summary").nth(index).click();
-    assert.ok(await isShown(range));
-    assert.equal(plain(await range.innerText()), redText("it", `inc-band-${String(index + 1)}-range`));
-    assert.ok(must(known[index], "conteggio pubblicato") <= row.count[0], "nessuna cella nascosta assegnata a una fascia");
+check(
+  run,
+  "RED-24",
+  "domanda 1: 100 contribuenti divisi in cinque fasce in proporzione, i conteggi non assegnabili e i nomi ufficiali nei dettagli",
+  async ({ open }) => {
+    const page = await open(INCOME, { width: 390, height: 844 });
+    const card = page.locator("#apertura");
+    const figures = must(distributionFigures(income), "fasce");
+    assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-share-value"));
+    assert.equal(plain(await card.locator(".playground-answer span").innerText()), redText("it", "inc-share-label"));
+    assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre, nessun richiamo, nessuna didascalia");
+    assert.match(plain(await card.locator(".treemap-total").innerText()), /^Il riquadro intero sono 100 contribuenti\./);
+    const tiles = card.locator(".treemap.is-rows .treemap-tile");
+    assert.equal(await tiles.count(), figures.rows.length);
+    assert.deepEqual(
+      (await tiles.locator(".treemap-name").allTextContents()).map(plain),
+      figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-name`))
+    );
+    assert.deepEqual(
+      (await tiles.locator(".treemap-figure").allTextContents()).map(plain),
+      figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-value`))
+    );
+    assert.equal(await card.locator(".treemap-tile.is-answer").count(), 1);
+    assert.equal(await card.locator(".treemap-tile:first-child.is-answer").count(), 1, "la prima fascia è la risposta");
+    // Ogni fascia è alta quanto i suoi conteggi pubblicati sul totale ufficiale: niente viene riscalato.
+    await card.locator(".treemap").scrollIntoViewIfNeeded();
+    await settle(page);
+    const heights = await card.locator(".treemap").evaluate(box => {
+      const whole = box.getBoundingClientRect().height;
+      return [...box.querySelectorAll(".treemap-tile")].map(tile => tile.getBoundingClientRect().height / whole);
+    });
+    for (const [index, row] of figures.rows.entries()) {
+      const share = (row.known / income.total) * 100;
+      assert.ok(Math.abs(must(heights[index], "altezza") * 100 - share) < 1.2, `fascia ${String(index + 1)}: ${String(heights[index])} per ${String(share)}`);
+      // Una fascia troppo bassa per il suo nome lo ha nella riga sotto il disegno, con la sua cifra.
+      const unnamed = await tiles.nth(index).evaluate(tile => tile.classList.contains("is-unnamed"));
+      assert.equal(unnamed, share < 10, `fascia ${String(index + 1)}`);
+      if (unnamed) assert.ok(plain(await card.locator(".treemap-key").innerText()).includes(redText("it", `inc-band-${String(index + 1)}-value`)));
+    }
+    assert.equal(plain(await card.locator(".treemap-key").innerText()), redText("it", "inc-bands-key"));
+    // Nei dettagli: chi sono i contribuenti, i conteggi che non si possono assegnare, i nomi ufficiali.
+    const unallocated = card.locator('[data-lead="inc-unallocated-note"]');
+    assert.equal(await isShown(unallocated), false, "i limiti stanno nei dettagli");
+    await card.locator("#apertura-dettagli > summary").click();
+    const integer = new Intl.NumberFormat("it-IT");
+    const known = figures.rows.map(row =>
+      income.groups.reduce((sum, group) => sum + row.classes.reduce((subtotal, index) => subtotal + (group.counts[index] ?? 0), 0), 0)
+    );
+    const note = plain(await unallocated.innerText());
+    assert.ok(note.includes(integer.format(income.total - known.reduce((sum, count) => sum + count, 0))));
+    assert.match(note, /non una sesta fascia/);
+    assert.match(plain(await card.locator("#apertura-dettagli").innerText()), /non tutti i residenti.*quadro LM/s);
+    const rows = card.locator('[data-income-table="bands"] tbody tr');
+    assert.equal(await rows.count(), figures.rows.length + 1);
+    assert.match(plain(await rows.first().innerText()), /da «minore di -1\.000» a «da 15\.000 a 20\.000» \(17 classi\)/);
+    for (const [index, row] of figures.rows.entries()) {
+      assert.ok(plain(await rows.nth(index).innerText()).includes(integer.format(must(known[index], "conteggio pubblicato"))));
+      assert.ok(must(known[index], "conteggio pubblicato") <= row.count[0], "nessuna cella nascosta assegnata a una fascia");
+    }
   }
-  await card.locator("#apertura-dettagli > summary").click();
-  const unallocatedNote = plain(await card.locator('[data-lead="inc-unallocated-note"]').innerText());
-  assert.ok(unallocatedNote.includes(integer.format(unallocated)));
-  assert.match(unallocatedNote, /non una sesta fascia/);
-  const callout = card.locator(".card-callout");
-  assert.ok(await isShown(callout), "il limite si vede senza aprire nulla");
-  assert.match(plain(await callout.innerText()), /non tutti i residenti.*quadro LM/);
-  // Una fascia si apre e dice le classi MEF che contiene, con il nome ufficiale.
-  const first = card.locator("details.bar-row-more").first();
-  assert.equal(await first.getAttribute("open"), "");
-  assert.match(plain(await first.locator(".bar-row-official").innerText()), /^Classi MEF comprese: da «minore di -1\.000» a «da 15\.000 a 20\.000»/);
-});
+);
 
-check(run, "RED-25", "domanda 2: le classi dei quantili per età, la media solo dove gli importi MEF sono completi", async ({ open }) => {
-  const page = await open(INCOME, { width: 1280, height: 900 });
-  const card = page.locator("#eta");
-  const rows = must(ageRows(income), "età");
-  assert.equal(await card.locator(".interval-rows > li").count(), rows.length);
-  assert.deepEqual(
-    (await card.locator(".interval-rows .bar-row-figure").allInnerTexts()).map(plain),
-    rows.map((_, index) => redText("it", `inc-age-${String(index + 1)}-value`))
-  );
-  for (const [index, row] of rows.entries()) {
-    const item = card.locator(".interval-rows > li").nth(index);
-    const note = plain(await item.locator(".interval-note").innerText());
-    if (row.mean === null) assert.match(note, /^Media non disponibile/, `${row.key}: nessuna media`);
-    else assert.match(note, /^Media [\d.]+ € \(calcolo del portale\)\.$/, `${row.key}: la media`);
-    assert.equal(await isShown(item.locator(".interval-mean > b")), row.mean !== null, `${row.key}: il cerchio della media`);
+check(
+  run,
+  "RED-25",
+  "domanda 2: per ogni età 100 quadratini, pieni quelli che hanno dichiarato più di 20.000 euro; soglie e medie nei dettagli",
+  async ({ open }) => {
+    const page = await open(INCOME, { width: 390, height: 844 });
+    const card = page.locator("#eta");
+    const shares = must(ageShares(income), "quote per età");
+    const rows = must(ageRows(income), "età");
+    assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-age-value"));
+    assert.equal(plain(await card.locator(".playground-answer span").innerText()), redText("it", "inc-age-label"));
+    assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre, nessun richiamo, nessuna didascalia");
+    assert.equal(
+      plain(await card.locator(".unit-key").innerText()),
+      "100 quadratini: 100 contribuenti di quell’età. Quelli pieni: chi ha dichiarato più di 20.000 €."
+    );
+    const blocks = card.locator(".unit-block");
+    assert.equal(await blocks.count(), shares.length);
+    assert.deepEqual(
+      (await blocks.locator(".unit-name").allInnerTexts()).map(plain),
+      shares.map((_, index) => redText("it", `inc-age-${String(index + 1)}-name`))
+    );
+    assert.deepEqual(
+      (await blocks.locator(".unit-count").allInnerTexts()).map(plain),
+      shares.map((_, index) => redText("it", `inc-age-${String(index + 1)}-value`))
+    );
+    const grids = await card.locator(".unit-grid").evaluateAll(nodes =>
+      nodes.map(node => {
+        const grid = node.getBoundingClientRect();
+        const lines = [...node.querySelectorAll(".unit-row")].map(row => row.getBoundingClientRect());
+        const fills = [...node.querySelectorAll(".unit-fill")].map(fill => fill.getBoundingClientRect());
+        return {
+          places: lines.reduce((sum, row) => sum + Math.round((row.width / grid.width) * 25), 0),
+          filled: fills.reduce((sum, fill) => sum + Math.round((fill.width / grid.width) * 25), 0)
+        };
+      })
+    );
+    assert.ok(
+      grids.every(grid => grid.places === 100),
+      "ogni riquadro ha 100 quadrati"
+    );
+    const expected = shares.map(row => Math.round(row.known));
+    assert.deepEqual(
+      grids.map(grid => grid.filled),
+      expected,
+      "i quadrati pieni sono i conteggi pubblicati su 100, arrotondati all'unità"
+    );
+    // Una sola età in primario: quella con più quadrati pieni, ed è la cifra grande della scheda.
+    assert.equal(await card.locator(".unit-block.is-answer").count(), 1);
+    const best = expected.indexOf(Math.max(...expected));
+    assert.equal(await blocks.nth(best).evaluate(node => node.classList.contains("is-answer")), true);
+    assert.equal(redText("it", "inc-age-value"), String(expected[best]));
+    // Soglie (classi possibili, mai importi interpolati) e medie stanno nei dettagli.
+    assert.equal(await isShown(card.locator('[data-lead="inc-age-means"]')), false);
+    await openAllDetails(page);
+    assert.equal(plain(await card.locator('[data-lead="inc-age-means"]').innerText()), redText("it", "inc-age-means"));
+    assert.match(plain(await card.locator(".card-details").innerText()), /classi possibili, con i loro limiti, non importi esatti/);
+    assert.equal(await card.locator('[data-income-table="ages"] tbody tr').count(), rows.length);
+    const means = (await card.locator('[data-income-table="ages"] tbody tr td:last-child').allInnerTexts()).map(plain);
+    for (const [index, row] of rows.entries()) {
+      if (row.mean === null) assert.equal(means[index], "n.d.", `${row.key}: nessuna media`);
+      else assert.match(must(means[index], "media"), /^[\d.]+ €$/, `${row.key}: la media`);
+    }
+    assert.equal(await card.locator('[data-income-table="cells"] tbody tr').count(), income.bands.length + 1);
   }
-  assert.match(plain(await card.locator(".card-callout").innerText()), /La mediana è il reddito di chi sta a metà/);
-  await openAllDetails(page);
-  assert.equal(await card.locator('[data-income-table="ages"] tbody tr').count(), rows.length);
-  assert.equal(await card.locator('[data-income-table="cells"] tbody tr').count(), income.bands.length + 1);
-});
+);
 
 // I confini della consegna: vuoto, testo che non è un importo, −2.000 … 1.000.000 euro. Il campo è testo:
 // si scrivono come li scrive un lettore italiano.
@@ -502,7 +568,7 @@ check(run, "RED-26", "domanda 3: la ricerca dà la classe MEF giusta a ogni conf
   const page = await open(INCOME, { width: 1280, height: 900 });
   const field = page.locator("#income-amount");
   assert.equal(await field.isDisabled(), false, "a dati arrivati il campo si può usare");
-  assert.match(await searchIncome(page, ""), /^Scrivi un reddito complessivo annuo/);
+  assert.match(await searchIncome(page, ""), /^Scrivi un reddito annuo, anche zero o negativo\. Resta in questa pagina: non viene inviato né salvato\.$/);
   assert.match(await searchIncome(page, "abc"), /^Questo non è un importo/);
   assert.equal(await field.getAttribute("aria-invalid"), "true");
   for (const text of ["−2.000", "-1.000", "0", "1.000", "20.000", "20.001", "29.000", "30.000", "35.000", "35.001", "100.000", "1.000.000"]) {
@@ -526,21 +592,29 @@ check(run, "RED-27", "i link della pagina di prima portano alle domande nuove", 
   assert.equal(new URL(personal.url()).hash, "#posizione");
 });
 
-check(run, "RED-21", "i nomi ufficiali delle classi MEF restano visibili: nelle fasce, nella tabella delle 34 classi e nel risultato", async ({ open }) => {
-  const page = await open(INCOME, { width: 1280 });
-  await openAllDetails(page);
-  const labels = (await page.locator('[data-income-table="classes"] tbody th').allInnerTexts()).map(plain);
-  assert.deepEqual(
-    labels,
-    income.bands.map(band => band.label)
-  );
-  const shown = await searchIncome(page, "30.000");
-  assert.ok(shown.includes(`«${must(income.bands[locateIncome(income.bands, 30_000)], "classe").label}»`), shown);
-});
+check(
+  run,
+  "RED-21",
+  "i nomi ufficiali delle classi MEF restano visibili: nella tabella delle fasce, in quella delle 34 classi e nel risultato",
+  async ({ open }) => {
+    const page = await open(INCOME, { width: 1280 });
+    await openAllDetails(page);
+    const labels = (await page.locator('[data-income-table="classes"] tbody th').allInnerTexts()).map(plain);
+    assert.deepEqual(
+      labels,
+      income.bands.map(band => band.label)
+    );
+    const shown = await searchIncome(page, "30.000");
+    assert.ok(shown.includes(`«${must(income.bands[locateIncome(income.bands, 30_000)], "classe").label}»`), shown);
+  }
+);
 
 check(run, "RED-28", "mai la vecchia tabella a calore, il confronto «dichiarano meno di te» o un percentile dentro la classe", async ({ open }) => {
   const page = await open(INCOME, { width: 390, height: 844 });
   assert.equal(await page.locator("#income-distribution, #income-age, .income-result-card, .income-rank").count(), 0);
+  // Il limite è dichiarato nei dettagli della ricerca; in vista non c'è nessun confronto con il lettore.
+  assert.doesNotMatch(plain(await page.locator("main").innerText()), /meno di te|percentil/);
+  await openAllDetails(page);
   const text = plain(await page.locator("main").innerText());
   assert.match(text, /non in che punto della classe ti trovi né quanti dichiarano meno di te/);
   // Il limite dichiarato non è un percentile attribuito al lettore.

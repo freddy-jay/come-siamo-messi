@@ -133,6 +133,8 @@ La pagina `/redditi` mostra la distribuzione dei redditi complessivi dichiarati 
 
 **/redditi sul modello A2 (29 ottobre 2026).** La pagina segue la consegna in `docs/design/developer-handoff/` («Redditi»): «Come si distribuiscono i redditi dichiarati?» con cinque fasce disgiunte, poi le classi dei quantili per età (P10, quartili, mediana, P90 come intervalli di classi) con la media solo dove gli importi MEF sono completi, e la ricerca facoltativa della classe ufficiale. Escono la tabella a calore per età e il confronto «quanti dichiarano meno di te»: la consegna chiede la classe, non una posizione. Lo snapshot ora conserva anche gli ammontari ufficiali in euro per cella.
 
+**/redditi su «Il dato parla da sé» (14 dicembre 2026).** Una forma per domanda e una frase sola: 100 contribuenti divisi in cinque fasce in proporzione (la prima, fino a 20.000 euro, è la risposta), per ogni età 100 quadratini con pieni quelli che hanno dichiarato più di 20.000 euro (calcolo del portale sui conteggi pubblicati), e la ricerca della classe che comincia dal campo. Le classi dei quantili per età e le medie non sono più disegnate: stanno nella tabella dei dettagli. Tre giri di sette letture cieche, il terzo 7 su 7.
+
 ## Pagina dedicata: regioni e residuo fiscale
 
 **Quali territori versano più di quanto ricevono?**

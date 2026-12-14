@@ -65,7 +65,7 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsClasses, pensionsHeights, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
-import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
+import { incomeClasses, incomeHeights, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
@@ -167,9 +167,9 @@ function pensionsLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
-// /redditi sul modello A2, come /pensioni: frasi, cifre, larghezze delle barre e degli intervalli per età
-// e classi del segno della media da income.json, con le funzioni di src/site/income-model.ts, che usa
-// anche il browser. Le chiavi si leggono in italiano.
+// /redditi sul modello A2, come /pensioni: frasi, cifre, altezze delle fasce, larghezze dei quadratini
+// per età e classi da income.json, con le funzioni di src/site/income-model.ts, che usa anche il
+// browser. Le chiavi si leggono in italiano.
 function incomeLeads(read: (t: Translate, locale: string, data: IncomeSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
   const data = (): IncomeSnapshot => snapshot("income.json", isIncomeSnapshot);
   const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
@@ -295,7 +295,8 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...pensionsLeads((_t, _locale, data) => pensionsHeights(data)),
   ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
   ...comeVaLeads((_t, _locale, data) => labourHeights(data)),
-  ...inequalityLeads((_t, _locale, data) => inequalityHeights(data))
+  ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
+  ...incomeLeads((_t, _locale, data) => incomeHeights(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

@@ -1300,8 +1300,10 @@ a.term-link { padding-block: 12px; }
 /* Le due schede dentro «Altre domande sul debito», raggiunte da un link di prima: un respiro sopra il
    titolo, che altrimenti finisce a filo del bordo (o mezzo pixel oltre, con le altezze frazionarie). */
 #debt-instruments, #debt-maturity { scroll-margin-top: 16px; }
-/* /lavoro: i quadrati della prima scheda non toccano la riga dei dettagli. */
-#tasso-occupazione .unit-blocks, #italia-ue .unit-blocks { margin: 12px 0 20px; }
+/* /lavoro, /redditi: i quadrati della prima scheda non toccano la riga dei dettagli. */
+#tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks { margin: 12px 0 20px; }
+/* /redditi: la riga sotto le fasce non tocca la riga dei dettagli. */
+#redditi .treemap-key { margin: 2px 0 20px; }
 .playground-split .playground-controls:empty { display: none; }
 /* Il piede su una riga dove ci sta: «Metodo e limiti», la fonte e «Condividi». Aperto, il metodo
    prende tutta la riga, e la fonte e Condividi scendono sotto il suo testo; sul telefono le tre
@@ -2111,34 +2113,8 @@ dialog h3 { margin-top: 32px; }
   #sankey-detail { scroll-margin-top: 64px; }
 }
 
-/* /redditi sul modello A2: gli intervalli per età (le classi MEF che possono contenere P10, quartili,
-   mediana e P90) e la ricerca della classe. Ogni intervallo è una riga del sito (.bar-row: nome, cifra)
-   con un binario a strati: in ogni strato un vuoto (i) e un tratto (b) affiancati, larghi quanto dice
-   lo snapshot (data-lead-width), così l'HTML scritto da build-leads li disegna senza posizioni. Linea
-   dal P10 al P90, riquadro dal primo al terzo quartile, tratto pieno per la classe della mediana,
-   cerchio per la media (nascosto dove non si può calcolare). La scala è una sola per tutte le età. */
-.interval-rows { margin: 8px 0 0; }
-.interval-track { grid-column: 1 / -1; position: relative; height: 24px; display: block; background: linear-gradient(to right, transparent calc(50% - .5px), var(--line) calc(50% - .5px), var(--line) calc(50% + .5px), transparent calc(50% + .5px)); border-left: 1px solid var(--line-strong); }
-.interval-layer { position: absolute; inset: 0; display: flex; align-items: center; }
-.interval-layer > :is(i, b) { flex: none; display: block; }
-.interval-whisker > b { height: 2px; background: var(--ink-secondary); }
-.interval-box > b { height: 14px; box-sizing: border-box; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--surface-soft); }
-.interval-median > b { min-width: 4px; height: 20px; border-radius: var(--radius); background: var(--primary); }
-.interval-mean > b { width: 12px; height: 12px; margin-left: -6px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: var(--radius-round); background: var(--card); }
-.interval-mean.is-missing { display: none; }
-.interval-note { grid-column: 1 / -1; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.interval-scale { position: relative; height: 16px; margin: 4px 0 16px; color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
-.interval-scale > span { position: absolute; top: 0; }
-.interval-scale > span:nth-child(1) { left: 0; }
-.interval-scale > span:nth-child(2) { left: 50%; transform: translateX(-50%); }
-.interval-scale > span:nth-child(3) { right: 0; }
-.interval-key { margin: 8px 0 4px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-secondary); font-size: 14px; }
-.interval-key > li { display: inline-flex; align-items: center; gap: 8px; }
-.interval-key-mark { flex: none; display: block; width: 20px; box-sizing: border-box; }
-.interval-key-mark.is-whisker { height: 2px; background: var(--ink-secondary); }
-.interval-key-mark.is-box { height: 12px; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--surface-soft); }
-.interval-key-mark.is-median { height: 16px; width: 8px; border-radius: var(--radius); background: var(--primary); }
-.interval-key-mark.is-mean { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: var(--radius-round); background: var(--card); }
+/* /redditi: la ricerca della classe (e /ricchezza, che usa lo stesso riquadro del risultato). Le
+   fasce di reddito sono .treemap.is-rows, i quadratini per età .unit-blocks. */
 .income-search { max-width: 420px; margin: 8px 0 0; }
 .income-search-result { max-width: var(--measure); min-height: 44px; }
 .income-search-title { margin: 12px 0 8px; color: var(--primary); font: 700 var(--type-title-4)/1.25 var(--font-display); }
@@ -2618,11 +2594,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .gap-axis { min-width: 0; display: block; }
 .gap-axis > .chart-axis-title { display: block; }
 .gap-scale-ticks { padding-top: 8px; border-top: 1px solid var(--axis-line); }
-.chart-scale .interval-scale { margin: 0; border-top: 1px solid var(--axis-line); height: 24px; }
-.chart-scale .interval-scale > span { top: 8px; }
-.chart-scale .interval-scale > span::before { content: ""; position: absolute; top: -9px; height: 5px; border-left: 1px solid var(--axis-line); }
-.chart-scale .interval-scale > span:nth-child(2)::before { left: 50%; }
-.chart-scale .interval-scale > span:last-child::before { right: 0; }
 .composition-total { border-bottom: 1px solid var(--line); margin-bottom: 6px; padding-bottom: 12px; }
 .composition-total .bar-row-bar { background: var(--aggregate-grey); }
 /* Due percentuali per fascia: stessi punti di partenza e stessa scala. */
