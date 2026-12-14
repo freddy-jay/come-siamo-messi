@@ -1304,17 +1304,10 @@ a.term-link { padding-block: 12px; }
 /* Le due schede dentro «Altre domande sul debito», raggiunte da un link di prima: un respiro sopra il
    titolo, che altrimenti finisce a filo del bordo (o mezzo pixel oltre, con le altezze frazionarie). */
 #debt-instruments, #debt-maturity { scroll-margin-top: 16px; }
-/* /lavoro, /redditi: i quadrati della prima scheda non toccano la riga dei dettagli. */
-#da-finanziare .unit-blocks, #esempio .unit-blocks, #viaggio .unit-blocks, #stipendi .unit-blocks, #prezzi .unit-blocks, #tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks, #pagato .unit-blocks, #entrate .unit-blocks, #imposte .unit-blocks { margin: 12px 0 20px; }
-/* /le-mie-tasse: cinque riquadri su una riga quando c'è posto; i due della terza domanda più larghi, con
-   i quadratini alla stessa altezza anche se una scritta va a capo. */
+/* /crescita, /le-mie-tasse, /viaggio-di-un-euro: i quadrati della prima scheda non toccano la riga dei dettagli. */
+#viaggio .unit-blocks, #italia-ue .unit-blocks, #classe .unit-blocks { margin: 12px 0 20px; }
 /* /vocabolario, prima domanda: sotto la definizione non c'è un disegno, e la riga dei dettagli non la tocca. */
 #significato > .card-details { margin-top: 20px; }
-/* La home e il vocabolario hanno una griglia sola: una colonna, così il blocco prende i suoi 320 px e la
-   riga delle due cifre non va a capo a 820 e 1280 px. */
-#da-finanziare .unit-blocks, #esempio .unit-blocks { grid-template-columns: minmax(0, 1fr); }
-#rapporto .unit-blocks { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-#quote .unit-blocks { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: end; }
 /* /redditi: la riga sotto le fasce non tocca la riga dei dettagli. */
 #redditi .treemap-key { margin: 2px 0 20px; }
 .playground-split .playground-controls:empty { display: none; }
@@ -2680,6 +2673,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .dot-strip-label > b { font-weight: 600; font-variant-numeric: tabular-nums; }
 /* La scala sotto: tre tacche in tre parti uguali, così quella di mezzo sta davvero a metà. */
 .dot-strip-scale { margin-top: 0; }
+.scale-bars + .dot-strip-scale { margin-top: 8px; }
 .dot-strip-scale .bar-scale > span { flex: 1; }
 .dot-strip-scale .bar-scale > span:nth-child(2) { text-align: center; }
 .dot-strip-scale .bar-scale > span:last-child { text-align: right; }
@@ -2762,8 +2756,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    quadrati (4% l'uno) con lo stesso passo, così copre quadrati interi. Dove le unità del contenitore
    non ci sono il riquadro è largo 150px fissi, 6px a quadrato. */
 .unit-key { margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
-.unit-blocks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 32px; }
-.unit-block { min-width: 0; max-width: 320px; }
+.unit-blocks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px 32px; }
+.unit-block { min-width: 0; max-width: 520px; }
 .unit-head { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 20px; }
 .unit-name { font-weight: 700; }
 .unit-count { font-variant-numeric: tabular-nums; }
@@ -2776,6 +2770,34 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .unit-row { height: 3.2cqw; margin-bottom: .8cqw; background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
   .unit-fill { background-size: 4cqw 100%; }
 }
+
+/* Le barre sulla stessa scala (.scale-bars): una riga per voce, nome e cifra sopra, la barra sotto, tutte
+   su una scala che parte da zero e che la riga dei numeri sotto dichiara. La risposta è in primario, le
+   altre voci in grigio. Dove il punto è una distanza, la distanza è un pezzo della barra: tratteggiato
+   quando manca (alla scala intera, .scale-bar-rest, o al riferimento, .scale-bar-gap), pieno e staccato
+   quando è in più (.scale-bars.is-pair senza .is-below); la riga sotto la barra lo dice a parole. Con .is-share la
+   barra intera vale 100 e porta una tacca ogni 10. Scelte il 14 dicembre 2026 al posto dei 100
+   quadratini e dei due punti, dopo due giri di agenti indipendenti: due riquadri a 92 e 96 quadratini
+   sembravano uguali, e su desktop un riquadro piccolo lasciava vuota la scheda. */
+.scale-bars { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.scale-bars.is-tight { gap: 10px; }
+.scale-bar { min-width: 0; }
+.scale-bar-head { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 20px; }
+.scale-bar-name { font-weight: 700; }
+.scale-bar-value { font-variant-numeric: tabular-nums; }
+.scale-bar-track { position: relative; height: 28px; display: flex; overflow: hidden; border-radius: 0 var(--radius) var(--radius) 0; background: var(--track-fill); }
+.scale-bars.is-tight .scale-bar-track { height: 20px; }
+.scale-bar-fill { flex: none; background: var(--aggregate-grey); }
+.scale-bar.is-answer .scale-bar-fill { background: var(--primary); }
+.scale-bar-rest, .scale-bar-gap { background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
+.scale-bar-rest, .scale-bar-gap { flex: none; }
+.scale-bars.is-pair:not(.is-below) .scale-bar-gap { border-left: 2px solid var(--surface-soft); background: var(--primary); box-shadow: none; }
+.scale-bars.is-share .scale-bar-track::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, transparent calc(100% - 1px), var(--surface-soft) 0) 0 0 / 10% 100%; pointer-events: none; }
+.scale-bar-note { margin: 4px 0 0; display: flex; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
+.scale-bar-note:empty { display: none; }
+.scale-bar-note > span { flex: 0 1 auto; }
+.scale-bar-note > b { flex: none; font-weight: 700; white-space: nowrap; }
+.scale-bars.is-share:not(.is-pair) .scale-bar-note { justify-content: flex-end; }
 
 /* La fila in ordine (/pressione-fiscale, domanda 3): un quadratino per paese, dal valore più alto al
    più basso. Quello della risposta è in primario, con il nome sotto; i due estremi sono scritti sopra.
@@ -2790,6 +2812,21 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-strip-pick > span:first-child { flex: none; }
 .rank-strip-pick.is-end { flex-direction: row-reverse; }
 .rank-pick-label { color: var(--primary); font-weight: 700; white-space: nowrap; }
+/* Le colonne in ordine (.rank-strip.is-columns): la fila diventa una colonna per voce, alta quanto il suo
+   valore su una scala che parte da zero (altezze da src/site/rank-columns.ts), così si vedono il posto e
+   le distanze. I due capi e la voce scelta hanno nome e cifra, la linea tratteggiata è il riferimento
+   (l'UE) sulla stessa scala. Con .is-signed la riga dello zero sta in mezzo: sopra i valori positivi,
+   sotto i negativi. Scelte il 14 dicembre 2026 al posto dei quadratini tutti uguali, che dicevano il
+   posto ma non di quanto. */
+.rank-columns { position: relative; height: 168px; margin: 6px 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--axis-line); }
+.rank-strip.is-columns .rank-strip-cells { flex: 1 1 auto; min-height: 0; margin: 0; align-items: flex-end; }
+.rank-strip.is-columns .rank-cell { aspect-ratio: auto; }
+.rank-reference { position: absolute; right: 0; bottom: 0; left: 0; border-top: 2px dashed var(--ink); pointer-events: none; }
+.rank-reference > span { position: absolute; right: 0; bottom: 100%; font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; }
+.rank-strip.is-signed .rank-columns { border-bottom: 0; }
+.rank-strip.is-signed .rank-strip-cells.is-up { flex: none; border-bottom: 2px solid var(--ink); }
+.rank-strip.is-signed .rank-strip-cells.is-down { align-items: flex-start; }
+.rank-strip-ends.is-under { justify-content: flex-end; }
 .gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Quando sotto il nome c'è che cosa contiene la voce (/europa), la spiegazione ha la sua riga. */
 .gap-rows.has-gloss .gap-row-name small { display: block; margin-left: 0; }
@@ -2877,7 +2914,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .unit-swatch, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .unit-swatch, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -2889,6 +2926,14 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-reveal="pending"] :is(.treemap-tile, .unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
   [data-reveal="pending"] .dot-strip-gap-bar { clip-path: inset(0 100% 0 0); animation: none; }
+  [data-reveal="pending"] .scale-bar-fill { clip-path: inset(0 100% 0 0); }
+  [data-reveal="pending"] :is(.scale-bar-rest, .scale-bar-gap, .scale-bar-note) { opacity: 0; }
+  [data-reveal="in"] .scale-bar-fill { animation: bar-reveal .6s var(--ease-out) both; }
+  [data-reveal="in"] :is(.scale-bar-rest, .scale-bar-gap, .scale-bar-note) { animation: mark-in .3s ease-out .6s both; }
+  [data-reveal="in"] .scale-bar:nth-child(2) .scale-bar-fill { animation-delay: 120ms; }
+  [data-reveal="in"] .scale-bar:nth-child(3) .scale-bar-fill { animation-delay: 200ms; }
+  [data-reveal="in"] .scale-bar:nth-child(4) .scale-bar-fill { animation-delay: 280ms; }
+  [data-reveal="in"] .scale-bar:nth-child(5) .scale-bar-fill { animation-delay: 360ms; }
   [data-reveal="pending"] .dot-strip-mark.is-answer::after { opacity: 0; animation: none; }
   [data-reveal="in"] :is(.treemap-tile, .unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
   .stage-echart[data-reveal="in"] { animation-duration: .9s; }

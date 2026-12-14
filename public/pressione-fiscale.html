@@ -24,14 +24,13 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=331">
-    <link rel="stylesheet" href="/styles.css?v=331">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=332">
+    <link rel="stylesheet" href="/styles.css?v=332">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
-    <link rel="preload" href="/vendor/echarts.min.js?echarts=6.1.0" as="script" fetchpriority="low">
     <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -81,19 +80,15 @@
           <p class="thread-question">Domanda 1 di 5</p>
           <div class="playground-answer"><div><span data-lead="tax-level-label">Italia, 2025: tasse e contributi ogni 100 euro prodotti</span><b data-lead="tax-level-value">42,9 €</b></div></div>
           <div class="chart-panel">
-            <div data-lead-class="tax-level-strip" class="dot-strip has-gap-row">
-              <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="tax-level-gap-start" style="width:81%"></span><span class="dot-strip-gap-bar" data-lead-width="tax-level-gap" style="width:4.8%"></span></span>
-              <p class="dot-strip-gap-label"><span data-lead-width="tax-level-gap-start" style="width:81%"></span><b data-lead="tax-level-gap-value">2,4 € in più dell’UE</b></p>
-              <ol class="dot-strip-marks" aria-label="Euro di tasse e contributi ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
-                <li class="dot-strip-mark is-answer" data-lead-width="tax-level-it" style="width:85.8%"><span class="dot-strip-label"><span class="dot-strip-name">Italia</span> <b data-lead="tax-level-it-value">42,9 €</b></span></li>
-                <li class="dot-strip-mark is-aggregate" data-lead-width="tax-level-eu" style="width:81%"><span class="dot-strip-label"><span class="dot-strip-name">UE</span> <b data-lead="tax-level-eu-value">40,5 €</b></span></li>
-              </ol>
-            </div>
+            <ol data-lead-class="tax-level-strip" class="scale-bars is-pair" data-reveal aria-label="Euro di tasse e contributi ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italia</span> <span class="scale-bar-value" data-lead="tax-level-it-value">42,9 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="tax-level-gap-start" style="width:81%"></span><span class="scale-bar-gap" data-lead-width="tax-level-gap" style="width:4.8%"></span></span><p class="scale-bar-note"><span data-lead-width="tax-level-gap-start" style="width:81%"></span><b data-lead="tax-level-gap-value">2,4 € in più dell’UE</b></p></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">UE</span> <span class="scale-bar-value" data-lead="tax-level-eu-value">40,5 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="tax-level-eu" style="width:81%"></span></span></li>
+            </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-level-scale-mid">25</span><span data-lead="tax-level-scale-high">50 €</span></p><p class="chart-axis-title">Euro di tasse e contributi ogni 100 euro prodotti dal paese</p></div>
           </div>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body"><p>Eurostat, gov_10a_taxag: imposte e contributi sociali (voci D2_D5_D91_D61_M_D995) delle amministrazioni pubbliche (settore S13), in percentuale del PIL (PC_GDP), ogni anno. Il portale prende l’ultimo anno che l’Italia e l’UE-27 hanno tutte e due. È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. L’UE, con il cerchio vuoto, sono i 27 Stati di oggi (UE-27), anche per gli anni in cui l’Unione ne contava meno. Gli «euro ogni 100 euro prodotti» sono la percentuale del PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno) che Eurostat pubblica, detta in euro. La cifra sul tratto fra i due cerchi è la differenza fra le due percentuali: calcolo del portale.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Eurostat, gov_10a_taxag: imposte e contributi sociali (voci D2_D5_D91_D61_M_D995) delle amministrazioni pubbliche (settore S13), in percentuale del PIL (PC_GDP), ogni anno. Il portale prende l’ultimo anno che l’Italia e l’UE-27 hanno tutte e due. È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. L’UE sono i 27 Stati di oggi (UE-27), anche per gli anni in cui l’Unione ne contava meno. Gli «euro ogni 100 euro prodotti» sono la percentuale del PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno) che Eurostat pubblica, detta in euro. La cifra sotto la barra dell’Italia è la differenza fra le due percentuali: calcolo del portale.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -105,8 +100,12 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-history-label">Italia e UE, dal 1995 al 2025</span><b data-lead="tax-history-value">Sopra l’UE dal 2006</b><small data-lead="tax-history-note">Dal 1995 al 2005 era sotto in 9 anni su 11.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <h3>Euro di tasse e contributi ogni 100 euro prodotti</h3>
-              <div class="stage-echart chart-panel-chart" id="tax-history-chart" data-reveal role="img" aria-label="Pressione fiscale dell’Italia e dell’Unione europea anno per anno dal 1995, in euro ogni 100 euro di PIL, su una scala che parte da zero. I valori sono nella tabella dei dettagli."></div>
+              <p class="unit-key">Una colonna per anno: di quanto l’Italia supera l’UE. Sotto la riga: di quanto è sotto.</p>
+              <div class="rank-strip is-columns is-signed" data-reveal>
+                <p class="rank-strip-ends"><span data-lead="tax-history-first-gap">0,4 € in meno dell’UE</span><span data-lead="tax-history-last-gap">2,4 € in più dell’UE</span></p>
+                <div class="rank-columns" id="tax-history-chart" role="img" aria-label="Differenza fra la pressione fiscale dell’Italia e quella dell’Unione europea, anno per anno, in euro ogni 100 euro di PIL: una colonna per anno, sopra la riga dello zero quando l’Italia è sopra l’UE, sotto quando è sotto. I valori sono nella tabella dei dettagli."></div>
+              </div>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span data-lead="tax-history-first-year">1995</span><span data-lead="tax-history-last-year">2025</span></p><p class="chart-axis-title">Italia meno UE, in euro ogni 100 euro prodotti</p></div>
             </div></div>
             <details class="card-details">
               <summary>I valori, anno per anno</summary>
@@ -124,16 +123,16 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="paesi-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-countries-label">Posto dell’Italia fra i 27 paesi dell’UE, 2025</span><b data-lead="tax-countries-value">5º su 27</b></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key" data-lead="tax-rank-key">27 quadratini, uno per paese: a sinistra dove tasse e contributi pesano di più, a destra dove pesano di meno.</p>
-              <div class="rank-strip" data-reveal>
+              <p class="unit-key" data-lead="tax-rank-key">27 colonne, una per paese: più alta dove tasse e contributi pesano di più.</p>
+              <div class="rank-strip is-columns" data-reveal>
                 <p class="rank-strip-ends"><span><span data-lead="tax-rank-top-name">Francia</span> <b data-lead="tax-rank-top-value">45,9 €</b></span><span><span data-lead="tax-rank-bottom-name">Irlanda</span> <b data-lead="tax-rank-bottom-value">22,6 €</b></span></p>
-                <ol class="rank-strip-cells" aria-label="I 27 paesi dell’Unione europea in ordine, da quello con la pressione fiscale più alta a quello con la più bassa: un quadratino per paese, quello dell’Italia è colorato"><li data-lead-class="tax-rank-cell-1" class="rank-cell"></li><li data-lead-class="tax-rank-cell-2" class="rank-cell"></li><li data-lead-class="tax-rank-cell-3" class="rank-cell"></li><li data-lead-class="tax-rank-cell-4" class="rank-cell"></li><li data-lead-class="tax-rank-cell-5" class="rank-cell is-answer"></li><li data-lead-class="tax-rank-cell-6" class="rank-cell"></li><li data-lead-class="tax-rank-cell-7" class="rank-cell"></li><li data-lead-class="tax-rank-cell-8" class="rank-cell"></li><li data-lead-class="tax-rank-cell-9" class="rank-cell"></li><li data-lead-class="tax-rank-cell-10" class="rank-cell"></li><li data-lead-class="tax-rank-cell-11" class="rank-cell"></li><li data-lead-class="tax-rank-cell-12" class="rank-cell"></li><li data-lead-class="tax-rank-cell-13" class="rank-cell"></li><li data-lead-class="tax-rank-cell-14" class="rank-cell"></li><li data-lead-class="tax-rank-cell-15" class="rank-cell"></li><li data-lead-class="tax-rank-cell-16" class="rank-cell"></li><li data-lead-class="tax-rank-cell-17" class="rank-cell"></li><li data-lead-class="tax-rank-cell-18" class="rank-cell"></li><li data-lead-class="tax-rank-cell-19" class="rank-cell"></li><li data-lead-class="tax-rank-cell-20" class="rank-cell"></li><li data-lead-class="tax-rank-cell-21" class="rank-cell"></li><li data-lead-class="tax-rank-cell-22" class="rank-cell"></li><li data-lead-class="tax-rank-cell-23" class="rank-cell"></li><li data-lead-class="tax-rank-cell-24" class="rank-cell"></li><li data-lead-class="tax-rank-cell-25" class="rank-cell"></li><li data-lead-class="tax-rank-cell-26" class="rank-cell"></li><li data-lead-class="tax-rank-cell-27" class="rank-cell"></li></ol>
+                <div class="rank-columns"><ol class="rank-strip-cells" aria-label="I 27 paesi dell’Unione europea in ordine, da quello con la pressione fiscale più alta a quello con la più bassa: una colonna per paese, alta quanto il suo valore, su una scala che parte da zero; quella dell’Italia è colorata e una linea tratteggiata segna l’Unione europea"><li data-lead-class="tax-rank-cell-1" class="rank-cell" data-lead-height="tax-rank-cell-1" style="height:100%"></li><li data-lead-class="tax-rank-cell-2" class="rank-cell" data-lead-height="tax-rank-cell-2" style="height:98%"></li><li data-lead-class="tax-rank-cell-3" class="rank-cell" data-lead-height="tax-rank-cell-3" style="height:96.1%"></li><li data-lead-class="tax-rank-cell-4" class="rank-cell" data-lead-height="tax-rank-cell-4" style="height:95.2%"></li><li data-lead-class="tax-rank-cell-5" class="rank-cell is-answer" data-lead-height="tax-rank-cell-5" style="height:93.5%"></li><li data-lead-class="tax-rank-cell-6" class="rank-cell" data-lead-height="tax-rank-cell-6" style="height:92.4%"></li><li data-lead-class="tax-rank-cell-7" class="rank-cell" data-lead-height="tax-rank-cell-7" style="height:91.7%"></li><li data-lead-class="tax-rank-cell-8" class="rank-cell" data-lead-height="tax-rank-cell-8" style="height:90%"></li><li data-lead-class="tax-rank-cell-9" class="rank-cell" data-lead-height="tax-rank-cell-9" style="height:89.8%"></li><li data-lead-class="tax-rank-cell-10" class="rank-cell" data-lead-height="tax-rank-cell-10" style="height:89.5%"></li><li data-lead-class="tax-rank-cell-11" class="rank-cell" data-lead-height="tax-rank-cell-11" style="height:85.6%"></li><li data-lead-class="tax-rank-cell-12" class="rank-cell" data-lead-height="tax-rank-cell-12" style="height:84.7%"></li><li data-lead-class="tax-rank-cell-13" class="rank-cell" data-lead-height="tax-rank-cell-13" style="height:84.5%"></li><li data-lead-class="tax-rank-cell-14" class="rank-cell" data-lead-height="tax-rank-cell-14" style="height:82.8%"></li><li data-lead-class="tax-rank-cell-15" class="rank-cell" data-lead-height="tax-rank-cell-15" style="height:81.7%"></li><li data-lead-class="tax-rank-cell-16" class="rank-cell" data-lead-height="tax-rank-cell-16" style="height:80.6%"></li><li data-lead-class="tax-rank-cell-17" class="rank-cell" data-lead-height="tax-rank-cell-17" style="height:79.5%"></li><li data-lead-class="tax-rank-cell-18" class="rank-cell" data-lead-height="tax-rank-cell-18" style="height:78.6%"></li><li data-lead-class="tax-rank-cell-19" class="rank-cell" data-lead-height="tax-rank-cell-19" style="height:78.4%"></li><li data-lead-class="tax-rank-cell-20" class="rank-cell" data-lead-height="tax-rank-cell-20" style="height:76.9%"></li><li data-lead-class="tax-rank-cell-21" class="rank-cell" data-lead-height="tax-rank-cell-21" style="height:76.5%"></li><li data-lead-class="tax-rank-cell-22" class="rank-cell" data-lead-height="tax-rank-cell-22" style="height:74.3%"></li><li data-lead-class="tax-rank-cell-23" class="rank-cell" data-lead-height="tax-rank-cell-23" style="height:73.2%"></li><li data-lead-class="tax-rank-cell-24" class="rank-cell" data-lead-height="tax-rank-cell-24" style="height:66.2%"></li><li data-lead-class="tax-rank-cell-25" class="rank-cell" data-lead-height="tax-rank-cell-25" style="height:65.6%"></li><li data-lead-class="tax-rank-cell-26" class="rank-cell" data-lead-height="tax-rank-cell-26" style="height:63.6%"></li><li data-lead-class="tax-rank-cell-27" class="rank-cell" data-lead-height="tax-rank-cell-27" style="height:49.2%"></li></ol><span class="rank-reference" data-lead-height="tax-rank-eu" style="height:88.2%"><span data-lead="tax-rank-eu-label">UE 40,5 €</span></span></div>
                 <p data-lead-class="tax-rank-pick" class="rank-strip-pick"><span data-lead-width="tax-rank-pick-offset" style="width:14.8%"></span><span class="rank-pick-label"><span data-lead="tax-rank-italy-name">Italia</span> <b data-lead="tax-rank-italy-value">42,9 €</b></span></p>
               </div>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, gov_10a_taxag, stessa voce e stessa unità per tutti i paesi, nell’ultimo anno che i 27 paesi e l’UE-27 hanno tutti. La fila ha un quadratino per paese, dal rapporto più alto al più basso; a parità di valore l’ordine segue la sigla del paese. Primo vuol dire rapporto più alto, non migliore né peggiore: non è un giudizio sui servizi o sulle politiche. Gli euro sono la percentuale del PIL detta in euro ogni 100 euro prodotti. La tabella ha tutti i 27 paesi; l’UE-27 e l’area euro sono aggregati e non entrano nell’elenco. <span data-lead="tax-countries-level"></span></p><div data-tax-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, gov_10a_taxag, stessa voce e stessa unità per tutti i paesi, nell’ultimo anno che i 27 paesi e l’UE-27 hanno tutti. La fila ha una colonna per paese, dal rapporto più alto al più basso, tutte sulla stessa scala che parte da zero; la linea tratteggiata è l’UE-27; a parità di valore l’ordine segue la sigla del paese. Primo vuol dire rapporto più alto, non migliore né peggiore: non è un giudizio sui servizi o sulle politiche. Gli euro sono la percentuale del PIL detta in euro ogni 100 euro prodotti. La tabella ha tutti i 27 paesi; l’UE-27 e l’area euro sono aggregati e non entrano nell’elenco. <span data-lead="tax-countries-level"></span></p><div data-tax-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -171,19 +170,15 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="imprese-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-corporate-label">Italia, 2025: tasse sugli utili delle società ogni 100 euro prodotti</span><b data-lead="tax-corporate-value">2,7 €</b></div></div></div>
             <div class="step-visual"><div class="chart-panel" data-reveal>
-            <div data-lead-class="tax-corporate-strip" class="dot-strip has-gap-row is-below">
-              <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="tax-corporate-gap-start" style="width:67.5%"></span><span class="dot-strip-gap-bar" data-lead-width="tax-corporate-gap" style="width:12.5%"></span></span>
-              <p class="dot-strip-gap-label"><span data-lead-width="tax-corporate-gap-start" style="width:67.5%"></span><b data-lead="tax-corporate-gap-value">0,5 € in meno dell’UE</b></p>
-              <ol class="dot-strip-marks" aria-label="Euro di imposte sui redditi delle società ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
-                <li class="dot-strip-mark is-answer" data-lead-width="tax-corporate-it" style="width:67.5%"><span class="dot-strip-label"><span class="dot-strip-name">Italia</span> <b data-lead="tax-corporate-it-value">2,7 €</b></span></li>
-                <li class="dot-strip-mark is-aggregate" data-lead-width="tax-corporate-eu" style="width:80%"><span class="dot-strip-label"><span class="dot-strip-name">UE</span> <b data-lead="tax-corporate-eu-value">3,2 €</b></span></li>
-              </ol>
-            </div>
+            <ol data-lead-class="tax-corporate-strip" class="scale-bars is-pair is-below" aria-label="Euro di imposte sui redditi delle società ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italia</span> <span class="scale-bar-value" data-lead="tax-corporate-it-value">2,7 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="tax-corporate-gap-start" style="width:67.5%"></span><span class="scale-bar-gap" data-lead-width="tax-corporate-gap" style="width:12.5%"></span></span><p class="scale-bar-note"><span data-lead-width="tax-corporate-gap-start" style="width:67.5%"></span><b data-lead="tax-corporate-gap-value">0,5 € in meno dell’UE</b></p></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">UE</span> <span class="scale-bar-value" data-lead="tax-corporate-eu-value">3,2 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="tax-corporate-eu" style="width:80%"></span></span></li>
+            </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-corporate-scale-mid">2</span><span data-lead="tax-corporate-scale-high">4 €</span></p><p class="chart-axis-title">Euro di tasse sugli utili delle società ogni 100 euro prodotti dal paese</p></div>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>È una voce sola del prelievo: le imposte sui redditi o sui profitti delle società (plusvalenze comprese), qui dette tasse sugli utili. Non comprende gli altri prelievi a carico delle imprese, come i contributi sociali, e non è l’aliquota, legale o effettiva, pagata da una singola società. La pressione fiscale delle domande precedenti comprende già questa voce.</p><p>Eurostat, gov_10a_taxag: voce D51B_C2, amministrazioni pubbliche (settore S13), in percentuale del PIL (PC_GDP), detta in euro ogni 100 euro prodotti. Il portale prende l’ultimo anno che Italia, Germania, Francia, Spagna e UE-27 hanno tutti: Germania, Francia e Spagna sono nella tabella. La cifra sul tratto fra i due cerchi è la differenza fra le due percentuali: calcolo del portale. <span data-lead="tax-corporate-flags">Per Eurostat il dato può ancora cambiare (provvisorio, «p»): Germania.</span></p><div data-tax-table="corporate"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>È una voce sola del prelievo: le imposte sui redditi o sui profitti delle società (plusvalenze comprese), qui dette tasse sugli utili. Non comprende gli altri prelievi a carico delle imprese, come i contributi sociali, e non è l’aliquota, legale o effettiva, pagata da una singola società. La pressione fiscale delle domande precedenti comprende già questa voce.</p><p>Eurostat, gov_10a_taxag: voce D51B_C2, amministrazioni pubbliche (settore S13), in percentuale del PIL (PC_GDP), detta in euro ogni 100 euro prodotti. Il portale prende l’ultimo anno che Italia, Germania, Francia, Spagna e UE-27 hanno tutti: Germania, Francia e Spagna sono nella tabella. La cifra sotto la barra dell’Italia è la differenza fra le due percentuali: calcolo del portale. <span data-lead="tax-corporate-flags">Per Eurostat il dato può ancora cambiare (provvisorio, «p»): Germania.</span></p><div data-tax-table="corporate"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -226,17 +221,20 @@
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/gap-columns.js",
         "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
+        "/rank-columns.js",
         "/reveal.js",
+        "/scale-bars.js",
         "/tax-burden-model.js",
         "/tax-burden-page.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=331" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=332" }));
     </script>
     <!-- caricatore:fine -->
   </body>

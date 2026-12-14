@@ -21,7 +21,7 @@ function closes(rows: readonly { readonly width: number; readonly offset: number
   assert.equal(right, 0, "parts exhaust the total");
 }
 
-void test("home: the boxes and the tables close on the official totals, and a surplus fills every square", async () => {
+void test("home: the boxes and the tables close on the official totals, and a surplus fills the bar", async () => {
   const raw: unknown = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
   assert.ok(isStateAccountSnapshot(raw));
   const row = must(raw.series.at(-1), "latest account");
@@ -64,22 +64,26 @@ void test("home: the boxes and the tables close on the official totals, and a su
     const rest = Array.from({ length: side }, (_, index) => parseFloat(must(heights[`${prefix}-side-${String(index + 1)}`], "side height")));
     assert.ok(Math.abs(rest.reduce((sum, part) => sum + part, 0) - 100) < 0.11 * side, "the side bands fill what is left under the first");
   }
-  // I 100 quadratini: quelli pieni sono le entrate ogni 100 euro di spese, arrotondate all'unità.
+  // La barra di 100: la parte piena sono le entrate ogni 100 euro di spese, con un decimale, e il
+  // tratteggio quello che resta da finanziare.
   const coverage = must(homeCoverage(row), "coverage");
   assert.equal(coverage.share, (row.actual.finalRevenue / row.actual.finalSpending) * 100);
   const widths = must(homeWidths(t, formatters, raw), "home widths");
-  const filled = [1, 2, 3, 4].reduce((sum, index) => sum + (parseFloat(must(widths[`home-cover-row-${String(index)}`], "row")) / 100) * 25, 0);
-  assert.equal(Math.round(filled), Math.round(coverage.share));
+  const fill = parseFloat(must(widths["home-cover-fill"], "fill"));
+  assert.equal(fill, Math.round(coverage.share * 10) / 10);
+  assert.ok(Math.abs(fill + parseFloat(must(widths["home-cover-rest"], "rest")) - 100) < 1e-9, "filled and hatched make the whole bar");
+  assert.match(must(must(homeTexts(t, formatters, raw), "texts")["home-cover-rest"], "rest"), /^\d+,\d\u00a0€ da finanziare$/);
   const surplus = {
     ...raw,
     series: [...raw.series.slice(0, -1), { ...row, actual: { ...row.actual, finalRevenue: row.actual.finalSpending + 100_000_000_000 } }]
   };
   const surplusWidths = must(homeWidths(t, formatters, surplus), "surplus widths");
-  for (const index of [1, 2, 3, 4]) assert.equal(surplusWidths[`home-cover-row-${String(index)}`], "100%", "a surplus fills every square, never more than 100");
+  assert.deepEqual([surplusWidths["home-cover-fill"], surplusWidths["home-cover-rest"]], ["100%", "0%"], "a surplus fills the bar, never more than 100");
   const surplusTexts = must(homeTexts(t, formatters, surplus), "surplus texts");
   assert.match(must(surplusTexts["home-lead"], "lead"), /le entrate coprono le spese/);
   assert.match(must(surplusTexts["home-cover-detail"], "detail"), /le entrate superano le spese di 100,0\u00a0mld\u00a0€/);
   assert.doesNotMatch(must(surplusTexts["home-cover-detail"], "detail"), /restano da finanziare/);
+  assert.equal(surplusTexts["home-cover-rest"], "", "nothing is left to finance, so nothing is written under the bar");
   assert.equal(homeCoverage({ ...row, actual: { ...row.actual, finalSpending: 0 } }), null, "no share on a zero base");
   const missing = { ...row, deepDetailsUnavailable: { currentSpending: { missing: "missing-source-values" as const } } };
   assert.equal(homeMissions(t, formatters, missing), null, "missing mission detail is not filled with a fabricated remainder");

@@ -21,6 +21,7 @@
 
 import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
+import { signedColumns } from "./rank-columns.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import type { TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
@@ -217,7 +218,7 @@ function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHe
         : t`Nel ${year}, in ${count.above} territori su ${rows.length} le entrate pubbliche superano le spese pubbliche.`,
     "regions-rank-label": t`${year}: territori dove le entrate superano le spese`,
     "regions-rank-value": t`${count.above} su ${rows.length}`,
-    "regions-rank-key": count.even === 0 ? t`Un quadratino: un territorio.` : t`Un quadratino: un territorio. Entrate e spese pari in ${count.even}.`,
+    "regions-rank-key": count.even === 0 ? t`Una colonna: un territorio.` : t`Una colonna: un territorio. Entrate e spese pari in ${count.even}.`,
     "regions-rank-above": t`${count.above}: entrate più alte delle spese.`,
     "regions-rank-below": t`${count.below}: spese più alte delle entrate.`,
     "regions-rank-first-name": top.name,
@@ -305,7 +306,23 @@ export function regionsWidths(accounts: TerritorialAccountsSnapshot, asked: stri
   return { "regions-territory-revenue": widthStyle(revenue), "regions-territory-spending": widthStyle(spending) };
 }
 
-// Le classi che dipendono dai dati, per nome di data-lead-class: i quadratini della fila, colorati dove le
+// Le altezze delle colonne dei territori, per nome di data-lead-height: sopra la riga dello zero dove le
+// entrate superano le spese («regions-rise-N»), sotto dove sono le spese a superare le entrate
+// («regions-fall-N»), sulla stessa scala in euro per abitante; «regions-rank-up» è la parte del riquadro
+// sopra lo zero.
+export function regionsHeights(accounts: TerritorialAccountsSnapshot): Readonly<Record<string, string>> | null {
+  const year = latestYear(accounts);
+  if (year === null) return null;
+  const columns = signedColumns(rankPerHead(accounts, year).map(item => item.residual));
+  if (columns === null) return null;
+  return {
+    "regions-rank-up": columns.up,
+    ...Object.fromEntries(columns.rises.map((height, index) => [`regions-rise-${String(index + 1)}`, height])),
+    ...Object.fromEntries(columns.falls.map((height, index) => [`regions-fall-${String(index + 1)}`, height]))
+  };
+}
+
+// Le classi che dipendono dai dati, per nome di data-lead-class: le colonne della fila, colorate dove le
 // entrate superano le spese.
 export function regionsClasses(accounts: TerritorialAccountsSnapshot): Readonly<Record<string, string>> | null {
   const year = latestYear(accounts);

@@ -19,7 +19,6 @@ import {
   rateSeries
 } from "../src/site/labour-model.ts";
 import { must } from "../src/site/errors.ts";
-import { UNIT_COLUMNS, unitRows } from "../src/site/unit-grid.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import { isComeVaSnapshot, type ComeVaSnapshot, type LabourGeo, type LabourSex } from "../src/site/types.ts";
@@ -63,7 +62,7 @@ void test("lo snapshot ha i tassi Eurostat in percentuale della popolazione 15-6
     }
 });
 
-void test("Domanda 1: Italia e UE-27 nell'ultimo trimestre comune, come quadrati pieni su 100", async () => {
+void test("Domanda 1: Italia e UE-27 nell'ultimo trimestre comune, come due barre sulla scala da 0 a 100", async () => {
   const data = await snapshot();
   const figures = must(labourFigures(data), "cifre");
   const last = latestCommon(data.labour);
@@ -85,21 +84,17 @@ void test("Domanda 1: Italia e UE-27 nell'ultimo trimestre comune, come quadrati
   // Il trimestre è detto con i suoi mesi, non con «T2» né con «secondo trimestre».
   assert.match(must(texts["labour-level-label"], "etichetta"), /^Italia, (gennaio-marzo|aprile-giugno|luglio-settembre|ottobre-dicembre) \d{4}: /);
   assert.match(must(texts["labour-lead"], "frase"), /^Nel trimestre \S+ \d{4} in Italia lavorava .*Nell’Unione europea \(UE\) /);
-  // I quadrati pieni: il tasso arrotondato all'unità, riempito per colonne, in ognuno dei due riquadri.
+  // Le due barre sulla scala da 0 a 100: la barra dell'Italia è il pezzo fino al tasso più basso dei due
+  // più la distanza, tratteggiata quando l'Italia è sotto l'UE; la distanza è detta a parole.
   const widths = must(labourWidths(data), "larghezze");
-  for (const [name, value] of [
-    ["it", figures.italy],
-    ["eu", figures.eu]
-  ] as const) {
-    const rows = must(unitRows(value), "righe");
-    rows.forEach((count, line) => {
-      assert.equal(widths[`labour-level-${name}-row-${String(line + 1)}`], `${String((count / UNIT_COLUMNS) * 100)}%`);
-    });
-    assert.equal(
-      rows.reduce((sum, count) => sum + count, 0),
-      Math.round(value)
-    );
-  }
+  const tenth = (value: number): string => `${String(Math.round(value * 10) / 10)}%`;
+  assert.equal(widths["labour-level-eu"], tenth(figures.eu));
+  assert.equal(widths["labour-level-gap-start"], tenth(Math.min(figures.italy, figures.eu)));
+  assert.equal(widths["labour-level-gap"], tenth(Math.abs(Math.round(figures.italy * 10) / 10 - Math.round(figures.eu * 10) / 10)));
+  const classes = must(labourClasses(data), "classi");
+  assert.equal(classes["labour-level-strip"], figures.italy < figures.eu ? "scale-bars is-share is-pair is-below" : "scale-bars is-share is-pair");
+  const gap = Math.round((figures.italy - figures.eu) * 10) / 10;
+  assert.equal(texts["labour-level-gap-value"], gap === 0 ? "" : `${Math.abs(gap).toFixed(1).replace(".", ",")} su 100 in ${gap < 0 ? "meno" : "più"} dell’UE`);
 });
 
 void test("Domanda 2: da dove parte e dove arriva il tasso italiano, e l'UE sempre sopra solo se è vero", async () => {
@@ -237,7 +232,7 @@ void test("le frasi non danno cause e non parlano del tasso di disoccupazione co
 });
 
 // La pagina: l'h1 è la domanda del menu, quattro domande numerate in ordine, nessuna scheda scura, una
-// forma per domanda (quadrati, una linea, due strisce di punti, tasselli) e nessun callout né didascalia
+// forma per domanda (due barre, una linea, due strisce di punti, tasselli) e nessun callout né didascalia
 // sotto un disegno: il limite sul tasso di disoccupazione sta nei dettagli.
 void test("la pagina /lavoro apre con la risposta e ha le quattro domande in ordine, ognuna con la sua forma", async () => {
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
@@ -257,8 +252,10 @@ void test("la pagina /lavoro apre con la risposta e ha le quattro domande in ord
     assert.ok(!order.includes(-1) && order.every((at, index) => index === 0 || at > (order[index - 1] ?? 0)), `${page}: domande in ordine`);
     assert.equal((html.match(/analysis-card-dark/g) ?? []).length, 0, `${page}: nessuna scheda scura`);
     // Una forma per domanda, in quest'ordine, e nessuna riga a barre.
-    const forms = ['class="unit-blocks"', 'id="labour-total-chart"', 'class="dot-strip has-gap-row', 'class="treemap is-rows"'].map(mark => main.indexOf(mark));
-    assert.ok(!forms.includes(-1) && forms.every((at, index) => index === 0 || at > (forms[index - 1] ?? 0)), `${page}: quadrati, linea, punti, tasselli`);
+    const forms = ['class="scale-bars is-share is-pair', 'id="labour-total-chart"', 'class="dot-strip has-gap-row', 'class="treemap is-rows"'].map(mark =>
+      main.indexOf(mark)
+    );
+    assert.ok(!forms.includes(-1) && forms.every((at, index) => index === 0 || at > (forms[index - 1] ?? 0)), `${page}: due barre, linea, punti, tasselli`);
     assert.equal((main.match(/class="stage-echart/g) ?? []).length, 1, `${page}: un solo grafico a linee`);
     assert.equal((main.match(/class="dot-strip has-gap-row/g) ?? []).length, 2, `${page}: una striscia per le donne e una per gli uomini`);
     assert.doesNotMatch(main, /class="bar-rows|card-callout|class="card-caption"/, `${page}: niente barre, callout o didascalie sotto i disegni`);

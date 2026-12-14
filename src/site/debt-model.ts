@@ -25,6 +25,7 @@ import {
   type LeadLanguage,
   type MoneyFormatters
 } from "./leads.ts";
+import { pairBarsClass } from "./scale-bars.ts";
 import { rowNamed, sideShare, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import type { DebtSnapshot, EuropeDebtSnapshot, StateAccountSnapshot, Translate } from "./types.ts";
 
@@ -89,7 +90,7 @@ export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtP
     italy,
     eu,
     limit: roundedLimit([italy, eu]),
-    gap: gap === 0 ? "" : t`${gap > 0 ? "+" : ""}${formatters.decimal.format(gap)}\u00a0€`,
+    gap: gap === 0 ? "" : gap > 0 ? t`${euros(t, formatters, Math.abs(gap))} in più dell’UE` : t`${euros(t, formatters, Math.abs(gap))} in meno dell’UE`,
     // La frase d'apertura nomina l'UE per esteso e dice la sua cifra: i due punti del disegno si leggono da lì.
     union: t`Nell’Unione europea (UE) ${formatters.decimal.format(eu)}\u00a0euro${flag}.`
   };
@@ -500,7 +501,6 @@ export function debtWidths(t: Translate, formatters: MoneyFormatters, data: Debt
   if (stock === null || holders === null || instruments === null || maturity === null) return null;
   const strip = dotStrip(stock.italy, stock.eu, stock.limit);
   const widths: Record<string, string> = {
-    "debt-ratio-it": widthStyle(strip.answer),
     "debt-ratio-eu": widthStyle(strip.reference),
     "debt-ratio-gap-start": widthStyle(strip.gapStart),
     "debt-ratio-gap": widthStyle(strip.gap),
@@ -537,9 +537,10 @@ export function debtHeights(t: Translate, formatters: MoneyFormatters, data: Deb
 // Le classi dei tasselli della colonna, per nome di data-lead-class: nascosti se non ci sono, senza
 // nome dentro se sono troppo bassi per contenerlo.
 export function debtClasses(t: Translate, formatters: MoneyFormatters, data: DebtPageData): Readonly<Record<string, string>> | null {
+  const stock = debtStock(t, formatters, data);
   const holders = debtHolders(t, formatters, data.debt);
-  if (holders === null) return null;
-  const classes: Record<string, string> = {};
+  if (stock === null || holders === null) return null;
+  const classes: Record<string, string> = { "debt-ratio-strip": pairBarsClass(stock.italy, stock.eu) };
   for (let index = 0; index < HOLDER_SIDE_TILES; index += 1) {
     const tile = holders.tiles.side[index];
     classes[`debt-tile-side-${String(index + 1)}`] =

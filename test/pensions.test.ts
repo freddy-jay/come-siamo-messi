@@ -299,21 +299,14 @@ void test("beneficiari per 100 occupati: i casi 2024 della consegna, stesso anno
   assert.equal(texts["pens-people-flags"], peopleFlagNote(IT, "it-IT", people));
   assert.deepEqual(
     [1, 2, 3, 4].map(index => must(pensionsClasses(data), "le classi")[`pens-people-${String(index)}`]),
-    ["unit-block is-context", "unit-block is-answer", "unit-block is-context", "unit-block is-context"]
+    ["scale-bar", "scale-bar is-answer", "scale-bar", "scale-bar"]
   );
-  // I quadrati: il rapporto arrotondato all'unità, riempito per colonne su 25 colonne da 4 (100 posti).
-  // 73 → 19, 18, 18, 18 quadrati per riga; 68 → 17 per riga; 58 → 15, 15, 14, 14; 49 → 13, 12, 12, 12.
+  // Le barre: il rapporto con un decimale, come la cifra stampata, sulla scala da 0 a 100 persone che lavorano.
   const widths = must(pensionsWidths(data), "le larghezze");
-  const cells = (index: number): number[] =>
-    [1, 2, 3, 4].map(
-      row => Math.round((Number.parseFloat(must(widths[`pens-people-${String(index)}-row-${String(row)}`], "riga")) / 100) * UNIT_COLUMNS * 1e6) / 1e6
-    );
-  assert.deepEqual([1, 2, 3, 4].map(cells), [
-    [19, 18, 18, 18],
-    [17, 17, 17, 17],
-    [15, 15, 14, 14],
-    [13, 12, 12, 12]
-  ]);
+  assert.deepEqual(
+    [1, 2, 3, 4].map(index => widths[`pens-people-${String(index)}-fill`]),
+    ["73.3%", "68.3%", "57.7%", "48.7%"]
+  );
 });
 
 // I quadrati di un blocco sono persone contate: tanti quanti il rapporto arrotondato, mai di più dei
@@ -434,10 +427,14 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   // La distanza della prima domanda: il tratto comincia al punto più basso e arriva al più alto.
   const drawn = must(pensionsWidths(data), "le larghezze");
   const at = (key: string): number => Number.parseFloat(must(drawn[key], key));
-  assert.equal(at("pens-weight-gap-start"), Math.min(at("pens-weight-it"), at("pens-weight-eu")));
-  assert.ok(Math.abs(at("pens-weight-gap-start") + at("pens-weight-gap") - Math.max(at("pens-weight-it"), at("pens-weight-eu"))) < 0.05);
-  // La cifra scritta sul tratto: la differenza fra le due quote pubblicate, con il segno e l'unità.
-  assert.equal(texts["pens-weight-gap-value"], `+${(weight.italy - weight.eu).toFixed(2).replace(".", ",")}\u00a0€`);
+  // La barra dell'Italia è il pezzo fino alla quota più bassa delle due più la distanza: oggi l'Italia è
+  // sopra l'UE, quindi il primo pezzo arriva dove arriva la barra dell'UE, e la distanza è piena.
+  assert.ok(weight.italy > weight.eu, "l'Italia sopra l'UE");
+  assert.equal(at("pens-weight-gap-start"), at("pens-weight-eu"));
+  assert.ok(at("pens-weight-gap") > 0 && at("pens-weight-gap-start") + at("pens-weight-gap") <= 100);
+  assert.equal(must(pensionsClasses(data), "le classi")["pens-weight-strip"], "scale-bars is-pair");
+  // La cifra sotto la barra dell'Italia: la differenza fra le due quote pubblicate, a parole.
+  assert.equal(texts["pens-weight-gap-value"], `${(weight.italy - weight.eu).toFixed(2).replace(".", ",")}\u00a0€ in più dell’UE`);
 
   const people = must(peopleFigures(data), "il confronto fra paesi");
   for (const row of people.rows) {
@@ -476,7 +473,7 @@ void test("in inglese le scritte sono tradotte, con le stesse cifre", async () =
   );
   assert.match(must(english["pens-history-note"], "history"), /^Peak in \d{4}: €\d+\.\d\d\. /);
   assert.match(must(english["pens-history-value"], "history"), /^From €\d+\.\d\d to €\d+\.\d\d$/);
-  assert.match(must(english["pens-weight-gap-value"], "gap"), /^[+−]€\d+\.\d\d$/);
+  assert.match(must(english["pens-weight-gap-value"], "gap"), /^€\d+\.\d\d (more|less) than the EU$/);
 });
 
 void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
@@ -556,8 +553,10 @@ void test("la pagina delle pensioni apre con la risposta e segue le quattro doma
     // «Il dato parla da sé»: una forma diversa per ogni domanda, nell'ordine,
     // e nessuna barra orizzontale nelle quattro domande (restano solo in «Altre domande»).
     const thread = html.slice(html.indexOf('id="peso"'), html.indexOf('id="pensioni-altre"'));
-    const forms = ['class="dot-strip"', 'id="pensions-history-chart"', 'class="treemap"', 'class="unit-blocks"'].map(mark => thread.indexOf(mark));
-    assert.ok(!forms.includes(-1), `${page}: due punti su una scala, una linea, tasselli, quadrati`);
+    const forms = ['class="scale-bars is-pair"', 'id="pensions-history-chart"', 'class="treemap"', 'class="scale-bars is-share is-tight"'].map(mark =>
+      thread.indexOf(mark)
+    );
+    assert.ok(!forms.includes(-1), `${page}: due barre, una linea, tasselli, una barra per paese`);
     assert.deepEqual(
       forms,
       [...forms].sort((left, right) => left - right),
@@ -568,15 +567,14 @@ void test("la pagina delle pensioni apre con la risposta e segue le quattro doma
     // disegno e nelle sue etichette, il resto nei dettagli di ogni scheda.
     assert.equal(thread.split('class="card-callout"').length - 1, 0, `${page}: nessuna avvertenza in vista nelle quattro domande`);
     assert.ok(thread.split('class="card-details"').length - 1 >= 4, `${page}: i dettagli in ogni scheda`);
-    assert.match(thread, /<b data-lead="pens-weight-gap-value">[^<]*\d[^<]*<\/b>/, `${page}: la distanza ha la sua cifra sul tratto`);
+    assert.match(thread, /<b data-lead="pens-weight-gap-value">[^<]*\d[^<]*<\/b>/, `${page}: la distanza ha la sua cifra sotto la barra dell'Italia`);
     assert.match(thread, /class="treemap-total">[^<]+<b data-lead="pens-mix-total-value">/, `${page}: il riquadro intero è detto totale, con la cifra`);
-    assert.equal(thread.split('class="unit-grid"').length - 1, 4, `${page}: un solo riquadro di 100 quadrati per paese`);
-    assert.equal(thread.split('class="unit-fill"').length - 1, 16, `${page}: i pensionati si riempiono sugli stessi quadrati, riga per riga`);
-    assert.equal(thread.split('class="unit-count"').length - 1, 4, `${page}: ogni riquadro porta nome, numero e parola`);
-    assert.equal(thread.split('class="unit-key"').length - 1, 1, `${page}: una riga dice che cosa sono i quadrati vuoti e quelli pieni`);
+    assert.equal(thread.split('data-lead-width="pens-people-').length - 1, 4, `${page}: una barra per paese, sulla stessa scala`);
+    assert.equal(thread.split('class="unit-grid"').length - 1, 0, `${page}: nessun riquadro di quadratini`);
+    assert.match(thread, /<p class="chart-axis-title">[^<]*100[^<]*<\/p>/, `${page}: la scala dice che cosa vale 100`);
     assert.doesNotMatch(thread, /class="card-caption"/, `${page}: nessuna didascalia sotto i grafici`);
-    // I disegni sotto il primo schermo entrano allo scorrimento: la linea, i tasselli, i quadrati.
-    assert.equal(thread.split(" data-reveal ").length - 1, 3, `${page}: tre disegni con data-reveal`);
+    // I disegni entrano allo scorrimento: le due barre, la linea, i tasselli, le barre dei paesi.
+    assert.equal(thread.split(" data-reveal ").length - 1, 4, `${page}: quattro disegni con data-reveal`);
   }
   // Le definizioni dei due conteggi restano nella pagina, nei dettagli della quarta domanda.
   const italian = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");

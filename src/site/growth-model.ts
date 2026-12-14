@@ -16,6 +16,7 @@ import { barWidths, rankPlace, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, quarterMonths, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import { assertNever } from "./errors.ts";
 import type { CsvFile } from "./csv.ts";
+import { rankColumns } from "./rank-columns.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
 import { UNIT_COLUMNS, UNIT_ROWS, unitGrowthRows } from "./unit-grid.ts";
 
@@ -413,7 +414,14 @@ function recoveryTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapsho
   };
 }
 
+// La crescita dell'UE-27 fra gli stessi trimestri della fila dei paesi: la linea di riferimento delle
+// colonne. null se la serie dell'UE non ha quei trimestri: la linea non si disegna.
+function rankingUnion(snapshot: ComeVaSnapshot, ranking: CountryRanking): number | null {
+  return change(seriesOf(snapshot, EU), ranking.range.start, ranking.range.end);
+}
+
 function rankingTexts(t: Translate, locale: string, words: ComeVaWords, snapshot: ComeVaSnapshot, ranking: CountryRanking): Record<string, string> | null {
+  const union = rankingUnion(snapshot, ranking);
   const first = period(snapshot, ranking.range.start);
   const last = period(snapshot, ranking.range.end);
   const top = ranking.rows[0];
@@ -426,7 +434,8 @@ function rankingTexts(t: Translate, locale: string, words: ComeVaWords, snapshot
   return {
     "growth-rank-label": t`Posto dell’Italia per crescita fra i ${count} paesi dell’UE, dal ${first.year} al ${last.year}`,
     "growth-rank-value": t`${ranking.italyRank}º su ${count}`,
-    "growth-rank-key": t`${count} quadratini, uno per paese: a sinistra dove la produzione è cresciuta di più, a destra dove è cresciuta di meno.`,
+    "growth-rank-key": t`${count} colonne, una per paese: più alta dove la produzione è cresciuta di più.`,
+    "growth-rank-eu-label": union === null ? "" : t`UE ${words.percentDelta(union)}`,
     "growth-rank-top-name": countryName(t, locale, top.geo),
     "growth-rank-top-value": words.percentDelta(top.value),
     "growth-rank-bottom-name": countryName(t, locale, bottom.geo),
@@ -557,6 +566,23 @@ export function growthWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, 
   return widths;
 }
 
+// Le altezze delle colonne dei paesi e della linea dell'UE, per nome di data-lead-height: tutte sulla
+// stessa scala che parte da zero. null se un paese è sotto lo zero: una colonna così qui non si disegna.
+export function growthHeights(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
+  const ranking = countryRanking(snapshot);
+  const columns =
+    ranking &&
+    rankColumns(
+      ranking.rows.map(row => row.value),
+      rankingUnion(snapshot, ranking)
+    );
+  if (columns === null) return null;
+  return {
+    ...Object.fromEntries(columns.heights.map((height, index) => [`growth-rank-cell-${String(index + 1)}`, height])),
+    "growth-rank-eu": columns.reference ?? "0%"
+  };
+}
+
 // Le classi che dipendono dai dati, per nome di data-lead-class: le righe dei quadratini aggiunti (una
 // riga senza quadratini non occupa posto), il quadratino dell'Italia nella fila dei paesi e da che
 // parte sta il suo nome, e per ogni governo se la riga si disegna e da che parte del tratto sta l'Italia.
@@ -567,7 +593,8 @@ export function growthClasses(snapshot: ComeVaSnapshot): Readonly<Record<string,
   const euRows = pair && unitGrowthRows(pair.eu);
   if (ranking === null || pair === null || italyRows === null || euRows === null) return null;
   const classes: Record<string, string> = {
-    "growth-rank-pick": `rank-strip-pick${rankPlace(ranking.italyRank - 1, ranking.rows.length).end ? " is-end" : ""}`
+    "growth-rank-pick": `rank-strip-pick${rankPlace(ranking.italyRank - 1, ranking.rows.length).end ? " is-end" : ""}`,
+    "growth-rank-eu": rankingUnion(snapshot, ranking) === null ? "rank-reference is-missing-row" : "rank-reference"
   };
   for (const [block, rows] of [
     ["1", italyRows],

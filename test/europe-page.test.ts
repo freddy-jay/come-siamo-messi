@@ -13,15 +13,16 @@ import {
   ITALY,
   SPENDING_FUNCTIONS,
   europePageClasses,
+  europePageHeights,
   europePageTexts,
   europePageWidths,
   europeTables,
   functionFigures,
   functionGlosses,
   historyFigures,
+  historyGaps,
   lastCommonYear,
   levelFigures,
-  lineSegments,
   observationAt
 } from "../src/site/europe-page-model.ts";
 import { isEuropeWireSnapshot, type EuropeMetric, type EuropeWireSeries, type EuropeWireSnapshot } from "../src/site/types.ts";
@@ -107,19 +108,20 @@ void test("Domanda 1: Italia e UE-27 nello stesso anno, l’ultimo che hanno tut
   // La distanza a parole, sui valori a un decimale.
   const gap = Math.round((level.italy.value - level.eu.value) * 10) / 10;
   assert.equal(texts["eu-level-gap-value"], gap === 0 ? "" : `${one.format(Math.abs(gap))}\u00a0€ ${gap > 0 ? "in più" : "in meno"} dell’UE`);
-  // I due punti sulla stessa scala da zero; il tratto parte dal punto più basso ed è largo la distanza.
+  // Le due barre sulla stessa scala da zero: la barra dell'Italia è il pezzo fino al valore più basso dei
+  // due più la distanza, pieno se l'Italia è sopra l'UE e tratteggiato se è sotto.
   const limit = roundedLimit([level.italy.value, level.eu.value]);
   assert.equal(texts["eu-level-scale-high"], `${String(limit)}\u00a0€`);
   assert.equal(texts["eu-level-scale-mid"], String(limit / 2));
   const widths = must(europePageWidths(data), "larghezze");
-  const italy = percentOf(widths["eu-level-it"]);
+  const italy = (level.italy.value / limit) * 100;
   const eu = percentOf(widths["eu-level-eu"]);
-  assert.ok(Math.abs(italy - (level.italy.value / limit) * 100) <= 0.05);
   assert.ok(Math.abs(eu - (level.eu.value / limit) * 100) <= 0.05);
-  assert.equal(percentOf(widths["eu-level-gap-start"]), Math.min(italy, eu));
-  assert.ok(Math.abs(percentOf(widths["eu-level-gap"]) - Math.abs(italy - eu)) <= 0.05);
+  assert.ok(Math.abs(percentOf(widths["eu-level-gap-start"]) - Math.min(italy, eu)) <= 0.05);
+  assert.ok(Math.abs(percentOf(widths["eu-level-gap"]) - Math.abs(italy - eu)) <= 0.1);
+  assert.equal(widths["eu-level-it"], undefined, "la barra dell'Italia è fatta dei due pezzi, senza una larghezza sua");
   const classes = must(europePageClasses(data), "classi");
-  assert.equal(classes["eu-level-strip"], `dot-strip has-gap-row${level.italy.value < level.eu.value ? " is-below" : ""}`);
+  assert.equal(classes["eu-level-strip"], `scale-bars is-pair${level.italy.value < level.eu.value ? " is-below" : ""}`);
 });
 
 void test("Domanda 2: i 27 paesi in fila dal rapporto più alto, il posto dell’Italia e i due estremi", async () => {
@@ -132,14 +134,26 @@ void test("Domanda 2: i 27 paesi in fila dal rapporto più alto, il posto dell�
   assert.equal(level.higher, level.rows.filter(row => row.value > level.italy.value).length);
   const texts = must(europePageTexts(italian, "it-IT", data), "scritte");
   assert.equal(texts["eu-countries-value"], `${String(level.higher + 1)}º su ${String(level.rows.length)}`);
-  assert.match(must(texts["eu-rank-key"], "chiave"), /^27 quadratini, uno per paese: a sinistra dove la spesa pubblica pesa di più/);
+  assert.equal(texts["eu-rank-key"], "27 colonne, una per paese: più alta dove la spesa pubblica pesa di più.");
   const names = new Intl.DisplayNames(["it-IT"], { type: "region" });
   const top = must(level.rows[0], "primo");
   const bottom = must(level.rows.at(-1), "ultimo");
   assert.equal(texts["eu-rank-top-name"], names.of(top.geo === "EL" ? "GR" : top.geo));
   assert.equal(texts["eu-rank-bottom-name"], names.of(bottom.geo === "EL" ? "GR" : bottom.geo));
   assert.match(must(texts["eu-rank-top-value"], "cifra"), /\u00a0€$/);
-  // Un quadratino per paese, uno solo colorato: quello dell'Italia, al suo posto.
+  // Una colonna per paese, alta quanto il suo valore sulla scala da zero che finisce al valore più alto
+  // (o all'UE, se è più alta); la linea tratteggiata è l'UE sulla stessa scala.
+  const heights = must(europePageHeights(data), "altezze");
+  const tallest = Math.max(top.value, level.eu.value);
+  level.rows.forEach((row, index) => {
+    assert.ok(Math.abs(percentOf(heights[`eu-rank-cell-${String(index + 1)}`]) - (row.value / tallest) * 100) <= 0.05, row.geo);
+  });
+  assert.ok(Math.abs(percentOf(heights["eu-rank-eu"]) - (level.eu.value / tallest) * 100) <= 0.05);
+  assert.equal(
+    texts["eu-rank-eu-label"],
+    `UE ${new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(level.eu.value)}\u00a0€`
+  );
+  // Una sola colonna colorata: quella dell'Italia, al suo posto.
   const classes = must(europePageClasses(data), "classi");
   const at = level.rows.findIndex(row => row.geo === ITALY);
   level.rows.forEach((_, index) => {
@@ -179,10 +193,10 @@ void test("Domande 1 e 2: un paese senza l’ultimo anno riporta tutti all’ann
   const tied = fake({ TOTAL: totals(year, { FR: level.italy.value }), ...functionSeries(year, ONES, ONES) });
   assert.equal(must(europePageTexts(italian, "it-IT", tied), "scritte")["eu-countries-level"], "Alla pari con l’Italia: Francia.");
   assert.equal(must(europePageTexts(italian, "it-IT", complete), "scritte")["eu-countries-level"], "");
-  // L'Italia sotto l'UE: la distanza dice «in meno» e le due etichette si scambiano di posto.
+  // L'Italia sotto l'UE: la distanza dice «in meno» e il pezzo che manca alla barra è tratteggiato.
   const below = fake({ TOTAL: totals(year, { IT: 20, [EU]: 30 }), ...functionSeries(year, ONES, ONES) });
   assert.equal(must(europePageTexts(italian, "it-IT", below), "scritte")["eu-level-gap-value"], "10,0\u00a0€ in meno dell’UE");
-  assert.equal(must(europePageClasses(below), "classi")["eu-level-strip"], "dot-strip has-gap-row is-below");
+  assert.equal(must(europePageClasses(below), "classi")["eu-level-strip"], "scale-bars is-pair is-below");
 });
 
 void test("Domanda 3: da quale anno l’Italia è sopra l’UE-27, contando solo gli anni con tutti e due i dati", async () => {
@@ -204,12 +218,17 @@ void test("Domanda 3: da quale anno l’Italia è sopra l’UE-27, contando solo
   );
   const texts = must(europePageTexts(italian, "it-IT", data), "scritte");
   assert.equal(texts["eu-history-value"], since === history.first ? "Sempre sopra l’UE" : `Sopra l’UE dal ${String(since)}`);
-  assert.equal(
-    texts["eu-history-label"],
-    history.italyFirst < history.euFirst
-      ? `Italia dal ${String(history.italyFirst)} e UE dal ${String(history.euFirst)}, fino al ${String(history.last)}`
-      : `Italia e UE, dal ${String(history.first)} al ${String(history.last)}`
+  assert.equal(texts["eu-history-label"], `Italia e UE, dal ${String(history.first)} al ${String(history.last)}`);
+  // Le colonne: una per anno dal primo all'ultimo che hanno tutti e due, Italia meno UE a un decimale.
+  const gaps = historyGaps(data);
+  assert.deepEqual(
+    gaps.map(item => item.year),
+    both.map(String)
   );
+  for (const item of gaps) assert.equal(item.gap, Math.round((at(history.italy, Number(item.year)) - at(history.eu, Number(item.year))) * 10) / 10, item.year);
+  assert.equal(texts["eu-history-first-year"], String(history.first));
+  assert.equal(texts["eu-history-last-year"], String(history.last));
+  assert.match(must(texts["eu-history-last-gap"], "ultima distanza"), /\u00a0€ in (più|meno) dell’UE$/);
   assert.doesNotMatch(Object.values(texts).join(" "), /perché|per colpa|grazie a|covid|pandemi|crisi/i);
   const tables = must(europeTables(italian, "it-IT", data), "tabelle");
   assert.equal(tables.history.rows.length, history.years.length, "tutti gli anni");
@@ -243,22 +262,15 @@ void test("Domanda 3: sempre sopra, sopra da un anno, non più sopra; la frase s
   assert.equal(lost["eu-history-value"], "2 su 3");
   // L'UE-27 comincia dopo: gli anni senza il suo dato non entrano nel conto, e i dettagli lo dicono.
   const late = texts([60, 39, 52], [null, 40, 41]);
-  assert.equal(late["eu-history-label"], "Italia dal 2015 e UE dal 2016, fino al 2017");
+  assert.equal(late["eu-history-label"], "Italia e UE, dal 2016 al 2017");
+  assert.equal(late["eu-history-first-year"], "2016");
+  assert.equal(late["eu-history-first-gap"], "1,0\u00a0€ in meno dell’UE");
+  assert.equal(late["eu-history-last-gap"], "11,0\u00a0€ in più dell’UE");
   assert.equal(late["eu-history-note"], "Nel 2016 era sotto.");
-  assert.match(must(late["eu-history-missing"], "dettagli"), /^L’UE-27 ha il dato dal 2016: prima c’è solo la linea dell’Italia/);
+  assert.match(must(late["eu-history-missing"], "dettagli"), /^L’UE-27 ha il dato dal 2016: gli anni prima hanno solo il dato dell’Italia/);
   const figures = must(historyFigures(withHistory(2015, [60, 39, 52], [null, 40, 41])), "storia");
   assert.equal(figures.total, 2);
   assert.deepEqual(figures.eu, [null, 40, 41], "un anno senza dato resta null, non zero");
-});
-
-void test("Domanda 3: la linea si spezza alla discontinuità e nessun punto si perde", () => {
-  const years = ["2000", "2001", "2002", "2003"];
-  const segments = lineSegments(years, [1, 2, 3, 4], [2002]);
-  assert.deepEqual(segments, [
-    [1, 2, null, null],
-    [null, null, 3, 4]
-  ]);
-  assert.deepEqual(lineSegments(years, [1, null, 3, 4], []), [[1, null, 3, 4]], "senza discontinuità un tratto solo, con il buco");
 });
 
 void test("Domanda 4: le dieci voci sull’ultimo anno con tutte le voci, tutte nel disegno, scala simmetrica", async () => {
@@ -368,9 +380,15 @@ void test("l'HTML di /europa ha già le scritte dello snapshot (scripts/build-le
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.equal(withLeads(html, lang), html, `${page}: npm run build:leads`);
-    assert.equal((html.match(/data-lead-class="eu-rank-cell-\d+"/g) ?? []).length, COUNTRIES.length, "un quadratino per paese");
+    assert.equal((html.match(/data-lead-class="eu-rank-cell-\d+"/g) ?? []).length, COUNTRIES.length, "una colonna per paese");
+    assert.equal((html.match(/data-lead-height="eu-rank-cell-\d+"/g) ?? []).length, COUNTRIES.length, "ogni colonna con la sua altezza");
+    assert.match(
+      html,
+      /<div class="rank-columns" id="europe-history-chart" role="img" aria-label="[^"]+"><\/div>/,
+      "le colonne degli anni le scrive la pagina"
+    );
     assert.equal((html.match(/data-lead="eu-function-\d+-name"/g) ?? []).length, SPENDING_FUNCTIONS.length, "una riga per voce");
-    assert.equal((html.match(/ data-reveal/g) ?? []).length, 3, "tre disegni entrano allo scorrimento");
+    assert.equal((html.match(/ data-reveal/g) ?? []).length, 4, "quattro disegni entrano allo scorrimento");
     assert.doesNotMatch(
       html,
       /class="bar-row|class="card-callout|class="card-caption|class="bar-reference-note/,

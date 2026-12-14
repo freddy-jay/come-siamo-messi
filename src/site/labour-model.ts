@@ -16,7 +16,7 @@
 import { barWidths, dotStrip, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, quarterMonths, quarterPeriod, type Period } from "./come-va-model.ts";
 import { TILE_NAME_MIN_SHARE } from "./treemap.ts";
-import { unitRowWidths } from "./unit-grid.ts";
+import { pairBarsClass } from "./scale-bars.ts";
 import type { ComeVaLabour, ComeVaRateSeries, ComeVaSnapshot, LabourGeo, LabourSex, Translate } from "./types.ts";
 
 export const ITALY: LabourGeo = "IT";
@@ -237,6 +237,7 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "labour-level-value": words.percent(figures.italy),
     "labour-level-it-value": words.percent(figures.italy),
     "labour-level-eu-value": words.percent(figures.eu),
+    "labour-level-gap-value": gap(figures.italy, figures.eu),
     "labour-history-label": t`Italia, persone fra 15 e 64 anni che lavorano: dal ${first.year} al ${last.year}`,
     "labour-history-value": t`Da ${words.one.format(figures.italyFirst)} a ${words.percent(figures.italy)}`,
     "labour-history-note": side === "above" ? t`L’UE è sopra l’Italia in ogni trimestre.` : side === "below" ? t`L’Italia è sopra l’UE in ogni trimestre.` : "",
@@ -267,14 +268,17 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
 }
 
 // Le larghezze della pagina, per nome di data-lead-width (vedi labourTexts). Tutte su 100: sono quote di
-// persone. Domanda 1: i quadrati pieni di ogni riga dei due riquadri. Domanda 3: i due punti di donne e
-// uomini e il tratto fra i due.
+// persone. Domanda 1: le due barre, con la distanza dall'UE come pezzo della barra dell'Italia. Domanda 3: i
+// due punti di donne e uomini e il tratto fra i due.
 export function labourWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const figures = labourFigures(snapshot);
   if (figures === null) return null;
-  const italy = unitRowWidths("labour-level-it", figures.italy);
-  const eu = unitRowWidths("labour-level-eu", figures.eu);
-  if (italy === null || eu === null) return null;
+  const level = dotStrip(figures.italy, figures.eu, 100);
+  const pair = {
+    "labour-level-eu": widthStyle(level.reference),
+    "labour-level-gap-start": widthStyle(level.gapStart),
+    "labour-level-gap": widthStyle(level.gap)
+  };
   const strip = (name: string, answer: number, reference: number): Readonly<Record<string, string>> => {
     const marks = dotStrip(answer, reference, 100);
     return {
@@ -284,7 +288,7 @@ export function labourWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, 
       [`labour-sex-${name}-gap`]: widthStyle(marks.gap)
     };
   };
-  return { ...italy, ...eu, ...strip("women", figures.womenItaly, figures.womenEu), ...strip("men", figures.menItaly, figures.menEu) };
+  return { ...pair, ...strip("women", figures.womenItaly, figures.womenEu), ...strip("men", figures.menItaly, figures.menEu) };
 }
 
 // Le altezze dei tre tasselli della domanda 4, per nome di data-lead-height: la quota su 100 persone.
@@ -307,6 +311,7 @@ export function labourClasses(snapshot: ComeVaSnapshot): Readonly<Record<string,
   const tile = (group: LabourGroup): string =>
     `treemap-tile${group === "employed" ? "" : " is-answer"}${italyMix[group] < TILE_NAME_MIN_SHARE ? " is-unnamed" : ""}`;
   return {
+    "labour-level-strip": pairBarsClass(figures.italy, figures.eu, true),
     "labour-sex-women-strip": strip(figures.womenItaly, figures.womenEu),
     "labour-sex-men-strip": strip(figures.menItaly, figures.menEu),
     ...Object.fromEntries(GROUP_TILES.map(group => [`labour-tile-${group}`, tile(group)]))

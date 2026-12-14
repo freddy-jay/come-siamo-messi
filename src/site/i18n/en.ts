@@ -1283,8 +1283,6 @@ export const EN: Readonly<Record<string, string>> = {
   Inattive: "Inactive",
   "Il grafico non è disponibile: i valori sono nella tabella dei dettagli.": "The chart is not available: the values are in the details table.",
   "{0}: Italia {1}": "{0}: Italy {1}",
-  "L’UE-27 non ha ancora un dato dopo il {0} ({1}): sul grafico la sua linea si ferma, non scende a zero.":
-    "The EU-27 has no value yet after {0} ({1}): on the chart its line stops, it does not drop to zero.",
   "Alla pari con l’Italia: {0}.": "Level with Italy: {0}.",
   "Il periodo è troppo breve per un confronto fra due anni.": "The period is too short for a comparison between two years.",
 
@@ -1303,8 +1301,6 @@ export const EN: Readonly<Record<string, string>> = {
   "La spesa pubblica italiana è più alta che negli altri paesi UE?": "Is Italian public spending higher than in other EU countries?",
   "La spesa pubblica in rapporto al PIL dal 2000, l’Italia accanto all’UE-27 e agli altri paesi, e le voci in cui si concentra la differenza. Dati Eurostat.":
     "Public spending as a share of GDP since 2000, Italy alongside the EU-27 and the other countries, and the functions that account for the difference. Eurostat data.",
-  "L’UE-27 ha il dato dal {0}: prima c’è solo la linea dell’Italia, e quegli anni non entrano nel conto.":
-    "The EU-27 has data from {0}: before that there is only Italy’s line, and those years are not counted.",
   "Spesa delle amministrazioni pubbliche dei 27 paesi UE nel {0}, % del PIL (Eurostat), dalla quota più alta: la prima è la più alta, non la migliore. L’UE-27, in fondo, è un aggregato e non entra nell’ordine. (p): dato provvisorio.":
     "General government spending of the 27 EU countries in {0}, % of GDP (Eurostat), from the highest share: first means the highest, not the best. The EU-27, at the bottom, is an aggregate and is not ranked. (p): provisional value.",
   "Spesa pubblica, % del PIL (Eurostat); la differenza, Italia meno UE-27 in punti, è un calcolo del portale. Dall’anno più recente; «n.d.»: dato non pubblicato.":
@@ -1756,8 +1752,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}º su {1}": "No.\u00a0{0} of {1}",
   "Italia, {0}: tasse sugli utili delle società ogni 100\u00a0euro prodotti": "Italy, {0}: taxes on company profits per 100\u00a0euros produced",
   "Posto dell’Italia fra i {0} paesi dell’UE, {1}": "Italy’s place among the {0} EU countries, {1}",
-  "{0} quadratini, uno per paese: a sinistra dove tasse e contributi pesano di più, a destra dove pesano di meno.":
-    "{0} squares, one per country: on the left where taxes and contributions weigh most, on the right where they weigh least.",
   "Dal {0} al {1} era sotto in 1\u00a0anno su {2}.": "From {0} to {1} it was below in 1\u00a0year out of {2}.",
   "Dal {0} al {1} quello che l’Italia produce in un anno (il PIL) è cresciuto {2}{3}, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) {4}{5}.":
     "From {0} to {1} what Italy produces in a year (its GDP) grew by {2}{3}, once price rises are removed. In the European Union (EU), by {4}{5}.",
@@ -1768,8 +1762,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Non ancora tornata": "Not back yet",
   "Mai scesa sotto": "Never fell below",
   "Posto dell’Italia per crescita fra i {0} paesi dell’UE, dal {1} al {2}": "Italy’s place for growth among the {0} EU countries, from {1} to {2}",
-  "{0} quadratini, uno per paese: a sinistra dove la produzione è cresciuta di più, a destra dove è cresciuta di meno.":
-    "{0} squares, one per country: on the left where production grew most, on the right where it grew least.",
   "I trimestri confrontati sono {0} e {1}.": "The quarters compared are {0} and {1}.",
   "Periodi di governo in cui l’Italia è cresciuta meno dell’UE": "Government terms in which Italy grew less than the EU",
   "{0}, governo attuale": "{0}, current government",
@@ -1798,12 +1790,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} in Italia la spesa pubblica era di {1}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) di {2}\u00a0euro.":
     "In {0} public spending in Italy was {1}\u00a0euros for every 100\u00a0euros the country produces in a year (GDP). In the European Union (EU) it was {2}\u00a0euros.",
   "Italia, {0}: spesa pubblica ogni 100\u00a0euro prodotti": "Italy, {0}: public spending per 100\u00a0euros produced",
-  "{0} quadratini, uno per paese: a sinistra dove la spesa pubblica pesa di più, a destra dove pesa di meno.":
-    "{0} squares, one per country: on the left where public spending weighs most, on the right where it weighs least.",
   "Nel {0} era sotto.": "In {0} it was below.",
   "Nel {0} e nel {1} era sotto.": "In {0} and in {1} it was below.",
   "Dal {0} al {1} era sempre sotto.": "From {0} to {1} it was always below.",
-  "Italia dal {0} e UE dal {1}, fino al {2}": "Italy since {0} and the EU since {1}, up to {2}",
   "La differenza più grande, {0}: {1}": "The largest difference, {0}: {1}",
   "Come l’UE in ogni voce": "Same as the EU in every item",
   "come l’UE": "same as the EU",
@@ -1909,8 +1898,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, per abitante: entrate meno spese, {1}": "{0}, per resident: revenue minus spending, {1}",
   "Entrate meno spese per abitante del territorio scelto, anno per anno": "Revenue minus spending per resident of the selected territory, year by year",
   "Entrate meno spese per abitante": "Revenue minus spending per resident",
-  "Un quadratino: un territorio.": "One square: one territory.",
-  "Un quadratino: un territorio. Entrate e spese pari in {0}.": "One square: one territory. Revenue and spending equal in {0}.",
   "{0}: entrate più alte delle spese.": "{0}: revenue higher than spending.",
   "{0}: spese più alte delle entrate.": "{0}: spending higher than revenue.",
   "Un quadratino: {0}\u00a0euro per abitante.": "One square: {0}\u00a0euros per resident.",
@@ -1938,7 +1925,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: riscossi, ogni 100 euro di entrate previste": "{0}: collected, per 100 euros of forecast revenue",
   "non calcolabile": "cannot be calculated",
   "{0}\u00a0miliardi di euro previsti": "{0}\u00a0billion euros forecast",
-  "{0} riscossi: più del previsto, i quadratini sono tutti pieni": "{0} collected: more than forecast, every square is filled",
   "{0} riscossi": "{0} collected",
   "Le {0} categorie delle spese finali nel {1}, in miliardi di euro, dal non pagato più alto; senza il rimborso dei prestiti (categoria 61). Bilancio iniziale, autorizzazione definitiva e pagato dal rendiconto; il non pagato, definitivo meno pagato, e la differenza fra pagato e iniziale sono calcoli del portale sui valori pieni: rifatti sulle cifre arrotondate possono scostarsi di 0,1.":
     "The {0} categories of final spending in {1}, in billions of euros, from the highest unpaid amount; without loan repayments (category 61). Initial budget, final authorisation and payments from the final accounts; the unpaid amount, final minus paid, and the difference between paid and initial are portal calculations on the full values: redone on the rounded figures they can differ by 0.1.",
@@ -1947,8 +1933,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Final spending: euros paid within the year per 100 euros in the final authorisation, year by year",
   "Pagati ogni 100 euro autorizzati": "Paid per 100 euros authorised",
   "{0}, {1}: riscossi, ogni 100 euro previsti": "{0}, {1}: collected, per 100 euros forecast",
-  "Le {0} imposte che rendono di più. Un quadratino: 1 euro dei 100 previsti. Pieno: riscosso.":
-    "The {0} taxes that bring in the most. One square: 1 euro of the 100 forecast. Filled: collected.",
   "{0} su 100 previsti": "{0} of 100 forecast",
   "Imposte di registro e di bollo": "Registration and stamp duties",
   "In media, su tutti gli acquisti": "On average, across all purchases",
@@ -1989,10 +1973,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: coperti dalle entrate, ogni 100 euro di spese autorizzate": "{0}: covered by revenue, per 100 euros of authorised spending",
   "{0} di spese autorizzate": "{0} of authorised spending",
   "{0} di entrate previste": "{0} of expected revenue",
-  "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: restano da finanziare {3}, la differenza. I quadratini pieni sono le entrate divise per le spese, per 100, arrotondate all’unità: calcolo del portale.":
-    "In {0} authorised spending is {1} and expected revenue {2}: {3} is left to finance, the difference. The filled squares are revenue divided by spending, times 100, rounded to the unit: a portal calculation.",
-  "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: le entrate superano le spese di {3}, e tutti i quadratini sono pieni. Calcolo del portale.":
-    "In {0} authorised spending is {1} and expected revenue {2}: revenue exceeds spending by {3}, and all the squares are filled. A portal calculation.",
   "Gli altri {0} capitoli insieme": "The other {0} areas together",
   "{0}: il capitolo più grande, {1}": "{0}: the largest area, {1}",
   "Altre entrate: multe, dividendi, rimborsi": "Other revenue: fines, dividends, refunds",
@@ -2007,6 +1987,26 @@ export const EN: Readonly<Record<string, string>> = {
   "Fisco e rimborsi d’imposta": "Tax administration and tax refunds",
   "{0}: riscossi, ogni 100 euro accertati": "{0}: collected, per 100 euros assessed",
   "{0}\u00a0miliardi di euro accertati": "{0}\u00a0billion euros assessed",
-  "Entrate finali del rendiconto dello Stato {0} (titoli I, II e III, senza i nuovi prestiti): {1} accertati, {2} riscossi entro l’anno, di cui {3} già versati in Tesoreria. I quadratini pieni sono il riscosso diviso per l’accertato, per 100, arrotondato all’unità: calcolo del portale.":
-    "Final revenue in the State’s {0} final accounts (Titles I, II and III, without new borrowing): {1} assessed, {2} collected within the year, of which {3} already transferred to the Treasury. The filled squares are the collected amount divided by the assessed amount, times 100, rounded to the unit: a portal calculation."
+  "{0} non pagati entro l’anno": "{0} not paid within the year",
+  "{0} riscossi: più del previsto, la barra è tutta piena": "{0} collected: more than forecast, the bar is full",
+  "{0} non riscossi": "{0} not collected",
+  "Le {0} imposte che rendono di più.": "The {0} taxes that bring in the most.",
+  "Entrate finali del rendiconto dello Stato {0} (titoli I, II e III, senza i nuovi prestiti): {1} accertati, {2} riscossi entro l’anno, di cui {3} già versati in Tesoreria. La parte piena della barra è il riscosso diviso per l’accertato, per 100: calcolo del portale.":
+    "Final revenue in the State’s {0} final accounts (Titles I, II and III, without new borrowing): {1} assessed, {2} collected within the year, of which {3} already transferred to the Treasury. The filled part of the bar is the collected amount divided by the assessed amount, times 100: a portal calculation.",
+  "{0}\u00a0€ da finanziare": "€{0} left to finance",
+  "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: restano da finanziare {3}, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.":
+    "In {0} authorised spending is {1} and expected revenue {2}: {3} is left to finance, the difference. The filled part of the bar is revenue divided by spending, times 100: a portal calculation.",
+  "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: le entrate superano le spese di {3}, e la barra è tutta piena. Calcolo del portale.":
+    "In {0} authorised spending is {1} and expected revenue {2}: revenue exceeds spending by {3}, and the bar is full. A portal calculation.",
+  "{0} colonne, una per paese: più alta dove la spesa pubblica pesa di più.": "{0} columns, one per country: taller where public spending weighs more.",
+  "UE {0}": "EU {0}",
+  "{0} colonne, una per paese: più alta dove la produzione è cresciuta di più.": "{0} columns, one per country: taller where production grew more.",
+  "Una colonna: un territorio.": "One column: one territory.",
+  "Una colonna: un territorio. Entrate e spese pari in {0}.": "One column: one territory. Revenue and spending level in {0}.",
+  "{0} colonne, una per paese: più alta dove tasse e contributi pesano di più.":
+    "{0} columns, one per country: taller where taxes and contributions weigh more.",
+  "L’UE-27 ha il dato dal {0}: gli anni prima hanno solo il dato dell’Italia, non entrano nel conto e non hanno una colonna.":
+    "The EU-27 has data from {0}: earlier years have Italy’s figure only, are not counted and have no column.",
+  "L’UE-27 non ha ancora un dato dopo il {0} ({1}): quegli anni non hanno una colonna, perché un dato mancante non è uno zero.":
+    "The EU-27 has no figure yet after {0} ({1}): those years have no column, because a missing figure is not a zero."
 };

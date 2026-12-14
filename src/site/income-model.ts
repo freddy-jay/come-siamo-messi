@@ -22,7 +22,7 @@ import { INCOME_RANGES, classLimits, locateIncome, rangeClasses, rangeOf, type I
 import { countBounds, nationalBounds, type CountBounds, type IncomeCounts } from "./income-counts.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
 import { TILE_NAME_MIN_SHARE } from "./treemap.ts";
-import { unitRowWidths } from "./unit-grid.ts";
+import { scaleBarWidth } from "./scale-bars.ts";
 import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types.ts";
 
 // --- Conteggi con le celle nascoste -----------------------------------------------------------------
@@ -394,9 +394,9 @@ export function incomeWidths(data: IncomeSnapshot): Readonly<Record<string, stri
   if (shares === null) return null;
   const widths: Record<string, string> = {};
   for (const [index, row] of shares.entries()) {
-    const filled = unitRowWidths(`inc-age-${String(index + 1)}`, Math.round(row.known));
-    if (filled === null) return null;
-    Object.assign(widths, filled);
+    const fill = scaleBarWidth(Math.round(row.known), 100);
+    if (fill === null) return null;
+    widths[`inc-age-${String(index + 1)}-fill`] = fill;
   }
   return widths;
 }
@@ -423,7 +423,7 @@ export function incomeClasses(data: IncomeSnapshot): Readonly<Record<string, str
     classes[`inc-tile-${String(index + 1)}`] = `treemap-tile${index === ANSWER_RANGE ? " is-answer" : ""}${thin.includes(row) ? " is-unnamed" : ""}`;
   });
   shares.forEach((row, index) => {
-    classes[`inc-age-${String(index + 1)}-block`] = row === best ? "unit-block is-answer" : "unit-block is-context";
+    classes[`inc-age-${String(index + 1)}-block`] = row === best ? "scale-bar is-answer" : "scale-bar";
   });
   return classes;
 }

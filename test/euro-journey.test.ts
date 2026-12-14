@@ -462,11 +462,7 @@ void test("i tre stipendi: ognuno con il carrello arrotondato come nella prima d
     const gross = earningsFor(findCase(data, id), year).gross;
     assert.equal(texts[`journey-case-${index + 1}-value`], `${must(residuals[index], id)}\u00a0€`);
     assert.ok(must(texts[`journey-case-${index + 1}-name`], id).includes(`${integer.format(gross)}\u00a0€ lordi l’anno`), id);
-    const filled = [1, 2, 3, 4].reduce(
-      (sum, row) => sum + (Number.parseFloat(must(widths[`journey-case-${index + 1}-row-${row}`], "riga")) / 100) * UNIT_COLUMNS,
-      0
-    );
-    assert.equal(Math.round(filled), residuals[index], `${id}: i quadratini pieni sono la cifra`);
+    assert.equal(widths[`journey-case-${index + 1}-fill`], `${must(residuals[index], id)}%`, `${id}: la barra è lunga quanto la cifra, sulla scala da 0 a 100`);
   });
   assert.equal(texts["journey-case-2-value"], texts["journey-cart-count"]?.replace(" nel carrello", ""), "lo stipendio medio ha la cifra della prima domanda");
   assert.equal(texts["journey-cases-value"], `Da ${residuals[0]} a ${must(residuals.at(-1), "alto")}\u00a0€`);
@@ -538,17 +534,19 @@ void test("le tasse dentro i prezzi: la media per prima, poi dal prezzo con più
   assert.deepEqual(others, ["fuel", "goods", "bar", "food"], "oggi: benzina, IVA ordinaria, ridotta, minima");
   order.forEach((basket, index) => {
     assert.equal(texts[`journey-basket-${index + 1}-value`], `${tenths.format(share(basket))}\u00a0€`, basket);
-    const filled = [1, 2, 3, 4].reduce(
-      (sum, row) => sum + (Number.parseFloat(must(widths[`journey-basket-${index + 1}-row-${row}`], "riga")) / 100) * UNIT_COLUMNS,
-      0
+    assert.equal(
+      widths[`journey-basket-${index + 1}-fill`],
+      `${Math.round(share(basket) * 10) / 10}%`,
+      `${basket}: la barra è lunga quanto la cifra stampata, sulla scala da 0 a 100`
     );
-    assert.equal(Math.round(filled), Math.round(share(basket)), `${basket}: i quadratini pieni sono la quota arrotondata`);
   });
   assert.equal(texts["journey-basket-1-name"], "In media, su tutti gli acquisti");
   assert.equal(texts["journey-baskets-value"], texts["journey-basket-1-value"], "la risposta è la media");
   assert.equal(texts["journey-baskets-missing"], "");
   const classes = must(journeyClasses(data), "classi");
-  for (let index = 1; index <= BASKET_IDS.length; index += 1) assert.equal(classes[`journey-basket-${index}`], "unit-block is-context");
+  // La media è la risposta (in primario), gli altri prezzi in grigio.
+  for (let index = 1; index <= BASKET_IDS.length; index += 1)
+    assert.equal(classes[`journey-basket-${index}`], index === 1 ? "scale-bar is-answer" : "scale-bar");
   // La tabella ha lo stesso ordine del disegno, con quanto resterebbe nel carrello in ogni scenario.
   const tables = must(journeyTables(t, "it-IT", data), "tabelle");
   assert.deepEqual(
@@ -561,8 +559,8 @@ void test("le tasse dentro i prezzi: la media per prima, poi dal prezzo con più
   assert.equal(missing["journey-basket-2-name"], "Vestiti e telefono", "senza la benzina il secondo blocco è il successivo");
   assert.equal(missing["journey-basket-5-name"], "");
   assert.equal(missing["journey-basket-5-value"], "");
-  assert.equal(missingWidths["journey-basket-5-row-1"], "0%");
-  assert.equal(journeyClasses(withoutFuel)?.["journey-basket-5"], "unit-block is-missing-row");
+  assert.equal(missingWidths["journey-basket-5-fill"], "0%");
+  assert.equal(journeyClasses(withoutFuel)?.["journey-basket-5"], "scale-bar is-missing-row");
   assert.match(must(missing["journey-baskets-missing"], "nota"), /^Dato non disponibile per il \d{4}: Benzina\.$/);
   assert.equal(litreIn(withoutFuel, year), null);
 });

@@ -25,14 +25,13 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=331">
-    <link rel="stylesheet" href="/styles.css?v=331">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=332">
+    <link rel="stylesheet" href="/styles.css?v=332">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
-    <link rel="preload" href="/vendor/echarts.min.js?echarts=6.1.0" as="script" fetchpriority="low">
     <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -79,19 +78,15 @@
           <p class="thread-question">Domanda 1 di 4</p>
           <div class="playground-answer"><div><span data-lead="eu-level-label">Italia, 2024: spesa pubblica ogni 100 euro prodotti</span><b data-lead="eu-level-value">50,4 €</b></div></div>
           <div class="chart-panel">
-            <div data-lead-class="eu-level-strip" class="dot-strip has-gap-row">
-              <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="eu-level-gap-start" style="width:81.3%"></span><span class="dot-strip-gap-bar" data-lead-width="eu-level-gap" style="width:2.7%"></span></span>
-              <p class="dot-strip-gap-label"><span data-lead-width="eu-level-gap-start" style="width:81.3%"></span><b data-lead="eu-level-gap-value">1,6 € in più dell’UE</b></p>
-              <ol class="dot-strip-marks" aria-label="Euro di spesa pubblica ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
-                <li class="dot-strip-mark is-answer" data-lead-width="eu-level-it" style="width:84%"><span class="dot-strip-label"><span class="dot-strip-name">Italia</span> <b data-lead="eu-level-it-value">50,4 €</b></span></li>
-                <li class="dot-strip-mark is-aggregate" data-lead-width="eu-level-eu" style="width:81.3%"><span class="dot-strip-label"><span class="dot-strip-name">UE</span> <b data-lead="eu-level-eu-value">48,8 €</b></span></li>
-              </ol>
-            </div>
+            <ol data-lead-class="eu-level-strip" class="scale-bars is-pair" data-reveal aria-label="Euro di spesa pubblica ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italia</span> <span class="scale-bar-value" data-lead="eu-level-it-value">50,4 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="eu-level-gap-start" style="width:81.3%"></span><span class="scale-bar-gap" data-lead-width="eu-level-gap" style="width:2.7%"></span></span><p class="scale-bar-note"><span data-lead-width="eu-level-gap-start" style="width:81.3%"></span><b data-lead="eu-level-gap-value">1,6 € in più dell’UE</b></p></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">UE</span> <span class="scale-bar-value" data-lead="eu-level-eu-value">48,8 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="eu-level-eu" style="width:81.3%"></span></span></li>
+            </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="eu-level-scale-mid">30</span><span data-lead="eu-level-scale-high">60 €</span></p><p class="chart-axis-title">Euro di spesa pubblica ogni 100 euro prodotti dal paese</p></div>
           </div>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body"><p>Eurostat, gov_10a_exp: spesa totale (voce TE) delle amministrazioni pubbliche (settore S13), in percentuale del PIL (PC_GDP), ogni anno. Qui contano Stato, regioni, comuni ed enti di previdenza insieme: il bilancio dello Stato delle altre pagine segue regole diverse e copre solo una parte di questa spesa. Il portale prende l’ultimo anno che hanno tutti i 27 paesi e l’UE-27. L’UE, con il cerchio vuoto, è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia; sono i 27 Stati di oggi (UE-27), anche per gli anni in cui l’Unione ne contava meno.</p><p>Gli «euro ogni 100 euro prodotti» sono la percentuale del PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno) che Eurostat pubblica, detta in euro. È un rapporto fra due grandezze, non una parte di ciò che si produce: la spesa comprende anche pensioni e altri trasferimenti alle famiglie. La cifra sul tratto fra i due cerchi è la differenza fra le due percentuali: calcolo del portale. Spendere di più non significa avere servizi migliori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Eurostat, gov_10a_exp: spesa totale (voce TE) delle amministrazioni pubbliche (settore S13), in percentuale del PIL (PC_GDP), ogni anno. Qui contano Stato, regioni, comuni ed enti di previdenza insieme: il bilancio dello Stato delle altre pagine segue regole diverse e copre solo una parte di questa spesa. Il portale prende l’ultimo anno che hanno tutti i 27 paesi e l’UE-27. L’UE è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia; sono i 27 Stati di oggi (UE-27), anche per gli anni in cui l’Unione ne contava meno.</p><p>Gli «euro ogni 100 euro prodotti» sono la percentuale del PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno) che Eurostat pubblica, detta in euro. È un rapporto fra due grandezze, non una parte di ciò che si produce: la spesa comprende anche pensioni e altri trasferimenti alle famiglie. La cifra sotto la barra dell’Italia è la differenza fra le due percentuali: calcolo del portale. Spendere di più non significa avere servizi migliori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -103,16 +98,16 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="paesi-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="eu-countries-label">Posto dell’Italia fra i 27 paesi dell’UE, 2024</span><b data-lead="eu-countries-value">5º su 27</b></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key" data-lead="eu-rank-key">27 quadratini, uno per paese: a sinistra dove la spesa pubblica pesa di più, a destra dove pesa di meno.</p>
-              <div class="rank-strip" data-reveal>
+              <p class="unit-key" data-lead="eu-rank-key">27 colonne, una per paese: più alta dove la spesa pubblica pesa di più.</p>
+              <div class="rank-strip is-columns" data-reveal>
                 <p class="rank-strip-ends"><span><span data-lead="eu-rank-top-name">Finlandia</span> <b data-lead="eu-rank-top-value">57,7 €</b></span><span><span data-lead="eu-rank-bottom-name">Irlanda</span> <b data-lead="eu-rank-bottom-value">22,4 €</b></span></p>
-                <ol class="rank-strip-cells" aria-label="I 27 paesi dell’Unione europea in ordine, da quello con la spesa pubblica più alta in rapporto al PIL a quello con la più bassa: un quadratino per paese, quello dell’Italia è colorato"><li data-lead-class="eu-rank-cell-1" class="rank-cell"></li><li data-lead-class="eu-rank-cell-2" class="rank-cell"></li><li data-lead-class="eu-rank-cell-3" class="rank-cell"></li><li data-lead-class="eu-rank-cell-4" class="rank-cell"></li><li data-lead-class="eu-rank-cell-5" class="rank-cell is-answer"></li><li data-lead-class="eu-rank-cell-6" class="rank-cell"></li><li data-lead-class="eu-rank-cell-7" class="rank-cell"></li><li data-lead-class="eu-rank-cell-8" class="rank-cell"></li><li data-lead-class="eu-rank-cell-9" class="rank-cell"></li><li data-lead-class="eu-rank-cell-10" class="rank-cell"></li><li data-lead-class="eu-rank-cell-11" class="rank-cell"></li><li data-lead-class="eu-rank-cell-12" class="rank-cell"></li><li data-lead-class="eu-rank-cell-13" class="rank-cell"></li><li data-lead-class="eu-rank-cell-14" class="rank-cell"></li><li data-lead-class="eu-rank-cell-15" class="rank-cell"></li><li data-lead-class="eu-rank-cell-16" class="rank-cell"></li><li data-lead-class="eu-rank-cell-17" class="rank-cell"></li><li data-lead-class="eu-rank-cell-18" class="rank-cell"></li><li data-lead-class="eu-rank-cell-19" class="rank-cell"></li><li data-lead-class="eu-rank-cell-20" class="rank-cell"></li><li data-lead-class="eu-rank-cell-21" class="rank-cell"></li><li data-lead-class="eu-rank-cell-22" class="rank-cell"></li><li data-lead-class="eu-rank-cell-23" class="rank-cell"></li><li data-lead-class="eu-rank-cell-24" class="rank-cell"></li><li data-lead-class="eu-rank-cell-25" class="rank-cell"></li><li data-lead-class="eu-rank-cell-26" class="rank-cell"></li><li data-lead-class="eu-rank-cell-27" class="rank-cell"></li></ol>
+                <div class="rank-columns"><ol class="rank-strip-cells" aria-label="I 27 paesi dell’Unione europea in ordine, da quello con la spesa pubblica più alta in rapporto al PIL a quello con la più bassa: una colonna per paese, alta quanto il suo valore, su una scala che parte da zero; quella dell’Italia è colorata e una linea tratteggiata segna l’Unione europea"><li data-lead-class="eu-rank-cell-1" class="rank-cell" data-lead-height="eu-rank-cell-1" style="height:100%"></li><li data-lead-class="eu-rank-cell-2" class="rank-cell" data-lead-height="eu-rank-cell-2" style="height:99.3%"></li><li data-lead-class="eu-rank-cell-3" class="rank-cell" data-lead-height="eu-rank-cell-3" style="height:95.7%"></li><li data-lead-class="eu-rank-cell-4" class="rank-cell" data-lead-height="eu-rank-cell-4" style="height:93.8%"></li><li data-lead-class="eu-rank-cell-5" class="rank-cell is-answer" data-lead-height="eu-rank-cell-5" style="height:87.3%"></li><li data-lead-class="eu-rank-cell-6" class="rank-cell" data-lead-height="eu-rank-cell-6" style="height:86.7%"></li><li data-lead-class="eu-rank-cell-7" class="rank-cell" data-lead-height="eu-rank-cell-7" style="height:85.6%"></li><li data-lead-class="eu-rank-cell-8" class="rank-cell" data-lead-height="eu-rank-cell-8" style="height:85.6%"></li><li data-lead-class="eu-rank-cell-9" class="rank-cell" data-lead-height="eu-rank-cell-9" style="height:83.5%"></li><li data-lead-class="eu-rank-cell-10" class="rank-cell" data-lead-height="eu-rank-cell-10" style="height:83.2%"></li><li data-lead-class="eu-rank-cell-11" class="rank-cell" data-lead-height="eu-rank-cell-11" style="height:82.3%"></li><li data-lead-class="eu-rank-cell-12" class="rank-cell" data-lead-height="eu-rank-cell-12" style="height:82%"></li><li data-lead-class="eu-rank-cell-13" class="rank-cell" data-lead-height="eu-rank-cell-13" style="height:81.6%"></li><li data-lead-class="eu-rank-cell-14" class="rank-cell" data-lead-height="eu-rank-cell-14" style="height:81.1%"></li><li data-lead-class="eu-rank-cell-15" class="rank-cell" data-lead-height="eu-rank-cell-15" style="height:80.6%"></li><li data-lead-class="eu-rank-cell-16" class="rank-cell" data-lead-height="eu-rank-cell-16" style="height:79%"></li><li data-lead-class="eu-rank-cell-17" class="rank-cell" data-lead-height="eu-rank-cell-17" style="height:78.9%"></li><li data-lead-class="eu-rank-cell-18" class="rank-cell" data-lead-height="eu-rank-cell-18" style="height:76.9%"></li><li data-lead-class="eu-rank-cell-19" class="rank-cell" data-lead-height="eu-rank-cell-19" style="height:76.3%"></li><li data-lead-class="eu-rank-cell-20" class="rank-cell" data-lead-height="eu-rank-cell-20" style="height:75%"></li><li data-lead-class="eu-rank-cell-21" class="rank-cell" data-lead-height="eu-rank-cell-21" style="height:74.4%"></li><li data-lead-class="eu-rank-cell-22" class="rank-cell" data-lead-height="eu-rank-cell-22" style="height:73.5%"></li><li data-lead-class="eu-rank-cell-23" class="rank-cell" data-lead-height="eu-rank-cell-23" style="height:68.3%"></li><li data-lead-class="eu-rank-cell-24" class="rank-cell" data-lead-height="eu-rank-cell-24" style="height:67.9%"></li><li data-lead-class="eu-rank-cell-25" class="rank-cell" data-lead-height="eu-rank-cell-25" style="height:66.4%"></li><li data-lead-class="eu-rank-cell-26" class="rank-cell" data-lead-height="eu-rank-cell-26" style="height:64.6%"></li><li data-lead-class="eu-rank-cell-27" class="rank-cell" data-lead-height="eu-rank-cell-27" style="height:38.8%"></li></ol><span class="rank-reference" data-lead-height="eu-rank-eu" style="height:84.6%"><span data-lead="eu-rank-eu-label">UE 48,8 €</span></span></div>
                 <p data-lead-class="eu-rank-pick" class="rank-strip-pick"><span data-lead-width="eu-rank-pick-offset" style="width:14.8%"></span><span class="rank-pick-label"><span data-lead="eu-rank-italy-name">Italia</span> <b data-lead="eu-rank-italy-value">50,4 €</b></span></p>
               </div>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Stessa serie Eurostat (gov_10a_exp, TE, S13, PC_GDP), stesso anno per tutti: l’ultimo che hanno i 27 paesi e l’UE-27. Se un paese non ha ancora l’ultimo anno, il confronto resta su quello prima per tutti. La fila ha un quadratino per paese, dal rapporto più alto al più basso; a parità di valore l’ordine segue la sigla del paese. Primo vuol dire rapporto più alto, non migliore né peggiore. Gli euro sono la percentuale del PIL detta in euro ogni 100 euro prodotti. La tabella ha tutti i 27 paesi; l’UE-27 è un aggregato e non entra nell’ordine. <span data-lead="eu-countries-level"></span> <span data-lead="eu-countries-flags">Per Eurostat il dato può ancora cambiare (provvisorio, «p»): Francia, Belgio, Germania, Slovacchia, Spagna e Portogallo.</span></p><div data-europe-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Stessa serie Eurostat (gov_10a_exp, TE, S13, PC_GDP), stesso anno per tutti: l’ultimo che hanno i 27 paesi e l’UE-27. Se un paese non ha ancora l’ultimo anno, il confronto resta su quello prima per tutti. La fila ha una colonna per paese, dal rapporto più alto al più basso, tutte sulla stessa scala che parte da zero; la linea tratteggiata è l’UE-27; a parità di valore l’ordine segue la sigla del paese. Primo vuol dire rapporto più alto, non migliore né peggiore. Gli euro sono la percentuale del PIL detta in euro ogni 100 euro prodotti. La tabella ha tutti i 27 paesi; l’UE-27 è un aggregato e non entra nell’ordine. <span data-lead="eu-countries-level"></span> <span data-lead="eu-countries-flags">Per Eurostat il dato può ancora cambiare (provvisorio, «p»): Francia, Belgio, Germania, Slovacchia, Spagna e Portogallo.</span></p><div data-europe-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -120,10 +115,14 @@
           <p class="thread-question">Domanda 3 di 4</p>
           <h2 id="storia-title">È sempre stata sopra l’UE?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="eu-history-label">Italia dal 2000 e UE dal 2010, fino al 2024</span><b data-lead="eu-history-value">Sopra l’UE dal 2012</b><small data-lead="eu-history-note">Nel 2010 e nel 2011 era sotto.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="eu-history-label">Italia e UE, dal 2010 al 2024</span><b data-lead="eu-history-value">Sopra l’UE dal 2012</b><small data-lead="eu-history-note">Nel 2010 e nel 2011 era sotto.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <h3>Euro di spesa pubblica ogni 100 euro prodotti</h3>
-              <div class="stage-echart chart-panel-chart" id="europe-history-chart" data-reveal role="img" aria-label="Spesa pubblica dell’Italia dal 2000 e dell’Unione europea dal 2010, anno per anno, in euro ogni 100 euro di PIL, su una scala che parte da zero. I valori sono nella tabella dei dettagli."></div>
+              <p class="unit-key">Una colonna per anno: di quanto l’Italia supera l’UE. Sotto la riga: di quanto è sotto.</p>
+              <div class="rank-strip is-columns is-signed" data-reveal>
+                <p class="rank-strip-ends"><span data-lead="eu-history-first-gap">0,9 € in meno dell’UE</span><span data-lead="eu-history-last-gap">1,6 € in più dell’UE</span></p>
+                <div class="rank-columns" id="europe-history-chart" role="img" aria-label="Differenza fra la spesa pubblica dell’Italia e quella dell’Unione europea, anno per anno, in euro ogni 100 euro di PIL: una colonna per anno, sopra la riga dello zero quando l’Italia è sopra l’UE, sotto quando è sotto. I valori sono nella tabella dei dettagli."></div>
+              </div>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span data-lead="eu-history-first-year">2010</span><span data-lead="eu-history-last-year">2024</span></p><p class="chart-axis-title">Italia meno UE, in euro ogni 100 euro prodotti</p></div>
             </div></div>
             <details class="card-details">
               <summary>I valori, anno per anno</summary>
@@ -131,7 +130,7 @@
             </details>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Stessa serie Eurostat (gov_10a_exp, TE, S13, PC_GDP), anno per anno: la percentuale del PIL, detta in euro ogni 100 euro prodotti. Il portale conta gli anni in cui ci sono il dato italiano e quello dell’UE-27 e guarda da quale anno l’Italia è sopra senza interruzioni, sui valori a un decimale: alla pari non conta come sopra. Nessun anno è interpolato: dove manca un dato la linea si ferma, non scende a zero, e la tabella scrive «n.d.». Il grafico descrive i valori, non le loro cause. <span data-lead="eu-history-missing">L’UE-27 ha il dato dal 2010: prima c’è solo la linea dell’Italia, e quegli anni non entrano nel conto.</span></p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Stessa serie Eurostat (gov_10a_exp, TE, S13, PC_GDP), anno per anno: la percentuale del PIL, detta in euro ogni 100 euro prodotti. Il portale conta gli anni in cui ci sono il dato italiano e quello dell’UE-27 e guarda da quale anno l’Italia è sopra senza interruzioni, sui valori a un decimale: alla pari non conta come sopra. Nessun anno è interpolato: dove manca un dato la linea si ferma, non scende a zero, e la tabella scrive «n.d.». Il grafico descrive i valori, non le loro cause. <span data-lead="eu-history-missing">L’UE-27 ha il dato dal 2010: gli anni prima hanno solo il dato dell’Italia, non entrano nel conto e non hanno una colonna.</span></p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -203,14 +202,18 @@
         "/europe-model.js",
         "/europe-page-model.js",
         "/europe-page.js",
+        "/gap-columns.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
+        "/rank-columns.js",
         "/reveal.js",
+        "/scale-bars.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=331" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=332" }));
     </script>
     <!-- caricatore:fine -->
   </body>

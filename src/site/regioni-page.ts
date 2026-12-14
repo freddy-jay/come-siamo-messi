@@ -18,6 +18,7 @@ import {
   historySeries,
   rankingCsv,
   regionsClasses,
+  regionsHeights,
   regionsTables,
   regionsTexts,
   regionsWidths,
@@ -38,7 +39,12 @@ const PARAM = "regione";
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello che
 // dice lo snapshot (SITO-03).
 function renderTexts(data: TerritorialAccountsSnapshot, code: string): void {
-  writeLeads({ texts: regionsTexts(t, LOCALE_TAG, data, code), widths: regionsWidths(data, code), classes: regionsClasses(data) });
+  writeLeads({
+    texts: regionsTexts(t, LOCALE_TAG, data, code),
+    widths: regionsWidths(data, code),
+    heights: regionsHeights(data),
+    classes: regionsClasses(data)
+  });
 }
 
 // Una tabella dei dettagli, come su /previsto-e-speso: la prima colonna nomina la riga, le altre sono le

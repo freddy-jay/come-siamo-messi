@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=331">
-    <link rel="stylesheet" href="/styles.css?v=331">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=332">
+    <link rel="stylesheet" href="/styles.css?v=332">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -79,15 +79,15 @@
           <h2 id="da-finanziare-title">Le entrate bastano per le spese?</h2>
           <div class="playground-answer"><div><span data-lead="home-gap-label">2025: coperti dalle entrate, ogni 100 euro di spese autorizzate</span><b data-lead="home-gap-value">80,1 €</b></div></div>
           <div class="chart-panel">
-            <p class="unit-key">Un quadratino: 1 euro dei 100 di spese autorizzate. Pieno: coperto dalle entrate previste.</p>
-            <ol class="unit-blocks" data-reveal aria-label="Entrate previste ogni 100 euro di spese autorizzate: i quadratini pieni su 100">
-              <li class="unit-block is-answer"><p class="unit-head"><span class="unit-name" data-lead="home-cover-spending">941,6 miliardi di euro di spese autorizzate</span> <span class="unit-count" data-lead="home-cover-revenue">754,6 di entrate previste</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"><span class="unit-fill" data-lead-width="home-cover-row-1" style="width:80%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="home-cover-row-2" style="width:80%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="home-cover-row-3" style="width:80%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="home-cover-row-4" style="width:80%"></span></span></span></li>
+            <ol class="scale-bars is-share" data-reveal aria-label="Entrate previste ogni 100 euro di spese autorizzate: la parte piena della barra, e tratteggiata quella da finanziare">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="home-cover-spending">941,6 miliardi di euro di spese autorizzate</span> <span class="scale-bar-value" data-lead="home-cover-revenue">754,6 di entrate previste</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note" data-lead="home-cover-rest">19,9 € da finanziare</p></li>
             </ol>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100 €</span></p><p class="chart-axis-title">Euro di entrate previste ogni 100 euro di spese autorizzate</p></div>
           </div>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
             <div class="card-details-body">
-              <p data-lead="home-cover-detail">Nel 2025 le spese autorizzate sono 941,6 mld € e le entrate previste 754,6 mld €: restano da finanziare 186,9 mld €, la differenza. I quadratini pieni sono le entrate divise per le spese, per 100, arrotondate all’unità: calcolo del portale.</p>
+              <p data-lead="home-cover-detail">Nel 2025 le spese autorizzate sono 941,6 mld € e le entrate previste 754,6 mld €: restano da finanziare 186,9 mld €, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.</p>
               <p>Non è il deficit di cui parlano i giornali: quello lo calcola Eurostat su tutta la pubblica amministrazione, con altre regole.</p>
               <p>«Da finanziare» è il saldo netto da finanziare del rendiconto: le spese finali autorizzate meno le entrate finali previste, tutte e due previsioni definitive. Lo Stato lo copre con nuovi prestiti, cioè emettendo titoli del debito.</p>
               <p data-lead="account-per-head">circa 15.970 € di spese autorizzate per abitante · calcolo del portale</p>
@@ -221,14 +221,14 @@
         "/leads.js",
         "/page-start.js",
         "/reveal.js",
+        "/scale-bars.js",
         "/series-break.js",
         "/text.js",
         "/theme.js",
         "/treemap.js",
-        "/types.js",
-        "/unit-grid.js"
+        "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=331" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=332" }));
     </script>
     <!-- caricatore:fine -->
   </body>

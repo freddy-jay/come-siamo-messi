@@ -302,9 +302,8 @@ void test("le frasi, le altezze, le larghezze e le classi della pagina vengono d
     const group = must(data.groups[index], "età");
     const [low, high] = countBounds(group, above);
     assert.deepEqual(row.share, [(low / group.total) * 100, (high / group.total) * 100]);
-    // I quadratini pieni sono la quota arrotondata all'unità, per colonne di quattro.
-    const filled = [1, 2, 3, 4].reduce((sum, line) => sum + parseFloat(must(widths[`inc-age-${String(index + 1)}-row-${String(line)}`], "riga")) / 4, 0);
-    assert.equal(Math.round(filled), Math.round(row.known), row.key);
+    // La barra è la quota arrotondata all'unità, come la cifra stampata, sulla scala da 0 a 100.
+    assert.equal(widths[`inc-age-${String(index + 1)}-fill`], `${String(Math.round(row.known))}%`, row.key);
     // Solo celle pubblicate: mai più del minimo certo.
     assert.ok(row.known <= row.share[0] + 1e-9, row.key);
     assert.match(must(texts[`inc-age-${String(index + 1)}-value`], "cifra"), /^\d+(–\d+)? su 100$/);
@@ -313,7 +312,7 @@ void test("le frasi, le altezze, le larghezze e le classi della pagina vengono d
   // Una sola età ha il colore della risposta: quella con la quota più alta, e la cifra grande è la sua.
   const best = shares.reduce((top, row) => (row.known > top.known ? row : top));
   shares.forEach((row, index) => {
-    assert.equal(classes[`inc-age-${String(index + 1)}-block`], row === best ? "unit-block is-answer" : "unit-block is-context");
+    assert.equal(classes[`inc-age-${String(index + 1)}-block`], row === best ? "scale-bar is-answer" : "scale-bar");
   });
   assert.equal(texts["inc-age-value"], must(texts[`inc-age-${String(shares.indexOf(best) + 1)}-value`], "cifra").replace(" su 100", ""));
   assert.match(must(texts["inc-age-label"], "etichetta"), /hanno dichiarato più di 20\.000\u00a0€$/);

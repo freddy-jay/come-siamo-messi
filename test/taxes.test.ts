@@ -213,20 +213,20 @@ void test("le cinque fasce: rapporti di totali, quote sui totali ufficiali, ness
   const classes = must(taxesClasses(data), "classi");
   assert.deepEqual(
     [1, 2, 3, 4, 5].map(n => classes[`tax-band-${String(n)}-block`]),
-    ["unit-block is-context", "unit-block is-context", "unit-block is-context", "unit-block is-context", "unit-block is-answer"],
+    ["scale-bar", "scale-bar", "scale-bar", "scale-bar", "scale-bar is-answer"],
     "la fascia con il rapporto più alto è la risposta"
   );
-  // I quadratini pieni di ogni fascia: il rapporto arrotondato all'unità (7, 15, 21, 27, 34).
+  // Una barra per fascia sulla stessa scala da zero: il limite è la cifra tonda che contiene il rapporto
+  // più alto (40), scritto in fondo alla scala con la sua metà, e ogni barra è il rapporto su quel limite.
+  assert.deepEqual([texts["tax-bands-scale-mid"], texts["tax-bands-scale-high"]], ["20", "40\u00a0€"]);
   const widths = must(taxesWidths(data), "larghezze");
-  const filled = (n: number): number =>
-    [1, 2, 3, 4].reduce((sum, row) => sum + Number.parseFloat(must(widths[`tax-band-${String(n)}-row-${String(row)}`], "riga")) / 4, 0);
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(n => Math.round(filled(n))),
-    figures.bands.map(band => Math.round(band.ratio ?? NaN))
+    [1, 2, 3, 4, 5].map(n => widths[`tax-band-${String(n)}-fill`]),
+    figures.bands.map(band => `${String(Math.round(((band.ratio ?? NaN) / 40) * 1000) / 10)}%`)
   );
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(n => Math.round(filled(n))),
-    [7, 15, 21, 27, 34]
+    [1, 2, 3, 4, 5].map(n => widths[`tax-band-${String(n)}-fill`]),
+    ["16.7%", "36.5%", "53%", "67.4%", "85.4%"]
   );
 });
 
@@ -239,7 +239,8 @@ void test("una fascia senza reddito positivo non si disegna e non diventa uno ze
   const texts = must(taxesTexts(it, "it-IT", changed), "testi");
   assert.equal(texts["tax-band-1-value"], "");
   assert.match(must(texts["tax-bands-missing"], "nota"), /non compaiono nel disegno/);
-  assert.equal(must(taxesClasses(changed), "classi")["tax-band-1-block"], "unit-block is-missing-row");
+  assert.equal(must(taxesClasses(changed), "classi")["tax-band-1-block"], "scale-bar is-missing-row");
+  assert.equal(must(taxesWidths(changed), "larghezze")["tax-band-1-fill"], "0%", "nessuna barra per la fascia senza rapporto");
   assert.doesNotMatch(Object.values(texts).join(" "), /n\.d\.|NaN|Infinity/);
 });
 
@@ -257,15 +258,13 @@ void test("da chi viene l'IRPEF: su 100 persone e su 100 euro di IRPEF, la parte
   const texts = must(taxesTexts(it, "it-IT", data), "testi");
   assert.equal(plain(texts["tax-shares-label"]), "Su 100 euro di IRPEF nel 2024, vengono da chi ha dichiarato oltre 50.000 euro");
   assert.equal(texts["tax-shares-value"], "44,8\u00a0€");
-  // Ogni riquadro dice che cosa sono i suoi quadratini pieni.
+  // Ogni barra dice che cosa è la sua parte piena.
   assert.equal(plain(texts["tax-top-people-value"]), "7,7 oltre 50.000 euro");
   assert.equal(plain(texts["tax-top-tax-value"]), "44,8 € vengono da loro");
-  // I quadratini pieni sono le due quote arrotondate all'unità: 8 persone su 100, 45 euro su 100.
+  // Due barre intere, ognuna vale 100: la parte piena è la quota con un decimale, come la cifra scritta.
   const widths = must(taxesWidths(data), "larghezze");
-  const filled = (prefix: string): number =>
-    [1, 2, 3, 4].reduce((sum, row) => sum + Number.parseFloat(must(widths[`${prefix}-row-${String(row)}`], "riga")) / 4, 0);
-  assert.equal(Math.round(filled("tax-top-people")), 8);
-  assert.equal(Math.round(filled("tax-top-tax")), 45);
+  assert.equal(widths["tax-top-people-fill"], "7.7%");
+  assert.equal(widths["tax-top-tax-fill"], "44.8%");
   assert.equal(figures.total.netTax - figures.classTaxSum, 3, "scarto ufficiale di 3.000 euro");
   assert.match(must(texts["tax-shares-rounding"], "nota"), /3.000/);
 });

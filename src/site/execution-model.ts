@@ -2,7 +2,7 @@
 // risposto con gli euro pagati entro l'anno ogni 100 euro di spese finali autorizzate in via definitiva
 // nell'ultimo rendiconto, poi quattro domande che si seguono, ognuna con la sua forma: gli altri anni (una
 // linea), quello che non è stato pagato, per categoria di spesa (fasce in proporzione), le entrate
-// riscosse ogni 100 previste (quadratini) e le tipologie di imposta da cui viene lo scarto (righe con il
+// riscosse ogni 100 previste (una barra intera con il tratto che manca) e le tipologie di imposta da cui viene lo scarto (righe con il
 // segno). Frasi, cifre, larghezze, altezze e classi escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati (src/site/execution-page.ts) e
 // test/execution.test.ts controlla che dicano quello che dice lo snapshot. Foglia senza DOM.
@@ -24,7 +24,7 @@ import { executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotal
 import { compactMoney, moneyFormatters, type MoneyFormatters } from "./leads.ts";
 import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import { rowNamed, sideShare, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
-import { unitRowWidths } from "./unit-grid.ts";
+import { shareBar, shareBarWidths } from "./scale-bars.ts";
 import type { CsvFile } from "./csv.ts";
 import type { BudgetExecutionYear, ExecutionSnapshot, RevenueCollectionYear, Translate } from "./types.ts";
 
@@ -32,7 +32,8 @@ import type { BudgetExecutionYear, ExecutionSnapshot, RevenueCollectionYear, Tra
 const EXCLUDED_SPENDING_CODE = "61";
 const EXCLUDED_REVENUE_CODE = "4";
 // I riquadri delle imposte: le due imposte con il riscosso più alto (oggi IRPEF e IVA), quelle che tutti
-// conoscono, ognuna con i suoi 100 quadratini come la quarta domanda; la tabella le ha tutte. Le file di
+// conoscono, ognuna con la sua barra di 100 come la quarta domanda (dal 14 dicembre 2026: i due riquadri
+// di 100 quadratini, a 92 e 96, sembravano uguali); la tabella le ha tutte. Le file di
 // quadratini da un miliardo con la differenza dal previsto (le più grandi, i due estremi, poi queste due)
 // restavano non capite da uno o due lettori su sette a ogni giro; la forma già letta nella pagina no.
 export const SHOWN_TAXES = 2;
@@ -366,6 +367,12 @@ function perHundred(t: Translate, w: Words, value: number): string {
   return t`${w.one.format(value)}\u00a0€`;
 }
 
+// Quello che manca a 100 sotto la barra di una quota (shareBar: sulle cifre stampate): niente scritta
+// quando la barra è tutta piena o la quota non c'è.
+function missing(share: number | null): number {
+  return share === null ? 0 : (shareBar(share)?.rest ?? 0);
+}
+
 function spendingTexts(t: Translate, w: Words, figures: SpendingFigures): Record<string, string> {
   return {
     "exec-lead": t`Nel ${figures.year}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati ${w.one.format(figures.share)} entro l’anno.`,
@@ -373,6 +380,7 @@ function spendingTexts(t: Translate, w: Words, figures: SpendingFigures): Record
     "exec-paid-value": perHundred(t, w, figures.share),
     "exec-paid-authorised": t`${w.bn(figures.definitive)}\u00a0miliardi di euro autorizzati`,
     "exec-paid-paid": t`${w.bn(figures.paid)} pagati entro l’anno`,
+    "exec-paid-rest": missing(figures.share) > 0 ? t`${perHundred(t, w, missing(figures.share))} non pagati entro l’anno` : "",
     "exec-paid-initial": t`Il bilancio iniziale, approvato prima dell’inizio dell’anno, autorizzava ${w.amount(figures.initial)}: durante l’anno l’autorizzazione cambia, e quella definitiva è l’ultima.`,
     "exec-paid-residuals": t`Oltre al pagato in conto competenza, nel ${figures.year} lo Stato ha pagato ${w.amount(figures.paidResiduals)} di impegni presi negli anni precedenti (i residui): stanno fuori da questo confronto, che riguarda le spese di quell’anno.`
   };
@@ -461,11 +469,12 @@ function revenueTexts(t: Translate, w: Words, revenue: RevenueFigures): Record<s
     "exec-rev-label": t`${revenue.year}: riscossi, ogni 100 euro di entrate previste`,
     "exec-rev-value": revenue.share === null ? t`non calcolabile` : perHundred(t, w, revenue.share),
     "exec-rev-forecast": t`${w.bn(revenue.definitive)}\u00a0miliardi di euro previsti`,
-    // Oltre i 100 i quadratini non bastano: sono tutti pieni, e la riga lo dice.
+    // Oltre i 100 la barra non basta: è tutta piena, e la riga lo dice.
     "exec-rev-collected":
       revenue.share !== null && revenue.share > 100
-        ? t`${w.bn(revenue.collected)} riscossi: più del previsto, i quadratini sono tutti pieni`
+        ? t`${w.bn(revenue.collected)} riscossi: più del previsto, la barra è tutta piena`
         : t`${w.bn(revenue.collected)} riscossi`,
+    "exec-rev-rest": missing(revenue.share) > 0 ? t`${perHundred(t, w, missing(revenue.share))} non riscossi` : "",
     "exec-rev-assessed": t`Accertato nel ${revenue.year}: ${w.amount(revenue.assessed)}. È il diritto a incassare maturato nell’anno, né il previsto né il riscosso. Del riscosso, ${w.amount(revenue.paidToTreasury)} sono già versati in Tesoreria (il conto dello Stato presso la Banca d’Italia) e ${w.amount(revenue.awaitingTransfer)} sono riscossi e non ancora versati.`
   };
 }
@@ -477,7 +486,7 @@ function taxTypeTexts(t: Translate, w: Words, taxes: TaxTypeFigures): Record<str
     // La risposta ha la forma di quella della quarta domanda, con il nome dell'imposta.
     "exec-tax-label": t`${taxes.year}, ${name}: riscossi, ogni 100 euro previsti`,
     "exec-tax-value": perHundred(t, w, headline.share),
-    "exec-tax-key": t`Le ${taxes.shown.length} imposte che rendono di più. Un quadratino: 1 euro dei 100 previsti. Pieno: riscosso.`,
+    "exec-tax-key": t`Le ${taxes.shown.length} imposte che rendono di più.`,
     "exec-tax-total":
       taxes.gap < 0
         ? t`Sommando tutte le ${taxes.rows.length} tipologie, le entrate tributarie restano ${w.bn(-taxes.gap)}\u00a0miliardi sotto la previsione definitiva.`
@@ -491,6 +500,7 @@ function taxTypeTexts(t: Translate, w: Words, taxes: TaxTypeFigures): Record<str
     const row = taxes.shown[index];
     texts[`exec-tax-${String(index + 1)}-name`] = row === undefined ? "" : taxTypeName(t, row);
     texts[`exec-tax-${String(index + 1)}-value`] = row === undefined ? "" : t`${w.one.format(row.share)} su 100 previsti`;
+    texts[`exec-tax-${String(index + 1)}-rest`] = row === undefined || !(missing(row.share) > 0) ? "" : t`${perHundred(t, w, missing(row.share))} non riscossi`;
   }
   return texts;
 }
@@ -514,21 +524,21 @@ export function executionTexts(t: Translate, locale: string, data: ExecutionSnap
   };
 }
 
-// Le larghezze della pagina, per nome di data-lead-width: le righe piene dei due riquadri di 100
-// quadratini (prima e quarta domanda, la quota arrotondata all'unità; oltre i 100 tutti pieni) e le
-// riquadri di 100 quadratini delle due imposte più grandi.
+// Le larghezze della pagina, per nome di data-lead-width: la parte piena delle barre di 100 della prima
+// e della quarta domanda (la quota con un decimale; oltre i 100 tutta piena) e delle due imposte più
+// grandi.
 export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
   const spending = spendingFigures(data);
   const revenue = revenueFigures(data);
   const taxes = taxTypeFigures(data);
   if (spending === null || revenue === null || taxes === null) return null;
   const widths: Record<string, string> = {
-    ...unitRowWidths("exec-paid", Math.min(100, spending.share)),
-    ...unitRowWidths("exec-rev", Math.min(100, Math.max(0, revenue.share ?? 0)))
+    ...shareBarWidths("exec-paid", spending.share),
+    ...shareBarWidths("exec-rev", revenue.share)
   };
-  // I 100 quadratini di ogni imposta, come quelli delle entrate: la quota arrotondata all'unità, oltre i 100 tutti pieni.
+  // La barra di ogni imposta, come quella delle entrate: la quota con un decimale, oltre i 100 tutta piena.
   for (let index = 0; index < SHOWN_TAXES; index += 1) {
-    Object.assign(widths, unitRowWidths(`exec-tax-${String(index + 1)}`, Math.min(100, Math.max(0, taxes.shown[index]?.share ?? 0))));
+    Object.assign(widths, shareBarWidths(`exec-tax-${String(index + 1)}`, taxes.shown[index]?.share ?? null));
   }
   return widths;
 }
@@ -571,14 +581,15 @@ export function assessedTexts(t: Translate, locale: string, data: ExecutionSnaps
     "voc-collected-value": perHundred(t, w, figures.share),
     "voc-assessed": t`${w.bn(figures.assessed)}\u00a0miliardi di euro accertati`,
     "voc-collected": t`${w.bn(figures.collected)} riscossi`,
-    "voc-collected-detail": t`Entrate finali del rendiconto dello Stato ${figures.year} (titoli I, II e III, senza i nuovi prestiti): ${w.amount(figures.assessed)} accertati, ${w.amount(figures.collected)} riscossi entro l’anno, di cui ${w.amount(figures.paidToTreasury)} già versati in Tesoreria. I quadratini pieni sono il riscosso diviso per l’accertato, per 100, arrotondato all’unità: calcolo del portale.`
+    "voc-collected-rest": missing(figures.share) > 0 ? t`${perHundred(t, w, missing(figures.share))} non riscossi` : "",
+    "voc-collected-detail": t`Entrate finali del rendiconto dello Stato ${figures.year} (titoli I, II e III, senza i nuovi prestiti): ${w.amount(figures.assessed)} accertati, ${w.amount(figures.collected)} riscossi entro l’anno, di cui ${w.amount(figures.paidToTreasury)} già versati in Tesoreria. La parte piena della barra è il riscosso diviso per l’accertato, per 100: calcolo del portale.`
   };
 }
 
-// Le righe piene dei 100 quadratini della stessa domanda, per nome di data-lead-width: mai più di 100.
+// La parte piena della barra della stessa domanda, per nome di data-lead-width: mai più di 100.
 export function assessedWidths(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
   const figures = assessedFigures(data);
-  return figures === null ? null : unitRowWidths("voc-collected", Math.min(100, figures.share));
+  return figures === null ? null : shareBarWidths("voc-collected", figures.share);
 }
 
 // Le altezze delle fasce del non pagato, per nome di data-lead-height: la più grande è alta quanto la
@@ -602,12 +613,12 @@ export function executionClasses(data: ExecutionSnapshot): Readonly<Record<strin
   const categories = categoryFigures(data);
   const taxes = taxTypeFigures(data);
   if (categories === null || taxes === null) return null;
-  // Un riquadro che non c'è è nascosto. I due riquadri hanno lo stesso colore dei quadratini delle altre
-  // domande: con quello della risposta in primario e l'altro in grigio, i lettori chiedevano che cosa
+  // Una barra che non c'è è nascosta. Le due barre hanno lo stesso colore di quelle delle altre
+  // domande: con quella della risposta in primario e l'altra in grigio, i lettori chiedevano che cosa
   // volesse dire il grigio, perché in tutta la pagina «pieno» è un colore solo.
   const classes: Record<string, string> = {};
   for (let index = 0; index < SHOWN_TAXES; index += 1) {
-    classes[`exec-tax-${String(index + 1)}`] = taxes.shown[index] === undefined ? "unit-block is-missing-row" : "unit-block is-answer";
+    classes[`exec-tax-${String(index + 1)}`] = taxes.shown[index] === undefined ? "scale-bar is-missing-row" : "scale-bar is-answer";
   }
   for (let index = 0; index < UNPAID_SIDE_TILES; index += 1) {
     const tile = categories.tiles.side[index];

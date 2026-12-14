@@ -1,6 +1,6 @@
 // La home sul modello A2 (CLAUDE.md, «Il modello A2») e, dal 14 dicembre 2026, su «Il dato parla da
 // sé»: «Come siamo messi?» risposto con il conto dello Stato, poi quattro domande che si seguono, ognuna
-// con un disegno solo e senza righe di barre: 100 quadratini (le spese che le entrate coprono), due
+// con un disegno solo e senza righe di barre: una barra di 100 (le spese che le entrate coprono, e tratteggiato quello che resta da finanziare), due
 // riquadri a fasce (dove vanno le spese, da dove arrivano le entrate) e la linea della scheda scura.
 // Tutte le frasi, le cifre, le larghezze, le altezze e le classi escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts (la pagina si legge senza JavaScript e non si muove quando il JavaScript
@@ -16,7 +16,7 @@ import { seriesBreak } from "./series-break.ts";
 import { tidyLabel } from "./text.ts";
 import { rowNamed, sideShare, treemapKey, treemapTiles, type TreemapKey, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import type { StateAccountRow, StateAccountSnapshot, Translate } from "./types.ts";
-import { unitRowWidths } from "./unit-grid.ts";
+import { shareBar, shareBarWidths } from "./scale-bars.ts";
 
 // Quante missioni hanno una riga sua nella tabella dei dettagli della domanda 2: le altre sono una
 // riga sola.
@@ -63,7 +63,7 @@ export interface HomeCoverage {
   readonly year: number;
   readonly spending: number;
   readonly revenue: number;
-  // Gli euro di entrate previste ogni 100 di spese autorizzate, al più 100: i quadratini pieni.
+  // Gli euro di entrate previste ogni 100 di spese autorizzate, al più 100: la parte piena della barra.
   readonly share: number;
   // Le spese che le entrate non coprono; sotto zero quando le entrate superano le spese.
   readonly gap: number;
@@ -79,15 +79,18 @@ export function homeCoverage(row: StateAccountRow): HomeCoverage | null {
 
 function coverageTexts(t: Translate, formatters: MoneyFormatters, coverage: HomeCoverage): Record<string, string> {
   const money = (value: number): string => compactMoney(t, formatters, value);
+  const rest = shareBar(coverage.share)?.rest ?? 0;
   return {
     "home-gap-label": t`${coverage.year}: coperti dalle entrate, ogni 100 euro di spese autorizzate`,
     "home-gap-value": t`${formatters.decimal.format(coverage.share)}\u00a0€`,
     "home-cover-spending": t`${longBillions(t, formatters, coverage.spending)} di spese autorizzate`,
     "home-cover-revenue": t`${billions(formatters, coverage.revenue)} di entrate previste`,
+    // Quello che manca a 100, sulle cifre stampate: sotto il tratteggio della barra.
+    "home-cover-rest": rest > 0 ? t`${formatters.decimal.format(rest)}\u00a0€ da finanziare` : "",
     "home-cover-detail":
       coverage.gap > 0
-        ? t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: restano da finanziare ${money(coverage.gap)}, la differenza. I quadratini pieni sono le entrate divise per le spese, per 100, arrotondate all’unità: calcolo del portale.`
-        : t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: le entrate superano le spese di ${money(-coverage.gap)}, e tutti i quadratini sono pieni. Calcolo del portale.`
+        ? t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: restano da finanziare ${money(coverage.gap)}, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.`
+        : t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: le entrate superano le spese di ${money(-coverage.gap)}, e la barra è tutta piena. Calcolo del portale.`
   };
 }
 
@@ -412,12 +415,12 @@ export function homeTexts(t: Translate, formatters: MoneyFormatters, data: State
   return texts;
 }
 
-// Le larghezze della home, per nome di data-lead-width: le righe piene dei 100 quadratini della
+// Le larghezze della home, per nome di data-lead-width: la parte piena della barra di 100 della
 // domanda 1 (vedi homeTexts).
 export function homeWidths(_t: Translate, _formatters: MoneyFormatters, data: StateAccountSnapshot): Readonly<Record<string, string>> | null {
   const row = homeRow(data);
   const coverage = row === null ? null : homeCoverage(row);
-  return coverage === null ? null : unitRowWidths("home-cover", coverage.share);
+  return coverage === null ? null : shareBarWidths("home-cover", coverage.share);
 }
 
 // Le altezze delle fasce dei due riquadri, per nome di data-lead-height: la prima sulla base del

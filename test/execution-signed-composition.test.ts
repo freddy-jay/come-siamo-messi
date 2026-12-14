@@ -25,10 +25,10 @@ void test("independent revenue differences share zero and retain their direction
 });
 
 // Dal 14 dicembre 2026 la pagina non disegna più le barre di previsto e riscosso né le righe con il segno
-// dei tre titoli: la quarta domanda è un riquadro di 100 quadratini e i titoli stanno nella tabella. Restano
-// i due vincoli sui dati: gli scarti dei titoli tornano allo scarto del totale, e i quadratini pieni sono la
-// quota riscossa arrotondata all'unità.
-void test("revenue titles reconcile to the total difference and the filled squares are the collected share", async () => {
+// dei tre titoli: la quarta domanda è una barra di 100 (prima i 100 quadratini) e i titoli stanno nella tabella. Restano
+// i due vincoli sui dati: gli scarti dei titoli tornano allo scarto del totale, e la parte piena della
+// barra è la quota riscossa con un decimale, con il tratteggio che la porta a 100.
+void test("revenue titles reconcile to the total difference and the filled part of the bar is the collected share", async () => {
   const raw: unknown = JSON.parse(await readFile(new URL("../public/data/execution.json", import.meta.url), "utf8"));
   assert.ok(isExecutionSnapshot(raw));
   const figures = must(revenueFigures(raw), "revenue");
@@ -36,7 +36,8 @@ void test("revenue titles reconcile to the total difference and the filled squar
   const share = must(figures.share, "share");
   assert.ok(Math.abs(share - (figures.collected / figures.definitive) * 100) < 1e-9);
   const widths = must(executionWidths(raw), "widths");
-  // Quattro righe da 25 quadratini: la larghezza piena di una riga è in centesimi della riga.
-  const filled = [1, 2, 3, 4].reduce((sum, row) => sum + (parseFloat(must(widths[`exec-rev-row-${String(row)}`], "row")) / 100) * 25, 0);
-  assert.equal(Math.round(filled), Math.round(Math.min(100, share)));
+  const fill = parseFloat(must(widths["exec-rev-fill"], "fill"));
+  const rest = parseFloat(must(widths["exec-rev-rest"], "rest"));
+  assert.equal(fill, Math.min(100, Math.round(share * 10) / 10));
+  assert.ok(Math.abs(fill + rest - 100) < 1e-9, "the filled and the hatched part make the whole bar");
 });

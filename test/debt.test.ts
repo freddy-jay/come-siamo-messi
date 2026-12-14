@@ -242,11 +242,13 @@ void test("la pagina del debito apre con la risposta e quattro domande che si se
     for (const name of ["debt-stock-value", "debt-holders-value", "debt-interest-value", "debt-history-value", "debt-interest-state"])
       assert.match(html, new RegExp(`data-lead="${name}">[^<]*\\d`), `${page}: ${name} già nell'HTML`);
     // «Il dato parla da sé» (13 dicembre 2026): una forma per domanda, nell'ordine delle domande: due
-    // punti su una scala, una linea, tasselli in proporzione, una linea. Nessuna barra in vista nelle
+    // barre sulla stessa scala (dal 14 dicembre, al posto dei due punti), una linea, tasselli in proporzione, una linea. Nessuna barra in vista nelle
     // quattro domande (le righe dei detentori sono il dettaglio dei tasselli), nessuna avvertenza e
     // nessuna didascalia sotto i disegni: quello che serve sta nel disegno, il resto nei dettagli.
     const thread = html.slice(html.indexOf('id="quanto-debito"'), html.indexOf('id="debt-more"'));
-    const forms = ['class="dot-strip"', 'id="debt-history-ratio"', 'class="treemap is-rows"', 'id="debt-interest-pa"'].map(mark => thread.indexOf(mark));
+    const forms = ['class="scale-bars is-pair"', 'id="debt-history-ratio"', 'class="treemap is-rows"', 'id="debt-interest-pa"'].map(mark =>
+      thread.indexOf(mark)
+    );
     assert.ok(!forms.includes(-1), `${page}: ${JSON.stringify(forms)}`);
     assert.deepEqual(
       forms,
@@ -269,8 +271,8 @@ void test("la pagina del debito apre con la risposta e quattro domande che si se
       thread.lastIndexOf('<div class="card-details-body">', noteCaption) > thread.lastIndexOf("</details>", noteCaption),
       `${page}: la didascalia sta nei dettagli, non sotto il disegno`
     );
-    assert.equal(thread.split(" data-reveal ").length - 1, 3, `${page}: tre disegni con data-reveal`);
-    assert.match(thread, /<b data-lead="debt-ratio-gap-value">[^<]*\d[^<]*<\/b>/, `${page}: la distanza dall'UE ha la sua cifra sul tratto`);
+    assert.equal(thread.split(" data-reveal ").length - 1, 4, `${page}: quattro disegni con data-reveal`);
+    assert.match(thread, /<b data-lead="debt-ratio-gap-value">[^<]*\d[^<]*<\/b>/, `${page}: la distanza dall'UE ha la sua cifra sotto la barra dell'Italia`);
     // Sopra i tasselli si dice che cosa è il riquadro, senza un secondo totale: quello della composizione
     // è di un'altra pubblicazione Eurostat e in vista sembrava un altro debito (resta nei dettagli).
     assert.match(thread, /class="treemap-total">[^<\d]+<\/p>/, `${page}: il riquadro intero è detto tutto il debito, senza cifra`);
@@ -352,14 +354,18 @@ void test("la pagina del debito: stesso anno per Italia e UE-27, quote dei deten
   assert.ok(stock.limit >= Math.max(stock.italy, stock.eu), "i due punti stanno dentro la scala");
   // La distanza è la differenza fra le due quote pubblicate, arrotondata a un decimale, con il segno.
   const gap = Math.round((stock.italy - stock.eu) * 10) / 10;
-  assert.equal(stock.gap, `${gap > 0 ? "+" : ""}${formatters.decimal.format(gap)}\u00a0€`);
+  assert.equal(stock.gap, `${formatters.decimal.format(Math.abs(gap))}\u00a0€ ${gap > 0 ? "in più" : "in meno"} dell’UE`);
   const widths = must(debtWidths(t, formatters, data), "larghezze");
   const at = (name: string): number => parseFloat(must(widths[name], name));
+  // La barra dell'Italia è il pezzo fino al valore più basso dei due più la distanza: qui l'Italia è
+  // sopra l'UE, quindi il primo pezzo arriva dove arriva la barra dell'UE.
+  assert.ok(stock.italy > stock.eu, "l'Italia sopra l'UE");
+  assert.equal(at("debt-ratio-gap-start"), at("debt-ratio-eu"));
   assert.ok(
-    Math.abs(at("debt-ratio-gap-start") + at("debt-ratio-gap") - Math.max(at("debt-ratio-it"), at("debt-ratio-eu"))) < 0.11,
-    "il tratto va da un punto all'altro"
+    Math.abs(at("debt-ratio-gap-start") + at("debt-ratio-gap") - (stock.italy / stock.limit) * 100) < 0.11,
+    "la barra dell'Italia finisce al suo valore"
   );
-  assert.equal(at("debt-ratio-gap-start"), Math.min(at("debt-ratio-it"), at("debt-ratio-eu")));
+  assert.equal(must(debtClasses(t, formatters, data), "classi")["debt-ratio-strip"], "scale-bars is-pair");
 
   const holders = must(debtHolders(t, formatters, data.debt), "domanda 3");
   const row = must(data.debt.holders.at(-1), "ultimo anno dei detentori");

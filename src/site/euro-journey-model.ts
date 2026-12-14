@@ -20,6 +20,7 @@ import { assertNever, PortalError } from "./errors.ts";
 import { percentArticle } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import { TILE_NAME_MIN_SHARE } from "./treemap.ts";
+import { scaleBarWidth } from "./scale-bars.ts";
 import { unitRowWidths } from "./unit-grid.ts";
 import type {
   EuroJourneyCase,
@@ -606,10 +607,10 @@ export function journeyClasses(data: EuroJourneySnapshot): Readonly<Record<strin
     if (one === undefined) return "treemap-tile is-missing-row";
     return `treemap-tile${index === 0 ? " is-answer" : ""}${outflowNamed(box, one) ? "" : " is-unnamed"}`;
   };
-  const block = (present: boolean): string => (present ? "unit-block is-answer" : "unit-block is-missing-row");
+  const block = (present: boolean): string => (present ? "scale-bar is-answer" : "scale-bar is-missing-row");
   // Nella quarta domanda «pieno» sono le tasse, non quello che resta nel carrello: i quadratini cambiano
   // colore con il significato, tutti nello stesso.
-  const price = (index: number): string => (index >= f.baskets.carts.length ? "unit-block is-missing-row" : "unit-block is-context");
+  const price = (index: number): string => (index >= f.baskets.carts.length ? "scale-bar is-missing-row" : index === 0 ? "scale-bar is-answer" : "scale-bar");
   const classes: Record<string, string> = {};
   for (let index = 0; index < OUTFLOW_TILES; index += 1) classes[`journey-out-${index + 1}`] = tile(index);
   for (let index = 0; index < CASE_ROWS; index += 1) classes[`journey-case-${index + 1}`] = block(index < f.cases.length);
@@ -643,8 +644,13 @@ export function journeyWidths(data: EuroJourneySnapshot): Readonly<Record<string
     Object.assign(widths, unitRowWidths(prefix, value ?? 0) ?? {});
   };
   grid("journey-cart", f.rounded.residual);
-  for (let index = 0; index < CASE_ROWS; index += 1) grid(`journey-case-${index + 1}`, f.cases[index]?.goods);
-  for (let index = 0; index < BASKET_ROWS; index += 1) grid(`journey-basket-${index + 1}`, (priced[index]?.taxShare ?? 0) * 100);
+  // Le barre dei tre stipendi e delle tasse dentro i prezzi, sulla scala da 0 a 100 euro: lunghe quanto
+  // la cifra stampata. Una riga senza dato resta vuota (e la sua classe la toglie dalla pagina).
+  const bar = (prefix: string, value: number | undefined): void => {
+    widths[`${prefix}-fill`] = scaleBarWidth(value ?? 0, 100) ?? "0%";
+  };
+  for (let index = 0; index < CASE_ROWS; index += 1) bar(`journey-case-${index + 1}`, f.cases[index]?.goods);
+  for (let index = 0; index < BASKET_ROWS; index += 1) bar(`journey-basket-${index + 1}`, Math.round((priced[index]?.taxShare ?? 0) * 1000) / 10);
   return widths;
 }
 

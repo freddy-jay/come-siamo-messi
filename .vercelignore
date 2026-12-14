@@ -66,6 +66,9 @@
 !/public/answer-bars.js
 !/public/series-break.js
 !/public/leads.js
+!/public/scale-bars.js
+!/public/gap-columns.js
+!/public/rank-columns.js
 !/public/treemap.js
 !/public/unit-grid.js
 !/public/types.js

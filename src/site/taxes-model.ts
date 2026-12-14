@@ -17,8 +17,10 @@
 // loro quote, la media di classe (imposta netta della classe divisa per tutti i suoi contribuenti, anche
 // quelli senza imposta).
 
+import { roundedLimit } from "./answer-bars.ts";
 import { must } from "./errors.ts";
 import { INCOME_RANGES, locateIncome, rangeClasses, type IncomeRange } from "./income-classes.ts";
+import { scaleBarWidth } from "./scale-bars.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
 import type { IrpefClass, IrpefFigures, IrpefSnapshot, Translate } from "./types.ts";
 import { unitRowWidths } from "./unit-grid.ts";
@@ -185,6 +187,11 @@ function rangePhrase(t: Translate, words: TaxWords, range: Limits): string {
   return t`oltre ${words.integer.format(range.lower)} e fino a ${words.integer.format(range.upper)}\u00a0euro`;
 }
 
+// Il fondo scala delle barre delle fasce: il numero tondo sopra il rapporto più alto, uguale per tutte.
+function bandLimit(bands: readonly TaxBand[]): number {
+  return roundedLimit(bands.map(band => band.ratio ?? 0));
+}
+
 // La fascia con il rapporto più alto (a pari valore, la prima): la cifra della seconda domanda.
 function highest(bands: readonly TaxBand[]): number {
   let best = 0;
@@ -223,6 +230,8 @@ function bandsTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record<
   const texts: Record<string, string> = {
     "tax-bands-label": t`Su 100\u00a0euro di reddito di chi ha dichiarato ${rangePhrase(t, words, top.range)} nel ${figures.taxYear}, IRPEF`,
     "tax-bands-value": words.euros100(top.ratio),
+    "tax-bands-scale-mid": words.integer.format(bandLimit(figures.bands) / 2),
+    "tax-bands-scale-high": t`${words.integer.format(bandLimit(figures.bands))}\u00a0€`,
     "tax-bands-missing": figures.bands.some(band => band.ratio === null)
       ? t`Le fasce senza un reddito totale positivo non hanno un rapporto calcolabile e non compaiono nel disegno. I valori pubblicati restano nella tabella.`
       : ""
@@ -240,7 +249,7 @@ function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
   return {
     "tax-shares-label": t`Su 100\u00a0euro di IRPEF nel ${figures.taxYear}, vengono da chi ha dichiarato ${rangePhrase(t, words, top)}`,
     "tax-shares-value": words.euros100(top.taxShare),
-    // Ogni riquadro dice da sé che cosa sono i suoi quadratini pieni: prima le persone, poi la loro imposta.
+    // Ogni barra dice da sé che cosa è la sua parte piena: prima le persone, poi la loro imposta.
     "tax-top-people-value": `${words.one.format(top.taxpayerShare)} ${rangePhrase(t, words, top)}`,
     "tax-top-tax-value": t`${words.euros100(top.taxShare)} vengono da loro`,
     "tax-shares-totals": t`Totali MEF: ${words.one.format(figures.total.taxpayers / 1_000_000)}\u00a0milioni di contribuenti · ${words.billions(figures.total.netTax)}\u00a0miliardi di euro di IRPEF netta dichiarata.`,
@@ -265,27 +274,30 @@ export function taxesTexts(t: Translate, locale: string, data: IrpefSnapshot): R
 }
 
 // --- Le larghezze e le classi -----------------------------------------------------------
-// I quadratini pieni: l'IRPEF ogni 100 euro di reddito, arrotondata all'unità, per tutti i contribuenti
-// insieme (prima domanda) e per ogni fascia (seconda). Una fascia senza rapporto non ne ha.
+// L'IRPEF ogni 100 euro di reddito: i quadratini pieni, arrotondati all'unità, per tutti i contribuenti
+// insieme (prima domanda), e una barra per ogni fascia sulla stessa scala da zero (seconda). Una fascia
+// senza rapporto resta vuota, e la sua classe la toglie dalla pagina.
 export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string>> | null {
   const figures = taxFigures(data);
   if (figures === null) return null;
   const all = unitRowWidths("tax-all", figures.ratio);
   if (all === null) return null;
   const widths: Record<string, string> = { ...all };
+  const limit = bandLimit(figures.bands);
   for (const [index, band] of figures.bands.entries()) {
-    const filled = unitRowWidths(`tax-band-${String(index + 1)}`, band.ratio ?? 0);
-    if (filled === null) return null;
-    Object.assign(widths, filled);
+    const fill = scaleBarWidth(band.ratio ?? 0, limit);
+    if (fill === null) return null;
+    widths[`tax-band-${String(index + 1)}-fill`] = fill;
   }
-  // Terza domanda: su 100 euro di IRPEF e su 100 contribuenti, la parte del gruppo più alto.
-  const tax = unitRowWidths("tax-top-tax", figures.top.taxShare);
-  const people = unitRowWidths("tax-top-people", figures.top.taxpayerShare);
+  // Terza domanda: su 100 contribuenti e su 100 euro di IRPEF, la parte del gruppo più alto, come due
+  // barre sulla stessa scala da 0 a 100.
+  const tax = scaleBarWidth(figures.top.taxShare, 100);
+  const people = scaleBarWidth(figures.top.taxpayerShare, 100);
   if (tax === null || people === null) return null;
-  return { ...widths, ...tax, ...people };
+  return { ...widths, "tax-top-tax-fill": tax, "tax-top-people-fill": people };
 }
 
-// Le classi dei riquadri di quadratini, per nome di data-lead-class: la fascia con il rapporto più alto
+// Le classi delle barre delle fasce, per nome di data-lead-class: la fascia con il rapporto più alto
 // prende il colore della risposta; una fascia senza rapporto non si disegna.
 export function taxesClasses(data: IrpefSnapshot): Readonly<Record<string, string>> | null {
   const figures = taxFigures(data);
@@ -293,8 +305,7 @@ export function taxesClasses(data: IrpefSnapshot): Readonly<Record<string, strin
   const top = highest(figures.bands);
   const classes: Record<string, string> = {};
   figures.bands.forEach((band, index) => {
-    classes[`tax-band-${String(index + 1)}-block`] =
-      band.ratio === null ? "unit-block is-missing-row" : index === top ? "unit-block is-answer" : "unit-block is-context";
+    classes[`tax-band-${String(index + 1)}-block`] = band.ratio === null ? "scale-bar is-missing-row" : index === top ? "scale-bar is-answer" : "scale-bar";
   });
   return classes;
 }

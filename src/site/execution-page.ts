@@ -1,4 +1,4 @@
-// /previsto-e-speso su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, quadratini,
+// /previsto-e-speso su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, barre,
 // fasce e righe le scrive scripts/build-leads.ts da src/site/execution-model.ts, e i dettagli si aprono
 // da soli (<details>). Qui resta quello che ha bisogno del browser: la linea della seconda domanda (gli
 // euro pagati entro l'anno ogni 100 autorizzati), le quattro tabelle dei dettagli, gli indirizzi delle

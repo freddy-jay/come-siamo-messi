@@ -19,6 +19,9 @@
 
 import { dotStrip, halfWidths, rankPlace, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, type ComeVaWords } from "./come-va-model.ts";
+import { yearGaps, type YearGap } from "./gap-columns.ts";
+import { rankColumns } from "./rank-columns.ts";
+import { pairBarsClass } from "./scale-bars.ts";
 import { MINUS } from "./text.ts";
 import { CORPORATE_TAX_GEOS, type ComeVaSnapshot, type CorporateTaxGeo, type Government, type Translate } from "./types.ts";
 
@@ -318,6 +321,22 @@ function belowBefore(t: Translate, first: string, last: string, below: number, t
   return below === 1 ? t`Dal ${first} al ${last} era sotto in 1\u00a0anno su ${total}.` : t`Dal ${first} al ${last} era sotto in ${below} anni su ${total}.`;
 }
 
+// I due capi delle colonne degli anni: la distanza dall'UE a parole sopra la prima e l'ultima colonna, e i
+// due anni sotto, come scala del tempo.
+function historyEnds(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot): Record<string, string> {
+  const gaps = historyGaps(snapshot);
+  const end = (item: YearGap | undefined): string => {
+    const gap = item?.gap ?? null;
+    return gap === null ? "" : gap === 0 ? t`come l’UE` : gapWords(t, words, gap);
+  };
+  return {
+    "tax-history-first-gap": end(gaps[0]),
+    "tax-history-last-gap": end(gaps.at(-1)),
+    "tax-history-first-year": gaps[0]?.year ?? "",
+    "tax-history-last-year": gaps.at(-1)?.year ?? ""
+  };
+}
+
 function historyTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot, history: HistoryFigures): Record<string, string> {
   const year = (index: number): string => snapshot.taxes.years[index] ?? "";
   const last = year(history.last);
@@ -328,7 +347,7 @@ function historyTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot
   });
   const first = year(history.first);
   const missing = later.length
-    ? t`L’UE-27 non ha ancora un dato dopo il ${last} (${later.join("; ")}): sul grafico la sua linea si ferma, non scende a zero.`
+    ? t`L’UE-27 non ha ancora un dato dopo il ${last} (${later.join("; ")}): quegli anni non hanno una colonna, perché un dato mancante non è uno zero.`
     : "";
   // Tre risposte possibili alla domanda «È sempre stata sopra l’UE?»: sempre; da un certo anno (e prima
   // in quanti anni era sotto); oppure, se nell'ultimo anno comune non è sopra, il solo conto degli anni sotto.
@@ -376,7 +395,8 @@ function rankingTexts(t: Translate, locale: string, words: ComeVaWords, ranking:
   return {
     "tax-countries-label": t`Posto dell’Italia fra i ${count} paesi dell’UE, ${ranking.year}`,
     "tax-countries-value": t`${ranking.higher + 1}º su ${count}`,
-    "tax-rank-key": t`${count} quadratini, uno per paese: a sinistra dove tasse e contributi pesano di più, a destra dove pesano di meno.`,
+    "tax-rank-key": t`${count} colonne, una per paese: più alta dove tasse e contributi pesano di più.`,
+    "tax-rank-eu-label": t`UE ${euros(t, words, ranking.eu)}`,
     "tax-rank-top-name": top === undefined ? "" : countryName(t, locale, top.geo),
     "tax-rank-top-value": top === undefined ? "" : euros(t, words, top.value),
     "tax-rank-bottom-name": bottom === undefined ? "" : countryName(t, locale, bottom.geo),
@@ -446,6 +466,7 @@ export function taxBurdenTexts(t: Translate, locale: string, snapshot: ComeVaSna
     "tax-level-label": t`Italia, ${level.year}: tasse e contributi ogni 100\u00a0euro prodotti`,
     ...stripTexts(t, words, "tax-level", level.italy, level.eu, pairLimit(level.italy, level.eu)),
     ...historyTexts(t, words, snapshot, history),
+    ...historyEnds(t, words, snapshot),
     ...rankingTexts(t, locale, words, ranking),
     ...governments,
     ...corporateTexts(t, locale, corporate),
@@ -456,7 +477,6 @@ export function taxBurdenTexts(t: Translate, locale: string, snapshot: ComeVaSna
 function stripWidths(prefix: string, italy: number, eu: number): Record<string, string> {
   const strip = dotStrip(italy, eu, pairLimit(italy, eu));
   return {
-    [`${prefix}-it`]: widthStyle(strip.answer),
     [`${prefix}-eu`]: widthStyle(strip.reference),
     [`${prefix}-gap-start`]: widthStyle(strip.gapStart),
     [`${prefix}-gap`]: widthStyle(strip.gap)
@@ -486,6 +506,23 @@ export function taxBurdenWidths(snapshot: ComeVaSnapshot): Readonly<Record<strin
   return widths;
 }
 
+// Le altezze delle colonne dei paesi e della linea dell'UE, per nome di data-lead-height: tutte sulla
+// stessa scala che parte da zero.
+export function taxBurdenHeights(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
+  const ranking = countryRanking(snapshot);
+  const columns =
+    ranking &&
+    rankColumns(
+      ranking.rows.map(row => row.value),
+      ranking.eu
+    );
+  if (columns === null) return null;
+  return {
+    ...Object.fromEntries(columns.heights.map((height, index) => [`tax-rank-cell-${String(index + 1)}`, height])),
+    "tax-rank-eu": columns.reference ?? "0%"
+  };
+}
+
 // Le classi che dipendono dai dati, per nome di data-lead-class: il quadratino dell'Italia nella fila dei
 // paesi (dove sta lo dice lo snapshot), da che parte sta il suo nome, e le righe dei governi senza due
 // anni da confrontare, che non si disegnano.
@@ -494,10 +531,9 @@ export function taxBurdenClasses(snapshot: ComeVaSnapshot): Readonly<Record<stri
   const level = levelFigures(snapshot);
   const corporate = corporateFigures(snapshot);
   if (ranking === null) return null;
-  const strip = (italy: number, eu: number): string => `dot-strip has-gap-row${italy < eu ? " is-below" : ""}`;
   const classes: Record<string, string> = {
-    ...(level === null ? {} : { "tax-level-strip": strip(level.italy, level.eu) }),
-    ...(corporate === null ? {} : { "tax-corporate-strip": strip(corporate.italy, corporate.eu) }),
+    ...(level === null ? {} : { "tax-level-strip": pairBarsClass(level.italy, level.eu) }),
+    ...(corporate === null ? {} : { "tax-corporate-strip": pairBarsClass(corporate.italy, corporate.eu) }),
     "tax-rank-pick": `rank-strip-pick${rankPick(ranking).end ? " is-end" : ""}`
   };
   ranking.rows.forEach((row, index) => {
@@ -584,4 +620,10 @@ export interface HistorySeries {
 
 export function historySeries(snapshot: ComeVaSnapshot): HistorySeries {
   return { years: snapshot.taxes.years, italy: taxSeries(snapshot, ITALY), eu: taxSeries(snapshot, EU) };
+}
+
+// Le colonne della seconda domanda: Italia meno UE-27, dal primo all'ultimo anno che hanno tutte e due.
+export function historyGaps(snapshot: ComeVaSnapshot): readonly YearGap[] {
+  const series = historySeries(snapshot);
+  return yearGaps(series.years, series.italy, series.eu);
 }

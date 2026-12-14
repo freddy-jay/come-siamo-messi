@@ -18,9 +18,9 @@
 // dal totale, beneficiari per 100 occupati, quote delle entrate, anni sopra l'UE-27.
 
 import { barWidths, dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
-import { unitRowWidths } from "./unit-grid.ts";
 import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
+import { pairBarsClass, scaleBarWidth } from "./scale-bars.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
 import { sideShare, tileNamed, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import type { EurostatFlags, PensionCountry, PensionCountryRow, PensionReceiptsRow, PensionsSnapshot, Translate } from "./types.ts";
@@ -318,14 +318,16 @@ export function pensionsLeadSentence(t: Translate, locale: string, data: Pension
 }
 
 function weightTexts(t: Translate, words: PensionsWords, weight: WeightFigures): Record<string, string> {
-  // La distanza dall'UE la dice il disegno: il tratto pieno fra i due punti porta la sua cifra, la
-  // differenza fra le due quote pubblicate (calcolo del portale, detto nei dettagli), con il segno.
+  // La distanza dall'UE la dice il disegno: l'ultimo pezzo della barra dell'Italia porta sotto la sua
+  // cifra a parole, la differenza fra le due quote pubblicate (calcolo del portale, detto nei dettagli).
+  // Un numero con il solo segno accanto al valore dell'UE si leggeva come una somma.
   const gap = weight.italy - weight.eu;
+  const distance = t`${words.two.format(Math.abs(gap))}\u00a0€`;
   const limit = weightLimit(weight);
   return {
     "pens-weight-label": t`Italia, ${weight.year}: in pensioni ogni 100\u00a0euro prodotti`,
     "pens-weight-value": words.euros(weight.italy),
-    "pens-weight-gap-value": gap === 0 ? "" : t`${gap > 0 ? "+" : ""}${words.two.format(gap)}\u00a0€`,
+    "pens-weight-gap-value": gap === 0 ? "" : gap > 0 ? t`${distance} in più dell’UE` : t`${distance} in meno dell’UE`,
     "pens-weight-it-value": words.euros(weight.italy),
     "pens-weight-eu-value": words.euros(weight.eu),
     "pens-weight-scale-mid": words.tick.format(limit / 2),
@@ -532,18 +534,17 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   // con i due punti.
   const strip = dotStrip(weight.italy, weight.eu, weightLimit(weight));
   const widths: Record<string, string> = {
-    "pens-weight-it": widthStyle(strip.answer),
     "pens-weight-eu": widthStyle(strip.reference),
     "pens-weight-gap-start": widthStyle(strip.gapStart),
     "pens-weight-gap": widthStyle(strip.gap)
   };
   // Domanda 3: il tassello più grande è largo quanto la sua parte della base; la colonna prende il resto.
   widths["pens-mix-lead"] = widthStyle(barWidths([tiles.lead.value], tiles.base)[0] ?? 0);
-  // Domanda 4: i quadrati di ogni riga di ogni paese, in colonne del riquadro.
+  // Domanda 4: una barra per paese sulla scala da 0 a 100 persone che lavorano.
   for (const [index, row] of people.rows.entries()) {
-    const rows = unitRowWidths(`pens-people-${String(index + 1)}`, row.perHundred);
-    if (rows === null) return null;
-    Object.assign(widths, rows);
+    const fill = scaleBarWidth(row.perHundred, 100);
+    if (fill === null) return null;
+    widths[`pens-people-${String(index + 1)}-fill`] = fill;
   }
   const fundingRows = waterfallRows(
     funding.total,
@@ -577,13 +578,14 @@ export function pensionsHeights(data: PensionsSnapshot): Readonly<Record<string,
 // risposta) e gli altri paesi in grigio; i tasselli della colonna, nascosti se non ci sono e senza nome
 // dentro se sono troppo bassi per contenerlo.
 export function pensionsClasses(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
+  const weight = weightFigures(data);
   const people = peopleFigures(data);
   const mix = mixFigures(data);
   const tiles = mix === null ? null : mixTiles(mix);
-  if (people === null || tiles === null) return null;
-  const classes: Record<string, string> = {};
+  if (weight === null || people === null || tiles === null) return null;
+  const classes: Record<string, string> = { "pens-weight-strip": pairBarsClass(weight.italy, weight.eu) };
   people.rows.forEach((row, index) => {
-    classes[`pens-people-${String(index + 1)}`] = `unit-block ${row.geo === "IT" ? "is-answer" : "is-context"}`;
+    classes[`pens-people-${String(index + 1)}`] = row.geo === "IT" ? "scale-bar is-answer" : "scale-bar";
   });
   for (let index = 0; index < MIX_SIDE_TILES; index += 1) {
     const tile = tiles.side[index];

@@ -173,12 +173,12 @@ void test("le spese finali del 2025: iniziale, definitivo e pagato senza il rimb
   assert.equal(texts["exec-paid-value"], "89,6\u00a0€");
   assert.equal(texts["exec-paid-authorised"], "941,6\u00a0miliardi di euro autorizzati");
   assert.equal(texts["exec-paid-paid"], "843,9 pagati entro l’anno");
-  // I 100 quadratini: 90 pieni (la quota arrotondata all'unità), 25 per riga.
+  // La barra di 100: piena fino alla quota con un decimale, tratteggiata per quello che manca, e le due
+  // cifre stampate fanno 100.
   const widths = must(executionWidths(await snapshot()), "larghezze");
-  assert.deepEqual(
-    [1, 2, 3, 4].map(row => widths[`exec-paid-row-${String(row)}`]),
-    ["92%", "92%", "88%", "88%"]
-  );
+  assert.equal(widths["exec-paid-fill"], "89.6%");
+  assert.equal(widths["exec-paid-rest"], "10.4%");
+  assert.equal(texts["exec-paid-rest"], "10,4\u00a0€ non pagati entro l’anno");
   for (const text of Object.values(texts)) assert.doesNotMatch(text, /ha speso|ha incassato|evasion/i, text);
 });
 
@@ -280,12 +280,11 @@ void test("la quarta domanda: i titoli I, II e III, prestiti esclusi, con riscos
   assert.equal(texts["exec-rev-value"], "96,5\u00a0€");
   assert.equal(texts["exec-rev-forecast"], "754,6\u00a0miliardi di euro previsti");
   assert.equal(texts["exec-rev-collected"], "728,4 riscossi");
-  // 97 quadratini pieni su 100: 96,5 arrotondato all'unità.
+  // La barra di 100: 96,5 piena e 3,5 tratteggiata, come le cifre stampate.
   const widths = must(executionWidths(data), "larghezze");
-  assert.deepEqual(
-    [1, 2, 3, 4].map(row => widths[`exec-rev-row-${String(row)}`]),
-    ["100%", "96%", "96%", "96%"]
-  );
+  assert.equal(widths["exec-rev-fill"], "96.5%");
+  assert.equal(widths["exec-rev-rest"], "3.5%");
+  assert.equal(texts["exec-rev-rest"], "3,5\u00a0€ non riscossi");
 });
 
 void test("la quinta domanda: le due imposte con il riscosso più alto, ognuna sui suoi 100 euro previsti; tredici in tabella", async () => {
@@ -319,7 +318,7 @@ void test("la quinta domanda: le due imposte con il riscosso più alto, ognuna s
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
   assert.equal(texts["exec-tax-label"], "2025, IVA, l’imposta su quello che si compra: riscossi, ogni 100 euro previsti");
   assert.equal(texts["exec-tax-value"], "92,0\u00a0€");
-  assert.equal(texts["exec-tax-key"], "Le 2 imposte che rendono di più. Un quadratino: 1 euro dei 100 previsti. Pieno: riscosso.");
+  assert.equal(texts["exec-tax-key"], "Le 2 imposte che rendono di più.");
   assert.equal(texts["exec-tax-1-value"], "92,0 su 100 previsti");
   assert.equal(texts["exec-tax-2-name"], "IRPEF, l’imposta sul reddito delle persone");
   assert.equal(texts["exec-tax-2-value"], "95,8 su 100 previsti");
@@ -328,19 +327,16 @@ void test("la quinta domanda: le due imposte con il riscosso più alto, ognuna s
     texts["exec-tax-reconcile"],
     "Le 13 tipologie sommano 515 articoli del Titolo I e tornano ai suoi totali: 651.975.240.057\u00a0euro previsti in via definitiva e 631.498.831.309,37\u00a0euro riscossi."
   );
-  // 92 e 96 quadratini pieni su 100, le quote arrotondate all'unità.
+  // Due barre di 100 sulla stessa scala: 92,0 e 95,8 piene, 8,0 e 4,2 tratteggiate. Il tratteggio dell'IVA è
+  // lungo quasi il doppio di quello dell'IRPEF: è la differenza che due riquadri di quadratini nascondevano.
   const widths = must(executionWidths(data), "larghezze");
-  assert.deepEqual(
-    [1, 2, 3, 4].map(row => widths[`exec-tax-1-row-${String(row)}`]),
-    ["92%", "92%", "92%", "92%"]
-  );
-  assert.deepEqual(
-    [1, 2, 3, 4].map(row => widths[`exec-tax-2-row-${String(row)}`]),
-    ["96%", "96%", "96%", "96%"]
-  );
+  assert.deepEqual([widths["exec-tax-1-fill"], widths["exec-tax-1-rest"]], ["92%", "8%"]);
+  assert.deepEqual([widths["exec-tax-2-fill"], widths["exec-tax-2-rest"]], ["95.8%", "4.2%"]);
+  assert.equal(texts["exec-tax-1-rest"], "8,0\u00a0€ non riscossi");
+  assert.equal(texts["exec-tax-2-rest"], "4,2\u00a0€ non riscossi");
   const classes = must(executionClasses(data), "classi");
-  assert.equal(classes["exec-tax-1"], "unit-block is-answer");
-  assert.equal(classes["exec-tax-2"], "unit-block is-answer");
+  assert.equal(classes["exec-tax-1"], "scale-bar is-answer");
+  assert.equal(classes["exec-tax-2"], "scale-bar is-answer");
   const tables = must(executionTables(it, "it-IT", data), "tabelle");
   assert.equal(tables.taxTypes.rows.length, 13);
   assert.equal(tables.categories.rows.length, 20);
@@ -384,7 +380,7 @@ void test("le frasi in inglese e nell'HTML sono quelle del modello", async () =>
   }
 });
 
-void test("una previsione di entrata non positiva: la risposta dice che il rapporto non è calcolabile, senza abbreviazioni e senza quadratini", async () => {
+void test("una previsione di entrata non positiva: la risposta dice che il rapporto non è calcolabile, senza abbreviazioni e con la barra vuota", async () => {
   const data = await snapshot();
   for (const allTitles of [false, true]) {
     const changed = {
@@ -404,15 +400,17 @@ void test("una previsione di entrata non positiva: la risposta dice che il rappo
       ).share,
       null
     );
-    const rows = [1, 2, 3, 4].map(row => widths[`exec-rev-row-${String(row)}`]);
+    const bar = [widths["exec-rev-fill"], widths["exec-rev-rest"]];
     if (allTitles) {
       assert.equal(figures.share, null);
       assert.equal(texts["exec-rev-value"], "non calcolabile");
-      assert.deepEqual(rows, ["0%", "0%", "0%", "0%"], "nessun quadratino pieno senza un rapporto");
+      assert.deepEqual(bar, ["0%", "0%"], "né pieno né tratteggio senza un rapporto: un tratteggio intero direbbe che manca tutto");
+      assert.equal(texts["exec-rev-rest"], "");
     } else {
-      // Il riscosso supera il previsto rimasto: i 100 quadratini non bastano, e la riga lo dice.
-      assert.deepEqual(rows, ["100%", "100%", "100%", "100%"]);
-      assert.match(must(texts["exec-rev-collected"], "riscosso"), /più del previsto, i quadratini sono tutti pieni/);
+      // Il riscosso supera il previsto rimasto: la barra di 100 non basta, e la riga lo dice.
+      assert.deepEqual(bar, ["100%", "0%"]);
+      assert.match(must(texts["exec-rev-collected"], "riscosso"), /più del previsto, la barra è tutta piena/);
+      assert.equal(texts["exec-rev-rest"], "");
     }
     for (const [name, text] of Object.entries(texts)) {
       if (name.startsWith("exec-rev")) assert.doesNotMatch(text, /n\.d\.|n\/a|NaN|Infinity/, name);
@@ -446,15 +444,14 @@ void test("l'esempio del vocabolario: su 100 euro accertati, quanti riscossi; st
   const english = must(assessedTexts(en, "en-GB", data), "English");
   assert.equal(english["voc-collected-label"], "2025: collected, per 100 euros assessed");
   assert.match(must(english["voc-collected-detail"], "detail"), /a portal calculation/);
-  // 93 quadratini pieni su 100: una riga da 24 e tre da 23, su 25 colonne.
+  // La barra di 100: 93,0 piena e 7,0 tratteggiata.
   const widths = must(assessedWidths(data), "larghezze");
-  assert.deepEqual(
-    [1, 2, 3, 4].map(row => widths[`voc-collected-row-${String(row)}`]),
-    ["96%", "92%", "92%", "92%"]
-  );
+  assert.deepEqual([widths["voc-collected-fill"], widths["voc-collected-rest"]], ["93%", "7%"]);
+  assert.equal(texts["voc-collected-rest"], "7,0\u00a0€ non riscossi");
+  assert.equal(english["voc-collected-rest"], "€7.0 not collected");
 });
 
-void test("l'esempio del vocabolario senza un accertato positivo non scrive nulla; con un riscosso più alto i quadratini restano 100", async () => {
+void test("l'esempio del vocabolario senza un accertato positivo non scrive nulla; con un riscosso più alto la barra resta di 100", async () => {
   const data = await snapshot();
   const year = must(data.budgetExecution.at(-1), "ultimo anno").year;
   const withCategories = (change: (item: ExecutionSnapshot["revenueCollection"][number]["categories"][number]) => typeof item): ExecutionSnapshot => ({
@@ -467,8 +464,6 @@ void test("l'esempio del vocabolario senza un accertato positivo non scrive null
   assert.equal(assessedWidths(none), null);
   const over = withCategories(item => ({ ...item, assessed: item.collected / 2 }));
   const widths = must(assessedWidths(over), "larghezze oltre 100");
-  assert.deepEqual(
-    [1, 2, 3, 4].map(row => widths[`voc-collected-row-${String(row)}`]),
-    ["100%", "100%", "100%", "100%"]
-  );
+  assert.deepEqual([widths["voc-collected-fill"], widths["voc-collected-rest"]], ["100%", "0%"]);
+  assert.equal(must(assessedTexts(it, "it-IT", over), "frasi oltre 100")["voc-collected-rest"], "");
 });

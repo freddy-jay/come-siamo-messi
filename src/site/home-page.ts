@@ -1,5 +1,5 @@
 // La home sul modello A2 e su «Il dato parla da sé». Quasi tutto è già nell'HTML: frase, cifre,
-// quadratini e fasce li scrive scripts/build-leads.ts da src/site/home-model.ts. Qui resta quello che ha
+// barre e fasce le scrive scripts/build-leads.ts da src/site/home-model.ts. Qui resta quello che ha
 // bisogno del browser: il grafico della scheda scura «È sempre stato così?» (la linea del sito, con
 // tastiera, confronto fra due anni e tabella), che segue «Come pubblicato / Rivalutato a oggi», l'elenco
 // delle fonti nei dettagli della domanda 1 e l'ingresso dei disegni quando arrivano in vista.
@@ -54,7 +54,7 @@ function renderSources(ctx: AppContext): void {
     .join("")}</ul></div>`;
 }
 
-// Le scritte, i quadratini e le fasce della home riscritti dallo snapshot arrivato, con le stesse
+// Le scritte, la barra e le fasce della home riscritti dallo snapshot arrivato, con le stesse
 // funzioni di scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina
 // dice quello che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(ctx: AppContext): void {

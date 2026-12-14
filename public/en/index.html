@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=331">
-    <link rel="stylesheet" href="/styles.css?v=331">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=332">
+    <link rel="stylesheet" href="/styles.css?v=332">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -79,15 +79,15 @@
           <h2 id="da-finanziare-title">Does revenue cover spending?</h2>
           <div class="playground-answer"><div><span data-lead="home-gap-label">2025: covered by revenue, per 100 euros of authorised spending</span><b data-lead="home-gap-value">€80.1</b></div></div>
           <div class="chart-panel">
-            <p class="unit-key">One square: 1 euro of the 100 of authorised spending. Filled: covered by expected revenue.</p>
-            <ol class="unit-blocks" data-reveal aria-label="Expected revenue per 100 euros of authorised spending: the filled squares out of 100">
-              <li class="unit-block is-answer"><p class="unit-head"><span class="unit-name" data-lead="home-cover-spending">€941.6 billion of authorised spending</span> <span class="unit-count" data-lead="home-cover-revenue">754.6 of expected revenue</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"><span class="unit-fill" data-lead-width="home-cover-row-1" style="width:80%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="home-cover-row-2" style="width:80%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="home-cover-row-3" style="width:80%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="home-cover-row-4" style="width:80%"></span></span></span></li>
+            <ol class="scale-bars is-share" data-reveal aria-label="Expected revenue per 100 euros of authorised spending: the filled part of the bar, with the part to be financed hatched">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="home-cover-spending">€941.6 billion of authorised spending</span> <span class="scale-bar-value" data-lead="home-cover-revenue">754.6 of expected revenue</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note" data-lead="home-cover-rest">€19.9 left to finance</p></li>
             </ol>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100 €</span></p><p class="chart-axis-title">Euros of expected revenue per 100 euros of authorised spending</p></div>
           </div>
           <details class="card-details">
             <summary>Details, method and source</summary>
             <div class="card-details-body">
-              <p data-lead="home-cover-detail">In 2025 authorised spending is €941.6bn and expected revenue €754.6bn: €186.9bn is left to finance, the difference. The filled squares are revenue divided by spending, times 100, rounded to the unit: a portal calculation.</p>
+              <p data-lead="home-cover-detail">In 2025 authorised spending is €941.6bn and expected revenue €754.6bn: €186.9bn is left to finance, the difference. The filled part of the bar is revenue divided by spending, times 100: a portal calculation.</p>
               <p>This is not the deficit in the news: Eurostat computes that one for the whole general government sector, with different rules.</p>
               <p>“Left to finance” is the net balance to be financed in the final accounts: final authorised spending minus final expected revenue, both final forecasts. The State covers it with new borrowing, that is by issuing government bonds.</p>
               <p data-lead="account-per-head">about €15,970 of authorised spending per resident · a portal calculation</p>
@@ -222,14 +222,14 @@
         "/leads.js",
         "/page-start.js",
         "/reveal.js",
+        "/scale-bars.js",
         "/series-break.js",
         "/text.js",
         "/theme.js",
         "/treemap.js",
-        "/types.js",
-        "/unit-grid.js"
+        "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=331" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=332" }));
     </script>
     <!-- caricatore:fine -->
   </body>

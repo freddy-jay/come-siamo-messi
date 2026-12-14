@@ -19,6 +19,9 @@ import { dotStrip, halfWidths, rankPlace, roundedLimit, symmetricLimit, widthSty
 import { comeVaWords, type ComeVaWords } from "./come-va-model.ts";
 import { europeMetricNames } from "./europe-lead.ts";
 import { COUNTRIES } from "./europe-model.ts";
+import { yearGaps, type YearGap } from "./gap-columns.ts";
+import { rankColumns } from "./rank-columns.ts";
+import { pairBarsClass } from "./scale-bars.ts";
 import { MINUS } from "./text.ts";
 import type { EuropeMetric, EuropeWireSeries, EuropeWireSnapshot, Translate } from "./types.ts";
 
@@ -317,7 +320,8 @@ function rankingTexts(t: Translate, locale: string, words: ComeVaWords, level: L
   return {
     "eu-countries-label": t`Posto dell’Italia fra i ${count} paesi dell’UE, ${level.year}`,
     "eu-countries-value": t`${level.higher + 1}º su ${count}`,
-    "eu-rank-key": t`${count} quadratini, uno per paese: a sinistra dove la spesa pubblica pesa di più, a destra dove pesa di meno.`,
+    "eu-rank-key": t`${count} colonne, una per paese: più alta dove la spesa pubblica pesa di più.`,
+    "eu-rank-eu-label": t`UE ${euros(t, words, level.eu.value)}`,
     "eu-rank-top-name": top === undefined ? "" : name(top.geo),
     "eu-rank-top-value": top === undefined ? "" : euros(t, words, top.value),
     "eu-rank-bottom-name": bottom === undefined ? "" : name(bottom.geo),
@@ -344,27 +348,41 @@ function beforeNote(t: Translate, history: HistoryFigures): string {
     : t`Dal ${first} al ${last} era sotto in ${history.belowBefore} anni su ${count}.`;
 }
 
+// I due capi delle colonne degli anni: la distanza dall'UE a parole sopra la prima e l'ultima colonna, e i
+// due anni sotto, come scala del tempo.
+function historyEnds(t: Translate, words: ComeVaWords, gaps: readonly YearGap[]): Record<string, string> {
+  const end = (item: YearGap | undefined): string => {
+    const gap = item?.gap ?? null;
+    return gap === null ? "" : gap === 0 ? t`come l’UE` : gapWords(t, words, gap);
+  };
+  return {
+    "eu-history-first-gap": end(gaps[0]),
+    "eu-history-last-gap": end(gaps.at(-1)),
+    "eu-history-first-year": gaps[0]?.year ?? "",
+    "eu-history-last-year": gaps.at(-1)?.year ?? ""
+  };
+}
+
 function historyTexts(t: Translate, words: ComeVaWords, history: HistoryFigures): Record<string, string> {
   const later = history.italyOnly.map(year => {
     const value = history.italy[history.years.indexOf(year)];
     return t`${year}: Italia ${value == null ? t`n.d.` : words.percent(value)}`;
   });
   const flagged = [...new Set([...history.breaks.italy, ...history.breaks.eu])].sort((a, b) => a - b);
-  // Nei dettagli: da quando c'è il dato dell'UE, dove la sua linea si ferma, e gli anni con una
-  // interruzione di serie, dove la linea si spezza.
+  // Nei dettagli: da quando c'è il dato dell'UE, gli anni senza colonna, e gli anni con una interruzione
+  // di serie.
   const missing = [
     history.italyFirst < history.euFirst
-      ? t`L’UE-27 ha il dato dal ${history.euFirst}: prima c’è solo la linea dell’Italia, e quegli anni non entrano nel conto.`
+      ? t`L’UE-27 ha il dato dal ${history.euFirst}: gli anni prima hanno solo il dato dell’Italia, non entrano nel conto e non hanno una colonna.`
       : "",
-    later.length ? t`L’UE-27 non ha ancora un dato dopo il ${history.last} (${later.join("; ")}): sul grafico la sua linea si ferma, non scende a zero.` : "",
+    later.length
+      ? t`L’UE-27 non ha ancora un dato dopo il ${history.last} (${later.join("; ")}): quegli anni non hanno una colonna, perché un dato mancante non è uno zero.`
+      : "",
     flagged.length ? t`Nel ${flagged.join(", ")} Eurostat segnala un’interruzione di serie (b): i valori prima e dopo non sono del tutto confrontabili.` : ""
   ]
     .filter(Boolean)
     .join(" ");
-  const label =
-    history.italyFirst < history.euFirst
-      ? t`Italia dal ${history.italyFirst} e UE dal ${history.euFirst}, fino al ${history.last}`
-      : t`Italia e UE, dal ${history.first} al ${history.last}`;
+  const label = t`Italia e UE, dal ${history.first} al ${history.last}`;
   // Tre risposte possibili alla domanda «È sempre stata sopra l’UE?»: sempre; da un certo anno (e prima
   // in quanti anni era sotto); oppure, se nell'ultimo anno comune non è sopra, il conto degli anni sotto.
   if (history.aboveSince === null)
@@ -435,6 +453,7 @@ export function europePageTexts(t: Translate, locale: string, snapshot: EuropeWi
     ...levelTexts(t, words, level),
     ...rankingTexts(t, locale, words, level),
     ...historyTexts(t, words, history),
+    ...historyEnds(t, words, historyGaps(snapshot)),
     ...functionTexts(t, words, functions)
   };
 }
@@ -449,7 +468,6 @@ export function europePageWidths(snapshot: EuropeWireSnapshot): Readonly<Record<
   if (level === null || functions === null) return null;
   const strip = dotStrip(level.italy.value, level.eu.value, levelLimit(level));
   const widths: Record<string, string> = {
-    "eu-level-it": widthStyle(strip.answer),
     "eu-level-eu": widthStyle(strip.reference),
     "eu-level-gap-start": widthStyle(strip.gapStart),
     "eu-level-gap": widthStyle(strip.gap),
@@ -464,6 +482,23 @@ export function europePageWidths(snapshot: EuropeWireSnapshot): Readonly<Record<
   return widths;
 }
 
+// Le altezze delle colonne dei paesi e della linea dell'UE, per nome di data-lead-height: tutte sulla
+// stessa scala che parte da zero.
+export function europePageHeights(snapshot: EuropeWireSnapshot): Readonly<Record<string, string>> | null {
+  const level = levelFigures(snapshot);
+  const columns =
+    level &&
+    rankColumns(
+      level.rows.map(row => row.value),
+      level.eu.value
+    );
+  if (columns === null) return null;
+  return {
+    ...Object.fromEntries(columns.heights.map((height, index) => [`eu-rank-cell-${String(index + 1)}`, height])),
+    "eu-rank-eu": columns.reference ?? "0%"
+  };
+}
+
 // Le classi che dipendono dai dati, per nome di data-lead-class: da che parte dell'UE sta l'Italia sui due
 // punti, il quadratino dell'Italia nella fila dei paesi (dove sta lo dice lo snapshot) e da che parte sta
 // il suo nome.
@@ -471,7 +506,7 @@ export function europePageClasses(snapshot: EuropeWireSnapshot): Readonly<Record
   const level = levelFigures(snapshot);
   if (level === null) return null;
   const classes: Record<string, string> = {
-    "eu-level-strip": `dot-strip has-gap-row${level.italy.value < level.eu.value ? " is-below" : ""}`,
+    "eu-level-strip": pairBarsClass(level.italy.value, level.eu.value),
     "eu-rank-pick": `rank-strip-pick${rankPlace(italyPlace(level), level.rows.length).end ? " is-end" : ""}`
   };
   level.rows.forEach((row, index) => {
@@ -544,14 +579,8 @@ export function historySeries(snapshot: EuropeWireSnapshot): HistorySeries | nul
   return history === null ? null : { years: history.years.map(String), italy: history.italy, eu: history.eu, breaks: history.breaks };
 }
 
-// I tratti di una linea: la serie si spezza in ogni anno con la discontinuità («b»), che apre il tratto
-// nuovo; ogni tratto ha null fuori dai suoi anni, così i due tratti non si collegano e nessun punto si
-// perde.
-export function lineSegments(years: readonly string[], values: readonly (number | null)[], breaks: readonly number[]): readonly (readonly (number | null)[])[] {
-  const cuts = breaks.map(year => years.indexOf(String(year))).filter(index => index > 0);
-  const starts = [0, ...cuts].sort((a, b) => a - b);
-  return starts.map((start, position) => {
-    const end = starts[position + 1] ?? values.length;
-    return values.map((value, index) => (index >= start && index < end ? value : null));
-  });
+// Le colonne della terza domanda: Italia meno UE-27, dal primo all'ultimo anno che hanno tutte e due.
+export function historyGaps(snapshot: EuropeWireSnapshot): readonly YearGap[] {
+  const series = historySeries(snapshot);
+  return series === null ? [] : yearGaps(series.years, series.italy, series.eu);
 }
