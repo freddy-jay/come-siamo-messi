@@ -1,7 +1,8 @@
 // /risparmi: quasi tutto è già nell'HTML (frasi, cifre, barre e pile le scrive scripts/build-leads.ts
-// da src/site/savings-model.ts). Qui resta quello che ha bisogno del browser: la linea dei depositi per
-// famiglia tolta l'inflazione, con il primo anno, il più alto e l'ultimo segnati, e i disegni che si
-// scoprono allo scorrimento (src/site/reveal.ts). I depositi sono della Banca d'Italia; la
+// da src/site/savings-model.ts), e a dati arrivati la pagina lo riscrive con le stesse funzioni, così
+// segue lo snapshot anche quando l'HTML è indietro (SITO-03). Qui resta quello che ha bisogno del
+// browser: la linea dei depositi per famiglia tolta l'inflazione, con il primo anno, il più alto e
+// l'ultimo segnati, e i disegni che si scoprono allo scorrimento (src/site/reveal.ts). I depositi sono della Banca d'Italia; la
 // rivalutazione con l'indice ISTAT è un calcolo del portale, e la pagina lo dice.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
@@ -23,8 +24,9 @@ import {
   yearLabels
 } from "./chart-theme.ts";
 import { echartsFailed, type EChartsAxisTooltipParams } from "./echarts.ts";
+import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
-import { realDeposits, type RealDeposits } from "./savings-model.ts";
+import { realDeposits, type RealDeposits, savingsClasses, savingsHeights, savingsTexts, savingsWidths } from "./savings-model.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { siteTheme } from "./theme.ts";
 import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
@@ -125,6 +127,12 @@ export function createSavingsController(data: WealthSnapshot, inflation: Inflati
   const real = realDeposits(data, inflation);
   return {
     render() {
+      writeLeads({
+        texts: savingsTexts(t, LOCALE_TAG, data, inflation),
+        widths: savingsWidths(data),
+        heights: savingsHeights(data),
+        classes: savingsClasses(data)
+      });
       if (real !== null) renderChart(real);
     },
     bind() {

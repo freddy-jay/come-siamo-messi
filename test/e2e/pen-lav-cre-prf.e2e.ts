@@ -915,8 +915,8 @@ check(
       assertCrowdGrid(groups, [employed, looking, inactive], `/lavoro domanda 4 a ${String(width)} px`);
       assert.deepEqual(
         groups.map(group => group.kind),
-        ["", "is-second", "is-answer"],
-        "da sinistra chi lavora, chi cerca, e nel colore della risposta chi non cerca"
+        ["tone-primary", "is-second tone-2", "is-answer tone-1"],
+        "da sinistra chi lavora (nel blu delle domande 1-3), chi cerca e chi non cerca, la risposta: ogni gruppo ha il suo colore fisso nella pagina"
       );
       // La parentesi parte dove finiscono le figure di chi lavora e dice quanti non lavorano.
       assert.equal(norm(await card.locator(".crowd-bracket b").innerText()), `${one(round1(looking + inactive))} non lavorano`);

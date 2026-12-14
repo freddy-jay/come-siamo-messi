@@ -91,7 +91,8 @@ function messageOf(error: unknown): string {
 
 // ─── Il registro delle pagine ────────────────────────────────────────────────────────────────
 
-export type PageCode = "HOME" | "PES" | "DEB" | "PEN" | "LAV" | "REG" | "EUR" | "CRE" | "PRF" | "TAS" | "RED" | "RIC" | "CAT" | "VOC" | "VIA" | "DIS" | "GRA";
+export type PageCode =
+  "HOME" | "PES" | "DEB" | "PEN" | "LAV" | "REG" | "EUR" | "CRE" | "PRF" | "TAS" | "RED" | "RIC" | "RIS" | "CAT" | "VOC" | "VIA" | "DIS" | "GRA";
 export type CheckPrefix = "SITO" | PageCode;
 // Il codice di un controllo, come in docs/comportamento-atteso.md: «SITO-07», «PEN-12».
 export type CheckId = `${CheckPrefix}-${number}`;
@@ -122,6 +123,7 @@ export const SITE_PAGES = [
   { path: "/le-mie-tasse", code: "TAS", inMenu: true, answer: "#tasse-intro-answer", ready: '[data-irpef-table="classes"] table' },
   { path: "/redditi", code: "RED", inMenu: true, answer: "#redditi-intro-answer", ready: '[data-income-table="bands"] table' },
   { path: "/ricchezza", code: "RIC", inMenu: true, answer: "#ricchezza-intro-answer", ready: '[data-wealth-table="median"] table' },
+  { path: "/risparmi", code: "RIS", inMenu: true, answer: "#risparmi-intro-answer", ready: "#savings-history-chart svg" },
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".home-lead", ready: "#fonti .sources-case tbody tr" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "#viaggio-intro-answer", ready: '[data-journey-table="steps"] table' },
