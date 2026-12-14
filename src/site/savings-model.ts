@@ -176,11 +176,19 @@ function capitalize(text: string): string {
 }
 
 // La frase d'apertura, che è anche l'inizio della descrizione per i motori di ricerca.
+// La frase d'apertura: il totale, la media di tutte le famiglie e, insieme, quella della metà con meno
+// patrimonio e del 10% con più patrimonio (revisione dell'anteprima, 14 dicembre 2026: la sola media si
+// leggeva come il conto di una famiglia qualsiasi). Quanto ha la famiglia tipica la fonte non lo dice, e
+// la riga sotto la frase lo scrive.
 function savingsLead(t: Translate, w: Words, data: WealthSnapshot, s: SavingsData): string {
   const total = s.row.deposits;
+  const period = capitalize(periodPhrase(t, data, s.row.year));
+  const lower = s.groups.find(([key]) => key === "b50")?.[1].deposits ?? null;
+  const top = s.groups.find(([key]) => key === "d10")?.[1].deposits ?? null;
+  const groups = lower === null || top === null ? "" : t`, ${w.euros(lower)} nella metà con meno patrimonio e ${w.euros(top)} nel 10% con più patrimonio`;
   return total === null
-    ? t`${capitalize(periodPhrase(t, data, s.row.year))} le famiglie italiane avevano in media ${w.euros(s.deposits)} di depositi.`
-    : t`${capitalize(periodPhrase(t, data, s.row.year))} le famiglie italiane avevano ${w.billions(total)} di depositi: in media ${w.euros(s.deposits)} per famiglia.`;
+    ? t`${period} le famiglie italiane avevano in media ${w.euros(s.deposits)} di depositi${groups}.`
+    : t`${period} le famiglie italiane avevano ${w.billions(total)} di depositi: in media ${w.euros(s.deposits)} per famiglia${groups}.`;
 }
 
 // Le pile della terza domanda: tutto quello che le famiglie possiedono detto come 100 euro, in quattro
@@ -263,7 +271,7 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot,
   const depositsLimit = barLimit([s.deposits, ...groupDeposits]);
   const texts: Record<string, string> = {
     "savings-lead": savingsLead(t, w, data, s),
-    "savings-deposits-label": t`Depositi per famiglia, media, ${period}`,
+    "savings-deposits-label": t`Depositi per famiglia, ${period}: media di tutte le famiglie`,
     "savings-deposits-value": w.figure(s.deposits),
     "savings-deposits-all": w.figure(s.deposits),
     "savings-deposits-scale-mid": w.number(depositsLimit / 2),
