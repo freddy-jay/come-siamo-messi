@@ -83,8 +83,8 @@ export const NAV_LINKS = [
     href: "/risparmio-e-debito",
     group: "stato",
     label: t`Risparmio e debito`,
-    question: t`Il risparmio è alto perché il debito pubblico è alto?`,
-    blurb: t`Chi presta a chi fra famiglie, imprese, enti pubblici ed estero, e chi possiede il debito. Dati Eurostat.`
+    question: t`Nei paesi con più debito pubblico si risparmia di più?`,
+    blurb: t`Debito e risparmio nei paesi UE, i saldi dei settori, i prestiti con l’estero e chi possiede il debito. Dati Eurostat.`
   },
   {
     href: "/pensioni",

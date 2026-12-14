@@ -260,7 +260,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`PIL`,
       official: "prodotto interno lordo (PIL)",
       definition: t`Il prodotto interno lordo è il valore dei beni e servizi finali prodotti in un paese in un anno, senza contare due volte i prodotti usati per farne altri. Serve da metro per confrontare debito e tasse fra paesi e anni diversi.`,
-      pages: ["/crescita", "/debito-pubblico", "/pressione-fiscale", "/europa"],
+      pages: ["/crescita", "/debito-pubblico", "/pressione-fiscale", "/europa", "/risparmio-e-debito"],
       source: eurostatSource("Gross_domestic_product_(GDP)"),
       example: null
     },
