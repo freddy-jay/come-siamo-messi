@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=347">
-    <link rel="stylesheet" href="/styles.css?v=347">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=348">
+    <link rel="stylesheet" href="/styles.css?v=348">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -186,6 +186,8 @@
         <a href="/en/catalogo">Data sources</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
         <a href="/en/catalogo#copertura">What the data measure</a>
+        <a href="/en/privacy">Privacy</a>
+        <a href="/en/note-legali">Legal notes</a>
       </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Unable to load the pension data. Reload the page to try again.</div>
@@ -224,7 +226,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=347" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=348" }));
     </script>
     <!-- caricatore:fine -->
   </body>
