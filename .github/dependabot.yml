@@ -21,3 +21,10 @@ updates:
       dev-tools:
         dependency-type: development
         update-types: [minor, patch]
+    ignore:
+      # eslint-plugin-import 2.32 dichiara come peer eslint fino alla 9: con eslint 10 `npm ci`
+      # si ferma con ERESOLVE (PR 104, 14 dicembre 2026). Si toglie quando il plugin accetta la 10.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]

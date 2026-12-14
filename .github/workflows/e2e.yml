@@ -8,17 +8,17 @@
 #   - con l'etichetta `e2e` sulla pull request (`gh pr edit <n> --add-label e2e`): parte quando
 #     l'etichetta arriva e di nuovo a ogni push finché l'etichetta resta, quindi si mette a
 #     lavoro finito e si toglie se servono altri commit;
-#   - a mano, da «Run workflow» o con `gh workflow run e2e --ref <ramo> -f gruppo=<gruppo>`,
-#     anche su un gruppo solo di file.
-# Il repository è pubblico dal 14 dicembre 2026 e i minuti non si pagano più, ma la suite dura
-# a lungo: i numeri e le regole stanno in CLAUDE.md, «Minuti di GitHub Actions».
+#   - a mano, da «Run workflow» o con `gh workflow run e2e --ref <ramo>`, anche su un file solo
+#     (`-f file=test/e2e/sito.e2e.ts`).
 #
-# I gruppi sono quattro, con gli stessi file del glob di `npm run e2e`. La suite intera li esegue
-# in due lavori paralleli da due gruppi l’uno. I 25 e 22 minuti misurati prima della
-# revisione del 29 ottobre sono una baseline storica da rimisurare, non una previsione attuale. I minuti fatturati sono la
-# somma dei lavori, ognuno arrotondato al minuto: due lavori costano quanto uno solo ma finiscono
-# in metà tempo, e meno dei quattro lavori più «elenco» di prima (50-52 minuti), perché si
-# installa e si compila due volte invece di quattro.
+# Dal 14 dicembre 2026 la suite è divisa in fette (`E2E_SHARD`, test/e2e/harness.ts): ogni lavoro
+# della matrice esegue tutti i file ma solo i controlli il cui nome cade nella sua fetta, scelta
+# con un hash del nome. Prima i lavori erano due, da due gruppi di file l'uno, e il più lento
+# finiva in 10-11 minuti (prima ancora, con un worker solo, 21-23): il gruppo più lungo decideva.
+# Con le fette i controlli si spartiscono uno per uno e i lavori finiscono quasi insieme. Il
+# repository è pubblico, quindi i lavori non costano minuti: il limite è la coda (20 lavori
+# insieme per account), e otto fette ne lasciano libera più della metà. Lighthouse SEO, che non
+# dipende dalla suite, è un lavoro a parte che gira accanto alle fette.
 name: e2e
 
 on:
@@ -32,6 +32,7 @@ on:
       - "!public/data/**"
       - "test/e2e/**"
       - "scripts/guards.ts"
+      - "scripts/misura-seo.ts"
       - "server.ts"
       - "package.json"
       - "package-lock.json"
@@ -39,81 +40,45 @@ on:
       - ".github/workflows/e2e.yml"
   workflow_dispatch:
     inputs:
-      gruppo:
-        description: "Quali file eseguire: tutta la suite o un gruppo solo"
-        type: choice
-        default: tutti
-        options:
-          - tutti
-          - sito
-          - sito-formato-schede
-          - home-pes-deb-pen-lav-cre-prf
-          - reg-eur-ric-tas-red-cat-voc-via
+      file:
+        description: "Un file sotto test/e2e/ da eseguire da solo (vuoto: tutta la suite)"
+        type: string
+        default: ""
 
 # Un'esecuzione per pull request: un push nuovo ferma la suite del push precedente. Due casi
 # hanno invece un gruppo tutto loro (il numero dell'esecuzione), così non fermano nulla e nulla
-# li ferma né li mette in coda: un'esecuzione avviata a mano, perché due gruppi diversi lanciati
-# sullo stesso ramo (anche `main`) devono finire tutti e due, e un'etichetta diversa da `e2e`,
-# che avvia un'esecuzione che non fa nulla (vedi l'`if` del lavoro) e fermerebbe la suite in corso.
+# li ferma né li mette in coda: un'esecuzione avviata a mano e un'etichetta diversa da `e2e`,
+# che avvia un'esecuzione che non fa nulla (vedi l'`if` dei lavori) e fermerebbe la suite in corso.
 concurrency:
   group: e2e-${{ github.event.pull_request.number || github.ref }}-${{ (github.event_name == 'workflow_dispatch' || (github.event.action == 'labeled' && github.event.label.name != 'e2e')) && github.run_id || 'suite' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Il lavoro legge il repository e carica un artefatto: il token non ha bisogno di altro.
+# I lavori leggono il repository e caricano un artefatto: il token non ha bisogno di altro.
 permissions:
   contents: read
+
+env:
+  # Quante fette. La matrice di `e2e` le elenca da 1 a SHARDS (il contesto `env` non arriva fin
+  # lì): chi cambia il numero cambia anche quell'elenco.
+  SHARDS: 8
 
 jobs:
   e2e:
     # A mano sempre; su una pull request solo se porta l'etichetta `e2e`, e quando l'evento è
-    # un'etichetta appena messa solo se è proprio quella. Un lavoro saltato non costa minuti.
+    # un'etichetta appena messa solo se è proprio quella. Un lavoro saltato non costa nulla.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (contains(github.event.pull_request.labels.*.name, 'e2e') &&
       (github.event.action != 'labeled' || github.event.label.name == 'e2e'))
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # Ogni valore è un lavoro: i nomi dei suoi gruppi uniti da «+». La suite intera sono due
-        # lavori; con un gruppo scelto a mano il lavoro è uno, con quel gruppo solo. Il lavoro non
-        # ha un `name` suo: GitHub lo chiama già «e2e (<gruppi>)», e quando è saltato solo «e2e».
-        gruppi: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.gruppo == 'tutti') && '["sito+reg-eur-ric-tas-red-cat-voc-via","sito-formato-schede+home-pes-deb-pen-lav-cre-prf"]' || format('["{0}"]', inputs.gruppo)) }}
+        # GitHub chiama il lavoro «e2e (<fetta>)». Con un file solo scelto a mano basta una fetta.
+        fetta: ${{ fromJSON((inputs.file || '') != '' && '[1]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
       - uses: actions/checkout@v5
-      # I file di ogni gruppo stanno scritti qui e solo qui. Il primo controllo è quello che
-      # faceva il lavoro «elenco»: un file *.e2e.ts che non sta in nessun gruppo ferma il lavoro
-      # subito, prima di installare qualunque cosa.
-      - name: File dei gruppi
-        id: file
-        env:
-          GRUPPI: ${{ matrix.gruppi }}
-        run: |
-          files_of() {
-            case "$1" in
-              sito) echo "test/e2e/sito.e2e.ts" ;;
-              sito-formato-schede) echo "test/e2e/sito-formato.e2e.ts test/e2e/sito-schede.e2e.ts test/e2e/semplice.e2e.ts" ;;
-              home-pes-deb-pen-lav-cre-prf) echo "test/e2e/home-pes-deb.e2e.ts test/e2e/home-history.e2e.ts test/e2e/home-flow.e2e.ts test/e2e/budget-guide.e2e.ts test/e2e/derived-csv.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/funzioni-nuove.e2e.ts" ;;
-              reg-eur-ric-tas-red-cat-voc-via) echo "test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts test/e2e/tax-answer-state.e2e.ts test/e2e/nuove-pagine.e2e.ts test/e2e/assi.e2e.ts" ;;
-              *) echo "::error::gruppo sconosciuto: $1" >&2; return 1 ;;
-            esac
-          }
-          grouped=""
-          for group in sito sito-formato-schede home-pes-deb-pen-lav-cre-prf reg-eur-ric-tas-red-cat-voc-via; do
-            grouped="$grouped $(files_of "$group")"
-          done
-          for file in test/e2e/*.e2e.ts; do
-            case " $grouped " in
-              *" $file "*) ;;
-              *) echo "::error::$file non sta in nessun gruppo di .github/workflows/e2e.yml"; exit 1 ;;
-            esac
-          done
-          files=""
-          for group in $(echo "$GRUPPI" | tr '+' ' '); do
-            files="$files $(files_of "$group")"
-          done
-          echo "files=${files# }" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         with:
           # La stessa versione dichiarata in engines.node di package.json.
@@ -136,19 +101,55 @@ jobs:
         run: npx playwright install --with-deps chromium
       - if: steps.chromium.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
-      # Lo stesso comando di `npm run e2e`, sui file dei gruppi del lavoro.
-      # Come in locale: massimo due file per worker pool, contesti isolati e rapporti per file.
-      - run: npm run build:site && node --test --test-concurrency=2 --test-global-setup=test/e2e/global-setup.ts ${{ steps.file.outputs.files }}
-      # Lighthouse SEO su ogni pagina indicizzabile (scripts/misura-seo.ts), una volta sola: nel
-      # lavoro che esegue il gruppo «sito». Circa due minuti e mezzo sullo stesso Chromium.
-      - if: matrix.gruppi == 'sito' || startsWith(matrix.gruppi, 'sito+')
+      # Lo stesso comando di `npm run e2e`, con la fetta del lavoro. I runner standard di un
+      # repository pubblico hanno 4 processori: tre file alla volta li tengono occupati senza
+      # far scadere i 10 secondi di un controllo.
+      - name: Suite, fetta ${{ matrix.fetta }}
+        env:
+          E2E_SHARD: ${{ (inputs.file || '') == '' && format('{0}/{1}', matrix.fetta, env.SHARDS) || '' }}
+          FILE: ${{ inputs.file }}
         run: |
-          node server.ts &
-          until curl -sf -o /dev/null http://127.0.0.1:4173/; do sleep 1; done
-          npm run misura:seo -- --port 4173 --pages tutte
+          npm run build:site
+          if [ -n "$FILE" ]; then set -- "$FILE"; else set -- test/e2e/*.e2e.ts; fi
+          node --test --test-concurrency=3 --test-global-setup=test/e2e/global-setup.ts "$@"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: verifica-e2e-${{ matrix.gruppi }}
+          name: verifica-e2e-${{ matrix.fetta }}
           path: verifica/e2e/
           if-no-files-found: ignore
+
+  seo:
+    # Lighthouse SEO su ogni pagina indicizzabile (scripts/misura-seo.ts), accanto alle fette e con
+    # le stesse condizioni; non con un file solo scelto a mano.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && (inputs.file || '') == '') ||
+      (contains(github.event.pull_request.labels.*.name, 'e2e') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'e2e'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: Versione di playwright
+        id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Chromium in cache
+        id: chromium
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+      - if: steps.chromium.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.chromium.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - run: npm run build:site
+      - run: |
+          node server.ts &
+          until curl -sf -o /dev/null http://127.0.0.1:4173/; do sleep 1; done
+          npm run misura:seo -- --port 4173 --pages tutte

@@ -81,9 +81,10 @@ the rules stay because they keep CI short and the queue free. The numbers are in
     gh pr edit <n> --remove-label e2e
     ```
     While the label is on, every push starts the suite again: remove it before pushing more
-    commits. `gh workflow run e2e --ref <branch> -f gruppo=<group>` runs one group of files
-    instead of the whole suite (the groups are listed in `.github/workflows/e2e.yml`), and is
-    the only way to run it on a PR that changes only documents or `public/data/`.
+    commits. The suite runs as eight parallel shards (`E2E_SHARD`, about 3 minutes each) plus
+    a Lighthouse SEO job. `gh workflow run e2e --ref <branch>` runs it by hand, and is the only
+    way to run it on a PR that changes only documents or `public/data/`;
+    `-f file=test/e2e/<file>.e2e.ts` runs one file instead of the whole suite.
     ```sh
     gh pr ready <n>
     gh pr merge <n> --squash --subject "<type>(<scope>): <title> (#<n>)" --match-head-commit <sha checked in step 2>
