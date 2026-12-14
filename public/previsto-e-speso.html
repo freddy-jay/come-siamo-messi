@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=334">
-    <link rel="stylesheet" href="/styles.css?v=334">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=335">
+    <link rel="stylesheet" href="/styles.css?v=335">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -115,16 +115,23 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="categorie-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="exec-unpaid-label">Soldi girati a Regioni, Comuni e altri enti: la parte più grande del non pagato, 2025</span><b data-lead="exec-unpaid-value">37,4 mld €</b></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="treemap-total">Il riquadro intero è il non pagato entro l’anno: <b data-lead="exec-unpaid-total">97,7 miliardi di euro</b> (mld&nbsp;€)</p>
-              <div class="treemap is-rows" role="list" data-reveal aria-label="Spese autorizzate e non pagate entro l’anno, per categoria di spesa: l’altezza di ogni fascia è la sua parte del totale">
-                <div class="treemap-tile is-answer" role="listitem" data-lead-height="exec-unpaid-lead" style="height:38.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="exec-unpaid-lead-name">Soldi girati a Regioni, Comuni e altri enti</span> <span class="treemap-figure" data-lead="exec-unpaid-lead-value">37,4 mld €</span></div>
-                <div class="treemap-side" role="presentation"><div role="listitem" data-lead-class="exec-unpaid-side-1" class="treemap-tile" data-lead-height="exec-unpaid-side-1" style="height:33.6%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="exec-unpaid-side-1-name">Contributi agli investimenti di enti pubblici</span> <span class="treemap-figure" data-lead="exec-unpaid-side-1-value">20,2 mld €</span></div><div role="listitem" data-lead-class="exec-unpaid-side-2" class="treemap-tile" data-lead-height="exec-unpaid-side-2" style="height:20.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="exec-unpaid-side-2-name">Stipendi dei dipendenti pubblici</span> <span class="treemap-figure" data-lead="exec-unpaid-side-2-value">12,2 mld €</span></div><div role="listitem" data-lead-class="exec-unpaid-side-3" class="treemap-tile" data-lead-height="exec-unpaid-side-3" style="height:46.1%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="exec-unpaid-side-3-name">Altre spese</span> <span class="treemap-figure" data-lead="exec-unpaid-side-3-value">27,9 mld €</span></div></div>
+              <div class="receipt" data-reveal>
+                <p class="receipt-head" data-lead="exec-unpaid-head">2025 · autorizzato e non pagato entro l’anno, in miliardi di euro</p>
+                <ol class="receipt-lines" aria-label="Spese autorizzate e non pagate entro l’anno, per categoria di spesa, in miliardi di euro: cinque righe e una che somma le altre categorie">
+                  <li class="receipt-line is-answer"><span class="receipt-name" data-lead="exec-unpaid-line-1-name">Soldi girati a Regioni, Comuni e altri enti</span><b data-lead="exec-unpaid-line-1-value">37,4</b><span class="receipt-bar" aria-hidden="true" data-lead-width="exec-unpaid-line-1" style="width:100%"></span></li>
+                  <li data-lead-class="exec-unpaid-line-2" class="receipt-line"><span class="receipt-name" data-lead="exec-unpaid-line-2-name">Contributi agli investimenti di enti pubblici</span><b data-lead="exec-unpaid-line-2-value">20,2</b><span class="receipt-bar" aria-hidden="true" data-lead-width="exec-unpaid-line-2" style="width:54%"></span></li>
+                  <li data-lead-class="exec-unpaid-line-3" class="receipt-line"><span class="receipt-name" data-lead="exec-unpaid-line-3-name">Stipendi dei dipendenti pubblici</span><b data-lead="exec-unpaid-line-3-value">12,2</b><span class="receipt-bar" aria-hidden="true" data-lead-width="exec-unpaid-line-3" style="width:32.7%"></span></li>
+                  <li data-lead-class="exec-unpaid-line-4" class="receipt-line"><span class="receipt-name" data-lead="exec-unpaid-line-4-name">Interessi sul debito</span><b data-lead="exec-unpaid-line-4-value">9,6</b><span class="receipt-bar" aria-hidden="true" data-lead-width="exec-unpaid-line-4" style="width:25.6%"></span></li>
+                  <li data-lead-class="exec-unpaid-line-5" class="receipt-line"><span class="receipt-name" data-lead="exec-unpaid-line-5-name">Contributi agli investimenti delle imprese</span><b data-lead="exec-unpaid-line-5-value">5,0</b><span class="receipt-bar" aria-hidden="true" data-lead-width="exec-unpaid-line-5" style="width:13.3%"></span></li>
+                  <li data-lead-class="exec-unpaid-line-6" class="receipt-line is-rest"><span class="receipt-name" data-lead="exec-unpaid-line-6-name">Altre 15 categorie insieme</span><b data-lead="exec-unpaid-line-6-value">13,3</b><span class="receipt-bar" aria-hidden="true" data-lead-width="exec-unpaid-line-6" style="width:35.3%"></span><details class="receipt-more" data-exec-others hidden><summary data-lead="exec-unpaid-more">Apri le altre 15 categorie</summary><ul></ul></details></li>
+                </ol>
+                <p class="receipt-total"><span>Totale</span><b data-lead="exec-unpaid-total">97,7 mld €</b></p>
+                <p class="receipt-foot" data-lead="exec-unpaid-foot">Non pagato non vuol dire risparmiato</p>
               </div>
-              <p class="treemap-key"><span class="treemap-key-label"><b data-lead="exec-unpaid-key"></b> <span data-lead="exec-unpaid-key-value"></span></span></p>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Per ogni categoria economica delle spese finali (tutte tranne la 61) il non pagato è l’autorizzazione definitiva meno il pagato in conto competenza («Previsioni Definitive CP» meno «Pagato CP»), dallo stesso rendiconto: un calcolo del portale. Non è un risparmio: una spesa può essere impegnata e pagata l’anno dopo, rinviata o non fatta. Il riquadro disegna le categorie più grandi e somma le altre; la tabella le ha tutte, con il bilancio iniziale e la differenza fra pagato e iniziale. Il totale del riquadro è la differenza fra le due cifre stampate nella prima domanda, così la sottrazione a mente torna; le fasce sono alte quanto i loro valori pieni, e la cifra di «Altre spese» è quello che resta del totale tolte le altre cifre scritte, così anche la somma torna: può scostarsi di uno o due decimi dal suo valore pieno. I nomi delle categorie sono riscritti in parole semplici: quelli ufficiali, con il codice, sono nella tabella.</p><p data-lead="exec-unpaid-over">Nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva.</p><div data-execution-table="categories"></div><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Rendiconto delle spese per capitolo, CSV originale (BDAP)&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Per ogni categoria economica delle spese finali (tutte tranne la 61) il non pagato è l’autorizzazione definitiva meno il pagato in conto competenza («Previsioni Definitive CP» meno «Pagato CP»), dallo stesso rendiconto: un calcolo del portale. Non è un risparmio: una spesa può essere impegnata e pagata l’anno dopo, rinviata o non fatta. Lo scontrino ha una riga per le categorie più grandi e una che somma le altre; la tabella le ha tutte, con il bilancio iniziale e la differenza fra pagato e iniziale. Il totale dello scontrino è la differenza fra le due cifre stampate nella prima domanda, così la sottrazione a mente torna; le barrette sono lunghe quanto i valori pieni, e la cifra della riga che somma le altre categorie è quello che resta del totale tolte le altre cifre scritte, così anche la somma torna: può scostarsi di uno o due decimi dal suo valore pieno. I nomi delle categorie sono riscritti in parole semplici: quelli ufficiali, con il codice, sono nella tabella.</p><p data-lead="exec-unpaid-over">Nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva.</p><div data-execution-table="categories"></div><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Rendiconto delle spese per capitolo, CSV originale (BDAP)&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -206,7 +213,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=334" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=335" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=334">
-    <link rel="stylesheet" href="/styles.css?v=334">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=335">
+    <link rel="stylesheet" href="/styles.css?v=335">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -116,23 +116,20 @@
           <p class="thread-question">Domanda 3 di 4</p>
           <h2 id="quinti-title">Come si dividono 100 euro di reddito?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="quinti-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="ineq-shares-label">In Italia nel 2024, al 20% più ricco ogni 100 euro di reddito</span><b data-lead="ineq-shares-value">38,7 €</b></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="ineq-shares-label">In Italia nel 2024, alle 20 persone più ricche su 100</span><b data-lead="ineq-shares-value">38,7 €</b><small data-lead="ineq-shares-note">ogni 100 euro di reddito.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="treemap-total">Il riquadro intero sono i 100 euro. Ogni fascia è un quinto delle persone, dal più ricco al più povero.</p>
-              <div class="treemap is-rows" role="list" data-reveal aria-label="100 euro di reddito divisi fra cinque gruppi uguali di persone in Italia, dal 20% più ricco al 20% più povero: l’altezza di ogni fascia è la parte del gruppo">
-                <div class="treemap-side" role="presentation">
-                  <div role="listitem" data-lead-class="ineq-tile-1" class="treemap-tile is-answer" data-lead-height="ineq-tile-1" style="height:38.7%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="ineq-share-1-name">20% più ricco</span> <span class="treemap-figure" data-lead="ineq-share-1-value">38,7 €</span></div>
-                  <div role="listitem" data-lead-class="ineq-tile-2" class="treemap-tile" data-lead-height="ineq-tile-2" style="height:22.9%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="ineq-share-2-name">20% medio-alto</span> <span class="treemap-figure" data-lead="ineq-share-2-value">22,9 €</span></div>
-                  <div role="listitem" data-lead-class="ineq-tile-3" class="treemap-tile" data-lead-height="ineq-tile-3" style="height:17.7%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="ineq-share-3-name">20% di mezzo</span> <span class="treemap-figure" data-lead="ineq-share-3-value">17,7 €</span></div>
-                  <div role="listitem" data-lead-class="ineq-tile-4" class="treemap-tile" data-lead-height="ineq-tile-4" style="height:13.2%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="ineq-share-4-name">20% medio-basso</span> <span class="treemap-figure" data-lead="ineq-share-4-value">13,2 €</span></div>
-                  <div role="listitem" data-lead-class="ineq-tile-5" class="treemap-tile is-unnamed" data-lead-height="ineq-tile-5" style="height:7.5%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="ineq-share-5-name">20% più povero</span> <span class="treemap-figure" data-lead="ineq-share-5-value">7,5 €</span></div>
-                </div>
-              </div>
-              <p class="treemap-key"><span class="treemap-key-label"><b data-lead="ineq-shares-key">In fondo: 20% più povero</b> <span data-lead="ineq-shares-key-value">7,5 €</span></span></p>
+              <p class="unit-key">Una figura: 10&nbsp;persone su 100. Una moneta: 1&nbsp;euro ogni 100 di reddito.</p>
+              <ol class="coin-stacks is-five has-who" data-reveal aria-label="100 euro di reddito divisi fra cinque gruppi uguali di persone in Italia, dalle 20 più ricche alle 20 più povere: cinque pile di monete, ognuna alta quanto la parte del gruppo">
+                <li data-lead-class="ineq-pile-1" class="coin-stack is-answer"><b class="coin-count" data-lead="ineq-share-1-value">38,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-1" style="height:calc(38.7 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-1-name">Le 20 più ricche</span></li>
+                <li data-lead-class="ineq-pile-2" class="coin-stack"><b class="coin-count" data-lead="ineq-share-2-value">22,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-2" style="height:calc(22.9 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-2-name">20 persone</span></li>
+                <li data-lead-class="ineq-pile-3" class="coin-stack"><b class="coin-count" data-lead="ineq-share-3-value">17,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-3" style="height:calc(17.7 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-3-name">20 persone</span></li>
+                <li data-lead-class="ineq-pile-4" class="coin-stack"><b class="coin-count" data-lead="ineq-share-4-value">13,2 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-4" style="height:calc(13.2 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-4-name">20 persone</span></li>
+                <li data-lead-class="ineq-pile-5" class="coin-stack"><b class="coin-count" data-lead="ineq-share-5-value">7,5 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-5" style="height:calc(7.5 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-5-name">Le 20 più povere</span></li>
+              </ol>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, ilc_di01: quota del reddito disponibile equivalente totale (SHARE) di ognuno dei cinque quinti (QU1…QU5), Italia. Eurostat ordina le persone per reddito disponibile equivalente e le divide in cinque gruppi della stessa grandezza: il quinto più povero è il 20% con i redditi più bassi. I nomi dei tre gruppi di mezzo sono del portale; nella tabella ci sono quelli di Eurostat. Non sono 100 euro a testa né uno stipendio: è tutto il reddito del paese detto come 100 euro.</p><p>Le quote sono pubblicate con un decimale e sommano 100 a meno degli arrotondamenti; le fasce mantengono le quote pubblicate. Il rapporto fra i due gruppi estremi della prima domanda è calcolato da Eurostat sui valori non arrotondati: dividere la quota del 20% più ricco per quella del più povero non lo ritrova esattamente.</p><div data-inequality-table="shares"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, ilc_di01: quota del reddito disponibile equivalente totale (SHARE) di ognuno dei cinque quinti (QU1…QU5), Italia. Eurostat ordina le persone per reddito disponibile equivalente e le divide in cinque gruppi della stessa grandezza: il quinto più povero è il 20% con i redditi più bassi. Nel disegno ogni gruppo sono due figure, dieci persone ciascuna, e sopra ha la sua pila di monete; nella tabella ci sono i nomi di Eurostat. Non sono 100 euro a testa né uno stipendio: è tutto il reddito del paese detto come 100 euro.</p><p>Le quote sono pubblicate con un decimale e sommano 100 a meno degli arrotondamenti; le pile hanno tante monete quante dice la quota pubblicata, tutte dello stesso spessore. Il rapporto fra i due gruppi estremi della prima domanda è calcolato da Eurostat sui valori non arrotondati: dividere la quota del 20% più ricco per quella del più povero non lo ritrova esattamente.</p><div data-inequality-table="shares"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -209,6 +206,7 @@
         "/breakdown.js",
         "/chart-frame.js",
         "/chart-theme.js",
+        "/coin-piles.js",
         "/come-va-model.js",
         "/context.js",
         "/echarts.js",
@@ -226,7 +224,7 @@
         "/types.js",
         "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=334" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=335" }));
     </script>
     <!-- caricatore:fine -->
   </body>

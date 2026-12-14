@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=334">
-    <link rel="stylesheet" href="/styles.css?v=334">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=335">
+    <link rel="stylesheet" href="/styles.css?v=335">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -115,21 +115,18 @@
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="concentrazione-title">How much wealth does the richest 10% hold?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="concentrazione-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-top-label">Q1 2026: to the richest 10% of households, out of every 100 euros of wealth</span><b data-lead="wealth-top-value">€60.4</b></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-top-label">Q1 2026: to the 10 richest households out of 100</span><b data-lead="wealth-top-value">€60.4</b><small data-lead="wealth-top-note">in every 100 euros of wealth.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="treemap-total">The whole box is 100 euros: the wealth of all households.</p>
-              <div class="treemap is-rows" role="list" data-reveal aria-label="100 euros of net wealth split among three groups of households, from the richest 10% to the less wealthy half: the height of each band is the group’s part">
-                <div class="treemap-side" role="presentation">
-                  <div role="listitem" data-lead-class="wealth-tile-top" class="treemap-tile is-answer" data-lead-height="wealth-tile-top" style="height:60.4%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="wealth-tile-top-name">Richest 10%</span> <span class="treemap-figure" data-lead="wealth-tile-top-value">€60.4</span></div>
-                  <div role="listitem" data-lead-class="wealth-tile-middle" class="treemap-tile" data-lead-height="wealth-tile-middle" style="height:32.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="wealth-tile-middle-name">Middle 40%</span> <span class="treemap-figure" data-lead="wealth-tile-middle-value">€32.3</span></div>
-                  <div role="listitem" data-lead-class="wealth-tile-bottom" class="treemap-tile is-unnamed" data-lead-height="wealth-tile-bottom" style="height:7.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="wealth-tile-bottom-name">Less wealthy half</span> <span class="treemap-figure" data-lead="wealth-tile-bottom-value">€7.3</span></div>
-                </div>
-              </div>
-              <p class="treemap-key"><span class="treemap-key-label"><b data-lead="wealth-tile-key">At the bottom: less wealthy half</b> <span data-lead="wealth-tile-key-value">€7.3</span></span></p>
+              <p class="unit-key">One house: 10&nbsp;households out of 100. One coin: 1&nbsp;euro in every 100 of wealth.</p>
+              <ol class="coin-stacks is-tall has-who" data-reveal aria-label="100 euros of net wealth divided among three groups of households, from the 10 richest out of 100 to the 50 least wealthy: three piles of coins, each as tall as the group’s part">
+                <li class="coin-stack is-answer"><b class="coin-count" data-lead="wealth-pile-top-value">€60.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-top" style="height:calc(60.4 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i></span><span class="coin-name" data-lead="wealth-pile-top-name">The 10 richest households</span></li>
+                <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-middle-value">€32.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-middle" style="height:calc(32.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-middle-name">The 40 households in the middle</span></li>
+                <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-bottom-value">€7.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-bottom" style="height:calc(7.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-bottom-name">The 50 least wealthy households</span></li>
+              </ol>
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Banca d’Italia, DWA: share of the net wealth of all households held by the 10% of households with the highest net wealth and by the half with the lowest, published to one decimal. The middle 40%, the households between the median and the richest-tenth threshold, has no published share: the portal computes it as 100 minus the two published shares, so it carries their rounding. It is not 100 euros per household: it is all household wealth expressed as 100 euros.</p><div data-wealth-table="shares"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: share of the net wealth of all households held by the 10% of households with the highest net wealth and by the half with the lowest, published to one decimal. The middle 40%, the households between the median and the richest-tenth threshold, has no published share: the portal computes it as 100 minus the two published shares, so it carries their rounding. It is not 100 euros per household: it is all household wealth expressed as 100 euros. In the drawing one house is ten households out of 100 and there are 100 coins, all of the same thickness.</p><div data-wealth-table="shares"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -189,6 +186,7 @@
         "/breakdown.js",
         "/chart-frame.js",
         "/chart-theme.js",
+        "/coin-piles.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
@@ -205,7 +203,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=334" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=335" }));
     </script>
     <!-- caricatore:fine -->
   </body>

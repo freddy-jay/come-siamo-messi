@@ -15,13 +15,13 @@ import { translator } from "../src/site/leads.ts";
 import {
   SHOWN_TAXES,
   UNPAID_SIDE_TILES,
+  unpaidOthers,
   unpaidSideFigures,
   assessedFigures,
   assessedTexts,
   assessedWidths,
   categoryFigures,
   executionClasses,
-  executionHeights,
   executionTables,
   executionTexts,
   executionWidths,
@@ -213,7 +213,7 @@ void test("i pagamenti per impegni precedenti cambiano l’esclusione visibile, 
   assert.equal(after["exec-history-value"], before["exec-history-value"], "la quota mantiene il numeratore in conto competenza");
 });
 
-void test("la terza domanda: il non pagato entro l’anno per categoria, tutte tranne la 61, in fasce che tornano al totale", async () => {
+void test("la terza domanda: il non pagato entro l’anno per categoria, tutte tranne la 61, in righe di scontrino che tornano al totale", async () => {
   const data = await snapshot();
   const categories = must(categoryFigures(data), "categorie");
   const spending = must(spendingFigures(data), "spese");
@@ -232,36 +232,46 @@ void test("la terza domanda: il non pagato entro l’anno per categoria, tutte t
   assert.equal(categories.headline.code, "4");
   assert.deepEqual(categories.tiles.lead.keys, ["4"]);
   assert.deepEqual(
-    categories.tiles.side.slice(0, 2).map(tile => tile.keys),
-    [["22"], ["1"]]
+    categories.tiles.side.slice(0, 4).map(tile => tile.keys),
+    [["22"], ["1"], ["9"], ["23"]]
   );
   assert.equal(categories.tiles.side.length, UNPAID_SIDE_TILES);
   const tiled = categories.tiles.lead.value + categories.tiles.side.reduce((sum, tile) => sum + tile.value, 0);
-  assert.ok(Math.abs(tiled - unpaid) < 1, "le fasce sommano tutto il non pagato, senza riproporzionare");
+  assert.ok(Math.abs(tiled - unpaid) < 1, "le righe sommano tutto il non pagato, senza riproporzionare");
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
   assert.equal(texts["exec-unpaid-value"], "37,4\u00a0mld\u00a0€");
-  assert.equal(texts["exec-unpaid-total"], "97,7\u00a0miliardi di euro");
-  assert.equal(texts["exec-unpaid-side-3-name"], "Altre spese");
-  // Le cifre scritte tornano al totale scritto: «Altre spese» è quello che resta (27,9; sui valori pieni 27,7).
+  assert.equal(texts["exec-unpaid-total"], "97,7\u00a0mld\u00a0€");
+  assert.equal(texts["exec-unpaid-line-6-name"], "Altre 15 categorie insieme");
+  assert.equal(texts["exec-unpaid-more"], "Apri le altre 15 categorie");
+  // Le cifre scritte tornano al totale scritto: la riga che somma le altre è quello che resta.
   assert.deepEqual(
-    [texts["exec-unpaid-lead-value"], texts["exec-unpaid-side-1-value"], texts["exec-unpaid-side-2-value"], texts["exec-unpaid-side-3-value"]],
-    ["37,4\u00a0mld\u00a0€", "20,2\u00a0mld\u00a0€", "12,2\u00a0mld\u00a0€", "27,9\u00a0mld\u00a0€"]
+    [1, 2, 3, 4, 5, 6].map(line => texts[`exec-unpaid-line-${String(line)}-value`]),
+    ["37,4", "20,2", "12,2", "9,6", "5,0", "13,3"]
   );
   const figures = unpaidSideFigures(categories, spending.unspent);
   const tenths = (value: number): number => Math.round(value / 1e8);
   assert.equal(tenths(categories.tiles.lead.value) + figures.reduce((sum, value) => sum + tenths(value), 0), tenths(spending.unspent));
-  const rest = must(categories.tiles.side.at(-1), "altre spese");
+  const rest = must(categories.tiles.side.at(-1), "altre categorie");
   assert.ok(Math.abs(must(figures.at(-1), "resto") - rest.value) <= 0.25e9, "il resto dista dal valore pieno al più due decimi e mezzo");
-  // Con un totale lontano dalla somma delle fasce il resto non assorbe niente: si scrive il valore pieno.
+  // Con un totale lontano dalla somma delle righe il resto non assorbe niente: si scrive il valore pieno.
   assert.deepEqual(
     unpaidSideFigures(categories, spending.unspent + 5e9),
     categories.tiles.side.map(tile => tile.value)
   );
   assert.equal(texts["exec-unpaid-over"], "Nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva.");
-  const heights = must(executionHeights(data), "altezze");
-  assert.equal(heights["exec-unpaid-lead"], "38.3%");
+  // Le barrette: ognuna lunga quanto il suo valore pieno sulla riga più lunga, la prima.
+  const widths = must(executionWidths(data), "larghezze");
+  assert.equal(widths["exec-unpaid-line-1"], "100%");
+  for (const [index, tile] of categories.tiles.side.entries()) {
+    const width = parseFloat(must(widths[`exec-unpaid-line-${String(index + 2)}`], "barretta"));
+    assert.ok(Math.abs(width - (tile.value / categories.tiles.lead.value) * 100) < 0.06, "la barretta è lunga quanto il valore pieno");
+  }
   const classes = must(executionClasses(data), "classi");
-  for (let index = 1; index <= UNPAID_SIDE_TILES; index += 1) assert.equal(classes[`exec-unpaid-side-${String(index)}`], "treemap-tile");
+  for (let index = 2; index <= UNPAID_SIDE_TILES; index += 1) assert.equal(classes[`exec-unpaid-line-${String(index)}`], "receipt-line");
+  assert.equal(classes[`exec-unpaid-line-${String(UNPAID_SIDE_TILES + 1)}`], "receipt-line is-rest");
+  // Le categorie sommate nell'ultima riga, una per una: sono quelle che la riga somma.
+  const others = must(unpaidOthers(it, "it-IT", data), "altre categorie");
+  assert.equal(others.length, rest.keys.length);
 });
 
 void test("la quarta domanda: i titoli I, II e III, prestiti esclusi, con riscosso meno previsto", async () => {

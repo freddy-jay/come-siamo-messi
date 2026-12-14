@@ -23,7 +23,7 @@ import { budgetCategoryLabels, hasCode, revenueTitleLabels, taxTypeLabels } from
 import { executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { compactMoney, moneyFormatters, type MoneyFormatters } from "./leads.ts";
 import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
-import { rowNamed, sideShare, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
+import { treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import { shareBar, shareBarWidths } from "./scale-bars.ts";
 import type { CsvFile } from "./csv.ts";
 import type { BudgetExecutionYear, ExecutionSnapshot, RevenueCollectionYear, Translate } from "./types.ts";
@@ -37,10 +37,9 @@ const EXCLUDED_REVENUE_CODE = "4";
 // quadratini da un miliardo con la differenza dal previsto (le più grandi, i due estremi, poi queste due)
 // restavano non capite da uno o due lettori su sette a ogni giro; la forma già letta nella pagina no.
 export const SHOWN_TAXES = 2;
-// Le fasce del non pagato sotto la più grande: due categorie e, sommate, le altre. Con tre categorie la
-// più piccola (gli interessi sul debito, un decimo scarso del riquadro) tagliava il proprio nome sul
-// computer.
-export const UNPAID_SIDE_TILES = 3;
+// Le righe dello scontrino del non pagato sotto la più grande: quattro categorie con il loro nome e,
+// in fondo, le altre sommate in una riga che si apre.
+export const UNPAID_SIDE_TILES = 5;
 const BILLION = 1_000_000_000;
 
 // Una quota in percentuale, null su una base non positiva (nessuna quota su una base negativa o nulla).
@@ -141,10 +140,11 @@ export interface CategoryFigures {
   readonly year: number;
   // Tutte le categorie delle spese finali, dal non pagato più alto al più basso.
   readonly rows: readonly CategoryRow[];
-  // Il disegno: la fascia più grande, tre categorie e le altre sommate (src/site/treemap.ts). Le chiavi
-  // sono i codici delle categorie. Una categoria che ha pagato più dell'autorizzato non ha una fascia.
+  // Il disegno, uno scontrino: la riga più grande, quattro categorie e le altre sommate (la scelta è
+  // quella di src/site/treemap.ts). Le chiavi sono i codici delle categorie. Una categoria che ha
+  // pagato più dell'autorizzato non ha una riga.
   readonly tiles: TreemapTiles<string>;
-  // La categoria della fascia più grande: la cifra della risposta.
+  // La categoria della riga più grande: la cifra della risposta.
   readonly headline: CategoryRow;
   // Le categorie che hanno pagato più della loro autorizzazione definitiva (sui valori pieni).
   readonly overDefinitive: readonly CategoryRow[];
@@ -398,19 +398,20 @@ function historyTexts(t: Translate, w: Words, history: HistoryFigures): Record<s
   };
 }
 
-// Il nome di una fascia del non pagato: la categoria, o «Altre spese» per le più piccole sommate.
+// Il nome di una riga del non pagato: la categoria, o quante sono le più piccole sommate.
 function unpaidTileName(t: Translate, categories: CategoryFigures, tile: TreemapTile<string>): string {
   const [code] = tile.keys;
   const row = tile.keys.length === 1 ? categories.rows.find(item => item.code === code) : undefined;
-  return row === undefined ? t`Altre spese` : categoryName(t, row);
+  return row === undefined ? t`Altre ${tile.keys.length} categorie insieme` : categoryName(t, row);
 }
 
-// Le cifre scritte nelle fasce sotto la prima, in ordine. Ognuna è il suo valore; l'ultima, quando somma
-// le categorie più piccole, è quello che resta del totale scritto tolte le altre fasce scritte, così la
-// somma che il lettore fa a mente torna (37,4 + 20,2 + 12,2 + 27,9 = 97,7), come la sottrazione della
-// prima domanda (budget-totals.ts). Vale solo se il riquadro contiene tutto il non pagato (nessuna
-// categoria sopra la sua autorizzazione) e se quello che resta dista dal valore pieno al più due decimi
-// e mezzo di miliardo: altrimenti si scrive il valore pieno. Le altezze restano sui valori pieni.
+// Le cifre scritte nelle righe sotto la prima, in ordine. Ognuna è il suo valore; l'ultima, quando somma
+// le categorie più piccole, è quello che resta del totale scritto tolte le altre righe scritte, così la
+// somma che il lettore fa a mente torna (37,4 + 20,2 + 12,2 + 9,6 + 5,0 + 13,3 = 97,7), come la
+// sottrazione della prima domanda (budget-totals.ts). Vale solo se lo scontrino contiene tutto il non
+// pagato (nessuna categoria sopra la sua autorizzazione) e se quello che resta dista dal valore pieno al
+// più due decimi e mezzo di miliardo: altrimenti si scrive il valore pieno. Le barrette restano sui
+// valori pieni.
 const TENTH_OF_BILLION = 100_000_000;
 const REST_TOLERANCE = 2.5 * TENTH_OF_BILLION;
 
@@ -425,41 +426,50 @@ export function unpaidSideFigures(categories: CategoryFigures, unspent: number):
   return Math.abs(rest - last.value) <= REST_TOLERANCE ? [...values.slice(0, -1), rest] : values;
 }
 
+// Le categorie sommate nell'ultima riga dello scontrino, una per una con il loro non pagato: la pagina
+// le scrive dentro la riga, che si apre.
+export interface UnpaidOther {
+  readonly name: string;
+  readonly value: string;
+}
+
+export function unpaidOthers(t: Translate, locale: string, data: ExecutionSnapshot): readonly UnpaidOther[] | null {
+  const categories = categoryFigures(data);
+  if (categories === null) return null;
+  const w = words(t, locale);
+  const last = categories.tiles.side.at(-1);
+  if (last === undefined || last.keys.length < 2) return [];
+  return categories.rows.filter(row => last.keys.includes(row.code)).map(row => ({ name: categoryName(t, row), value: w.bn(row.unpaid) }));
+}
+
 function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spending: SpendingFigures): Record<string, string> {
   const total = categories.rows.length;
   const over = categories.overDefinitive;
-  const key = treemapKey(
-    t,
-    categories.tiles,
-    {
-      name: tile => unpaidTileName(t, categories, tile),
-      money: w.amount,
-      longMoney: value => t`${w.bn(value)}\u00a0miliardi di euro`,
-      bare: w.bn
-    },
-    rowNamed
-  );
+  const { lead, side } = categories.tiles;
+  const last = side.at(-1);
   const texts: Record<string, string> = {
     "exec-unpaid-label": t`${categoryName(t, categories.headline)}: la parte più grande del non pagato, ${categories.year}`,
-    "exec-unpaid-value": w.amount(categories.tiles.lead.value),
-    "exec-unpaid-total": t`${w.bn(spending.unspent)}\u00a0miliardi di euro`,
-    "exec-unpaid-lead-name": unpaidTileName(t, categories, categories.tiles.lead),
-    "exec-unpaid-lead-value": w.amount(categories.tiles.lead.value),
-    "exec-unpaid-key": key.text,
-    "exec-unpaid-key-value": key.value,
+    "exec-unpaid-value": w.amount(lead.value),
+    "exec-unpaid-head": t`${categories.year} · autorizzato e non pagato entro l’anno, in miliardi di euro`,
+    "exec-unpaid-total": w.amount(spending.unspent),
+    "exec-unpaid-foot": t`Non pagato non vuol dire risparmiato`,
+    "exec-unpaid-line-1-name": unpaidTileName(t, categories, lead),
+    "exec-unpaid-line-1-value": w.bn(lead.value),
+    "exec-unpaid-more": last === undefined || last.keys.length < 2 ? "" : t`Apri le altre ${last.keys.length} categorie`,
     "exec-unpaid-over":
       over.length === 0
         ? t`Nel ${categories.year} nessuna delle ${total} categorie ha pagato più della sua autorizzazione definitiva.`
         : over.length === 1
-          ? t`Nel ${categories.year} una sola categoria su ${total} ha pagato più della sua autorizzazione definitiva: non ha una fascia nel riquadro.`
-          : t`Nel ${categories.year} ${over.length} categorie su ${total} hanno pagato più della loro autorizzazione definitiva: non hanno una fascia nel riquadro.`
+          ? t`Nel ${categories.year} una sola categoria su ${total} ha pagato più della sua autorizzazione definitiva: non ha una riga nello scontrino.`
+          : t`Nel ${categories.year} ${over.length} categorie su ${total} hanno pagato più della loro autorizzazione definitiva: non hanno una riga nello scontrino.`
   };
+  // Le righe sotto la prima: l'ultima del disegno sta sempre nell'ultimo posto dell'HTML, quello che si apre.
   const figures = unpaidSideFigures(categories, spending.unspent);
   for (let index = 0; index < UNPAID_SIDE_TILES; index += 1) {
-    const tile = categories.tiles.side[index];
+    const tile = side[index];
     const figure = figures[index];
-    texts[`exec-unpaid-side-${String(index + 1)}-name`] = tile === undefined ? "" : unpaidTileName(t, categories, tile);
-    texts[`exec-unpaid-side-${String(index + 1)}-value`] = figure === undefined ? "" : w.amount(figure);
+    texts[`exec-unpaid-line-${String(index + 2)}-name`] = tile === undefined ? "" : unpaidTileName(t, categories, tile);
+    texts[`exec-unpaid-line-${String(index + 2)}-value`] = figure === undefined ? "" : w.bn(figure);
   }
   return texts;
 }
@@ -525,8 +535,8 @@ export function executionTexts(t: Translate, locale: string, data: ExecutionSnap
 }
 
 // Le larghezze della pagina, per nome di data-lead-width: la parte piena delle barre di 100 della prima
-// e della quarta domanda (la quota con un decimale; oltre i 100 tutta piena) e delle due imposte più
-// grandi.
+// e della quarta domanda (la quota con un decimale; oltre i 100 tutta piena), delle due imposte più
+// grandi e le barrette dello scontrino della terza.
 export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
   const spending = spendingFigures(data);
   const revenue = revenueFigures(data);
@@ -539,6 +549,15 @@ export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string
   // La barra di ogni imposta, come quella delle entrate: la quota con un decimale, oltre i 100 tutta piena.
   for (let index = 0; index < SHOWN_TAXES; index += 1) {
     Object.assign(widths, shareBarWidths(`exec-tax-${String(index + 1)}`, taxes.shown[index]?.share ?? null));
+  }
+  // Le barrette dello scontrino del non pagato: ogni riga sui valori pieni, sulla riga più lunga.
+  const categories = categoryFigures(data);
+  if (categories === null) return null;
+  const lines = [categories.tiles.lead, ...categories.tiles.side];
+  const longest = Math.max(...lines.map(tile => tile.value));
+  for (let index = 0; index <= UNPAID_SIDE_TILES; index += 1) {
+    const tile = lines[index];
+    widths[`exec-unpaid-line-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([tile.value], longest)[0] ?? 0));
   }
   return widths;
 }
@@ -592,23 +611,8 @@ export function assessedWidths(data: ExecutionSnapshot): Readonly<Record<string,
   return figures === null ? null : shareBarWidths("voc-collected", figures.share);
 }
 
-// Le altezze delle fasce del non pagato, per nome di data-lead-height: la più grande è alta quanto la
-// sua parte del totale, le altre quanto la loro parte di quello che resta. Una fascia che non c'è vale
-// zero ed è nascosta dalla classe.
-export function executionHeights(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
-  const categories = categoryFigures(data);
-  if (categories === null) return null;
-  const tiles = categories.tiles;
-  const heights: Record<string, string> = { "exec-unpaid-lead": widthStyle(barWidths([tiles.lead.value], tiles.base)[0] ?? 0) };
-  for (let index = 0; index < UNPAID_SIDE_TILES; index += 1) {
-    const tile = tiles.side[index];
-    heights[`exec-unpaid-side-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([sideShare(tiles, tile)], 100)[0] ?? 0));
-  }
-  return heights;
-}
-
-// Le classi delle fasce sotto la prima, per nome di data-lead-class: nascoste se non ci sono, senza nome
-// dentro se sono troppo basse per contenerlo.
+// Le classi per nome di data-lead-class: le barre delle imposte e le righe dello scontrino del non
+// pagato, nascoste se non ci sono; l'ultima riga, se somma più categorie, è quella che si apre.
 export function executionClasses(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
   const categories = categoryFigures(data);
   const taxes = taxTypeFigures(data);
@@ -622,8 +626,8 @@ export function executionClasses(data: ExecutionSnapshot): Readonly<Record<strin
   }
   for (let index = 0; index < UNPAID_SIDE_TILES; index += 1) {
     const tile = categories.tiles.side[index];
-    classes[`exec-unpaid-side-${String(index + 1)}`] =
-      tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${rowNamed(categories.tiles, tile) ? "" : " is-unnamed"}`;
+    classes[`exec-unpaid-line-${String(index + 2)}`] =
+      tile === undefined ? "receipt-line is-missing-row" : `receipt-line${tile.keys.length > 1 ? " is-rest" : ""}`;
   }
   return classes;
 }

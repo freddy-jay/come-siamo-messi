@@ -2691,7 +2691,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* All'apertura il tratto si scopre dal riferimento alla risposta, poi compare il punto della risposta:
    prima da dove si parte, poi la distanza. Le scritte non si muovono. */
 @keyframes mark-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pile-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-12px 0 0 0); } }
+@keyframes receipt-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pile-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-16px 0 0 0); } }
 .dot-strip-gap-bar { animation: bar-reveal .6s var(--ease-out) .2s both; }
 .dot-strip-mark.is-answer::after { animation: mark-in .3s ease-out .6s both; }
 @media (prefers-reduced-motion: reduce) {
@@ -2919,39 +2920,59 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .ratio-blocks.is-fine .ratio-fill { height: calc(5cqw - 2px); background-size: 5cqw 100%; }
 }
 
-/* Parti di un totale come pile di monete (.coin-stacks; src/site/coin-piles.ts; /debito-pubblico): il
-   totale sono 100 monete e una pila è alta quante monete ha, per lo spessore di una moneta (--coin),
-   uguale per tutte le pile della scheda: due pile si confrontano anche da una riga all'altra. Sopra
-   ogni pila la sua cifra, sotto il nome; la più grande è la risposta, in primario. Le righe fra le
-   monete sono un motivo che si ripete ogni --coin, quindi una pila di 2,7 monete è alta 2,7 monete e
-   nessuna regola le dà un'altezza minima: l'altezza è il dato. Sul telefono tre pile per riga, da
-   768px tutte su una riga. Cifra, pila e nome stanno sulle stesse tre righe per tutta la riga di pile
-   (subgrid), così le basi delle pile sono allineate anche quando un nome va a capo. */
-.coin-stacks { --coin: 5px; --coin-edge: var(--surface-soft); max-width: 760px; margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; }
-.coin-stack { --coin-fill: var(--aggregate-grey); min-width: 0; padding-bottom: 20px; display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: center; text-align: center; }
+/* Parti di un totale come pile di monete (.coin-stacks; src/site/coin-piles.ts): il totale sono 100
+   monete e una pila è alta quante monete ha, per lo spessore di una moneta (--coin), uguale per tutte
+   le pile della scheda: due pile si confrontano anche da una riga all'altra. Sopra ogni pila la sua
+   cifra, sotto il nome; la più grande è la risposta, in primario. La moneta è quella disegnata per il
+   sito (dicembre 2026): una faccia con l'euro che lascia vedere lo sfondo, larga 14 spessori e alta 3,5,
+   e sotto le fette, una ogni --coin. Le fette sono una maschera che si ripete dal basso, quindi una
+   pila di 2,7 monete è alta 2,7 monete e nessuna regola le dà un'altezza minima: l'altezza è il dato, e
+   la faccia in cima non aggiunge una moneta. Fra le fette il solco ha un secondo tono (--coin-line); dove
+   color-mix() non c'è, il solco resta trasparente. La scatola della pila comincia a metà della faccia
+   (padding-top) e lì è tagliata a mezzaluna, così attraverso l'euro si vede lo sfondo e non le fette.
+   Sul telefono tre pile per riga, da 768px tutte su una riga. Cifra, pila e nome stanno sulle stesse
+   righe per tutta la riga di pile (subgrid), così le basi sono allineate anche quando un nome va a capo. */
+.coin-stacks { --coin: 4px; max-width: 760px; margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; }
+.coin-stack { --coin-fill: var(--aggregate-grey); --coin-line: color-mix(in srgb, var(--coin-fill) 30%, var(--ink)); min-width: 0; padding-bottom: 20px; display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: center; text-align: center; }
 .coin-stack.is-answer { --coin-fill: var(--primary); }
-.coin-count { align-self: end; margin-bottom: 14px; font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.coin-count { align-self: end; margin-bottom: calc(1.75 * var(--coin) + 6px); font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .coin-stack.is-answer > .coin-count { color: var(--primary); }
-.coin-pile { position: relative; align-self: end; width: min(56px, 88%); border-radius: 0 0 50% 50% / 0 0 7px 7px; background: repeating-linear-gradient(to top, var(--coin-edge) 0 1px, var(--coin-fill) 1px var(--coin)); }
-.coin-pile::before { content: "€"; position: absolute; top: -7px; left: 0; width: 100%; height: 14px; border-radius: 50%; background: var(--coin-fill); box-shadow: inset 0 0 0 1px var(--coin-edge); color: var(--coin-edge); font: 700 10px/14px var(--font-sans); text-align: center; }
+.coin-pile { position: relative; align-self: end; box-sizing: content-box; width: min(calc(14 * var(--coin)), 100%); padding-top: calc(1.75 * var(--coin)); border-radius: 0 0 50% 50% / 0 0 calc(1.75 * var(--coin)) calc(1.75 * var(--coin)); background: radial-gradient(ellipse 50% calc(1.75 * var(--coin)) at 50% 0, transparent 88%, var(--coin-line) 90%); }
+.coin-pile::before { content: ""; position: absolute; top: calc(-1.75 * var(--coin)); left: 0; width: 100%; height: calc(3.5 * var(--coin)); background: var(--coin-fill); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 14' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 7a28 7 0 1 1 56 0A28 7 0 1 1 0 7Z M33 2.7Q31.4 1.5 29 1.5C26 1.5 24 2.7 23.2 4.75H21V6.25H22.9V7.75H21V9.25H23.2C24 11.3 26 12.5 29 12.5Q31.4 12.5 33 11.3L32 9.8Q30.7 10.7 29 10.7Q26.7 10.7 25.6 9.25H30L30.5 7.75H25V6.25H31L31.5 4.75H25.6Q26.7 3.3 29 3.3Q30.7 3.3 32 4.2Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 14' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 7a28 7 0 1 1 56 0A28 7 0 1 1 0 7Z M33 2.7Q31.4 1.5 29 1.5C26 1.5 24 2.7 23.2 4.75H21V6.25H22.9V7.75H21V9.25H23.2C24 11.3 26 12.5 29 12.5Q31.4 12.5 33 11.3L32 9.8Q30.7 10.7 29 10.7Q26.7 10.7 25.6 9.25H30L30.5 7.75H25V6.25H31L31.5 4.75H25.6Q26.7 3.3 29 3.3Q30.7 3.3 32 4.2Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.coin-pile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--coin-fill); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 14 56 4' preserveAspectRatio='none'%3E%3Cpath d='M0 7 3 9V11.65a28 7 0 0 0 50 0V9L56 7V11a28 7 0 0 1-56 0Z'/%3E%3Cpath transform='translate(0 4)' d='M0 7 3 9V11.65a28 7 0 0 0 50 0V9L56 7V11a28 7 0 0 1-56 0Z'/%3E%3Cpath transform='translate(0 8)' d='M0 7 3 9V11.65a28 7 0 0 0 50 0V9L56 7V11a28 7 0 0 1-56 0Z'/%3E%3C/svg%3E"), radial-gradient(ellipse 50% calc(1.75 * var(--coin)) at 50% 0, transparent 88%, currentColor 90%); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 14 56 4' preserveAspectRatio='none'%3E%3Cpath d='M0 7 3 9V11.65a28 7 0 0 0 50 0V9L56 7V11a28 7 0 0 1-56 0Z'/%3E%3Cpath transform='translate(0 4)' d='M0 7 3 9V11.65a28 7 0 0 0 50 0V9L56 7V11a28 7 0 0 1-56 0Z'/%3E%3Cpath transform='translate(0 8)' d='M0 7 3 9V11.65a28 7 0 0 0 50 0V9L56 7V11a28 7 0 0 1-56 0Z'/%3E%3C/svg%3E"), radial-gradient(ellipse 50% calc(1.75 * var(--coin)) at 50% 0, transparent 88%, currentColor 90%); -webkit-mask-size: 100% var(--coin), 100% 100%; mask-size: 100% var(--coin), 100% 100%; -webkit-mask-position: 0 100%, 0 0; mask-position: 0 100%, 0 0; -webkit-mask-repeat: repeat-y, no-repeat; mask-repeat: repeat-y, no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; }
 .coin-name { margin-top: 10px; font-size: 13px; line-height: 18px; font-weight: 600; overflow-wrap: anywhere; }
-/* Una pila molto più alta delle altre (/pensioni, 70 monete su 100): monete più sottili, così la pila
-   più alta non occupa lo schermo del telefono. */
-.coin-stacks.is-tall { --coin: 4px; }
-@media (min-width: 768px) {
-  .coin-stacks { --coin: 6px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
-  .coin-pile { width: 72px; }
-  .coin-pile::before { top: -9px; height: 18px; font-size: 12px; line-height: 18px; }
-  .coin-stacks.is-tall { --coin: 5px; }
-  .coin-name { font-size: 14px; line-height: 20px; }
+/* Quattro pile (home): stanno su una riga anche sul telefono. */
+.coin-stacks.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 6px; }
+/* Cinque pile in ordine (/disuguaglianza, dal gruppo più ricco al più povero): su una riga anche sul
+   telefono, così la scala si vede; cifre e nomi più piccoli per starci. */
+.coin-stacks.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; }
+@media (max-width: 767px) {
+  .coin-stacks.is-five .coin-count { font-size: 14px; }
+  .coin-stacks.is-five .coin-name { font-size: 12px; line-height: 16px; }
 }
-/* Dal computer il disegno sta sotto la risposta, largo quanto la scheda: le pile si allargano e si
-   distribuiscono su tutta la riga, senza un vuoto alla loro destra. */
+/* Chi sta sotto la pila (.has-who): fra la pila e il nome una riga di figure, una ogni dieci persone o
+   dieci famiglie del gruppo, sopra una linea che fa da terra. Le figure si contano: non hanno misura.
+   La porta della casa lascia vedere lo sfondo. */
+.coin-stacks.has-who > .coin-stack { grid-row: span 4; }
+.coin-who { width: 100%; margin-top: 10px; padding-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; align-content: start; gap: 2px; border-top: 2px solid var(--line-strong); }
+.coin-who > i { width: 15px; aspect-ratio: 20 / 28; background: var(--aggregate-grey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5' r='3'/%3E%3Cpath d='M10 9.5C6 9.5 4.25 10.4 3.75 13.5L3 17.5C2.7 19 4.8 19.5 5.25 18L6.5 13.5 6 24.5a1.5 1.5 0 0 0 3 0L9.15 19.25Q10 18 10.85 19.25L11 24.5a1.5 1.5 0 0 0 3 0L13.5 13.5 14.75 18C15.2 19.5 17.3 19 17 17.5L16.25 13.5C15.75 10.4 14 9.5 10 9.5Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5' r='3'/%3E%3Cpath d='M10 9.5C6 9.5 4.25 10.4 3.75 13.5L3 17.5C2.7 19 4.8 19.5 5.25 18L6.5 13.5 6 24.5a1.5 1.5 0 0 0 3 0L9.15 19.25Q10 18 10.85 19.25L11 24.5a1.5 1.5 0 0 0 3 0L13.5 13.5 14.75 18C15.2 19.5 17.3 19 17 17.5L16.25 13.5C15.75 10.4 14 9.5 10 9.5Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.coin-who.is-homes > i { width: 26px; aspect-ratio: 1; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E"); }
+.coin-stack.is-answer .coin-who > i { background: var(--primary); }
+/* L'ultima pila di un percorso (/viaggio-di-un-euro, quello che resta): nel colore del testo. */
+.coin-stack.is-end { --coin-fill: var(--ink); --coin-line: var(--muted); }
+@media (min-width: 768px) {
+  .coin-stacks, .coin-stacks.is-four, .coin-stacks.is-five { --coin: 5px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .coin-stacks.has-who { grid-template-rows: auto auto auto auto; }
+  .coin-name { font-size: 14px; line-height: 20px; }
+  .coin-who > i { width: 28px; }
+  .coin-who.is-homes > i { width: 26px; }
+}
+/* Dal computer il disegno sta sotto la risposta, largo quanto la scheda: le monete crescono e le pile si
+   distribuiscono su tutta la riga, senza un vuoto alla loro destra. Una pila molto più alta delle altre
+   (.is-tall: /pensioni, 70 monete su 100; /ricchezza, 60) tiene monete più sottili. */
 @media (min-width: 1100px) {
   .coin-stacks { --coin: 7px; max-width: none; }
   .coin-stacks.is-tall { --coin: 6px; }
-  .coin-pile { width: 104px; border-radius: 0 0 50% 50% / 0 0 10px 10px; }
-  .coin-pile::before { top: -10px; height: 20px; font-size: 13px; line-height: 20px; }
   .coin-count { font-size: 20px; line-height: 28px; }
 }
 
@@ -2968,7 +2989,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .crowd-head > b { margin-right: 2px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .crowd-group.is-answer > .crowd-head > b { color: var(--primary); }
 .crowd-figures { --person-row: 19.6px; width: 280px; display: block; container-type: inline-size; }
-.crowd-full, .crowd-rest { display: block; background: var(--aggregate-grey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1.5 -2.1 23 32.2'%3E%3Ccircle cx='10' cy='5' r='4.4'/%3E%3Cpath d='M2.5 28V18a7.5 7.5 0 0 1 15 0v10z'/%3E%3C/svg%3E") 0 0 / 14px var(--person-row) repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1.5 -2.1 23 32.2'%3E%3Ccircle cx='10' cy='5' r='4.4'/%3E%3Cpath d='M2.5 28V18a7.5 7.5 0 0 1 15 0v10z'/%3E%3C/svg%3E") 0 0 / 14px var(--person-row) repeat; }
+.crowd-full, .crowd-rest { display: block; background: var(--aggregate-grey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5' r='3'/%3E%3Cpath d='M10 9.5C6 9.5 4.25 10.4 3.75 13.5L3 17.5C2.7 19 4.8 19.5 5.25 18L6.5 13.5 6 24.5a1.5 1.5 0 0 0 3 0L9.15 19.25Q10 18 10.85 19.25L11 24.5a1.5 1.5 0 0 0 3 0L13.5 13.5 14.75 18C15.2 19.5 17.3 19 17 17.5L16.25 13.5C15.75 10.4 14 9.5 10 9.5Z'/%3E%3C/svg%3E") 0 0 / 14px var(--person-row) repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5' r='3'/%3E%3Cpath d='M10 9.5C6 9.5 4.25 10.4 3.75 13.5L3 17.5C2.7 19 4.8 19.5 5.25 18L6.5 13.5 6 24.5a1.5 1.5 0 0 0 3 0L9.15 19.25Q10 18 10.85 19.25L11 24.5a1.5 1.5 0 0 0 3 0L13.5 13.5 14.75 18C15.2 19.5 17.3 19 17 17.5L16.25 13.5C15.75 10.4 14 9.5 10 9.5Z'/%3E%3C/svg%3E") 0 0 / 14px var(--person-row) repeat; }
 .crowd-rest { height: var(--person-row); }
 .crowd-group.is-answer :is(.crowd-full, .crowd-rest) { background: var(--primary); }
 /* Pochi gruppi in una scheda larga (/lavoro): dal computer i gruppi stanno uno accanto all'altro, in
@@ -2983,10 +3004,43 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .crowd-full, .crowd-rest { -webkit-mask-size: 5cqw var(--person-row); mask-size: 5cqw var(--person-row); }
 }
 
+/* Parti di un totale come uno scontrino (.receipt; home, «E dove vanno i miliardi?»): quando le voci
+   sono molte e con nomi lunghi, una riga per voce con il nome, la cifra su 100 euro e sotto una
+   barretta lunga quanto la cifra, tutte sulla riga più lunga; in fondo la riga che somma le voci più
+   piccole, che si apre, e il totale. La carta è --card sopra la scheda, con il contorno disegnato per il
+   sito (dicembre 2026): il bordo a zig-zag sopra e sotto, un modulo di 14px che si ripete un numero
+   intero di volte (mask-repeat: round), e due lati di 2px. Le cifre in Roboto Mono 500, come su uno
+   scontrino. La prima riga è la risposta, in primario. */
+.receipt { position: relative; max-width: 420px; margin: 4px auto 20px; padding: 24px 18px 22px; color: var(--ink); background: linear-gradient(currentColor, currentColor) 0 3px / 2px calc(100% - 6px) no-repeat, linear-gradient(currentColor, currentColor) 100% 3px / 2px calc(100% - 6px) no-repeat, linear-gradient(var(--card), var(--card)) 0 3px / 100% calc(100% - 6px) no-repeat; }
+.receipt::before, .receipt::after { content: ""; position: absolute; right: 0; left: 0; height: 8px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' preserveAspectRatio='none'%3E%3Cpath d='M-1 3Q0 3.5 1 3L6 .5Q7 0 8 .5L13 3Q14 3.5 15 3V5.25Q14 5.75 13 5.25L8 2.75Q7 2.25 6 2.75L1 5.25Q0 5.75 -1 5.25Z'/%3E%3C/svg%3E") 0 0 / 14px 8px round no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' preserveAspectRatio='none'%3E%3Cpath d='M-1 3Q0 3.5 1 3L6 .5Q7 0 8 .5L13 3Q14 3.5 15 3V5.25Q14 5.75 13 5.25L8 2.75Q7 2.25 6 2.75L1 5.25Q0 5.75 -1 5.25Z'/%3E%3C/svg%3E") 0 0 / 14px 8px round no-repeat; }
+.receipt::before { top: 0; }
+.receipt::after { bottom: 0; transform: scaleY(-1); }
+.receipt-head { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--line-strong); color: var(--ink-secondary); font: 500 13px/18px var(--font-mono); text-align: center; text-transform: uppercase; }
+.receipt-lines { margin: 0; padding: 0; list-style: none; }
+.receipt-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 7px 0 8px; }
+.receipt-name { font-size: 15px; line-height: 20px; font-weight: 600; }
+.receipt-line > b { font: 500 16px/20px var(--font-mono); font-variant-numeric: tabular-nums; }
+.receipt-bar { grid-column: 1 / -1; height: 6px; margin-top: 4px; border-radius: 0 3px 3px 0; background: var(--aggregate-grey); }
+.receipt-line.is-answer > .receipt-bar { background: var(--primary); }
+.receipt-line.is-answer > b { color: var(--primary); }
+.receipt-line.is-rest > .receipt-bar { opacity: .5; }
+.receipt-line.is-rest > .receipt-name { font-weight: 400; }
+.receipt-more { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; line-height: 18px; }
+.receipt-more > summary { min-height: 44px; display: flex; align-items: center; color: var(--primary); font-weight: 600; cursor: pointer; }
+.receipt-more > ul { margin: 0; padding: 0; list-style: none; color: var(--ink-secondary); }
+.receipt-more li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.receipt-more li > span:last-child { font-family: var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receipt-total { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 0; padding-top: 10px; border-top: 3px double var(--ink); font: 500 18px/24px var(--font-mono); }
+.receipt-total > span { text-transform: uppercase; }
+.receipt-foot { margin: 6px 0 0; color: var(--muted); font: 400 12px/18px var(--font-mono); text-align: center; }
+@media (min-width: 768px) {
+  .receipt { padding: 28px 26px 26px; }
+}
+
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch, .coin-pile, .coin-pile::before, .crowd-full, .crowd-rest { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch, .coin-pile, .coin-pile::before, .coin-pile::after, .coin-who > i, .crowd-full, .crowd-rest, .receipt, .receipt::before, .receipt::after, .receipt-bar { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -3015,8 +3069,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4) { animation-delay: 360ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(5) { animation-delay: 440ms; }
   [data-reveal="in"] .ratio-block:nth-child(2) .ratio-fill { animation-delay: 160ms; }
-  /* Le pile salgono dal basso, una dopo l'altra: il ritaglio finisce 12px sopra la pila, dove sta la
-     moneta in cima, e non sposta né scala niente. */
+  /* Le pile salgono dal basso, una dopo l'altra: il ritaglio finisce 16px sopra la pila, dove sta la
+     faccia della moneta in cima, e non sposta né scala niente. */
   [data-reveal="pending"] .crowd-figures { clip-path: inset(0 100% 0 0); }
   [data-reveal="in"] .crowd-figures { animation: bar-reveal .7s var(--ease-out) both; }
   [data-reveal="in"] .crowd-group:nth-child(2) .crowd-figures { animation-delay: 90ms; }
@@ -3030,6 +3084,19 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   [data-reveal="in"] .coin-stack:nth-child(4) .coin-pile { animation-delay: 210ms; }
   [data-reveal="in"] .coin-stack:nth-child(5) .coin-pile { animation-delay: 280ms; }
   [data-reveal="in"] .coin-stack:nth-child(6) .coin-pile { animation-delay: 350ms; }
+  /* Lo scontrino esce dall'alto, come stampato, e le barrette crescono una dopo l'altra. */
+  .receipt[data-reveal="pending"] { clip-path: inset(0 0 100% 0); }
+  .receipt[data-reveal="in"] { animation: receipt-print .9s var(--ease-out) both; }
+  .receipt[data-reveal="pending"] .receipt-bar { clip-path: inset(0 100% 0 0); }
+  .receipt[data-reveal="in"] .receipt-bar { animation: bar-reveal .6s var(--ease-out) both; animation-delay: 300ms; }
+  .receipt[data-reveal="in"] .receipt-line:nth-child(2) > .receipt-bar { animation-delay: 360ms; }
+  .receipt[data-reveal="in"] .receipt-line:nth-child(3) > .receipt-bar { animation-delay: 420ms; }
+  .receipt[data-reveal="in"] .receipt-line:nth-child(4) > .receipt-bar { animation-delay: 480ms; }
+  .receipt[data-reveal="in"] .receipt-line:nth-child(5) > .receipt-bar { animation-delay: 540ms; }
+  .receipt[data-reveal="in"] .receipt-line:nth-child(6) > .receipt-bar { animation-delay: 600ms; }
+  .receipt[data-reveal="in"] .receipt-line:nth-child(7) > .receipt-bar { animation-delay: 660ms; }
+  .receipt[data-reveal="in"] .receipt-line:nth-child(8) > .receipt-bar { animation-delay: 720ms; }
+  .receipt[data-reveal="in"] .receipt-line:nth-child(9) > .receipt-bar { animation-delay: 780ms; }
   /* /crescita: le 100 unità di partenza ci sono già, entrano solo i quadratini aggiunti. */
 }
 

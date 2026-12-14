@@ -162,22 +162,20 @@ void test("domanda 3: cinque fasce dall'alto, dal 20% più ricco al più povero,
   const texts = must(inequalityTexts(italian, "it-IT", data), "testi");
   const heights = must(inequalityHeights(data), "altezze");
   const classes = must(inequalityClasses(data), "classi");
-  assert.equal(texts["ineq-shares-label"], `In Italia nel ${String(shares.year - 1)}, al 20% più ricco ogni 100\u00a0euro di reddito`);
+  assert.equal(texts["ineq-shares-label"], `In Italia nel ${String(shares.year - 1)}, alle 20 persone più ricche su 100`);
   assert.equal(texts["ineq-shares-value"], `${one(shares.values.QU5)}\u00a0€`);
-  const names = ["20% più ricco", "20% medio-alto", "20% di mezzo", "20% medio-basso", "20% più povero"];
+  const names = ["Le 20 più ricche", "20 persone", "20 persone", "20 persone", "Le 20 più povere"];
   TILE_ORDER.forEach((code, index) => {
     const key = String(index + 1);
     assert.equal(texts[`ineq-share-${key}-name`], names[index]);
     assert.equal(texts[`ineq-share-${key}-value`], `${one(shares.values[code])}\u00a0€`);
-    assert.equal(heights[`ineq-tile-${key}`], `${String(shares.values[code])}%`, code);
+    assert.equal(heights[`ineq-pile-${key}`], `calc(${String(shares.values[code])} * var(--coin))`, code);
   });
-  // La risposta è la sola fascia in primario; quella più bassa del suo nome lo ha sotto il riquadro.
-  assert.equal(classes["ineq-tile-1"], "treemap-tile is-answer");
-  assert.equal(classes["ineq-tile-3"], "treemap-tile");
-  assert.ok(shares.values.QU1 < 10);
-  assert.equal(classes["ineq-tile-5"], "treemap-tile is-unnamed");
-  assert.equal(texts["ineq-shares-key"], "In fondo: 20% più povero");
-  assert.equal(texts["ineq-shares-key-value"], `${one(shares.values.QU1)}\u00a0€`);
+  // La risposta è la sola pila in primario.
+  assert.equal(classes["ineq-pile-1"], "coin-stack is-answer");
+  assert.equal(classes["ineq-pile-3"], "coin-stack");
+  assert.equal(classes["ineq-pile-5"], "coin-stack");
+  assert.equal(texts["ineq-shares-note"], "ogni 100\u00a0euro di reddito.");
   const table = must(inequalityTables(italian, "it-IT", data), "tabelle").shares;
   assert.equal(table.rows.length, 6, "i cinque quinti e la somma");
   assert.equal(table.rows[0]?.[0], "Quinto più povero", "nella tabella i nomi di Eurostat, dal più povero");
@@ -279,19 +277,14 @@ void test("quinti: arrotondamento pubblicato sopra e sotto 100, zero e dato manc
     ...data,
     shares: { ...data.shares, QU1: data.shares.QU1.map(point => (point.year === latest.year ? { ...point, value } : point)) }
   });
-  // Sotto 100 le fasce tengono le quote pubblicate e in fondo resta una striscia vuota; sopra 100 il
-  // riquadro vale la somma, così nessuna fascia esce. Mai una rinormalizzazione a 100.
+  // Sotto e sopra 100 le pile tengono le monete delle quote pubblicate: mai una rinormalizzazione a 100.
   const under = withShare(latest.values.QU1 - 0.1);
   assert.equal(must(sharesFigures(under), "quote").sum, 99.9);
-  assert.equal(must(inequalityHeights(under), "altezze")["ineq-tile-1"], `${String(latest.values.QU5)}%`);
+  assert.equal(must(inequalityHeights(under), "altezze")["ineq-pile-1"], `calc(${String(latest.values.QU5)} * var(--coin))`);
   const over = withShare(latest.values.QU1 + 0.1);
   assert.equal(must(sharesFigures(over), "quote").sum, 100.1);
-  assert.equal(must(inequalityHeights(over), "altezze")["ineq-tile-1"], `${String(Math.round((latest.values.QU5 / 100.1) * 1000) / 10)}%`);
-  // Una fascia alta almeno un decimo del riquadro tiene il suo nome, e la riga sotto resta vuota.
-  const tall = withShare(11);
-  assert.equal(must(inequalityClasses(tall), "classi")["ineq-tile-5"], "treemap-tile");
-  assert.equal(must(inequalityTexts(italian, "it-IT", tall), "testi")["ineq-shares-key"], "");
-  assert.equal(must(inequalityHeights(withShare(0)), "altezze")["ineq-tile-5"], "0%", "zero non inventa una fascia minima");
+  assert.equal(must(inequalityHeights(over), "altezze")["ineq-pile-1"], `calc(${String(latest.values.QU5)} * var(--coin))`);
+  assert.equal(must(inequalityHeights(withShare(0)), "altezze")["ineq-pile-5"], "calc(0 * var(--coin))", "zero non inventa una pila minima");
   const missing = { ...data, shares: { ...data.shares, QU1: [] } };
   assert.equal(inequalityHeights(missing), null, "una quota mancante impedisce la composizione");
   assert.equal(inequalityTexts(italian, "it-IT", missing), null);
@@ -303,7 +296,7 @@ void test("la pagina servita ha i quattro disegni e nessuna barra, in italiano e
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     assert.equal(main.match(/class="ratio-block /g)?.length, 2, path);
     assert.equal(main.match(/class="ratio-track"/g)?.length, 4, path);
-    assert.equal(main.match(/data-lead-class="ineq-tile-\d"/g)?.length, 5, path);
+    assert.equal(main.match(/data-lead-class="ineq-pile-\d"/g)?.length, 5, path);
     assert.equal(main.match(/class="unit-block /g)?.length, 2, path);
     assert.equal(main.match(/ data-reveal[ >]/g)?.length, 4, path);
     assert.doesNotMatch(main, /bar-row|card-callout|card-caption/, path);

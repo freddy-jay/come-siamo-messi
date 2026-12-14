@@ -1728,7 +1728,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} su 100 in meno dell’UE": "{0} in 100 fewer than the EU",
   "{0} su 100 in più dell’UE": "{0} in 100 more than the EU",
   "Sono {0} inattive più {1} disoccupate.": "That is {0} inactive plus {1} unemployed.",
-  "In fondo: {0}": "At the bottom: {0}",
   "Nel {0} in Italia tasse e contributi erano {1}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) {2}\u00a0euro.":
     "In {0} taxes and contributions in Italy were {1}\u00a0euros per 100\u00a0euros the country produces in a year (its GDP). In the European Union (EU), {2}\u00a0euros.",
   "Anni in cui l’Italia era sotto l’UE, dal {0} al {1}": "Years in which Italy was below the EU, from {0} to {1}",
@@ -1797,11 +1796,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} in Italia, per ogni euro ricevuto dal 20% più povero delle persone, il 20% più ricco ne ha ricevuti {1}. Nell’Unione europea (UE) {2}.":
     "In {0} in Italy, for each euro received by the poorest 20% of people, the richest 20% received {1}. In the European Union (EU) {2}.",
   "Prima vuol dire rapporto più alto, non peggiore.": "First means the highest ratio, not the worst.",
-  "20% più povero": "Poorest 20%",
-  "20% medio-basso": "Lower-middle 20%",
-  "20% di mezzo": "Middle 20%",
-  "20% medio-alto": "Upper-middle 20%",
-  "20% più ricco": "Richest 20%",
   "Soglia italiana sui redditi {0} (indagine {1}): {2} l’anno per una persona sola. Quella per due adulti con due figli non è disponibile per questa indagine.":
     "Italian threshold on {0} incomes ({1} survey): {2} a year for a single adult. The one for two adults with two children is not available for this survey.",
   "Soglie italiane sui redditi {0} (indagine {1}): {2} l’anno per una persona sola, {3} per due adulti con due figli sotto i 14 anni, per tutta la famiglia.":
@@ -1809,7 +1803,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} su 100": "{0} out of 100",
   "In Italia nel {0}, al 20% più ricco per ogni euro al 20% più povero": "In Italy in {0}, to the richest 20% for each euro to the poorest 20%",
   "In Italia, nel {0} e nel {1}": "In Italy, in {0} and in {1}",
-  "In Italia nel {0}, al 20% più ricco ogni 100\u00a0euro di reddito": "In Italy in {0}, to the richest 20% out of every 100\u00a0euros of income",
   "Su 100 persone in Italia nel {0}, a rischio di povertà": "Out of 100 people in Italy in {0}, at risk of poverty",
   "Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di {0} l’anno.":
     "It means an income that is low compared with the others: for someone living alone, less than {0} a year.",
@@ -1854,8 +1847,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Fine {0}: metà delle famiglie aveva fino a": "End of {0}: half of households had up to",
   "{0}: metà delle famiglie aveva fino a": "{0}: half of households had up to",
   "Metà delle famiglie aveva fino a: dal {0} al {1}": "Half of households had up to: from {0} to {1}",
-  "40% in mezzo": "Middle 40%",
-  "{0}: al 10% più ricco delle famiglie, ogni 100 euro di patrimonio": "{0}: to the richest 10% of households, out of every 100 euros of wealth",
   "Patrimonio netto a metà delle famiglie (mediana), {0}, dal più recente, in euro correnti come pubblicati dalla Banca d’Italia.":
     "Net wealth at the middle of households (median), {0}, most recent first, in current euros as published by Banca d’Italia.",
   "Patrimonio netto a metà delle famiglie (mediana), {0}, dal più recente: in euro correnti come pubblicati dalla Banca d’Italia e in euro del {1}, tolti gli aumenti dei prezzi, calcolo del portale con l’indice ISTAT.":
@@ -1907,14 +1898,9 @@ export const EN: Readonly<Record<string, string>> = {
     "The lowest value is in {0}, {1}\u00a0euros paid per 100 authorised; the highest in {2}, {3}.",
   "Pagati entro l’anno ogni 100 euro autorizzati: dal {0} al {1}": "Paid within the year per 100 euros authorised: {0} to {1}",
   "È un calcolo del portale sulle somme del rendiconto.": "It is a portal calculation on the sums in the final accounts.",
-  "Altre spese": "Other spending",
   "{0}: la parte più grande del non pagato, {1}": "{0}: the largest part of what was not paid, {1}",
   "Nel {0} nessuna delle {1} categorie ha pagato più della sua autorizzazione definitiva.":
     "In {0} none of the {1} categories paid more than its final authorisation.",
-  "Nel {0} una sola categoria su {1} ha pagato più della sua autorizzazione definitiva: non ha una fascia nel riquadro.":
-    "In {0} only one category out of {1} paid more than its final authorisation: it has no band in the box.",
-  "Nel {0} {1} categorie su {2} hanno pagato più della loro autorizzazione definitiva: non hanno una fascia nel riquadro.":
-    "In {0}, {1} categories out of {2} paid more than their final authorisation: they have no band in the box.",
   "{0}: riscossi, ogni 100 euro di entrate previste": "{0}: collected, per 100 euros of forecast revenue",
   "non calcolabile": "cannot be calculated",
   "{0}\u00a0miliardi di euro previsti": "{0}\u00a0billion euros forecast",
@@ -1966,15 +1952,9 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: coperti dalle entrate, ogni 100 euro di spese autorizzate": "{0}: covered by revenue, per 100 euros of authorised spending",
   "{0} di spese autorizzate": "{0} of authorised spending",
   "{0} di entrate previste": "{0} of expected revenue",
-  "Gli altri {0} capitoli insieme": "The other {0} areas together",
   "{0}: il capitolo più grande, {1}": "{0}: the largest area, {1}",
-  "Altre entrate: multe, dividendi, rimborsi": "Other revenue: fines, dividends, refunds",
   "{0}: l’entrata più grande, {1}": "{0}: the largest revenue, {1}",
-  "Nel riquadro, «Altre imposte» somma tutte le imposte tranne le due con il loro nome: calcolo del portale. Le entrate che non sono imposte sono multe, dividendi, rimborsi e vendite di beni.":
-    "In the box, “Other taxes” adds up every tax except the two with their own name: a portal calculation. Revenue that is not tax is fines, dividends, refunds and sales of assets.",
   "Regioni e Comuni, con la sanità": "Regions and towns, with health",
-  "Unione europea e ambasciate": "European Union and embassies",
-  "Incentivi alle imprese": "Incentives for businesses",
   "Pensioni: soldi dello Stato all’INPS": "Pensions: State money to INPS",
   "Cassa integrazione e disoccupazione": "Short-time work and unemployment",
   "Fisco e rimborsi d’imposta": "Tax administration and tax refunds",
@@ -2007,5 +1987,36 @@ export const EN: Readonly<Record<string, string>> = {
   "ogni 100\u00a0euro di debito. Calcolo di questo sito sugli importi Eurostat.":
     "in every 100\u00a0euros of debt. Calculated by this site from the Eurostat amounts.",
   "fra {0} e {1}": "between {0} and {1}",
-  "ogni 100\u00a0euro di pensioni. Calcolo di questo sito: {0} su {1}.": "in every 100\u00a0euros of pensions. Calculated by this site: {0} out of {1}."
+  "ogni 100\u00a0euro di pensioni. Calcolo di questo sito: {0} su {1}.": "in every 100\u00a0euros of pensions. Calculated by this site: {0} out of {1}.",
+  "L’altro capitolo": "The other area",
+  "Altri {0} capitoli insieme": "The other {0} areas together",
+  "ogni 100 euro di spese autorizzate. Sono {0}.": "in every 100 euros of authorised spending. That is {0}.",
+  "IRPEF, sui redditi": "IRPEF, on incomes",
+  "IVA, su quello che si compra": "VAT, on what people buy",
+  "IRES, sugli utili delle società": "IRES, on company profits",
+  "Multe, dividendi, rimborsi": "Fines, dividends, refunds",
+  "ogni 100 euro di entrate previste. Sono {0}.": "in every 100 euros of expected revenue. That is {0}.",
+  "Nel disegno le monete sono 100, tutte dello stesso spessore. «Altre imposte» somma tutte le imposte tranne le due con il loro nome: calcolo del portale. Le entrate che non sono imposte sono multe, dividendi, rimborsi e vendite di beni.":
+    "The drawing has 100 coins, all of the same thickness. “Other taxes” adds up every tax except the two shown by name: a calculation by this portal. Revenue that is not tax is fines, dividends, refunds and sales of assets.",
+  "Apri gli altri {0} capitoli": "Open the other {0} areas",
+  "Lo Stato, {0} · ogni 100 euro di spese autorizzate": "The State, {0} · every 100 euros of authorised spending",
+  "In tutto {0}": "{0} in all",
+  "Altre {0} categorie insieme": "The other {0} categories together",
+  "{0} · autorizzato e non pagato entro l’anno, in miliardi di euro": "{0} · authorised and not paid within the year, in billions of euros",
+  "Non pagato non vuol dire risparmiato": "Not paid does not mean saved",
+  "Apri le altre {0} categorie": "Open the other {0} categories",
+  "Nel {0} una sola categoria su {1} ha pagato più della sua autorizzazione definitiva: non ha una riga nello scontrino.":
+    "In {0} only one category out of {1} paid more than its final authorisation: it has no line on the receipt.",
+  "Nel {0} {1} categorie su {2} hanno pagato più della loro autorizzazione definitiva: non hanno una riga nello scontrino.":
+    "In {0}, {1} categories out of {2} paid more than their final authorisation: they have no line on the receipt.",
+  "Le 20 più povere": "The 20 poorest",
+  "20 persone": "20 people",
+  "Le 20 più ricche": "The 20 richest",
+  "In Italia nel {0}, alle 20 persone più ricche su 100": "In Italy in {0}, to the 20 richest people out of 100",
+  "ogni 100\u00a0euro di reddito.": "in every 100\u00a0euros of income.",
+  "Le 10 famiglie più ricche": "The 10 richest households",
+  "Le 40 famiglie in mezzo": "The 40 households in the middle",
+  "Le 50 famiglie meno ricche": "The 50 least wealthy households",
+  "{0}: alle 10 famiglie più ricche su 100": "{0}: to the 10 richest households out of 100",
+  "ogni 100\u00a0euro di patrimonio.": "in every 100\u00a0euros of wealth."
 };

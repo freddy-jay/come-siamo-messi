@@ -12,12 +12,12 @@ import { bindScrollEdge } from "./chart-frame.ts";
 import type { AppContext } from "./context.ts";
 import {
   executionClasses,
-  executionHeights,
   executionTables,
   executionTaxTypesCsv,
   executionTexts,
   executionWidths,
   historySeries,
+  unpaidOthers,
   type ExecutionTable
 } from "./execution-model.ts";
 import { writeLeads } from "./lead-writer.ts";
@@ -32,9 +32,16 @@ function renderTexts(data: ExecutionSnapshot): void {
   writeLeads({
     texts: executionTexts(t, LOCALE_TAG, data),
     widths: executionWidths(data),
-    heights: executionHeights(data),
     classes: executionClasses(data)
   });
+  // L'ultima riga dello scontrino del non pagato somma le categorie più piccole: aprendola si leggono
+  // una per una. La riga per aprirla compare solo quando l'elenco c'è.
+  const target = document.querySelector("[data-exec-others]");
+  const list = target?.querySelector("ul");
+  const others = unpaidOthers(t, LOCALE_TAG, data);
+  if (!(target instanceof HTMLElement) || !(list instanceof HTMLElement) || others === null) return;
+  list.innerHTML = others.map(item => `<li><span>${escapeHtml(item.name)}</span><span>${escapeHtml(item.value)}</span></li>`).join("");
+  target.hidden = others.length < 2;
 }
 
 // Una tabella dei dettagli, come su /europa: la prima colonna nomina la riga, le altre sono le cifre; la

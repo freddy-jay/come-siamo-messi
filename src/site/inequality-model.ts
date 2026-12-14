@@ -21,10 +21,10 @@
 // stimate e quadratini arrotondati sono calcoli del portale, e la pagina lo dice nei dettagli.
 
 import { barWidths, widthStyle } from "./answer-bars.ts";
+import { pileHeight } from "./coin-piles.ts";
 import { comeVaWords } from "./come-va-model.ts";
 import { COUNTRIES } from "./europe-model.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
-import { TILE_NAME_MIN_SHARE } from "./treemap.ts";
 import type { InequalityPoint, InequalityQuintile, InequalitySnapshot, Translate } from "./types.ts";
 import { unitRowWidths } from "./unit-grid.ts";
 
@@ -266,26 +266,19 @@ function historyTexts(t: Translate, words: InequalityWords, history: HistoryFigu
   };
 }
 
-// I nomi delle fasce della terza domanda, per chi riceve: i tre gruppi di mezzo li nomina il portale, e
-// i nomi di Eurostat (i quinti) restano nella tabella dei dettagli (quintileLabels).
+// I nomi delle pile della terza domanda: sotto ogni pila ci sono due figure, dieci persone ciascuna, e
+// il nome dice quante sono e quali. I nomi di Eurostat (i quinti) restano nella tabella dei dettagli
+// (quintileLabels).
 export function tileLabels(t: Translate): Readonly<Record<InequalityQuintile, string>> {
-  return { QU1: t`20% più povero`, QU2: t`20% medio-basso`, QU3: t`20% di mezzo`, QU4: t`20% medio-alto`, QU5: t`20% più ricco` };
-}
-
-// Una fascia troppo bassa per il proprio nome (sotto TILE_NAME_MIN_SHARE del riquadro) lo ha scritto
-// sotto il riquadro: «In fondo: 20% più povero».
-function unnamedTile(shares: SharesFigures): InequalityQuintile | null {
-  return tileHeight(shares, "QU1") < TILE_NAME_MIN_SHARE ? "QU1" : null;
+  return { QU1: t`Le 20 più povere`, QU2: t`20 persone`, QU3: t`20 persone`, QU4: t`20 persone`, QU5: t`Le 20 più ricche` };
 }
 
 function sharesTexts(t: Translate, words: InequalityWords, shares: SharesFigures): Record<string, string> {
   const names = tileLabels(t);
-  const low = unnamedTile(shares);
   const texts: Record<string, string> = {
-    "ineq-shares-label": t`In Italia nel ${shares.year - 1}, al 20% più ricco ogni 100\u00a0euro di reddito`,
+    "ineq-shares-label": t`In Italia nel ${shares.year - 1}, alle 20 persone più ricche su 100`,
     "ineq-shares-value": words.share(shares.values.QU5),
-    "ineq-shares-key": low === null ? "" : t`In fondo: ${names[low]}`,
-    "ineq-shares-key-value": low === null ? "" : words.share(shares.values[low])
+    "ineq-shares-note": t`ogni 100\u00a0euro di reddito.`
   };
   TILE_ORDER.forEach((code, index) => {
     texts[`ineq-share-${String(index + 1)}-name`] = names[code];
@@ -350,29 +343,21 @@ export function inequalityWidths(data: InequalitySnapshot): Readonly<Record<stri
   };
 }
 
-// L'altezza di una fascia, in % del riquadro: la quota pubblicata. Le quote possono sommare 99,9 o
-// 100,1: nessuna rinormalizzazione. Sotto 100 resta una striscia vuota in fondo; sopra, il riquadro
-// vale la somma, così nessuna fascia esce.
-function tileHeight(shares: SharesFigures, code: InequalityQuintile): number {
-  return barWidths([shares.values[code]], Math.max(100, shares.sum))[0] ?? 0;
-}
-
-// Le altezze delle fasce della terza domanda, per nome di data-lead-height, dall'alto.
+// Le altezze delle pile della terza domanda, per nome di data-lead-height, dal gruppo più ricco: le
+// monete di ognuna sono la sua quota pubblicata, per lo spessore di una moneta. Le quote possono sommare
+// 99,9 o 100,1: nessuna rinormalizzazione, le monete sono quelle pubblicate.
 export function inequalityHeights(data: InequalitySnapshot): Readonly<Record<string, string>> | null {
   const shares = sharesFigures(data);
   if (shares === null) return null;
-  return Object.fromEntries(TILE_ORDER.map((code, index) => [`ineq-tile-${String(index + 1)}`, widthStyle(tileHeight(shares, code))]));
+  return Object.fromEntries(TILE_ORDER.map((code, index) => [`ineq-pile-${String(index + 1)}`, pileHeight(shares.values[code])]));
 }
 
-// Le classi che dipendono dai dati, per nome di data-lead-class: la fascia del 20% più ricco è la
-// risposta, e una fascia troppo bassa per il proprio nome lo lascia alla riga sotto il riquadro.
+// Le classi che dipendono dai dati, per nome di data-lead-class: la pila delle 20 persone più ricche è
+// la risposta.
 export function inequalityClasses(data: InequalitySnapshot): Readonly<Record<string, string>> | null {
   const shares = sharesFigures(data);
   if (shares === null) return null;
-  const low = unnamedTile(shares);
-  return Object.fromEntries(
-    TILE_ORDER.map((code, index) => [`ineq-tile-${String(index + 1)}`, `treemap-tile${code === "QU5" ? " is-answer" : ""}${code === low ? " is-unnamed" : ""}`])
-  );
+  return Object.fromEntries(TILE_ORDER.map((code, index) => [`ineq-pile-${String(index + 1)}`, `coin-stack${code === "QU5" ? " is-answer" : ""}`]));
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------

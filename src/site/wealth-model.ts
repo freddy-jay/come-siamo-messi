@@ -15,10 +15,9 @@
 // La ricerca dice fra quali soglie pubblicate cade un patrimonio, mai una posizione dentro l'intervallo:
 // fra due soglie la fonte non pubblica altro, e un percentile interpolato sarebbe un dato inventato.
 
-import { widthStyle } from "./answer-bars.ts";
+import { pileHeight } from "./coin-piles.ts";
 import { wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
-import { TILE_NAME_MIN_SHARE } from "./treemap.ts";
 import type { InflationSnapshot, Translate, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 
 // --- Le cifre ----------------------------------------------------------------------------------------
@@ -230,7 +229,8 @@ function historyTexts(t: Translate, w: Words, points: readonly HistoryPoint[], a
   };
 }
 
-// I nomi dei tre gruppi nel riquadro dei 100 euro: dal 10% più ricco, in cima, alla metà meno ricca.
+// I tre gruppi dei 100 euro, dalle 10 famiglie più ricche su 100 alle 50 meno ricche: ognuno ha la sua
+// pila di monete e sotto una casa ogni dieci famiglie.
 const SHARE_TILES = ["top", "middle", "bottom"] as const;
 type ShareTile = (typeof SHARE_TILES)[number];
 
@@ -248,31 +248,27 @@ function tileShare(shares: Concentration, tile: ShareTile): number {
 function tileName(t: Translate, tile: ShareTile): string {
   switch (tile) {
     case "top":
-      return t`10% più ricco`;
+      return t`Le 10 famiglie più ricche`;
     case "middle":
-      return t`40% in mezzo`;
+      return t`Le 40 famiglie in mezzo`;
     case "bottom":
-      return t`Metà meno ricca`;
+      return t`Le 50 famiglie meno ricche`;
   }
 }
 
-// La terza domanda: tutto il patrimonio detto come 100 euro. Le quote del 10% più ricco e della metà meno
-// ricca sono pubblicate, quella del 40% in mezzo è 100 meno le due. Una fascia troppo bassa per il suo
-// nome lo ha scritto sotto il riquadro.
+// La terza domanda: tutto il patrimonio detto come 100 euro, in tre pile di monete. Le quote del 10% più
+// ricco e della metà meno ricca sono pubblicate, quella del 40% in mezzo è 100 meno le due.
 function concentrationTexts(t: Translate, w: Words, shares: Concentration): Record<string, string> {
   const euros100 = (value: number): string => t`${w.decimal.format(value)}\u00a0€`;
   const texts: Record<string, string> = {
-    "wealth-top-label": t`${w.period(shares.year)}: al 10% più ricco delle famiglie, ogni 100 euro di patrimonio`,
-    "wealth-top-value": euros100(shares.top10)
+    "wealth-top-label": t`${w.period(shares.year)}: alle 10 famiglie più ricche su 100`,
+    "wealth-top-value": euros100(shares.top10),
+    "wealth-top-note": t`ogni 100\u00a0euro di patrimonio.`
   };
-  const low = SHARE_TILES.filter(tile => tile !== "top" && tileShare(shares, tile) < TILE_NAME_MIN_SHARE);
   for (const tile of SHARE_TILES) {
-    texts[`wealth-tile-${tile}-name`] = tileName(t, tile);
-    texts[`wealth-tile-${tile}-value`] = euros100(tileShare(shares, tile));
+    texts[`wealth-pile-${tile}-name`] = tileName(t, tile);
+    texts[`wealth-pile-${tile}-value`] = euros100(tileShare(shares, tile));
   }
-  const last = low.at(-1);
-  texts["wealth-tile-key"] = last === undefined ? "" : t`In fondo: ${tileName(t, last).toLowerCase()}`;
-  texts["wealth-tile-key-value"] = last === undefined ? "" : euros100(tileShare(shares, last));
   return texts;
 }
 
@@ -289,25 +285,12 @@ export function wealthTexts(t: Translate, locale: string, data: WealthSnapshot, 
   return { ...medianTexts(t, w, data, row), ...history, ...concentrationTexts(t, w, shares) };
 }
 
-// Le classi che dipendono dai dati: le fasce del riquadro dei 100 euro troppo basse per il loro nome.
-export function wealthClasses(data: WealthSnapshot): Readonly<Record<string, string>> | null {
-  const shares = latestConcentration(data);
-  if (shares === null) return null;
-  const classes: Record<string, string> = {};
-  for (const tile of SHARE_TILES) {
-    const answer = tile === "top" ? " is-answer" : "";
-    const unnamed = tile !== "top" && tileShare(shares, tile) < TILE_NAME_MIN_SHARE ? " is-unnamed" : "";
-    classes[`wealth-tile-${tile}`] = `treemap-tile${answer}${unnamed}`;
-  }
-  return classes;
-}
-
-// Le altezze delle tre fasce del riquadro dei 100 euro, per nome di data-lead-height: ognuna alta quanto
-// la sua quota, senza riscalare.
+// Le altezze delle tre pile dei 100 euro, per nome di data-lead-height: le monete di ognuna sono la sua
+// quota, per lo spessore di una moneta, senza riscalare.
 export function wealthHeights(data: WealthSnapshot): Readonly<Record<string, string>> | null {
   const shares = latestConcentration(data);
   if (shares === null) return null;
-  return Object.fromEntries(SHARE_TILES.map(tile => [`wealth-tile-${tile}`, widthStyle(tileShare(shares, tile))]));
+  return Object.fromEntries(SHARE_TILES.map(tile => [`wealth-pile-${tile}`, pileHeight(tileShare(shares, tile))]));
 }
 
 // --- La serie della seconda domanda, per la tabella dei dettagli ------------------------------------------

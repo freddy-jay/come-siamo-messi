@@ -472,7 +472,7 @@ check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo s
   assert.equal(await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height), before, "entrando, la scheda non cambia altezza");
   assert.match(
     await page.locator(".coin-stack.is-answer .coin-pile").evaluate(node => getComputedStyle(node).clipPath),
-    /^inset\((?:-12px|calc\(0% - 12px\)) 0(?:px|%)? 0(?:px|%)?(?: 0(?:px|%)?)?\)$/,
+    /^inset\((?:-16px|calc\(0% - 16px\)) 0(?:px|%)? 0(?:px|%)?(?: 0(?:px|%)?)?\)$/,
     "finita l'entrata la pila è intera, con la moneta in cima"
   );
   await page.locator("#persone .scale-bars").scrollIntoViewIfNeeded();

@@ -25,7 +25,6 @@ import {
   latestThresholds,
   placementText,
   placeWealth,
-  wealthClasses,
   wealthHeights,
   wealthPanel,
   wealthTables,
@@ -219,7 +218,6 @@ void test("la pagina della ricchezza apre con la risposta e quattro domande in o
     const locale = lang === "it" ? "it-IT" : "en-GB";
     const texts = must(wealthTexts(t, locale, data), "frasi della pagina");
     const heights = must(wealthHeights(data), "altezze della pagina");
-    const classes = must(wealthClasses(data), "classi della pagina");
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${page}: un h1`);
     assert.match(
       html,
@@ -231,7 +229,6 @@ void test("la pagina della ricchezza apre con la risposta e quattro domande in o
       assert.ok(html.includes(`data-lead="${name}">${escapeHtml(text)}<`), `${page}: data-lead="${name}" dice «${text}»`);
     for (const [name, height] of Object.entries(heights))
       assert.ok(html.includes(`data-lead-height="${name}" style="height:${height}"`), `${page}: ${name} ${height}`);
-    for (const [name, value] of Object.entries(classes)) assert.ok(html.includes(`data-lead-class="${name}" class="${value}"`), `${page}: ${name} ${value}`);
     // «Il dato parla da sé»: nessun richiamo e nessuna didascalia sotto un disegno, nessuna riga di barre.
     assert.doesNotMatch(html, /card-callout|card-caption|class="bar-row/, `${page}: niente richiami, didascalie o righe di barre`);
     assert.equal((html.match(/class="rank-cell is-answer"/g) ?? []).length, 5, `${page}: cinque quadratini pieni, le 50 famiglie con meno patrimonio`);
@@ -383,21 +380,27 @@ void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", asy
   assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");
 });
 
-void test("ricchezza: le tre fasce dei 100 euro sono alte quanto le quote, con il 40% centrale derivato", async () => {
+void test("ricchezza: le tre pile dei 100 euro hanno le monete delle quote, con il 40% centrale derivato", async () => {
   const data = await readWealthSnapshot();
   const shares = must(latestConcentration(data), "quote");
   const heights = must(wealthHeights(data), "altezze");
-  assert.equal(heights["wealth-tile-top"], `${shares.top10}%`);
-  assert.equal(heights["wealth-tile-middle"], `${shares.middle40}%`);
-  assert.equal(heights["wealth-tile-bottom"], `${shares.bottom50}%`);
+  assert.equal(heights["wealth-pile-top"], `calc(${String(shares.top10)} * var(--coin))`);
+  assert.equal(heights["wealth-pile-middle"], `calc(${String(Math.round(shares.middle40 * 100) / 100)} * var(--coin))`);
+  assert.equal(heights["wealth-pile-bottom"], `calc(${String(shares.bottom50)} * var(--coin))`);
   const texts = must(wealthTexts(translator({}), "it-IT", data), "testi");
   assert.equal(texts["wealth-top-value"], `${numberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(shares.top10)}\u00a0€`);
-  assert.equal(texts["wealth-tile-top-value"], texts["wealth-top-value"], "la risposta e la fascia in cima dicono la stessa cifra");
-  const classes = must(wealthClasses(data), "classi");
-  assert.equal(classes["wealth-tile-top"], "treemap-tile is-answer");
-  // Una fascia sotto un decimo del riquadro ha il nome scritto sotto, non dentro.
-  assert.equal(classes["wealth-tile-bottom"], shares.bottom50 < 10 ? "treemap-tile is-unnamed" : "treemap-tile");
-  assert.equal(texts["wealth-tile-key"], shares.bottom50 < 10 ? "In fondo: metà meno ricca" : "");
+  assert.equal(texts["wealth-pile-top-value"], texts["wealth-top-value"], "la risposta e la prima pila dicono la stessa cifra");
+  assert.equal(texts["wealth-pile-top-name"], "Le 10 famiglie più ricche");
+  assert.equal(texts["wealth-pile-bottom-name"], "Le 50 famiglie meno ricche");
+  assert.equal(texts["wealth-top-note"], "ogni 100\u00a0euro di patrimonio.");
+  // Le case sotto le pile sono scritte nell'HTML: una ogni dieci famiglie, 1, 4 e 5.
+  for (const page of ["../public/ricchezza.html", "../public/en/ricchezza.html"]) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    const homes = [...html.matchAll(/<span class="coin-who is-homes" aria-hidden="true">((?:<i><\/i>)+)<\/span>/g)].map(
+      match => (match[1] ?? "").length / "<i></i>".length
+    );
+    assert.deepEqual(homes, [1, 4, 5], page);
+  }
 });
 
 void test("ricchezza: la tabella della seconda domanda affianca la serie pubblicata e quella tolti gli aumenti dei prezzi", async () => {

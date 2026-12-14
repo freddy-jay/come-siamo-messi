@@ -18,7 +18,7 @@ import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
-import { historySeries, placementText, wealthClasses, wealthHeights, wealthRealTexts, wealthTables, wealthTexts, type WealthTable } from "./wealth-model.ts";
+import { historySeries, placementText, wealthHeights, wealthRealTexts, wealthTables, wealthTexts, type WealthTable } from "./wealth-model.ts";
 
 // L'anno scelto sul grafico va nell'indirizzo (?anno=), così il link dell'altra lingua e un link
 // condiviso riaprono la stessa lettura; l'anno di partenza (l'ultimo) non ci va.
@@ -37,8 +37,7 @@ function renderTexts(data: WealthSnapshot, year: number | null, inflation: Infla
   if (texts === null) return;
   writeLeads({
     texts: { ...texts, ...wealthRealTexts(t, LOCALE_TAG, data, inflation) },
-    heights: wealthHeights(data) ?? {},
-    classes: wealthClasses(data) ?? {}
+    heights: wealthHeights(data) ?? {}
   });
 }
 

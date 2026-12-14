@@ -559,11 +559,15 @@ export async function coinPilesShape(stacks: Locator): Promise<readonly CoinPile
     return [...node.querySelectorAll(".coin-stack")]
       .filter(stack => stack.getClientRects().length > 0)
       .map(stack => {
-        const pile = stack.querySelector(".coin-pile")?.getBoundingClientRect();
+        const element = stack.querySelector(".coin-pile");
+        const pile = element?.getBoundingClientRect();
+        // La scatola della pila comincia a metà della faccia della moneta in cima (padding-top): le
+        // monete sono l'altezza sotto, quella che scrive data-lead-height.
+        const face = element ? parseFloat(getComputedStyle(element).paddingTop) : 0;
         return {
           figure: stack.querySelector(".coin-count")?.textContent ?? "",
           name: stack.querySelector(".coin-name")?.textContent ?? "",
-          coins: pile && coin > 0 ? pile.height / coin : -1,
+          coins: pile && coin > 0 ? (pile.height - face) / coin : -1,
           answer: stack.classList.contains("is-answer"),
           top: pile?.top ?? -1,
           bottom: pile?.bottom ?? -1

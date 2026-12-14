@@ -71,13 +71,13 @@ import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageHeights, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsClasses, regionsHeights, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
-import { wealthRealTexts, wealthClasses, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
+import { wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthHeights, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourClasses, labourHeights, labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenHeights, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
-import { assessedTexts, assessedWidths, executionClasses, executionHeights, executionTexts, executionWidths } from "../src/site/execution-model.ts";
+import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -304,7 +304,6 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
   ...incomeLeads((_t, _locale, data) => incomeHeights(data)),
   ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
-  ...executionLeads((_t, _locale, data) => executionHeights(data)),
   ...journeyLeads((_t, _locale, data) => journeyHeights(data))
 };
 
@@ -313,7 +312,6 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
 // class="…", e solo quel valore si riscrive.
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeClasses),
-  ...wealthLeads((_t, _locale, data) => wealthClasses(data)),
   ...regionsLeads((_t, _locale, data) => regionsClasses(data)),
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),

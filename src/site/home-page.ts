@@ -1,5 +1,5 @@
 // La home sul modello A2 e su «Il dato parla da sé». Quasi tutto è già nell'HTML: frase, cifre,
-// barre e fasce le scrive scripts/build-leads.ts da src/site/home-model.ts. Qui resta quello che ha
+// barre, scontrino e pile li scrive scripts/build-leads.ts da src/site/home-model.ts. Qui resta quello che ha
 // bisogno del browser: il grafico della scheda scura «È sempre stato così?» (la linea del sito, con
 // tastiera, confronto fra due anni e tabella), che segue «Come pubblicato / Rivalutato a oggi», l'elenco
 // delle fonti nei dettagli della domanda 1 e l'ingresso dei disegni quando arrivano in vista.
@@ -10,7 +10,7 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { inflationFactor } from "./app/inflation.ts";
 import type { AppContext } from "./context.ts";
 import { must } from "./errors.ts";
-import { homeClasses, homeHeights, homeTexts, homeWidths } from "./home-model.ts";
+import { homeClasses, homeHeights, homeMissions, homeRow, homeTexts, homeWidths } from "./home-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { moneyFormatters } from "./leads.ts";
 import { bindReveals } from "./reveal.ts";
@@ -66,6 +66,20 @@ function renderTexts(ctx: AppContext): void {
     heights: homeHeights(t, formatters, accounts),
     classes: homeClasses(t, formatters, accounts)
   });
+  renderOtherMissions(ctx);
+}
+
+// L'ultima riga dello scontrino somma le missioni più piccole: aprendola si leggono una per una, con
+// il loro importo. L'elenco si scrive qui, e la riga per aprirlo compare solo quando c'è.
+function renderOtherMissions(ctx: AppContext): void {
+  const accounts = must(ctx.state.accounts, "state-account.json");
+  const target = document.querySelector("[data-home-others]");
+  const list = target?.querySelector("ul");
+  const row = homeRow(accounts);
+  const missions = row === null ? null : homeMissions(t, moneyFormatters(LOCALE_TAG), row);
+  if (!(target instanceof HTMLElement) || !(list instanceof HTMLElement) || missions === null) return;
+  list.innerHTML = missions.others.map(item => `<li><span>${escapeHtml(item.name)}</span><span>${escapeHtml(item.value)}</span></li>`).join("");
+  target.hidden = missions.others.length < 2;
 }
 
 // La scheda scura: quanto restava da finanziare ogni anno (spese autorizzate meno entrate previste),
