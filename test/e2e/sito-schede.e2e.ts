@@ -423,10 +423,15 @@ for (const width of [390, 767, 768, 820, 1280] as const) {
       const card = page.locator(SERIES.card);
       await openDetails(card);
       const opener = card.locator("[data-all-years]");
+      // Il pulsante a metà schermo, non in cima: sotto i 992 px in cima lo copre l'intestazione, e il
+      // clic di Playwright fa scorrere la pagina per scoprirlo, con lo scorrimento morbido del foglio di
+      // stile, mentre il riquadro si apre (in CI il riquadro e il pulsante si misuravano a metà corsa).
       await opener.evaluate(element => {
-        element.scrollIntoView({ block: "start", behavior: "instant" });
+        element.scrollIntoView({ block: "center", behavior: "instant" });
       });
+      await settle(page);
       await opener.click();
+      await settle(page);
       const dialog = card.locator("dialog.year-picker");
       const popover = card.locator("[popover].year-picker");
       if (phone) {
