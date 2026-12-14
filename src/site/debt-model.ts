@@ -470,7 +470,8 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
     "debt-ratio-it-value": euros(t, formatters, stock.italy),
     "debt-ratio-eu-value": euros(t, formatters, stock.eu),
     "debt-ratio-gap-value": stock.gap,
-    "debt-ratio-scale-mid": formatters.integer.format(YEAR_OF_GDP),
+    // La linea a 100 dice che cosa è: il PIL di un anno, il riferimento che il debito supera.
+    "debt-ratio-scale-mid": t`${formatters.integer.format(YEAR_OF_GDP)} = PIL`,
     "debt-ratio-scale-high": t`${formatters.integer.format(stock.limit)}\u00a0€`,
     "debt-holder-scale-high": compactMoney(t, formatters, holders.total),
     "debt-instrument-scale-high": compactMoney(t, formatters, instruments.total),

@@ -17,7 +17,7 @@
 // calcoli del portale, dichiarati dove compaiono: somma delle categorie pubblicate, differenza
 // dal totale, beneficiari per 100 occupati, quote delle entrate, anni sopra l'UE-27.
 
-import { dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
+import { dotStrip, gdpLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
 import { pairBarsClass, scaleBarWidth } from "./scale-bars.ts";
@@ -515,9 +515,9 @@ export function pensionsTexts(t: Translate, locale: string, data: PensionsSnapsh
   };
 }
 
-// I limiti delle scale da zero: contengono tutte le righe mostrate, così nessuna barra è tagliata.
+// La scala della prima domanda: il binario da 0 a 100 euro di PIL, uguale su /pressione-fiscale e /europa.
 function weightLimit(weight: WeightFigures): number {
-  return roundedLimit([weight.italy, weight.eu]);
+  return gdpLimit([weight.italy, weight.eu]);
 }
 
 // Le larghezze dei disegni, per nome di data-lead-width.

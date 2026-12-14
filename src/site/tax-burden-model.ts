@@ -17,7 +17,7 @@
 // governi descrivono variazioni osservate: nessuna causa, nessuna classifica, nessuna variazione
 // riportata a un anno.
 
-import { dotStrip, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { dotStrip, gdpLimit, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, type ComeVaWords } from "./come-va-model.ts";
 import { yearGaps, type YearGap } from "./gap-columns.ts";
 import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
@@ -456,7 +456,7 @@ export function taxBurdenTexts(t: Translate, locale: string, snapshot: ComeVaSna
   if (lead === null || level === null || history === null || ranking === null || corporate === null || governments === null) return null;
   return {
     "tax-burden-lead": lead,
-    ...stripTexts(t, words, "tax-level", level.italy, level.eu, pairLimit(level.italy, level.eu), false),
+    ...stripTexts(t, words, "tax-level", level.italy, level.eu, gdpLimit([level.italy, level.eu]), false),
     ...historyTexts(t, words, snapshot, history),
     ...historyEnds(t, words, snapshot),
     ...rankingTexts(t, locale, words, ranking),
@@ -466,8 +466,8 @@ export function taxBurdenTexts(t: Translate, locale: string, snapshot: ComeVaSna
   };
 }
 
-function stripWidths(prefix: string, italy: number, eu: number): Record<string, string> {
-  const strip = dotStrip(italy, eu, pairLimit(italy, eu));
+function stripWidths(prefix: string, italy: number, eu: number, limit: number): Record<string, string> {
+  const strip = dotStrip(italy, eu, limit);
   return {
     [`${prefix}-eu`]: widthStyle(strip.reference),
     [`${prefix}-gap-start`]: widthStyle(strip.gapStart),
@@ -484,8 +484,8 @@ export function taxBurdenWidths(snapshot: ComeVaSnapshot): Readonly<Record<strin
   const corporate = corporateFigures(snapshot);
   if (level === null || ranking === null || corporate === null) return null;
   const widths: Record<string, string> = {
-    ...stripWidths("tax-level", level.italy, level.eu),
-    ...stripWidths("tax-corporate", corporate.italy, corporate.eu),
+    ...stripWidths("tax-level", level.italy, level.eu, gdpLimit([level.italy, level.eu])),
+    ...stripWidths("tax-corporate", corporate.italy, corporate.eu, pairLimit(corporate.italy, corporate.eu)),
     ...rankingWidths(ranking)
   };
   const changes = governmentChanges(snapshot);

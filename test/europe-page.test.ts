@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { withLeads } from "../scripts/build-leads.ts";
-import { roundedLimit, symmetricLimit } from "../src/site/answer-bars.ts";
+import { gdpLimit, symmetricLimit } from "../src/site/answer-bars.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
@@ -110,7 +110,9 @@ void test("Domanda 1: Italia e UE-27 nello stesso anno, l’ultimo che hanno tut
   assert.equal(texts["eu-level-gap-value"], gap === 0 ? "" : `${one.format(Math.abs(gap))}\u00a0€ ${gap > 0 ? "in più" : "in meno"} dell’UE`);
   // Le due barre sulla stessa scala da zero: la barra dell'Italia è il pezzo fino al valore più basso dei
   // due più la distanza, pieno se l'Italia è sopra l'UE e tratteggiato se è sotto.
-  const limit = roundedLimit([level.italy.value, level.eu.value]);
+  // Il binario delle quote del PIL va da 0 a 100 euro, lo stesso di /pensioni e /pressione-fiscale.
+  const limit = gdpLimit([level.italy.value, level.eu.value]);
+  assert.equal(limit, 100);
   assert.equal(texts["eu-level-scale-high"], `${String(limit)}\u00a0€`);
   assert.equal(texts["eu-level-scale-mid"], String(limit / 2));
   const widths = must(europePageWidths(data), "larghezze");

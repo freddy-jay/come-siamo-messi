@@ -373,7 +373,7 @@ void test("la pagina del debito: stesso anno per Italia e UE-27, quote dei deten
   // La linea a 100, un anno di PIL: la scala ci arriva sempre, e la linea sta dove sta 100 su quella scala.
   assert.ok(stock.limit >= YEAR_OF_GDP, "la scala arriva almeno a 100");
   assert.ok(Math.abs(at("debt-ratio-year") - (YEAR_OF_GDP / stock.limit) * 100) < 0.051, "la linea a 100 sulla stessa scala delle barre");
-  assert.equal(must(debtTexts(t, formatters, "it", data), "scritte")["debt-ratio-scale-mid"], "100");
+  assert.equal(must(debtTexts(t, formatters, "it", data), "scritte")["debt-ratio-scale-mid"], "100 = PIL", "la linea dice che è il PIL");
 
   const holders = must(debtHolders(t, formatters, data.debt), "domanda 3");
   const row = must(data.debt.holders.at(-1), "ultimo anno dei detentori");

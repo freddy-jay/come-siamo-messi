@@ -1401,6 +1401,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Questo non è un importo: scrivi solo cifre, per esempio 150000 oppure −5000.": "This is not an amount: type digits only, for example 150000 or −5000.",
   "Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 150000.": "Amounts go down to cents at most, two digits after the decimal point: type for example 150000.",
   "Fascia più ampia: {0}": "Wider band: {0}",
+  "{0} = PIL": "{0} = GDP",
   "Classe ufficiale «{0}»": "Official class “{0}”",
   "100 contribuenti in ordine di reddito dichiarato: è evidenziata la classe ufficiale «{0}», dentro la fascia più ampia {1}.": "100 taxpayers in order of reported income: the official class “{0}” is highlighted, inside the wider band {1}.",
   "Non è stato possibile caricare le classi MEF: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":

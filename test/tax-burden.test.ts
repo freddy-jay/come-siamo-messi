@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { withLeads } from "../scripts/build-leads.ts";
-import { dotStrip, roundedLimit, symmetricLimit } from "../src/site/answer-bars.ts";
+import { dotStrip, gdpLimit, roundedLimit, symmetricLimit } from "../src/site/answer-bars.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
@@ -87,7 +87,10 @@ void test("Domanda 1: Italia e UE-27 sull'ultimo anno che hanno tutte e due", as
   // Due barre sulla stessa scala da zero: quella dell'UE intera, quella dell'Italia fatta della parte in
   // comune e della distanza, che è la differenza fra i due valori pubblicati.
   const widths = must(taxBurdenWidths(data), "larghezze");
-  const strip = dotStrip(level.italy, level.eu, roundedLimit([level.italy, level.eu]));
+  // Il binario delle quote del PIL va da 0 a 100 euro, lo stesso di /pensioni e /europa.
+  assert.equal(gdpLimit([level.italy, level.eu]), 100);
+  assert.equal(texts["tax-level-scale-high"], "100\u00a0€");
+  const strip = dotStrip(level.italy, level.eu, gdpLimit([level.italy, level.eu]));
   assert.equal(widths["tax-level-it"], undefined, "la barra dell'Italia non ha una larghezza sua: è parte comune più distanza");
   assert.equal(widths["tax-level-eu"], `${String(strip.reference)}%`);
   assert.equal(widths["tax-level-gap-start"], `${String(strip.gapStart)}%`);
@@ -97,7 +100,7 @@ void test("Domanda 1: Italia e UE-27 sull'ultimo anno che hanno tutte e due", as
   const distance = `${Math.abs(gap).toFixed(1).replace(".", ",")}\u00a0€`;
   assert.equal(texts["tax-level-gap-value"], gap === 0 ? "" : gap > 0 ? `${distance} in più dell’UE` : `${distance} in meno dell’UE`);
   assert.equal(must(taxBurdenClasses(data), "classi")["tax-level-strip"], level.italy < level.eu ? "scale-bars is-pair is-below" : "scale-bars is-pair");
-  assert.equal(texts["tax-level-scale-high"], `${String(roundedLimit([level.italy, level.eu]))}\u00a0€`);
+  assert.equal(texts["tax-level-scale-high"], `${String(gdpLimit([level.italy, level.eu]))}\u00a0€`);
 });
 
 void test("Domanda 2: gli anni sotto l'UE-27 si contano sui soli anni con tutti e due i dati, senza interpolare", async () => {

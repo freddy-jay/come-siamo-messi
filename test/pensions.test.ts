@@ -441,6 +441,11 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   assert.ok(weight.italy > weight.eu, "l'Italia sopra l'UE");
   assert.equal(at("pens-weight-gap-start"), at("pens-weight-eu"));
   assert.ok(at("pens-weight-gap") > 0 && at("pens-weight-gap-start") + at("pens-weight-gap") <= 100);
+  // Il binario da 0 a 100 euro di PIL, lo stesso di /pressione-fiscale e /europa: ogni barra è lunga
+  // quanto i suoi euro su 100.
+  assert.equal(texts["pens-weight-scale-high"], "100\u00a0€");
+  assert.ok(Math.abs(at("pens-weight-eu") - weight.eu) <= 0.05, "la barra dell'UE è lunga i suoi euro su 100");
+  assert.ok(Math.abs(at("pens-weight-gap-start") + at("pens-weight-gap") - weight.italy) <= 0.1, "la barra dell'Italia è lunga i suoi euro su 100");
   assert.equal(must(pensionsClasses(data), "le classi")["pens-weight-strip"], "scale-bars is-pair has-marks");
   // La cifra sotto la barra dell'Italia: la differenza fra le due quote pubblicate, a parole.
   assert.equal(texts["pens-weight-gap-value"], `${(weight.italy - weight.eu).toFixed(2).replace(".", ",")}\u00a0€ in più dell’UE`);

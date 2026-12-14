@@ -15,7 +15,7 @@
 // fila sono calcoli del portale, e la pagina lo dice nei dettagli. Nessuna causa: una spesa più alta non
 // è un giudizio sulla qualità o sull'efficienza dei servizi.
 
-import { dotStrip, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { dotStrip, gdpLimit, halfWidths, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, type ComeVaWords } from "./come-va-model.ts";
 import { europeMetricNames } from "./europe-lead.ts";
 import { COUNTRIES } from "./europe-model.ts";
@@ -283,9 +283,9 @@ export function europeLeadSentence(t: Translate, locale: string, snapshot: Europ
   return t`Nel ${level.year} in Italia la spesa pubblica era di ${words.one.format(level.italy.value)}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) di ${words.one.format(level.eu.value)}\u00a0euro.`;
 }
 
-// Il limite della scala da zero dei due punti della prima domanda.
+// La scala della prima domanda: il binario da 0 a 100 euro di PIL, uguale su /pensioni e /pressione-fiscale.
 function levelLimit(level: LevelFigures): number {
-  return roundedLimit([level.italy.value, level.eu.value]);
+  return gdpLimit([level.italy.value, level.eu.value]);
 }
 
 // I due punti della prima domanda (Italia e UE sulla stessa scala da zero) con la distanza scritta sul

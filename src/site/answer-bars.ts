@@ -111,6 +111,17 @@ export function halfWidths(value: number | null, limit: number): { readonly nega
   return value < 0 ? { negative: width, positive: 0 } : { negative: 0, positive: value > 0 ? width : 0 };
 }
 
+// La scala delle quote del PIL (revisione dell'anteprima, 14 dicembre 2026): gli euro ogni 100 euro
+// prodotti si disegnano sullo stesso binario da 0 a 100 su /pensioni, /pressione-fiscale e /europa, così
+// 15,85 € di pensioni e 42,9 € di tasse si vedono per quello che sono, una parte dei 100 euro, e le pagine
+// si confrontano fra loro. Un valore oltre 100 (il debito) allunga la scala con la regola di sempre, e la
+// pagina segna dove sta il PIL.
+export const GDP_SCALE = 100;
+
+export function gdpLimit(values: readonly number[]): number {
+  return Math.max(GDP_SCALE, roundedLimit(values));
+}
+
 // Il limite destro di una scala che parte da zero (i confronti di quantità: «0–50% del PIL»): il passo
 // è 1, 2 o 5 per una potenza di dieci, circa un quinto del valore più alto, e il limite è il primo
 // multiplo del passo che lo contiene (la stessa regola del prototipo, mockups/arena-a2/review_charts.py,
