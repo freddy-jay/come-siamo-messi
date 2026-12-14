@@ -1043,8 +1043,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle grandi voci in cui il bilancio dello Stato divide la spesa secondo lo scopo: istruzione, difesa, pensioni, debito. Sul sito i nomi delle missioni sono riscritti in italiano corrente; quello ufficiale compare quando apri la voce.":
     "One of the broad headings into which the State budget divides spending by purpose: education, defence, pensions, debt. On this site mission names are rewritten in plain language; the official one appears when you open the item.",
   Impegno: "Commitment",
-  "Il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È il diritto a incassare maturato nell’anno, non ancora l’incasso, e può superare la previsione.":
-    "The first step of revenue: the State establishes that a sum is owed to it, by whom and how much. It is the right to collect accrued during the year, not yet the collection, and it can exceed the forecast.",
+  "Lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto: da quel momento ha il diritto di incassarla, ma non l’ha ancora incassata. La cifra può essere più alta di quella prevista nel bilancio.":
+    "The State establishes that a sum is owed to it, by whom and how much: from then on it has the right to collect it, but has not collected it yet. The figure can be higher than the one forecast in the budget.",
   "Il secondo passo: la somma accertata viene incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.":
     "The second step: the assessed sum is actually collected. What remains to be collected is not necessarily evasion: timing and the rules for recording revenue matter.",
   "L’ultimo passo: i soldi riscossi arrivano in Tesoreria, il conto dello Stato presso la Banca d’Italia. Fra riscosso e versato c’è quello che è già stato incassato ma è ancora per strada.":
@@ -2004,5 +2004,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Incentivi alle imprese": "Incentives for businesses",
   "Pensioni: soldi dello Stato all’INPS": "Pensions: State money to INPS",
   "Cassa integrazione e disoccupazione": "Short-time work and unemployment",
-  "Fisco e rimborsi d’imposta": "Tax administration and tax refunds"
+  "Fisco e rimborsi d’imposta": "Tax administration and tax refunds",
+  "{0}: riscossi, ogni 100 euro accertati": "{0}: collected, per 100 euros assessed",
+  "{0}\u00a0miliardi di euro accertati": "{0}\u00a0billion euros assessed",
+  "Entrate finali del rendiconto dello Stato {0} (titoli I, II e III, senza i nuovi prestiti): {1} accertati, {2} riscossi entro l’anno, di cui {3} già versati in Tesoreria. I quadratini pieni sono il riscosso diviso per l’accertato, per 100, arrotondato all’unità: calcolo del portale.":
+    "Final revenue in the State’s {0} final accounts (Titles I, II and III, without new borrowing): {1} assessed, {2} collected within the year, of which {3} already transferred to the Treasury. The filled squares are the collected amount divided by the assessed amount, times 100, rounded to the unit: a portal calculation."
 };

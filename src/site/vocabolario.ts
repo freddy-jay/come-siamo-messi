@@ -160,7 +160,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Accertato`,
       official: "accertamenti",
-      definition: t`Il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È il diritto a incassare maturato nell’anno, non ancora l’incasso, e può superare la previsione.`,
+      definition: t`Lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto: da quel momento ha il diritto di incassarla, ma non l’ha ancora incassata. La cifra può essere più alta di quella prevista nel bilancio.`,
       pages: ["/previsto-e-speso"],
       source: rgsSource("accertamento"),
       example: null

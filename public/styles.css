@@ -1305,12 +1305,14 @@ a.term-link { padding-block: 12px; }
    titolo, che altrimenti finisce a filo del bordo (o mezzo pixel oltre, con le altezze frazionarie). */
 #debt-instruments, #debt-maturity { scroll-margin-top: 16px; }
 /* /lavoro, /redditi: i quadrati della prima scheda non toccano la riga dei dettagli. */
-#da-finanziare .unit-blocks, #viaggio .unit-blocks, #stipendi .unit-blocks, #prezzi .unit-blocks, #tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks, #pagato .unit-blocks, #entrate .unit-blocks, #imposte .unit-blocks { margin: 12px 0 20px; }
+#da-finanziare .unit-blocks, #esempio .unit-blocks, #viaggio .unit-blocks, #stipendi .unit-blocks, #prezzi .unit-blocks, #tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks, #pagato .unit-blocks, #entrate .unit-blocks, #imposte .unit-blocks { margin: 12px 0 20px; }
 /* /le-mie-tasse: cinque riquadri su una riga quando c'è posto; i due della terza domanda più larghi, con
    i quadratini alla stessa altezza anche se una scritta va a capo. */
-/* La home ha una griglia sola: una colonna, così il blocco prende i suoi 320 px e la riga delle due cifre
-   non va a capo a 820 e 1280 px. */
-#da-finanziare .unit-blocks { grid-template-columns: minmax(0, 1fr); }
+/* /vocabolario, prima domanda: sotto la definizione non c'è un disegno, e la riga dei dettagli non la tocca. */
+#significato > .card-details { margin-top: 20px; }
+/* La home e il vocabolario hanno una griglia sola: una colonna, così il blocco prende i suoi 320 px e la
+   riga delle due cifre non va a capo a 820 e 1280 px. */
+#da-finanziare .unit-blocks, #esempio .unit-blocks { grid-template-columns: minmax(0, 1fr); }
 #rapporto .unit-blocks { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 #quote .unit-blocks { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: end; }
 /* /redditi: la riga sotto le fasce non tocca la riga dei dettagli. */

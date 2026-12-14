@@ -77,7 +77,7 @@ import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } fr
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourClasses, labourHeights, labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
-import { executionClasses, executionHeights, executionTexts, executionWidths } from "../src/site/execution-model.ts";
+import { assessedTexts, assessedWidths, executionClasses, executionHeights, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -246,6 +246,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...europeLeads(europePageTexts),
   // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.
   ...executionLeads(executionTexts),
+  ...executionLeads(assessedTexts),
   // /le-mie-tasse sul modello A2, come /redditi: frasi, cifre e righe da src/site/taxes-model.ts.
   ...taxesLeads(taxesTexts),
   // /redditi sul modello A2, come /pensioni: frasi, cifre e righe da src/site/income-model.ts.
@@ -283,6 +284,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
+  ...executionLeads((_t, _locale, data) => assessedWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data))
 };
 

@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=330">
-    <link rel="stylesheet" href="/styles.css?v=330">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=331">
+    <link rel="stylesheet" href="/styles.css?v=331">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,15 +70,14 @@
         <div class="home-hero-copy">
           <p class="eyebrow"><span></span> Sources and methods · the words on this site</p>
           <h1 id="vocabolario-title">What does it mean?</h1>
-          <p class="home-lead"><b data-vocabulary-lead>“Accertato” (assessed) means the State has acquired the right to collect an amount; it does not mean the money has already arrived.</b></p>
+          <p class="home-lead"><b data-vocabulary-lead>“Accertato” (assessed) means the State has the right to collect an amount; it does not mean the money has already arrived.</b></p>
           <p class="home-source" data-vocabulary-count>First, one word in three questions, then all 23 public-accounts words: definitions, pages where we use them and official sources. For 4 of them there is also an example you can try, with figures from the official sources.</p>
           <!-- indice:inizio (scritto da scripts/build-vocabulary.ts) --><details class="page-detail"><summary>Index of the 23 words</summary><nav class="vocabulary-index" aria-label="Index of words"><div class="vocabulary-index-group"><p>The State budget</p><ul><li><a href="#previsione-definitiva">Final forecast</a></li><li><a href="#saldo-netto-da-finanziare">Net balance to be financed</a></li><li><a href="#missione">Mission</a></li><li><a href="#impegno">Commitment</a></li><li><a href="#pagato">Paid</a></li><li><a href="#accertato">Assessed</a></li><li><a href="#riscosso">Collected</a></li><li><a href="#versato">Transferred</a></li></ul></div><div class="vocabulary-index-group"><p>Taxes</p><ul><li><a href="#irpef">IRPEF</a></li><li><a href="#scaglione">Tax bracket</a></li><li><a href="#contributi-sociali">Social contributions</a></li><li><a href="#pressione-fiscale">Tax burden</a></li><li><a href="#residuo-fiscale">Fiscal residual</a></li></ul></div><div class="vocabulary-index-group"><p>Debt, prices and jobs</p><ul><li><a href="#debito-pubblico">Public debt</a></li><li><a href="#interessi">Interest</a></li><li><a href="#pil">GDP</a></li><li><a href="#inflazione">Inflation</a></li><li><a href="#rivalutato-a-oggi">In today’s euros</a></li><li><a href="#occupati">Employed, unemployed, inactive</a></li></ul></div><div class="vocabulary-index-group"><p>Households</p><ul><li><a href="#media">Average</a></li><li><a href="#mediana">Median</a></li><li><a href="#decile">Decile</a></li><li><a href="#ricchezza-netta">Net wealth</a></li></ul></div></nav></details><!-- indice:fine -->
         </div>
         <article class="analysis-card thread-card" id="significato" aria-labelledby="significato-title">
           <p class="thread-question">Question 1 of 3</p>
           <h2 id="significato-title">What does this word mean?</h2>
-          <div class="playground-answer"><div><span>Public-finance term · in the sources “accertamenti”</span><b>Assessed</b><small data-vocabulary-definition="accertato">The first step of revenue: the State establishes that a sum is owed to it, by whom and how much. It is the right to collect accrued during the year, not yet the collection, and it can exceed the forecast.</small></div></div>
-          <p class="card-callout">Assessed does not mean collected. After it is assessed, the amount may be <a class="term-link" href="#riscosso">collected</a>: that is a different moment, and it does not necessarily fall in the same year.</p>
+          <div class="playground-answer"><div><span>A word from the State budget</span><b>Assessed</b><small data-vocabulary-definition="accertato">The State establishes that a sum is owed to it, by whom and how much: from then on it has the right to collect it, but has not collected it yet. The figure can be higher than the one forecast in the budget.</small></div></div>
           <details class="card-details" id="significato-dettagli">
             <summary>Details, method and source</summary>
             <div class="card-details-body"><p>Definition written by the portal following the usage of the State General Accounting Department (Ragioneria Generale dello Stato): the wording is not a verbatim quotation. In the State’s final accounts the item is called “accertamenti”.</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: accertamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
@@ -89,18 +88,18 @@
       <ol class="question-thread">
         <li class="thread-step" id="esempio">
           <p class="thread-question">Question 2 of 3</p>
-          <h2 id="esempio-title">A concrete example</h2>
+          <h2 id="esempio-title">And how much of what was assessed was collected?</h2>
           <article class="analysis-card step-card" aria-labelledby="esempio-title">
-            <div class="playground-answer"><div><span>Illustrative example, without invented amounts</span><b class="wordy">A right to collect</b><small>A tax return shows that tax is owed. The right to collect it can be assessed before payment arrives.</small></div></div>
-            <table class="vocabulary-case" aria-label="The three steps of State revenue, from assessment to transfer">
-              <thead><tr><th scope="col">Step</th><th scope="col">What it means</th></tr></thead>
-              <tbody><tr><th scope="row">Assessed</th><td>The State knows that an amount is owed to it, by whom and how much.</td></tr><tr><th scope="row">Collected</th><td>The amount has actually been received.</td></tr><tr><th scope="row">Transferred</th><td>The money collected has reached the Treasury, the State’s account at the Banca d’Italia.</td></tr></tbody>
-            </table>
-            <p class="card-callout">Assessed is what is owed; collected is what has been received. The difference is not necessarily evasion: timing and accounting rules also matter.</p>
-            <p class="card-caption">The stages may fall in different years. To see the actual amounts from the final accounts, try the example under <a href="#versato">Transferred</a>.</p>
+            <div class="playground-answer"><div><span data-lead="voc-collected-label">2025: collected, per 100 euros assessed</span><b data-lead="voc-collected-value">€93.0</b><small>What is missing is not necessarily evasion: timing and accounting rules also matter.</small></div></div>
+            <div class="chart-panel">
+              <p class="unit-key">One square: 1 euro of the 100 assessed. Filled: <a class="term-link" href="#riscosso">collected</a>, that is, actually received.</p>
+              <ol class="unit-blocks" data-reveal aria-label="Euros collected per 100 euros assessed: the filled squares out of 100">
+                <li class="unit-block is-answer"><p class="unit-head"><span class="unit-name" data-lead="voc-assessed">783.2 billion euros assessed</span> <span class="unit-count" data-lead="voc-collected">728.4 collected</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"><span class="unit-fill" data-lead-width="voc-collected-row-1" style="width:96%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="voc-collected-row-2" style="width:92%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="voc-collected-row-3" style="width:92%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="voc-collected-row-4" style="width:92%"></span></span></span></li>
+              </ol>
+            </div>
             <details class="card-details" id="esempio-dettagli">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Definitions written by the portal following the usage of the State General Accounting Department. The tax-return example is illustrative: it carries no amounts and does not describe a real case.</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=riscossione" target="_blank" rel="noreferrer">State General Accounting Department, glossary: riscossione&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=versamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: versamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
+              <div class="card-details-body"><p data-lead="voc-collected-detail">Final revenue in the State’s 2025 final accounts (Titles I, II and III, without new borrowing): €783.2bn assessed, €728.4bn collected within the year, of which €694.2bn already transferred to the Treasury. The filled squares are the collected amount divided by the assessed amount, times 100, rounded to the unit: a portal calculation.</p><p>Revenue goes through three moments, which may fall in different years:</p><table class="vocabulary-case" aria-label="The three steps of State revenue, from assessment to transfer"><thead><tr><th scope="col">Step</th><th scope="col">What it means</th></tr></thead><tbody><tr><th scope="row">Assessed</th><td>The State knows that an amount is owed to it, by whom and how much.</td></tr><tr><th scope="row">Collected</th><td>The amount has actually been received.</td></tr><tr><th scope="row">Transferred</th><td>The money collected has reached the Treasury, the State’s account at the Banca d’Italia.</td></tr></tbody></table><p>Definitions written by the portal following the usage of the State General Accounting Department (Ragioneria Generale dello Stato). For the same figures year by year, try the example under <a href="#versato">Transferred</a>; revenue against the forecasts is in <a href="/en/previsto-e-speso#entrate">Planned vs spent</a>.</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=riscossione" target="_blank" rel="noreferrer">State General Accounting Department, glossary: riscossione&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=versamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: versamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
             </details>
           </article>
         </li>
@@ -108,13 +107,11 @@
           <p class="thread-question">Question 3 of 3</p>
           <h2 id="fonte-title">Where do I encounter it, and what is the source?</h2>
           <article class="analysis-card step-card" aria-labelledby="fonte-title">
-            <div class="playground-answer"><div><span>Links for checking</span><b class="wordy">Term → page → source</b><small>The term appears in “Planned vs spent”. The definition follows the usage of the State General Accounting Department (Ragioneria Generale dello Stato): the plain wording is written by the portal.</small></div></div>
+            <div class="playground-answer"><div><span>On this site you find it in</span><b class="wordy">Planned vs spent</b></div></div>
             <table class="vocabulary-case" aria-label="Where the term “accertato” appears on this site and what its source is">
-              <thead><tr><th scope="col">Link</th><th scope="col">Destination</th></tr></thead>
-              <tbody><tr><th scope="row">The page</th><td><a href="/en/previsto-e-speso#entrate">Planned vs spent</a>: how much of the expected revenue was collected, with assessed and transferred in the details</td></tr><tr><th scope="row">The source</th><td><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: accertamento&nbsp;<span aria-hidden="true">↗</span></a></td></tr></tbody>
+              <thead><tr><th scope="col">What</th><th scope="col">Link</th></tr></thead>
+              <tbody><tr><th scope="row">The page</th><td><a href="/en/previsto-e-speso#entrate">Planned vs spent</a>: how much of the expected revenue was collected</td></tr><tr><th scope="row">The source of the definition</th><td><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: accertamento&nbsp;<span aria-hidden="true">↗</span></a></td></tr></tbody>
             </table>
-            <p class="card-callout">Spending has different words for its moments: <a class="term-link" href="#impegno">commitment</a> and <a class="term-link" href="#pagato">paid</a>. Authorised spending is not automatically paid.</p>
-            <p class="card-caption">Every word in the list below says the same two things: where you meet it on this site and what its source is.</p>
           </article>
         </li>
       </ol>
@@ -152,7 +149,7 @@
       
     </article><article class="vocabulary-entry" id="accertato" aria-labelledby="accertato-titolo">
       <div class="vocabulary-term"><h3 id="accertato-titolo">Assessed</h3><p class="vocabulary-official">In the sources: <span lang="it">accertamenti</span></p></div>
-      <p class="vocabulary-definition">The first step of revenue: the State establishes that a sum is owed to it, by whom and how much. It is the right to collect accrued during the year, not yet the collection, and it can exceed the forecast.</p>
+      <p class="vocabulary-definition">The State establishes that a sum is owed to it, by whom and how much: from then on it has the right to collect it, but has not collected it yet. The figure can be higher than the one forecast in the budget.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en/previsto-e-speso">Planned vs spent</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">State General Accounting Department (MEF), glossary <span aria-hidden="true">↗</span></a></p>
       
@@ -311,7 +308,7 @@
         "/types.js",
         "/vocabolario.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=330" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=331" }));
     </script>
     <!-- caricatore:fine -->
   </body>

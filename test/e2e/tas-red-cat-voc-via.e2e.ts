@@ -1143,7 +1143,11 @@ check(run, "VOC-02", "la risposta d'apertura spiega «accertato»; la frase sott
     assert.equal(words, 23);
     assert.equal(examples, 4);
     const lead = plain(await textOf(page, "[data-vocabulary-lead]"));
-    assert.match(lead, lang === "it" ? /^«Accertato» è il diritto/ : /^“Accertato” \(assessed\)/, `${lang}: ${lead}`);
+    assert.match(
+      lead,
+      lang === "it" ? /^«Accertato» vuol dire che lo Stato ha il diritto di incassare/ : /^“Accertato” \(assessed\) means the State has the right to collect/,
+      `${lang}: ${lead}`
+    );
     const count = await textOf(page, "[data-vocabulary-count]");
     assert.deepEqual(numbersIn(count), [words, examples], `${lang}: ${count}`);
   }
@@ -1583,7 +1587,8 @@ check(run, "VOC-22", "negli esempi nessuna cifra come «7100 €» senza separat
   }
 });
 
-// Il modello A2 (29 ottobre 2026): una parola in tre domande, poi tutte le voci.
+// Il modello A2 (29 ottobre 2026) e poi «Il dato parla da sé» (14 dicembre 2026): una parola in tre
+// domande, poi tutte le voci. La seconda domanda è un esempio vero, con i numeri del rendiconto.
 check(run, "VOC-23", "sotto l'apertura tre domande su «accertato», «Domanda n di 3»; la prima ripete la definizione della voce", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
     const page = await open(VOCABULARY, { lang });
@@ -1593,30 +1598,66 @@ check(run, "VOC-23", "sotto l'apertura tre domande su «accertato», «Domanda n
     assert.deepEqual(
       titles,
       lang === "it"
-        ? ["Che cosa significa questa parola?", "Un esempio concreto", "Dove lo incontro e qual è la fonte?"]
-        : ["What does this word mean?", "A concrete example", "Where do I encounter it, and what is the source?"]
+        ? ["Che cosa significa questa parola?", "E quanto dell’accertato è stato incassato?", "Dove lo incontro e qual è la fonte?"]
+        : ["What does this word mean?", "And how much of what was assessed was collected?", "Where do I encounter it, and what is the source?"]
     );
     const definition = plain(await textOf(page, "[data-vocabulary-definition]"));
     assert.equal(definition, plain(await textOf(page, "#accertato .vocabulary-definition")), `${lang}: la definizione della prima domanda è quella della voce`);
     // Gli accessi diretti restano: le ancore delle voci citate dalle tre domande esistono.
     for (const id of ["riscosso", "versato", "impegno", "pagato"]) assert.ok((await page.locator(`main a[href="#${id}"]`).count()) >= 1, `${lang}: #${id}`);
+    // Niente richiami né didascalie sotto i disegni: quello che serve sta nel disegno o nei dettagli.
+    assert.equal(await page.locator("main :is(.home-hero, .question-thread) :is(.card-callout, .card-caption)").count(), 0, `${lang}: richiami o didascalie`);
+    // La terza domanda: la pagina che usa la parola e la fonte della definizione, due collegamenti.
+    const links = page.locator("#fonte .vocabulary-case tbody a");
+    assert.equal(await links.count(), 2);
+    assert.equal(await links.nth(0).getAttribute("href"), lang === "it" ? "/previsto-e-speso#entrate" : "/en/previsto-e-speso#entrate");
+    assert.match((await links.nth(1).getAttribute("href")) ?? "", /^https:\/\/www\.rgs\.mef\.gov\.it\//);
   }
 });
 
 check(
   run,
   "VOC-24",
-  "le tre domande non hanno importi: l'esempio della dichiarazione è illustrativo, i numeri stanno nell'esempio del versato",
+  "la seconda domanda è un esempio vero: 100 quadratini, pieni gli euro riscossi ogni 100 accertati, con le somme di /previsto-e-speso; nessun importo inventato",
   async ({ open }) => {
-    const page = await open(VOCABULARY);
-    const text = plain(
+    // Le stesse entrate finali e lo stesso anno della quarta domanda di /previsto-e-speso.
+    const year = must(execution.budgetExecution.at(-1), "ultimo anno delle spese").year;
+    const totals = revenueCollectionTotals(
+      must(
+        execution.revenueCollection.find(row => row.year === year),
+        `entrate del ${String(year)}`
+      )
+    );
+    assert.ok(totals.assessed > 0);
+    const share = (totals.collected / totals.assessed) * 100;
+    const filled = Math.min(100, Math.round(share));
+    const page = await open(VOCABULARY, { width: 390, height: 844 });
+    const card = page.locator("#esempio > article");
+    assert.equal(plain(await card.locator('[data-lead="voc-collected-label"]').innerText()), `${String(year)}: riscossi, ogni 100 euro accertati`);
+    assert.equal(plain(await card.locator('[data-lead="voc-collected-value"]').innerText()), `${oneDecimal.format(share)} €`);
+    assert.equal(plain(await card.locator('[data-lead="voc-assessed"]').innerText()), `${oneDecimal.format(totals.assessed / 1e9)} miliardi di euro accertati`);
+    assert.equal(plain(await card.locator('[data-lead="voc-collected"]').innerText()), `${oneDecimal.format(totals.collected / 1e9)} riscossi`);
+    assert.equal(await card.locator(".unit-block").count(), 1, "una sola griglia");
+    const squares = await card
+      .locator(".unit-fill")
+      .evaluateAll(fills => fills.reduce((sum, fill) => sum + (fill instanceof HTMLElement ? (Number.parseFloat(fill.style.width) / 100) * 25 : 0), 0));
+    assert.equal(Math.round(squares), filled, "i quadratini pieni sono la quota arrotondata all'unità");
+    assert.match(plain(await card.locator(".unit-key").innerText()), /^Un quadratino: 1 euro dei 100 accertati\. Pieno: riscosso, cioè incassato davvero\.$/);
+    // Quello che manca non è chiamato evasione: la riga sotto la cifra lo dice.
+    assert.match(plain(await card.locator(".playground-answer small").innerText()), /non è per forza evasione/);
+    await card.locator("details.card-details > summary").click();
+    const details = plain(await card.locator("details.card-details").innerText());
+    assert.match(details, /calcolo del portale/);
+    assert.ok(details.includes(`${oneDecimal.format(totals.paidToTreasury / 1e9)} mld € già versati in Tesoreria`), details);
+    assert.equal(await card.locator("details.card-details .vocabulary-case tbody tr").count(), 3, "accertato, riscosso e versato nei dettagli");
+    // Fuori dalla seconda domanda l'apertura e la terza domanda non hanno importi.
+    const others = plain(
       await page
-        .locator("main .home-hero, main .question-thread")
+        .locator("main .home-hero, main #fonte")
         .allInnerTexts()
         .then(parts => parts.join(" "))
     );
-    assert.ok(!/\d[\d.,]*\s?(€|mld|miliardi)/.test(text), `nelle tre domande un importo: ${text}`);
-    assert.match(text, /senza importi inventati/);
+    assert.ok(!/\d[\d.,]*\s?(€|mld|miliardi)/.test(others), `un importo fuori dall'esempio: ${others}`);
   }
 );
 

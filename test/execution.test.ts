@@ -16,6 +16,9 @@ import {
   SHOWN_TAXES,
   UNPAID_SIDE_TILES,
   unpaidSideFigures,
+  assessedFigures,
+  assessedTexts,
+  assessedWidths,
   categoryFigures,
   executionClasses,
   executionHeights,
@@ -422,4 +425,50 @@ void test("una previsione di entrata non positiva: la risposta dice che il rappo
       "la tabella mantiene l'indicazione del dato non calcolabile"
     );
   }
+});
+
+void test("l'esempio del vocabolario: su 100 euro accertati, quanti riscossi; stessi titoli e stesso anno della quarta domanda", async () => {
+  const data = await snapshot();
+  const revenue = must(revenueFigures(data), "entrate");
+  const figures = must(assessedFigures(data), "accertato");
+  assert.equal(figures.year, revenue.year);
+  assert.equal(figures.assessed, revenue.assessed);
+  assert.equal(figures.collected, revenue.collected);
+  assert.ok(figures.paidToTreasury <= figures.collected, "il versato è una parte del riscosso");
+  assert.ok(Math.abs(figures.share - (revenue.collected / revenue.assessed) * 100) < 1e-9);
+  const texts = must(assessedTexts(it, "it-IT", data), "frasi");
+  assert.equal(texts["voc-collected-label"], "2025: riscossi, ogni 100 euro accertati");
+  assert.equal(texts["voc-collected-value"], "93,0\u00a0€");
+  assert.equal(texts["voc-assessed"], "783,2\u00a0miliardi di euro accertati");
+  assert.equal(texts["voc-collected"], "728,4 riscossi");
+  assert.match(must(texts["voc-collected-detail"], "dettaglio"), /titoli I, II e III, senza i nuovi prestiti/);
+  assert.match(must(texts["voc-collected-detail"], "dettaglio"), /calcolo del portale/);
+  const english = must(assessedTexts(en, "en-GB", data), "English");
+  assert.equal(english["voc-collected-label"], "2025: collected, per 100 euros assessed");
+  assert.match(must(english["voc-collected-detail"], "detail"), /a portal calculation/);
+  // 93 quadratini pieni su 100: una riga da 24 e tre da 23, su 25 colonne.
+  const widths = must(assessedWidths(data), "larghezze");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(row => widths[`voc-collected-row-${String(row)}`]),
+    ["96%", "92%", "92%", "92%"]
+  );
+});
+
+void test("l'esempio del vocabolario senza un accertato positivo non scrive nulla; con un riscosso più alto i quadratini restano 100", async () => {
+  const data = await snapshot();
+  const year = must(data.budgetExecution.at(-1), "ultimo anno").year;
+  const withCategories = (change: (item: ExecutionSnapshot["revenueCollection"][number]["categories"][number]) => typeof item): ExecutionSnapshot => ({
+    ...data,
+    revenueCollection: data.revenueCollection.map(row => (row.year === year ? { ...row, categories: row.categories.map(change) } : row))
+  });
+  const none = withCategories(item => ({ ...item, assessed: 0 }));
+  assert.equal(assessedFigures(none), null);
+  assert.equal(assessedTexts(it, "it-IT", none), null);
+  assert.equal(assessedWidths(none), null);
+  const over = withCategories(item => ({ ...item, assessed: item.collected / 2 }));
+  const widths = must(assessedWidths(over), "larghezze oltre 100");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(row => widths[`voc-collected-row-${String(row)}`]),
+    ["100%", "100%", "100%", "100%"]
+  );
 });
