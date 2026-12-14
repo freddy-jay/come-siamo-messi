@@ -106,13 +106,13 @@ void test("se le tipologie non tornano al Titolo I lo snapshot non si scrive", (
   );
 });
 
-// Il CSV ufficiale BDAP 2025 salvato con la consegna (mockups/arena-a2/evidence): la derivazione dà le
+// Il CSV ufficiale BDAP 2025 salvato con la consegna (test/fixtures): la derivazione dà le
 // stesse 13 tipologie del file di prova, che però scrive gap = previsto − riscosso, con il segno opposto
 // a quello della pagina.
 void test("sul CSV ufficiale 2025 le 13 tipologie sono quelle della consegna, con il segno della pagina", async () => {
-  const bytes = await readFile(new URL("../mockups/arena-a2/evidence/revenue-2025-source.csv", import.meta.url));
+  const bytes = await readFile(new URL("./fixtures/revenue-2025-source.csv", import.meta.url));
   const groups = aggregateTaxTypes(table(new TextDecoder("windows-1252").decode(bytes)));
-  const evidence: unknown = JSON.parse(await readFile(new URL("../mockups/arena-a2/evidence/revenue-detail-2025.json", import.meta.url), "utf8"));
+  const evidence: unknown = JSON.parse(await readFile(new URL("./fixtures/revenue-detail-2025.json", import.meta.url), "utf8"));
   assert.ok(typeof evidence === "object" && evidence !== null && "rows" in evidence && Array.isArray(evidence.rows));
   const rows: unknown[] = evidence.rows;
   assert.equal(groups.length, 13);

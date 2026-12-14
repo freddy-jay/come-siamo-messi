@@ -4,8 +4,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Home
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/home.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/home.json)
-
 **Percorso di produzione:** `/` e versione EN. HTML: `public/index.html`, `public/en/index.html`.
 
 **File esistenti da esaminare:** `src/site/app.ts`, `src/site/home-page.ts`, `src/site/home-model.ts`, `src/site/app/home.ts`.
@@ -14,10 +12,10 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#gap`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/home.html#gap) | Le entrate bastano per le spese? | bars · 2 righe |
-| 2. [`#missions`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/home.html#missions) | E dove vanno le spese autorizzate? | bars · 8 righe |
-| 3. [`#taxes`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/home.html#taxes) | E da dove arrivano le entrate previste? | bars · 5 righe |
-| 4. [`#history`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/home.html#history) | È sempre stato così? | line |
+| 1. `#gap` | Le entrate bastano per le spese? | bars · 2 righe |
+| 2. `#missions` | E dove vanno le spese autorizzate? | bars · 8 righe |
+| 3. `#taxes` | E da dove arrivano le entrate previste? | bars · 5 righe |
+| 4. `#history` | È sempre stato così? | line |
 
 **Provenienza dei passaggi:**
 - `#gap` → `public/data/state-account.json#/series/22/actual`.
@@ -29,8 +27,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Debito pubblico
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/debito-pubblico.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/debito-pubblico.json)
-
 **Percorso di produzione:** `/debito-pubblico` e versione EN. HTML: `public/debito-pubblico.html`, `public/en/debito-pubblico.html`.
 
 **File esistenti da esaminare:** `src/site/app/debt.ts`, `scripts/sync-debt.ts`.
@@ -39,10 +35,10 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#stock`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/debito-pubblico.html#stock) | Quanto debito abbiamo? | bars · 2 righe |
-| 2. [`#history`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/debito-pubblico.html#history) | È sempre stato così? | panels · pannelli: line, line |
-| 3. [`#holders`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/debito-pubblico.html#holders) | Chi detiene il debito? | bars · 6 righe |
-| 4. [`#interest`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/debito-pubblico.html#interest) | Quanto costano gli interessi? | panels · pannelli: line, line |
+| 1. `#stock` | Quanto debito abbiamo? | bars · 2 righe |
+| 2. `#history` | È sempre stato così? | panels · pannelli: line, line |
+| 3. `#holders` | Chi detiene il debito? | bars · 6 righe |
+| 4. `#interest` | Quanto costano gli interessi? | panels · pannelli: line, line |
 
 **Provenienza dei passaggi:**
 - `#stock` → `public/data/debt.json#/stock + evidence/debito-pubblico/europe.json#/series/debt/PC_GDP`.
@@ -54,8 +50,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Crescita
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/crescita.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/crescita.json)
-
 **Percorso di produzione:** `/crescita` e versione EN. HTML: `public/crescita.html`, `public/en/crescita.html`.
 
 **File esistenti da esaminare:** `src/site/come-va.ts`, `src/site/come-va-model.ts`, `scripts/sync-come-va.ts`.
@@ -64,10 +58,10 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#italia-ue`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/crescita.html#italia-ue) | Cresciamo quanto gli altri? | bars · 2 righe |
-| 2. [`#recupero-2008`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/crescita.html#recupero-2008) | Quando siamo tornati al livello del 2008? | line |
-| 3. [`#paesi`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/crescita.html#paesi) | E gli altri paesi? | dots · 8 righe · 27 in tabella · 27 espandibili |
-| 4. [`#governi`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/crescita.html#governi) | Il divario cambia nei periodi dei governi? | government-changes · 12 righe · 12 in tabella |
+| 1. `#italia-ue` | Cresciamo quanto gli altri? | bars · 2 righe |
+| 2. `#recupero-2008` | Quando siamo tornati al livello del 2008? | line |
+| 3. `#paesi` | E gli altri paesi? | dots · 8 righe · 27 in tabella · 27 espandibili |
+| 4. `#governi` | Il divario cambia nei periodi dei governi? | government-changes · 12 righe · 12 in tabella |
 
 **Provenienza dei passaggi:**
 - `#italia-ue` → `public/data/come-va.json#/gdp`.
@@ -79,8 +73,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Previsto e speso
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/previsto-e-speso.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/previsto-e-speso.json)
-
 **Percorso di produzione:** `/previsto-e-speso` e versione EN. HTML: `public/previsto-e-speso.html`, `public/en/previsto-e-speso.html`.
 
 **File esistenti da esaminare:** `src/site/app/execution.ts`, `src/site/app/analyses.ts`, `src/site/budget-totals.ts`, `scripts/sync-analyses.ts`.
@@ -89,11 +81,11 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#execution`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/previsto-e-speso.html#execution) | Quanto è stato pagato dell’autorizzato? | bars · 3 righe |
-| 2. [`#history`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/previsto-e-speso.html#history) | E negli altri anni? | line |
-| 3. [`#categories`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/previsto-e-speso.html#categories) | Dove i pagamenti superano o restano sotto il bilancio iniziale? | bars · 8 righe · 20 in tabella |
-| 4. [`#revenue`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/previsto-e-speso.html#revenue) | E delle entrate previste, quanto è stato riscosso? | bars · 3 righe · 3 in tabella |
-| 5. [`#tax-collection`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/previsto-e-speso.html#tax-collection) | Da quali imposte viene lo scarto rispetto alle previsioni? | bars · 8 righe · 13 in tabella |
+| 1. `#execution` | Quanto è stato pagato dell’autorizzato? | bars · 3 righe |
+| 2. `#history` | E negli altri anni? | line |
+| 3. `#categories` | Dove i pagamenti superano o restano sotto il bilancio iniziale? | bars · 8 righe · 20 in tabella |
+| 4. `#revenue` | E delle entrate previste, quanto è stato riscosso? | bars · 3 righe · 3 in tabella |
+| 5. `#tax-collection` | Da quali imposte viene lo scarto rispetto alle previsioni? | bars · 8 righe · 13 in tabella |
 
 **Provenienza dei passaggi:**
 - `#execution` → `public/data/execution.json#/budgetExecution/14`.
@@ -106,8 +98,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Lavoro
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/lavoro.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/lavoro.json)
-
 **Percorso di produzione:** `/lavoro` e versione EN. HTML: `public/lavoro.html`, `public/en/lavoro.html`.
 
 **File esistenti da esaminare:** `src/site/come-va.ts`, `src/site/come-va-model.ts`, `scripts/sync-come-va.ts`.
@@ -116,10 +106,10 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#level`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/lavoro.html#level) | Quante persone lavorano in Italia? | bars · 2 righe |
-| 2. [`#history`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/lavoro.html#history) | È sempre stato così? | panels · pannelli: line, line |
-| 3. [`#sex`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/lavoro.html#sex) | Dove si concentra la distanza? | panels · pannelli: line, line |
-| 4. [`#groups`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/lavoro.html#groups) | E chi non lavora? | stack · 3 righe |
+| 1. `#level` | Quante persone lavorano in Italia? | bars · 2 righe |
+| 2. `#history` | È sempre stato così? | panels · pannelli: line, line |
+| 3. `#sex` | Dove si concentra la distanza? | panels · pannelli: line, line |
+| 4. `#groups` | E chi non lavora? | stack · 3 righe |
 
 **Provenienza dei passaggi:**
 - `#level` → `evidence/lavoro-rate-total.csv`.
@@ -131,8 +121,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Pressione fiscale
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pressione-fiscale.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/pressione-fiscale.json)
-
 **Percorso di produzione:** `/pressione-fiscale` e versione EN. HTML: `public/pressione-fiscale.html`, `public/en/pressione-fiscale.html`.
 
 **File esistenti da esaminare:** `src/site/come-va.ts`, `src/site/come-va-model.ts`, `scripts/sync-come-va.ts`.
@@ -141,11 +129,11 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#livello`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pressione-fiscale.html#livello) | Quanto pesano tasse e contributi sul PIL? | bars · 2 righe |
-| 2. [`#storia`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pressione-fiscale.html#storia) | È sempre stata sopra l’UE-27? | line |
-| 3. [`#paesi`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pressione-fiscale.html#paesi) | E negli altri paesi? | dots · 8 righe · 27 in tabella |
-| 4. [`#governi`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pressione-fiscale.html#governi) | Come cambia nei periodi dei governi? | government-changes · 12 righe · 12 in tabella |
-| 5. [`#imprese`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pressione-fiscale.html#imprese) | Quanto pesano le imposte sui redditi delle società? | dots · 5 righe |
+| 1. `#livello` | Quanto pesano tasse e contributi sul PIL? | bars · 2 righe |
+| 2. `#storia` | È sempre stata sopra l’UE-27? | line |
+| 3. `#paesi` | E negli altri paesi? | dots · 8 righe · 27 in tabella |
+| 4. `#governi` | Come cambia nei periodi dei governi? | government-changes · 12 righe · 12 in tabella |
+| 5. `#imprese` | Quanto pesano le imposte sui redditi delle società? | dots · 5 righe |
 
 **Provenienza dei passaggi:**
 - `#livello` → `public/data/come-va.json#/taxes`.
@@ -158,8 +146,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Disuguaglianza
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/disuguaglianza.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/disuguaglianza.json)
-
 **Percorso di produzione:** `/disuguaglianza` e versione EN. HTML: `public/disuguaglianza.html`, `public/en/disuguaglianza.html`.
 
 **File esistenti da esaminare:** `src/site/app/inequality.ts`, `scripts/sync-inequality.ts`.
@@ -168,10 +154,10 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#distanza`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/disuguaglianza.html#distanza) | Quanto distano i redditi alti da quelli bassi? | bars · 2 righe · 27 in tabella |
-| 2. [`#storia`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/disuguaglianza.html#storia) | Questa distanza si sta riducendo? | panels · pannelli: line, line |
-| 3. [`#quinti`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/disuguaglianza.html#quinti) | Come si dividono 100 euro di reddito? | bars · 5 righe |
-| 4. [`#poverta`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/disuguaglianza.html#poverta) | Quanti sono a rischio di povertà? | panels · pannelli: line, line |
+| 1. `#distanza` | Quanto distano i redditi alti da quelli bassi? | bars · 2 righe · 27 in tabella |
+| 2. `#storia` | Questa distanza si sta riducendo? | panels · pannelli: line, line |
+| 3. `#quinti` | Come si dividono 100 euro di reddito? | bars · 5 righe |
+| 4. `#poverta` | Quanti sono a rischio di povertà? | panels · pannelli: line, line |
 
 **Provenienza dei passaggi:**
 - `#distanza` → `evidence/eurostat-ilc_di11-all.json#/freq=A,age=TOTAL,sex=T,unit=RAT,time=2025`.
@@ -183,8 +169,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Pensioni
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pensioni.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/pensioni.json)
-
 **Percorso di produzione:** `/pensioni` e versione EN. HTML: `public/pensioni.html`, `public/en/pensioni.html`.
 
 **File esistenti da esaminare:** `src/site/app/pensions.ts`, `src/site/app/pensions-workers.ts`, `src/site/pensions-model.ts`, `scripts/sync-pensions.ts`.
@@ -193,10 +177,10 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#peso`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pensioni.html#peso) | Quanto pesano le pensioni? | dots · 2 righe |
-| 2. [`#storia`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pensioni.html#storia) | Come è cambiato questo peso? | line |
-| 3. [`#composizione`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pensioni.html#composizione) | Quali pensioni formano il totale? | bars · 3 righe |
-| 4. [`#persone`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/pensioni.html#persone) | Quanti pensionati e quanti occupati? | dots · 4 righe |
+| 1. `#peso` | Quanto pesano le pensioni? | dots · 2 righe |
+| 2. `#storia` | Come è cambiato questo peso? | line |
+| 3. `#composizione` | Quali pensioni formano il totale? | bars · 3 righe |
+| 4. `#persone` | Quanti pensionati e quanti occupati? | dots · 4 righe |
 
 **Provenienza dei passaggi:**
 - `#peso` → `public/data/europe.json#/series/pensions/PC_GDP`.
@@ -208,8 +192,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Ricchezza
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/ricchezza.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/ricchezza.json)
-
 **Percorso di produzione:** `/ricchezza` e versione EN. HTML: `public/ricchezza.html`, `public/en/ricchezza.html`.
 
 **File esistenti da esaminare:** `src/site/app/wealth.ts`, `scripts/sync-wealth.ts`.
@@ -218,10 +200,10 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#mediana`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/ricchezza.html#mediana) | Quanto possiede una famiglia italiana? | median-mean |
-| 2. [`#storia`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/ricchezza.html#storia) | È più o meno che nel 2010? | line |
-| 3. [`#concentrazione`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/ricchezza.html#concentrazione) | Quanto patrimonio ha il 10% più ricco? | stack · 3 righe |
-| 4. [`#soglie`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/ricchezza.html#soglie) | E la tua famiglia, dove si colloca? | placement · 7 righe |
+| 1. `#mediana` | Quanto possiede una famiglia italiana? | median-mean |
+| 2. `#storia` | È più o meno che nel 2010? | line |
+| 3. `#concentrazione` | Quanto patrimonio ha il 10% più ricco? | stack · 3 righe |
+| 4. `#soglie` | E la tua famiglia, dove si colloca? | placement · 7 righe |
 
 **Provenienza dei passaggi:**
 - `#mediana` → `public/data/wealth.json#/series/16/medianWealth`.
@@ -233,8 +215,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Redditi
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/redditi.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/redditi.json)
-
 **Percorso di produzione:** `/redditi` e versione EN. HTML: `public/redditi.html`, `public/en/redditi.html`.
 
 **File esistenti da esaminare:** `src/site/redditi.ts`, `src/site/income-model.ts`, `scripts/sync-income.ts`.
@@ -243,9 +223,9 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#apertura`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/redditi.html#apertura) | Come si distribuiscono i redditi dichiarati? | bars · 5 righe |
-| 2. [`#eta`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/redditi.html#eta) | Come cambia il reddito dichiarato con l’età? | quantile-intervals · 5 righe |
-| 3. [`#posizione`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/redditi.html#posizione) | In quale classe rientra un reddito dichiarato? | placement · 4 righe |
+| 1. `#apertura` | Come si distribuiscono i redditi dichiarati? | bars · 5 righe |
+| 2. `#eta` | Come cambia il reddito dichiarato con l’età? | quantile-intervals · 5 righe |
+| 3. `#posizione` | In quale classe rientra un reddito dichiarato? | placement · 4 righe |
 
 **Provenienza dei passaggi:**
 - `#apertura` → `public/data/income.json#/groups`.
@@ -256,8 +236,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Europa
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/europa.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/europa.json)
-
 **Percorso di produzione:** `/europa` e versione EN. HTML: `public/europa.html`, `public/en/europa.html`.
 
 **File esistenti da esaminare:** `src/site/europe.ts`, `src/site/europe-spending.ts`, `src/site/europe-wire.ts`, `scripts/sync-europe.ts`.
@@ -266,9 +244,9 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#level`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/europa.html#level) | La spesa pubblica italiana è più alta che negli altri paesi UE? | dots · 8 righe · 27 in tabella |
-| 2. [`#history`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/europa.html#history) | È sempre stato così? | line |
-| 3. [`#functions`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/europa.html#functions) | In quali voci si concentra la differenza? | bars · 8 righe · 10 in tabella |
+| 1. `#level` | La spesa pubblica italiana è più alta che negli altri paesi UE? | dots · 8 righe · 27 in tabella |
+| 2. `#history` | È sempre stato così? | line |
+| 3. `#functions` | In quali voci si concentra la differenza? | bars · 8 righe · 10 in tabella |
 
 **Provenienza dei passaggi:**
 - `#level` → `public/data/europe.json#/series/TOTAL/PC_GDP/IT`.
@@ -279,8 +257,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Le mie tasse
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/le-mie-tasse.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/le-mie-tasse.json)
-
 **Percorso di produzione:** `/le-mie-tasse` e versione EN. HTML: `public/le-mie-tasse.html`, `public/en/le-mie-tasse.html`.
 
 **File esistenti da esaminare:** `src/site/app/tax-receipt.ts`, `src/site/irpef.ts`, `scripts/sync-income.ts`.
@@ -289,10 +265,10 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#classe`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/le-mie-tasse.html#classe) | Quanto pesa l’IRPEF sui redditi dichiarati? | bars · 2 righe |
-| 2. [`#rapporto`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/le-mie-tasse.html#rapporto) | Quanto risulta di IRPEF ogni 100 euro di reddito? | bars · 5 righe |
-| 3. [`#quote`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/le-mie-tasse.html#quote) | Quali fasce rappresentano più contribuenti e più IRPEF dichiarata? | paired · 5 righe |
-| 4. [`#fascia`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/le-mie-tasse.html#fascia) | Qual è la media nella classe che comprende il tuo reddito? | placement · 32 righe · 34 in tabella |
+| 1. `#classe` | Quanto pesa l’IRPEF sui redditi dichiarati? | bars · 2 righe |
+| 2. `#rapporto` | Quanto risulta di IRPEF ogni 100 euro di reddito? | bars · 5 righe |
+| 3. `#quote` | Quali fasce rappresentano più contribuenti e più IRPEF dichiarata? | paired · 5 righe |
+| 4. `#fascia` | Qual è la media nella classe che comprende il tuo reddito? | placement · 32 righe · 34 in tabella |
 
 **Provenienza dei passaggi:**
 - `#classe` → `evidence/mef-irpef-classes-2025.csv#TOTALE`.
@@ -304,8 +280,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Regioni
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/regioni.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/regioni.json)
-
 **Percorso di produzione:** `/regioni` e versione EN. HTML: `public/regioni.html`, `public/en/regioni.html`.
 
 **File esistenti da esaminare:** `src/site/regioni.ts`, `src/site/regioni-model.ts`, `scripts/sync-territorial-accounts.ts`, `scripts/sync-state-spending-regions.ts`.
@@ -314,9 +288,9 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#residual`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/regioni.html#residual) | Quali territori versano più di quanto ricevono? | bars · 21 righe · 21 in tabella |
-| 2. [`#components`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/regioni.html#components) | E nel territorio scelto? | bars · 2 righe |
-| 3. [`#history`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/regioni.html#history) | È sempre stato così? | line |
+| 1. `#residual` | Quali territori versano più di quanto ricevono? | bars · 21 righe · 21 in tabella |
+| 2. `#components` | E nel territorio scelto? | bars · 2 righe |
+| 3. `#history` | È sempre stato così? | line |
 
 **Provenienza dei passaggi:**
 - `#residual` → `evidence/regioni-eur-pro-capite.json#/ranking2023`.
@@ -327,8 +301,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## In un grafico · da accorpare
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/in-un-grafico.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/in-un-grafico.json)
-
 **Percorso di produzione:** `/in-un-grafico` e versione EN. HTML: `public/in-un-grafico.html`, `public/en/in-un-grafico.html`.
 
 **File esistenti da esaminare:** `src/site/in-un-grafico.ts`.
@@ -337,18 +309,16 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#pil`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/in-un-grafico.html#pil) | Che fine fa «In un grafico»? | definition |
-| 2. [`#interessi`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/in-un-grafico.html#interessi) | Interessi e istruzione | definition |
+| 1. `#pil` | Che fine fa «In un grafico»? | definition |
+| 2. `#interessi` | Interessi e istruzione | definition |
 
 **Provenienza dei passaggi:**
 - `#pil` → `public/data/come-va.json#/gdp`.
-- `#interessi` → `docs/design/arena-2026-10-28/storylines.json#in-un-grafico`.
+- `#interessi` → `docs/design/arena-2026-10-28/storylines.json#in-un-grafico` (nella storia git al commit 7c437415).
 
 **Collaudo specifico:** applicare i casi di questa pagina in [acceptance.md](acceptance.md), oltre ai controlli comuni e alla parità IT/EN.
 
 ## Vocabolario
-
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/vocabolario.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/vocabolario.json)
 
 **Percorso di produzione:** `/vocabolario` e versione EN. HTML: `public/vocabolario.html`, `public/en/vocabolario.html`.
 
@@ -358,9 +328,9 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#meaning`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/vocabolario.html#meaning) | Che cosa significa questa parola? | definition |
-| 2. [`#steps`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/vocabolario.html#steps) | Un esempio concreto | definition |
-| 3. [`#spending`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/vocabolario.html#spending) | Dove lo incontro e qual è la fonte? | table · 2 righe |
+| 1. `#meaning` | Che cosa significa questa parola? | definition |
+| 2. `#steps` | Un esempio concreto | definition |
+| 3. `#spending` | Dove lo incontro e qual è la fonte? | table · 2 righe |
 
 **Provenienza dei passaggi:**
 - `#meaning` → `src/site/vocabolario.ts#accertato`.
@@ -371,8 +341,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Da dove vengono i numeri?
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/catalogo.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/catalogo.json)
-
 **Percorso di produzione:** `/catalogo` e versione EN. HTML: `public/catalogo.html`, `public/en/catalogo.html`.
 
 **File esistenti da esaminare:** `src/site/app/catalog.ts`, `src/site/app/nav.ts`.
@@ -381,9 +349,9 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#sources`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/catalogo.html#sources) | Da dove vengono i numeri del sito? | table · 6 righe |
-| 2. [`#scope`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/catalogo.html#scope) | Che cosa misurano, e che cosa resta fuori? | table · 6 righe |
-| 3. [`#download`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/catalogo.html#download) | Come posso controllarli? | table · 6 righe |
+| 1. `#sources` | Da dove vengono i numeri del sito? | table · 6 righe |
+| 2. `#scope` | Che cosa misurano, e che cosa resta fuori? | table · 6 righe |
+| 3. `#download` | Come posso controllarli? | table · 6 righe |
 
 **Provenienza dei passaggi:**
 - `#sources` → `public/data/*#/source`.
@@ -394,8 +362,6 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 ## Il viaggio di un euro
 
-[Mockup completo](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/viaggio-di-un-euro.html) · [Contenuto IT/EN](../../../mockups/arena-a2/content/viaggio-di-un-euro.json)
-
 **Percorso di produzione:** `/viaggio-di-un-euro` e versione EN. HTML: `public/viaggio-di-un-euro.html`, `public/en/viaggio-di-un-euro.html`.
 
 **File esistenti da esaminare:** `src/site/euro-journey.ts`, `src/site/euro-journey-model.ts`, `scripts/sync-euro-journey.ts`.
@@ -404,9 +370,9 @@ Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono
 
 | Passaggio / ancora del mockup | Domanda | Rappresentazione |
 | --- | --- | --- |
-| 1. [`#journey`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/viaggio-di-un-euro.html#journey) | Quanto resta nel carrello da 100 euro di costo del lavoro? | waterfall · 6 righe |
-| 2. [`#assumptions`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/viaggio-di-un-euro.html#assumptions) | Che cosa significa «stipendio medio»? | table · 4 righe |
-| 3. [`#baskets`](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/viaggio-di-un-euro.html#baskets) | Quanto resta in carrelli diversi? | dots · 5 righe |
+| 1. `#journey` | Quanto resta nel carrello da 100 euro di costo del lavoro? | waterfall · 6 righe |
+| 2. `#assumptions` | Che cosa significa «stipendio medio»? | table · 4 righe |
+| 3. `#baskets` | Quanto resta in carrelli diversi? | dots · 5 righe |
 
 **Provenienza dei passaggi:**
 - `#journey` → `public/data/euro-journey.json#/cases/1/years/23`.

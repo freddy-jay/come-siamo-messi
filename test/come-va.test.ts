@@ -161,7 +161,7 @@ void test("lo snapshot dichiara Eurostat come fonte, con la stessa cronologia de
 // /pressione-fiscale, «Quanto pesano le imposte sui redditi delle società?»: la voce D51B_C2, settore
 // S13, in % del PIL, per i cinque paesi della domanda, con i flag della fonte. La chiave è stata
 // verificata sull'API SDMX-CSV di Eurostat e sul file di riscontro della consegna
-// (mockups/arena-a2/evidence/social/gov_10a_taxag-d51bc2-2024.csv).
+// (mockups/arena-a2/evidence/social/gov_10a_taxag-d51bc2-2024.csv, nella storia git al commit 7c437415).
 void test("le imposte societarie: D51B_C2, S13, PC_GDP per Italia, Germania, Francia, Spagna e UE-27, con i flag", async () => {
   const spec = must(
     SOURCE_DATASETS.find(item => item.id === "corporateTaxes"),
