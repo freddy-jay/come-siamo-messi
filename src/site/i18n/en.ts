@@ -1233,9 +1233,6 @@ export const EN: Readonly<Record<string, string>> = {
   "L’altra missione: {0}.": "The other spending area: {0}.",
   "Le altre {0} missioni insieme: {1}.": "The other {0} spending areas together: {1}.",
   "E dove vanno i {0}\u00a0miliardi?": "And where does the €{0}bn go?",
-  "Fino al {0} restavano da finanziare fra {1} e {2} mld € l’anno.": "Until {0} between €{1}bn and €{2}bn a year was left to finance.",
-  "Nel {0} {1}.": "In {0}, €{1}bn.",
-  "Nel {0} {1}, e da allora mai meno di {2}.": "In {0}, €{1}bn, and never below €{2}bn since.",
   "Da finanziare: spese meno entrate, dal {0} al {1}": "Left to finance: spending minus revenue, {0} to {1}",
   "No.": "No.",
   "Da finanziare, anno per anno": "Left to finance, year by year",
@@ -1886,9 +1883,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Da {0}{1} a {2}{3}\u00a0€": "From {0}€{1} to {2}€{3}",
   "Nel {0}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati {1} entro l’anno.":
     "In {0}, out of every 100 euros the State was authorised to spend, it paid {1} within the year.",
-  "{0}: pagati entro l’anno, ogni 100 euro autorizzati": "{0}: paid within the year, per 100 euros authorised",
-  "{0}\u00a0miliardi di euro autorizzati": "{0}\u00a0billion euros authorised",
-  "{0} pagati entro l’anno": "{0} paid within the year",
   "Il bilancio iniziale, approvato prima dell’inizio dell’anno, autorizzava {0}: durante l’anno l’autorizzazione cambia, e quella definitiva è l’ultima.":
     "The initial budget, approved before the year began, authorised {0}: the authorisation changes during the year, and the final one is the last.",
   "Il valore più basso è del {0}, {1}\u00a0euro pagati ogni 100 autorizzati; il più alto del {2}, {3}.":
@@ -1898,9 +1892,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: la parte più grande del non pagato, {1}": "{0}: the largest part of what was not paid, {1}",
   "Nel {0} nessuna delle {1} categorie ha pagato più della sua autorizzazione definitiva.":
     "In {0} none of the {1} categories paid more than its final authorisation.",
-  "{0}: riscossi, ogni 100 euro di entrate previste": "{0}: collected, per 100 euros of forecast revenue",
   "non calcolabile": "cannot be calculated",
-  "{0}\u00a0miliardi di euro previsti": "{0}\u00a0billion euros forecast",
   "{0} riscossi": "{0} collected",
   "Le {0} categorie delle spese finali nel {1}, in miliardi di euro, dal non pagato più alto; senza il rimborso dei prestiti (categoria 61). Bilancio iniziale, autorizzazione definitiva e pagato dal rendiconto; il non pagato, definitivo meno pagato, e la differenza fra pagato e iniziale sono calcoli del portale sui valori pieni: rifatti sulle cifre arrotondate possono scostarsi di 0,1.":
     "The {0} categories of final spending in {1}, in billions of euros, from the highest unpaid amount; without loan repayments (category 61). Initial budget, final authorisation and payments from the final accounts; the unpaid amount, final minus paid, and the difference between paid and initial are portal calculations on the full values: redone on the rounded figures they can differ by 0.1.",
@@ -1945,9 +1937,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Tasse su 100 euro spesi": "Taxes per 100 euros spent",
   "Tasse su 100 di costo del lavoro": "Taxes per 100 of labour cost",
   "Beni su 100 di costo del lavoro": "Goods per 100 of labour cost",
-  "{0}: coperti dalle entrate, ogni 100 euro di spese autorizzate": "{0}: covered by revenue, per 100 euros of authorised spending",
-  "{0} di spese autorizzate": "{0} of authorised spending",
-  "{0} di entrate previste": "{0} of expected revenue",
   "{0}: il capitolo più grande, {1}": "{0}: the largest area, {1}",
   "{0}: l’entrata più grande, {1}": "{0}: the largest revenue, {1}",
   "Regioni e Comuni, con la sanità": "Regions and towns, with health",
@@ -1956,13 +1945,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Fisco e rimborsi d’imposta": "Tax administration and tax refunds",
   "{0}: riscossi, ogni 100 euro accertati": "{0}: collected, per 100 euros assessed",
   "{0}\u00a0miliardi di euro accertati": "{0}\u00a0billion euros assessed",
-  "{0} non pagati entro l’anno": "{0} not paid within the year",
-  "{0} riscossi: più del previsto, la barra è tutta piena": "{0} collected: more than forecast, the bar is full",
   "{0} non riscossi": "{0} not collected",
   "Le {0} imposte che rendono di più.": "The {0} taxes that bring in the most.",
   "Entrate finali del rendiconto dello Stato {0} (titoli I, II e III, senza i nuovi prestiti): {1} accertati, {2} riscossi entro l’anno, di cui {3} già versati in Tesoreria. La parte piena della barra è il riscosso diviso per l’accertato, per 100: calcolo del portale.":
     "Final revenue in the State’s {0} final accounts (Titles I, II and III, without new borrowing): {1} assessed, {2} collected within the year, of which {3} already transferred to the Treasury. The filled part of the bar is the collected amount divided by the assessed amount, times 100: a portal calculation.",
-  "{0}\u00a0€ da finanziare": "€{0} left to finance",
   "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: restano da finanziare {3}, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.":
     "In {0} authorised spending is {1} and expected revenue {2}: {3} is left to finance, the difference. The filled part of the bar is revenue divided by spending, times 100: a portal calculation.",
   "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: le entrate superano le spese di {3}, e la barra è tutta piena. Calcolo del portale.":
@@ -1986,7 +1972,6 @@ export const EN: Readonly<Record<string, string>> = {
   "ogni 100\u00a0euro di pensioni. Calcolo di questo sito: {0} su {1}.": "in every 100\u00a0euros of pensions. Calculated by this site: {0} out of {1}.",
   "L’altro capitolo": "The other area",
   "Altri {0} capitoli insieme": "The other {0} areas together",
-  "ogni 100 euro di spese autorizzate. Sono {0}.": "in every 100 euros of authorised spending. That is {0}.",
   "IRPEF, sui redditi": "IRPEF, on incomes",
   "IVA, su quello che si compra": "VAT, on what people buy",
   "IRES, sugli utili delle società": "IRES, on company profits",
@@ -2018,6 +2003,20 @@ export const EN: Readonly<Record<string, string>> = {
   "ogni 100\u00a0euro spesi dall’azienda.": "in every 100\u00a0euros spent by the company.",
   "Contributi azienda": "Company contributions",
   "Contributi dipendente": "Employee contributions",
-  "ogni 100\u00a0euro autorizzati. Sono {0}\u00a0miliardi di euro.": "in every 100\u00a0euros authorised. That is {0}\u00a0billion euros.",
-  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised"
+  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised",
+  "{0}\u00a0€ da finanziare: {1}": "€{0} left to finance: {1}",
+  "ogni 100 euro di spese autorizzate.": "in every 100 euros of authorised spending.",
+  "Fino al {0} fra {1} e {2}\u00a0mld\u00a0€ l’anno;": "Until {0}, between €{1}bn and €{2}bn a year;",
+  "nel {0} {1}.": "in {0}, €{1}bn.",
+  "dal {0} mai meno di {1}.": "since {0}, never below €{1}bn.",
+  "{0}: {1}\u00a0mld\u00a0€": "{0}: €{1}bn",
+  "Nota sul grafico: nel {0} restavano da finanziare {1}\u00a0miliardi di euro, il salto più grande della serie rispetto all’anno prima.":
+    "Chart note: in {0}, €{1}\u00a0billion was left to finance, the largest jump in the series from the year before.",
+  "{0}: {1}\u00a0€, il valore più basso": "{0}: €{1}, the lowest",
+  "Nota sul grafico: il valore più basso della serie è del {0}, {1}\u00a0euro pagati entro l’anno ogni 100 autorizzati (calcolo del portale).":
+    "Chart note: the lowest value in the series is in {0}, {1}\u00a0euros paid within the year per 100 authorised (a portal calculation).",
+  "{0} non pagati entro l’anno: {1}": "{0} not paid within the year: {1}",
+  "del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.": "of what was not paid within the year, per 100\u00a0euros authorised.",
+  "{0}: più del previsto": "{0}: more than forecast",
+  "{0} non riscossi: {1}": "{0} not collected: {1}"
 };

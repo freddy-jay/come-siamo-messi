@@ -153,7 +153,7 @@ void test("il conto della home si apre con la domanda del menu, in italiano e in
     const html = await readFile(new URL(file, import.meta.url), "utf8");
     const section = must(/<section class="home-hero" id="conti">([\s\S]*?)<\/section>/.exec(html)?.[1], `${file}: la sezione #conti`);
     assert.equal(/<h2 id="da-finanziare-title">([^<]*)<\/h2>/.exec(section)?.[1], expected, `${file}: la prima domanda della home è quella del menu`);
-    assert.match(section, /<b data-lead="home-gap-value">[^<]*\d/, `${file}: sotto la domanda la cifra (scripts/build-leads.ts)`);
+    assert.match(section, /<b[^>]* data-lead="home-gap-value">[^<]*\d/, `${file}: sotto la domanda la cifra (scripts/build-leads.ts)`);
   }
 });
 

@@ -171,14 +171,16 @@ void test("le spese finali del 2025: iniziale, definitivo e pagato senza il rimb
   assert.ok(Math.abs(figures.share - (figures.paid / figures.definitive) * 100) < 1e-9);
   assert.equal(texts["exec-lead"], "Nel 2025, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati 89,6 entro l’anno.");
   assert.equal(texts["exec-paid-value"], "89,6\u00a0€");
-  assert.equal(texts["exec-paid-authorised"], "941,6\u00a0miliardi di euro autorizzati");
-  assert.equal(texts["exec-paid-paid"], "843,9 pagati entro l’anno");
+  // Le due barre dicono i loro importi; il nome della barra è nell'HTML.
+  assert.equal(texts["exec-paid-authorised"], "941,6\u00a0mld\u00a0€");
+  assert.equal(texts["exec-paid-paid"], "843,9\u00a0mld\u00a0€");
   // La barra di 100: piena fino alla quota con un decimale, tratteggiata per quello che manca, e le due
   // cifre stampate fanno 100.
   const widths = must(executionWidths(await snapshot()), "larghezze");
   assert.equal(widths["exec-paid-fill"], "89.6%");
   assert.equal(widths["exec-paid-rest"], "10.4%");
-  assert.equal(texts["exec-paid-rest"], "10,4\u00a0€ non pagati entro l’anno");
+  // Sotto il tratteggio, il non pagato nelle due misure: la stessa coppia chiude lo scontrino della terza domanda.
+  assert.equal(texts["exec-paid-rest"], "10,4\u00a0€ non pagati entro l’anno: 97,7\u00a0mld\u00a0€");
   for (const text of Object.values(texts)) assert.doesNotMatch(text, /ha speso|ha incassato|evasion/i, text);
 });
 
@@ -241,9 +243,18 @@ void test("la terza domanda: il non pagato entro l’anno per categoria, tutte t
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
   // Lo scontrino è in euro ogni 100 autorizzati, la misura della prima domanda: il totale è quello che lì manca a 100.
   assert.equal(texts["exec-unpaid-value"], "4,0\u00a0€");
-  assert.equal(texts["exec-unpaid-note"], "ogni 100\u00a0euro autorizzati. Sono 37,4\u00a0miliardi di euro.");
+  assert.equal(texts["exec-unpaid-note"], "del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.");
   assert.equal(texts["exec-unpaid-total"], "10,4\u00a0€");
-  assert.equal(texts["exec-paid-rest"], "10,4\u00a0€ non pagati entro l’anno");
+  assert.equal(texts["exec-unpaid-total-amount"], "97,7\u00a0mld\u00a0€");
+  assert.equal(texts["exec-paid-rest"], "10,4\u00a0€ non pagati entro l’anno: 97,7\u00a0mld\u00a0€");
+  // Accanto a ogni riga l'importo in miliardi.
+  assert.equal(texts["exec-unpaid-line-1-amount"], "37,4\u00a0mld\u00a0€");
+  // Le barrette sono la loro parte del non pagato intero (la barra sotto il totale); la riga che somma le
+  // categorie più piccole non ne ha.
+  const barWidths = must(executionWidths(data), "larghezze");
+  const whole = spending.definitive - spending.paid;
+  assert.equal(barWidths["exec-unpaid-line-1"], `${String(Math.round((categories.tiles.lead.value / whole) * 1000) / 10)}%`);
+  assert.equal(barWidths["exec-unpaid-line-6"], "0%");
   assert.equal(texts["exec-unpaid-line-6-name"], "Altre 15 categorie insieme");
   assert.equal(texts["exec-unpaid-more"], "Apri le altre 15 categorie");
   // Le cifre scritte tornano al totale scritto: la riga che somma le altre è quello che resta.
@@ -274,12 +285,13 @@ void test("la terza domanda: il non pagato entro l’anno per categoria, tutte t
     Math.round((rest.value / spending.definitive) * 1000) / 10
   );
   assert.equal(texts["exec-unpaid-over"], "Nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva.");
-  // Le barrette: ognuna lunga quanto il suo valore pieno sulla riga più lunga, la prima.
+  // Le barrette: ognuna lunga quanto il suo valore pieno sul non pagato intero; la riga che somma le
+  // categorie più piccole non ha barretta.
   const widths = must(executionWidths(data), "larghezze");
-  assert.equal(widths["exec-unpaid-line-1"], "100%");
-  for (const [index, tile] of categories.tiles.side.entries()) {
-    const width = parseFloat(must(widths[`exec-unpaid-line-${String(index + 2)}`], "barretta"));
-    assert.ok(Math.abs(width - (tile.value / categories.tiles.lead.value) * 100) < 0.06, "la barretta è lunga quanto il valore pieno");
+  for (const [index, tile] of [categories.tiles.lead, ...categories.tiles.side].entries()) {
+    const width = parseFloat(must(widths[`exec-unpaid-line-${String(index + 1)}`], "barretta"));
+    const expected = tile.keys.length > 1 ? 0 : (tile.value / whole) * 100;
+    assert.ok(Math.abs(width - expected) < 0.06, "la barretta è lunga quanto il valore pieno sul non pagato intero");
   }
   const classes = must(executionClasses(data), "classi");
   for (let index = 2; index <= UNPAID_SIDE_TILES; index += 1) assert.equal(classes[`exec-unpaid-line-${String(index)}`], "receipt-line");
@@ -303,13 +315,13 @@ void test("la quarta domanda: i titoli I, II e III, prestiti esclusi, con riscos
   const data = await snapshot();
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
   assert.equal(texts["exec-rev-value"], "96,5\u00a0€");
-  assert.equal(texts["exec-rev-forecast"], "754,6\u00a0miliardi di euro previsti");
-  assert.equal(texts["exec-rev-collected"], "728,4 riscossi");
+  assert.equal(texts["exec-rev-forecast"], "754,6\u00a0mld\u00a0€");
+  assert.equal(texts["exec-rev-collected"], "728,4\u00a0mld\u00a0€");
   // La barra di 100: 96,5 piena e 3,5 tratteggiata, come le cifre stampate.
   const widths = must(executionWidths(data), "larghezze");
   assert.equal(widths["exec-rev-fill"], "96.5%");
   assert.equal(widths["exec-rev-rest"], "3.5%");
-  assert.equal(texts["exec-rev-rest"], "3,5\u00a0€ non riscossi");
+  assert.equal(texts["exec-rev-rest"], "3,5\u00a0€ non riscossi: 26,2\u00a0mld\u00a0€");
 });
 
 void test("la quinta domanda: le due imposte con il riscosso più alto, ognuna sui suoi 100 euro previsti; tredici in tabella", async () => {
@@ -434,7 +446,7 @@ void test("una previsione di entrata non positiva: la risposta dice che il rappo
     } else {
       // Il riscosso supera il previsto rimasto: la barra di 100 non basta, e la riga lo dice.
       assert.deepEqual(bar, ["100%", "0%"]);
-      assert.match(must(texts["exec-rev-collected"], "riscosso"), /più del previsto, la barra è tutta piena/);
+      assert.match(must(texts["exec-rev-collected"], "riscosso"), /: più del previsto$/);
       assert.equal(texts["exec-rev-rest"], "");
     }
     for (const [name, text] of Object.entries(texts)) {

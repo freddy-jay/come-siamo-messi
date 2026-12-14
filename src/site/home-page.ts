@@ -10,7 +10,7 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { inflationFactor } from "./app/inflation.ts";
 import type { AppContext } from "./context.ts";
 import { must } from "./errors.ts";
-import { homeClasses, homeHeights, homeMissions, homeRow, homeTexts, homeWidths } from "./home-model.ts";
+import { homeClasses, homeHeights, homeHistoryNote, homeMissions, homeRow, homeTexts, homeWidths } from "./home-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { moneyFormatters } from "./leads.ts";
 import { bindReveals } from "./reveal.ts";
@@ -78,7 +78,10 @@ function renderOtherMissions(ctx: AppContext): void {
   const row = homeRow(accounts);
   const missions = row === null ? null : homeMissions(t, moneyFormatters(LOCALE_TAG), row);
   if (!(target instanceof HTMLElement) || !(list instanceof HTMLElement) || missions === null) return;
-  list.innerHTML = missions.others.map(item => `<li><span>${escapeHtml(item.name)}</span><span>${escapeHtml(item.value)}</span></li>`).join("");
+  // Ogni capitolo nella misura delle righe sopra, euro ogni 100, e accanto l'importo in miliardi.
+  list.innerHTML = missions.others
+    .map(item => `<li><span>${escapeHtml(item.name)}</span><b>${escapeHtml(item.figure)}</b><small>${escapeHtml(item.value)}</small></li>`)
+    .join("");
   target.hidden = missions.others.length < 2;
 }
 
@@ -117,7 +120,9 @@ function renderHistory(ctx: AppContext, selected: { year: number | null }): void
     dark: true,
     anatomy: true,
     money: true,
-    zeroBased: true
+    zeroBased: true,
+    // Il salto scritto sulla linea, accanto al suo anno: solo sulle cifre come pubblicate, da cui è calcolato.
+    annotation: ctx.state.valueMode === "real" ? null : homeHistoryNote(t, moneyFormatters(LOCALE_TAG), accounts)
   });
 }
 

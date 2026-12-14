@@ -20,11 +20,12 @@
 
 import { barWidths, widthStyle } from "./answer-bars.ts";
 import { budgetCategoryLabels, hasCode, revenueTitleLabels, taxTypeLabels } from "./budget-items.ts";
-import { executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
+import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { compactMoney, moneyFormatters, type MoneyFormatters } from "./leads.ts";
 import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import { treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import { shareBar, shareBarWidths } from "./scale-bars.ts";
+import type { ChartNote } from "./chart-notes.ts";
 import type { CsvFile } from "./csv.ts";
 import type { BudgetExecutionYear, ExecutionSnapshot, RevenueCollectionYear, Translate } from "./types.ts";
 
@@ -120,6 +121,21 @@ export function historyFigures(data: ExecutionSnapshot): HistoryFigures | null {
   const latest = withShare(rows.at(-1));
   if (first === null || latest === null || lowest === null || highest === null) return null;
   return { rows, first, latest, lowest, highest };
+}
+
+// La nota sulla linea della domanda 2: l'anno più basso scritto accanto al suo punto (nel 2025, il 2020),
+// così il lettore trova sul grafico l'anno che i dettagli nominano. Descrive il valore, non la causa.
+// Nessuna nota quando il più basso è il primo o l'ultimo anno, che la risposta dice già.
+export function historyLowNote(t: Translate, locale: string, data: ExecutionSnapshot): ChartNote | null {
+  const history = historyFigures(data);
+  if (history === null || history.lowest.year === history.first.year || history.lowest.year === history.latest.year) return null;
+  const value = words(t, locale).one.format(history.lowest.share);
+  return {
+    key: String(history.lowest.year),
+    year: history.lowest.year,
+    text: t`${history.lowest.year}: ${value}\u00a0€, il valore più basso`,
+    aria: t`Nota sul grafico: il valore più basso della serie è del ${history.lowest.year}, ${value}\u00a0euro pagati entro l’anno ogni 100 autorizzati (calcolo del portale).`
+  };
 }
 
 // --- Domanda 3: quello che non è stato pagato, per categoria di spesa -----------------------------------
@@ -379,11 +395,14 @@ function missing(share: number | null): number {
 function spendingTexts(t: Translate, w: Words, figures: SpendingFigures): Record<string, string> {
   return {
     "exec-lead": t`Nel ${figures.year}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati ${w.one.format(figures.share)} entro l’anno.`,
-    "exec-paid-label": t`${figures.year}: pagati entro l’anno, ogni 100 euro autorizzati`,
+    // Il disegno (dicembre 2026): due barre sulla stessa scala da 0 a 100, l'autorizzato tutto pieno e
+    // sotto il pagato entro l'anno, con il non pagato tratteggiato e scritto sotto in euro ogni 100 e in
+    // miliardi: la stessa coppia di cifre chiude lo scontrino della terza domanda. La cifra della
+    // risposta sta sulla barra del pagato.
     "exec-paid-value": perHundred(t, w, figures.share),
-    "exec-paid-authorised": t`${w.bn(figures.definitive)}\u00a0miliardi di euro autorizzati`,
-    "exec-paid-paid": t`${w.bn(figures.paid)} pagati entro l’anno`,
-    "exec-paid-rest": missing(figures.share) > 0 ? t`${perHundred(t, w, missing(figures.share))} non pagati entro l’anno` : "",
+    "exec-paid-authorised": w.amount(figures.definitive),
+    "exec-paid-paid": w.amount(figures.paid),
+    "exec-paid-rest": missing(figures.share) > 0 ? t`${perHundred(t, w, missing(figures.share))} non pagati entro l’anno: ${w.amount(figures.unspent)}` : "",
     "exec-paid-initial": t`Il bilancio iniziale, approvato prima dell’inizio dell’anno, autorizzava ${w.amount(figures.initial)}: durante l’anno l’autorizzazione cambia, e quella definitiva è l’ultima.`,
     "exec-paid-residuals": t`Oltre al pagato in conto competenza, nel ${figures.year} lo Stato ha pagato ${w.amount(figures.paidResiduals)} di impegni presi negli anni precedenti (i residui): stanno fuori da questo confronto, che riguarda le spese di quell’anno.`
   };
@@ -435,6 +454,8 @@ export function unpaidFigures(categories: CategoryFigures, spending: SpendingFig
 // le scrive dentro la riga, che si apre.
 export interface UnpaidOther {
   readonly name: string;
+  // Gli euro ogni 100 autorizzati, la misura delle righe, e l'importo in miliardi.
+  readonly figure: string;
   readonly value: string;
 }
 
@@ -449,7 +470,7 @@ export function unpaidOthers(t: Translate, locale: string, data: ExecutionSnapsh
   // Le categorie più piccole valgono centesimi di euro ogni 100: due decimali, nella stessa misura delle righe.
   return categories.rows
     .filter(row => last.keys.includes(row.code))
-    .map(row => ({ name: categoryName(t, row), value: t`${w.cents.format((row.unpaid / spending.definitive) * 100)}\u00a0€` }));
+    .map(row => ({ name: categoryName(t, row), figure: w.cents.format((row.unpaid / spending.definitive) * 100), value: w.amount(row.unpaid) }));
 }
 
 function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spending: SpendingFigures): Record<string, string> {
@@ -461,9 +482,13 @@ function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spen
   const texts: Record<string, string> = {
     "exec-unpaid-label": t`${categoryName(t, categories.headline)}: la parte più grande del non pagato, ${categories.year}`,
     "exec-unpaid-value": perHundred(t, w, figures[0] ?? 0),
-    "exec-unpaid-note": t`ogni 100\u00a0euro autorizzati. Sono ${w.bn(lead.value)}\u00a0miliardi di euro.`,
+    "exec-unpaid-note": t`del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.`,
     "exec-unpaid-head": t`${categories.year} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati`,
     "exec-unpaid-total": perHundred(t, w, missing(spending.share)),
+    // Sotto il totale, i miliardi che vale: la stessa coppia di cifre scritta sotto il tratteggio della
+    // prima domanda.
+    "exec-unpaid-total-amount": w.amount(spending.unspent),
+    "exec-unpaid-line-1-amount": w.amount(lead.value),
     "exec-unpaid-foot": t`Non pagato non vuol dire risparmiato`,
     "exec-unpaid-line-1-name": unpaidTileName(t, categories, lead),
     "exec-unpaid-line-1-value": w.one.format(figures[0] ?? 0),
@@ -481,21 +506,23 @@ function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spen
     const figure = figures[index + 1];
     texts[`exec-unpaid-line-${String(index + 2)}-name`] = tile === undefined ? "" : unpaidTileName(t, categories, tile);
     texts[`exec-unpaid-line-${String(index + 2)}-value`] = tile === undefined || figure === undefined ? "" : w.one.format(figure);
+    texts[`exec-unpaid-line-${String(index + 2)}-amount`] = tile === undefined ? "" : w.amount(tile.value);
   }
   return texts;
 }
 
 function revenueTexts(t: Translate, w: Words, revenue: RevenueFigures): Record<string, string> {
   return {
-    "exec-rev-label": t`${revenue.year}: riscossi, ogni 100 euro di entrate previste`,
+    // Come la prima domanda: le entrate previste tutte piene, sotto il riscosso con il tratteggio di quello
+    // che manca. Sopra la barra del previsto la base nuova, «100 € di entrate previste».
     "exec-rev-value": revenue.share === null ? t`non calcolabile` : perHundred(t, w, revenue.share),
-    "exec-rev-forecast": t`${w.bn(revenue.definitive)}\u00a0miliardi di euro previsti`,
+    "exec-rev-forecast": w.amount(revenue.definitive),
     // Oltre i 100 la barra non basta: è tutta piena, e la riga lo dice.
-    "exec-rev-collected":
-      revenue.share !== null && revenue.share > 100
-        ? t`${w.bn(revenue.collected)} riscossi: più del previsto, la barra è tutta piena`
-        : t`${w.bn(revenue.collected)} riscossi`,
-    "exec-rev-rest": missing(revenue.share) > 0 ? t`${perHundred(t, w, missing(revenue.share))} non riscossi` : "",
+    "exec-rev-collected": revenue.share !== null && revenue.share > 100 ? t`${w.amount(revenue.collected)}: più del previsto` : w.amount(revenue.collected),
+    "exec-rev-rest":
+      missing(revenue.share) > 0
+        ? t`${perHundred(t, w, missing(revenue.share))} non riscossi: ${w.amount(asShownCompact(revenue.definitive) - asShownCompact(revenue.collected))}`
+        : "",
     "exec-rev-assessed": t`Accertato nel ${revenue.year}: ${w.amount(revenue.assessed)}. È il diritto a incassare maturato nell’anno, né il previsto né il riscosso. Del riscosso, ${w.amount(revenue.paidToTreasury)} sono già versati in Tesoreria (il conto dello Stato presso la Banca d’Italia) e ${w.amount(revenue.awaitingTransfer)} sono riscossi e non ancora versati.`
   };
 }
@@ -561,14 +588,19 @@ export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string
   for (let index = 0; index < SHOWN_TAXES; index += 1) {
     Object.assign(widths, shareBarWidths(`exec-tax-${String(index + 1)}`, taxes.shown[index]?.share ?? null));
   }
-  // Le barrette dello scontrino del non pagato: ogni riga sui valori pieni, sulla riga più lunga.
+  // Le barrette dello scontrino del non pagato, sui valori pieni: ognuna è la sua parte del non pagato
+  // intero, che sotto il totale è la barra tratteggiata tutta lunga. Così 4,0 è poco più di un terzo di
+  // 10,4 anche a occhio. La riga che somma le categorie più piccole non ha barretta: è un totale parziale.
   const categories = categoryFigures(data);
   if (categories === null) return null;
   const lines = [categories.tiles.lead, ...categories.tiles.side];
-  const longest = Math.max(...lines.map(tile => tile.value));
+  const whole = Math.max(
+    spending.definitive - spending.paid,
+    lines.reduce((sum, tile) => sum + tile.value, 0)
+  );
   for (let index = 0; index <= UNPAID_SIDE_TILES; index += 1) {
     const tile = lines[index];
-    widths[`exec-unpaid-line-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([tile.value], longest)[0] ?? 0));
+    widths[`exec-unpaid-line-${String(index + 1)}`] = widthStyle(tile === undefined || tile.keys.length > 1 ? 0 : (barWidths([tile.value], whole)[0] ?? 0));
   }
   return widths;
 }

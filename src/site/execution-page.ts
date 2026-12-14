@@ -16,6 +16,7 @@ import {
   executionTaxTypesCsv,
   executionTexts,
   executionWidths,
+  historyLowNote,
   historySeries,
   unpaidOthers,
   type ExecutionTable
@@ -40,7 +41,10 @@ function renderTexts(data: ExecutionSnapshot): void {
   const list = target?.querySelector("ul");
   const others = unpaidOthers(t, LOCALE_TAG, data);
   if (!(target instanceof HTMLElement) || !(list instanceof HTMLElement) || others === null) return;
-  list.innerHTML = others.map(item => `<li><span>${escapeHtml(item.name)}</span><span>${escapeHtml(item.value)}</span></li>`).join("");
+  // Ogni categoria nella misura delle righe sopra, euro ogni 100 autorizzati, e sotto l'importo.
+  list.innerHTML = others
+    .map(item => `<li><span>${escapeHtml(item.name)}</span><b>${escapeHtml(item.figure)}</b><small>${escapeHtml(item.value)}</small></li>`)
+    .join("");
   target.hidden = others.length < 2;
 }
 
@@ -118,7 +122,9 @@ function renderHistory(ctx: AppContext, data: ExecutionSnapshot, selected: { yea
     share: true,
     perHundred: true,
     anatomy: true,
-    zeroBased: true
+    zeroBased: true,
+    // L'anno più basso scritto sulla linea, accanto al suo punto.
+    annotation: historyLowNote(t, LOCALE_TAG, data)
   });
 }
 

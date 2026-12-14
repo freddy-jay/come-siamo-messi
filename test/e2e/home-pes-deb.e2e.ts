@@ -34,8 +34,22 @@ import {
   assertCoinPiles,
   coinPilesShape,
   receiptLines,
-  assertReceiptBars
+  assertReceiptBars,
+  type ReceiptLine
 } from "./harness.ts";
+
+// Le barrette del non pagato (gruppo A): ogni categoria in proporzione al non pagato intero,
+// la riga «Altre … insieme» senza barretta.
+function assertUnpaidBars(lines: readonly ReceiptLine[], values: readonly number[], whole: number, what: string): void {
+  assert.equal(lines.length, values.length + 1, `${what}: righe`);
+  values.forEach((value, index) => {
+    const expected = (value / whole) * 100;
+    const bar = lines[index]?.bar ?? -1;
+    assert.ok(Math.abs(bar - expected) <= 1.5, `${what}: barretta ${String(index + 1)} al ${bar.toFixed(1)}%, attesa al ${expected.toFixed(1)}%`);
+  });
+  const rest = lines[values.length]?.bar ?? -1;
+  assert.equal(rest, 0, `${what}: la riga delle altre categorie ha una barretta`);
+}
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import {
   isAnalysesSnapshot,
@@ -184,8 +198,9 @@ check(run, "PES-03", "subito dopo la frase: «autorizzato» spiegato come previs
   const page = await open(PES_PATH);
   const source = page.locator("#previsto .home-source");
   assert.match(await textOf(source), /«Autorizzato» è la previsione definitiva: il tetto di spesa a fine anno, non una spesa fatta/);
-  assert.match(await textOf(source), /non è per forza un risparmio/);
   assert.equal(await source.locator('a[href="/vocabolario#previsione-definitiva"]').count(), 1);
+  // Che il non pagato non sia per forza un risparmio lo dice la riga accanto al tratteggio della prima domanda.
+  assert.match(await textOf(page.locator("#pagato .scale-bar-aside")), /^Non per forza un risparmio/);
 });
 
 for (const lang of ["it", "en"] as const) {
@@ -224,19 +239,26 @@ check(run, "PES-17", "cinque domande che si seguono, poi la striscia del bilanci
 check(
   run,
   "PES-18",
-  "domanda 1: una barra di 100 euro autorizzati, piena la parte pagata entro l’anno e tratteggiata quella non pagata; i due importi sopra",
+  "domanda 1: una barra di 100 euro autorizzati e sotto quella del pagato entro l’anno, tratteggiato il non pagato, in euro ogni 100 e in miliardi",
   async ({ open }) => {
     const page = await open(PES_PATH);
     const card = page.locator("#pagato");
     assert.equal(await textOf(card.locator('[data-lead="exec-paid-value"]')), `${num(PAID_SHARE, 1)}${NBSP}€`);
-    assert.equal(await textOf(card.locator('[data-lead="exec-paid-authorised"]')), `${bn(AUTHORISED)}${NBSP}miliardi di euro autorizzati`);
-    assert.equal(await textOf(card.locator('[data-lead="exec-paid-paid"]')), `${bn(PAID)} pagati entro l’anno`);
-    assert.equal(await card.locator(".unit-block").count(), 0, "nessun riquadro di quadratini");
+    assert.equal(await textOf(card.locator('[data-lead="exec-paid-authorised"]')), `${bn(AUTHORISED)}${NBSP}mld${NBSP}€`);
+    assert.equal(await textOf(card.locator('[data-lead="exec-paid-paid"]')), `${bn(PAID)}${NBSP}mld${NBSP}€`);
+    assert.equal(await card.locator(".unit-block, .playground-answer").count(), 0, "nessun riquadro di quadratini, la cifra sta sulla barra");
     const bars = await scaleBarRows(card);
-    assert.equal(bars.length, 1, "una sola barra");
-    assertShareBar(bars[0], PAID_SHARE, "pagato");
-    // Quello che manca a 100 è scritto sotto il tratteggio, sulla cifra stampata.
-    assert.equal(await textOf(card.locator('[data-lead="exec-paid-rest"]')), `${num(shareParts(PAID_SHARE).rest, 1)}${NBSP}€ non pagati entro l’anno`);
+    assert.deepEqual(
+      bars.map(bar => bar.name),
+      ["Autorizzati", "Pagati entro l’anno"]
+    );
+    assertShareBar(bars[0], 100, "autorizzato");
+    assertShareBar(bars[1], PAID_SHARE, "pagato");
+    // Quello che manca a 100 è scritto sotto il tratteggio, sulla cifra stampata, con i miliardi che vale.
+    assert.equal(
+      await textOf(card.locator('[data-lead="exec-paid-rest"]')),
+      `${num(shareParts(PAID_SHARE).rest, 1)}${NBSP}€ non pagati entro l’anno: ${bn(Math.round(AUTHORISED / 1e8) * 1e8 - Math.round(PAID / 1e8) * 1e8)}${NBSP}mld${NBSP}€`
+    );
     assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(normalizeText), ["0", "50", `100${NBSP}€`]);
     await openCardDetails(page, card);
     const details = await textOf(card.locator("details.card-details"));
@@ -286,7 +308,10 @@ check(
     // Il totale è quello che manca a 100 nella prima domanda, sulla cifra stampata lì (100 − 89,6 = 10,4).
     const total = shareParts(PAID_SHARE).rest;
     assert.equal(await textOf(card.locator('[data-lead="exec-unpaid-total"]')), `${num(total, 1)}${NBSP}€`);
-    assert.equal(await textOf(page.locator('[data-lead="exec-paid-rest"]')), `${num(total, 1)}${NBSP}€ non pagati entro l’anno`);
+    assert.ok((await textOf(page.locator('[data-lead="exec-paid-rest"]'))).startsWith(`${num(total, 1)}${NBSP}€ non pagati entro l’anno: `));
+    // Sotto il totale i miliardi, gli stessi scritti sotto il tratteggio della prima domanda.
+    const unpaidBillions = must((await textOf(page.locator('[data-lead="exec-paid-rest"]'))).split(": ")[1], "miliardi");
+    assert.equal(await textOf(card.locator('[data-lead="exec-unpaid-total-amount"]')), unpaidBillions);
     // Ogni riga è il suo non pagato ogni 100 autorizzati, al decimo; «Altre categorie» è quello che resta
     // del totale scritto tolte le altre cifre scritte: la somma torna, e il resto dista dal valore pieno
     // al più un quarto di euro.
@@ -307,19 +332,21 @@ check(
     const last = must(lines.at(-1), "ultima riga");
     assert.equal(last.name, `Altre ${String(others.length)} categorie insieme`);
     assert.ok(last.rest, "la riga che somma le altre è segnata");
-    assertReceiptBars(lines, [...named.map(row => row.unpaid), full], "PES-20");
+    assertUnpaidBars(
+      lines,
+      named.map(row => row.unpaid),
+      AUTHORISED - PAID,
+      "PES-20"
+    );
     const largest = must(rows[0], "categoria più grande");
     assert.equal(await textOf(card.locator('[data-lead="exec-unpaid-value"]')), `${num(perHundred(largest.unpaid), 1)}${NBSP}€`);
-    assert.equal(
-      await textOf(card.locator('[data-lead="exec-unpaid-note"]')),
-      normalizeText(`ogni 100${NBSP}euro autorizzati. Sono ${bn(largest.unpaid)}${NBSP}miliardi di euro.`)
-    );
+    assert.equal(await textOf(card.locator('[data-lead="exec-unpaid-note"]')), normalizeText(`del non pagato entro l’anno, ogni 100${NBSP}euro autorizzati.`));
     assert.equal(await textOf(card.locator(".receipt-foot")), "Non pagato non vuol dire risparmiato");
     // La riga che somma le altre si apre: una riga per categoria, nella stessa misura, con due decimali.
     await card.locator(".receipt-more > summary").click();
     assert.deepEqual(
-      (await card.locator(".receipt-more li > span:last-child").allInnerTexts()).map(normalizeText),
-      others.map(row => normalizeText(`${num(perHundred(row.unpaid), 2)}${NBSP}€`))
+      (await card.locator(".receipt-more li > b").allInnerTexts()).map(normalizeText),
+      others.map(row => num(perHundred(row.unpaid), 2))
     );
     await openCardDetails(page, card);
     await waitForData(page);
@@ -344,12 +371,17 @@ check(
     const forecast = titles.reduce((sum, item) => sum + item.definitive, 0);
     const share = (collected / forecast) * 100;
     assert.equal(await textOf(card.locator('[data-lead="exec-rev-value"]')), `${num(share, 1)}${NBSP}€`);
-    assert.equal(await textOf(card.locator('[data-lead="exec-rev-forecast"]')), `${bn(forecast)}${NBSP}miliardi di euro previsti`);
-    assert.equal(await textOf(card.locator('[data-lead="exec-rev-collected"]')), `${bn(collected)} riscossi`);
+    assert.equal(await textOf(card.locator('[data-lead="exec-rev-forecast"]')), `${bn(forecast)}${NBSP}mld${NBSP}€`);
+    assert.equal(await textOf(card.locator('[data-lead="exec-rev-collected"]')), `${bn(collected)}${NBSP}mld${NBSP}€`);
     const bars = await scaleBarRows(card);
-    assert.equal(bars.length, 1, "una sola barra");
-    assertShareBar(bars[0], share, "riscosso");
-    assert.equal(await textOf(card.locator('[data-lead="exec-rev-rest"]')), `${num(shareParts(share).rest, 1)}${NBSP}€ non riscossi`);
+    assert.deepEqual(
+      bars.map(bar => bar.name),
+      ["Entrate previste", "Riscosse"],
+      "la base nuova, 100 euro di entrate previste, ha il suo nome sulla barra"
+    );
+    assertShareBar(bars[0], 100, "previsto");
+    assertShareBar(bars[1], share, "riscosso");
+    assert.ok((await textOf(card.locator('[data-lead="exec-rev-rest"]'))).startsWith(`${num(shareParts(share).rest, 1)}${NBSP}€ non riscossi: `));
     await openCardDetails(page, card);
     await waitForData(page);
     assert.match(await textOf(card.locator('[data-lead="exec-rev-assessed"]')), /^Accertato nel \d{4}: /);
@@ -907,7 +939,7 @@ check(run, "HOME-01", "l'h1 «Come siamo messi?» si vede, sotto la frase con le
   assert.equal(await textOf(h1), "Come siamo messi?");
   assert.equal(await h1.isVisible(), true);
   assert.equal(await textOf(page.locator(".home-lead")), normalizeText(HOME_LEAD));
-  assert.match(await textOf(page.locator(".home-source")), /^Ragioneria generale dello Stato \(MEF\), rendiconto \d{4}\. Sono previsioni definitive/);
+  assert.match(await textOf(page.locator(".home-source")), /^MEF, rendiconto \d{4}: previsioni definitive, non pagamenti\. Non è il deficit/);
 });
 
 check(run, "HOME-05", "all'apertura la home chiede solo state-account e inflation", async ({ open }) => {
@@ -942,7 +974,7 @@ const HOME_SHARE = (HOME_REVENUE / HOME_SPENDING) * 100;
 check(
   run,
   "HOME-46",
-  "a 390×844 la prima schermata ha h1, frase, «Domanda 1 di 4» e la cifra; una barra di 100 euro di spese, piena la parte coperta dalle entrate e tratteggiata quella da finanziare",
+  "a 390×844 la prima schermata ha h1, frase, «Domanda 1 di 4» e la cifra; la barra di 100 euro di spese e sotto quella delle entrate, tratteggiato quello che resta da finanziare",
   async ({ open }) => {
     const page = await open("/", HOME_PHONE);
     const screen = await firstScreen(page);
@@ -953,16 +985,22 @@ check(
     const figure = must(await value.boundingBox(), "la cifra della risposta");
     assert.ok(figure.y + figure.height <= HOME_PHONE.height, `la cifra finisce a ${Math.round(figure.y + figure.height)} px`);
     assert.equal(await textOf(value), `${num(HOME_SHARE, 1)}${NBSP}€`);
-    assert.equal(
-      await textOf(card.locator('[data-lead="home-gap-label"]')),
-      `${String(HOME_ROW.year)}: coperti dalle entrate, ogni 100 euro di spese autorizzate`
-    );
+    assert.equal(await card.locator(".playground-answer").count(), 0, "la cifra sta sulla barra delle entrate, non ripetuta sopra il disegno");
     const bars = await scaleBarRows(card);
-    assert.equal(bars.length, 1, "una sola barra");
-    assertShareBar(bars[0], HOME_SHARE, "entrate su spese");
-    assert.equal(await textOf(card.locator('[data-lead="home-cover-rest"]')), `${num(shareParts(HOME_SHARE).rest, 1)}${NBSP}€ da finanziare`);
-    assert.equal(await textOf(card.locator('[data-lead="home-cover-spending"]')), `${bn(HOME_SPENDING)}${NBSP}miliardi di euro di spese autorizzate`);
-    assert.equal(await textOf(card.locator('[data-lead="home-cover-revenue"]')), `${bn(HOME_REVENUE)} di entrate previste`);
+    assert.deepEqual(
+      bars.map(bar => bar.name),
+      ["Spese autorizzate", "Entrate previste"]
+    );
+    assertShareBar(bars[0], 100, "spese");
+    assertShareBar(bars[1], HOME_SHARE, "entrate su spese");
+    assert.equal(
+      await textOf(card.locator('[data-lead="home-cover-rest"]')),
+      `${num(shareParts(HOME_SHARE).rest, 1)}${NBSP}€ da finanziare: ${bn(HOME_GAP)}${NBSP}mld${NBSP}€`
+    );
+    assert.equal(await textOf(card.locator('[data-lead="home-cover-spending"]')), `${bn(HOME_SPENDING)}${NBSP}mld${NBSP}€`);
+    assert.equal(await textOf(card.locator('[data-lead="home-cover-revenue"]')), `${bn(HOME_REVENUE)}${NBSP}mld${NBSP}€`);
+    // Il rimando alle altre pagine del percorso viene dopo la quarta domanda, non dentro la prima.
+    assert.equal(await card.locator("[data-budget-continue]").count(), 0);
     await openCardDetails(page, card);
     const detail = await textOf(card.locator('[data-lead="home-cover-detail"]'));
     for (const amount of [HOME_SPENDING, HOME_REVENUE, HOME_GAP]) assert.ok(detail.includes(normalizeText(billions(amount))), detail);
@@ -1004,15 +1042,26 @@ check(
     const last = must(lines.at(-1), "ultima riga");
     assert.equal(last.name, `Altri ${String(HOME_MISSIONS.length - 8)} capitoli insieme`);
     assert.ok(last.rest, "la riga che somma gli altri capitoli è segnata");
-    assertReceiptBars(lines, [...named, others], "HOME-48");
+    assertReceiptBars(lines.slice(0, -1), named, "HOME-48");
+    assert.equal(last.bar, 0, "la riga che somma gli altri capitoli non ha barretta");
+    assert.deepEqual(
+      await card.locator(".receipt-amount").allInnerTexts(),
+      [...named, others].map(value => normalizeText(`${bn(value)}${NBSP}mld${NBSP}€`)).map(text => text.replaceAll(" ", NBSP)),
+      "accanto a ogni riga l'importo in miliardi"
+    );
     assert.equal(await textOf(card.locator('[data-lead="home-receipt-total"]')), `100,0${NBSP}€`);
     assert.equal(await textOf(card.locator('[data-lead="home-receipt-foot"]')), normalizeText(`In tutto ${bn(HOME_SPENDING)}${NBSP}miliardi di euro`));
     const first = must(HOME_MISSIONS[0], "prima missione");
     assert.equal(await textOf(card.locator('[data-lead="home-missions-value"]')), `${must(figures[0], "prima cifra")}${NBSP}€`);
-    assert.match(await textOf(card.locator('[data-lead="home-missions-note"]')), new RegExp(`Sono ${bn(first)}\\smiliardi di euro\\.$`));
-    // La riga che somma gli altri capitoli si apre: uno per riga.
+    assert.equal(await textOf(card.locator('[data-lead="home-missions-note"]')), "ogni 100 euro di spese autorizzate.");
+    assert.equal(await textOf(card.locator('[data-lead="home-line-1-amount"]')), normalizeText(`${bn(first)}${NBSP}mld${NBSP}€`));
+    // La riga che somma gli altri capitoli si apre: uno per riga, nella stessa misura, euro ogni 100.
     await card.locator(".receipt-more > summary").click();
     assert.equal(await card.locator(".receipt-more li").count(), HOME_MISSIONS.length - 8);
+    assert.deepEqual(
+      (await card.locator(".receipt-more li > b").allInnerTexts()).map(normalizeText),
+      HOME_MISSIONS.slice(8).map(value => ((value / HOME_SPENDING) * 100 >= 0.05 ? num((value / HOME_SPENDING) * 100, 1) : `meno di ${num(0.1, 1)}`))
+    );
     await openCardDetails(page, card);
     const rows = card.locator(".card-table tbody tr");
     const top = HOME_MISSIONS.slice(0, 8);
@@ -1088,10 +1137,8 @@ const HOME_HISTORY = ((): string => {
   const after = points.slice(index + 1).map(point => point.value);
   const pivot = must(points[index], "passo");
   const whole = (value: number): string => num(Math.round(value / 1e9), 0);
-  const head = `Fino al ${must(points[index - 1], "anno prima").year} restavano da finanziare fra ${whole(Math.min(...before))} e ${whole(Math.max(...before))}${NBSP}mld${NBSP}€ l’anno.`;
-  const tail = after.length
-    ? `Nel ${pivot.year} ${num(pivot.value / 1e9, 1)}, e da allora mai meno di ${whole(Math.min(...after))}.`
-    : `Nel ${pivot.year} ${num(pivot.value / 1e9, 1)}.`;
+  const head = `Fino al ${must(points[index - 1], "anno prima").year} fra ${whole(Math.min(...before))} e ${whole(Math.max(...before))}${NBSP}mld${NBSP}€ l’anno;`;
+  const tail = after.length ? `dal ${pivot.year} mai meno di ${whole(Math.min(...after))}.` : `nel ${pivot.year} ${num(pivot.value / 1e9, 1)}.`;
   return after.length && Math.min(...after) > Math.max(...before) ? `No. ${head} ${tail}` : `${head} ${tail}`;
 })();
 

@@ -70,14 +70,17 @@ void test("home: the receipt, the piles and the tables close on the official tot
     );
   }
   const texts = must(homeTexts(t, formatters, raw), "home texts");
-  // Lo scontrino della domanda 2: otto righe e quella che somma le altre, barrette sulla riga più lunga.
+  // Lo scontrino della domanda 2: otto righe e quella che somma le altre, barrette sulla missione più
+  // grande; la riga che somma gli altri capitoli è un totale parziale e non ha barretta.
   const widths = must(homeWidths(t, formatters, raw), "home widths");
   const missions = must(homeMissions(t, formatters, row), "missions");
   assert.equal(missions.parts.length, HOME_MISSIONS + 1);
-  const longest = Math.max(...missions.parts.map(part => part.share));
+  const longest = Math.max(...missions.parts.filter(part => !part.summed).map(part => part.share));
+  assert.equal(widths["home-line-rest"], undefined, "the summed line has no bar");
   for (const [index, part] of missions.parts.entries()) {
     const key = part.summed ? "home-line-rest" : `home-line-${String(index + 1)}`;
-    assert.ok(Math.abs(parseFloat(must(widths[key], key)) - (part.share / longest) * 100) < 0.06, `${key}: the bar is as long as its share`);
+    if (!part.summed) assert.ok(Math.abs(parseFloat(must(widths[key], key)) - (part.share / longest) * 100) < 0.06, `${key}: the bar is as long as its share`);
+    assert.match(must(texts[`${key}-amount`], key), /mld/);
     assert.match(must(texts[`${key}-value`], key), /^\d+,\d$/);
   }
   assert.equal(texts["home-receipt-total"], "100,0\u00a0€");
@@ -101,7 +104,7 @@ void test("home: the receipt, the piles and the tables close on the official tot
   const fill = parseFloat(must(widths["home-cover-fill"], "fill"));
   assert.equal(fill, Math.round(coverage.share * 10) / 10);
   assert.ok(Math.abs(fill + parseFloat(must(widths["home-cover-rest"], "rest")) - 100) < 1e-9, "filled and hatched make the whole bar");
-  assert.match(must(texts["home-cover-rest"], "rest"), /^\d+,\d\u00a0€ da finanziare$/);
+  assert.match(must(texts["home-cover-rest"], "rest"), /^\d+,\d\u00a0€ da finanziare: \d+,\d\u00a0mld\u00a0€$/);
   const surplus = {
     ...raw,
     series: [...raw.series.slice(0, -1), { ...row, actual: { ...row.actual, finalRevenue: row.actual.finalSpending + 100_000_000_000 } }]
