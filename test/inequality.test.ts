@@ -302,6 +302,8 @@ void test("la pagina servita ha i quattro disegni e nessuna barra, in italiano e
     assert.equal(main.match(/class="ratio-block /g)?.length, 2, path);
     assert.equal(main.match(/class="ratio-track"/g)?.length, 2, path);
     assert.equal(main.match(/class="ratio-track is-base"/g)?.length, 2, path);
+    assert.equal(main.match(/class="ratio-brace">/g)?.length, 2, `${path}: la graffa sotto il quadrato del più povero`);
+    assert.equal(main.match(/class="ratio-brace" data-lead-width="ineq-ratio-(?:it|eu)"/g)?.length, 2, `${path}: la graffa sotto i quadrati del più ricco`);
     assert.equal(main.match(/data-lead-class="ineq-pile-\d"/g)?.length, 5, path);
     assert.equal(main.match(/class="unit-block /g)?.length, 2, path);
     assert.equal(main.match(/ data-reveal[ >]/g)?.length, 4, path);

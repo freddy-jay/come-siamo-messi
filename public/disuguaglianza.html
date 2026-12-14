@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=341">
-    <link rel="stylesheet" href="/styles.css?v=341">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=342">
+    <link rel="stylesheet" href="/styles.css?v=342">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -82,8 +82,8 @@
             <p class="unit-key">Un quadrato: un euro di reddito.</p>
             <div class="ratio-pairs"><ol class="ratio-blocks is-paired" data-reveal aria-label="Per ogni euro di reddito del 20% più povero delle persone, quanti euro riceve il 20% più ricco: Italia e Unione europea nello stesso anno, un quadrato per ogni euro">
               <li class="ratio-key" aria-hidden="true"><span class="ratio-key-base">20% più povero</span><span>20% più ricco</span></li>
-              <li class="ratio-block is-answer"><p class="ratio-name">Italia <b class="ratio-count" data-lead="ineq-ratio-it-value">5,13 €</b></p><span class="ratio-track is-base" aria-hidden="true"><span class="ratio-fill is-base tone-light"></span></span><span class="ratio-track" aria-hidden="true"><span class="ratio-fill" data-lead-width="ineq-ratio-it" style="width:73.3%"></span></span></li>
-              <li class="ratio-block is-context"><p class="ratio-name">UE <b class="ratio-count" data-lead="ineq-ratio-eu-value">4,62 €</b></p><span class="ratio-track is-base" aria-hidden="true"><span class="ratio-fill is-base"></span></span><span class="ratio-track" aria-hidden="true"><span class="ratio-fill" data-lead-width="ineq-ratio-eu" style="width:66%"></span></span></li>
+              <li class="ratio-block is-answer"><p class="ratio-name">Italia</p><span class="ratio-track is-base" aria-hidden="true"><span class="ratio-fill is-base tone-light"></span></span><span class="ratio-track" aria-hidden="true"><span class="ratio-fill" data-lead-width="ineq-ratio-it" style="width:73.3%"></span></span><span class="ratio-sum is-base"><span class="ratio-brace"><b class="ratio-count">1 €</b></span></span><span class="ratio-sum"><span class="ratio-brace" data-lead-width="ineq-ratio-it" style="width:73.3%"><b class="ratio-count" data-lead="ineq-ratio-it-value">5,13 €</b></span></span></li>
+              <li class="ratio-block is-context"><p class="ratio-name">UE</p><span class="ratio-track is-base" aria-hidden="true"><span class="ratio-fill is-base"></span></span><span class="ratio-track" aria-hidden="true"><span class="ratio-fill" data-lead-width="ineq-ratio-eu" style="width:66%"></span></span><span class="ratio-sum is-base"><span class="ratio-brace"><b class="ratio-count">1 €</b></span></span><span class="ratio-sum"><span class="ratio-brace" data-lead-width="ineq-ratio-eu" style="width:66%"><b class="ratio-count" data-lead="ineq-ratio-eu-value">4,62 €</b></span></span></li>
             </ol></div>
           </div>
           <details class="card-details">
@@ -225,7 +225,7 @@
         "/types.js",
         "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=341" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=342" }));
     </script>
     <!-- caricatore:fine -->
   </body>

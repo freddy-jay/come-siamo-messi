@@ -2923,19 +2923,27 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ratio-fill { height: 28px; display: block; background: linear-gradient(to right, var(--tone, var(--aggregate-grey)) calc(100% - 2px), transparent 0) 0 0 / 30px 100% repeat-x; }
 .ratio-block.is-answer .ratio-fill:not(.is-base) { background-image: linear-gradient(to right, var(--tone, var(--primary)) calc(100% - 2px), transparent 0); }
 /* Gruppo F (/disuguaglianza, domanda 1): Italia e UE una sotto l'altra, con lo stesso quadrato da un
-   euro. Tre colonne comuni alle due righe: il nome con la cifra sotto, il quadrato del 20% più povero
-   (il suo nome, sopra, finisce sul quadrato), i quadrati del 20% più ricco; i nomi delle due colonne stanno una volta sola, sopra. Il lato del
-   quadrato viene dalla larghezza della scheda (--sq), uguale nelle due colonne e nelle due righe. */
+   euro. Tre colonne comuni alle due righe: il nome, il quadrato del 20% più povero (il suo nome, sopra,
+   finisce sul quadrato), i quadrati del 20% più ricco; i nomi delle due colonne stanno una volta sola,
+   sopra. Sotto ogni gruppo di quadrati una graffa larga quanto il gruppo dice i suoi euro, «1 €» e
+   «5,13 €» (14 dicembre 2026: con la cifra accanto al nome e il nome del gruppo sopra il primo quadrato
+   soltanto, non si capiva che i quadrati chiari erano tutti dello stesso gruppo). Il lato del quadrato
+   viene dalla larghezza della scheda (--sq), uguale nelle due colonne e nelle due righe. */
 .ratio-pairs { margin-top: 12px; container-type: inline-size; }
 .ratio-blocks.is-paired { --sq: min(64px, calc((100cqw - 3.25rem - 16px) / 8)); max-width: none; margin: 0; display: grid; grid-template-columns: 3.25rem var(--sq) calc(7 * var(--sq)); gap: 8px; align-items: center; }
-.ratio-blocks.is-paired > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
-.ratio-key { color: var(--ink-secondary); font-size: 12px; line-height: 16px; align-items: end; }
+.ratio-blocks.is-paired > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 4px; }
+.ratio-key { color: var(--ink-secondary); font-size: 14px; line-height: 20px; align-items: end; }
 .ratio-key-base { grid-column: 1 / span 2; text-align: right; }
 .ratio-blocks.is-paired .ratio-name { margin: 0; }
 .ratio-blocks.is-paired .ratio-track { width: auto; margin: 0; display: flex; align-items: center; container-type: normal; }
 .ratio-blocks.is-paired .ratio-track.is-base .ratio-fill { width: var(--sq); }
 .ratio-blocks.is-paired .ratio-fill { flex: none; height: calc(var(--sq) - 2px); background-size: var(--sq) 100%; }
 .ratio-blocks.is-paired .ratio-count { display: block; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.ratio-blocks.is-paired .ratio-name { grid-row: 1; }
+.ratio-sum { grid-row: 2; grid-column: 3; align-self: start; }
+.ratio-sum.is-base { grid-column: 2; }
+.ratio-brace { position: relative; display: block; padding-top: 8px; text-align: center; }
+.ratio-brace::before { content: ""; position: absolute; inset: 0 2px auto 0; height: 6px; border: 2px solid var(--ink-secondary); border-top: 0; }
 @supports (width: 1cqw) {
   .ratio-track { width: auto; }
   .ratio-fill { height: calc(12.5cqw - 2px); background-size: 12.5cqw 100%; }
@@ -3346,7 +3354,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   /* Un disegno finisce di entrare entro circa mezzo secondo da quando arriva in vista: chi scorre
      non deve aspettarlo. Le durate stanno in due variabili, i ritardi fra un pezzo e l'altro in una. */
   [data-reveal] { --reveal: .35s; --reveal-step: 40ms; }
-  [data-reveal="pending"] :is(.unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
+  [data-reveal="pending"] :is(.unit-fill, .ratio-fill, .ratio-brace, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
   [data-reveal="pending"] .scale-bar-fill { clip-path: inset(0 100% 0 0); }
   [data-reveal="pending"] :is(.scale-bar-rest, .scale-bar-gap, .scale-bar-note) { opacity: 0; }
   [data-reveal="in"] .scale-bar-fill { animation: bar-reveal var(--reveal) var(--ease-out) both; }
@@ -3355,12 +3363,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   [data-reveal="in"] .scale-bar:nth-child(3) .scale-bar-fill { animation-delay: calc(2 * var(--reveal-step)); }
   [data-reveal="in"] .scale-bar:nth-child(4) .scale-bar-fill { animation-delay: calc(3 * var(--reveal-step)); }
   [data-reveal="in"] .scale-bar:nth-child(5) .scale-bar-fill { animation-delay: calc(4 * var(--reveal-step)); }
-  [data-reveal="in"] :is(.unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal var(--reveal) var(--ease-out) both; }
+  [data-reveal="in"] :is(.unit-fill, .ratio-fill, .ratio-brace, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal var(--reveal) var(--ease-out) both; }
   .stage-echart[data-reveal="in"] { animation-duration: .5s; }
   [data-reveal="in"] .unit-block:nth-child(2) .unit-fill { animation-delay: calc(1 * var(--reveal-step)); }
   [data-reveal="in"] .unit-block:nth-child(3) .unit-fill { animation-delay: calc(2 * var(--reveal-step)); }
   [data-reveal="in"] .unit-block:nth-child(4) .unit-fill { animation-delay: calc(3 * var(--reveal-step)); }
-  [data-reveal="in"] .ratio-block:nth-child(2) .ratio-fill { animation-delay: calc(2 * var(--reveal-step)); }
+  [data-reveal="in"] .ratio-block:nth-child(2) :is(.ratio-fill, .ratio-brace) { animation-delay: calc(2 * var(--reveal-step)); }
   /* Gruppo C: le cento figure ci sono già, in grigio chiaro; poi i gruppi prendono il loro colore uno
      dopo l'altro, da sinistra: si vede la stessa popolazione che si divide, non gruppi che arrivano. */
   [data-reveal="pending"] .crowd-run { clip-path: inset(0 100% 0 0); }

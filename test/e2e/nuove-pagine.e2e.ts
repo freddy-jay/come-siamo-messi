@@ -234,10 +234,35 @@ for (const width of [390, 1280] as const) {
       const card = page.locator("#distanza");
       // La frase d'apertura dice già il rapporto: la scheda non lo ripete sopra i quadrati.
       assert.equal(await card.locator(".playground-answer").count(), 0, "nessuna risposta ripetuta nella scheda");
-      assert.deepEqual((await card.locator(".ratio-name").allInnerTexts()).map(norm), [
-        `Italia ${twoDecimals("it", DIS_RATIO.italy)} €`,
-        `UE ${twoDecimals("it", DIS_RATIO.eu)} €`
+      assert.deepEqual((await card.locator(".ratio-name").allInnerTexts()).map(norm), ["Italia", "UE"]);
+      // Sotto ogni gruppo di quadrati una graffa con i suoi euro: 1 € al più povero, il rapporto al più ricco.
+      assert.deepEqual((await card.locator(".ratio-brace").allInnerTexts()).map(norm), [
+        "1 €",
+        `${twoDecimals("it", DIS_RATIO.italy)} €`,
+        "1 €",
+        `${twoDecimals("it", DIS_RATIO.eu)} €`
       ]);
+      const braces = await card.locator(".ratio-block").evaluateAll(blocks =>
+        blocks.map(block =>
+          [
+            [".ratio-track.is-base .ratio-fill", ".ratio-sum.is-base .ratio-brace"],
+            [".ratio-track:not(.is-base) .ratio-fill", ".ratio-sum:not(.is-base) .ratio-brace"]
+          ].map(([fillSelector, braceSelector]) => {
+            const fill = block.querySelector(fillSelector ?? "")?.getBoundingClientRect();
+            const brace = block.querySelector(braceSelector ?? "")?.getBoundingClientRect();
+            return {
+              left: (brace?.left ?? 0) - (fill?.left ?? 0),
+              width: (brace?.width ?? 0) - (fill?.width ?? 0),
+              below: (brace?.top ?? 0) - (fill?.bottom ?? 0)
+            };
+          })
+        )
+      );
+      for (const pair of braces.flat())
+        assert.ok(
+          Math.abs(pair.left) < 1 && Math.abs(pair.width) < 1 && pair.below >= 0,
+          `la graffa sta sotto il suo gruppo, larga quanto lui: ${JSON.stringify(pair)}`
+        );
       assert.equal(await card.locator(".ratio-block.is-answer").count(), 1, "solo la fila dell'Italia in primario");
       // Un quadrato del 20% più povero e sette di scala per il più ricco, tutti dello stesso lato nelle due
       // righe: la parte piena è larga quanto i suoi euro, i quadrati sono quadrati, le due file partono
