@@ -303,9 +303,10 @@ function gapWords(t: Translate, words: ComeVaWords, gap: number): string {
 }
 
 // I due punti di una domanda (Italia e UE sulla stessa scala da zero) con la distanza scritta sul tratto.
-function stripTexts(t: Translate, words: ComeVaWords, prefix: string, italy: number, eu: number, limit: number): Record<string, string> {
+// answer: la cifra grande della scheda; la prima domanda non l'ha, perché la dice già la frase d'apertura.
+function stripTexts(t: Translate, words: ComeVaWords, prefix: string, italy: number, eu: number, limit: number, answer: boolean): Record<string, string> {
   return {
-    [`${prefix}-value`]: euros(t, words, italy),
+    ...(answer ? { [`${prefix}-value`]: euros(t, words, italy) } : {}),
     [`${prefix}-it-value`]: euros(t, words, italy),
     [`${prefix}-eu-value`]: euros(t, words, eu),
     [`${prefix}-gap-value`]: gapWords(t, words, round1(italy - eu)),
@@ -428,8 +429,8 @@ function corporateTexts(t: Translate, locale: string, words: ComeVaWords, corpor
   return {
     "tax-corporate-key":
       corporate.year === level.year
-        ? t`Scala nuova, da 0 a ${limit} €. Sono una parte dei ${words.one.format(level.italy)} € di tasse e contributi della prima domanda.`
-        : t`Scala nuova, da 0 a ${limit} €. Sono una parte delle tasse e dei contributi della prima domanda.`,
+        ? t`Scala nuova, da 0 a ${limit}\u00a0€. Sono una parte dei ${words.one.format(level.italy)}\u00a0€ di tasse e contributi della prima domanda.`
+        : t`Scala nuova, da 0 a ${limit}\u00a0€. Sono una parte delle tasse e dei contributi della prima domanda.`,
     "tax-corporate-label": t`Italia, ${corporate.year}: tasse sugli utili delle società ogni 100\u00a0euro prodotti`,
     "tax-corporate-flags": provisional.length ? t`Per Eurostat il dato può ancora cambiare (provvisorio, «p»): ${listNames(t, provisional)}.` : ""
   };
@@ -453,13 +454,13 @@ export function taxBurdenTexts(t: Translate, locale: string, snapshot: ComeVaSna
   if (lead === null || level === null || history === null || ranking === null || corporate === null || governments === null) return null;
   return {
     "tax-burden-lead": lead,
-    ...stripTexts(t, words, "tax-level", level.italy, level.eu, pairLimit(level.italy, level.eu)),
+    ...stripTexts(t, words, "tax-level", level.italy, level.eu, pairLimit(level.italy, level.eu), false),
     ...historyTexts(t, words, snapshot, history),
     ...historyEnds(t, words, snapshot),
     ...rankingTexts(t, locale, words, ranking),
     ...governments,
     ...corporateTexts(t, locale, words, corporate, level),
-    ...stripTexts(t, words, "tax-corporate", corporate.italy, corporate.eu, pairLimit(corporate.italy, corporate.eu))
+    ...stripTexts(t, words, "tax-corporate", corporate.italy, corporate.eu, pairLimit(corporate.italy, corporate.eu), true)
   };
 }
 
@@ -606,8 +607,9 @@ export function historySeries(snapshot: ComeVaSnapshot): HistorySeries {
 // all'ultimo anno comune, quando prima c'erano anni sotto o alla pari. null se non c'è una svolta.
 export function crossingYear(snapshot: ComeVaSnapshot): string | null {
   const history = historyFigures(snapshot);
-  if (history === null || history.aboveSince === null || history.aboveSince === history.first) return null;
-  return snapshot.taxes.years[history.aboveSince] ?? null;
+  const since = history?.aboveSince ?? null;
+  if (since === null || since === history?.first) return null;
+  return snapshot.taxes.years[since] ?? null;
 }
 
 // Le colonne della seconda domanda: Italia meno UE-27, dal primo all'ultimo anno che hanno tutte e due.

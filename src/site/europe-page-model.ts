@@ -312,10 +312,12 @@ function rankingTexts(t: Translate, locale: string, words: ComeVaWords, level: L
     "eu-countries-label": t`Posto dell’Italia fra i ${count} paesi dell’UE, ${level.year}`,
     "eu-countries-value": t`${level.higher + 1}º su ${count}`,
     "eu-rank-eu-label": t`UE ${euros(t, words, level.eu.value)}`,
-    ...Object.fromEntries(level.rows.flatMap((row, index) => [
-      [`eu-rank-name-${String(index + 1)}`, name(row.geo)],
-      [`eu-rank-value-${String(index + 1)}`, euros(t, words, row.value)]
-    ])),
+    ...Object.fromEntries(
+      level.rows.flatMap((row, index) => [
+        [`eu-rank-name-${String(index + 1)}`, name(row.geo)],
+        [`eu-rank-value-${String(index + 1)}`, euros(t, words, row.value)]
+      ])
+    ),
     "eu-countries-level": same.length ? t`Alla pari con l’Italia: ${listNames(t, same.map(name))}.` : "",
     "eu-countries-flags": provisional.length ? t`Per Eurostat il dato può ancora cambiare (provvisorio, «p»): ${listNames(t, provisional)}.` : ""
   };
@@ -559,8 +561,9 @@ export function historySeries(snapshot: EuropeWireSnapshot): HistorySeries | nul
 // all'ultimo anno comune, quando prima c'erano anni sotto o alla pari. null se non c'è una svolta.
 export function crossingYear(snapshot: EuropeWireSnapshot): string | null {
   const history = historyFigures(snapshot);
-  if (history === null || history.aboveSince === null || history.aboveSince === history.first) return null;
-  return String(history.aboveSince);
+  const since = history?.aboveSince ?? null;
+  if (since === null || since === history?.first) return null;
+  return String(since);
 }
 
 // Le colonne della terza domanda: Italia meno UE-27, dal primo all'ultimo anno che hanno tutte e due.

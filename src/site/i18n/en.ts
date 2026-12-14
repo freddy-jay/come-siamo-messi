@@ -1254,7 +1254,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}\u00a0mesi": "{0}\u00a0months",
   "Le eccezioni sono i periodi dei governi {0}.": "The exceptions are the terms of the {0} governments.",
 
-  "Italia, dal {0} al {1}": "Italy, {0} to {1}",
   "Variazione del PIL reale, %: calcolo del portale.": "Change in real GDP, %: portal calculation.",
   Variazione: "Change",
   "Variazione del PIL reale fra i trimestri confrontati, %, e divario in punti percentuali: calcolo del portale. In ordine di tempo.":
@@ -1734,7 +1733,6 @@ export const EN: Readonly<Record<string, string>> = {
   "+{0}\u00a0€": "+€{0}",
   "nessun cambio": "no change",
   "Per Eurostat il dato può ancora cambiare (provvisorio, «p»): {0}.": "According to Eurostat the figure may still change (provisional, «p»): {0}.",
-  "Italia, {0}: tasse e contributi ogni 100\u00a0euro prodotti": "Italy, {0}: taxes and contributions per 100\u00a0euros produced",
   "{0} in più dell’UE": "{0} more than the EU",
   "{0} in meno dell’UE": "{0} less than the EU",
   "Italia e UE, dal {0} al {1}": "Italy and the EU, from {0} to {1}",
@@ -1780,7 +1778,6 @@ export const EN: Readonly<Record<string, string>> = {
   "pensioni, sussidi, assistenza": "pensions, benefits, welfare",
   "Nel {0} in Italia la spesa pubblica era di {1}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) di {2}\u00a0euro.":
     "In {0} public spending in Italy was {1}\u00a0euros for every 100\u00a0euros the country produces in a year (GDP). In the European Union (EU) it was {2}\u00a0euros.",
-  "Italia, {0}: spesa pubblica ogni 100\u00a0euro prodotti": "Italy, {0}: public spending per 100\u00a0euros produced",
   "Nel {0} era sotto.": "In {0} it was below.",
   "Nel {0} e nel {1} era sotto.": "In {0} and in {1} it was below.",
   "Dal {0} al {1} era sempre sotto.": "From {0} to {1} it was always below.",
@@ -1863,14 +1860,10 @@ export const EN: Readonly<Record<string, string>> = {
   "La cifra sotto cui sta metà delle famiglie, anno per anno": "The amount half of households stay under, year by year",
   "Metà delle famiglie aveva fino a": "Half of households had up to",
   "mediana non pubblicata dalla Banca d’Italia per quell’anno": "median not published by Banca d’Italia for that year",
-  "entrate più alte di {0} per abitante": "revenue higher by {0} per resident",
-  "spese più alte di {0} per abitante": "spending higher by {0} per resident",
-  "entrate e spese pari": "revenue and spending equal",
   "Nel {0}, in un territorio su {1} le entrate pubbliche superano le spese pubbliche.":
     "In {0}, in one territory out of {1} public revenue exceeds public spending.",
   "Nel {0}, in {1} territori su {2} le entrate pubbliche superano le spese pubbliche.":
     "In {0}, in {1} territories out of {2} public revenue exceeds public spending.",
-  "{0}: territori dove le entrate superano le spese": "{0}: territories where revenue exceeds spending",
   "{0}, {1}: per ogni abitante, entrate più alte delle spese di": "{0}, {1}: per resident, revenue higher than spending by",
   "{0}, {1}: per ogni abitante, spese più alte delle entrate di": "{0}, {1}: per resident, spending higher than revenue by",
   "{0}, {1}: per ogni abitante, entrate e spese": "{0}, {1}: per resident, revenue and spending",
@@ -1879,9 +1872,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, per abitante: entrate meno spese, {1}": "{0}, per resident: revenue minus spending, {1}",
   "Entrate meno spese per abitante del territorio scelto, anno per anno": "Revenue minus spending per resident of the selected territory, year by year",
   "Entrate meno spese per abitante": "Revenue minus spending per resident",
-  "{0}: entrate più alte delle spese.": "{0}: revenue higher than spending.",
-  "{0}: spese più alte delle entrate.": "{0}: spending higher than revenue.",
-  "Un quadratino: {0}\u00a0euro per abitante.": "One square: {0}\u00a0euros per resident.",
   "Sotto lo zero: spese più alte delle entrate.": "Below zero: spending higher than revenue.",
   "Da {0}{1} a {2}{3}\u00a0€": "From {0}€{1} to {2}€{3}",
   "Nel {0}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati {1} entro l’anno.":
@@ -1967,13 +1957,7 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} authorised spending is {1} and expected revenue {2}: {3} is left to finance, the difference. The filled part of the bar is revenue divided by spending, times 100: a portal calculation.",
   "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: le entrate superano le spese di {3}, e la barra è tutta piena. Calcolo del portale.":
     "In {0} authorised spending is {1} and expected revenue {2}: revenue exceeds spending by {3}, and the bar is full. A portal calculation.",
-  "{0} colonne, una per paese: più alta dove la spesa pubblica pesa di più.": "{0} columns, one per country: taller where public spending weighs more.",
   "UE {0}": "EU {0}",
-  "{0} colonne, una per paese: più alta dove la produzione è cresciuta di più.": "{0} columns, one per country: taller where production grew more.",
-  "Una colonna: un territorio.": "One column: one territory.",
-  "Una colonna: un territorio. Entrate e spese pari in {0}.": "One column: one territory. Revenue and spending level in {0}.",
-  "{0} colonne, una per paese: più alta dove tasse e contributi pesano di più.":
-    "{0} columns, one per country: taller where taxes and contributions weigh more.",
   "L’UE-27 ha il dato dal {0}: gli anni prima hanno solo il dato dell’Italia, non entrano nel conto e non hanno una colonna.":
     "The EU-27 has data from {0}: earlier years have Italy’s figure only, are not counted and have no column.",
   "L’UE-27 non ha ancora un dato dopo il {0} ({1}): quegli anni non hanno una colonna, perché un dato mancante non è uno zero.":
@@ -2019,5 +2003,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Contributi azienda": "Company contributions",
   "Contributi dipendente": "Employee contributions",
   "ogni 100\u00a0euro autorizzati. Sono {0}\u00a0miliardi di euro.": "in every 100\u00a0euros authorised. That is {0}\u00a0billion euros.",
-  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised"
+  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised",
+  "Crescita fra {0} e {1}, tolti gli aumenti dei prezzi": "Growth between {0} and {1}, with price increases removed",
+  "Prov. {0}": "Prov. {0}",
+  "Entrate meno spese, euro per abitante, {0}": "Revenue minus spending, euros per resident, {0}",
+  "In blu {0}, il territorio della domanda 2.": "In blue {0}, the territory of question 2.",
+  "{0} in più delle spese": "{0} more than spending",
+  "{0} in meno delle spese": "{0} less than spending",
+  "Euro per abitante, {0}: la stessa scala per tutti i territori": "Euros per resident, {0}: the same scale for every territory",
+  "Scala nuova, da 0 a {0}\u00a0\u20ac. Sono una parte dei {1}\u00a0\u20ac di tasse e contributi della prima domanda.":
+    "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the {1}\u00a0\u20ac of taxes and contributions in the first question.",
+  "Scala nuova, da 0 a {0}\u00a0\u20ac. Sono una parte delle tasse e dei contributi della prima domanda.":
+    "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the taxes and contributions in the first question."
 };

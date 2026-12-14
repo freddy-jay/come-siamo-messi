@@ -63,7 +63,8 @@ function renderGaps(data: ComeVaSnapshot): void {
   const node = document.getElementById("tax-history-chart");
   if (!(node instanceof HTMLElement)) return;
   node.innerHTML =
-    gapColumnsMarkup(historyGaps(data), crossingYear(data)) ?? `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
+    gapColumnsMarkup(historyGaps(data), crossingYear(data)) ??
+    `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
   node.closest(".chart-panel")?.removeAttribute("aria-busy");
 }
 

@@ -165,7 +165,9 @@ void test("Domanda 2: i 27 paesi in fila dal rapporto più alto, il posto dell�
   // Le sigle di qualità non entrano nei disegni: i dati provvisori sono una frase dei dettagli.
   const provisional = level.rows.filter(row => row.flag.includes("p"));
   assert.match(must(texts["eu-countries-flags"], "flag"), provisional.length ? /^Per Eurostat il dato può ancora cambiare \(provvisorio, «p»\): / : /^$/);
-  level.rows.forEach((_, index) => assert.doesNotMatch(must(texts[`eu-rank-value-${String(index + 1)}`], "cifra"), /\([a-z]+\)/));
+  level.rows.forEach((_, index) => {
+    assert.doesNotMatch(must(texts[`eu-rank-value-${String(index + 1)}`], "cifra"), /\([a-z]+\)/);
+  });
   const tables = must(europeTables(italian, "it-IT", data), "tabelle");
   assert.equal(tables.countries.rows.length, level.rows.length + 1, "i 27 paesi e l’UE-27 in tabella");
 });
@@ -382,7 +384,11 @@ void test("l'HTML di /europa ha già le scritte dello snapshot (scripts/build-le
     assert.equal((html.match(/data-lead-class="eu-rank-row-\d+"/g) ?? []).length, COUNTRIES.length, "una riga per paese");
     assert.equal((html.match(/data-lead="eu-rank-name-\d+"/g) ?? []).length, COUNTRIES.length, "ogni riga con il nome del paese");
     assert.equal((html.match(/data-lead-width="eu-rank-bar-\d+"/g) ?? []).length, COUNTRIES.length, "ogni riga con la sua barra");
-    assert.doesNotMatch(html, /class="playground-answer"><div><span data-lead="eu-level-label"/, "la risposta della prima domanda è detta una volta, nella frase");
+    assert.doesNotMatch(
+      html,
+      /class="playground-answer"><div><span data-lead="eu-level-label"/,
+      "la risposta della prima domanda è detta una volta, nella frase"
+    );
     assert.match(
       html,
       /<div class="rank-columns has-years" id="europe-history-chart" role="img" aria-label="[^"]+"><\/div>/,

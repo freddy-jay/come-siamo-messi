@@ -57,7 +57,13 @@ export function yearTicks(gaps: readonly YearGap[], mark: string | null = null):
 export function gapColumnsMarkup(gaps: readonly YearGap[], since: string | null = null): string | null {
   const columns = signedColumns(gaps.map(item => item.gap));
   if (columns === null) return null;
-  const from = since === null ? 0 : Math.max(0, gaps.findIndex(item => item.year === since));
+  const from =
+    since === null
+      ? 0
+      : Math.max(
+          0,
+          gaps.findIndex(item => item.year === since)
+        );
   const cells = (heights: readonly string[], name: string, early = ""): string =>
     heights.map((height, index) => `<li class="${index < from && early !== "" ? `${name} ${early}` : name}" style="height:${height}"></li>`).join("");
   const last = gaps.length - 1;

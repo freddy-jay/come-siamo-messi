@@ -272,9 +272,12 @@ void test("Domanda 5: le imposte societarie nello stesso anno per i cinque, Ital
   // prima domanda, con la sua cifra quando l'anno è lo stesso.
   const level = must(levelFigures(data), "livello");
   const limit = roundedLimit([corporate.italy, corporate.eu]);
-  assert.match(must(texts["tax-corporate-key"], "scala"), new RegExp(`^Scala nuova, da 0 a ${String(limit)}\u00a0€\. Sono una parte de`));
+  assert.match(must(texts["tax-corporate-key"], "scala"), new RegExp(`^Scala nuova, da 0 a ${String(limit)}\u00a0€[.] Sono una parte de`));
   if (level.year === corporate.year)
-    assert.match(must(texts["tax-corporate-key"], "scala"), new RegExp(`${level.italy.toFixed(1).replace(".", ",")}\u00a0€ di tasse e contributi della prima domanda\.$`));
+    assert.match(
+      must(texts["tax-corporate-key"], "scala"),
+      new RegExp(`${level.italy.toFixed(1).replace(".", ",")}\u00a0€ di tasse e contributi della prima domanda[.]$`)
+    );
   const provisional = corporate.rows.filter(row => row.flag.includes("p"));
   assert.match(must(texts["tax-corporate-flags"], "flag"), provisional.length ? /^Per Eurostat il dato può ancora cambiare/ : /^$/);
   // Germania, Francia e Spagna restano nella tabella dei dettagli, con il loro flag.

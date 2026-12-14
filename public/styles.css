@@ -2778,12 +2778,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-columns { position: relative; height: 168px; margin: 6px 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--axis-line); }
 .rank-strip.is-columns .rank-strip-cells { flex: 1 1 auto; min-height: 0; margin: 0; align-items: flex-end; }
 .rank-strip.is-columns .rank-cell { aspect-ratio: auto; }
-.rank-reference { position: absolute; right: 0; bottom: 0; left: 0; border-top: 2px dashed var(--ink); pointer-events: none; }
-.rank-reference > span { position: absolute; right: 0; bottom: 100%; font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; }
 .rank-strip.is-signed .rank-columns { border-bottom: 0; }
 .rank-strip.is-signed .rank-strip-cells.is-up { flex: none; border-bottom: 2px solid var(--ink); }
 .rank-strip.is-signed .rank-strip-cells.is-down { align-items: flex-start; }
-.rank-strip-ends.is-under { justify-content: flex-end; }
 .rank-strip.is-signed .rank-columns.has-years { margin-bottom: 26px; }
 .rank-strip.is-signed .rank-strip-cells.is-years { position: absolute; top: 100%; right: 0; left: 0; height: 16px; margin-top: 4px; align-items: flex-start; color: var(--ink-secondary); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .rank-year { position: relative; flex: 1 1 0; min-width: 0; }
@@ -2842,7 +2839,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .has-side-visual.is-beside > .step-visual { grid-column: 2; }
   .is-beside > .step-intro { grid-template-columns: minmax(0, 1fr); align-self: center; }
 }
-.rank-strip.is-short .rank-cell.is-pick { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rank-strip.is-short .rank-cell.is-pick { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
 .rank-cell.is-missing { box-sizing: border-box; border: 1px dashed var(--axis-line); background: none; }
 .rank-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--aggregate-grey); }
 .rank-swatch.is-answer { background: var(--primary); }
@@ -2892,7 +2889,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    la sua colonna in grassetto, con un trattino che sale fino alla riga dello zero. */
 .rank-strip-cells.is-up .rank-cell.is-before { background: var(--aggregate-grey); }
 .rank-year.is-mark > span { color: var(--primary); font-weight: 700; }
-.rank-year.is-mark > span::before { content: ""; position: absolute; bottom: 100%; left: 50%; height: 6px; border-left: 2px solid var(--primary); }
+.rank-year.is-mark > span::before { content: ""; position: absolute; bottom: 100%; left: calc(50% - 1px); width: 2px; height: 6px; background: var(--primary); }
 .rank-year.is-first.is-mark > span::before { left: 0; }
 
 /* D · Lo zero che attraversa tutte le righe (.gap-rows.has-zero-line): una linea sola, dalla scala in alto
@@ -2929,16 +2926,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ratio-track { width: 240px; margin-bottom: 8px; display: block; container-type: inline-size; }
 .ratio-fill { height: 28px; display: block; background: linear-gradient(to right, var(--aggregate-grey) calc(100% - 2px), transparent 0) 0 0 / 30px 100% repeat-x; }
 .ratio-block.is-answer .ratio-fill:not(.is-base) { background-image: linear-gradient(to right, var(--primary) calc(100% - 2px), transparent 0); }
-/* Due importi sulla stessa misura come file di quadratini (/regioni: entrate e spese per abitante): la
-   fila ha posto per venti quadratini (ROW_SQUARES in src/site/regioni-model.ts), 5cqw l'uno, 12px dove le
-   unità del contenitore non ci sono, ed è larga fino a 800px: dal computer i quadratini crescono con la
-   scheda, fino a 40px l'uno. */
-.ratio-blocks.is-fine { max-width: 800px; }
-.ratio-blocks.is-fine .ratio-fill { height: 10px; background-size: 12px 100%; }
 @supports (width: 1cqw) {
   .ratio-track { width: auto; }
   .ratio-fill { height: calc(12.5cqw - 2px); background-size: 12.5cqw 100%; }
-  .ratio-blocks.is-fine .ratio-fill { height: calc(5cqw - 2px); background-size: 5cqw 100%; }
 }
 
 /* Parti di un totale come pile di monete (.coin-stacks; src/site/coin-piles.ts): il totale sono 100
