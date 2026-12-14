@@ -461,7 +461,10 @@ void test("il client non carica asset da servizi esterni sulla pagina delle pens
 
 void test("la pagina delle pensioni cita Eurostat", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
-  const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
+  // Il JSON-LD (schema.org, le organizzazioni che producono i dati) non è una fonte citata nel testo.
+  const externalUrls = (html.replace(/<script type="application\/ld\+json"[^>]*>[^<]*<\/script>/g, "").match(/https:\/\/[^\s"']+/g) ?? []).map(
+    value => new URL(value).hostname
+  );
   for (const hostname of externalUrls) {
     assert.match(hostname, /(^|\.)(ec\.europa\.eu|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
   }

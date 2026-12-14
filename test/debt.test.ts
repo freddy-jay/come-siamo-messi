@@ -259,7 +259,10 @@ void test("il client non carica asset da servizi esterni sulla pagina del debito
 
 void test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async () => {
   const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
-  const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
+  // Il JSON-LD (schema.org, le organizzazioni che producono i dati) non è una fonte citata nel testo.
+  const externalUrls = (html.replace(/<script type="application\/ld\+json"[^>]*>[^<]*<\/script>/g, "").match(/https:\/\/[^\s"']+/g) ?? []).map(
+    value => new URL(value).hostname
+  );
   for (const hostname of externalUrls) {
     assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
   }

@@ -2201,5 +2201,27 @@ export const EN: Readonly<Record<string, string>> = {
   "E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi.":
     "And where they keep the rest of their wealth, with and without the house. Banca d’Italia, distributional wealth accounts.",
   "Depositi, attività per voce e patrimonio netto per famiglia, di tutte le famiglie e per gruppo; statistiche sperimentali":
-    "Deposits, assets by item and net wealth per household, for all households and by group; experimental statistics"
+    "Deposits, assets by item and net wealth per household, for all households and by group; experimental statistics",
+  "Bilancio dello Stato: {0} di spese autorizzate, {1} da finanziare": "Italian State budget: {0} of authorised spending, {1} left to finance",
+  "Dati del bilancio dello Stato, MEF su BDAP.": "State budget data, MEF on BDAP.",
+  "Quanto pesa l’IRPEF sui redditi dichiarati? {0} ogni 100\u00a0€ di reddito": "How much IRPEF on declared income? {0} per €100 of income",
+  "Dati MEF, Dipartimento delle Finanze.": "MEF Dipartimento delle Finanze data.",
+  "Quanto è stato pagato dell’autorizzato? {0} pagati su {1}\u00a0mld\u00a0€": "How much of the authorised spending was paid? {0} paid of €{1}bn",
+  "Dati del rendiconto MEF su BDAP.": "MEF final accounts data on BDAP.",
+  "Quanto pesano le pensioni? {0} del PIL in Italia, {1} nell’UE-27": "How much do pensions weigh? {0} of GDP in Italy, {1} in the EU-27",
+  "Dati Eurostat (ESSPROS).": "Eurostat data (ESSPROS).",
+  "Cresciamo quanto gli altri? PIL reale {0} in Italia, {1} nell’UE-27": "Are we growing as fast as the others? Real GDP {0} in Italy, {1} in the EU-27",
+  "Dati Eurostat, variazioni calcolate dal portale.": "Eurostat data, changes calculated by the portal.",
+  "Quanto pesano tasse e contributi sul PIL? {0} in Italia, {1} nell’UE-27": "How much do taxes and contributions weigh on GDP? {0} in Italy, {1} in the EU-27",
+  "Dati Eurostat.": "Eurostat data.",
+  "La spesa pubblica italiana è più alta che negli altri paesi UE? {0} del PIL in Italia":
+    "Is Italian public spending higher than in other EU countries? {0} of GDP in Italy",
+  "Quanto distano i redditi alti da quelli bassi? {0} in Italia, {1} nell’UE-27": "How far apart are high and low incomes? {0} in Italy, {1} in the EU-27",
+  "Dati Eurostat, indagine EU-SILC.": "Eurostat data, EU-SILC survey.",
+  "Come si distribuiscono i redditi dichiarati? {0} dei contribuenti fino a 20.000\u00a0€":
+    "How is declared income distributed? {0} of taxpayers up to €20,000",
+  "Residuo fiscale per abitante, territorio per territorio: il più alto è {0}": "Fiscal residual per resident, territory by territory: the highest is {0}",
+  "Conti Pubblici Territoriali e abitanti Eurostat.": "Territorial Public Accounts and Eurostat population.",
+  "Quanto resta nel carrello da 100 euro di costo del lavoro? {0}": "How much of €100 in labour cost ends up in the basket? {0}",
+  "Dati Eurostat e Commissione europea.": "Eurostat and European Commission data."
 };

@@ -332,7 +332,10 @@ void test("il client non carica asset da servizi esterni sulla pagina della ricc
 
 void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", async () => {
   const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
-  const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
+  // Il JSON-LD (schema.org, le organizzazioni che producono i dati) non è una fonte citata nel testo.
+  const externalUrls = (html.replace(/<script type="application\/ld\+json"[^>]*>[^<]*<\/script>/g, "").match(/https:\/\/[^\s"']+/g) ?? []).map(
+    value => new URL(value).hostname
+  );
   for (const hostname of externalUrls) {
     assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|bancaditalia\.it|istat\.it|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
   }
