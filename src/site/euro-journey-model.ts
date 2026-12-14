@@ -1,7 +1,7 @@
 // /viaggio-di-un-euro su «Il dato parla da sé» (CLAUDE.md): «Quanto resta nel carrello da 100 euro di costo
-// del lavoro?» risposto con 100 quadratini, quelli pieni restano nel carrello, nel caso Eurostat dello
-// stipendio medio; poi tre domande che si seguono: dove vanno gli altri euro (un riquadro a fasce, una per
-// uscita), che cosa cambia con uno stipendio più basso o più alto (i tre single del modello) e che cosa
+// del lavoro?» risposto con il viaggio dei 100 euro, quattro binari larghi 100 euro (costo del lavoro,
+// lordo, netto, carrello) in cui ogni uscita resta nello stesso punto, nel caso Eurostat dello stipendio
+// medio; poi tre domande che si seguono: dove vanno gli altri euro (quattro pile, contributi e imposte), che cosa cambia con uno stipendio più basso o più alto (i tre single del modello) e che cosa
 // cambia se si compra una cosa sola (cinque panieri). Frasi, cifre, larghezze, altezze e classi escono
 // da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati
 // (src/site/euro-journey-page.ts), e test/euro-journey.test.ts controlla che dicano quello che dice lo
@@ -457,7 +457,8 @@ function journeyStepTexts(t: Translate, w: Words, f: PageFigures): Record<string
   for (const id of OUTFLOW_IDS) texts[`journey-step-${id}`] = w.figure(-f.rounded.outflows[id]);
   // La stessa cifra sotto il suo pezzo del binario, senza l'unità: il pezzo di 7 euro è largo poco più di
   // venti pixel sul telefono, e l'unità è già nella riga sopra il binario.
-  for (const id of OUTFLOW_IDS) texts[`journey-tick-${id}`] = `${f.rounded.outflows[id] < 0 ? "+" : MINUS}${w.integer.format(Math.abs(f.rounded.outflows[id]))}`;
+  for (const id of OUTFLOW_IDS)
+    texts[`journey-tick-${id}`] = `${f.rounded.outflows[id] < 0 ? "+" : MINUS}${w.integer.format(Math.abs(f.rounded.outflows[id]))}`;
   return texts;
 }
 
