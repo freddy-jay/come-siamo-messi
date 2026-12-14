@@ -71,7 +71,10 @@ export const GOVERNMENTS = [
 
 function officialDataUrl(value: string): string {
   const url = new URL(value);
-  if (!DATA_HOST.test(url.hostname)) throw new OfficialHostError(value, `Fonte dati non ufficiale: ${value}`);
+  // Come in sync-catalog.ts: lo schema si controlla prima di forzare https, che su javascript: o
+  // data: non avrebbe effetto.
+  if ((url.protocol !== "https:" && url.protocol !== "http:") || !DATA_HOST.test(url.hostname))
+    throw new OfficialHostError(value, `Fonte dati non ufficiale: ${value}`);
   url.protocol = "https:";
   return url.href;
 }

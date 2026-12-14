@@ -12,8 +12,9 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
 
 ## CI minutes
 
-The repository is private: 2,000 GitHub Actions minutes a month, every job rounded up to a
-whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Three rules:
+The repository is public since 14 December 2026, so standard GitHub Actions runners are free;
+the rules stay because they keep CI short and the queue free. The numbers are in `CLAUDE.md`,
+«Minuti di GitHub Actions». Three rules:
 
 - **Batch the pushes.** Every push to an open PR runs `check` (2 to 3 minutes). Never push
   work-in-progress commits one by one: run `npm run check` locally, then push once per
@@ -112,7 +113,7 @@ whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Thre
 - **Step 9**: `--missing` prints `{}`; every changed IT page has its `public/en/` twin changed
   the same way; after any change under `src/site/` or to `public/styles.css`, `uniq -c`
   prints one `?v=` line, higher than main's, raised again before merging if another PR merged
-  first with the same value; `README.md` (source, method, limits) covers every new claim,
+  first with the same value; `docs/metodo.md` (source, method, limits) covers every new claim,
   `analyses.md` every shipped analysis, `CLAUDE.md` every added, removed or renamed module,
   snapshot or npm script.
 - **Step 10**: check green again, every resolved hunk read, steps 4 to 7 green on the pages the
