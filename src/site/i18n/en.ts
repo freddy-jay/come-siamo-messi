@@ -130,6 +130,8 @@ export const EN: Readonly<Record<string, string>> = {
   "API ufficiali BDAP": "Official BDAP APIs",
   "Fonti dei dati": "Data sources",
   "Codice su GitHub": "Code on GitHub",
+  Privacy: "Privacy",
+  "Note legali": "Legal notes",
   pagina: "page",
   pagine: "pages",
   "Atlante dei sistemi": "Atlas of the systems",
