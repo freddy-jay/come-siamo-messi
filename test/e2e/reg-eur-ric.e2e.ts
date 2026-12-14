@@ -816,18 +816,18 @@ check(
     assert.equal(shape.years.at(-1), near(last) ? "" : String(last));
     if (since !== null && since !== first) {
       assert.deepEqual(await strip.locator(".rank-year.is-mark").allInnerTexts(), [String(since)], "l'anno della svolta è segnato");
-      assert.equal(
-        await strip.locator(".rank-strip-cells.is-up > .rank-cell.is-before").count(),
-        span.indexOf(since),
-        "le colonne prima della svolta restano grigie"
-      );
+      assert.equal(await strip.locator(".rank-strip-cells.is-up > .rank-cell.is-before").count(), 0, "il colore dice il segno, anche prima della svolta");
     }
     shape.years.forEach((text, at) => {
       if (text !== "") assert.equal(text, String(must(span[at], "anno")), "l'anno scritto è quello della sua colonna");
     });
     const words = (gap: number | null | undefined): string =>
       gap == null ? "" : gap === 0 ? "come l’UE" : `${eurEuro(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`;
-    assert.deepEqual((await strip.locator(".rank-strip-ends > span").allInnerTexts()).map(plain), [words(gaps[0]), words(gaps.at(-1))]);
+    assert.deepEqual(
+      (await strip.locator(".rank-strip-ends > span").allInnerTexts()).map(plain),
+      [`${String(first)}: ${words(gaps[0])}`, `${String(last)}: ${words(gaps.at(-1))}`],
+      "ogni capo dice il suo anno"
+    );
     assert.ok(plain(await card.locator(".chart-axis-title").innerText()).length > 0, "la scala dice che cosa misura");
     await card.locator("details.card-details > summary").first().click();
     assert.equal(await card.locator('[data-europe-table="history"] tbody tr').count(), years.length, "un anno per riga, tutti");

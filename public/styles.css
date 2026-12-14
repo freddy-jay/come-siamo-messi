@@ -2845,7 +2845,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    src/site/gap-columns.ts): le colonne della corsa senza interruzioni fino all'ultimo anno sono in
    primario, quelle prima in grigio anche quando stanno sopra lo zero, e l'anno della svolta è scritto sotto
    la sua colonna in grassetto, con un trattino che sale fino alla riga dello zero. */
-.rank-strip-cells.is-up .rank-cell.is-before { background: var(--aggregate-grey); }
 .rank-year.is-mark > span { color: var(--primary); font-weight: 700; }
 .rank-year.is-mark > span::before { content: ""; position: absolute; bottom: 100%; left: calc(50% - 1px); width: 2px; height: 6px; background: var(--primary); }
 .rank-year.is-first.is-mark > span::before { left: 0; }

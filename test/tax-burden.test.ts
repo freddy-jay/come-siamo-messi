@@ -131,7 +131,12 @@ void test("Domanda 2: gli anni sotto l'UE-27 si contano sui soli anni con tutti 
   const texts = must(taxBurdenTexts(italian, "it-IT", data), "scritte");
   const lastGap = must(must(gaps.at(-1), "ultimo anno").gap, "ultima distanza");
   const size = `${Math.abs(lastGap).toFixed(1).replace(".", ",")}\u00a0€`;
-  assert.equal(texts["tax-history-last-gap"], lastGap === 0 ? "come l’UE" : lastGap > 0 ? `${size} in più dell’UE` : `${size} in meno dell’UE`);
+  const lastYear = must(gaps.at(-1), "ultimo anno").year;
+  assert.equal(
+    texts["tax-history-last-gap"],
+    `${lastYear}: ${lastGap === 0 ? "come l’UE" : lastGap > 0 ? `${size} in più dell’UE` : `${size} in meno dell’UE`}`,
+    "il capo dice il suo anno"
+  );
   assert.deepEqual([small.total, small.below, small.last, small.italyOnly], [2, 1, 1, [2]], "alla pari non è sotto, l'anno senza UE-27 non conta");
   assert.equal(small.aboveSince, null, "nell'ultimo anno comune l'Italia è sotto: nessun «sempre sopra»");
   // «Dal … è sempre sopra»: il primo degli ultimi anni di fila strettamente sopra; alla pari interrompe.

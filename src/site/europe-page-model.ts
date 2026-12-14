@@ -338,12 +338,14 @@ function beforeNote(t: Translate, history: HistoryFigures): string {
     : t`Dal ${first} al ${last} era sotto in ${history.belowBefore} anni su ${count}.`;
 }
 
-// I due capi delle colonne degli anni: la distanza dall'UE a parole sopra la prima e l'ultima colonna. Gli
+// I due capi delle colonne degli anni: l'anno e la distanza dall'UE a parole sopra la prima e l'ultima colonna. Gli
 // anni sotto le colonne li scrive src/site/gap-columns.ts insieme alle colonne.
 function historyEnds(t: Translate, words: ComeVaWords, gaps: readonly YearGap[]): Record<string, string> {
+  // Con l'anno davanti: senza, chi legge prendeva la scritta di destra per la colonna più alta.
   const end = (item: YearGap | undefined): string => {
     const gap = item?.gap ?? null;
-    return gap === null ? "" : gap === 0 ? t`come l’UE` : gapWords(t, words, gap);
+    if (item === undefined || gap === null) return "";
+    return t`${item.year}: ${gap === 0 ? t`come l’UE` : gapWords(t, words, gap)}`;
   };
   return {
     "eu-history-first-gap": end(gaps[0]),

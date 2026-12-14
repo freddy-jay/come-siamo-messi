@@ -1228,6 +1228,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Le entrate bastano per le spese?": "Does revenue cover spending?",
 
   "{0} · {1}": "{0} · {1}",
+  "{0}: {1}": "{0}: {1}",
   "In che forma è il debito? Fine {0}": "What form does the debt take? End of {0}",
   "Con quale durata è emesso il debito? Fine {0}": "What maturity is the debt issued with? End of {0}",
   "Interessi passivi di tutta la pubblica amministrazione, anno per anno": "Interest payable by all general government, year by year",

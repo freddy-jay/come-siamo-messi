@@ -37,8 +37,8 @@ void test("rankBarWidths e rankBarClass: i nomi che build-leads scrive nell'HTML
   assert.equal(rankBarClass(-3, false), "rank-bar is-negative");
 });
 
-// L'anno in cui l'Italia passa sopra l'UE: scritto sotto la sua colonna, le colonne prima in grigio, e gli
-// anni vicini tolti perché le scritte non si accavallino.
+// L'anno in cui l'Italia passa sopra l'UE: scritto sotto la sua colonna, gli anni vicini tolti perché le
+// scritte non si accavallino, e il colore che dice solo il segno, anche prima della svolta.
 void test("gapColumnsMarkup e yearTicks segnano l'anno della svolta", () => {
   const gaps = Array.from({ length: 16 }, (_, index) => ({ year: String(2010 + index), gap: index < 2 ? -0.5 : 1 }));
   const ticks = yearTicks(gaps, "2012");
@@ -47,7 +47,7 @@ void test("gapColumnsMarkup e yearTicks segnano l'anno della svolta", () => {
   assert.equal(ticks.at(-1), "2025", "l'ultimo anno resta");
   const markup = must(gapColumnsMarkup(gaps, "2012"), "colonne");
   assert.match(markup, /class="rank-year is-mark"><span>2012<\/span>/);
-  assert.equal((markup.match(/is-before/g) ?? []).length, 2, "le colonne degli anni prima della svolta non sono in primario");
-  assert.equal(gapColumnsMarkup(gaps)?.includes("is-before"), false, "senza svolta nessuna colonna spenta");
+  assert.equal(markup.includes("is-before"), false, "una colonna sopra la riga è blu anche prima della svolta");
+  assert.equal((markup.match(/rank-cell is-answer/g) ?? []).length, gaps.length, "ogni colonna sopra la riga è nel colore della risposta");
   assert.deepEqual(yearTicks(gaps), yearTicks(gaps, null));
 });

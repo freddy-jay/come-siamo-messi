@@ -50,22 +50,15 @@ export function yearTicks(gaps: readonly YearGap[], mark: string | null = null):
 }
 
 // Le due file di colonne, sopra e sotto lo zero, e sotto la fila degli anni: i valori di tutti gli anni
-// stanno nella tabella dei dettagli. Con `since` (il primo anno della corsa sopra lo zero fino all'ultimo
-// anno) le colonne sopra lo zero degli anni prima restano grigie (.is-before) e l'anno della svolta è
-// scritto e segnato sotto la sua colonna (.is-mark): il blu resta per il fatto che la pagina insegna.
+// stanno nella tabella dei dettagli. Il colore dice il segno: blu sopra la riga, grigio sotto, per ogni
+// anno. Con `since` (il primo anno della corsa sopra lo zero fino all'ultimo anno) l'anno della svolta è
+// scritto e segnato sotto la sua colonna (.is-mark). Una colonna sopra la riga ma grigia, prima della
+// svolta, fermava due lettori su sette: la leggevano come un anno sotto l'UE.
 // null se non c'è nessuna distanza da disegnare.
 export function gapColumnsMarkup(gaps: readonly YearGap[], since: string | null = null): string | null {
   const columns = signedColumns(gaps.map(item => item.gap));
   if (columns === null) return null;
-  const from =
-    since === null
-      ? 0
-      : Math.max(
-          0,
-          gaps.findIndex(item => item.year === since)
-        );
-  const cells = (heights: readonly string[], name: string, early = ""): string =>
-    heights.map((height, index) => `<li class="${index < from && early !== "" ? `${name} ${early}` : name}" style="height:${height}"></li>`).join("");
+  const cells = (heights: readonly string[], name: string): string => heights.map(height => `<li class="${name}" style="height:${height}"></li>`).join("");
   const last = gaps.length - 1;
   const years = yearTicks(gaps, since)
     .map((year, index) => {
@@ -75,7 +68,7 @@ export function gapColumnsMarkup(gaps: readonly YearGap[], since: string | null 
     })
     .join("");
   return (
-    `<ol class="rank-strip-cells is-up" style="height:${columns.up}" aria-hidden="true">${cells(columns.rises, "rank-cell is-answer", "is-before")}</ol>` +
+    `<ol class="rank-strip-cells is-up" style="height:${columns.up}" aria-hidden="true">${cells(columns.rises, "rank-cell is-answer")}</ol>` +
     `<ol class="rank-strip-cells is-down" aria-hidden="true">${cells(columns.falls, "rank-cell")}</ol>` +
     `<ol class="rank-strip-cells is-years" aria-hidden="true">${years}</ol>`
   );

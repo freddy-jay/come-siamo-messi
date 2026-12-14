@@ -1675,7 +1675,11 @@ check(
     });
     const words = (gap: number | null | undefined): string =>
       gap == null ? "" : gap === 0 ? "come l’UE" : `${prfEuro(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`;
-    assert.deepEqual((await strip.locator(".rank-strip-ends > span").allInnerTexts()).map(norm), [words(gaps[0]), words(gaps.at(-1))]);
+    assert.deepEqual(
+      (await strip.locator(".rank-strip-ends > span").allInnerTexts()).map(norm),
+      [`${year(first)}: ${words(gaps[0])}`, `${year(lastBoth)}: ${words(gaps.at(-1))}`],
+      "ogni capo dice il suo anno"
+    );
     assert.equal(await card.locator("#tax-history-chart svg, #tax-history-chart canvas").count(), 0, "nessun grafico a linee: colonne in HTML");
     const rows = card.locator('[data-tax-table="history"] tbody tr');
     assert.equal(await rows.count(), TAX_YEARS.length, "un anno per riga, tutti");

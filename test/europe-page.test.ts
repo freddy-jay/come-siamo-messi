@@ -265,8 +265,8 @@ void test("Domanda 3: sempre sopra, sopra da un anno, non più sopra; la frase s
   // L'UE-27 comincia dopo: gli anni senza il suo dato non entrano nel conto, e i dettagli lo dicono.
   const late = texts([60, 39, 52], [null, 40, 41]);
   assert.equal(late["eu-history-label"], "Italia e UE, dal 2016 al 2017");
-  assert.equal(late["eu-history-first-gap"], "1,0\u00a0€ in meno dell’UE");
-  assert.equal(late["eu-history-last-gap"], "11,0\u00a0€ in più dell’UE");
+  assert.equal(late["eu-history-first-gap"], "2016: 1,0\u00a0€ in meno dell’UE");
+  assert.equal(late["eu-history-last-gap"], "2017: 11,0\u00a0€ in più dell’UE");
   assert.equal(late["eu-history-note"], "Nel 2016 era sotto.");
   assert.match(must(late["eu-history-missing"], "dettagli"), /^L’UE-27 ha il dato dal 2016: gli anni prima hanno solo il dato dell’Italia/);
   const figures = must(historyFigures(withHistory(2015, [60, 39, 52], [null, 40, 41])), "storia");
