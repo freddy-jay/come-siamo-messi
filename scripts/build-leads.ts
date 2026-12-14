@@ -71,7 +71,7 @@ import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
-import { wealthRealTexts, wealthClasses, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
+import { wealthRealTexts, wealthClasses, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
@@ -283,8 +283,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
-  ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
-  ...wealthLeads((_t, _locale, data) => wealthWidths(data))
+  ...regionsLeads((_t, _locale, data) => regionsWidths(data))
 };
 
 // Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni e di
@@ -296,7 +295,8 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
   ...comeVaLeads((_t, _locale, data) => labourHeights(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
-  ...incomeLeads((_t, _locale, data) => incomeHeights(data))
+  ...incomeLeads((_t, _locale, data) => incomeHeights(data)),
+  ...wealthLeads((_t, _locale, data) => wealthHeights(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

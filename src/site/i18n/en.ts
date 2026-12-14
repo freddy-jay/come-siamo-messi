@@ -13,9 +13,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The inflation-adjusted comparison runs to {0}: from {1}\u00a0euros in {2} to {3}\u00a0euros in {4}, all in {5}\u00a0euros.",
   "Calcolo del portale: patrimonio dell’anno × indice dei prezzi del {0} ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.":
     "Portal calculation: wealth in the year × the {0} price index ÷ the index for that year. We use ISTAT’s annual average consumer price index to compare purchasing power; it does not measure house price changes. Wealth is measured at year end.",
-  "Euro dell’anno": "Current euros",
-  "Euro del {0}": "{0}\u00a0euros",
-  "Indice annuo dei prezzi non disponibile per questo anno.": "Annual price index unavailable for this year.",
 
   "Differenza complessiva: {0}\u00a0miliardi di euro.": "Overall difference: {0}\u00a0billion euros.",
   "Entrate previste e riscosse, {0}": "Forecast and collected revenue, {0}",
@@ -39,14 +36,6 @@ export const EN: Readonly<Record<string, string>> = {
     " The historical series reports {0} for the same year: it is a separate Eurostat publication from this breakdown.",
   "Caso Eurostat, {0}: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.":
     "Eurostat case, {0}: a single person with no children earning 100% of the average wage, in the tax model used by the European Commission to compare countries. The site scales these amounts to 100 euros to show the shares.",
-  "{0}% delle famiglie": "{0}% of households",
-  "Soglia del 10% più ricco, {0}": "Threshold for the richest 10%, {0}",
-  "Da questa cifra in su c’è il 10% delle famiglie con il patrimonio netto più alto. La prima soglia separa il 20% con il patrimonio più basso.":
-    "At and above this amount are the 10% of households with the highest net wealth. The first threshold separates the 20% with the lowest wealth.",
-  "Sotto la soglia del 20% la Banca d’Italia non pubblica altre soglie: non si può dire di più. Un patrimonio negativo, con debiti più grandi dei beni, sta qui.":
-    "Below the 20% threshold, Banca d’Italia publishes no further thresholds: we cannot be more precise. Negative wealth, with debts exceeding assets, belongs here.",
-  "Sopra la soglia del 90% la Banca d’Italia non pubblica altre soglie: non si può dire di più.":
-    "Above the 90% threshold, Banca d’Italia publishes no further thresholds: we cannot be more precise.",
   "Confronto precedente non disponibile": "Previous comparison unavailable",
   "Variazione non disponibile": "Change unavailable",
   "Quota non disponibile": "Share unavailable",
@@ -1584,33 +1573,6 @@ export const EN: Readonly<Record<string, string>> = {
     "At the end of {0}, half of Italian households had net wealth of up to {1}, the other half from there up.",
   "Nel {0} trimestre {1}, metà delle famiglie italiane aveva un patrimonio netto fino a {2}, l’altra metà da lì in su.":
     "In the {0} quarter of {1}, half of Italian households had net wealth of up to {2}, the other half from there up.",
-  "Patrimonio netto mediano per famiglia, {0}": "Median net wealth per household, {0}",
-  "Mediana e media del patrimonio netto per famiglia, {0}, euro": "Median and mean net wealth per household, {0}, euros",
-  "Il valore più basso della serie è del {0}: {1}.": "The lowest value in the series is from {0}: {1}.",
-  "Euro correnti, non corretti per l’inflazione.": "Current euros, not adjusted for inflation.",
-  "Patrimonio netto mediano, dal {0} al {1}": "Median net wealth, from {0} to {1}",
-  "È il primo anno della serie. {0} {1}": "It is the first year of the series. {0} {1}",
-  "Da {0} a {1}: la differenza è un calcolo del portale. {2} {3}": "From {0} to {1}: the difference is a portal calculation. {2} {3}",
-  "Patrimonio netto mediano per famiglia, dal {0} al {1}": "Median net wealth per household, from {0} to {1}",
-  "Nel {0} il 10% più ricco aveva {1}.": "In {0} the richest 10% held {1}.",
-  "Quota del patrimonio netto di tutte le famiglie che ha il 10% più ricco, {0}": "Share of the net wealth of all households held by the richest 10%, {0}",
-  "La metà meno ricca ne aveva {0}; il 40% in mezzo {1}, cioè 100 meno le due quote pubblicate: calcolo del portale.{2}":
-    "The less wealthy half held {0}; the middle 40% {1}, that is 100 minus the two published shares: a portal calculation.{2}",
-  "Quote del patrimonio netto di tutte le famiglie, {0}, per cento": "Shares of the net wealth of all households, {0}, percent",
-
-  "Le sette soglie pubblicate, patrimonio netto per famiglia, {0}": "The seven published thresholds, net wealth per household, {0}",
-  "{0} ({1})": "{0} ({1})",
-  "Le soglie non dicono in che punto dell’intervallo: fra l’una e l’altra la Banca d’Italia non pubblica altro, e il portale non stima una posizione.":
-    "The thresholds do not say where in the interval: Banca d’Italia publishes nothing else between them, and the portal does not estimate a position.",
-  "Sotto la soglia {0}": "Below threshold {0}",
-  "Nel 20% delle famiglie con il patrimonio netto più basso, {0}.": "Among the 20% of households with the lowest net wealth, {0}.",
-
-  "Esattamente la soglia {0}": "Exactly threshold {0}",
-  "Il {0}% delle famiglie ha un patrimonio netto fino a questa cifra, {1}.": "{0}% of households have net wealth up to this amount, {1}.",
-  "Fra la soglia {0} e la soglia {1}": "Between threshold {0} and threshold {1}",
-  "Fra il {0}% e il {1}% delle famiglie ha un patrimonio netto più basso, {2}.": "Between {0}% and {1}% of households have lower net wealth, {2}.",
-  "Sopra la soglia {0}": "Above threshold {0}",
-  "Nel 10% delle famiglie con il patrimonio netto più alto, {0}.": "Among the 10% of households with the highest net wealth, {0}.",
 
   "dal {0} al {1}": "from {0} to {1}",
   "Patrimonio netto mediano e medio per famiglia, {0}, dal più recente, in euro correnti come pubblicati dalla Banca d’Italia. Il rapporto fra media e mediana è un calcolo del portale.":
@@ -1621,15 +1583,9 @@ export const EN: Readonly<Record<string, string>> = {
   "40% in mezzo (calcolo del portale)": "Middle 40% (portal calculation)",
   "Soglie del patrimonio netto per famiglia pubblicate dalla Banca d’Italia, dal periodo più recente, in euro correnti. Fra p20 e p40 la fonte non pubblica una soglia.":
     "Household net wealth thresholds published by Banca d’Italia, most recent period first, in current euros. Between p20 and p40 the source publishes no threshold.",
-  "Patrimonio netto mediano per famiglia, anno per anno": "Median net wealth per household, year by year",
-  "mediana non pubblicata dalla Banca d’Italia per quell’anno": "median not published by Banca d’Italia for that year",
-  "Scrivi il patrimonio netto della tua famiglia, anche zero o negativo, per vedere fra quali soglie pubblicate cade.":
-    "Type your household’s net wealth, even zero or negative, to see between which published thresholds it falls.",
   "Questo non è un importo: scrivi solo cifre, per esempio 150.000 oppure −5.000.": "This is not an amount: type digits only, for example 150,000 or −5,000.",
   "Non è stato possibile caricare le soglie della Banca d’Italia: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
     "Banca d’Italia’s thresholds could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details.",
-  "La media di questo periodo non è pubblicata.": "The mean for this period is not published.",
-  "La media è {0}: circa {1} volte la mediana, calcolo del portale.": "The mean is {0}: about {1} times the median, a portal calculation.",
   "T{0}\u00a0{1}": "Q{0}\u00a0{1}",
   "Quanto resta nel carrello da 100 euro di costo del lavoro?": "How much of €100 in labour cost ends up in the basket?",
   "Da 100 euro di costo del lavoro ai beni nel carrello, nel caso Eurostat dello stipendio medio: contributi, imposta sul reddito, IVA e accise, e cinque panieri a confronto. Dati Eurostat e Commissione europea.":
@@ -2042,5 +1998,29 @@ export const EN: Readonly<Record<string, string>> = {
   "Chi ha dichiarato meno di {0}\u00a0euro": "People who reported less than {0}\u00a0euros",
   "Chi ha dichiarato oltre {0}\u00a0euro": "People who reported over {0}\u00a0euros",
   "Chi ha dichiarato tra {0} e {1}\u00a0euro": "People who reported between {0} and {1}\u00a0euros",
-  "{0} vengono da loro": "{0} come from them"
+  "{0} vengono da loro": "{0} come from them",
+  "Fine {0}: metà delle famiglie aveva fino a": "End of {0}: half of households had up to",
+  "{0}: metà delle famiglie aveva fino a": "{0}: half of households had up to",
+  "Metà delle famiglie aveva fino a: dal {0} al {1}": "Half of households had up to: from {0} to {1}",
+  "40% in mezzo": "Middle 40%",
+  "{0}: al 10% più ricco delle famiglie, ogni 100 euro di patrimonio": "{0}: to the richest 10% of households, out of every 100 euros of wealth",
+  "Patrimonio netto a metà delle famiglie (mediana), {0}, dal più recente, in euro correnti come pubblicati dalla Banca d’Italia.":
+    "Net wealth at the middle of households (median), {0}, most recent first, in current euros as published by Banca d’Italia.",
+  "Patrimonio netto a metà delle famiglie (mediana), {0}, dal più recente: in euro correnti come pubblicati dalla Banca d’Italia e in euro del {1}, tolti gli aumenti dei prezzi, calcolo del portale con l’indice ISTAT.":
+    "Net wealth at the middle of households (median), {0}, most recent first: in current euros as published by Banca d’Italia and in {1}\u00a0euros, with price increases removed, a portal calculation with the ISTAT index.",
+  "Tolti gli aumenti dei prezzi (euro del {0})": "Price increases removed ({0}\u00a0euros)",
+  "Scrivi il patrimonio netto della tua famiglia, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.":
+    "Enter your household’s net wealth, zero or negative too. It stays on this page: it is not sent or saved.",
+  "In euro di ogni anno": "In each year’s euros",
+  "{0} famiglie su 100 hanno di più.": "{0} households out of 100 have more.",
+  "La tua è fra le altre {0}: hanno fino a {1}.": "Yours is among the other {0}: they have up to {1}.",
+  "{0} famiglie su 100 hanno fino a questa cifra. Le altre {1} hanno di più.": "{0} households out of 100 have up to this amount. The other {1} have more.",
+  "{0} famiglie su 100 hanno meno. {1} hanno di più.": "{0} households out of 100 have less. {1} have more.",
+  "In mezzo ce ne sono {0}, con la tua: hanno da {1} a {2}.": "In between there are {0}, yours included: they have from €{1} to {2}.",
+  "{0} famiglie su 100 hanno meno.": "{0} households out of 100 have less.",
+  "La tua è fra le altre {0}: hanno oltre {1}.": "Yours is among the other {0}: they have over {1}.",
+  "Metà delle famiglie aveva fino a: {0}": "Half of households had up to: {0}",
+  "La cifra sotto cui sta metà delle famiglie, anno per anno": "The amount half of households stay under, year by year",
+  "Metà delle famiglie aveva fino a": "Half of households had up to",
+  "mediana non pubblicata dalla Banca d’Italia per quell’anno": "median not published by Banca d’Italia for that year"
 };

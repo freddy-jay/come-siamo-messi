@@ -3,7 +3,6 @@
 // modelli del sito, così un errore del sito non si copia nel test. Le attese che il documento dice
 // «(da confermare)» stanno in toConfirm(); la parte ferma dello stesso codice resta in check().
 import assert from "node:assert/strict";
-import { assertComposition } from "./composition-geometry.ts";
 import { readFile } from "node:fs/promises";
 import type { Locator, Page } from "playwright";
 import {
@@ -940,9 +939,9 @@ check(run, "EUR-33", "nelle schede chiuse niente «% del PIL», «punti», «UE-
 });
 
 // ─── RIC: /ricchezza ─────────────────────────────────────────────────────────────────────────
-// /ricchezza sul modello A2 (consegna in docs/design/developer-handoff, «Ricchezza»): la mediana del
-// patrimonio netto, la mediana dal 2010, la quota del 10% più ricco e la ricerca dell'intervallo fra le
-// soglie pubblicate, senza percentile interpolato. Le attese si rifanno qui da wealth.json, senza
+// /ricchezza su «Il dato parla da sé» (14 dicembre 2026): la mediana del patrimonio netto su una fila di
+// 100 famiglie, la mediana dal 2010 su una linea, i 100 euro di patrimonio divisi fra tre gruppi e la
+// ricerca dell'intervallo fra le soglie pubblicate, senza percentile interpolato. Le attese si rifanno qui da wealth.json, senza
 // src/site/wealth-model.ts. Ritirati con il modello A2: RIC-05, RIC-07, RIC-08, RIC-09, RIC-12…RIC-18,
 // RIC-20, RIC-22…RIC-25.
 
@@ -953,7 +952,6 @@ const WEALTH_LATEST = must(
 );
 const WEALTH_YEAR = WEALTH_LATEST.year;
 const WEALTH_MEDIAN = must(WEALTH_LATEST.medianWealth, "mediana");
-const WEALTH_MEAN = must(WEALTH_LATEST.meanWealth, "media");
 const WEALTH_THRESHOLDS = must(wealth.thresholds.at(-1), "soglie");
 const WEALTH_FIRST = must(
   wealth.series.find(row => row.medianWealth !== null),
@@ -996,14 +994,18 @@ check(run, "RIC-02", "la prima frase dice la mediana del patrimonio netto, con i
   const page = await open(WEALTH_PATH);
   assert.equal(plain(await page.locator("#ricchezza-intro-answer").innerText()), WEALTH_LEAD);
   assert.equal(plain(await page.locator('#mediana [data-lead="wealth-median-value"]').innerText()), euros(WEALTH_MEDIAN));
-  assert.equal(plain(await page.locator('[data-lead="wealth-threshold-p50"]').innerText()), euros(WEALTH_THRESHOLDS.p50), "la soglia p50 è la stessa mediana");
-  assert.equal(WEALTH_THRESHOLDS.p50, WEALTH_MEDIAN);
+  assert.equal(
+    plain(await page.locator('#mediana [data-lead="wealth-median-low"]').innerText()),
+    `fino a ${euros(WEALTH_MEDIAN)}`,
+    "la fila ripete la mediana"
+  );
+  assert.equal(WEALTH_THRESHOLDS.p50, WEALTH_MEDIAN, "la soglia p50 è la stessa mediana");
 });
 
 check(
   run,
   "RIC-03",
-  "h1 e frase prima di ogni comando; nessun «Come pubblicato / Rivalutato a oggi»; la cifra della prima domanda sta sopra le barre",
+  "h1 e frase prima di ogni comando; nessun «Come pubblicato / Rivalutato a oggi»; la cifra della prima domanda sta sopra la fila delle 100 famiglie",
   async ({ open }) => {
     const page = await open(WEALTH_PATH);
     assert.equal(await page.locator("#value-mode-switch, [data-value-mode]").count(), 0, "la pagina non rivaluta");
@@ -1014,12 +1016,15 @@ check(
         h1: top("main h1"),
         lead: top("#ricchezza-intro-answer"),
         figure: top('#mediana [data-lead="wealth-median-value"]'),
-        bars: top("#mediana .bar-rows"),
+        bars: top("#mediana .rank-strip"),
         control: firstControl?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY
       };
     });
     assert.ok(order.h1 < order.lead && order.lead < order.control, JSON.stringify(order));
-    assert.ok(order.figure < order.bars, "la cifra prima delle barre");
+    assert.ok(order.figure >= 0 && order.figure < order.bars, "la cifra prima della fila");
+    assert.equal(await page.locator("#mediana .rank-cell").count(), 10, "dieci quadratini da dieci famiglie");
+    assert.equal(await page.locator("#mediana .rank-cell.is-answer").count(), 5, "colorata la metà con meno patrimonio");
+    assert.equal(await page.locator("main :is(.bar-row, .card-callout, .card-caption)").count(), 0, "nessuna barra, nessun riquadro di testo sotto un disegno");
   }
 );
 
@@ -1044,38 +1049,54 @@ check(
   }
 );
 
-check(run, "RIC-06", "la quota del 10% più ricco è la stessa nella risposta e nella sua riga; le tre righe sommano 100", async ({ open }) => {
-  const page = await open(WEALTH_PATH);
-  const answer = plain(await page.locator('[data-lead="wealth-top-value"]').innerText());
-  assert.equal(answer, `${italian(WEALTH_TOP, 1)}%`);
-  assert.equal(plain(await page.locator('[data-lead="wealth-share-top"]').innerText()), answer);
-  const middle = Math.round((100 - WEALTH_TOP - WEALTH_BOTTOM) * 10) / 10;
-  assert.equal(plain(await page.locator('[data-lead="wealth-share-bottom"]').innerText()), `${italian(WEALTH_BOTTOM, 1)}%`);
-  assert.equal(plain(await page.locator('[data-lead="wealth-share-middle"]').innerText()), `${italian(middle, 1)}%`);
-  assert.match(plain(await page.locator("#concentrazione .bar-rows").innerText()), /40% in mezzo, calcolo del portale/);
-  await assertComposition(page.locator("#concentrazione .bar-rows"), 100, [WEALTH_BOTTOM, middle, WEALTH_TOP]);
-});
+check(
+  run,
+  "RIC-06",
+  "su 100 euro di patrimonio, la parte del 10% più ricco è la stessa nella risposta e nella sua fascia; le tre fasce sommano 100 e sono alte quanto la loro parte",
+  async ({ open }) => {
+    const page = await open(WEALTH_PATH);
+    const answer = plain(await page.locator('[data-lead="wealth-top-value"]').innerText());
+    assert.equal(answer, `${italian(WEALTH_TOP, 1)} €`);
+    const middle = Math.round((100 - WEALTH_TOP - WEALTH_BOTTOM) * 10) / 10;
+    const shares = { top: WEALTH_TOP, middle, bottom: WEALTH_BOTTOM } as const;
+    const box = page.locator("#concentrazione .treemap-side");
+    await box.scrollIntoViewIfNeeded();
+    await settle(page);
+    const total = await box.evaluate(node => node.getBoundingClientRect().height);
+    for (const tile of ["top", "middle", "bottom"] as const) {
+      assert.equal(plain(await page.locator(`[data-lead="wealth-tile-${tile}-value"]`).innerText()), `${italian(shares[tile], 1)} €`, tile);
+      const height = await page.locator(`[data-lead-height="wealth-tile-${tile}"]`).evaluate(node => node.getBoundingClientRect().height);
+      assert.ok(Math.abs((height / total) * 100 - shares[tile]) < 1.5, `${tile}: alta ${Math.round((height / total) * 100)} su 100, attesa ${shares[tile]}`);
+    }
+    assert.ok(Math.abs(WEALTH_TOP + middle + WEALTH_BOTTOM - 100) < 0.05, "le tre parti sommano 100");
+    assert.equal(await page.locator("#concentrazione .treemap-tile.is-answer").count(), 1, "una sola fascia nel colore della risposta");
+    assert.match(plain(await page.locator("#concentrazione .treemap-total").innerText()), /^Il riquadro intero sono 100 euro/);
+    // Che il 40% in mezzo è un calcolo del portale lo dicono i dettagli della scheda.
+    assert.match(
+      plain((await page.locator("#concentrazione .card-details-body").first().textContent()) ?? ""),
+      /il portale la calcola come 100 meno le due quote pubblicate/
+    );
+  }
+);
 
 check(
   run,
   "RIC-10",
-  "sotto la prima soglia e sopra l'ultima nessuna posizione più fine: la ricerca dice solo nel 20% meno ricco o nel 10% più ricco",
+  "sotto la prima soglia e sopra l'ultima nessuna posizione più fine: la ricerca dice solo fra le 20 famiglie con meno patrimonio o fra le 10 con più",
   async ({ open }) => {
     const page = await open(WEALTH_PATH);
+    const lit = async (): Promise<readonly number[]> =>
+      page.locator("#wealth-line .rank-cell").evaluateAll(cells => cells.flatMap((cell, index) => (cell.classList.contains("is-answer") ? [index + 1] : [])));
     const below = await typeWealth(page, "0");
-    assert.match(below, /^Sotto la soglia 20% delle famiglie \(/, below);
-    assert.match(below, /Nel 20% delle famiglie con il patrimonio netto più basso/);
-    assert.ok(below.includes(euros(WEALTH_THRESHOLDS.p20)), "il limite inferiore pubblicato resta visibile");
-    assert.match(below, /non si può dire di più/);
+    assert.equal(below, `80 famiglie su 100 hanno di più. La tua è fra le altre 20: hanno fino a ${italian(WEALTH_THRESHOLDS.p20, 0)} euro.`);
+    assert.deepEqual(await lit(), [1, 2], "accesi i due quadratini delle 20 famiglie con meno patrimonio");
     const negative = await typeWealth(page, "\u221215.000");
-    assert.match(negative, /^Sotto la soglia 20% delle famiglie/, "un patrimonio negativo sta sotto p20");
+    assert.equal(negative, below, "un patrimonio negativo sta sotto p20");
     const above = await typeWealth(page, "800.000");
     assert.ok(800_000 > WEALTH_THRESHOLDS.p90, "800.000 € sta sopra la soglia p90 dello snapshot");
-    assert.match(above, /^Sopra la soglia 90% delle famiglie \(/, above);
-    assert.match(above, /Nel 10% delle famiglie con il patrimonio netto più alto/);
-    assert.ok(above.includes(euros(WEALTH_THRESHOLDS.p90)), "il limite superiore pubblicato resta visibile");
-    assert.match(above, /non si può dire di più/);
-    for (const result of [below, negative, above]) assert.doesNotMatch(result, /\bp(?:20|40|50|60|70|80|90)\b/, "nessun codice di percentile nella risposta");
+    assert.equal(above, `90 famiglie su 100 hanno meno. La tua è fra le altre 10: hanno oltre ${italian(WEALTH_THRESHOLDS.p90, 0)} euro.`);
+    assert.deepEqual(await lit(), [10], "acceso l'ultimo quadratino");
+    for (const result of [below, above]) assert.doesNotMatch(result, /circa|\bp(?:20|40|50|60|70|80|90)\b/, "nessun codice di percentile nella risposta");
   }
 );
 
@@ -1085,6 +1106,7 @@ check(run, "RIC-11", "svuotando il campo non c'è risposta: la scheda chiede di 
   const empty = await typeWealth(page, "");
   assert.match(empty, /^Scrivi il patrimonio netto della tua famiglia/);
   assert.equal(await page.locator("#wealth-amount").getAttribute("aria-invalid"), "false");
+  assert.equal(await page.locator("#wealth-line .rank-cell.is-answer").count(), 0, "nessun quadratino resta acceso");
 });
 
 check(run, "RIC-19", "su una pagina appena aperta premere EN non porta parametri e la pagina inglese resta in cima", async ({ open }) => {
@@ -1104,45 +1126,55 @@ check(run, "RIC-21", "la frase in cima non promette («Qui puoi vedere…»)", a
 check(
   run,
   "RIC-26",
-  "«patrimonio netto», «mediana» e «media» hanno la spiegazione e il collegamento al vocabolario la prima volta che compaiono",
+  "«patrimonio netto» è spiegato in cima con il collegamento al vocabolario; «mediana» e «media» hanno il loro nei dettagli della prima domanda, non nelle schede chiuse",
   async ({ open }) => {
     const page = await open(WEALTH_PATH);
-    assert.match(plain(await page.locator(".home-source").innerText()), /patrimonio netto è quello che una famiglia possiede .* meno mutui e altri debiti/);
-    const callout = plain(await page.locator("#mediana .card-callout").innerText());
-    assert.match(callout, /La mediana: quanto ha la famiglia che sta a metà della fila\. La media: quanto avrebbe ogni famiglia/);
+    const source = plain(await page.locator(".home-source").innerText());
+    assert.match(source, /patrimonio netto è quello che una famiglia possiede \(case, conti, risparmi\) meno i debiti\. Non è il reddito\./);
+    assert.match(source, /Sono stime della Banca d’Italia: possono essere riviste\./);
     for (const word of ["ricchezza-netta", "mediana", "media"])
       assert.equal(await page.locator(`main a.term-link[href="/vocabolario#${word}"]`).count(), 1, word);
-    assert.match(
-      plain(await page.locator('[data-lead="wealth-median-note"]').innerText()),
-      new RegExp(`La media è ${italian(WEALTH_MEAN, 0)} euro: circa \\d,\\d volte la mediana, calcolo del portale`)
-    );
+    assert.equal(await page.locator('.home-source a.term-link[href="/vocabolario#ricchezza-netta"]').count(), 1);
+    for (const word of ["mediana", "media"]) assert.equal(await page.locator(`#mediana-dettagli a.term-link[href="/vocabolario#${word}"]`).count(), 1, word);
+    const closed = plain(await page.locator("main").innerText());
+    assert.doesNotMatch(closed, /\bmediana\b|\bmedia\b|sperimentali/i, "nelle schede chiuse niente «mediana», «media» né «sperimentali»");
+    assert.match(plain((await page.locator("#mediana-dettagli").textContent()) ?? ""), /classifica queste statistiche come sperimentali/);
   }
 );
 
 check(
   run,
   "RIC-27",
-  "la ricerca dà l'intervallo ufficiale fra due soglie, senza «circa» né un percentile stimato; un patrimonio uguale a una soglia è quella soglia",
+  "la ricerca dà l'intervallo ufficiale fra due soglie, senza «circa» né un percentile stimato, e accende i suoi quadratini; un patrimonio uguale a una soglia è quella soglia",
   async ({ open }) => {
     const page = await open(WEALTH_PATH);
+    const lit = async (): Promise<readonly number[]> =>
+      page.locator("#wealth-line .rank-cell").evaluateAll(cells => cells.flatMap((cell, index) => (cell.classList.contains("is-answer") ? [index + 1] : [])));
     const between = await typeWealth(page, italian(WEALTH_THRESHOLDS.p40 + 1_000, 0));
     assert.equal(
       between,
-      `Fra la soglia 40% delle famiglie (${euros(WEALTH_THRESHOLDS.p40)}) e la soglia 50% delle famiglie (${euros(WEALTH_THRESHOLDS.p50)}) Fra il 40% e il 50% delle famiglie ha un patrimonio netto più basso, 1° trimestre ${WEALTH_YEAR}. Le soglie non dicono in che punto dell’intervallo: fra l’una e l’altra la Banca d’Italia non pubblica altro, e il portale non stima una posizione.`
+      `40 famiglie su 100 hanno meno. 50 hanno di più. In mezzo ce ne sono 10, con la tua: hanno da ${italian(WEALTH_THRESHOLDS.p40, 0)} a ${italian(WEALTH_THRESHOLDS.p50, 0)} euro.`
     );
     assert.doesNotMatch(between, /circa|\bp(?:20|40|50|60|70|80|90)\b/);
+    assert.deepEqual(await lit(), [5], "acceso il quinto quadratino, fra la soglia delle 40 e quella delle 50 famiglie");
+    assert.equal(await page.locator("#wealth-search-result .rank-swatch.is-answer").count(), 1, "la riga dice che cosa sono i quadratini accesi");
     const median = await typeWealth(page, italian(WEALTH_MEDIAN, 0));
-    assert.match(median, /^Esattamente la soglia 50% delle famiglie \(/, median);
-    assert.match(median, /Il 50% delle famiglie ha un patrimonio netto fino a questa cifra/);
+    assert.equal(median, "50 famiglie su 100 hanno fino a questa cifra. Le altre 50 hanno di più.");
+    assert.deepEqual(await lit(), [], "su una soglia nessun quadratino: la cifra sta sul confine fra due");
     const gap = await typeWealth(page, italian(WEALTH_THRESHOLDS.p20 + 1, 0));
-    assert.match(gap, /^Fra la soglia 20% delle famiglie .* e la soglia 40% delle famiglie /, "fra p20 e p40 la fonte non pubblica una soglia");
+    assert.match(
+      gap,
+      /^20 famiglie su 100 hanno meno\. 60 hanno di più\. In mezzo ce ne sono 20, con la tua:/,
+      "fra p20 e p40 la fonte non pubblica una soglia"
+    );
+    assert.deepEqual(await lit(), [3, 4]);
   }
 );
 
 check(
   run,
   "RIC-28",
-  "scegliere un anno sulla linea della seconda domanda cambia la risposta (la differenza dal primo anno) e scrive ?anno=; l'ultimo anno non va nell'indirizzo",
+  "scegliere un anno sulla linea della seconda domanda cambia la risposta (dal primo anno a quello scelto) e scrive ?anno=; l'ultimo anno non va nell'indirizzo",
   async ({ open }) => {
     const page = await open(WEALTH_PATH, { width: 1280, height: HEIGHTS[1280] });
     const chart = page.locator('#wealth-history-chart[role="slider"]');
@@ -1151,18 +1183,30 @@ check(
     await page.keyboard.press("Home");
     await settle(page);
     assert.equal(await chart.getAttribute("aria-valuenow"), String(WEALTH_FIRST.year));
-    assert.match(plain(await page.locator('[data-lead="wealth-history-label"]').innerText()), /^Patrimonio netto mediano per famiglia, 2010$/);
+    assert.equal(plain(await page.locator('[data-lead="wealth-history-label"]').innerText()), `Metà delle famiglie aveva fino a: ${WEALTH_FIRST.year}`);
+    assert.equal(plain(await page.locator('[data-lead="wealth-history-value"]').innerText()), euros(must(WEALTH_FIRST.medianWealth, "prima mediana")));
     assert.equal(new URL(page.url()).searchParams.get("anno"), String(WEALTH_FIRST.year));
     const target = 2016;
     for (let step = WEALTH_FIRST.year; step < target; step += 1) await page.keyboard.press("ArrowRight");
     await settle(page);
     const value = must(wealth.series.find(row => row.year === target)?.medianWealth, "mediana 2016");
-    const delta = value - must(WEALTH_FIRST.medianWealth, "prima mediana");
-    assert.equal(plain(await page.locator('[data-lead="wealth-history-value"]').innerText()), `${delta < 0 ? MINUS : "+"}${italian(Math.abs(delta), 0)} €`);
+    assert.equal(
+      plain(await page.locator('[data-lead="wealth-history-label"]').innerText()),
+      `Metà delle famiglie aveva fino a: dal ${WEALTH_FIRST.year} al ${target}`
+    );
+    assert.equal(
+      plain(await page.locator('[data-lead="wealth-history-value"]').innerText()),
+      `Da ${italian(must(WEALTH_FIRST.medianWealth, "prima mediana"), 0)} a ${euros(value)}`
+    );
     assert.equal(new URL(page.url()).searchParams.get("anno"), String(target));
     await page.keyboard.press("End");
     await settle(page);
     assert.equal(new URL(page.url()).searchParams.has("anno"), false, "l'ultimo anno è quello di partenza");
+    assert.equal(
+      plain(await page.locator('[data-lead="wealth-history-value"]').innerText()),
+      `Da ${italian(must(WEALTH_FIRST.medianWealth, "prima mediana"), 0)} a ${euros(WEALTH_MEDIAN)}`,
+      "con l'ultimo anno la risposta torna quella scritta nell'HTML"
+    );
   }
 );
 
@@ -1217,17 +1261,24 @@ toConfirm(run, "RIC-32", "senza wealth.json la ricerca e il grafico dicono che n
   assert.equal(await page.locator("#wealth-search").getAttribute("aria-busy"), null);
 });
 
-check(run, "RIC-33", "patrimonio nominale e corretto per inflazione: anni comuni nella tabella, nessuna stima per il 2026", async ({ open }) => {
-  const page = await open(WEALTH_PATH);
-  const card = page.locator("#storia");
-  assert.match(plain(await card.locator('[data-lead="wealth-real-note"]').innerText()), /Calcolo del portale.*ISTAT.*2025/);
-  const details = card.locator(".chart-panel > details");
-  await details.locator(":scope > summary").click();
-  const headers = await details.locator("th").allInnerTexts();
-  assert.ok(headers.some(text => text.includes("Euro del 2025")));
-  const first = details.locator("tbody tr").filter({ has: page.getByText("2010", { exact: true }) });
-  assert.match(plain(await first.innerText()), /263\.425/);
-  const latest = details.locator("tbody tr").filter({ has: page.getByText("2026", { exact: true }) });
-  assert.match(plain(await latest.innerText()), /Indice annuo dei prezzi non disponibile/);
-  assert.doesNotMatch(plain(await latest.innerText()), /263\.425/);
-});
+check(
+  run,
+  "RIC-33",
+  "patrimonio come pubblicato e tolti gli aumenti dei prezzi: una sola linea sul grafico, le due colonne nella tabella dei dettagli, nessuna stima per il 2026",
+  async ({ open }) => {
+    const page = await open(WEALTH_PATH);
+    const card = page.locator("#storia");
+    assert.equal(await card.locator(".line-key").count(), 0, "una sola linea: nessuna legenda");
+    const details = card.locator("article > details.card-details");
+    await details.locator(":scope > summary").click();
+    assert.match(plain(await details.locator('[data-lead="wealth-real-note"]').innerText()), /Calcolo del portale.*ISTAT.*2025/);
+    const table = details.locator('[data-wealth-table="history"]');
+    const headers = (await table.locator("thead th").allInnerTexts()).map(text => plain(text));
+    assert.deepEqual(headers, ["Periodo", "In euro di ogni anno", "Tolti gli aumenti dei prezzi (euro del 2025)"]);
+    const first = table.locator("tbody tr").filter({ has: page.getByText("2010", { exact: true }) });
+    assert.match(plain(await first.innerText()), /200\.104.*263\.425/);
+    const latest = table.locator("tbody tr").filter({ hasText: "2026" });
+    assert.match(plain(await latest.innerText()), /n\.d\./, "senza indice annuo il 2026 non ha un valore rivalutato");
+    assert.doesNotMatch(plain(await latest.innerText()), /263\.425/);
+  }
+);

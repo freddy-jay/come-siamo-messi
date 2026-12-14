@@ -58,6 +58,12 @@ async function chartYears(chart: Locator): Promise<ChartYears> {
 // vanno dati al grafico sul punto vero, non su una stima.
 async function pointFor(chart: Locator, year: number): Promise<{ readonly x: number; readonly y: number }> {
   await chart.scrollIntoViewIfNeeded();
+  // Un grafico che entra quando arriva in vista (data-reveal, src/site/reveal.ts) resta ritagliato finché
+  // non si è scoperto, e la parte ritagliata non riceve il tocco: si aspetta che sia entrato e fermo.
+  await chart
+    .page()
+    .waitForFunction(element => element instanceof HTMLElement && element.dataset["reveal"] !== "pending", await chart.elementHandle(), { timeout: 2000 });
+  await settle(chart.page());
   return chart.evaluate((element, wanted: number) => {
     const library: unknown = Reflect.get(window, "echarts");
     if (typeof library !== "object" || library === null) throw new Error("ECharts non c'è");

@@ -1537,19 +1537,8 @@ a.term-link { padding-block: 12px; }
    una riga sopra le barre che dice come leggerle. */
 .bar-scale { margin: -12px 0 16px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .bar-reference-note { max-width: var(--measure); margin: 0 0 4px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
-/* /ricchezza, lo schema della mediana (consegna «Mediana/media»: uno schema della definizione, non una
-   distribuzione osservata): le famiglie in fila, due metà della stessa larghezza e in mezzo la mediana,
-   con il tratteggio dei riferimenti. Nessuna cifra: le cifre stanno nelle barre sopra. */
-.median-halves { position: relative; margin: 8px 0 0; padding-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.median-half { padding: 8px 12px 0 0; border-top: var(--chart-list-bar) solid var(--track-fill); color: var(--ink-secondary); font-size: 14px; line-height: 1.4; }
-.median-half:last-child { padding: 8px 0 0 12px; text-align: right; }
-.median-mark { position: absolute; top: 0; bottom: 0; left: 50%; padding-left: 6px; border-left: 2px dashed var(--ink); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 16px; }
-/* /ricchezza, le sette soglie: un elenco di confini, non un grafico; da 768px va in colonne, così non
-   resta una fila lunga e vuota fra il nome e la cifra. */
+/* /ricchezza, la ricerca dell'intervallo: sotto il risultato viene la fila delle 100 famiglie. */
 #soglie .income-search-result + .chart-panel { margin-top: 24px; }
-@media (min-width: 768px) {
-  #soglie .chart-panel > .bar-rows { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 48px; }
-}
 /* /europa, le voci di spesa: il nome è lungo («Cultura, ricreazione e religione»), quindi sta sopra la
    sua barra, a tutta riga, e sotto restano la barra e la cifra; le tacche seguono la colonna delle
    barre. */
@@ -2124,6 +2113,8 @@ dialog h3 { margin-top: 32px; }
 .income-search-title { margin: 12px 0 8px; color: var(--primary); font: 700 var(--type-title-4)/1.25 var(--font-display); }
 .income-search-lines { margin: 0; padding-left: 20px; color: var(--ink-secondary); font-size: 16px; line-height: 1.55; }
 .income-search-lines > li + li { margin-top: 4px; }
+/* /ricchezza: la riga comincia con il quadratino colorato della fila delle 100 famiglie, al posto del pallino. */
+.income-search-lines.is-keyed { padding-left: 0; list-style: none; }
 .income-search-hint { margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
 .income-search-hint.is-invalid { color: var(--error-ink); }
 
@@ -2598,8 +2589,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .gap-axis { min-width: 0; display: block; }
 .gap-axis > .chart-axis-title { display: block; }
 .gap-scale-ticks { padding-top: 8px; border-top: 1px solid var(--axis-line); }
-.composition-total { border-bottom: 1px solid var(--line); margin-bottom: 6px; padding-bottom: 12px; }
-.composition-total .bar-row-bar { background: var(--aggregate-grey); }
 }
 /* Risposta e grafico condividono lo spazio largo senza allungare le righe del testo. */
 .step-intro, .step-visual { min-width: 0; }
@@ -2625,10 +2614,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .step-intro > .playground-answer { grid-column: 1; }
   .step-intro > .card-callout { grid-column: 2; grid-row: 1; margin: 0; }
   .step-intro > :not(.playground-answer):not(.card-callout) { grid-column: 1 / -1; }
-  .step-card.threshold-card { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
-  .threshold-card > .step-intro { display: block; }
-  .threshold-card > .step-intro > .card-callout { margin-block: 12px; }
-  .threshold-card > .step-visual { grid-column: 2; }
 }
 @media (min-width: 1100px) {
   .step-intro > h3 { grid-column: 1 / -1; grid-row: 1; }
