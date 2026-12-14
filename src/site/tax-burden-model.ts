@@ -321,8 +321,8 @@ function belowBefore(t: Translate, first: string, last: string, below: number, t
   return below === 1 ? t`Dal ${first} al ${last} era sotto in 1\u00a0anno su ${total}.` : t`Dal ${first} al ${last} era sotto in ${below} anni su ${total}.`;
 }
 
-// I due capi delle colonne degli anni: la distanza dall'UE a parole sopra la prima e l'ultima colonna, e i
-// due anni sotto, come scala del tempo.
+// I due capi delle colonne degli anni: la distanza dall'UE a parole sopra la prima e l'ultima colonna. Gli
+// anni sotto le colonne li scrive src/site/gap-columns.ts insieme alle colonne.
 function historyEnds(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot): Record<string, string> {
   const gaps = historyGaps(snapshot);
   const end = (item: YearGap | undefined): string => {
@@ -331,9 +331,7 @@ function historyEnds(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot)
   };
   return {
     "tax-history-first-gap": end(gaps[0]),
-    "tax-history-last-gap": end(gaps.at(-1)),
-    "tax-history-first-year": gaps[0]?.year ?? "",
-    "tax-history-last-year": gaps.at(-1)?.year ?? ""
+    "tax-history-last-gap": end(gaps.at(-1))
   };
 }
 

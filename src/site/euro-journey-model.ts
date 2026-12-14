@@ -651,6 +651,9 @@ export function journeyWidths(data: EuroJourneySnapshot): Readonly<Record<string
   };
   for (let index = 0; index < CASE_ROWS; index += 1) bar(`journey-case-${index + 1}`, f.cases[index]?.goods);
   for (let index = 0; index < BASKET_ROWS; index += 1) bar(`journey-basket-${index + 1}`, Math.round((priced[index]?.taxShare ?? 0) * 1000) / 10);
+  // La media di tutti gli acquisti (la prima riga) torna come riga tratteggiata sulle altre barre, così
+  // ogni spesa si confronta con la media senza tornare su con gli occhi.
+  widths["journey-basket-average"] = widths["journey-basket-1-fill"] ?? "0%";
   return widths;
 }
 

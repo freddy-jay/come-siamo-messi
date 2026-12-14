@@ -226,8 +226,7 @@ void test("Domanda 3: da quale anno l’Italia è sopra l’UE-27, contando solo
     both.map(String)
   );
   for (const item of gaps) assert.equal(item.gap, Math.round((at(history.italy, Number(item.year)) - at(history.eu, Number(item.year))) * 10) / 10, item.year);
-  assert.equal(texts["eu-history-first-year"], String(history.first));
-  assert.equal(texts["eu-history-last-year"], String(history.last));
+  assert.deepEqual([gaps[0]?.year, gaps.at(-1)?.year], [String(history.first), String(history.last)]);
   assert.match(must(texts["eu-history-last-gap"], "ultima distanza"), /\u00a0€ in (più|meno) dell’UE$/);
   assert.doesNotMatch(Object.values(texts).join(" "), /perché|per colpa|grazie a|covid|pandemi|crisi/i);
   const tables = must(europeTables(italian, "it-IT", data), "tabelle");
@@ -263,7 +262,6 @@ void test("Domanda 3: sempre sopra, sopra da un anno, non più sopra; la frase s
   // L'UE-27 comincia dopo: gli anni senza il suo dato non entrano nel conto, e i dettagli lo dicono.
   const late = texts([60, 39, 52], [null, 40, 41]);
   assert.equal(late["eu-history-label"], "Italia e UE, dal 2016 al 2017");
-  assert.equal(late["eu-history-first-year"], "2016");
   assert.equal(late["eu-history-first-gap"], "1,0\u00a0€ in meno dell’UE");
   assert.equal(late["eu-history-last-gap"], "11,0\u00a0€ in più dell’UE");
   assert.equal(late["eu-history-note"], "Nel 2016 era sotto.");
@@ -384,7 +382,7 @@ void test("l'HTML di /europa ha già le scritte dello snapshot (scripts/build-le
     assert.equal((html.match(/data-lead-height="eu-rank-cell-\d+"/g) ?? []).length, COUNTRIES.length, "ogni colonna con la sua altezza");
     assert.match(
       html,
-      /<div class="rank-columns" id="europe-history-chart" role="img" aria-label="[^"]+"><\/div>/,
+      /<div class="rank-columns has-years" id="europe-history-chart" role="img" aria-label="[^"]+"><\/div>/,
       "le colonne degli anni le scrive la pagina"
     );
     assert.equal((html.match(/data-lead="eu-function-\d+-name"/g) ?? []).length, SPENDING_FUNCTIONS.length, "una riga per voce");

@@ -1765,7 +1765,6 @@ export const EN: Readonly<Record<string, string>> = {
   "I trimestri confrontati sono {0} e {1}.": "The quarters compared are {0} and {1}.",
   "Periodi di governo in cui l’Italia è cresciuta meno dell’UE": "Government terms in which Italy grew less than the EU",
   "{0}, governo attuale": "{0}, current government",
-  "100 quadratini: quanto si produceva nel {0}.": "100 squares: what was produced in {0}.",
   "PIL reale rispetto al trimestre {0}, in %: calcolo del portale sull’indice Eurostat. Dal trimestre più recente.":
     "Real GDP against {0}, in %: portal calculation on the Eurostat index. From the latest quarter.",
   "Variazione del PIL reale fra {0} e {1}, %: calcolo del portale. Dalla più alta.":
@@ -2008,5 +2007,7 @@ export const EN: Readonly<Record<string, string>> = {
   "L’UE-27 ha il dato dal {0}: gli anni prima hanno solo il dato dell’Italia, non entrano nel conto e non hanno una colonna.":
     "The EU-27 has data from {0}: earlier years have Italy’s figure only, are not counted and have no column.",
   "L’UE-27 non ha ancora un dato dopo il {0} ({1}): quegli anni non hanno una colonna, perché un dato mancante non è uno zero.":
-    "The EU-27 has no figure yet after {0} ({1}): those years have no column, because a missing figure is not a zero."
+    "The EU-27 has no figure yet after {0} ({1}): those years have no column, because a missing figure is not a zero.",
+  "Un calo non si può disegnare come una barra che parte da zero: la sua barra non c’è, e la cifra resta scritta.":
+    "A fall cannot be drawn as a bar that starts from zero: its bar is not there, and the figure stays written."
 };

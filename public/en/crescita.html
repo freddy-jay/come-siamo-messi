@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=332">
-    <link rel="stylesheet" href="/styles.css?v=332">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=333">
+    <link rel="stylesheet" href="/styles.css?v=333">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -81,15 +81,15 @@
           <p class="thread-question">Question 1 of 4</p>
           <div class="playground-answer"><div><span data-lead="growth-pair-label">Italy, 2000 to 2026</span><b data-lead="growth-pair-value">+14.6%</b></div></div>
           <div class="chart-panel">
-            <p class="unit-key"><span class="unit-key-item"><span class="unit-swatch" aria-hidden="true"></span> <span data-lead="growth-pair-key">100 squares: what was produced in 2000.</span></span> <span class="unit-key-item"><span class="unit-swatch is-extra" aria-hidden="true"></span> The ones added since then.</span></p>
-            <ol class="unit-blocks" data-reveal aria-label="How much Italy and the European Union produce for every 100 produced in the first quarter compared: the 100 starting squares and the ones added">
-              <li class="unit-block is-growth"><p class="unit-head"><span class="unit-name">Italy</span> <span class="unit-count" data-lead="growth-pair-1-value">+14.6%</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"><span class="unit-fill" data-lead-width="growth-pair-1-row-1" style="width:100%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="growth-pair-1-row-2" style="width:100%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="growth-pair-1-row-3" style="width:100%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="growth-pair-1-row-4" style="width:100%"></span></span><span data-lead-class="growth-pair-1-row-5" class="unit-row is-extra"><span class="unit-fill" data-lead-width="growth-pair-1-row-5" style="width:60%"></span></span><span data-lead-class="growth-pair-1-row-6" class="unit-row is-extra is-empty"><span class="unit-fill" data-lead-width="growth-pair-1-row-6" style="width:0%"></span></span><span data-lead-class="growth-pair-1-row-7" class="unit-row is-extra is-empty"><span class="unit-fill" data-lead-width="growth-pair-1-row-7" style="width:0%"></span></span><span data-lead-class="growth-pair-1-row-8" class="unit-row is-extra is-empty"><span class="unit-fill" data-lead-width="growth-pair-1-row-8" style="width:0%"></span></span></span></li>
-              <li class="unit-block is-growth"><p class="unit-head"><span class="unit-name">EU</span> <span class="unit-count" data-lead="growth-pair-2-value">+44.7%</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"><span class="unit-fill" data-lead-width="growth-pair-2-row-1" style="width:100%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="growth-pair-2-row-2" style="width:100%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="growth-pair-2-row-3" style="width:100%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="growth-pair-2-row-4" style="width:100%"></span></span><span data-lead-class="growth-pair-2-row-5" class="unit-row is-extra"><span class="unit-fill" data-lead-width="growth-pair-2-row-5" style="width:100%"></span></span><span data-lead-class="growth-pair-2-row-6" class="unit-row is-extra"><span class="unit-fill" data-lead-width="growth-pair-2-row-6" style="width:80%"></span></span><span data-lead-class="growth-pair-2-row-7" class="unit-row is-extra is-empty"><span class="unit-fill" data-lead-width="growth-pair-2-row-7" style="width:0%"></span></span><span data-lead-class="growth-pair-2-row-8" class="unit-row is-extra is-empty"><span class="unit-fill" data-lead-width="growth-pair-2-row-8" style="width:0%"></span></span></span></li>
+            <ol class="scale-bars" data-reveal aria-label="How much what Italy and the European Union produce in a year has grown between the same two quarters: two bars on the same scale starting from zero">
+              <li data-lead-class="growth-pair-1-block" class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italy</span> <span class="scale-bar-value" data-lead="growth-pair-1-value">+14.6%</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="growth-pair-1-fill" style="width:29.2%"></span></span></li>
+              <li data-lead-class="growth-pair-2-block" class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">EU</span> <span class="scale-bar-value" data-lead="growth-pair-2-value">+44.7%</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="growth-pair-2-fill" style="width:89.5%"></span></span></li>
             </ol>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="growth-pair-scale-mid">25</span><span data-lead="growth-pair-scale-high">50%</span></p><p class="chart-axis-title">Growth of what is produced in a year, with price increases removed</p></div>
           </div>
           <details class="card-details">
             <summary>Details, method and source</summary>
-            <div class="card-details-body"><p>Eurostat, namq_10_gdp: GDP in volume, also called real GDP: it is counted at constant prices, without price rises (chain-linked values, index 2015 = 100), adjusted for seasonal and calendar effects. The portal takes the first and last quarters available for both Italy and the EU-27 and calculates the change: the last value divided by the first, minus one. <span data-lead="growth-pair-quarters">The quarters compared are January to March 2000 and April to June 2026.</span></p><p>Each square is one hundredth of what was produced in the first quarter; the ones added are the growth, rounded to the unit. This is the total growth of the two GDPs, not growth per person. The EU means today’s 27 member states (EU-27), including years when the Union had fewer members.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table" target="_blank" rel="noreferrer">Eurostat, namq_10_gdp&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Eurostat, namq_10_gdp: GDP in volume, also called real GDP: it is counted at constant prices, without price rises (chain-linked values, index 2015 = 100), adjusted for seasonal and calendar effects. The portal takes the first and last quarters available for both Italy and the EU-27 and calculates the change: the last value divided by the first, minus one. <span data-lead="growth-pair-quarters">The quarters compared are January to March 2000 and April to June 2026.</span></p><p>The two bars start from zero and are as long as the two growth figures, on the same scale. <span data-lead="growth-pair-missing"></span> This is the total growth of the two GDPs, not growth per person. The EU means today’s 27 member states (EU-27), including years when the Union had fewer members.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table" target="_blank" rel="noreferrer">Eurostat, namq_10_gdp&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -204,12 +204,12 @@
         "/page-start.js",
         "/rank-columns.js",
         "/reveal.js",
+        "/scale-bars.js",
         "/text.js",
         "/theme.js",
-        "/types.js",
-        "/unit-grid.js"
+        "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=332" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=333" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -436,6 +436,132 @@ export function normalizeText(text: string): string {
   return text.replace(/[ \t\r\n]+/g, " ").trim();
 }
 
+// Una riga di .scale-bars (src/site/scale-bars.ts) come la vede chi guarda: il nome, la cifra, se è la
+// risposta, la riga sotto la barra, e le lunghezze misurate sul binario in % con un decimale: la parte
+// piena, il resto tratteggiato (.scale-bar-rest), la distanza dal riferimento (.scale-bar-gap) e la riga
+// di riferimento (.scale-bar-mark); 0 dove il pezzo non c'è.
+export interface ScaleBarRow {
+  readonly name: string;
+  readonly value: string;
+  readonly answer: boolean;
+  readonly note: string;
+  readonly fill: number;
+  readonly rest: number;
+  readonly gap: number;
+  readonly mark: number;
+}
+
+// Le righe visibili delle barre dentro `scope`, nell'ordine in cui si leggono.
+export async function scaleBarRows(scope: Locator): Promise<readonly ScaleBarRow[]> {
+  return scope.locator(".scale-bars > .scale-bar:visible").evaluateAll(rows =>
+    rows.map(row => {
+      const text = (selector: string): string => (row.querySelector(selector)?.textContent ?? "").replace(/[ \t\r\n]+/g, " ").trim();
+      const track = row.querySelector(".scale-bar-track")?.getBoundingClientRect().width ?? 0;
+      const part = (selector: string): number => {
+        const width = row.querySelector(selector)?.getBoundingClientRect().width ?? 0;
+        return track > 0 ? Math.round((width / track) * 1000) / 10 : 0;
+      };
+      return {
+        name: text(".scale-bar-name"),
+        value: text(".scale-bar-value"),
+        answer: row.classList.contains("is-answer"),
+        note: text(".scale-bar-note"),
+        fill: part(".scale-bar-fill"),
+        rest: part(".scale-bar-rest"),
+        gap: part(".scale-bar-gap"),
+        mark: part(".scale-bar-mark")
+      };
+    })
+  );
+}
+
+// Due barre sulla stessa scala, la risposta e il riferimento (.scale-bars.is-pair): quella del riferimento
+// è lunga il suo valore; quella della risposta arriva al più basso dei due e il tratto che segue è la
+// distanza. Le lunghezze sono in percentuale della scala, con mezzo punto di tolleranza.
+export function assertPairBars(rows: readonly ScaleBarRow[], answer: number, reference: number, limit: number, what: string): void {
+  const [first, second] = rows;
+  if (first === undefined || second === undefined || rows.length !== 2) throw new E2EError(`${what}: attese due barre, trovate ${String(rows.length)}`);
+  if (!first.answer || second.answer) throw new E2EError(`${what}: solo la prima barra, la risposta, è in primario`);
+  const near = (drawn: number, value: number, part: string): void => {
+    const expected = (value / limit) * 100;
+    if (Math.abs(drawn - expected) > 0.5) throw new E2EError(`${what}: ${part} al ${String(drawn)}% della scala, atteso ${expected.toFixed(1)}%`);
+  };
+  near(second.fill, reference, "la barra del riferimento");
+  near(first.fill, Math.min(answer, reference), "la parte comune della barra della risposta");
+  near(first.gap, Math.abs(answer - reference), "il tratto della distanza");
+  if (second.gap !== 0) throw new E2EError(`${what}: la barra del riferimento non ha un tratto di distanza`);
+}
+
+// Le colonne attorno allo zero (.rank-strip.is-signed): quanta parte del riquadro sta sopra la riga dello
+// zero, l'altezza di ogni colonna sopra e sotto (in percentuale della propria metà) e gli anni scritti.
+export interface SignedColumnsShape {
+  readonly up: number;
+  readonly rises: readonly number[];
+  readonly falls: readonly number[];
+  readonly years: readonly string[];
+}
+
+export async function signedColumnsShape(strip: Locator): Promise<SignedColumnsShape> {
+  return strip.evaluate(node => {
+    const box = node.querySelector(".rank-columns");
+    const up = node.querySelector(".rank-strip-cells.is-up");
+    const down = node.querySelector(".rank-strip-cells.is-down");
+    const share = (part: number, whole: number): number => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0);
+    const heights = (list: Element | null): number[] =>
+      list === null ? [] : [...list.querySelectorAll(".rank-cell")].map(cell => share(cell.getBoundingClientRect().height, list.clientHeight));
+    return {
+      up: box && up ? share(up.getBoundingClientRect().height, box.clientHeight) : 0,
+      rises: heights(up),
+      falls: heights(down),
+      years: [...node.querySelectorAll(".rank-strip-cells.is-years > .rank-year")].map(year => year.textContent.trim())
+    };
+  });
+}
+
+// Le altezze delle colonne di una fila in ordine (.rank-strip.is-columns), in % del riquadro e con un
+// decimale, e quella della riga di riferimento; `answer` è il posto della colonna in primario, da zero.
+export interface RankColumnsShape {
+  readonly heights: readonly number[];
+  readonly reference: number | null;
+  readonly answer: number;
+  readonly widths: readonly number[];
+}
+
+export async function rankColumnsShape(strip: Locator): Promise<RankColumnsShape> {
+  return strip.evaluate(node => {
+    const box = node.querySelector(".rank-columns")?.getBoundingClientRect();
+    const share = (height: number): number => (box && box.height > 0 ? Math.round((height / box.height) * 1000) / 10 : 0);
+    const cells = [...node.querySelectorAll(".rank-strip-cells:not(.is-years) > .rank-cell")];
+    const reference = node.querySelector(".rank-reference:not(.is-missing-row)");
+    return {
+      heights: cells.map(cell => share(cell.getBoundingClientRect().height)),
+      reference: reference && box ? share(box.bottom - reference.getBoundingClientRect().top) : null,
+      answer: cells.findIndex(cell => cell.classList.contains("is-answer")),
+      widths: cells.map(cell => cell.getBoundingClientRect().width)
+    };
+  });
+}
+
+// Le colonne in ordine (.rank-strip.is-columns): ogni colonna è alta quanto il suo valore sul più alto fra
+// i valori e il riferimento, tutte da zero; la linea tratteggiata sta all'altezza del riferimento; una
+// sola colonna, al suo posto, è in primario, e tutte sono larghe uguali.
+export function assertRankColumns(shape: RankColumnsShape, values: readonly number[], reference: number | null, place: number, what: string): void {
+  if (shape.heights.length !== values.length) throw new E2EError(`${what}: ${String(shape.heights.length)} colonne, attese ${String(values.length)}`);
+  const limit = Math.max(0, ...values, reference ?? 0);
+  const near = (drawn: number | null | undefined, value: number, part: string): void => {
+    const expected = limit > 0 ? (value / limit) * 100 : 0;
+    if (drawn == null || Math.abs(drawn - expected) > 1) throw new E2EError(`${what}: ${part} alta ${String(drawn)}%, attesa ${expected.toFixed(1)}%`);
+  };
+  values.forEach((value, index) => {
+    near(shape.heights[index], value, `la colonna ${String(index + 1)}`);
+  });
+  if (reference === null) {
+    if (shape.reference !== null) throw new E2EError(`${what}: una linea di riferimento senza il suo dato`);
+  } else near(shape.reference, reference, "la linea del riferimento");
+  if (shape.answer !== place) throw new E2EError(`${what}: in primario la colonna ${String(shape.answer + 1)}, attesa la ${String(place + 1)}`);
+  if (Math.max(...shape.widths) - Math.min(...shape.widths) > 0.5) throw new E2EError(`${what}: le colonne non sono larghe uguali`);
+}
+
 // ─── Misure ──────────────────────────────────────────────────────────────────────────────────
 
 // Un comando misurato: control lo descrive («button#nav-toggle.nav-toggle «Apri il menu»»).

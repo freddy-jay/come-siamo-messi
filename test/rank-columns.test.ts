@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { gapColumnsMarkup, yearGaps } from "../src/site/gap-columns.ts";
+import { gapColumnsMarkup, yearGaps, yearTicks } from "../src/site/gap-columns.ts";
 import { rankColumns, signedColumns } from "../src/site/rank-columns.ts";
 
 void test("colonne in ordine: ogni altezza è il valore sul più alto, e il riferimento sta sulla stessa scala da zero", () => {
@@ -53,6 +53,18 @@ void test("la distanza anno per anno: dal primo all'ultimo anno con tutti e due 
   assert.match(markup, /^<ol class="rank-strip-cells is-up" style="height:100%" aria-hidden="true">/);
   // L'anno senza dato ha altezza zero in tutte e due le metà: non è una colonna.
   assert.match(markup, /is-up[^>]*>.*?<li class="rank-cell is-answer" style="height:100%"><\/li><li class="rank-cell is-answer" style="height:0%"><\/li>/);
+  // Sotto le colonne una fila di anni, un posto per colonna: scritti il primo, l'ultimo e i decenni tondi
+  // lontani almeno quattro colonne dai due capi; gli altri posti restano vuoti.
+  assert.match(
+    markup,
+    /<ol class="rank-strip-cells is-years" aria-hidden="true"><li class="rank-year is-first"><span>2000<\/span><\/li><li class="rank-year"><\/li><li class="rank-year is-last"><span>2002<\/span><\/li><\/ol>$/
+  );
+  const years = (first: number, last: number): readonly string[] =>
+    yearTicks(Array.from({ length: last - first + 1 }, (_, index) => ({ year: String(first + index), gap: 1 }))).filter(year => year !== "");
+  assert.deepEqual(years(1995, 2025), ["1995", "2000", "2010", "2020", "2025"]);
+  assert.deepEqual(years(2010, 2024), ["2010", "2020", "2024"]);
+  assert.deepEqual(years(1998, 2022), ["1998", "2010", "2022"], "il 2000 e il 2020 sono troppo vicini ai due capi");
+  assert.deepEqual(years(2019, 2021), ["2019", "2021"]);
   assert.equal(gapColumnsMarkup([{ year: "2000", gap: null }]), null);
   assert.equal(gapColumnsMarkup([]), null);
 });

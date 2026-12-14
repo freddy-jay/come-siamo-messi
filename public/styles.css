@@ -2776,8 +2776,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    altre voci in grigio. Dove il punto è una distanza, la distanza è un pezzo della barra: tratteggiato
    quando manca (alla scala intera, .scale-bar-rest, o al riferimento, .scale-bar-gap), pieno e staccato
    quando è in più (.scale-bars.is-pair senza .is-below); la riga sotto la barra lo dice a parole. Con .is-share la
-   barra intera vale 100 e porta una tacca ogni 10. Scelte il 14 dicembre 2026 al posto dei 100
-   quadratini e dei due punti, dopo due giri di agenti indipendenti: due riquadri a 92 e 96 quadratini
+   barra intera vale 100: nessuna tacca dentro la barra, perché dieci divisori facevano leggere dieci
+   pezzi che non esistono (terzo giro di letture). Scelte il 14 dicembre 2026 al posto dei 100
+   quadratini e dei due punti, dopo tre giri di agenti indipendenti: due riquadri a 92 e 96 quadratini
    sembravano uguali, e su desktop un riquadro piccolo lasciava vuota la scheda. */
 .scale-bars { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; }
 .scale-bars.is-tight { gap: 10px; }
@@ -2791,13 +2792,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scale-bar.is-answer .scale-bar-fill { background: var(--primary); }
 .scale-bar-rest, .scale-bar-gap { background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
 .scale-bar-rest, .scale-bar-gap { flex: none; }
-.scale-bars.is-pair:not(.is-below) .scale-bar-gap { border-left: 2px solid var(--surface-soft); background: var(--primary); box-shadow: none; }
-.scale-bars.is-share .scale-bar-track::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, transparent calc(100% - 1px), var(--surface-soft) 0) 0 0 / 10% 100%; pointer-events: none; }
+.scale-bars.is-pair:not(.is-below) .scale-bar-gap { border-left: 3px solid var(--surface-soft); background: var(--primary); box-shadow: none; }
+.scale-bar-mark { position: absolute; top: 0; bottom: 0; left: 0; border-right: 2px dashed var(--ink); pointer-events: none; }
 .scale-bar-note { margin: 4px 0 0; display: flex; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
 .scale-bar-note:empty { display: none; }
 .scale-bar-note > span { flex: 0 1 auto; }
 .scale-bar-note > b { flex: none; font-weight: 700; white-space: nowrap; }
 .scale-bars.is-share:not(.is-pair) .scale-bar-note { justify-content: flex-end; }
+@media (min-width: 768px) {
+  .scale-bar-track { height: 36px; }
+  .scale-bars.is-tight .scale-bar-track { height: 26px; }
+}
 
 /* La fila in ordine (/pressione-fiscale, domanda 3): un quadratino per paese, dal valore più alto al
    più basso. Quello della risposta è in primario, con il nome sotto; i due estremi sono scritti sopra.
@@ -2827,6 +2832,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-strip.is-signed .rank-strip-cells.is-up { flex: none; border-bottom: 2px solid var(--ink); }
 .rank-strip.is-signed .rank-strip-cells.is-down { align-items: flex-start; }
 .rank-strip-ends.is-under { justify-content: flex-end; }
+.rank-strip.is-signed .rank-columns.has-years { margin-bottom: 26px; }
+.rank-strip.is-signed .rank-strip-cells.is-years { position: absolute; top: 100%; right: 0; left: 0; height: 16px; margin-top: 4px; align-items: flex-start; color: var(--ink-secondary); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.rank-year { position: relative; flex: 1 1 0; min-width: 0; }
+.rank-year > span { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; }
+.rank-year.is-first > span { left: 0; translate: none; }
+.rank-year.is-last > span { right: 0; left: auto; translate: none; }
 .gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Quando sotto il nome c'è che cosa contiene la voce (/europa), la spiegazione ha la sua riga. */
 .gap-rows.has-gloss .gap-row-name small { display: block; margin-left: 0; }
@@ -2840,10 +2851,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Una voce della legenda per riga, a ogni larghezza: in fila, la seconda andava a capo o no secondo il
    carattere arrivato, e lo scambio la spostava di lato (0,15 di CLS a 1280 px sulla rete lenta). */
 .unit-key-item { display: block; }
-.unit-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--aggregate-grey); }
-.unit-swatch.is-extra { background: var(--primary); }
-.unit-row.is-extra { background-image: none; }
-.unit-row.is-extra > .unit-fill { background-image: linear-gradient(to right, transparent 20%, var(--primary) 0); }
 .unit-row.is-empty { display: none; }
 
 /* Strisce nel tempo (/crescita, il ritorno al 2008): una striscia per serie dal primo all'ultimo
@@ -2914,7 +2921,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .unit-swatch, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -2944,9 +2951,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(5) { animation-delay: 440ms; }
   [data-reveal="in"] .ratio-block:nth-child(2) .ratio-fill { animation-delay: 160ms; }
   /* /crescita: le 100 unità di partenza ci sono già, entrano solo i quadratini aggiunti. */
-  [data-reveal="pending"] .unit-block.is-growth .unit-row:not(.is-extra) > .unit-fill { clip-path: none; }
-  [data-reveal="in"] .unit-block.is-growth .unit-row:not(.is-extra) > .unit-fill { animation: none; }
-  [data-reveal="in"] .unit-block.is-growth .unit-row.is-extra > .unit-fill { animation-delay: 200ms; }
 }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono

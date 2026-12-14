@@ -22,8 +22,8 @@ import {
   recoveryScale,
   recoverySeries
 } from "../src/site/growth-model.ts";
-import { rankPlace } from "../src/site/answer-bars.ts";
-import { UNIT_COLUMNS, UNIT_EXTRA_ROWS, UNIT_ROWS, unitGrowthRows } from "../src/site/unit-grid.ts";
+import { rankPlace, roundedLimit } from "../src/site/answer-bars.ts";
+import { scaleBarWidth } from "../src/site/scale-bars.ts";
 import { quarterPeriod } from "../src/site/come-va-model.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
@@ -69,33 +69,20 @@ void test("Domanda 1: Italia e UE-27 sugli stessi trimestri, la variazione è ul
   assert.deepEqual(commonRange({ ...data, gdp: { quarters: ["a", "b", "c"], series: { IT: [null, 1, 2], EU27_2020: [1, 2, null] } } }, [ITALY, EU]), null);
 });
 
-void test("Domanda 1: 100 quadratini di partenza e quelli aggiunti, arrotondati all'unità", async () => {
+void test("Domanda 1: due barre da zero sulla stessa scala, lunghe quanto le due crescite", async () => {
   const data = await snapshot();
   const pair = must(pairGrowth(data), "confronto");
-  assert.deepEqual(unitGrowthRows(14.6), [25, 25, 25, 25, 15, 0, 0, 0]);
-  assert.deepEqual(unitGrowthRows(-20), [25, 25, 25, 5, 0, 0, 0, 0], "dopo un calo le 100 di partenza restano in parte vuote");
-  assert.deepEqual(unitGrowthRows(100), [25, 25, 25, 25, 25, 25, 25, 25]);
-  assert.equal(unitGrowthRows(100.6), null, "oltre le righe previste la pagina non taglia in silenzio");
-  assert.equal(unitGrowthRows(-101), null);
   const widths = must(growthWidths(data), "larghezze");
   const classes = must(growthClasses(data), "classi");
-  for (const [block, value] of [
-    ["1", pair.italy],
-    ["2", pair.eu]
-  ] as const) {
-    const rows = must(unitGrowthRows(value), "righe");
-    assert.equal(rows.length, UNIT_ROWS + UNIT_EXTRA_ROWS);
-    assert.equal(
-      rows.reduce((sum, count) => sum + count, 0),
-      Math.round(100 + value),
-      "i quadratini sono 100 più la crescita"
-    );
-    rows.forEach((count, row) => {
-      const name = `growth-pair-${block}-row-${String(row + 1)}`;
-      assert.equal(widths[name], `${String((count / UNIT_COLUMNS) * 100)}%`, name);
-      if (row >= UNIT_ROWS) assert.equal(classes[name], `unit-row is-extra${count === 0 ? " is-empty" : ""}`, "una riga senza quadratini non occupa posto");
-    });
-  }
+  const texts = must(growthTexts(italian, "it-IT", data), "testi");
+  // La scala va da zero alla cifra tonda che contiene la crescita più alta, scritta in fondo con la sua metà.
+  const limit = roundedLimit([pair.italy, pair.eu]);
+  assert.equal(texts["growth-pair-scale-high"], `${String(limit)}%`);
+  assert.equal(texts["growth-pair-scale-mid"], String(limit / 2).replace(".", ","));
+  assert.equal(widths["growth-pair-1-fill"], scaleBarWidth(pair.italy, limit));
+  assert.equal(widths["growth-pair-2-fill"], scaleBarWidth(pair.eu, limit));
+  assert.deepEqual([classes["growth-pair-1-block"], classes["growth-pair-2-block"]], ["scale-bar is-answer", "scale-bar"]);
+  assert.equal(texts["growth-pair-missing"], "");
 });
 
 void test("Domanda 2: il ritorno al livello del T1 2008 viene dai punti veri, non da un'interpolazione", async () => {
@@ -355,22 +342,26 @@ void test("le classi dei quadratini seguono lo snapshot, in italiano e in ingles
   }
 });
 
-void test("crescita: un calo e una variazione nulla restano tali, nei quadratini e nelle cifre", async () => {
+void test("crescita: un calo non diventa una barra né uno zero, e una variazione nulla resta zero", async () => {
   const data = await snapshot();
   const range = must(pairGrowth(data), "periodo").range;
   const changing = (end: number): readonly (number | null)[] =>
     series(data, ITALY).map((value, index) => (index === range.start ? 100 : index === range.end ? end : value));
   const mixed = withSeries(data, { IT: changing(80), EU27_2020: changing(120) });
   const widths = must(growthWidths(mixed), "larghezze");
-  assert.equal(widths["growth-pair-1-row-3"], "100%");
-  assert.equal(widths["growth-pair-1-row-4"], "20%", "dopo un calo del 20% restano 80 quadratini su 100");
-  assert.equal(widths["growth-pair-1-row-5"], "0%");
-  assert.equal(widths["growth-pair-2-row-5"], "80%", "venti quadratini aggiunti");
+  // Dopo un calo del 20% l'Italia non ha barra (una barra da zero non lo sa disegnare): la riga esce dal
+  // disegno, la cifra resta scritta nella risposta e i dettagli lo dicono. L'UE tiene la sua barra.
+  assert.equal(must(growthClasses(mixed), "classi")["growth-pair-1-block"], "scale-bar is-missing-row");
+  assert.equal(widths["growth-pair-1-fill"], "0%");
+  assert.equal(widths["growth-pair-2-fill"], "100%", "+20% sulla scala da 0 a 20");
   const texts = must(growthTexts(italian, "it-IT", mixed), "testi");
+  assert.equal(texts["growth-pair-value"], "−20,0%");
   assert.equal(texts["growth-pair-1-value"], "−20,0%");
   assert.equal(texts["growth-pair-2-value"], "+20,0%");
+  assert.equal(texts["growth-pair-scale-high"], "20%");
+  assert.match(must(texts["growth-pair-missing"], "nota"), /^Un calo non si può disegnare come una barra che parte da zero/);
   const zero = withSeries(data, { IT: changing(100), EU27_2020: changing(100) });
-  assert.equal(growthWidths(zero)?.["growth-pair-1-row-4"], "100%");
-  assert.equal(growthWidths(zero)?.["growth-pair-1-row-5"], "0%");
-  assert.equal(growthClasses(zero)?.["growth-pair-1-row-5"], "unit-row is-extra is-empty");
+  assert.equal(growthWidths(zero)?.["growth-pair-1-fill"], "0%");
+  assert.equal(growthClasses(zero)?.["growth-pair-1-block"], "scale-bar is-answer", "zero non è un calo: la riga resta");
+  assert.equal(growthTexts(italian, "it-IT", zero)?.["growth-pair-missing"], "");
 });

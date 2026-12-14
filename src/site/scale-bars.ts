@@ -30,8 +30,7 @@ export function shareBarWidths(prefix: string, perHundred: number | null): Reado
 
 // La classe del disegno a due barre, risposta e riferimento sulla stessa scala (.scale-bars.is-pair): la
 // distanza è un pezzo della barra della risposta, pieno quando la risposta sta sopra il riferimento,
-// tratteggiato (.is-below) quando sta sotto. Con `share` la scala intera vale 100 e porta una tacca ogni 10
-// (.is-share).
+// tratteggiato (.is-below) quando sta sotto. Con `share` la scala intera vale 100 (.is-share).
 export function pairBarsClass(answer: number, reference: number, share = false): string {
   return `scale-bars${share ? " is-share" : ""} is-pair${answer < reference ? " is-below" : ""}`;
 }

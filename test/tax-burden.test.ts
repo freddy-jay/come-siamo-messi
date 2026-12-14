@@ -131,8 +131,6 @@ void test("Domanda 2: gli anni sotto l'UE-27 si contano sui soli anni con tutti 
   assert.equal(gaps.filter(item => item.gap !== null).length, both, "una colonna per ogni anno con tutti e due i dati");
   assert.equal(gaps.filter(item => item.gap !== null && item.gap < 0).length <= below, true, "sotto lo zero solo anni in cui l'Italia è sotto");
   const texts = must(taxBurdenTexts(italian, "it-IT", data), "scritte");
-  assert.equal(texts["tax-history-first-year"], must(gaps[0], "primo anno").year);
-  assert.equal(texts["tax-history-last-year"], must(gaps.at(-1), "ultimo anno").year);
   const lastGap = must(must(gaps.at(-1), "ultimo anno").gap, "ultima distanza");
   const size = `${Math.abs(lastGap).toFixed(1).replace(".", ",")}\u00a0€`;
   assert.equal(texts["tax-history-last-gap"], lastGap === 0 ? "come l’UE" : lastGap > 0 ? `${size} in più dell’UE` : `${size} in meno dell’UE`);
@@ -329,7 +327,7 @@ void test("la pagina /pressione-fiscale apre con la risposta e ha le cinque doma
     assert.equal((main.match(/class="scale-bars is-pair[ "]/g) ?? []).length, 2, `${page}: due coppie di barre`);
     assert.equal((main.match(/class="dot-strip[ "]/g) ?? []).length, 0, `${page}: nessuna striscia a punti`);
     assert.equal((main.match(/class="stage-echart/g) ?? []).length, 0, `${page}: nessun grafico a linee`);
-    assert.equal((main.match(/<div class="rank-columns" id="tax-history-chart" role="img"/g) ?? []).length, 1, `${page}: le colonne anno per anno`);
+    assert.equal((main.match(/<div class="rank-columns has-years" id="tax-history-chart" role="img"/g) ?? []).length, 1, `${page}: le colonne anno per anno`);
     assert.equal((main.match(/data-lead-class="tax-rank-cell-\d+"/g) ?? []).length, ranking.rows.length, `${page}: una colonna per paese`);
     assert.equal((main.match(/data-lead-height="tax-rank-cell-\d+"/g) ?? []).length, ranking.rows.length, `${page}: ogni colonna con la sua altezza`);
     assert.equal((main.match(/data-lead-height="tax-rank-eu"/g) ?? []).length, 1, `${page}: la linea dell'UE`);

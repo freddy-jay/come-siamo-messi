@@ -12,13 +12,13 @@
 // cronologia dei governi della Presidenza del Consiglio. Ogni variazione, ogni confronto con il livello
 // del 2008 e ogni attribuzione di un periodo a un governo sono calcoli del portale, e la pagina lo dice.
 
-import { barWidths, rankPlace, widthStyle } from "./answer-bars.ts";
+import { rankPlace, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, quarterMonths, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import { assertNever } from "./errors.ts";
 import type { CsvFile } from "./csv.ts";
 import { rankColumns } from "./rank-columns.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
-import { UNIT_COLUMNS, UNIT_ROWS, unitGrowthRows } from "./unit-grid.ts";
+import { scaleBarWidth } from "./scale-bars.ts";
 
 // L'aggregato europeo del confronto: i 27 Stati di oggi, anche negli anni in cui l'Unione ne contava
 // meno. EA21, l'area euro, resta fuori dalla pagina.
@@ -503,6 +503,12 @@ function governmentTexts(t: Translate, snapshot: ComeVaSnapshot): Record<string,
   };
 }
 
+// La scala delle due barre della prima domanda: da zero alla cifra tonda che contiene la crescita più
+// alta. Un calo non entra nella scala: la sua barra non si disegna.
+function pairLimit(pair: PairGrowth): number {
+  return roundedLimit([pair.italy, pair.eu].filter(value => value > 0));
+}
+
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e
 // le riscrive il browser all'arrivo dei dati (src/site/growth-page.ts), con la stessa funzione.
 export function growthTexts(t: Translate, locale: string, snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
@@ -522,9 +528,12 @@ export function growthTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "growth-lead": lead,
     "growth-pair-label": t`Italia, dal ${first.year} al ${last.year}`,
     "growth-pair-value": words.percentDelta(pair.italy),
-    "growth-pair-key": t`100 quadratini: quanto si produceva nel ${first.year}.`,
     "growth-pair-1-value": words.percentDelta(pair.italy),
     "growth-pair-2-value": words.percentDelta(pair.eu),
+    "growth-pair-scale-mid": words.tick.format(pairLimit(pair) / 2),
+    "growth-pair-scale-high": `${words.tick.format(pairLimit(pair))}%`,
+    "growth-pair-missing":
+      pair.italy < 0 || pair.eu < 0 ? t`Un calo non si può disegnare come una barra che parte da zero: la sua barra non c’è, e la cifra resta scritta.` : "",
     "growth-pair-quarters": t`I trimestri confrontati sono ${quarterMonths(t, first)} e ${quarterMonths(t, last)}.`,
     ...recoveryTexts(t, words, snapshot, figures),
     ...rankingPart,
@@ -532,26 +541,20 @@ export function growthTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
   };
 }
 
-// Le larghezze della pagina, per nome di data-lead-width: le righe di quadratini della prima domanda
-// (le 100 di partenza e quelle aggiunte, vedi unitGrowthRows), dove sta il nome dell'Italia sotto la
-// fila dei paesi, e per ogni governo lo spazio prima del tratto fra i due punti e il tratto.
+// Le larghezze della pagina, per nome di data-lead-width: le due barre della prima domanda (la crescita
+// dell'Italia e quella dell'UE sulla stessa scala da zero; zero per un calo, che non si disegna), dove
+// sta il nome dell'Italia sotto la fila dei paesi, e per ogni governo lo spazio prima del tratto fra i
+// due punti e il tratto.
 export function growthWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const pair = pairGrowth(snapshot);
   const ranking = countryRanking(snapshot);
-  const italyRows = pair && unitGrowthRows(pair.italy);
-  const euRows = pair && unitGrowthRows(pair.eu);
-  if (pair === null || ranking === null || italyRows === null || euRows === null) return null;
+  if (pair === null || ranking === null) return null;
+  const limit = pairLimit(pair);
   const widths: Record<string, string> = {
-    "growth-rank-pick-offset": widthStyle(rankPlace(ranking.italyRank - 1, ranking.rows.length).offset)
+    "growth-rank-pick-offset": widthStyle(rankPlace(ranking.italyRank - 1, ranking.rows.length).offset),
+    "growth-pair-1-fill": scaleBarWidth(pair.italy, limit) ?? widthStyle(0),
+    "growth-pair-2-fill": scaleBarWidth(pair.eu, limit) ?? widthStyle(0)
   };
-  for (const [block, rows] of [
-    ["1", italyRows],
-    ["2", euRows]
-  ] as const) {
-    rows.forEach((count, row) => {
-      widths[`growth-pair-${block}-row-${String(row + 1)}`] = widthStyle(barWidths([count], UNIT_COLUMNS)[0] ?? 0);
-    });
-  }
   for (const strip of recoveryStrips(snapshot) ?? []) {
     widths[`growth-recovery-${strip.key}-fill`] = widthStyle(share(strip.filled, strip.total));
     widths[`growth-recovery-${strip.key}-mark-offset`] = widthStyle(stripMark(strip).offset);
@@ -583,27 +586,19 @@ export function growthHeights(snapshot: ComeVaSnapshot): Readonly<Record<string,
   };
 }
 
-// Le classi che dipendono dai dati, per nome di data-lead-class: le righe dei quadratini aggiunti (una
-// riga senza quadratini non occupa posto), il quadratino dell'Italia nella fila dei paesi e da che
+// Le classi che dipendono dai dati, per nome di data-lead-class: le due barre della prima domanda (una
+// crescita sotto zero non ha barra), la colonna dell'Italia nella fila dei paesi e da che
 // parte sta il suo nome, e per ogni governo se la riga si disegna e da che parte del tratto sta l'Italia.
 export function growthClasses(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const ranking = countryRanking(snapshot);
   const pair = pairGrowth(snapshot);
-  const italyRows = pair && unitGrowthRows(pair.italy);
-  const euRows = pair && unitGrowthRows(pair.eu);
-  if (ranking === null || pair === null || italyRows === null || euRows === null) return null;
+  if (ranking === null || pair === null) return null;
   const classes: Record<string, string> = {
+    "growth-pair-1-block": pair.italy < 0 ? "scale-bar is-missing-row" : "scale-bar is-answer",
+    "growth-pair-2-block": pair.eu < 0 ? "scale-bar is-missing-row" : "scale-bar",
     "growth-rank-pick": `rank-strip-pick${rankPlace(ranking.italyRank - 1, ranking.rows.length).end ? " is-end" : ""}`,
     "growth-rank-eu": rankingUnion(snapshot, ranking) === null ? "rank-reference is-missing-row" : "rank-reference"
   };
-  for (const [block, rows] of [
-    ["1", italyRows],
-    ["2", euRows]
-  ] as const) {
-    rows.forEach((count, row) => {
-      if (row >= UNIT_ROWS) classes[`growth-pair-${block}-row-${String(row + 1)}`] = `unit-row is-extra${count === 0 ? " is-empty" : ""}`;
-    });
-  }
   ranking.rows.forEach((row, index) => {
     classes[`growth-rank-cell-${String(index + 1)}`] = `rank-cell${row.geo === ITALY ? " is-answer" : ""}`;
   });
