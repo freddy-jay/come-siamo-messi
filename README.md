@@ -6,6 +6,12 @@ La prima milestone realizza il prerequisito indicato in `program.md`: un catalog
 
 I grafici usano Apache ECharts, vendorizzata come singolo file statico in `public/vendor/`. Il codice del sito è TypeScript in `src/site/`: `npm run build:site` lo compila con `tsc` in `public/**/*.js`. È l'unico passo di build, e l'output non è committato (`.gitignore` esclude `/public/*.js`, `/public/app/`, `/public/i18n/`). Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
 
+## Licenza e contributi
+
+Il codice è distribuito con licenza MIT ([`LICENSE`](LICENSE)); i testi e i grafici del sito con licenza CC BY 4.0 ([`LICENSE-CONTENT.md`](LICENSE-CONTENT.md)). I dati in `public/data/` restano soggetti alle condizioni di riuso delle fonti ufficiali da cui provengono, e le librerie e i caratteri inclusi alle loro licenze, elencate nello stesso file.
+
+Segnalazioni e pull request sono benvenute. Il progetto è curato da una sola persona: ogni proposta viene letta e rivista, ma con i suoi tempi, e non tutte saranno accolte. Prima di proporre una pagina o un'analisi nuova conviene aprire una issue e leggere `AGENTS.md` (i principi del sito) e `analyses.md`; ogni modifica deve passare `npm run check`.
+
 ## Avvio
 
 Serve Node.js 24 (`engines.node` in `package.json` dice `24.x`, la stessa versione usata dalla CI in `.github/workflows/check.yml`). Le dipendenze vanno installate una volta: sono strumenti di sviluppo (TypeScript, ESLint, Prettier, Playwright per i due controlli col browser facoltativi), il sito non ne carica nessuna nel browser.
