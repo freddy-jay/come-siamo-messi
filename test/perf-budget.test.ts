@@ -81,8 +81,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/home.js": 28 * KB,
   // La home A2 (28 ottobre 2026) e poi su «Il dato parla da sé» (14 dicembre 2026): home-page.js con
   // home-model.js, budget-items.js, answer-bars.js, unit-grid.js, treemap.js, reveal.js e series-break.js;
-  // il conto dello Stato di prima (app/home.js) resta solo su /analisi.
-  "/home-page.js": 7 * KB,
+  // il conto dello Stato di prima (app/home.js) resta solo su /analisi. Con /risparmio-e-debito (14 dicembre
+  // 2026) il grafo condiviso cresce di 0,3 KB (la voce del menu, il controllo dello snapshot, il ramo in
+  // app.ts e page-start.ts) e la home, che non aveva margine, passa da 64,0 a 64,1 KB: margine 7,5 KB.
+  "/home-page.js": 7.5 * KB,
   // /disuguaglianza sul modello A2 (29 ottobre 2026): inequality-page.js con inequality-model.js,
   // europe-model.js (l'elenco dei 27 paesi), come-va-model.js, chart-frame.js e answer-bars.js, 10,5 KB
   // (prima app/inequality.js con inequality-model.js, tetto 7 KB).
@@ -113,7 +115,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // (la lettura dell'importo scritto), chart-frame.js e answer-bars.js, 7,8 KB (prima la pagina caricava
   // app/wealth.js, tetto 16 KB).
   "/wealth-page.js": 8 * KB,
-  "/vocabolario.js": 10 * KB
+  "/vocabolario.js": 10 * KB,
+  // /risparmio-e-debito (14 dicembre 2026): savings-debt-page.js con savings-debt-model.js, gap-columns.js
+  // e rank-columns.js, 7,1 KB.
+  "/savings-debt-page.js": 8 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 

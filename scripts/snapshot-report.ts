@@ -23,6 +23,7 @@ import {
   isEuropeWireSnapshot,
   isHouseholdsSnapshot,
   isInequalitySnapshot,
+  isSavingsDebtSnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isInflationSnapshot,
@@ -60,7 +61,8 @@ export const SNAPSHOT_FILES = [
   "euro-journey.json",
   "territorial-accounts.json",
   "state-spending-regions.json",
-  "inequality.json"
+  "inequality.json",
+  "savings-debt.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -234,6 +236,14 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         file,
         acquiredAt: value.source.retrievedAt,
         period: `indagini EU-SILC ${value.coverage.startYear}-${value.coverage.latestYear}`
+      };
+    }
+    case "savings-debt.json": {
+      if (!isSavingsDebtSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `saldi dei settori fino al ${value.balances.italy.at(-1)?.year ?? "n.d."}, paesi UE ${value.countries.year}, attività delle famiglie ${value.households.year}`
       };
     }
     default:

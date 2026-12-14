@@ -21,6 +21,7 @@ export type MainPageId =
   | "europe"
   | "wealth"
   | "savings"
+  | "savingsDebt"
   | "inequality"
   | "execution"
   | "regions"
@@ -97,6 +98,12 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   [
     "savings",
     { selector: "#savings-history-chart", data: ["/data/wealth.json", "/data/inflation.json"], later: [], charts: true, modules: ["/savings-page.js"] }
+  ],
+  // /risparmio-e-debito: frasi, barre e pile sono nell'HTML (scripts/build-leads.ts, da
+  // src/site/savings-debt-model.ts); il modulo scrive le colonne degli anni, disegna i paesi e le tabelle.
+  [
+    "savingsDebt",
+    { selector: "#sd-countries-chart", data: ["/data/savings-debt.json", "/data/debt.json"], later: [], charts: true, modules: ["/savings-debt-page.js"] }
   ],
   // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.
   ["inequality", { selector: "#quinti", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/inequality-page.js"] }],

@@ -38,6 +38,7 @@ import {
   isPensionsSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
+  isSavingsDebtSnapshot,
   isWealthSnapshot
 } from "./types.ts";
 import { SnapshotError, assertNever, must, mustBe, mustBeOneOf } from "./errors.ts";
@@ -535,6 +536,30 @@ async function initializePensions(context: AppContext): Promise<void> {
   }
 }
 
+// /risparmio-e-debito: frasi, barre e pile sono già nell'HTML (scripts/build-leads.ts); il modulo della
+// pagina scrive le colonne degli anni, il grafico a punti dei paesi e le tabelle dei dettagli.
+async function initializeSavingsDebt(context: AppContext): Promise<void> {
+  try {
+    const data = Promise.all([fetchJson("/data/savings-debt.json", isSavingsDebtSnapshot), fetchJson("/data/debt.json", isDebtSnapshot)]);
+    const { createSavingsDebtController } = await import("./savings-debt-page.ts");
+    const [sectors, debt] = await data;
+    const page = createSavingsDebtController({ sectors, debt });
+    context.playgrounds.set("savingsDebt", page);
+    bindEvents(context);
+    page.bind();
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
+      const chart = panel.querySelector(".chart-panel-chart");
+      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+      panel.removeAttribute("aria-busy");
+    }
+    throw error;
+  }
+}
+
 // /risparmi: frasi, barre e tasselli sono già nell'HTML (scripts/build-leads.ts); il modulo della pagina
 // disegna la linea dei depositi tolta l'inflazione e scopre i disegni quando arrivano in vista.
 async function initializeSavings(context: AppContext): Promise<void> {
@@ -877,6 +902,9 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       case "savings":
         await initializeSavings(context);
+        break;
+      case "savingsDebt":
+        await initializeSavingsDebt(context);
         break;
       case "home":
         await initializeHome(context);

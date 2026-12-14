@@ -204,3 +204,10 @@
 
 # File CSV derivati dalle stesse righe dei grafici e delle tabelle.
 !/public/csv.js
+
+# Risparmio e debito (/risparmio-e-debito): pagine, modulo, modello e snapshot dei conti per settore.
+!/public/data/savings-debt.json
+!/public/en/risparmio-e-debito.html
+!/public/risparmio-e-debito.html
+!/public/savings-debt-model.js
+!/public/savings-debt-page.js

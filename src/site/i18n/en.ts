@@ -2144,5 +2144,80 @@ export const EN: Readonly<Record<string, string>> = {
     "The comparison with current spending is not the “to be financed” amount of question 1, which compares revenue with all spending, and it is not the public saving of the State accounts ({0}), which leaves sales of assets and collection of loans out of revenue.",
   "Bilancio dello Stato": "State budget",
   "Diagramma di flusso: imposte, altre entrate e, a parte, quello che resta da finanziare entrano nel bilancio dello Stato; dal bilancio escono le spese correnti e in conto capitale. Non dice quale entrata paga quale spesa.":
-    "Flow diagram: taxes, other revenue and, apart, the amount still to be financed go into the State budget; current and capital spending come out of it. It does not say which revenue pays for which spending."
+    "Flow diagram: taxes, other revenue and, apart, the amount still to be financed go into the State budget; current and capital spending come out of it. It does not say which revenue pays for which spending.",
+  "Risparmio e debito": "Saving and debt",
+  "Il risparmio è alto perché il debito pubblico è alto?": "Is saving high because public debt is high?",
+  "Chi presta a chi fra famiglie, imprese, enti pubblici ed estero, e chi possiede il debito. Dati Eurostat.":
+    "Who lends to whom among households, firms, public bodies and the rest of the world, and who holds the debt. Eurostat data.",
+  Famiglie: "Households",
+  "Imprese, banche e assicurazioni": "Firms, banks and insurers",
+  "Enti pubblici": "Public bodies",
+  Estero: "Rest of the world",
+  "nel {0}": "in {0}",
+  "Banche, assicurazioni e fondi italiani": "Italian banks, insurers and funds",
+  "Famiglie e imprese italiane": "Italian households and firms",
+  "Conti, depositi e contanti": "Accounts, deposits and cash",
+  "Obbligazioni e titoli di Stato": "Bonds and government securities",
+  "Azioni e fondi": "Shares and funds",
+  "Polizze e fondi pensione": "Insurance and pension funds",
+  "Nel {0} gli enti pubblici italiani hanno speso {1} più di quanto hanno incassato.": "In {0} Italian public bodies spent {1} more than they took in.",
+  "Nel {0} gli enti pubblici italiani hanno incassato {1} più di quanto hanno speso.": "In {0} Italian public bodies took in {1} more than they spent.",
+  "Famiglie e imprese, insieme, hanno preso in prestito {0}.": "Households and firms, together, borrowed {0}.",
+  "Famiglie e imprese hanno messo da parte {0} più di quanto hanno investito: abbastanza per coprire quella differenza, e il resto, {1}, è andato all’estero.":
+    "Households and firms put aside {0} more than they invested: enough to cover that gap, and the rest, {1}, went abroad.",
+  "Famiglie e imprese hanno messo da parte {0} più di quanto hanno investito; il resto, {1}, lo ha prestato l’estero.":
+    "Households and firms put aside {0} more than they invested; the rest, {1}, was lent by the rest of the world.",
+  "Prestato da famiglie e imprese agli altri, {0}": "Lent by households and firms to others, {0}",
+  "Gli enti pubblici ne hanno presi {0}, l’estero {1}.": "Public bodies took {0} of it, the rest of the world {1}.",
+  "Gli enti pubblici ne hanno presi {0}; l’estero ha prestato all’Italia {1}.": "Public bodies took {0}; the rest of the world lent Italy {1}.",
+  "Dal {0} al {1}, anni in cui l’estero ha prestato all’Italia": "From {0} to {1}, years in which the rest of the world lent to Italy",
+  "In nessun anno.": "In no year.",
+  "{0}: {1} dall’estero": "{0}: {1} from abroad",
+  "{0}: {1} all’estero": "{0}: {1} abroad",
+  "{0}: in pari": "{0}: balanced",
+  "Risparmio di famiglie e imprese ogni 100\u00a0€ di PIL, {0}: media degli {1} paesi UE con più debito":
+    "Saving of households and firms per\u00a0€100 of GDP, {0}: average of the {1} EU countries with the most debt",
+  "Risparmio di famiglie e imprese ogni 100\u00a0€ di PIL, {0}: media dei {1} paesi UE con più debito":
+    "Saving of households and firms per\u00a0€100 of GDP, {0}: average of the {1} EU countries with the most debt",
+  "Negli {0} con meno debito: {1}.": "In the {0} with the least debt: {1}.",
+  "Nei {0} con meno debito: {1}.": "In the {0} with the least debt: {1}.",
+  "Un punto per paese. Debito più alto: {0}, che ha il {1}º risparmio più basso su {2}.":
+    "One dot per country. Highest debt: {0}, which is number {1} from the bottom for saving, out of {2}.",
+  "Estero e Banca d’Italia insieme, fine {0}": "Rest of the world and Banca d’Italia together, end of {0}",
+  "ogni 100\u00a0€ di debito pubblico. Dati che possono ancora cambiare.": "per\u00a0€100 of public debt. Figures that may still change.",
+  "ogni 100\u00a0€ di debito pubblico.": "per\u00a0€100 of public debt.",
+  "Prestato dall’area dell’euro al resto del mondo, {0}": "Lent by the euro area to the rest of the world, {0}",
+  "Prestato dal resto del mondo all’area dell’euro, {0}": "Lent by the rest of the world to the euro area, {0}",
+  "Famiglie e imprese dei paesi dell’euro hanno messo da parte più di quanto serviva per i loro investimenti e per i disavanzi pubblici.":
+    "Households and firms in euro countries put aside more than their investment and the public deficits needed.",
+  "Il risparmio di famiglie e imprese dei paesi dell’euro non è bastato per i loro investimenti e per i disavanzi pubblici.":
+    "The saving of households and firms in euro countries was not enough for their investment and the public deficits.",
+  "Conti, depositi e contanti, fine {0}: ogni 100\u00a0€ di risparmi delle famiglie italiane":
+    "Accounts, deposits and cash, end of {0}: per\u00a0€100 of Italian households' savings",
+  "Nell’area dell’euro: {0}.": "In the euro area: {0}.",
+  "linea tratteggiata: area euro {0}": "dashed line: euro area {0}",
+  "può ancora cambiare": "may still change",
+  stima: "estimate",
+  "Italia, prestato (+) o preso in prestito (−) da ogni settore, e PIL, miliardi di euro correnti":
+    "Italy, lent (+) or borrowed (−) by each sector, and GDP, billions of current euros",
+  "Area dell’euro ({0}), prestato (+) o preso in prestito (−) da ogni settore, e PIL, miliardi di euro correnti":
+    "Euro area ({0}), lent (+) or borrowed (−) by each sector, and GDP, billions of current euros",
+  "Paesi UE, {0}: debito pubblico e risparmio lordo di famiglie e imprese, euro ogni 100 di PIL":
+    "EU countries, {0}: public debt and gross saving of households and firms, euros per 100 of GDP",
+  "Risparmio di famiglie e imprese": "Saving of households and firms",
+  "Nota Eurostat": "Eurostat note",
+  "Attività finanziarie delle famiglie, fine {0}: euro ogni 100 di attività": "Household financial assets, end of {0}: euros per 100 of assets",
+  "Area dell’euro": "Euro area",
+  "Altro (prestiti, crediti commerciali, altre voci)": "Other (loans, trade credit, other items)",
+  "Totale, miliardi di euro": "Total, billions of euros",
+  "Debito pubblico: {0}\u00a0€": "Public debt: €{0}",
+  "Risparmio di famiglie e imprese: {0}\u00a0€": "Saving of households and firms: €{0}",
+  "Debito pubblico, € ogni 100 di PIL": "Public debt, € per 100 of GDP",
+  "Debito pubblico, euro ogni 100 euro di PIL": "Public debt, euros per 100 euros of GDP",
+  "Risparmio, €": "Saving, €",
+  "Quanto ogni settore presta o prende in prestito in un anno, Italia e area dell’euro, e il PIL":
+    "How much each sector lends or borrows in a year, Italy and the euro area, and GDP",
+  "Risparmio lordo e debito pubblico dei paesi UE": "Gross saving and public debt of EU countries",
+  "Attività finanziarie delle famiglie per voce, Italia e area dell’euro": "Household financial assets by item, Italy and the euro area",
+  "Chi detiene il debito italiano": "Who holds Italy's debt"
 };

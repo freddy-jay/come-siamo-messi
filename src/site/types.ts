@@ -73,7 +73,8 @@ export type PlaygroundId =
   | "europe"
   | "wealth"
   | "inequality"
-  | "savings";
+  | "savings"
+  | "savingsDebt";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -2137,4 +2138,102 @@ export interface PageElements {
   readonly playgroundBoundary: HTMLElement | null;
   readonly playgroundSource: HTMLElement | null;
   readonly error: HTMLElement | null;
+}
+
+// ---------------------------------------------------------------------------
+// public/data/savings-debt.json — risparmio, debito e prestiti fra settori (Eurostat)
+// ---------------------------------------------------------------------------
+
+// Un anno dei conti per settore (Eurostat nasa_10_nf_tr, B9: accreditamento o indebitamento netto),
+// in milioni di euro correnti, come pubblicati. Positivo: il settore ha prestato agli altri (ha messo
+// da parte più di quanto ha investito); negativo: ha preso in prestito. restOfWorld è il resto del mondo
+// visto dal paese: positivo quando l'estero presta al paese. gdp è il PIL dello stesso anno (nama_10_gdp,
+// B1GQ), per dire le cifre in euro ogni 100 di PIL.
+export interface SectorBalanceRow {
+  readonly year: number;
+  readonly households: number;
+  readonly corporations: number;
+  readonly government: number;
+  readonly restOfWorld: number;
+  readonly gdp: number;
+}
+
+// Un paese UE in un anno: debito pubblico in % del PIL come pubblicato (gov_10dd_edpt1), risparmio
+// lordo dell'economia (S1) e delle amministrazioni pubbliche (S13) e PIL, in milioni di euro. flag
+// raccoglie le note Eurostat delle quattro cifre (p provvisorio, e stimato), vuoto se non ce ne sono.
+export interface SavingCountryRow {
+  readonly geo: string;
+  readonly debt: number;
+  readonly nationalSaving: number;
+  readonly governmentSaving: number;
+  readonly gdp: number;
+  readonly flag: string;
+}
+
+// Le attività finanziarie delle famiglie (nasa_10_f_bs, S14_S15, consistenze a fine anno, milioni di
+// euro): il totale (F) e le voci che la pagina mostra; il resto è il totale meno queste quattro.
+export interface HouseholdFinancialAssets {
+  readonly total: number;
+  readonly deposits: number;
+  readonly debtSecurities: number;
+  readonly sharesAndFunds: number;
+  readonly insurancePensions: number;
+}
+
+export interface SavingsDebtDataset extends EurostatDatasetRef {
+  readonly updated: string;
+}
+
+export interface SavingsDebtSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly SavingsDebtDataset[];
+}
+
+export interface SavingsDebtSnapshot {
+  readonly source: SavingsDebtSource;
+  // Il codice Eurostat dell'area dell'euro letta (EA21 dal 2026: con la Bulgaria).
+  readonly euroArea: string;
+  readonly balances: {
+    readonly italy: readonly SectorBalanceRow[];
+    readonly euroArea: readonly SectorBalanceRow[];
+  };
+  // L'ultimo anno in cui tutti gli Stati UE tranne al più uno hanno le quattro cifre; missing sono gli
+  // Stati che quell'anno non le hanno (la Bulgaria non pubblica il risparmio per settore).
+  readonly countries: {
+    readonly year: number;
+    readonly rows: readonly SavingCountryRow[];
+    readonly missing: readonly string[];
+  };
+  readonly households: {
+    readonly year: number;
+    readonly italy: HouseholdFinancialAssets;
+    readonly euroArea: HouseholdFinancialAssets;
+  };
+}
+
+export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || typeof value["euroArea"] !== "string") return false;
+  const balances = recordAt(value, "balances");
+  const countries = recordAt(value, "countries");
+  const households = recordAt(value, "households");
+  const assets = ["total", "deposits", "debtSecurities", "sharesAndFunds", "insurancePensions"];
+  const italy = households === undefined ? undefined : recordAt(households, "italy");
+  const area = households === undefined ? undefined : recordAt(households, "euroArea");
+  return (
+    balances !== undefined &&
+    hasRecordArrays(balances, ["italy", "euroArea"]) &&
+    countries !== undefined &&
+    hasNumbers(countries, ["year"]) &&
+    hasRecordArrays(countries, ["rows"]) &&
+    hasStringArrays(countries, ["missing"]) &&
+    households !== undefined &&
+    hasNumbers(households, ["year"]) &&
+    italy !== undefined &&
+    hasNumbers(italy, assets) &&
+    area !== undefined &&
+    hasNumbers(area, assets)
+  );
 }

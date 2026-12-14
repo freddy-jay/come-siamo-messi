@@ -79,6 +79,14 @@ export const NAV_LINKS = [
     blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.`
   },
   {
+    // Accanto al debito: chi presta allo Stato, e se dove il debito è alto si risparmia di più.
+    href: "/risparmio-e-debito",
+    group: "stato",
+    label: t`Risparmio e debito`,
+    question: t`Il risparmio è alto perché il debito pubblico è alto?`,
+    blurb: t`Chi presta a chi fra famiglie, imprese, enti pubblici ed estero, e chi possiede il debito. Dati Eurostat.`
+  },
+  {
     href: "/pensioni",
     group: "stato",
     label: t`Pensioni`,
