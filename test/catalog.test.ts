@@ -57,6 +57,14 @@ void test("mantiene solo collegamenti a domini ufficiali MEF e forza HTTPS", () 
   assert.match(dataset.apiUrl, /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it/);
 });
 
+// L'host giusto non basta: con uno schema javascript: o data: l'indirizzo resta eseguibile in un href,
+// perché assegnare "https:" a uno schema non speciale non ha effetto.
+void test("scarta i collegamenti con l'host ufficiale ma uno schema diverso da http e https", () => {
+  const hostile = ["javascript://bdap-opendata.rgs.mef.gov.it/%0aalert(1)", "data://bdap-opendata.rgs.mef.gov.it/x", "ftp://bdap-opendata.rgs.mef.gov.it/x"];
+  const dataset = normalizeDataset({ ...fixture, resources: hostile.map(url => ({ name: "Ostile", format: "csv", url })) });
+  assert.deepEqual(dataset.resources, []);
+});
+
 void test("lo snapshot locale non contiene duplicati o fonti dati esterne", async () => {
   const catalog = await readCatalogSnapshot();
   const ids = catalog.datasets.map(dataset => dataset.id);
@@ -71,7 +79,10 @@ void test("lo snapshot locale non contiene duplicati o fonti dati esterne", asyn
   );
   for (const dataset of catalog.datasets) {
     assert.match(dataset.apiUrl, /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it/);
-    for (const resource of dataset.resources) assert.match(new URL(resource.url).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
+    for (const resource of dataset.resources) {
+      assert.equal(new URL(resource.url).protocol, "https:");
+      assert.match(new URL(resource.url).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
+    }
   }
 });
 
