@@ -1699,7 +1699,15 @@ function journeyCard(page: Page, id: JourneyStepId): Locator {
 // prezzi dei cinque panieri.
 const averageJourney = must(journey(euroJourney, PAGE_CASE, "average", journeyYear), "viaggio dello stipendio medio");
 const expectedWaterfall = roundedJourney(averageJourney);
-const expectedOutflows = OUTFLOW_IDS.map(id => expectedWaterfall.outflows[id]).sort((left, right) => right - left);
+// Le pile nell'ordine del viaggio: i contributi (azienda, dipendente), poi le imposte (sul reddito, nei prezzi).
+const expectedOutflows = OUTFLOW_IDS.map(id => expectedWaterfall.outflows[id]);
+// Le quattro tappe del viaggio: 100, il lordo, il netto e il carrello, sulle uscite stampate.
+const expectedStages: readonly number[] = [
+  100,
+  100 - expectedWaterfall.outflows.employer,
+  100 - expectedWaterfall.outflows.employer - expectedWaterfall.outflows.employee - expectedWaterfall.outflows.incomeTax,
+  expectedWaterfall.residual
+];
 const expectedEarnings = earningsFor(findCase(euroJourney, PAGE_CASE), journeyYear);
 interface ExpectedCase {
   readonly gross: number;
@@ -1717,7 +1725,6 @@ const expectedPrices: readonly number[] = [
     .map(priceShare)
     .sort((left, right) => right - left)
 ];
-const JOURNEY_KEY = "Un quadratino: 1 euro dei 100 spesi dall’azienda. Pieno: resta nel carrello.";
 
 interface AnswerParts {
   readonly label: string;
@@ -1736,30 +1743,6 @@ async function answerOf(page: Page, id: JourneyStepId): Promise<AnswerParts> {
       note: element.querySelector(":scope > small")?.textContent ?? ""
     }));
   return { label: plain(parts.label), value: plain(parts.value), note: plain(parts.note) };
-}
-
-// Un blocco di 100 quadratini: il nome, la cifra accanto e i quadratini pieni, contati dalle quattro righe
-// (25 colonne ciascuna).
-interface UnitBlock {
-  readonly name: string;
-  readonly count: string;
-  readonly filled: number;
-  readonly classes: string;
-}
-
-async function unitBlocksOf(card: Locator): Promise<readonly UnitBlock[]> {
-  const blocks = await card.locator(".unit-blocks > .unit-block:visible").evaluateAll(items =>
-    items.map(item => ({
-      name: item.querySelector(".unit-name")?.textContent ?? "",
-      count: item.querySelector(".unit-count")?.textContent ?? "",
-      filled: [...item.querySelectorAll(".unit-fill")].reduce(
-        (sum, fill) => sum + (fill instanceof HTMLElement ? (Number.parseFloat(fill.style.width) / 100) * 25 : 0),
-        0
-      ),
-      classes: item.getAttribute("class") ?? ""
-    }))
-  );
-  return blocks.map(block => ({ ...block, name: plain(block.name), count: plain(block.count), filled: Math.round(block.filled) }));
 }
 
 async function allText(page: Page): Promise<string> {
@@ -1800,24 +1783,34 @@ check(
     assert.equal(Number(found[2]), expectedWaterfall.residual, "il carrello che resta, dal modello");
     assert.ok(await page.locator(".home-lead > b#viaggio-intro-answer").isVisible(), "la risposta, in grassetto, apre la pagina");
     const source = await textOf(page, ".home-source");
-    assert.match(source, /Il costo del lavoro è lo stipendio lordo più i contributi versati dall’azienda/);
-    assert.match(source, /esempio del portale su dati Eurostat/);
+    assert.match(source, /esempio calcolato dal portale su dati Eurostat/);
     assert.match(source, /non una busta paga vera/);
-    assert.match(source, /non sono soldi che si ricevono/);
+    // Che cos'è il costo del lavoro e che il carrello non è denaro ricevuto: sotto il nome della tappa.
+    const notes = (await page.locator("#viaggio .journey-stage-note").allInnerTexts()).map(plain);
+    assert.deepEqual(notes, [
+      "lo stipendio lordo più i contributi dell’azienda",
+      "beni e servizi comprati, senza le tasse nei prezzi: non sono soldi che si ricevono"
+    ]);
   }
 );
 
-check(run, "VIA-03", "il lettore non scrive nulla: un'unità sola, nessun comando sopra le figure, l'ultimo anno pubblicato", async ({ open }) => {
+check(run, "VIA-03", "il lettore non scrive nulla: un'unità sola, il solo comando è «Rivedi il viaggio», l'ultimo anno pubblicato", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
     const page = await open(JOURNEY, { lang });
     await openAllDetails(page);
     assert.equal(await page.locator("main input, main textarea, main select, main form").count(), 0, `${lang}: campi o moduli`);
     const controls = await page
       .locator("main :is(button, select, [role='tab'], [role='radio'])")
-      .evaluateAll(nodes => nodes.filter(node => node.closest("details") === null).map(node => node.textContent.trim()));
-    assert.deepEqual(controls, [], `${lang}: comandi fuori dai dettagli`);
+      .evaluateAll(nodes => nodes.filter(node => node.closest("details") === null).map(node => node.textContent));
+    // Il solo comando rifà il movimento del viaggio: non cambia nessuna cifra.
+    assert.deepEqual(
+      controls.map(plain),
+      [lang === "it" ? "Rivedi il viaggio dei 100 €" : "Replay the journey of the €100"],
+      `${lang}: comandi fuori dai dettagli`
+    );
     if (lang === "it") {
-      for (const id of JOURNEY_STEPS) {
+      assert.match(await textOf(page, "#viaggio-intro-answer"), new RegExp(`^Nel ${journeyYear},`), "la prima domanda ha l'anno nella frase d'apertura");
+      for (const id of JOURNEY_STEPS.filter(step => step !== "viaggio")) {
         const { label } = await answerOf(page, id);
         assert.ok(label.includes(String(journeyYear)), `${id}: l'ultimo anno pubblicato (${label})`);
       }
@@ -1849,10 +1842,14 @@ check(
     assert.equal(await page.locator("main :is(.bar-rows, .card-callout, .card-caption)").count(), 0, "niente righe di barre, riquadri o didascalie");
     for (const id of JOURNEY_STEPS) {
       const one = journeyCard(page, id);
-      const answer = await answerOf(page, id);
-      assert.ok(answer.label !== "" && answer.value !== "", `${id}: la risposta (${answer.label} · ${answer.value})`);
+      // La prima domanda ha la risposta nella frase d'apertura, accanto: la scheda non la ripete.
+      if (id === "viaggio") assert.equal(await one.locator(".playground-answer").count(), 0, "la risposta non si ripete nella scheda");
+      else {
+        const answer = await answerOf(page, id);
+        assert.ok(answer.label !== "" && answer.value !== "", `${id}: la risposta (${answer.label} · ${answer.value})`);
+      }
       assert.equal(
-        await one.locator(":is(.unit-blocks, .coin-stacks, .scale-bars)[data-reveal]").count(),
+        await one.locator(":is(.journey-flow, .coin-stacks, .scale-bars)[data-reveal]").count(),
         1,
         `${id}: un disegno, che entra quando arriva in vista`
       );
@@ -1870,22 +1867,136 @@ check(
   }
 );
 
-for (const theme of THEMES_BOTH) {
-  check(run, "VIA-24", `domanda 1 (${theme}): 100 quadratini, pieni quelli che restano nel carrello, la cifra del modello`, async ({ open }) => {
-    const page = await open(JOURNEY, { theme });
-    const card = journeyCard(page, "viaggio");
-    assert.equal((await answerOf(page, "viaggio")).value, `Circa ${expectedWaterfall.residual} €`);
-    assert.equal(plain(await card.locator(".unit-key").innerText()), JOURNEY_KEY);
-    const blocks = await unitBlocksOf(card);
-    assert.equal(blocks.length, 1, "un solo blocco di 100 quadratini");
-    const block = must(blocks[0], "blocco");
-    assert.equal(block.name, "100 € spesi dall’azienda");
-    assert.equal(block.count, `${expectedWaterfall.residual} € nel carrello`);
-    assert.equal(block.filled, expectedWaterfall.residual, "i quadratini pieni sono la cifra");
-    assert.match(block.classes, /\bis-answer\b/, "nel colore della risposta");
-    assert.equal(await card.locator(".unit-row").count(), 4, "quattro righe da 25");
-  });
+// Il viaggio della prima domanda: per ogni tappa il nome, la cifra, e i pezzi del binario con la loro
+// posizione, letti dal disegno.
+interface JourneyStageShape {
+  readonly name: string;
+  readonly value: string;
+  readonly answer: boolean;
+  readonly track: { readonly left: number; readonly width: number };
+  readonly keep: { readonly left: number; readonly width: number; readonly colour: string };
+  readonly pieces: readonly { readonly id: string; readonly left: number; readonly width: number; readonly fresh: boolean }[];
+  readonly outs: readonly string[];
+  readonly ticks: readonly string[];
 }
+
+async function journeyStages(card: Locator): Promise<readonly JourneyStageShape[]> {
+  return card.locator(".journey-flow > .journey-stage").evaluateAll(stages =>
+    stages.map(stage => {
+      const box = (node: Element | null): { left: number; width: number } => {
+        const rect = node?.getBoundingClientRect();
+        return { left: rect?.left ?? -1, width: rect?.width ?? -1 };
+      };
+      const keep = stage.querySelector(".journey-keep");
+      return {
+        name: stage.querySelector(".journey-stage-name")?.textContent ?? "",
+        value: stage.querySelector(".journey-stage-value")?.textContent ?? "",
+        answer: stage.classList.contains("is-answer"),
+        track: box(stage.querySelector(".journey-track")),
+        keep: { ...box(keep), colour: keep ? getComputedStyle(keep).backgroundColor : "" },
+        pieces: [...stage.querySelectorAll(".journey-piece")].map(piece => ({
+          id: [...piece.classList].find(name => name.startsWith("is-") && name !== "is-new")?.slice(3) ?? "",
+          ...box(piece),
+          fresh: piece.classList.contains("is-new")
+        })),
+        outs: [...stage.querySelectorAll(".journey-out")].map(out => out.textContent),
+        ticks: [...stage.querySelectorAll(".journey-tick")].map(tick => tick.textContent)
+      };
+    })
+  );
+}
+
+for (const theme of THEMES_BOTH) {
+  check(
+    run,
+    "VIA-24",
+    `domanda 1 (${theme}): quattro binari da 100 euro, ognuno con le uscite già tolte nello stesso punto, e il carrello nel colore della risposta`,
+    async ({ open }) => {
+      for (const width of [390, 1280]) {
+        const page = await open(JOURNEY, { theme, width, height: 900 });
+        const card = journeyCard(page, "viaggio");
+        const stages = await journeyStages(card);
+        assert.deepEqual(
+          stages.map(stage => plain(stage.name)),
+          ["Costo del lavoro", "Stipendio lordo", "Stipendio netto, in busta paga", "Nel carrello"]
+        );
+        assert.deepEqual(
+          stages.map(stage => plain(stage.value)),
+          expectedStages.map(value => `${value} €`)
+        );
+        assert.deepEqual(
+          stages.map(stage => stage.answer),
+          [false, false, false, true],
+          "solo il carrello è la risposta"
+        );
+        const primary = await page.evaluate(() => {
+          const probe = document.createElement("span");
+          probe.style.color = "var(--primary)";
+          document.body.append(probe);
+          const colour = getComputedStyle(probe).color;
+          probe.remove();
+          return colour;
+        });
+        assert.equal(must(stages[3], "carrello").keep.colour, primary, "il carrello nel colore della risposta");
+        // Le uscite di ogni tappa, nell'ordine del viaggio; quelle appena tolte sono tratteggiate in
+        // primario e hanno la cifra sotto il loro pezzo.
+        assert.deepEqual(
+          stages.map(stage => stage.outs.map(plain)),
+          [
+            [],
+            [`−${expectedWaterfall.outflows.employer} € contributi versati dall’azienda`],
+            [`−${expectedWaterfall.outflows.employee} € contributi versati dal dipendente`, `−${expectedWaterfall.outflows.incomeTax} € imposta sul reddito`],
+            [`−${expectedWaterfall.outflows.consumption} € tasse dentro i prezzi, quando si spende (IVA e accise)`]
+          ]
+        );
+        assert.deepEqual(
+          stages.map(stage => stage.pieces.filter(piece => piece.fresh).map(piece => piece.id)),
+          [[], ["employer"], ["incomeTax", "employee"], ["consumption"]]
+        );
+        assert.deepEqual(
+          stages.map(stage => stage.ticks.map(plain)),
+          [
+            [],
+            [`−${expectedWaterfall.outflows.employer}`],
+            [`−${expectedWaterfall.outflows.incomeTax}`, `−${expectedWaterfall.outflows.employee}`],
+            [`−${expectedWaterfall.outflows.consumption}`]
+          ]
+        );
+        // Ogni binario è largo 100 euro: quello che resta e le uscite sono lunghi quanto le loro cifre, e
+        // un'uscita sta nello stesso punto in ogni tappa.
+        const place = new Map<string, number>();
+        const outflowOf = new Map<string, number>(OUTFLOW_IDS.map(id => [id, expectedWaterfall.outflows[id]]));
+        for (const [index, stage] of stages.entries()) {
+          const euro = stage.track.width / 100;
+          assert.ok(Math.abs(stage.keep.width - must(expectedStages[index], "tappa") * euro) <= 1, `${stage.name}: quello che resta`);
+          for (const piece of stage.pieces) {
+            assert.ok(Math.abs(piece.width - must(outflowOf.get(piece.id), piece.id) * euro) <= 1, `${stage.name}: ${piece.id} lungo quanto la sua cifra`);
+            const before = place.get(piece.id);
+            if (before !== undefined) assert.ok(Math.abs(before - piece.left) <= 1, `${piece.id}: nello stesso punto in ogni tappa`);
+            place.set(piece.id, piece.left);
+          }
+          const filled = stage.keep.width + stage.pieces.reduce((sum, piece) => sum + piece.width, 0);
+          assert.ok(Math.abs(filled - stage.track.width) <= 1, `${stage.name}: il binario fa 100`);
+        }
+      }
+    }
+  );
+}
+
+check(run, "VIA-34", "domanda 1: «Rivedi il viaggio» rifà il movimento e torna al disegno finito; con meno movimento non c'è", async ({ open }) => {
+  const page = await open(JOURNEY, { width: 390, height: 844 });
+  const button = page.locator("#viaggio .journey-replay");
+  assert.ok(await button.isVisible(), "il bottone c'è");
+  const size = must(await button.boundingBox(), "misura del bottone");
+  assert.ok(size.height >= 44, `alto almeno 44 px (${size.height})`);
+  await button.click();
+  assert.equal(await page.locator("#viaggio .journey-flow").getAttribute("data-reveal"), "in");
+  await page.waitForTimeout(2600);
+  const shown = await page.locator("#viaggio .journey-stage").evaluateAll(stages => stages.map(stage => getComputedStyle(stage).opacity));
+  assert.deepEqual(shown, ["1", "1", "1", "1"], "a movimento finito si vedono tutte le tappe");
+  const still = await open(JOURNEY, { width: 390, height: 844, reducedMotion: "reduce" });
+  assert.equal(await still.locator("#viaggio .journey-replay").isVisible(), false, "con meno movimento il bottone non c'è");
+});
 
 check(
   run,
@@ -1926,7 +2037,7 @@ check(
 check(
   run,
   "VIA-32",
-  "domanda 2: quattro pile di monete, una per uscita arrotondata, dalla più grande, alte quanto i loro euro; insieme fanno la cifra della domanda, e con il carrello 100",
+  "domanda 2: quattro pile di monete, una per uscita arrotondata, nell'ordine del viaggio sotto «Contributi» e «Imposte», alte quanto i loro euro; insieme fanno la cifra della domanda, e con il carrello 100",
   async ({ open }) => {
     for (const width of [390, 1280]) {
       const page = await open(JOURNEY, { width, height: 900 });
@@ -1944,12 +2055,34 @@ check(
         piles.map(pile => plain(pile.figure)),
         expectedOutflows.map(amount => `${amount} €`)
       );
-      assert.deepEqual(piles.map(pile => plain(pile.name)).sort(), [
-        "Contributi azienda",
-        "Contributi dipendente",
-        "Imposta sul reddito",
-        "Tasse dentro i prezzi"
-      ]);
+      assert.deepEqual(
+        piles.map(pile => plain(pile.name)),
+        ["Contributi azienda", "Contributi dipendente", "Imposta sul reddito", "Tasse dentro i prezzi"]
+      );
+      // I due gruppi sopra le pile: ognuno largo quanto le sue due pile, con la loro somma.
+      const groups = await card
+        .locator(".journey-groups > p")
+        .evaluateAll(items =>
+          items.map(item => ({ text: item.textContent, left: item.getBoundingClientRect().left, right: item.getBoundingClientRect().right }))
+        );
+      const { employer, employee, incomeTax, consumption } = expectedWaterfall.outflows;
+      assert.deepEqual(
+        groups.map(group => plain(group.text)),
+        [`Contributi ${employer + employee} €`, `Imposte ${incomeTax + consumption} €`]
+      );
+      const columns = await card
+        .locator(".coin-stack")
+        .evaluateAll(items => items.map(item => item.getBoundingClientRect()).map(box => ({ left: box.left, right: box.right })));
+      assert.ok(
+        Math.abs(must(groups[0], "contributi").left - must(columns[0], "prima pila").left) <= 1 &&
+          Math.abs(must(groups[0], "contributi").right - must(columns[1], "seconda pila").right) <= 1,
+        `a ${width} px «Contributi» sta sopra le prime due pile`
+      );
+      assert.ok(
+        Math.abs(must(groups[1], "imposte").left - must(columns[2], "terza pila").left) <= 1 &&
+          Math.abs(must(groups[1], "imposte").right - must(columns[3], "quarta pila").right) <= 1,
+        `a ${width} px «Imposte» sta sopra le ultime due`
+      );
       assert.equal(new Set(piles.map(pile => Math.round(pile.bottom))).size, 1, `a ${width} px le quattro pile stanno su una riga, con la stessa base`);
       // Nessun nome si spezza a metà parola: ogni parola sta nella colonna della sua pila.
       const broken = await card.locator(".coin-name").evaluateAll(
@@ -1969,7 +2102,7 @@ check(
       );
       assert.equal(broken, 0, `a ${width} px nessun nome spezzato a metà parola`);
       const answer = await answerOf(page, "uscite");
-      assert.equal(answer.value, `${must(expectedOutflows[0], "prima uscita")} €`);
+      assert.equal(answer.value, `${Math.max(...expectedOutflows)} €`);
       assert.match(answer.label, /: la parte più grande, \d{4}$/);
     }
   }
@@ -2012,14 +2145,17 @@ check(
     for (const [index, expected] of expectedCases.entries()) {
       const row = must(rows[index], `barra ${index + 1}`);
       assert.equal(plain(row.name), `${must(words[index], "nome")}: ${integerFormat.format(expected.gross)} € lordi l’anno`);
-      assert.equal(plain(row.value), `${expected.goods} €`);
+      assert.equal(plain(row.value), `${expected.goods} € su 100`);
       assert.ok(Math.abs(row.fill - expected.goods) <= 0.5, `${row.name}: barra piena al ${row.fill}%, attesa al ${expected.goods}%`);
       assert.ok(row.answer, "«pieno» ha un colore solo: resta nel carrello");
     }
     assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100 €"]);
     assert.ok(plain(await card.locator(".chart-axis-title").innerText()).length > 0, "la scala dice che cosa misura");
     assert.equal(must(expectedCases[1], "medio").goods, expectedWaterfall.residual, "lo stipendio medio ha la cifra della prima domanda");
-    assert.equal((await answerOf(page, "stipendi")).value, `Da ${must(expectedCases[0], "basso").goods} a ${must(expectedCases.at(-1), "alto").goods} €`);
+    const casesAnswer = await answerOf(page, "stipendi");
+    assert.equal(casesAnswer.value, `Da ${must(expectedCases[0], "basso").goods} a ${must(expectedCases.at(-1), "alto").goods} €`);
+    // Quote su 100: la nota dice che in euro l'anno lo stipendio alto tiene di più.
+    assert.match(casesAnswer.note, /^su 100 euro di costo\. In euro l’anno restano circa [\d.]+ € con lo stipendio basso e [\d.]+ € con l’alto\.$/);
     await openAllDetails(page);
     const body = card.locator(".card-details-body");
     assert.match(plain(await body.innerText()), /il 67% e il 167% del salario medio/);
@@ -2067,7 +2203,14 @@ check(
       "dopo la media, dal prezzo con più tasse"
     );
     assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100 €"]);
-    assert.equal((await answerOf(page, "prezzi")).value, `${oneDecimal.format(must(expectedPrices[0], "media"))} €`);
+    const pricesAnswer = await answerOf(page, "prezzi");
+    assert.equal(pricesAnswer.value, `${oneDecimal.format(must(expectedPrices[0], "media"))} €`);
+    // La nuova base è detta sopra le barre, e la risposta la riporta ai soldi netti della prima domanda.
+    assert.equal(plain(await card.locator(".journey-new-base").innerText()), "Nuova base: 100 € spesi in negozio, non più i 100 € dell’azienda.");
+    assert.equal(
+      pricesAnswer.note,
+      `Sui ${must(expectedStages[2], "netto")} € netti della prima domanda fanno circa ${expectedWaterfall.outflows.consumption} €.`
+    );
   }
 );
 
@@ -2128,7 +2271,7 @@ for (const theme of THEMES_BOTH) {
       await openAllDetails(page);
       assert.equal((await horizontalOverflow(page)).overflows, false, `${lang}: scorrimento orizzontale`);
       const clipped = await page
-        .locator("main :is(.scroll-table-caption, .unit-name, .treemap-total, .unit-key)")
+        .locator("main :is(.scroll-table-caption, .journey-stage-head, .journey-out, .journey-groups > p, .unit-key)")
         .evaluateAll(nodes => nodes.filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent.trim().slice(0, 60)));
       assert.deepEqual(clipped, [], `${lang}: didascalie tagliate`);
     }

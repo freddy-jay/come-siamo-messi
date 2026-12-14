@@ -1,5 +1,5 @@
-// /viaggio-di-un-euro su «Il dato parla da sé». Tutto il disegno è già nell'HTML: frasi, cifre, quadratini e
-// fasce li scrive scripts/build-leads.ts da src/site/euro-journey-model.ts, e i dettagli si aprono da soli
+// /viaggio-di-un-euro su «Il dato parla da sé». Tutto il disegno è già nell'HTML: frasi, cifre, binari,
+// pile e barre li scrive scripts/build-leads.ts da src/site/euro-journey-model.ts, e i dettagli si aprono da soli
 // (<details>). Qui resta quello che arriva con lo snapshot: le frasi e i disegni riscritti se lo snapshot
 // arrivato dice altro, le tre tabelle dei dettagli, il litro di benzina e le aliquote IVA con la loro
 // norma, e i disegni che entrano quando arrivano in vista. Nessun grafico ECharts.
@@ -98,6 +98,27 @@ function renderLitre(data: EuroJourneySnapshot): void {
 // dati, perché sono già nell'HTML.
 export function bindJourneyPage(): void {
   bindReveals(document);
+  bindReplay();
+}
+
+// «Rivedi il viaggio»: il viaggio della prima domanda sta quasi sempre nel primo schermo, e il disegno
+// in vista all'avvio resta fermo e finito. Il bottone lo fa ripartire dall'inizio: le tappe tornano una
+// dopo l'altra e in ognuna il pezzo che esce si stacca da quello che resta. Non compare per chi ha chiesto
+// meno movimento, né senza JavaScript (hidden nell'HTML).
+function bindReplay(): void {
+  const row = document.querySelector("[data-journey-replay]");
+  const flow = document.querySelector(".journey-flow[data-reveal]");
+  if (!(row instanceof HTMLElement) || !(flow instanceof HTMLElement)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const button = row.querySelector("button");
+  if (!(button instanceof HTMLButtonElement)) return;
+  row.hidden = false;
+  button.addEventListener("click", () => {
+    flow.dataset["reveal"] = "pending";
+    // Una lettura della misura fa applicare lo stato nascosto prima di ripartire.
+    flow.getBoundingClientRect();
+    flow.dataset["reveal"] = "in";
+  });
 }
 
 export function renderJourneyPage(data: EuroJourneySnapshot): void {
@@ -116,7 +137,7 @@ export function showJourneyUnavailable(): void {
 }
 
 // I link delle pagine di prima portano ancora alla domanda giusta: la scala dei 100 euro (#journey-coins,
-// le ancore del prototipo) alla prima domanda, che nei dettagli ha anche il caso dello stipendio medio; la
+// le ancore del prototipo) alla prima domanda, che oggi è il viaggio tappa per tappa, che nei dettagli ha anche il caso dello stipendio medio; la
 // vecchia domanda sullo stipendio medio (#stipendio-medio) a quella sui tre stipendi; i carrelli, il litro
 // di benzina e le aliquote (#carrelli, #journey-carts, #journey-fuel, #journey-laws-more) alla quarta, sulle
 // tasse dentro i prezzi, che ne tiene i dati nei dettagli. ?anno= era l'anno del litro, che la pagina non sceglie più: esce dall'indirizzo.

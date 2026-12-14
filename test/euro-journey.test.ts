@@ -49,7 +49,6 @@ import {
   taxShareInYear
 } from "../src/site/euro-journey-model.ts";
 import { waterfallRows } from "../src/site/answer-bars.ts";
-import { UNIT_COLUMNS } from "../src/site/unit-grid.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { must } from "../src/site/errors.ts";
 import { translator } from "../src/site/leads.ts";
@@ -403,7 +402,7 @@ void test("waterfallRows: un'uscita nulla non ha barra, e una scala più larga d
 
 // La pagina: il caso dello stipendio medio, l'ultimo anno, e le frasi e i disegni scritti con le cifre
 // arrotondate del modello (roundedJourney).
-void test("la pagina: stipendio medio, ultimo anno, i quadratini del carrello e le fasce delle uscite che insieme fanno 100", async () => {
+void test("la pagina: stipendio medio, ultimo anno, le quattro tappe dei 100 euro e le pile delle uscite che con il carrello fanno 100", async () => {
   const data = await snapshot();
   const year = data.coverage.latestYear;
   const item = findCase(data, PAGE_CASE);
@@ -415,28 +414,42 @@ void test("la pagina: stipendio medio, ultimo anno, i quadratini del carrello e 
   const heights = must(journeyHeights(data), "altezze della pagina");
   const classes = must(journeyClasses(data), "classi della pagina");
   assert.match(must(texts["journey-lead"], "frase"), new RegExp(`^Nel ${year}, di 100 euro spesi da un’azienda .* circa ${residual} restano nel carrello\\.$`));
-  assert.equal(texts["journey-cart-value"], `Circa ${residual}\u00a0€`);
-  assert.equal(texts["journey-cart-count"], `${residual}\u00a0€ nel carrello`);
-  // I quadratini pieni sono il carrello: le quattro righe del riquadro, in colonne da quattro.
-  const filled = [1, 2, 3, 4].reduce((sum, row) => sum + (Number.parseFloat(must(widths[`journey-cart-row-${row}`], "riga")) / 100) * UNIT_COLUMNS, 0);
-  assert.equal(Math.round(filled), residual);
-  // Le quattro uscite stampate, dalla più grande; con il carrello fanno 100.
-  const printed = [1, 2, 3, 4].map(index => Number.parseInt(must(texts[`journey-out-${index}-value`], "cifra della pila"), 10));
+  // Le quattro tappe: 100, il lordo, il netto e il carrello, ognuna la precedente meno le uscite stampate.
+  const stages = [100, 100 - outflows.employer, 100 - outflows.employer - outflows.employee - outflows.incomeTax, residual];
+  stages.forEach((stage, index) => {
+    assert.equal(texts[`journey-stage-${index + 1}-value`], `${stage}\u00a0€`, `tappa ${index + 1}`);
+  });
+  for (const id of OUTFLOW_IDS) assert.equal(texts[`journey-step-${id}`], `\u2212${outflows[id]}\u00a0€`, id);
+  // Ogni binario è largo 100: quello che resta più le uscite già tolte, ognuna larga quanto la sua cifra.
+  const stageIds = [[], ["employer"], ["employer", "employee", "incomeTax"], [...OUTFLOW_IDS]] as const;
+  stageIds.forEach((ids, index) => {
+    const keep = Number.parseFloat(must(widths[`journey-stage-${index + 1}-keep`], "resta"));
+    assert.equal(keep, stages[index], `tappa ${index + 1}: quello che resta`);
+    const pieces = ids.map(id => Number.parseFloat(must(widths[`journey-stage-${index + 1}-${id}`], id)));
+    ids.forEach((id, at) => {
+      assert.equal(pieces[at], outflows[id], `tappa ${index + 1}: ${id}`);
+    });
+    assert.equal(keep + pieces.reduce((sum, piece) => sum + piece, 0), 100, `tappa ${index + 1}: il binario fa 100`);
+  });
+  // Le quattro pile, nell'ordine del viaggio; con il carrello fanno 100. I due gruppi le sommano.
+  const printed = OUTFLOW_IDS.map(id => Number.parseInt(must(texts[`journey-out-${id}-value`], "cifra della pila"), 10));
   assert.deepEqual(
     printed,
-    OUTFLOW_IDS.map(id => outflows[id]).sort((left, right) => right - left)
+    OUTFLOW_IDS.map(id => outflows[id])
   );
   const total = printed.reduce((sum, amount) => sum + amount, 0);
   assert.equal(total + residual, 100, "le pile e il carrello fanno 100");
+  assert.equal(texts["journey-group-contributions"], `${outflows.employer + outflows.employee}\u00a0€`);
+  assert.equal(texts["journey-group-taxes"], `${outflows.incomeTax + outflows.consumption}\u00a0€`);
   assert.equal(texts["journey-out-title"], `Dove vanno gli altri ${total}\u00a0euro?`);
-  assert.equal(texts["journey-out-value"], `${printed[0]}\u00a0€`);
+  const largest = Math.max(...printed);
+  assert.equal(texts["journey-out-value"], `${largest}\u00a0€`);
   assert.equal(texts["journey-out-note"], "ogni 100\u00a0euro spesi dall’azienda.");
-  // Le pile: ognuna ha tante monete quanti i suoi euro stampati.
-  printed.forEach((amount, index) => {
-    assert.equal(heights[`journey-out-${index + 1}`], `calc(${amount} * var(--coin))`);
-  });
-  assert.equal(classes["journey-out-1"], "coin-stack is-answer");
-  assert.equal(classes["journey-out-2"], "coin-stack");
+  // Le pile: ognuna ha tante monete quanti i suoi euro stampati; la più grande è la risposta.
+  for (const id of OUTFLOW_IDS) {
+    assert.equal(heights[`journey-out-${id}`], `calc(${outflows[id]} * var(--coin))`);
+    assert.equal(classes[`journey-out-${id}`], outflows[id] === largest ? "coin-stack is-answer" : "coin-stack", id);
+  }
   // Il caso Eurostat in importi annui, come pubblicati, nei dettagli.
   const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
   assert.equal(texts["journey-pay-gross"], `${integer.format(earningsFor(item, year).gross)}\u00a0€`);
@@ -459,12 +472,21 @@ void test("i tre stipendi: ognuno con il carrello arrotondato come nella prima d
   const residuals = TABLE_CASE_IDS.map(id => roundedJourney(must(journey(data, id, "average", year), id)).residual);
   TABLE_CASE_IDS.forEach((id, index) => {
     const gross = earningsFor(findCase(data, id), year).gross;
-    assert.equal(texts[`journey-case-${index + 1}-value`], `${must(residuals[index], id)}\u00a0€`);
+    assert.equal(texts[`journey-case-${index + 1}-value`], `${must(residuals[index], id)}\u00a0€ su 100`);
     assert.ok(must(texts[`journey-case-${index + 1}-name`], id).includes(`${integer.format(gross)}\u00a0€ lordi l’anno`), id);
     assert.equal(widths[`journey-case-${index + 1}-fill`], `${must(residuals[index], id)}%`, `${id}: la barra è lunga quanto la cifra, sulla scala da 0 a 100`);
   });
-  assert.equal(texts["journey-case-2-value"], texts["journey-cart-count"]?.replace(" nel carrello", ""), "lo stipendio medio ha la cifra della prima domanda");
+  assert.equal(texts["journey-case-2-value"], `${texts["journey-stage-4-value"] ?? ""} su 100`, "lo stipendio medio ha la cifra della prima domanda");
   assert.equal(texts["journey-cases-value"], `Da ${residuals[0]} a ${must(residuals.at(-1), "alto")}\u00a0€`);
+  // Le barre sono quote su 100: la nota dice che in euro l'anno lo stipendio alto tiene di più, perché
+  // nessuno legga «meno nel carrello» con un lordo più alto.
+  const perYear = TABLE_CASE_IDS.map(id => must(journey(data, id, "average", year), id).goods);
+  assert.ok(must(perYear.at(-1), "alto") > must(perYear[0], "basso"), "lo stipendio alto tiene più euro l'anno nel carrello");
+  const hundreds = (amount: number): string => `${integer.format(Math.round(amount / 100) * 100)}\u00a0€`;
+  assert.equal(
+    texts["journey-cases-note"],
+    `su 100 euro di costo. In euro l’anno restano circa ${hundreds(must(perYear[0], "basso"))} con lo stipendio basso e ${hundreds(must(perYear.at(-1), "alto"))} con l’alto.`
+  );
   const taxes = TABLE_CASE_IDS.map(id => roundedJourney(must(journey(data, id, "average", year), id)).outflows.incomeTax);
   assert.equal(
     texts["journey-cases-tax"],
