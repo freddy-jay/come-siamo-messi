@@ -44,7 +44,6 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--negative-ink", background: "--paper", minimum: 4.5, why: "il negativo scritto a parole fuori da una scheda" },
   { foreground: "--success-ink", background: "--success-bg", minimum: 4.5, why: "la pastiglia «fonte diretta»" },
   { foreground: "--warning-ink", background: "--warning-bg", minimum: 4.5, why: "la pastiglia «derivata»" },
-  { foreground: "--error-ink", background: "--error-bg", minimum: 4.5, why: "la pastiglia «copertura limitata»" },
   { foreground: "--error-ink", background: "--card", minimum: 4.5, why: "la richiesta della ricerca di /redditi quando il testo non è un importo" },
   { foreground: "--ink", background: "--row-italy", minimum: 4.5, why: "la riga dell'Italia nelle tabelle di confronto" },
   { foreground: "--aggregate-grey", background: "--card", minimum: 4.5, why: "l'etichetta «UE-27» sulla linea di riferimento" },

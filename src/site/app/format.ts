@@ -101,11 +101,6 @@ export function countLabel(count: number, singular: string, plural: string): str
   return `${numberFormatter.format(count)} ${count === 1 ? singular : plural}`;
 }
 
-export function shortLabel(rawValue: string, maximum = 31): string {
-  const value = tidyLabel(rawValue);
-  return value.length <= maximum ? value : `${value.slice(0, maximum - 1).trim()}…`;
-}
-
 // Il corpo sta in src/site/leads.ts, perché la stessa cifra la scrive anche scripts/build-leads.ts
 // nell'HTML delle pagine: una funzione sola, così le due copie non possono dire cose diverse.
 export const MONEY_FORMATTERS: Readonly<MoneyFormatters> = { decimal: decimalFormatter, integer: numberFormatter };

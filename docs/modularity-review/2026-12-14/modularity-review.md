@@ -20,7 +20,7 @@
 | `app.ts` → page modules (start-up lifecycle) | [Functional](https://coupling.dev/posts/dimensions-of-coupling/integration-strength/) (snapshot paths, guards, call order, ECharts re-render, error fallback per page) | High | High | **No** (Issue 1) |
 | `test/preloads.test.ts` → `app.ts` source text | [Intrusive](https://coupling.dev/posts/dimensions-of-coupling/integration-strength/) (reads function bodies by name) | Medium | High | **No** (Issue 1) |
 | `leads.ts` ↔ its importers | [Model](https://coupling.dev/posts/dimensions-of-coupling/integration-strength/) (general formatters mixed with debt- and home-only helpers) | Low | Medium | Low cohesion (Issue 3) |
-| `app/home.ts`, `app/playground.ts`, `app/state.ts` ↔ the unpublished `/analisi` | [Model](https://coupling.dev/posts/dimensions-of-coupling/integration-strength/) | Low | Low | Low cohesion (Issue 4) |
+| `app/home.ts`, `app/playground.ts`, `app/state.ts` ↔ the unpublished `/analisi` | [Model](https://coupling.dev/posts/dimensions-of-coupling/integration-strength/) | Low | Low | Low cohesion (Issue 4), **page and modules removed in this PR** |
 | Italian copy ↔ `i18n/en.ts` (Italian text is the key) | [Model](https://coupling.dev/posts/dimensions-of-coupling/integration-strength/) (connascence of value) | Medium | High | Yes, held by `test/i18n.test.ts` and `prune-en` |
 
 ## Issue: The start-up shell knows every page's private lifecycle
@@ -105,7 +105,7 @@ None at run time; the cost is reading and misdirection.
 
 ### Recommended Improvement
 
-Done: the unreachable code and its twelve English strings were deleted and `CLAUDE.md` updated. Still left: the data-unit click handler in `app.ts`, `AppContext.units` and the `UnitKey`/`UnitMode` types, which only the removed switch drew buttons for. Decide whether `/analisi` will ever ship: if not, deleting it removes `app/home.ts`, `app/analyses.ts` and most of `app/playground.ts`, the largest block of [low-cohesion](https://coupling.dev/posts/core-concepts/balance/) code in the site.
+Done: the unreachable code and its English strings were deleted and `CLAUDE.md` updated. The owner then confirmed that `/analisi` never shipped, so the page went too, with `app/home.ts`, `app/analyses.ts`, about 300 English strings, 90 CSS rules and the tests that only covered them. `analyses.json` stays: `sync-analyses.ts` cuts `execution.json` from it. Still left, for a later pass: the data-unit click handler in `app.ts`, `AppContext.units`, the `UnitKey`/`UnitMode` types and the page elements in `context.ts` that only `/analisi` had (`#detail-copy`, the Sankey nodes).
 
 ## What is balanced and should stay as it is
 

@@ -25,15 +25,12 @@
 !/public/i18n/
 !/public/vendor/
 !/public/404.html
-!/public/analisi.html
-!/public/app/analyses.js
 !/public/app/budget.js
 !/public/app/catalog.js
 !/public/app/chart-controls.js
 !/public/app/chart-state.js
 !/public/app/charts.js
 !/public/app/format.js
-!/public/app/home.js
 !/public/app/i18n.js
 !/public/app/inflation-note.js
 !/public/app/inflation.js

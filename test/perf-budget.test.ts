@@ -23,9 +23,7 @@ const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "
 // per eccesso) e il perché. Il tetto impedisce che crescano ancora; chi le alleggerisce abbassa il
 // tetto o toglie la riga. Una pagina nuova non entra qui: o sta nel limite, o la riga la scrive chi
 // la aggiunge, con la ragione.
-const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
-  "analisi.html": { ceilingKb: 477, reason: "pagina non pubblicata (fuori dal menu), legge analyses.json intero" }
-};
+const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {};
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
 // una crescita si vede subito invece che a ridosso del limite. Il conto parte dal grafo di app.js,
@@ -73,15 +71,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // budget-items.js, budget-totals.js, chart-frame.js e answer-bars.js, 10,9 KB (prima app/execution.js e
   // app/analyses.js, tetti 3 e 14 KB).
   "/execution-page.js": 11 * KB,
-  // Le schede di /analisi: 13,5 KB con budget.js.
-  "/app/analyses.js": 14 * KB,
-  // La home: il conto dello Stato, con analyses.js, budget.js, budget-path.js e glossary.js, 26,6 KB.
-  // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js
-  // e budget.js arrivano una volta sola: lì il tetto è più largo del 3%, e va bene così.
-  "/app/home.js": 28 * KB,
   // La home A2 (28 ottobre 2026) e poi su «Il dato parla da sé» (14 dicembre 2026): home-page.js con
   // home-model.js, budget-items.js, answer-bars.js, unit-grid.js, treemap.js, reveal.js e series-break.js;
-  // il conto dello Stato di prima (app/home.js) resta solo su /analisi.
+  // il conto dello Stato di prima (app/home.js) è stato tolto con /analisi il 14 dicembre 2026.
   "/home-page.js": 7 * KB,
   // /disuguaglianza sul modello A2 (29 ottobre 2026): inequality-page.js con inequality-model.js,
   // europe-model.js (l'elenco dei 27 paesi), come-va-model.js, chart-frame.js e answer-bars.js, 10,5 KB

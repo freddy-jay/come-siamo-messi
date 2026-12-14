@@ -150,17 +150,3 @@ function scaleAccountRow(ctx: AppContext, row: StateAccountRow): StateAccountRow
 export function rebuildDisplaySeries(ctx: AppContext): void {
   ctx.state.displaySeries = (ctx.state.accounts?.series ?? []).map(row => scaleAccountRow(ctx, row));
 }
-
-export function valueModeNote(ctx: AppContext): string {
-  return ctx.state.valueMode === "real"
-    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
-    : t`euro come pubblicati dal MEF, senza rivalutazione`;
-}
-
-export function inflationRateBetween(ctx: AppContext, yearA: number, yearB: number): number | null {
-  const index = ctx.state.inflationIndex;
-  if (!index) return null;
-  const a = index[yearA];
-  const b = index[yearB];
-  return a !== undefined && b !== undefined && Number.isFinite(a) && Number.isFinite(b) && a > 0 ? (b / a - 1) * 100 : null;
-}

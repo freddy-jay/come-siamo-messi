@@ -187,16 +187,6 @@ export function budgetCategoryLabels(t: Translate) {
   } as const;
 }
 
-// I quattro titoli delle entrate del rendiconto, per codice.
-export function revenueTitleLabels(t: Translate) {
-  return {
-    "1": t`Imposte e tasse`,
-    "2": t`Entrate non tributarie`,
-    "3": t`Vendita di beni pubblici e crediti riscossi`,
-    "4": t`Nuovi prestiti accesi dallo Stato`
-  } as const;
-}
-
 // Le tipologie di imposta del Titolo I (RevenueTaxType), per nome ufficiale in minuscolo: i codici sono
 // cambiati con la classificazione del 2024 (l'IVA era la tipologia 5, ora è la 21), il nome no. Le
 // imposte che la home già nomina hanno lo stesso nome leggibile; le altre restano col nome ufficiale.

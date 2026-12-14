@@ -190,18 +190,6 @@ export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, lan
   };
 }
 
-// La home, «Da dove arrivano i soldi e dove finiscono?»: la risposta della scheda del conto (D38), le
-// spese che il bilancio dello Stato autorizza nell'anno. Sono previsioni definitive di competenza, non
-// pagamenti né incassi. valueNote: la nota della rivalutazione. Le entrate previste non stanno più nella
-// nota (D38: una cifra sola nella risposta): sono nel conto dei dettagli, «Entrate previste».
-export function accountCardFigure(t: Translate, formatters: MoneyFormatters, year: number, spending: number, valueNote: string): CardFigure {
-  return {
-    label: t`${year}, spese autorizzate dal bilancio dello Stato`,
-    value: billions(t, formatters, spending),
-    note: valueNote
-  };
-}
-
 // La home, sotto la risposta del conto: le spese autorizzate dell'ultimo anno divise per chi risiede
 // in Italia al 1° gennaio dello stesso anno (Eurostat, demo_pjan, in europe.json). È un calcolo del
 // portale su due fonti dichiarate: la riga lo dice accanto alla cifra, e i dettagli danno i due

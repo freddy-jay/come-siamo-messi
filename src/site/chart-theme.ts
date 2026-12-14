@@ -89,12 +89,6 @@ export function chartNumber(theme: Theme, column = false, color: string = column
   return { color, fontFamily: theme.fontSans, fontSize: theme.chart.fontSize, fontWeight: column ? WEIGHT.column : WEIGHT.number };
 }
 
-// Lo stesso testo scritto come il `font` di una tela o di un testo libero di ECharts: serve dove la
-// libreria vuole la scorciatoia (i nomi dei governi ruotati) e per misurare quanto è largo un nome.
-export function canvasFont(theme: Theme, strong = false): string {
-  return `${strong ? WEIGHT.strong : WEIGHT.name} ${theme.chart.fontSize}px ${theme.fontSans}`;
-}
-
 // Quanto è larga una tacca scritta in Titillium, senza tela: le cifre sono tabellari (0,56 em),
 // virgola, punto e spazio stretti. Serve dove la larghezza va decisa prima che ECharts disegni (il
 // posto dell'unità sopra la tacca più alta, la distanza fra due anni sull'asse) e anche in Node,

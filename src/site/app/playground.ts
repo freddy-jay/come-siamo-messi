@@ -4,7 +4,7 @@
 
 import type { AppContext } from "../context.ts";
 import { MissingElementError, must, mustBe } from "../errors.ts";
-import type { AnalysesDataset, AppState, ExecutionSnapshot, ExplorerSelectionId, PlaygroundController, SceneSelection, SceneView } from "../types.ts";
+import type { AnalysesDataset, AppState, PlaygroundController, SceneSelection, SceneView } from "../types.ts";
 import { echartsLibrary, mountEuroSwitch, scrollChartToLatest } from "./charts.ts";
 import { detailsTools, mountYearControls } from "./chart-controls.ts";
 import { acceptSceneUrl, readSceneUrl, writeCardUrl, type SceneUrlKeys, type SceneUrlValues } from "./chart-state.ts";
@@ -575,18 +575,6 @@ export function controlSelect(key: string, label: string, options: readonly Cont
       return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(String(text))}</option>`;
     })
     .join("")}</select></label>`;
-}
-
-export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.explorerSelections[id] ?? {}) };
-  ctx.state.explorerSelections[id] = selection;
-  return selection;
-}
-
-// Il rendiconto voce per voce della scena «budget» di /analisi (non pubblicata), da analyses.json.
-// /previsto-e-speso legge execution.json con un modulo suo (src/site/execution-page.ts).
-export function executionData(ctx: AppContext): ExecutionSnapshot | null {
-  return ctx.state.analyses;
 }
 
 // Senza snapshot non c'è nessuna pubblicazione da citare: si restituisce undefined e

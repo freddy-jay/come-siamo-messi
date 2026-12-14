@@ -92,34 +92,6 @@ void test("sanità, lavoro pubblico e fondi UE espongono serie coerenti", async 
   }
 });
 
-void test("l’interfaccia presenta una sola scena interattiva per tutte le domande", async () => {
-  const app = siteSource();
-  const [html, register] = await Promise.all([
-    readFile(new URL("../public/analisi.html", import.meta.url), "utf8"),
-    readFile(new URL("../analyses.md", import.meta.url), "utf8")
-  ]);
-  assert.match(html, /id="analysis-deck"/);
-  assert.match(html, /id="analysis-playground"/);
-  assert.doesNotMatch(html, /class="analysis-play-chart"/, "le schede fisse (pensioni, interessi) sono state spostate sulle rispettive pagine dedicate");
-  const deckSource = app.slice(app.indexOf("const explorerQuestions = ["), app.indexOf("const deepDiveQuestions = ["));
-  for (const id of ["budget", "taxes", "rigidity", "governments", "households"]) {
-    assert.match(deckSource, new RegExp(`id: "${id}"`), `${id} deve far parte del mazzo minimo "Tocca a te"`);
-  }
-  assert.doesNotMatch(
-    deckSource,
-    /id: "anomalies"/,
-    "anomalies non è una scheda del mazzo minimo di Analisi (e dal 30 settembre 2026 non è più neanche in home)"
-  );
-  for (const id of ["collection", "monthly", "employment", "eu", "future-pensions"]) {
-    assert.doesNotMatch(app, new RegExp(`id: "${id}"`), `${id} non deve più esistere: accorpata o rimossa`);
-  }
-  for (const id of ["works", "territories", "health"]) {
-    assert.doesNotMatch(deckSource, new RegExp(`id: "${id}"`), `${id} è un approfondimento a link diretto, non una scheda del mazzo minimo`);
-    assert.match(app, new RegExp(`id: "${id}"`), `${id} deve restare raggiungibile in link diretto`);
-  }
-  assert.equal([...register.matchAll(/^### \d+\./gm)].length, 10);
-});
-
 // /previsto-e-speso apre con la domanda del menu, parola per parola, e con la frase-risposta
 // scritta dal codice (autorizzato e pagato nell'anno) prima della prima domanda (modello A2).
 void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta viene prima delle domande", async () => {
