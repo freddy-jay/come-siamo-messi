@@ -1,6 +1,8 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "{0} su 100 in meno dell’UE": "{0} in 100 fewer than the EU",
+  "{0} su 100 in più dell’UE": "{0} in 100 more than the EU",
   "Totali MEF: {0}\u00a0milioni di contribuenti · {1}\u00a0miliardi di euro di IRPEF netta dichiarata.":
     "MEF totals: {0}\u00a0million taxpayers · {1}\u00a0billion euros of declared net IRPEF.",
   "Calcolo del portale con i prezzi al consumo ISTAT.": "Portal calculation using ISTAT consumer prices.",
