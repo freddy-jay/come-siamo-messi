@@ -11,6 +11,7 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import {
   axisLine,
   timeChartGrid,
@@ -28,7 +29,7 @@ import {
 } from "./chart-theme.ts";
 import { comeVaWords, quarterPeriod } from "./come-va-model.ts";
 import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
-import { labourPanels, labourTables, labourTexts, labourWidths, type LabourLine, type LabourTable } from "./labour-model.ts";
+import { labourPanels, labourTables, labourTexts, labourWidths, type LabourLine } from "./labour-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
@@ -40,20 +41,6 @@ function renderTexts(data: ComeVaSnapshot): void {
   writeLeads({ texts: labourTexts(t, LOCALE_TAG, data), widths: labourWidths(data) });
 }
 
-// Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
-// fuori dal riquadro che scorre e va a capo con la scheda: dentro, larga quanto la tabella di cinque
-// colonne, a 390px restava tagliata al bordo (lo stesso motivo di fillScrollTable in chart-frame.ts).
-// Chi usa un lettore di schermo trova la stessa frase come nome della tabella (aria-label): una
-// <caption> nascosta prenderebbe comunque il margine interno delle didascalie di .card-table.
-function tableMarkup(table: LabourTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
 function renderTables(data: ComeVaSnapshot): void {
   const tables = labourTables(t, LOCALE_TAG, data);
   if (tables === null) return;
@@ -62,7 +49,7 @@ function renderTables(data: ComeVaSnapshot): void {
     const kind = node.dataset["labourTable"];
     const table = kind === "history" ? tables.history : kind === "sex" ? tables.sex : kind === "groups" ? tables.groups : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more), come le tabelle di /crescita.
     const box = node.querySelector(".card-table");

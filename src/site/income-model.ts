@@ -17,6 +17,7 @@
 // Sono calcoli del portale, e la pagina lo dice dove li mostra: le cinque fasce e le loro quote, le
 // classi dei quantili, le medie (ammontare ufficiale diviso per i contribuenti).
 
+import type { CardTable } from "./card-table.ts";
 import { must } from "./errors.ts";
 import { INCOME_RANGES, classLimits, locateIncome, rangeClasses, rangeOf, type IncomeBandBounds, type IncomeRange } from "./income-classes.ts";
 import { countBounds, nationalBounds, type CountBounds, type IncomeCounts } from "./income-counts.ts";
@@ -428,11 +429,7 @@ export function incomeClasses(data: IncomeSnapshot): Readonly<Record<string, str
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface IncomeTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type IncomeTable = CardTable;
 
 export interface IncomeTables {
   readonly bands: IncomeTable;

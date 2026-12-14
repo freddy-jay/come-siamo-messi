@@ -502,6 +502,17 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
     });
 }
 
+// Quando i dati di una pagina non arrivano, le frasi e le barre restano quelle scritte nell'HTML; i
+// riquadri dei grafici ancora in attesa smettono di tenere il posto e dicono che il grafico non c'è.
+// Era scritto uguale in quattro funzioni di avvio.
+function showChartsUnavailable(selector: string): void {
+  for (const panel of document.querySelectorAll(selector)) {
+    const chart = panel.querySelector(".chart-panel-chart");
+    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+    panel.removeAttribute("aria-busy");
+  }
+}
+
 // /pensioni sul modello A2, come /disuguaglianza: frasi, barre e classi sono già nell'HTML
 // (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) disegna il grafico della quota
 // sul PIL e scrive le tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva
@@ -526,11 +537,7 @@ async function initializePensions(context: AppContext): Promise<void> {
     // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
     // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
-    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
+    showChartsUnavailable("main .chart-panel[aria-busy]");
     throw error;
   }
 }
@@ -550,11 +557,7 @@ async function initializeSavings(context: AppContext): Promise<void> {
       page.render();
     });
   } catch (error) {
-    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
+    showChartsUnavailable("main .chart-panel[aria-busy]");
     throw error;
   }
 }
@@ -618,11 +621,7 @@ async function initializeLabour(context: AppContext): Promise<void> {
     // Le frasi e le barre restano quelle scritte nell'HTML; i riquadri dei grafici non aspettano più e
     // dicono che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
-    for (const panel of document.querySelectorAll("#contenuto .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
+    showChartsUnavailable("#contenuto .chart-panel[aria-busy]");
     throw error;
   }
 }
@@ -773,11 +772,7 @@ async function initializeInequality(context: AppContext): Promise<void> {
     // Le frasi e le barre restano quelle scritte nell'HTML; i riquadri dei grafici non aspettano più e
     // dicono che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
-    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
+    showChartsUnavailable("main .chart-panel[aria-busy]");
     throw error;
   }
 }

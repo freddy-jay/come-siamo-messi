@@ -17,14 +17,6 @@ export function barWidths(values: readonly number[], scale: number = Math.max(0,
   return values.map(value => (Number.isFinite(value) && value > 0 ? percent(Math.min(100, (value / scale) * 100)) : 0));
 }
 
-// Il pezzo che manca fra due barre della stessa scala (le entrate che non coprono le spese): la sua
-// larghezza è la differenza fra le due larghezze già arrotondate, così il contorno combacia con la
-// fine della barra più corta e con quella della più lunga.
-export function gapWidth(total: number, part: number): number {
-  const [whole = 0, piece = 0] = barWidths([total, part], Math.max(total, part));
-  return percent(Math.max(0, whole - piece));
-}
-
 // Due valori sulla stessa scala da zero disegnati come due punti (.dot-strip in public/styles.css): la
 // posizione della risposta e del riferimento, e il tratto fra i due. Il tratto comincia dove sta il
 // punto più basso ed è largo la differenza fra le due posizioni già arrotondate, così combacia con i

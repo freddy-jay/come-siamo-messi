@@ -28,16 +28,6 @@ export function inflationFactor(ctx: AppContext, year: number): number {
   return realFactor(ctx, year) ?? 1;
 }
 
-// L'indice ISTAT parte dal 2003, come il conto dello Stato. Le serie Eurostat però risalgono
-// più indietro (il debito pubblico parte dal 1995): per quegli anni un fattore non esiste, e il
-// fallback a 1 di inflationFactor li lascia in euro come pubblicati. Le schede non tagliano la
-// serie: tutti gli anni pubblicati restano, quelli che l'indice non copre sono tratteggiati e lo
-// dicono (inflationCoverageNote), e le differenze si fanno solo fra anni con la stessa base
-// (samePriceBasis). Questo è il primo anno coperto, per le frasi che lo devono nominare.
-export function inflationCoverageStartYear(ctx: AppContext): number | null {
-  return inflationIndexYears(ctx)[0] ?? null;
-}
-
 // Gli anni che l'indice ISTAT copre, in ordine: il primo e l'ultimo servono alle frasi che dicono
 // perché un anno resta come pubblicato.
 function inflationIndexYears(ctx: AppContext): readonly number[] {
@@ -69,19 +59,6 @@ export function euroValueModeNote(ctx: AppContext, year?: number): string {
   return ctx.state.valueMode === "real" ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione` : publishedEuroNote(t);
 }
 
-// La stessa nota solo quando serve: con «Come pubblicato», che è la partenza, la dice una volta il
-// commutatore della pagina (D36), e ripeterla sotto ogni cifra in euro era rumore. Con «Rivalutato
-// a oggi» resta accanto alla cifra, perché lì il numero non è più quello della fonte.
-export function revaluedValueNote(ctx: AppContext, year?: number): string {
-  return ctx.state.valueMode === "real" ? euroValueModeNote(ctx, year) : "";
-}
-
-// La riga sotto una cifra in euro con la nota attaccata dopo « · » solo quando c'è.
-export function withRevaluedNote(ctx: AppContext, text: string, year?: number): string {
-  const note = revaluedValueNote(ctx, year);
-  return note ? `${text} · ${note}` : text;
-}
-
 // Sotto la cifra rivalutata, la cifra come la fonte l'ha pubblicata: il lettore vede tutte e due.
 // nominal è il valore dello snapshot, non quello già rivalutato (rivalutarlo due volte è l'errore
 // da evitare); derived dice che la cifra è un calcolo del portale e non un dato pubblicato.
@@ -104,22 +81,6 @@ export function amountDisclosure(ctx: AppContext, year: number, nominal: number 
   const published = derived ? t`Calcolo del portale, senza rivalutazione: ${formatValue(nominal)}.` : t`Come pubblicato: ${formatValue(nominal)}.`;
   if (ctx.state.valueMode !== "real") return published;
   return `${published} ${t`Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del ${ctx.state.inflationBaseYear}.`}`;
-}
-
-// La stessa nota appesa a un riquadro già scritto (la scheda fissa del bilancio su /pensioni),
-// solo con l'interruttore acceso: senza rivalutazione la cifra è già quella pubblicata.
-export function appendAmountDisclosure(
-  ctx: AppContext,
-  host: Element | null,
-  year: number,
-  nominal: number | null,
-  formatValue: (value: number) => string
-): void {
-  if (!host || ctx.state.valueMode !== "real") return;
-  const note = document.createElement("small");
-  note.className = "amount-disclosure";
-  note.textContent = amountDisclosure(ctx, year, nominal, formatValue);
-  host.append(note);
 }
 
 function scaleAmounts(values: AccountAmounts, factor: number): AccountAmounts {

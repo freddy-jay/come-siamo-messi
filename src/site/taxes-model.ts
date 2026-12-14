@@ -17,6 +17,7 @@
 // loro quote, la media di classe (imposta netta della classe divisa per tutti i suoi contribuenti, anche
 // quelli senza imposta).
 
+import type { CardTable } from "./card-table.ts";
 import { roundedLimit } from "./answer-bars.ts";
 import { must } from "./errors.ts";
 import { INCOME_RANGES, locateIncome, rangeClasses, type IncomeRange } from "./income-classes.ts";
@@ -353,11 +354,7 @@ export function taxesClasses(data: IrpefSnapshot): Readonly<Record<string, strin
 }
 
 // --- Le tabelle dei dettagli ------------------------------------------------------------------------
-export interface TaxTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type TaxTable = CardTable;
 
 export interface TaxTables {
   readonly totals: TaxTable;

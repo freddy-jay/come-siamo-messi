@@ -1044,12 +1044,6 @@ export function echartsStage(ariaLabel: string, anatomy = false): string {
   return anatomy ? chart + hint : hint + chart;
 }
 
-// Il palco della scheda leggera (D38): il grafico da solo, senza il suggerimento sopra o sotto.
-// Come si sceglie un anno lo dice la didascalia della prima scheda della pagina e il nome del grafico.
-export function lightChartStage(ariaLabel: string): string {
-  return `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
-}
-
 export function mountStageTimeLine(
   ctx: AppContext,
   stage: HTMLElement,

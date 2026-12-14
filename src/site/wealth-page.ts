@@ -12,22 +12,14 @@ import { renderEchartsTimeLine } from "./app/charts.ts";
 import { plainAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import type { AppContext } from "./context.ts";
 import { parseIncomeInput } from "./income-classes.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
-import {
-  historySeries,
-  placementText,
-  wealthHeights,
-  wealthRealTexts,
-  wealthTables,
-  wealthTexts,
-  type PlacementSegment,
-  type WealthTable
-} from "./wealth-model.ts";
+import { historySeries, placementText, wealthHeights, wealthRealTexts, wealthTables, wealthTexts, type PlacementSegment } from "./wealth-model.ts";
 
 // L'anno scelto sul grafico va nell'indirizzo (?anno=), così il link dell'altra lingua e un link
 // condiviso riaprono la stessa lettura; l'anno di partenza (l'ultimo) non ci va.
@@ -50,17 +42,6 @@ function renderTexts(data: WealthSnapshot, year: number | null, inflation: Infla
   });
 }
 
-// Una tabella dei dettagli, come su /regioni: la prima colonna nomina la riga, le altre sono le cifre; la
-// didascalia sta fuori dal riquadro che scorre, e chi usa un lettore di schermo la trova come nome.
-function tableMarkup(table: WealthTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
 function renderTables(data: WealthSnapshot, inflation: InflationSnapshot | null): void {
   const tables = wealthTables(t, LOCALE_TAG, data, inflation);
   if (tables === null) return;
@@ -78,7 +59,7 @@ function renderTables(data: WealthSnapshot, inflation: InflationSnapshot | null)
               ? tables.thresholds
               : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more).
     const box = node.querySelector(".card-table");

@@ -171,7 +171,9 @@
 !/public/data/territorial-accounts.json
 !/public/data/state-spending-regions.json
 
+!/public/card-table.js
 !/public/chart-frame.js
+!/public/country-name.js
 !/public/come-va-model.js
 !/public/crescita.html
 !/public/data/come-va.json

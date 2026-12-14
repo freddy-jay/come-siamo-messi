@@ -10,18 +10,9 @@ import { budgetPathHtml } from "../budget-path.ts";
 import { assertNever, must, mustBe, mustBeOneOf } from "../errors.ts";
 import { glossaryLink } from "../glossary.ts";
 import { accountCardFigure } from "../leads.ts";
-import type {
-  AccountAmounts,
-  AccountDetailId,
-  AccountDetailItem,
-  AccountDetails,
-  AccountMeasure,
-  DriverMeasure,
-  PlaygroundController,
-  StateAccountRow
-} from "../types.ts";
+import type { AccountAmounts, AccountDetailId, AccountDetailItem, AccountDetails, DriverMeasure, PlaygroundController, StateAccountRow } from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
-import { drawWhenEchartsArrives, echartsLibrary, echartsReady } from "../echarts.ts";
+import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
 import {
   changePercent,
@@ -40,7 +31,6 @@ import {
 } from "./format.ts";
 import { LANG, LOCALE_TAG, localHref, localized, t } from "./i18n.ts";
 import { inflationRateBetween, realFactor, valueModeNote } from "./inflation.ts";
-import { renderInflationNote } from "./inflation-note.ts";
 import { balanceDirectionNote, isBalanceMeasure, shareOf } from "./state.ts";
 
 // I colori dei grafici stanno nel blocco :root di styles.css e li legge theme.js: qui dentro non
@@ -784,15 +774,6 @@ function syncBudgetPath(ctx: AppContext): void {
   strip.outerHTML = budgetPathHtml(t, LANG, current);
 }
 
-// Il diagramma cambia geometria quando la finestra scende sotto la soglia compatta: era un
-// ascolto registrato all'import del modulo, cioè uno stato appeso al file. Ora nasce da una
-// chiamata esplicita di app.ts, con il contesto in mano.
-export function bindHomeMedia(ctx: AppContext): void {
-  compactSankeyQuery.addEventListener("change", () => {
-    if (ctx.elements.accountSankey && ctx.state.displaySeries.length) renderSankey(ctx);
-  });
-}
-
 const ACCOUNT_DETAIL_CONFIG = {
   taxRevenue: {
     label: t`Entrate tributarie`,
@@ -846,12 +827,6 @@ const ACCOUNT_DETAIL_CONFIG = {
 // configurazione non deve sapere quali delle sette voci hanno un ripartito.
 function accountDetailConfig(id: AccountDetailId): AmountDetailConfig {
   return ACCOUNT_DETAIL_CONFIG[id];
-}
-
-// L'indirizzo può chiedere un dettaglio che non esiste: qui si controlla contro le voci vere
-// invece di fidarsi del parametro.
-function isAccountDetailId(value: string | null): value is AccountDetailId {
-  return value !== null && Object.hasOwn(ACCOUNT_DETAIL_CONFIG, value);
 }
 
 function compactBreakdown(items: readonly BreakdownRow[], limit = 7): readonly BreakdownRow[] {
@@ -1126,35 +1101,6 @@ function detailStepsBack(ctx: AppContext): boolean {
   return ctx.state.accountChild !== null && !compactSankeyQuery.matches;
 }
 
-export function closeAccountDetail(ctx: AppContext): void {
-  const { elements, state } = ctx;
-  const url = new URL(window.location.href);
-  if (detailStepsBack(ctx)) {
-    state.accountChild = null;
-    state.accountLeaf = null;
-    url.searchParams.delete("child");
-    url.searchParams.delete("leaf");
-    window.history.replaceState(null, "", url);
-    renderSankey(ctx);
-    return;
-  }
-  const closedDetail = state.accountDetail;
-  const closedChild = state.accountChild?.code ?? "";
-  state.accountDetail = null;
-  state.accountChild = null;
-  state.accountLeaf = null;
-  must(elements.sankeyDetail, "#sankey-detail").hidden = true;
-  renderSankey(ctx);
-  url.searchParams.delete("detail");
-  url.searchParams.delete("child");
-  url.searchParams.delete("leaf");
-  window.history.replaceState(null, "", url);
-  // Chiuso il dettaglio, il fuoco torna sulla riga dell'elenco che l'aveva aperto: il pulsante
-  // di chiusura sparisce con il pannello, e senza questo il lettore da tastiera ripartirebbe da capo.
-  const row = closedDetail ? document.querySelector(`[data-ledger-row][data-account-id="${closedDetail}"][data-child-code="${closedChild}"]`) : null;
-  if (row instanceof HTMLElement && row.offsetParent !== null) row.focus();
-}
-
 export function renderHistory(ctx: AppContext): void {
   const { elements, state } = ctx;
   const measure = must(state.accounts, "state-account.json").measures.find(item => item.id === state.historyMeasure);
@@ -1371,72 +1317,6 @@ export function renderAnalyses(ctx: AppContext): void {
     : t`Fonte comune: Rendiconto generale dello Stato. Valori in ${escapeHtml(valueModeNote(ctx))}.`;
 }
 
-export function renderAccounts(ctx: AppContext): void {
-  const { elements, state } = ctx;
-  const accounts = must(state.accounts, "state-account.json");
-  state.accountYear = accounts.coverage.latestActualYear;
-  const parameters = new URLSearchParams(window.location.search);
-  const requestedDetail = parameters.get("detail");
-  const requestedChild = parameters.get("child");
-  const requestedLeaf = parameters.get("leaf");
-  if (isAccountDetailId(requestedDetail)) {
-    state.accountDetail = requestedDetail;
-    if (requestedChild) {
-      state.accountChild = { parentId: requestedDetail, code: requestedChild };
-      state.accountLeaf = requestedLeaf;
-    }
-  }
-  const accountYear = must(elements.accountYear, "#account-year");
-  accountYear.innerHTML = [...accounts.series]
-    .reverse()
-    .map(item => `<option value="${item.year}">${item.year}</option>`)
-    .join("");
-  accountYear.value = String(state.accountYear);
-  const historyMeasure = must(elements.historyMeasure, "#history-measure");
-  historyMeasure.innerHTML = accounts.measures
-    .map(measure => `<option value="${escapeHtml(measure.id)}">${escapeHtml(localized(measure.label))}</option>`)
-    .join("");
-  historyMeasure.value = state.historyMeasure;
-  const sourceLabels: Readonly<Record<string, string>> = {
-    actual: t`Rendiconto`,
-    budget: t`Legge di bilancio`,
-    "spending-detail": t`Dettaglio spese`,
-    "revenue-detail": t`Dettaglio entrate`,
-    "spending-deep": t`Spese per missione`,
-    "revenue-deep": t`Entrate analitiche`
-  };
-  // Sei righe di codici BDAP in grassetto erano il blocco più insistente della sezione e
-  // non dicevano niente al lettore. Ora il nome leggibile sta in prima riga, il codice
-  // sotto in piccolo, e l'elenco si apre solo a chi lo chiede. L'indirizzo è la risposta
-  // JSON dell'API CKAN, non una pagina: la riga piccola lo dice.
-  must(elements.accountSourceLinks, "#account-source-links").innerHTML =
-    `<div class="account-sources"><p>${t`Le fonti di questa scheda`}</p><ul>${accounts.source.datasets.map(source => `<li><a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? t`Fonte`} ↗</a><small>${t`scheda del dataset in formato JSON`} · ${escapeHtml(source.code)}</small></li>`).join("")}</ul></div>`;
-  renderInflationNote(ctx);
-  renderSankey(ctx);
-  renderHistory(ctx);
-  // Un link che apre una voce (/?detail=currentSpending) porta alla voce: prima il dettaglio si
-  // apriva ma la pagina restava in cima, sotto il carosello, e chi seguiva il link non lo vedeva.
-  // Il carosello tiene già il suo posto prima di riempirsi, quindi l'arrivo non si sposta dopo.
-  // Il dettaglio si apre solo quando il conto si disegna, cioè dopo l'arrivo della libreria dei
-  // grafici (renderSankey aspetta echartsReady anche sul telefono): se a questo punto è ancora chiuso,
-  // lo scorrimento aspetta la stessa promessa, che risolve dopo il disegno chiesto prima. E aspetta
-  // anche due fotogrammi: la voce che si apre sotto lo schermo e lo scorrimento nello stesso
-  // fotogramma contavano come spostamento della pagina (0,57 a 390px, misurato), separati no.
-  if (isAccountDetailId(requestedDetail)) {
-    const detail = must(elements.sankeyDetail, "#sankey-detail");
-    const scrollToDetail = (): void => {
-      if (!detail.hidden) detail.scrollIntoView({ block: "start", behavior: "instant" });
-    };
-    if (detail.hidden)
-      void echartsReady().then(() =>
-        requestAnimationFrame(() => {
-          requestAnimationFrame(scrollToDetail);
-        })
-      );
-    else scrollToDetail();
-  }
-}
-
 export function renderDriverPanel(ctx: AppContext): void {
   const { elements, state } = ctx;
   const accounts = must(state.accounts, "state-account.json");
@@ -1457,48 +1337,7 @@ export function renderDriverPanel(ctx: AppContext): void {
 
 // Gli insiemi chiusi dei due menu a tendina di questo modulo, per restringerne il valore senza
 // asserzioni.
-const ACCOUNT_MEASURES = ["finalRevenue", "finalSpending", "netBalance", "primaryBalance", "publicSaving"] as const satisfies readonly AccountMeasure[];
 const DRIVER_MEASURES = ["finalSpending", "finalRevenue"] as const satisfies readonly DriverMeasure[];
-
-// Questo modulo arriva con import() solo sulla home e su /analisi: app.ts non lo importa più, e il
-// ridisegno condiviso (tema, «Rivalutato a oggi») e i comandi passano da questi due pannelli, che la
-// pagina registra in ctx.playgrounds appena il modulo arriva. Il conto dello Stato della home:
-// ridisegno del diagramma e dello storico, e i suoi comandi.
-export function createAccountsController(ctx: AppContext): PlaygroundController {
-  const { elements, state } = ctx;
-  return {
-    render: () => {
-      renderSankey(ctx);
-      renderHistory(ctx);
-    },
-    bind: () => {
-      bindHomeMedia(ctx);
-      // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
-      must(elements.sankeyBack, "#sankey-back").addEventListener("click", () => {
-        closeAccountDetail(ctx);
-      });
-      must(elements.detailClose, "#detail-close").addEventListener("click", () => {
-        closeAccountDetail(ctx);
-      });
-      const accountYear = must(elements.accountYear, "#account-year");
-      accountYear.addEventListener("change", () => {
-        state.accountYear = Number(accountYear.value);
-        renderSankey(ctx);
-        renderHistory(ctx);
-      });
-      elements.inflationPanelClose?.addEventListener("click", () => {
-        state.inflationPanelDismissed = true;
-        renderInflationNote(ctx);
-      });
-      const historyMeasure = must(elements.historyMeasure, "#history-measure");
-      historyMeasure.addEventListener("change", () => {
-        state.historyMeasure = mustBeOneOf(historyMeasure.value, ACCOUNT_MEASURES, "#history-measure");
-        renderHistory(ctx);
-      });
-      // Il grafico storico è gestito da ECharts: selezione anno via updateAxisPointer.
-    }
-  };
-}
 
 // Il pannello dei movimenti di /analisi (non pubblicata).
 export function createDriversController(ctx: AppContext): PlaygroundController {

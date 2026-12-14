@@ -389,12 +389,6 @@ export const EN: Readonly<Record<string, string>> = {
 
   "{0}{1}\u00a0mln\u00a0€": "{0}€{1}m",
   "{0}{1}\u00a0€": "{0}€{1}",
-  "In % delle spese finali": "In % of final spending",
-  "delle spese finali dello Stato": "of the State’s final spending",
-  "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020.":
-    "The share sets two amounts from the same year against each other: it doesn’t change if you choose “In today’s euros”. And it can fall even when spending in euros rises, if the rest of the budget grows more: that happened in 2020.",
-  "In euro": "In euros",
-  "Unità di misura del grafico: in euro o in quota {0}": "Chart unit: in euros or as a share {0}",
   "Fonte: BDAP · Ragioneria Generale dello Stato": "Source: BDAP · Ragioneria Generale dello Stato",
   "apri la pubblicazione ↗": "open the publication ↗",
   " Questa scheda resta come pubblicata, senza rivalutazione.": " This card stays as published, not revalued.",
@@ -617,7 +611,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT.": "Source: Eurostat, data transmitted by Italy via ISTAT.",
   "{0} e {1}": "{0} and {1}",
   Altro: "Other",
-  " · dato provvisorio, Eurostat può ancora rivederlo": " · provisional figure, Eurostat may still revise it",
   "Titoli di Stato": "Government bonds",
   "BTP, BOT, CCT e altri titoli negoziabili emessi sul mercato: la grande maggioranza del debito italiano.":
     "BTP, BOT, CCT and other tradeable bonds issued on the market: the large majority of Italy’s debt.",
@@ -658,8 +651,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Metà meno ricca": "Less wealthy half",
   "10% più ricco": "Richest 10%",
   "{0}° trimestre {1}": "Q{0} {1}",
-  "l’{0}%": "{0}%",
-  "il {0}%": "{0}%",
   "{0}\u00a0milioni": "{0}\u00a0million",
   "100\u00a0€": "€100",
   "prezzo di riferimento": "reference price",
@@ -965,7 +956,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Oneri comuni in conto capitale": "Common capital charges",
   "Le fonti di questa scheda": "The sources for this card",
   "scheda del dataset in formato JSON": "dataset record in JSON format",
-  "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
 
   // Interruttore del tema: un bottone solo, che dice dove porta.
   "Passa alla pagina chiara": "Switch to the light page",
@@ -1152,8 +1142,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nella home «Interessi e oneri sul debito» del {0} vale {1}: è la voce «Oneri del debito pubblico» della spesa corrente, mentre qui c’è la riga «Spese per interessi» dei saldi del bilancio. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.":
     "On the home page, “Interest and charges on the debt” for {0} is {1}: that is the item “Oneri del debito pubblico” of current spending, while here it is the “Spese per interessi” line of the budget balances. They are two tables of the same final accounts that classify items differently, both final appropriations: they are not Eurostat data.",
   "La cifra è come pubblicata, senza rivalutazione.": "The figure is as published, not revalued.",
-  "{0}, debito in % del PIL": "{0}, debt as a % of GDP",
-  "{0}, spesa per interessi nel bilancio dello Stato": "{0}, interest spending in the State budget",
   "{0}, {1}: il gruppo più grande": "{0}, {1}: the largest group",
   primo: "first",
   secondo: "second",
@@ -1199,7 +1187,6 @@ export const EN: Readonly<Record<string, string>> = {
   "L’indice passa da {0} a {1}: la differenza è in punti dell’indice, calcolo del portale.":
     "The index goes from {0} to {1}: the difference is in index points, a portal calculation.",
   "Dove andare adesso": "Where to go next",
-  "Dal {0} al {1}, debito in % del PIL": "{0} to {1}, debt as % of GDP",
   "Le pubblicazioni della famiglia non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "This family’s publications are not available right now. Reload the page to try again.",
   "Le pubblicazioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":

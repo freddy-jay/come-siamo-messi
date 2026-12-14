@@ -29,10 +29,6 @@ export const decimalFormatter = numberFormat(LOCALE_TAG, { minimumFractionDigits
 // sempre a zero ("0,0 mld", "350,0 mld") è rumore ripetuto su ogni riga della griglia.
 export const axisNumberFormatter = numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });
 
-// Le cifre intere scritte sulla linea di un conteggio («2035 · 925» mila persone): arrotondate, senza
-// i decimali che numberFormatter lascerebbe passare («925,422»).
-export const integerFormatter = numberFormat(LOCALE_TAG, { maximumFractionDigits: 0 });
-
 // Gli snapshot lasciano passare null dove il dato non è pubblicato, e un conto può finire
 // a NaN: i formattatori rispondono "n.d." invece di stampare "NaN". È lo stesso controllo
 // che il codice faceva con Number.isFinite, scritto in modo che dopo il controllo anche il
@@ -118,10 +114,6 @@ export function formatCompactMoney(value: number | null | undefined, { signed = 
   return compactMoney(t, MONEY_FORMATTERS, value, signed);
 }
 
-export function formatPersonCount(value: number | null | undefined): string {
-  return isFiniteNumber(value) ? numberFormatter.format(Math.round(value)) : t`n.d.`;
-}
-
 // "16.856.954" va letto cifra per cifra e promette una precisione che il dato non ha: i
 // beneficiari sono contati per prestazione. Nei riquadri sta il numero arrotondato, il
 // conteggio esatto resta nella riga sotto.
@@ -152,11 +144,4 @@ export function plainAxis(unit: string, divisor = 1, valueFormatter: NumberForma
     tick: value => axisNumberFormatter.format(value / divisor),
     value: value => valueFormatter.format(value / divisor)
   };
-}
-
-// "il 50%" ma "l'81%": l'articolo segue il suono del numero letto ad alta voce
-// (uno, otto, undici e le decine ottanta–ottantanove iniziano per vocale).
-export function percentText(value: number): string {
-  const vowelSound = value === 1 || value === 8 || value === 11 || (value >= 80 && value <= 89);
-  return vowelSound ? t`l’${value}%` : t`il ${value}%`;
 }

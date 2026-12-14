@@ -9,8 +9,6 @@ import type { AccountDeepDetails, AccountDetailItem, StateAccountRow, Translate 
 // I due gruppi di spesa del rendiconto: le missioni si sommano su entrambi.
 export const SPENDING_GROUPS = ["currentSpending", "capitalSpending"] as const;
 
-export type SpendingGroup = (typeof SPENDING_GROUPS)[number];
-
 // Il secondo livello di dettaglio di un anno, letto in modo tollerante. isStateAccountSnapshot
 // controlla lo snapshot, non riga per riga: un anno che pubblica solo una parte del dettaglio esiste, e
 // Object.values(undefined) farebbe saltare tutta la pagina. Qui il gruppo che manca vale "nessuna

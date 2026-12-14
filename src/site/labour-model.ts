@@ -13,6 +13,7 @@
 // disoccupazione, che si calcola sulle sole forze di lavoro. Le differenze fra due tassi sono in punti
 // percentuali, mai in percentuale.
 
+import type { CardTable } from "./card-table.ts";
 import { widthStyle } from "./answer-bars.ts";
 import { comeVaWords, quarterMonths, quarterName, quarterPeriod, type Period } from "./come-va-model.ts";
 import type { SearchHead } from "./leads.ts";
@@ -361,11 +362,7 @@ export function labourPanels(snapshot: ComeVaSnapshot): LabourPanels {
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface LabourTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type LabourTable = CardTable;
 
 export interface LabourTables {
   readonly history: LabourTable;

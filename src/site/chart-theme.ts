@@ -95,12 +95,6 @@ export function canvasFont(theme: Theme, strong = false): string {
   return `${strong ? WEIGHT.strong : WEIGHT.name} ${theme.chart.fontSize}px ${theme.fontSans}`;
 }
 
-// Il carattere delle tacche degli assi (axisTicks) nella stessa scorciatoia: serve a misurare
-// quanto è larga l'etichetta più lunga di un asse quando il margine non lo calcola ECharts.
-export function canvasTickFont(theme: Theme): string {
-  return `${WEIGHT.number} ${theme.chart.fontSize}px ${theme.fontSans}`;
-}
-
 // Quanto è larga una tacca scritta in Titillium, senza tela: le cifre sono tabellari (0,56 em),
 // virgola, punto e spazio stretti. Serve dove la larghezza va decisa prima che ECharts disegni (il
 // posto dell'unità sopra la tacca più alta, la distanza fra due anni sull'asse) e anche in Node,
@@ -134,29 +128,6 @@ export interface TextHalo {
 
 export function textHalo(theme: Theme, color: string = theme.card): TextHalo {
   return { textBorderColor: color, textBorderWidth: HALO };
-}
-
-// Un testo libero di ECharts (graphic) nel carattere di un testo del grafico: graphic chiama il
-// colore riempimento. Serve alle scritte fuori dal disegno (le colonne dei valori di /europa).
-export interface GraphicFont {
-  readonly fill: string;
-  readonly fontFamily: string;
-  readonly fontSize: number;
-  readonly fontWeight: number;
-}
-
-export function graphicFont(font: ChartFont): GraphicFont {
-  return { fill: font.color, fontFamily: font.fontFamily, fontSize: font.fontSize, fontWeight: font.fontWeight };
-}
-
-// Lo stesso filo per un testo libero di ECharts (graphic), che lo chiama tratto.
-export interface GraphicHalo {
-  readonly stroke: string;
-  readonly lineWidth: number;
-}
-
-export function graphicHalo(color: string): GraphicHalo {
-  return { stroke: color, lineWidth: HALO };
 }
 
 // ---------------------------------------------------------------------------

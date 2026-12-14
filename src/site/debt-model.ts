@@ -9,6 +9,7 @@
 // la voce interessi del bilancio dello Stato è BDAP (state-account.json) ed è un'autorizzazione del
 // solo Stato centrale, non un pagamento. Le due cifre degli interessi non si sottraggono.
 
+import type { CardTable } from "./card-table.ts";
 import { hasUnavailableDeepDetails, SPENDING_GROUPS } from "./budget-items.ts";
 import { dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { debtShareNote } from "./chart-notes.ts";
@@ -124,11 +125,7 @@ export function debtHistory(t: Translate, formatters: MoneyFormatters, data: Deb
 
 // La tabella nei dettagli della seconda domanda: il debito di ogni anno in euro e ogni 100 euro di
 // PIL, come pubblicati, dal più recente.
-export interface DebtTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type DebtTable = CardTable;
 
 export function debtStockTable(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): DebtTable {
   const first = data.stock[0]?.year ?? data.coverage.startYear;

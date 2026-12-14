@@ -315,7 +315,7 @@
      di schede, bottoni e campi; --radius-pill sostituisce i 999px (identico a occhio su ogni
      pillola del sito, tutte alte meno di 60px). */
   --radius: var(--it-radius-smooth);          /* radius-smooth (era 22px, valore assente dal sistema) */
-  --radius-pill: var(--it-radius-circle);    /* radius-circle: chip, nav-group-toggle, unit-switch, skip-link */
+  --radius-pill: var(--it-radius-circle);    /* radius-circle: chip, nav-group-toggle, skip-link */
   --radius-mark: 8px;     /* fuori sistema: la scatola del marchio, scelta dell'utente */
   --radius-round: 50%;    /* il cerchio dei bottoni con un segno solo (tema, frecce, ×, menu,
                              condividi): rotondo vuol dire "si preme", come le pillole */
@@ -1182,18 +1182,6 @@ a.term-link { padding-block: 12px; }
    della pagina resta libero, quello orizzontale lo prende il grafico. */
 .analysis-echart { touch-action: pan-y; }
 .analysis-play-hint { max-width: 100%; margin: 8px 0; padding: 0; color: var(--ink-secondary); font-size: 14px; font-weight: 400; text-align: left; }
-/* L'interruttore sta su una riga sua: dentro alla riga del suggerimento la nota avrebbe
-   la larghezza dei due pulsanti e si spezzerebbe una parola per riga. */
-.chart-units { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.unit-switch { flex: none; }
-/* Bersaglio comodo anche col pollice: col padding del gruppo si arriva a ~39px. */
-.unit-switch button { padding: 8px 12px; font-size: 14px; }
-.unit-note { max-width: 62ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
-.unit-note[hidden] { display: none; }
-.analysis-card-dark .unit-note { color: var(--on-dark-soft); }
-.analysis-card-dark .unit-switch { border-color: var(--on-dark-border); background: var(--on-dark-fill); }
-.analysis-card-dark .unit-switch button { color: var(--on-dark-soft); }
-.analysis-card-dark .unit-switch button.active { color: var(--on-dark-accent-ink); background: var(--on-dark-accent); }
 .analysis-play-hint span { display: inline-block; margin-right: 4px; }
 /* Dentro una scheda il confine è una striscia a tutta larghezza, staccata da un filo; fuori da una
    scheda (sotto le tre cifre di /previsto-e-speso) è solo una frase. */
@@ -1328,7 +1316,6 @@ a.term-link { padding-block: 12px; }
 .playground-readout:empty { display: none; }
 /* La scelta della misura sta nel palco, sotto il grafico e la fila degli anni: allineata a
    sinistra come il suggerimento, non centrata come la tela. */
-.stage-units { width: 100%; margin-top: 4px; }
 .playground-split, .page-detail { scroll-margin-top: 96px; }
 #da-finanziare, #da-dove-arrivano { scroll-margin-top: 96px; }
 /* Le due schede dentro «Altre domande sul debito», raggiunte da un link di prima: un respiro sopra il
@@ -1373,7 +1360,7 @@ a.term-link { padding-block: 12px; }
 }
 /* Il suggerimento, il commutatore euro/quota e le note del palco partono dal bordo della colonna,
    come la fila degli anni: centrati, il suggerimento sembrava una didascalia del grafico. */
-.playground-split .playground-stage > :is(.analysis-play-hint, .chart-units) { width: 100%; margin-inline: 0; }
+.playground-split .playground-stage > .analysis-play-hint { width: 100%; margin-inline: 0; }
 /* Le cifre di contorno affiancate partono tutte dall'alto, così le etichette stanno sulla stessa
    riga; le frasi sotto la cifra si leggono a 14px (i 12px restano per le etichette in neretto). */
 .playground-split > .playground-readout > div { justify-content: flex-start; }
@@ -1393,8 +1380,6 @@ a.term-link { padding-block: 12px; }
 .playground-light > .playground-stage { min-height: 0; padding-block: 12px 0; }
 /* Le pillole sopra un elenco per voci (la simulazione delle case su /ricchezza) stanno a ridosso della
    risposta: la scheda entra in un telefono (D38). */
-.playground-light > .playground-stage:has(> .stage-units) { padding-top: 4px; }
-.playground-light > .playground-stage > .stage-units { margin: 0 0 4px; }
 /* Fra il primo disegno della scheda (che toglie la sagoma del palco) e l'arrivo di ECharts, che si
    scarica al primo grafico, la tela è vuota: sul telefono lento un riquadro bianco per secondi. Finché
    la libreria non ci scrive dentro, la tela disegna la stessa sagoma del palco: tacche e griglia. */
@@ -2370,7 +2355,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
 /* Queste regole dichiarano un display esplicito, che nel foglio d'autore batte il
    [hidden] del browser: senza una riga dedicata l'attributo non nasconde niente. Stessa
-   forma già usata da .sankey-detail[hidden] e .unit-note[hidden]. Vale anche per
+   forma già usata da .sankey-detail[hidden]. Vale anche per
    .load-more, che eredita display: inline-flex da .button e finora restava in pagina
    anche quando renderCatalog lo dichiarava nascosto. */
 .theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
@@ -2601,9 +2586,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    «Riduci movimento» azzera la transizione (regola globale più su): resta lo stato, senza moto. */
 :where(button, .button, summary, select, label) { touch-action: manipulation; }
 :where(button, .button, summary) { -webkit-user-select: none; user-select: none; }
-:where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms var(--ease-out); }
-:where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle):not(:disabled):active { transform: scale(.97); }
-:where(button.bar-row, .nav-group-toggle, summary):not(:disabled):active { opacity: .72; }
+:where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle, .reset-button) { transition: transform 120ms var(--ease-out); }
+:where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle, .reset-button):not(:disabled):active { transform: scale(.97); }
+:where(button.bar-row, .nav-group-toggle, .question-card, .card-link, summary):not(:disabled):active { opacity: .72; }
 
 /* Una scala riconoscibile: nome della misura, linea e tacche unite ai numeri. */
 .chart-scale { min-width: 0; margin: 4px 0 12px; }
