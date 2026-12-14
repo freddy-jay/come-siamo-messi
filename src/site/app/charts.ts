@@ -47,7 +47,7 @@ import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.t
 import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
 import { bindScrollEdge, lineKey } from "../chart-frame.ts";
 import { appendYearControls, createYearControls, detailsTools, mountYearControls } from "./chart-controls.ts";
-import { readChartCompare, writeChartCompare } from "./chart-state.ts";
+import { readChartCompare, readChartYear, writeChartCompare, writeChartYear } from "./chart-state.ts";
 import type { ChartNote } from "../chart-notes.ts";
 import type {
   EChartsAxisTooltipParams,
@@ -492,7 +492,23 @@ export function renderEchartsTimeLine(
     namesInKey,
     redraw: () => undefined
   };
-  if (!existing) ctx.chartTimeLines.set(container, chartState);
+  if (!existing) {
+    ctx.chartTimeLines.set(container, chartState);
+    // Un link (o il cambio di lingua) con ?anno.<chiave>= riapre l'anno scelto: la pagina si è appena
+    // disegnata sull'ultimo anno, e la scelta le arriva come un tocco del lettore, dopo questo disegno.
+    // Il parametro si consuma alla lettura e si riscrive a ogni cattura dello stato (qui sotto): un
+    // grafico ricreato più tardi non torna così all'anno del link, scavalcando una scelta più recente.
+    const asked = key && onSelectYear ? readChartYear(new URLSearchParams(window.location.search), key, years) : null;
+    if (asked !== null) {
+      const url = new URL(window.location.href);
+      writeChartYear(url.searchParams, key, years, null);
+      window.history.replaceState(window.history.state, "", url);
+      if (asked !== selectedYear)
+        queueMicrotask(() => {
+          chartState.binding.onSelectYear?.(asked);
+        });
+    }
+  }
   chartState.namesInKey = namesInKey;
   chartState.redraw = () => {
     renderEchartsTimeLine(ctx, container, points, selectedYear, options);
@@ -856,6 +872,18 @@ export function renderEchartsTimeLine(
   renderCompare(false);
   if (!chartState.bound) {
     chartState.bound = true;
+    // Prima di un cambio di lingua, di Condividi o dopo un tocco la pagina chiede alle schede di
+    // scrivere il loro stato: il grafico scrive l'anno che mostra (readChartYear, qui sopra, lo rilegge).
+    if (chartState.key && onSelectYear)
+      document.addEventListener("capturepagestate", () => {
+        if (!container.isConnected) return;
+        const meta = chartState.binding;
+        const url = new URL(window.location.href);
+        // Una pagina che scrive già l'anno col suo ?anno= (/ricchezza) non lo ritrova ripetuto.
+        const own = url.searchParams.get("anno") === String(meta.selectedYear);
+        writeChartYear(url.searchParams, chartState.key, meta.years, own ? null : meta.selectedYear);
+        if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+      });
     // Trascinando da un punto all'altro si confrontano due anni; mentre il dito o il mouse
     // sono giù la selezione dell'anno resta ferma, altrimenti il grafico farebbe due cose
     // insieme e l'anno finirebbe sempre sull'estremo del trascinamento.

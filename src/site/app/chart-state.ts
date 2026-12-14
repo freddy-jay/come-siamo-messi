@@ -27,6 +27,24 @@ export function writeChartCompare(params: URLSearchParams, key: string, years: r
   params.set(`a.${key}`, String(Math.max(from, to)));
 }
 
+// L'anno scelto su un grafico nel tempo, con la stessa chiave del confronto: ?anno.<chiave>=2024. Si
+// scrive solo quando non è l'ultimo anno della serie, che è quello con cui la pagina si apre, così un
+// link senza scelte resta pulito. Serve a chi cambia lingua o condivide il link a metà lettura: la
+// pagina gemella riapre lo stesso anno invece di tornare all'ultimo (revisione del 14 dicembre 2026).
+export function readChartYear(params: URLSearchParams, key: string, years: readonly number[]): number | null {
+  const asked = params.get(`anno.${key}`);
+  if (!asked || !/^\d{4}$/.test(asked)) return null;
+  const year = Number(asked);
+  return years.includes(year) ? year : null;
+}
+
+export function writeChartYear(params: URLSearchParams, key: string, years: readonly number[], year: number | null): void {
+  params.delete(`anno.${key}`);
+  const last = years.at(-1);
+  if (year === null || last === undefined || year === last || !years.includes(year)) return;
+  params.set(`anno.${key}`, String(year));
+}
+
 // Ogni scena dichiara quali delle sue scelte vanno nell'URL e con quale nome: campo interno →
 // parametro stabile. I nomi sono italiani e restano uguali sotto /en, perché sono chiavi di stato
 // e non testo del lettore: cambiarli con la lingua romperebbe i link condivisi fra le due versioni.

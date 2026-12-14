@@ -662,6 +662,58 @@ check(run, "SITO-17", "/ricchezza: l'anno scelto nella seconda domanda arriva su
   assert.ok(scrollY < 200, `la pagina inglese resta sul titolo (scrollY ${scrollY})`);
 });
 
+// SITO-93: l'anno scelto su una linea nel tempo arriva sulla pagina dell'altra lingua anche dove la pagina
+// non lo scrive da sé (revisione del 14 dicembre 2026: home, debito, regioni e previsto tornavano all'ultimo
+// anno). Lo porta il grafico, con ?anno.<chiave>= (src/site/app/charts.ts), consumato all'arrivo.
+for (const entry of [
+  { path: "/", card: "#sempre-cosi" },
+  { path: "/debito-pubblico", card: "#sempre-cosi" },
+  { path: "/regioni", card: "#storia" },
+  { path: "/previsto-e-speso", card: "#storia" }
+] as const) {
+  check(run, "SITO-93", `${entry.path}: l'anno scelto sulla linea arriva sulla pagina inglese`, async ({ open }) => {
+    const page = await open(entry.path, { ...sizeFor(1280) });
+    const slider = page.locator(`${entry.card} [role="slider"]`).first();
+    await slider.scrollIntoViewIfNeeded();
+    await settle(page);
+    const last = Number(await slider.getAttribute("aria-valuemax"));
+    await slider.focus();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await settle(page);
+    const picked = Number(await slider.getAttribute("aria-valuenow"));
+    assert.ok(picked < last, `si è scelto un anno prima dell'ultimo (${picked} su ${last})`);
+    await page.locator('.lang-toggle a[hreflang="en"]').click();
+    await page.waitForURL(url => url.pathname === localizedPath(entry.path, "en") || url.pathname === "/en/");
+    await waitForData(page);
+    const english = page.locator(`${entry.card} [role="slider"]`).first();
+    await english.scrollIntoViewIfNeeded();
+    await settle(page);
+    assert.equal(Number(await english.getAttribute("aria-valuenow")), picked, "la pagina inglese ha lo stesso anno");
+    assert.equal([...new URL(page.url()).searchParams.keys()].filter(key => key.startsWith("anno.")).length, 0, "il parametro si consuma all'arrivo");
+  });
+}
+
+// SITO-94: sotto i 992 px l'intestazione riappare scorrendo verso l'alto, quindi si cambia lingua a metà
+// pagina: la pagina inglese si apre sulla domanda che si stava leggendo, non in cima.
+check(run, "SITO-94", "a 390 px, cambiando lingua a metà pagina, la pagina inglese si apre sulla domanda che si stava leggendo", async ({ open }) => {
+  const page = await open("/pensioni", { width: 390, height: 844 });
+  const card = page.locator("#composizione");
+  await card.evaluate(element => {
+    element.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+  await page.mouse.wheel(0, 200);
+  await settle(page);
+  await page.mouse.wheel(0, -120);
+  await settle(page);
+  await page.locator('.lang-toggle a[hreflang="en"]').click();
+  await page.waitForURL(url => url.pathname === "/en/pensioni");
+  await waitForData(page);
+  assert.equal(new URL(page.url()).hash, "#composizione", `l'indirizzo porta la domanda: ${page.url()}`);
+  const top = await page.locator("#composizione").evaluate(element => element.getBoundingClientRect().top);
+  assert.ok(top >= -2 && top < 200, `la domanda è in cima allo schermo (${Math.round(top)} px)`);
+});
+
 // SITO-18 (?scene= della scheda della distribuzione nel link dell'altra lingua) è ritirato: dal modello A2 di
 // /ricchezza (29 ottobre 2026) nessuna pagina pubblicata ha più schede con ?scene=.
 
@@ -862,6 +914,23 @@ for (const group of [
         await toggle.click();
         await page.mouse.click(width - 6, 700);
         assert.equal(await toggle.getAttribute("aria-expanded"), "false", "un clic fuori la chiude");
+        // Da tastiera: Tab oltre l'ultima voce chiude la tendina, e il fuoco resta dove è andato.
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "true", "Invio apre");
+        for (let index = 0; index <= count; index += 1) await page.keyboard.press("Tab");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "false", "uscire col fuoco chiude la tendina");
+        assert.equal(
+          await page.evaluate((id: string) => document.getElementById(id)?.contains(document.activeElement) ?? true, group.id),
+          false,
+          "il fuoco è oltre la tendina"
+        );
+        await page.keyboard.press("Escape");
+        assert.equal(
+          await page.evaluate((id: string) => document.activeElement?.getAttribute("aria-controls") === id, group.id),
+          false,
+          "Esc a tendina chiusa non riporta il fuoco nel menu"
+        );
       }
     }
   );

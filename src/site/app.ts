@@ -227,6 +227,17 @@ function bindEvents(context: AppContext): void {
     }
     if (target.closest("a")) closeNav();
   });
+  // Su schermo largo un gruppo aperto si chiude quando il fuoco ne esce (Tab oltre l'ultima pagina, o
+  // indietro oltre il pulsante): prima restava aperto sopra il grafico mentre il lettore era già oltre.
+  // Nel pannello del telefono no: lì i gruppi si piegano uno per uno e il pannello si chiude da sé.
+  elements.primaryNav?.addEventListener("focusout", event => {
+    if (must(elements.primaryNav, "#primary-nav").classList.contains("open")) return;
+    const group = event.target instanceof Element ? event.target.closest(".nav-group") : null;
+    const toggle = group?.querySelector(".nav-group-toggle");
+    if (toggle?.getAttribute("aria-expanded") !== "true") return;
+    if (event.relatedTarget instanceof Node && toggle.parentElement?.contains(event.relatedTarget)) return;
+    setNavGroup(toggle, false);
+  });
   // Il pannello esiste solo sotto i 992px: se la finestra si allarga con il menu aperto si chiude,
   // altrimenti la pagina resterebbe bloccata e i gruppi aperti finirebbero nella barra.
   window.matchMedia("(min-width: 992px)").addEventListener("change", event => {
@@ -239,7 +250,10 @@ function bindEvents(context: AppContext): void {
       must(elements.navToggle, ".nav-toggle").focus();
       return;
     }
-    closeGroups()?.focus();
+    // Il fuoco torna sul pulsante del gruppo solo se era dentro il gruppo: chi legge la pagina non
+    // viene riportato in cima.
+    const open = closeGroups();
+    if (open?.parentElement?.contains(document.activeElement)) open.focus();
   });
   document.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sulla pagina");
