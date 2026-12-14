@@ -724,12 +724,12 @@ async function animationsAfterChoices(page: Page): Promise<readonly string[]> {
   };
   const unchosen = page.locator('main .year-chip[aria-pressed="false"]:visible');
   if ((await unchosen.count()) > 0) {
-    await unchosen.first().click({ noWaitAfter: true });
+    await unchosen.first().click();
     await probe("cambio anno");
   }
   const voice = page.locator('main [data-stage-value][aria-pressed="false"]:visible').first();
   if ((await voice.count()) > 0) {
-    await voice.click({ noWaitAfter: true });
+    await voice.click();
     await probe("cambio voce");
   }
   return found;

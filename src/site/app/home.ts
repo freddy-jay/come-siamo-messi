@@ -224,8 +224,7 @@ function expandedSankeyItems(ctx: AppContext, items: readonly SankeyItem[], sele
       const rawChildren = detail.code === undefined ? undefined : deepDetailItems(selected, item.id, detail.code);
       const children = rawChildren ? netGroupItems(rawChildren) : undefined;
       const accountChild = ctx.state.accountChild;
-      const drillThisNode =
-        accountChild !== null && accountChild.parentId === item.id && accountChild.code === detail.code && children !== undefined && children.length > 0;
+      const drillThisNode = accountChild?.parentId === item.id && accountChild.code === detail.code && children !== undefined && children.length > 0;
       if (drillThisNode)
         return children.map((child, childIndex) => ({
           id: item.id,
