@@ -6,7 +6,7 @@ Il codice è distribuito con licenza MIT: vedi [`LICENSE`](LICENSE).
 
 ## Che cosa resta fuori
 
-- **I dati.** Gli snapshot in `public/data/` riproducono dati di fonti ufficiali (BDAP/MEF, ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, Conti Pubblici Territoriali, Bollettino petrolifero della Commissione europea) e restano soggetti alle condizioni di riuso di ciascuna fonte, citate nel `README.md` e nella pagina «Fonti dei dati». Le elaborazioni del portale (quote, pro capite, stime) seguono la licenza dei contenuti, con l'obbligo di citare anche la fonte originale.
+- **I dati.** Gli snapshot in `public/data/` riproducono dati di fonti ufficiali (BDAP/MEF, ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, Conti Pubblici Territoriali, Bollettino petrolifero della Commissione europea) e restano soggetti alle condizioni di riuso di ciascuna fonte, citate in `docs/metodo.md` e nella pagina «Fonti dei dati». Le elaborazioni del portale (quote, pro capite, stime) seguono la licenza dei contenuti, con l'obbligo di citare anche la fonte originale.
 - **Le librerie e i caratteri inclusi**, ciascuno con la propria licenza:
   - Apache ECharts (`public/vendor/echarts.min.js`): Apache License 2.0.
   - design-tokens-italia (`public/vendor/tokens-italia.css`): la licenza del progetto originale, `github.com/italia/design-tokens-italia`.

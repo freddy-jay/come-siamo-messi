@@ -31,7 +31,7 @@ Una pagina nuova tocca questi punti, e i test (`npm test`) segnalano ogni diment
 6. `site-assets.json` (in ordine alfabetico) e `.vercelignore`: la pagina, ogni `.js` emesso che carica, ogni `data/*.json` che legge. Senza queste righe la pagina risponde 404 in produzione; `test/site-assets.test.ts` le controlla sull'output emesso, quindi va eseguito dopo `npm run build:site`.
 7. Testi in `t`…`` e traduzioni in `src/site/i18n/en.ts` (`node scripts/i18n-keys.ts --missing`); ogni modulo sotto `src/site/` entra da solo nell'estrattore (`scripts/site-modules.ts`), non c'è elenco da aggiornare.
 8. Script di sync in TypeScript con controllo del dominio ufficiale e tipi dello snapshot in `src/site/types.ts`, snapshot in `public/data/`, test sullo snapshot; e le due righe in `package.json`, `sync:<nome>` e il suo aggancio alla catena di `sync`. Senza l'aggancio lo script esiste ma non lo esegue nessuno: `test/sync-chain.test.ts` lo segnala.
-9. `README.md` (fonte, metodo, limiti) e `analyses.md`.
+9. `docs/metodo.md` (fonte, metodo, limiti; il `README.md` resta la presentazione breve) e `analyses.md`.
 10. Verifica visiva a 390, 820 e 1280 px, in italiano e in inglese, nel tema chiaro e in quello scuro.
 11. Le pagine di dati seguono il modello A2 della home (`CLAUDE.md`, «Il modello A2»): la risposta disegnata nell'apertura, il filo «Domanda n di N», le barre che crescono, al più una scheda scura con le sue tre regole.
 
