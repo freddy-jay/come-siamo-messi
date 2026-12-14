@@ -1,0 +1,23 @@
+# Aggiornamenti di versione. Gli aggiornamenti di sicurezza sono già attivi nelle impostazioni
+# del repository; qui si aggiungono quelli ordinari, una volta al mese e raggruppati, per non
+# riempire la lista delle pull request.
+version: 2
+updates:
+  # Le azioni dei workflow (actions/checkout, actions/setup-node, …).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  # Solo la catena di sviluppo: il sito non importa pacchetti npm.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]

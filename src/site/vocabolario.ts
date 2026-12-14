@@ -644,7 +644,8 @@ function sameSiteReferrer(referrer: string): { readonly href: string; readonly p
     const url = new URL(referrer);
     if (url.origin !== window.location.origin) return null;
     const path = url.pathname.replace(/\.html$/, "").replace(/^\/en(?=\/|$)/, "") || "/";
-    return { href: url.pathname + url.search, path };
+    // Una sola barra in testa: «//altro.sito/x» come href sarebbe un indirizzo senza schema verso un altro sito.
+    return { href: `/${url.pathname.replace(/^[/\\]+/, "")}${url.search}`, path };
   } catch {
     return null;
   }

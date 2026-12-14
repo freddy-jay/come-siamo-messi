@@ -1,0 +1,132 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { must } from "../src/site/errors.ts";
+
+// Quello che Google legge di ogni pagina oltre all'indicizzazione (indexing.test.ts) e al JSON-LD
+// (structured-data.test.ts): un titolo e una descrizione propri per pagina e per lingua, uguali
+// nell'anteprima og:*, e nessun link interno verso una pagina o un'ancora che non esiste.
+// La lunghezza ottimale di titolo e descrizione non è una regola qui: si decide sui dati di
+// Search Console (clic per impressioni), non a occhio.
+const root = new URL("../", import.meta.url);
+const readText = (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
+
+async function publishedFiles(): Promise<ReadonlySet<string>> {
+  const parsed: unknown = JSON.parse(await readText("site-assets.json"));
+  assert.ok(Array.isArray(parsed), "site-assets.json deve essere un elenco");
+  return new Set(parsed.filter((entry): entry is string => typeof entry === "string"));
+}
+
+function isIndexable(html: string): boolean {
+  return !/<meta name="robots" content="[^"]*noindex/.test(html);
+}
+
+function first(html: string, pattern: RegExp): string | null {
+  return pattern.exec(html)?.[1] ?? null;
+}
+
+export function headOf(html: string): {
+  readonly title: string | null;
+  readonly description: string | null;
+  readonly ogTitle: string | null;
+  readonly ogDescription: string | null;
+} {
+  return {
+    title: first(html, /<title[^>]*>([^<]*)<\/title>/),
+    description: first(html, /<meta name="description"[^>]* content="([^"]*)"/),
+    ogTitle: first(html, /<meta property="og:title"[^>]* content="([^"]*)"/),
+    ogDescription: first(html, /<meta property="og:description"[^>]* content="([^"]*)"/)
+  };
+}
+
+export function idsOf(html: string): ReadonlySet<string> {
+  return new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(entry => must(entry[1], "id")));
+}
+
+// /pensioni -> pensioni.html; / -> index.html; /en -> en/index.html; /data/x.json -> data/x.json.
+export function targetFile(path: string, files: ReadonlySet<string>): string | null {
+  const bare = path.replace(/^\//, "");
+  const candidates = bare === "" ? ["index.html"] : [bare, `${bare}.html`, `${bare}/index.html`];
+  return candidates.find(candidate => files.has(candidate)) ?? null;
+}
+
+// I link interni di una pagina che non portano a un file pubblicato o a un'ancora esistente.
+export function brokenLinks(page: string, html: string, files: ReadonlySet<string>, idsByPage: ReadonlyMap<string, ReadonlySet<string>>): string[] {
+  const broken: string[] = [];
+  for (const entry of html.matchAll(/href="([/#][^"]*)"/g)) {
+    const href = must(entry[1], "href");
+    const [beforeHash = "", fragment = ""] = href.split("#", 2);
+    const path = beforeHash.split("?", 1)[0] ?? "";
+    const target = path === "" ? page : targetFile(path, files);
+    if (target === null) {
+      broken.push(`${href}: nessun file pubblicato`);
+      continue;
+    }
+    if (fragment !== "" && target.endsWith(".html") && !(idsByPage.get(target)?.has(fragment) ?? false)) {
+      broken.push(`${href}: nessun id="${fragment}" in ${target}`);
+    }
+  }
+  return broken;
+}
+
+void test("targetFile risolve le forme pulite degli URL e rifiuta quelle che non esistono", () => {
+  const files = new Set(["index.html", "en/index.html", "pensioni.html", "data/debt.json"]);
+  assert.equal(targetFile("/", files), "index.html");
+  assert.equal(targetFile("/en", files), "en/index.html");
+  assert.equal(targetFile("/pensioni", files), "pensioni.html");
+  assert.equal(targetFile("/data/debt.json", files), "data/debt.json");
+  assert.equal(targetFile("/pensione", files), null);
+});
+
+void test("brokenLinks trova una pagina mancante e un'ancora che non esiste", () => {
+  const files = new Set(["index.html", "pensioni.html"]);
+  const ids = new Map([
+    ["index.html", new Set(["conti"])],
+    ["pensioni.html", new Set(["storia"])]
+  ]);
+  const html = '<a href="/pensioni#storia"></a><a href="/pensioni#manca"></a><a href="/debito"></a><a href="#conti"></a><a href="#altro"></a>';
+  assert.deepEqual(brokenLinks("index.html", html, files, ids), [
+    '/pensioni#manca: nessun id="manca" in pensioni.html',
+    "/debito: nessun file pubblicato",
+    '#altro: nessun id="altro" in index.html'
+  ]);
+});
+
+void test("ogni pagina indicizzabile ha titolo e descrizione propri per lingua, uguali nell'anteprima og", async () => {
+  const files = await publishedFiles();
+  const seen = new Map<string, string>();
+  let indexable = 0;
+  for (const page of [...files].filter(file => file.endsWith(".html"))) {
+    const html = await readText(`public/${page}`);
+    if (!isIndexable(html)) continue;
+    indexable += 1;
+    const head = headOf(html);
+    const title = must(head.title, `${page}: manca il titolo`);
+    const description = must(head.description, `${page}: manca la meta description`);
+    assert.ok(title.length >= 20, `${page}: titolo di ${String(title.length)} caratteri, troppo corto per dire di che cosa parla`);
+    assert.ok(description.length >= 70, `${page}: descrizione di ${String(description.length)} caratteri, troppo corta per un risultato di ricerca`);
+    assert.equal(head.ogTitle, title, `${page}: og:title deve essere il titolo`);
+    assert.equal(head.ogDescription, description, `${page}: og:description deve essere la meta description`);
+    const language = page.startsWith("en/") ? "en" : "it";
+    for (const [kind, text] of [
+      ["titolo", title],
+      ["descrizione", description]
+    ] as const) {
+      const key = `${language}|${kind}|${text}`;
+      const other = seen.get(key);
+      assert.equal(other, undefined, `${page}: stesso ${kind} di ${String(other)}`);
+      seen.set(key, page);
+    }
+  }
+  assert.ok(indexable >= 30, `solo ${String(indexable)} pagine indicizzabili: l'elenco delle pagine non è stato letto tutto`);
+});
+
+void test("nessun link interno porta a una pagina o a un'ancora che non esiste", async () => {
+  const files = await publishedFiles();
+  const pages = [...files].filter(file => file.endsWith(".html"));
+  const htmlByPage = new Map(await Promise.all(pages.map(async page => [page, await readText(`public/${page}`)] as const)));
+  const idsByPage = new Map([...htmlByPage].map(([page, html]) => [page, idsOf(html)] as const));
+  for (const [page, html] of htmlByPage) {
+    assert.deepEqual(brokenLinks(page, html, files, idsByPage), [], `${page}: link interni rotti`);
+  }
+});
