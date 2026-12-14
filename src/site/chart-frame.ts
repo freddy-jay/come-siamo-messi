@@ -82,24 +82,6 @@ export function fillScrollTable(caption: HTMLElement, box: HTMLElement, text: st
   bindScrollEdge(box);
 }
 
-// Una tabella dei dettagli scritta una volta: la prima colonna nomina la riga, le altre sono le cifre.
-// La didascalia sta fuori dal riquadro che scorre e va a capo con la scheda; chi usa un lettore di
-// schermo trova la stessa frase come nome della tabella. Testo semplice in ingresso.
-export interface CardTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
-
-export function cardTableMarkup(table: CardTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
 // data-more accende la sfumatura sul bordo destro finché la tabella ha altro da mostrare di lato,
 // come su /europa e /lavoro (D32): a 390px le tabelle di /viaggio-di-un-euro scorrevano di 92-136px
 // senza un segno che lo dicesse. Un riquadro si lega una volta sola (data-edge-bound): il suo

@@ -1033,34 +1033,6 @@ export function renderEchartsTimeLine(
   }
 }
 
-// Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
-// scena, così il factory riusa il contenitore e l'istanza si aggiorna con setOption.
-// Con l'anatomia delle schede il grafico viene prima e il suggerimento dopo, sotto la fila degli
-// anni: sul telefono il grafico entra nella prima schermata, e il suggerimento spiega i comandi
-// che il lettore ha appena visto invece di anticiparli.
-export function echartsStage(ariaLabel: string, anatomy = false): string {
-  const hint = `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Scegli un anno · trascina da un anno all’altro per confrontarli`}</p>`;
-  const chart = `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
-  return anatomy ? chart + hint : hint + chart;
-}
-
-// Il palco della scheda leggera (D38): il grafico da solo, senza il suggerimento sopra o sotto.
-// Come si sceglie un anno lo dice la didascalia della prima scheda della pagina e il nome del grafico.
-export function lightChartStage(ariaLabel: string): string {
-  return `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
-}
-
-export function mountStageTimeLine(
-  ctx: AppContext,
-  stage: HTMLElement,
-  points: readonly TimeLinePoint[],
-  selectedYear: number | null,
-  options: TimeLineOptions
-): void {
-  const container = stage.querySelector(".stage-echart");
-  renderEchartsTimeLine(ctx, container === null ? null : mustBe(container, HTMLElement, ".stage-echart"), points, selectedYear, options);
-}
-
 // Composizioni interattive: il totale ufficiale precede le componenti, ognuna su una riga.
 // I pulsanti usano la delega data-stage-key del playground: niente istanza ECharts o legenda doppia.
 // Una voce della barra a tasselli e delle barre orizzontali: short è il nome corto per il

@@ -12,6 +12,8 @@
 // cronologia dei governi della Presidenza del Consiglio. Ogni variazione, ogni confronto con il livello
 // del 2008 e ogni attribuzione di un periodo a un governo sono calcoli del portale, e la pagina lo dice.
 
+import { countryName as regionName } from "./country-name.ts";
+import type { CardTable } from "./card-table.ts";
 import { rankPlace, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, quarterMonths, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import { assertNever } from "./errors.ts";
@@ -301,7 +303,7 @@ export function governmentChanges(snapshot: ComeVaSnapshot): readonly Government
 // L'aggregato europeo nelle schede è «UE»; «UE-27» resta nelle tabelle dei dettagli.
 export function countryName(t: Translate, locale: string, geo: string): string {
   if (geo === EU) return t`UE-27`;
-  return new Intl.DisplayNames([locale], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
+  return regionName(locale, geo);
 }
 
 // «è cresciuto del 14,6%», «è calato dello 0,4%», «è rimasto fermo».
@@ -601,11 +603,7 @@ export function growthClasses(snapshot: ComeVaSnapshot): Readonly<Record<string,
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface GrowthTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type GrowthTable = CardTable;
 
 export interface GrowthTables {
   readonly recovery: GrowthTable;

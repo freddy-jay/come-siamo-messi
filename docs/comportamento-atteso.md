@@ -528,9 +528,9 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 - **RIC-21.** «Qui puoi vedere…» nella frase in cima [#39].
 
-## Pagina non trovata (`/404`, `/en/404`) e `/analisi`
+## Pagina non trovata (`/404`, `/en/404`)
 
-Note, senza verifiche numerate. La 404 serve a ripartire, senza disegni di dati: un `h1`, una riga, due mete grandi («Torna alla pagina iniziale» nella lingua della pagina, poi «Sfoglia le domande»), la via verso l'altra lingua, e le domande del menu nei loro gruppi, chiusi (`#gruppo-<gruppo>`), più «Le parole e le fonti»; sul telefono sta in poco più di una schermata e mezza. `/analisi` resta non pubblicata (`noindex`, fuori da menu e sitemap): la variazione e le voci che l'hanno spinta vengono prima dei comandi, le cifre dicono «spese finali autorizzate» o «entrate finali previste» nella previsione definitiva, la pillola EN porta alla home inglese e una riga in inglese lo dice, le domande del mazzo vanno a capo sul telefono e con «Riduci movimento» il palco compare fermo [revisione grafica, 14 dicembre 2026].
+Note, senza verifiche numerate. La 404 serve a ripartire, senza disegni di dati: un `h1`, una riga, due mete grandi («Torna alla pagina iniziale» nella lingua della pagina, poi «Sfoglia le domande»), la via verso l'altra lingua, e le domande del menu nei loro gruppi, chiusi (`#gruppo-<gruppo>`), più «Le parole e le fonti»; sul telefono sta in poco più di una schermata e mezza. `/analisi`, mai pubblicata, è stata tolta il 14 dicembre 2026.
 
 ## Catalogo (`/catalogo`)
 

@@ -10,6 +10,7 @@ import { renderEchartsTimeLine } from "./app/charts.ts";
 import { moneyAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import type { AppContext } from "./context.ts";
 import { writeLeads } from "./lead-writer.ts";
 import {
@@ -23,11 +24,9 @@ import {
   regionsWidths,
   territoryCode,
   territoryCsv,
-  territoryCsvName,
-  type RegionsTable
+  territoryCsvName
 } from "./regioni-model.ts";
 import { bindReveals } from "./reveal.ts";
-import { escapeHtml } from "./text.ts";
 import type { PlaygroundController, TerritorialAccountsSnapshot } from "./types.ts";
 
 // Il parametro dell'indirizzo: lo stesso della pagina di prima, con gli stessi codici CPT, così i link
@@ -45,17 +44,6 @@ function renderTexts(data: TerritorialAccountsSnapshot, code: string): void {
   });
 }
 
-// Una tabella dei dettagli, come su /previsto-e-speso: la prima colonna nomina la riga, le altre sono le
-// cifre; la didascalia sta fuori dal riquadro che scorre, e chi usa un lettore di schermo la trova come nome.
-function tableMarkup(table: RegionsTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
 // Le tabelle: la classifica non dipende dal territorio e si scrive una volta, così chi l'ha fatta
 // scorrere resta dov'era; le altre due seguono il territorio scelto.
 function renderTables(data: TerritorialAccountsSnapshot, code: string, ranking: boolean): void {
@@ -66,7 +54,7 @@ function renderTables(data: TerritorialAccountsSnapshot, code: string, ranking: 
     const kind = node.dataset["regionsTable"];
     const table = kind === "ranking" ? (ranking ? tables.ranking : null) : kind === "territory" ? tables.territory : kind === "history" ? tables.history : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more).
     const box = node.querySelector(".card-table");

@@ -7,7 +7,6 @@ import { must, mustBe } from "./errors.ts";
 import type { AppState, PageElements, PlaygroundController, PlaygroundId, UnitKey, UnitMode } from "./types.ts";
 // Solo tipi: a runtime charts.ts e home.ts importano il contesto, non il contrario.
 import type { CategoryBarsState, StackState, TimeLineState } from "./app/charts.ts";
-import type { SankeyKeyboardState } from "./app/home.ts";
 
 // Quante schede alla volta nel catalogo: è il valore di partenza di state.visible, che
 // poi pageSize() adegua alla larghezza della finestra.
@@ -39,7 +38,6 @@ export interface AppContext {
   readonly chartTimeLines: WeakMap<HTMLElement, TimeLineState>;
   readonly chartStacks: WeakMap<HTMLElement, StackState>;
   readonly chartCategoryBars: WeakMap<HTMLElement, CategoryBarsState>;
-  readonly sankeyKeyboard: WeakMap<HTMLElement, SankeyKeyboardState>;
   // La scheda leggera (D38): per ogni palco, il corpo del suo «Dettagli, metodo e fonte». Lo scrive
   // chi monta la scheda (mountPlayground); lo legge
   // renderEchartsTimeLine, che lì dentro mette «Tutti gli anni», il confronto e la tabella dei
@@ -171,7 +169,6 @@ export function createAppContext(root: Document): AppContext {
     chartTimeLines: new WeakMap(),
     chartStacks: new WeakMap(),
     chartCategoryBars: new WeakMap(),
-    sankeyKeyboard: new WeakMap(),
     cardDetails: new WeakMap()
   };
 }

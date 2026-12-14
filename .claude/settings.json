@@ -22,5 +22,23 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "vladikk-modularity": {
+      "source": {
+        "source": "github",
+        "repo": "vladikk/modularity"
+      }
+    },
+    "emilkowalski": {
+      "source": {
+        "source": "github",
+        "repo": "emilkowalski/skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "modularity@vladikk-modularity": true,
+    "emil@emilkowalski": true
   }
 }

@@ -309,10 +309,10 @@ void test("sul telefono ogni campo è scritto ad almeno 16px, e la regola che lo
     [],
     `a ${PHONE_WIDTH}px queste regole scrivono un campo sotto i ${MIN_CONTROL_TEXT}px e pesano più della regola finale:\n${winners.join("\n")}`
   );
-  // Il test vede davvero le regole che la regola finale corregge (quattro dal 28 ottobre 2026: il menu
-  // «Anno» del conto della home è andato via con la home A2).
+  // Il test vede davvero le regole che la regola finale corregge (tre dal 14 dicembre 2026: i menu di
+  // /analisi sono andati via con la pagina).
   const corrected = rules.filter(({ selector, body }) => selectorList(selector).some(targetsControl) && (pixels(body) ?? MIN_CONTROL_TEXT) < MIN_CONTROL_TEXT);
-  assert.ok(corrected.length >= 4, `regole di campi sotto i 16px trovate: ${corrected.length}`);
+  assert.ok(corrected.length >= 3, `regole di campi sotto i 16px trovate: ${corrected.length}`);
 });
 
 void test("il controllo dentro una scatola non ha un bordo suo", async () => {

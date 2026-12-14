@@ -17,6 +17,8 @@
 // governi descrivono variazioni osservate: nessuna causa, nessuna classifica, nessuna variazione
 // riportata a un anno.
 
+import { countryName as regionName } from "./country-name.ts";
+import type { CardTable } from "./card-table.ts";
 import { dotStrip, gdpLimit, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, type ComeVaWords } from "./come-va-model.ts";
 import { yearGaps, type YearGap } from "./gap-columns.ts";
@@ -254,7 +256,7 @@ export function corporateFigures(snapshot: ComeVaSnapshot): CorporateFigures | n
 // Il nome di un paese nella lingua della pagina (EL è la Grecia per Eurostat, GR per lo standard).
 export function countryName(t: Translate, locale: string, geo: string): string {
   if (geo === EU) return t`UE-27`;
-  return new Intl.DisplayNames([locale], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
+  return regionName(locale, geo);
 }
 
 function months(t: Translate, count: number): string {
@@ -529,11 +531,7 @@ export function taxBurdenClasses(snapshot: ComeVaSnapshot): Readonly<Record<stri
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface TaxTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type TaxTable = CardTable;
 
 export interface TaxTables {
   readonly history: TaxTable;
