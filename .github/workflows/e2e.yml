@@ -81,7 +81,7 @@ jobs:
         # ha un `name` suo: GitHub lo chiama già «e2e (<gruppi>)», e quando è saltato solo «e2e».
         gruppi: ${{ fromJSON((github.event_name != 'workflow_dispatch' || inputs.gruppo == 'tutti') && '["sito+reg-eur-ric-tas-red-cat-voc-via","sito-formato-schede+home-pes-deb-pen-lav-cre-prf"]' || format('["{0}"]', inputs.gruppo)) }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # I file di ogni gruppo stanno scritti qui e solo qui. Il primo controllo è quello che
       # faceva il lavoro «elenco»: un file *.e2e.ts che non sta in nessun gruppo ferma il lavoro
       # subito, prima di installare qualunque cosa.
@@ -114,7 +114,7 @@ jobs:
             files="$files $(files_of "$group")"
           done
           echo "files=${files# }" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           # La stessa versione dichiarata in engines.node di package.json.
           node-version: "24"
@@ -128,7 +128,7 @@ jobs:
         run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
       - name: Chromium in cache
         id: chromium
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
@@ -147,7 +147,7 @@ jobs:
           until curl -sf -o /dev/null http://127.0.0.1:4173/; do sleep 1; done
           npm run misura:seo -- --port 4173 --pages tutte
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: verifica-e2e-${{ matrix.gruppi }}
           path: verifica/e2e/
