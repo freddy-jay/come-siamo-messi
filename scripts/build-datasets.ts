@@ -72,12 +72,12 @@ function required(html: string, pattern: RegExp, page: string, what: string): st
 
 // Il blocco per una pagina, come lo legge Google: un oggetto JSON su una riga.
 export function datasetBlock(page: string, html: string, entry: DatasetPage): string {
-  const name = decodeEntities(
-    required(html, /<h1[^>]*>([\s\S]*?)<\/h1>/, page, "l'h1")
-      .replace(/<[^>]+>/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-  );
+  // Il testo dell'h1 senza markup: tolti i tag, decodificate le entità, poi via ogni < e > rimasto,
+  // così nel nome non può restare un pezzo di tag (e il JSON scritto sotto li escapa comunque).
+  const name = decodeEntities(required(html, /<h1[^>]*>([\s\S]*?)<\/h1>/, page, "l'h1").replace(/<[^>]*>/g, " "))
+    .replace(/[<>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   const description = decodeEntities(required(html, /<meta name="description" content="([^"]+)"/, page, "la meta description"));
   const url = required(html, /<link rel="canonical" href="([^"]+)">/, page, "il canonical");
   const lang = required(html, /<html lang="([^"]+)"/, page, "l'attributo lang");
