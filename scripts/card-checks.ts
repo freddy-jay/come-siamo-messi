@@ -110,6 +110,76 @@ export function deadSpace(card: CardGeometry): DeadSpaceFinding {
   return { card: card.label, height, emptyPx: worst, share, where, ok: worst <= Math.min(DEAD_SPACE_MAX_SHARE * height, DEAD_SPACE_MAX_PX) };
 }
 
+// ─── SITO-95 e SITO-96: il disegno riempie il suo posto e non tocca i dettagli ─────────────────
+// Falliscono, come SITO-73. Sono nati dalla revisione del 14 dicembre 2026: dal computer le pile di
+// /ricchezza riempivano metà scheda e su /disuguaglianza i quadratini dell'UE toccavano la riga dei
+// dettagli e sembravano tagliati, e la verifica dava solo avvisi (narrowRun) o niente.
+
+// SITO-95, disegno stretto: su una scheda larga almeno 900 px (il computer), un disegno (un elemento
+// [data-reveal]) e quello che gli sta accanto (una legenda) occupano almeno il 70% della larghezza del
+// suo posto: la colonna accanto alla risposta in una scheda .is-beside, altrimenti tutta la scheda.
+export const FILL_MIN_CARD_PX = 900;
+export const FILL_MIN_SHARE = 0.7;
+// SITO-96, dettagli attaccati: fra il contenuto della scheda e la riga dei dettagli almeno 16 px.
+export const DETAILS_GAP_MIN_PX = 16;
+
+export interface DrawingSample {
+  // «ol.coin-stacks», per il rapporto.
+  readonly label: string;
+  // Il riquadro del disegno, in px della pagina.
+  readonly box: Box;
+  // Dove arriva quello che il disegno dipinge (testo, figure, sfondi e bordi dei suoi elementi, anche
+  // di quelli con figli: il binario di una barra, la riga dei quadratini vuoti), da sinistra a destra.
+  readonly extentLeft: number;
+  readonly extentRight: number;
+  // Il bordo sinistro e destro del posto (senza padding).
+  readonly slotLeft: number;
+  readonly slotRight: number;
+}
+
+export interface DrawingFillFinding {
+  readonly card: string;
+  readonly drawing: string;
+  readonly share: number;
+  readonly slotWidth: number;
+  readonly ok: boolean;
+}
+
+// Quanto del posto occupano il disegno e quello che gli sta accanto: l'estensione orizzontale di
+// quello che il disegno dipinge e del contenuto che gli sta alla stessa altezza dentro il posto. null se la scheda è più
+// stretta di FILL_MIN_CARD_PX: sul telefono e sul tablet il posto è già stretto.
+export function drawingFill(card: CardGeometry, cardInnerWidth: number, drawing: DrawingSample): DrawingFillFinding | null {
+  if (cardInnerWidth < FILL_MIN_CARD_PX) return null;
+  const slotWidth = drawing.slotRight - drawing.slotLeft;
+  if (slotWidth <= 0) return null;
+  const beside = card.content.filter(
+    rect => rect.top < drawing.box.bottom - 1 && rect.bottom > drawing.box.top + 1 && rect.right > drawing.slotLeft + 1 && rect.left < drawing.slotRight - 1
+  );
+  const left = Math.max(drawing.slotLeft, Math.min(drawing.extentLeft, ...beside.map(rect => rect.left)));
+  const right = Math.min(drawing.slotRight, Math.max(drawing.extentRight, ...beside.map(rect => rect.right)));
+  if (right <= left) return null;
+  const share = (right - left) / slotWidth;
+  return { card: card.label, drawing: drawing.label, share, slotWidth, ok: share >= FILL_MIN_SHARE };
+}
+
+export interface DetailsGapFinding {
+  readonly card: string;
+  // Negativo quando il contenuto finisce sotto la riga dei dettagli.
+  readonly gap: number;
+  readonly ok: boolean;
+}
+
+// Lo spazio fra il contenuto più basso sopra la riga dei dettagli (detailsTop) e la riga. Conta il
+// contenuto che comincia sopra la riga; quello dei dettagli comincia sotto. null se la scheda non
+// ha dettagli o non ha contenuto sopra.
+export function detailsGap(card: CardGeometry, detailsTop: number | null): DetailsGapFinding | null {
+  if (detailsTop === null) return null;
+  const above = card.content.filter(rect => rect.top < detailsTop - 1);
+  if (above.length === 0) return null;
+  const gap = detailsTop - Math.max(...above.map(rect => rect.bottom));
+  return { card: card.label, gap, ok: gap >= DETAILS_GAP_MIN_PX };
+}
+
 // ─── Avvisi oltre SITO-73: il vuoto che la fascia più alta non vede ─────────────────────────────
 // Non fanno fallire: la regola condivisa con harness.ts resta largestGap/deadSpace. Questi tre
 // misurano il vuoto che si divide in più fasce o che sta a destra, e il revisore lo guarda.
