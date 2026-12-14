@@ -1708,24 +1708,17 @@ export const EN: Readonly<Record<string, string>> = {
   "Debito ogni 100 € prodotti": "Debt per €100 produced",
   "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
     "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP).",
-  "Italia, {0}: persone fra 15 e 64 anni che lavorano": "Italy, {0}: people aged 15 to 64 in work",
   "Italia, persone fra 15 e 64 anni che lavorano: dal {0} al {1}": "Italy, people aged 15 to 64 in work: from {0} to {1}",
   "L’UE è sopra l’Italia in ogni trimestre.": "The EU is above Italy in every quarter.",
   "L’Italia è sopra l’UE in ogni trimestre.": "Italy is above the EU in every quarter.",
   "Nel {0} Eurostat segnala un’interruzione di serie (b) per l’Italia: i valori prima e dopo non sono del tutto confrontabili.":
     "In {0} Eurostat flags a break in series (b) for Italy: the values before and after are not fully comparable.",
-  "Italia, {0}: donne fra 15 e 64 anni che lavorano": "Italy, {0}: women aged 15 to 64 in work",
-  "Uomini: {0}.": "Men: {0}.",
-  "Italia, {0}: su 100 persone fra 15 e 64 anni non lavorano": "Italy, {0}: out of 100 people aged 15 to 64, not in work",
   "gennaio-marzo {0}": "January to March {0}",
   "aprile-giugno {0}": "April to June {0}",
   "luglio-settembre {0}": "July to September {0}",
   "ottobre-dicembre {0}": "October to December {0}",
   "Nel trimestre {0} in Italia lavorava {1} delle persone fra 15 e 64 anni. Nell’Unione europea (UE) {2}.":
     "In the quarter {0}, {1} of people aged 15 to 64 in Italy were in work. In the European Union (EU), {2}.",
-  "{0} su 100 in meno dell’UE": "{0} in 100 fewer than the EU",
-  "{0} su 100 in più dell’UE": "{0} in 100 more than the EU",
-  "Sono {0} inattive più {1} disoccupate.": "That is {0} inactive plus {1} unemployed.",
   "Nel {0} in Italia tasse e contributi erano {1}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) {2}\u00a0euro.":
     "In {0} taxes and contributions in Italy were {1}\u00a0euros per 100\u00a0euros the country produces in a year (its GDP). In the European Union (EU), {2}\u00a0euros.",
   "Anni in cui l’Italia era sotto l’UE, dal {0} al {1}": "Years in which Italy was below the EU, from {0} to {1}",
@@ -1804,7 +1797,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Su 100 persone in Italia nel {0}, a rischio di povertà": "Out of 100 people in Italy in {0}, at risk of poverty",
   "Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di {0} l’anno.":
     "It means an income that is low compared with the others: for someone living alone, less than {0} a year.",
-  "Su 100 contribuenti nel {0}, hanno dichiarato fino a {1}": "Out of 100 taxpayers in {0}, reported up to {1}",
   "I contribuenti sono {0}. Le dichiarazioni sono quelle presentate nel {1}.": "There are {0} taxpayers. The returns are those filed in {1}.",
   "Nel {0}, su 100 contribuenti, {1} hanno dichiarato fino a {2} di reddito.": "In {0}, out of 100 taxpayers, {1} reported an income of up to {2}.",
   "Nel {0}, su 100 contribuenti, fra {1} e {2} hanno dichiarato fino a {3} di reddito.":
@@ -1816,7 +1808,6 @@ export const EN: Readonly<Record<string, string>> = {
   "da «{0}» a «{1}» ({2} classi)": "from «{0}» to «{1}» ({2} classes)",
   "{0}: classe «{1}»": "{0}: class «{1}»",
   "fino a {0}": "up to {0}",
-  "Su 100 contribuenti {0} nel {1}, hanno dichiarato più di {2}": "Out of 100 taxpayers {0} in {1}, reported more than {2}",
   "È una delle {0} classi, cioè gruppi di importo, in cui il fisco conta i redditi.":
     "It is one of the {0} classes, that is groups of amounts, in which the tax office counts incomes.",
   "Quanto hanno dichiarato in media non si può calcolare: il MEF non pubblica tutti gli importi della classe.":
@@ -1824,7 +1815,6 @@ export const EN: Readonly<Record<string, string>> = {
   "In media hanno dichiarato {0}.": "On average they reported {0}.",
   "Nel {0}, su 100\u00a0euro di reddito dichiarato, {1} sono di imposta sul reddito (IRPEF).":
     "In {0}, out of 100\u00a0euros of reported income, {1} are income tax (IRPEF).",
-  "Su 100\u00a0euro di reddito dichiarato nel {0}, IRPEF": "Out of 100\u00a0euros of income reported in {0}, IRPEF",
   "Nelle dichiarazioni presentate nel {0} l’IRPEF netta è {1}\u00a0miliardi di euro, su {2}\u00a0miliardi di reddito complessivo al netto della cedolare secca.":
     "In the returns filed in {0} net IRPEF is {1}\u00a0billion euros, on {2}\u00a0billion of total income excluding rents taxed separately.",
   "Su 100\u00a0euro di reddito di chi ha dichiarato {0} nel {1}, IRPEF": "Out of 100\u00a0euros of income of those who reported {0} in {1}, IRPEF",
@@ -1832,15 +1822,12 @@ export const EN: Readonly<Record<string, string>> = {
     "Bands without a positive total income have no ratio that can be calculated and do not appear in the drawing. The published values remain in the table.",
   "Su 100\u00a0euro di IRPEF nel {0}, vengono da chi ha dichiarato {1}": "Out of 100\u00a0euros of IRPEF in {0}, come from those who reported {1}",
   "{0} classi": "{0} classes",
-  "{0}: l’IRPEF media non si può calcolare": "{0}: the average IRPEF cannot be calculated",
-  "{0}: in media {1} di IRPEF": "{0}: {1} of IRPEF on average",
   "Nel {0} sono {1} persone.": "In {0} they are {1} people.",
   "È una media: non è il calcolo della tua imposta.": "It is an average: it is not the calculation of your tax.",
   "Chi ha dichiarato zero euro": "People who reported zero euros",
   "Chi ha dichiarato meno di {0}\u00a0euro": "People who reported less than {0}\u00a0euros",
   "Chi ha dichiarato oltre {0}\u00a0euro": "People who reported over {0}\u00a0euros",
   "Chi ha dichiarato tra {0} e {1}\u00a0euro": "People who reported between {0} and {1}\u00a0euros",
-  "{0} vengono da loro": "{0} come from them",
   "Fine {0}: metà delle famiglie aveva fino a": "End of {0}: half of households had up to",
   "{0}: metà delle famiglie aveva fino a": "{0}: half of households had up to",
   "Metà delle famiglie aveva fino a: dal {0} al {1}": "Half of households had up to: from {0} to {1}",
@@ -1982,7 +1969,7 @@ export const EN: Readonly<Record<string, string>> = {
     "A fall cannot be drawn as a bar that starts from zero: its bar is not there, and the figure stays written.",
   "ogni 100\u00a0euro di debito. Calcolo di questo sito sugli importi Eurostat.":
     "in every 100\u00a0euros of debt. Calculated by this site from the Eurostat amounts.",
-  "fra {0} e {1}": "between {0} and {1}",
+  "fra {0} e {1}": "€{0} to {1}",
   "ogni 100\u00a0euro di pensioni. Calcolo di questo sito: {0} su {1}.": "in every 100\u00a0euros of pensions. Calculated by this site: {0} out of {1}.",
   "L’altro capitolo": "The other area",
   "Altri {0} capitoli insieme": "The other {0} areas together",
@@ -2019,5 +2006,33 @@ export const EN: Readonly<Record<string, string>> = {
   "Contributi azienda": "Company contributions",
   "Contributi dipendente": "Employee contributions",
   "ogni 100\u00a0euro autorizzati. Sono {0}\u00a0miliardi di euro.": "in every 100\u00a0euros authorised. That is {0}\u00a0billion euros.",
-  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised"
+  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised",
+  "in classi più basse": "in lower classes",
+  "in questa classe": "in this class",
+  "in classi più alte": "in higher classes",
+  "Su 100 contribuenti {0} nel {1}, hanno dichiarato fino a {2}": "Out of 100 taxpayers {0} in {1}, reported up to {2}",
+  "Meno della metà: è l’età con la quota più bassa.": "Fewer than half: the age group with the lowest share.",
+  "È l’età con la quota più bassa.": "The age group with the lowest share.",
+  "Fascia {0}": "Band {0}",
+  "{0} escluso": "{0} excluded",
+  "{0} incluso": "{0} included",
+  "100 contribuenti in ordine di reddito dichiarato: la classe «{0}» è evidenziata, dentro la {1}.":
+    "100 taxpayers in order of reported income: the class “{0}” is highlighted, within the {1}.",
+  "100 contribuenti, dal reddito dichiarato più basso al più alto": "100 taxpayers, from the lowest reported income to the highest",
+  "Italia, {0}: donne e uomini fra 15 e 64 anni che lavorano": "Italy, {0}: women and men aged 15 to 64 in work",
+  "Le donne sono più lontane dall’UE degli uomini.": "Women are further behind the EU than men.",
+  "Gli uomini sono più lontani dall’UE delle donne.": "Men are further behind the EU than women.",
+  "Donne e uomini sono alla stessa distanza dall’UE.": "Women and men are the same distance from the EU.",
+  "Italia, {0}: su 100 persone fra 15 e 64 anni, non lavorano e non cercano lavoro":
+    "Italy, {0}: out of 100 people aged 15 to 64, neither working nor seeking work",
+  "Su {0} che non lavorano.": "Out of {0} not in work.",
+  "Il tasso di disoccupazione ufficiale è un altro numero: divide le {0} persone che cercano lavoro per chi lavora o lo cerca ({1}), non per tutte le 100.":
+    "The official unemployment rate is a different number: it divides the {0} people seeking work by those working or seeking work ({1}), not by all 100.",
+  "Sono {0} contribuenti su 100.": "They are {0} taxpayers out of 100.",
+  "{0} persone": "{0} people",
+  "{0} di IRPEF": "{0} of IRPEF",
+  "Media di {0}": "Average for {0}",
+  "L’IRPEF media non si può calcolare": "The average IRPEF cannot be calculated",
+  "100 contribuenti in ordine di reddito dichiarato: è evidenziata la classe di chi ha un reddito come quello scritto, dentro la {0}.":
+    "100 taxpayers in order of reported income: the class of those with an income like the one entered is highlighted, within the {0}."
 };

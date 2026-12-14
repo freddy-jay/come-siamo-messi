@@ -14,8 +14,8 @@ import {
 } from "../src/site/home-model.ts";
 import { stateMissions } from "../src/site/budget-items.ts";
 import { debtHolders, debtInstruments, debtMaturity, type DebtHolders, type DebtSplit } from "../src/site/debt-model.ts";
-import { labourHeights, labourWidths } from "../src/site/labour-model.ts";
-import { PEOPLE_PER_ROW } from "../src/site/people-rows.ts";
+import { groupFigures, labourFigures, labourWidths } from "../src/site/labour-model.ts";
+import { GRID_COLUMNS } from "../src/site/people-rows.ts";
 import { isStateAccountSnapshot, isDebtSnapshot, isComeVaSnapshot, type DebtSnapshot } from "../src/site/types.ts";
 import { moneyFormatters, translator } from "../src/site/leads.ts";
 import { must } from "../src/site/errors.ts";
@@ -130,18 +130,23 @@ void test("debt parts use their own composition, independent of the historical s
   }
 });
 
-void test("labour composition: three disjoint groups of figures that exhaust the 100 people", async () => {
+void test("labour composition: one grid of 100 figures, three disjoint runs that exhaust it", async () => {
   const raw: unknown = JSON.parse(await readFile(new URL("../public/data/come-va.json", import.meta.url), "utf8"));
   assert.ok(isComeVaSnapshot(raw));
-  // I tre gruppi sono figure che si contano, venti per riga: le righe piene (altezze) e l'ultima riga
-  // (larghezze) di ogni gruppo danno le sue persone su 100 arrotondate all'unità, e i tre gruppi insieme
-  // fanno le 100 persone entro l'arrotondamento.
-  const heights = must(labourHeights(raw), "labour heights");
+  // Le tre quote sono una griglia di 100 figure, cinque righe da venti: sommando le corse di ogni gruppo
+  // riga per riga si riottengono le sue figure, e i tre gruppi insieme sono esattamente 100.
+  const counts = must(groupFigures(must(labourFigures(raw), "labour figures").composition.IT), "labour figures");
   const widths = must(labourWidths(raw), "labour widths");
-  const parts = ["employed", "inactive", "looking"].map(key => {
-    const rows = Number(must(/^calc\((\d+) \* var\(--person-row\)\)$/.exec(must(heights[`labour-crowd-${key}`], "height"))?.[1], "full rows"));
-    return rows * PEOPLE_PER_ROW + (parseFloat(must(widths[`labour-crowd-${key}`], "width")) / 100) * PEOPLE_PER_ROW;
+  const parts = counts.map((_, group) => {
+    let cells = 0;
+    for (let line = 1; line <= 5; line += 1)
+      cells += (parseFloat(must(widths[`labour-grid-${String(line)}-${String(group + 1)}`], "run")) / 100) * GRID_COLUMNS;
+    return Math.round(cells * 1e6) / 1e6;
   });
-  assert.ok(parts.every(part => part >= 0 && Number.isInteger(Math.round(part * 1e6) / 1e6)));
-  assert.ok(Math.abs(parts.reduce((sum, part) => sum + part, 0) - 100) <= 1, "the groups exhaust the 100 people within unit rounding");
+  assert.deepEqual(parts, counts, "each group's runs add up to its figures");
+  assert.equal(
+    parts.reduce((sum, part) => sum + part, 0),
+    100,
+    "the groups exhaust the 100 people"
+  );
 });

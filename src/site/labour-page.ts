@@ -28,7 +28,7 @@ import {
 } from "./chart-theme.ts";
 import { comeVaWords, quarterPeriod } from "./come-va-model.ts";
 import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
-import { labourClasses, labourHeights, labourPanels, labourTables, labourTexts, labourWidths, type LabourLine, type LabourTable } from "./labour-model.ts";
+import { labourPanels, labourTables, labourTexts, labourWidths, type LabourLine, type LabourTable } from "./labour-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
@@ -37,7 +37,7 @@ import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
 
 // Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
 function renderTexts(data: ComeVaSnapshot): void {
-  writeLeads({ texts: labourTexts(t, LOCALE_TAG, data), widths: labourWidths(data), heights: labourHeights(data), classes: labourClasses(data) });
+  writeLeads({ texts: labourTexts(t, LOCALE_TAG, data), widths: labourWidths(data) });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta

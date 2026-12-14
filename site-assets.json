@@ -27,6 +27,7 @@
   "chart-frame.js",
   "chart-notes.js",
   "chart-theme.js",
+  "class-position.js",
   "coin-piles.js",
   "come-va-model.js",
   "context.js",

@@ -25,7 +25,6 @@ import {
   assertRankColumns,
   check,
   coinPilesShape,
-  crowdGroupsShape,
   firstScreen,
   horizontalOverflow,
   openAllDetails,
@@ -35,7 +34,7 @@ import {
   signedColumnsShape,
   startE2E
 } from "./harness.ts";
-import { PEOPLE_PER_ROW } from "../../src/site/people-rows.ts";
+import { assertCrowdGrid, assertRefBar, crowdGridShape, refBarsShape } from "./harness-c.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 
@@ -706,41 +705,43 @@ check(run, "LAV-17", "in ordine le quattro domande, numerate, senza scheda scura
     "E chi non lavora?"
   ]);
   assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
-  // Una forma per domanda: quadrati, una linea, punti su due strisce, tasselli. Nessuna riga a barre,
-  // nessun callout e nessuna didascalia sotto un disegno.
+  // Una forma per domanda: una barra con la linea dell'UE, una linea, due barre con la loro linea UE,
+  // una griglia di 100 persone. Nessuna riga a barre, nessun callout e nessuna didascalia sotto un disegno.
   assert.equal(await page.locator("main .bar-row").count(), 0, "nessuna barra");
   assert.equal(await page.locator("main .card-callout, main .analysis-card > .card-caption, main .step-visual .card-caption").count(), 0);
   assert.equal(await page.locator("main .stage-echart").count(), 1, "un solo grafico a linee");
+  assert.equal(await page.locator("main .ref-bar").count(), 3, "l'Italia nella domanda 1, donne e uomini nella 3");
+  assert.equal(await page.locator("main .crowd-grid").count(), 1, "una sola griglia di 100 persone");
   assert.equal(await page.locator(".related-questions .next-chapter").count(), 1, "«Continua» in fondo, con le altre domande");
 });
 
 check(
   run,
   "LAV-18",
-  "domanda 1: la cifra è il tasso italiano; Italia e UE come due barre su una scala da 0 a 100, la distanza come tratto della barra italiana",
+  "domanda 1: la barra dell'Italia sulla scala da 0 a 100, la linea dell'UE sulla stessa scala e la parentesi della distanza, detta a parole",
   async ({ open }) => {
-    const page = await open(LAV_PATH, { width: 1280, height: 800 });
-    const card = page.locator("#tasso-occupazione");
-    const italy = lavAt("employment", "IT", "T");
-    const eu = lavAt("employment", "EU27_2020", "T");
-    assert.equal(await readText(card.locator(".playground-answer b")), lavPercent(italy));
-    assert.equal(await readText(card.locator(".playground-answer span")), `Italia, ${lavMonths(LAV_QUARTER)}: persone fra 15 e 64 anni che lavorano`);
-    assert.equal(await card.locator(".scale-bars").getAttribute("class"), italy < eu ? "scale-bars is-share is-pair is-below" : "scale-bars is-share is-pair");
-    const rows = await scaleBarRows(card);
-    assert.deepEqual(
-      rows.map(row => norm(row.name)),
-      ["Italia", "UE"]
-    );
-    assert.deepEqual(
-      rows.map(row => norm(row.value)),
-      [lavPercent(italy), lavPercent(eu)]
-    );
-    // La distanza a parole sotto il suo tratto: «su 100», non «punti».
-    const gap = Math.round(Math.abs(italy - eu) * 10) / 10;
-    assert.equal(norm(must(rows[0], "Italia").note), `${FORMATS.it.one.format(gap)} su 100 in ${italy < eu ? "meno" : "più"} dell’UE`);
-    assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(norm), ["0", "50", "100"], "la scala è 0-100");
-    assertPairBars(rows, italy, eu, 100, "/lavoro, domanda 1");
-    assert.equal(await card.locator(".unit-block, .dot-strip").count(), 0, "due barre da zero, non quadratini");
+    for (const width of [390, 1280]) {
+      const page = await open(LAV_PATH, { width, height: 844 });
+      const card = page.locator("#tasso-occupazione");
+      const italy = lavAt("employment", "IT", "T");
+      const eu = lavAt("employment", "EU27_2020", "T");
+      // La frase d'apertura ha già la cifra: la scheda la disegna e non la ripete in grande.
+      assert.equal(await card.locator(".playground-answer").count(), 0, "nessuna cifra grande che ripete la frase");
+      const [bar] = await refBarsShape(card.locator(".ref-bars"));
+      const shape = must(bar, "la barra dell'Italia");
+      assert.equal(norm(shape.name), "Italia");
+      assert.equal(norm(shape.value), lavPercent(italy));
+      assert.equal(norm(shape.reference), `UE ${lavPercent(eu)}`);
+      const gap = round1(italy - eu);
+      assert.equal(
+        norm(shape.gap),
+        gap === 0 ? "come l’UE" : `${FORMATS.it.one.format(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`,
+        "la distanza a parole, senza «punti»"
+      );
+      assertRefBar(shape, italy, eu, `/lavoro domanda 1 a ${String(width)} px`);
+      assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(norm), ["0", "50", "100"], "la scala è 0-100");
+      assert.equal(await card.locator(".unit-block, .dot-strip, .scale-bars").count(), 0, "una barra con la sua linea, non quadratini né due barre");
+    }
   }
 );
 
@@ -842,61 +843,40 @@ check(
 check(
   run,
   "LAV-20",
-  "domanda 3: donne e uomini, ognuno con il proprio dato UE nello stesso trimestre, come due punti su una scala da 0 a 100; la distanza a parole",
+  "domanda 3: donne e uomini, ognuno sulla sua barra da 0 a 100 con la linea del proprio dato UE; la distanza a parole, e chi è più lontano",
   async ({ open }) => {
     const page = await open(LAV_PATH, { width: 390, height: 844 });
     const card = page.locator("#donne-uomini");
     const groups = [
-      { name: "Donne", italy: lavAt("employment", "IT", "F"), eu: lavAt("employment", "EU27_2020", "F") },
-      { name: "Uomini", italy: lavAt("employment", "IT", "M"), eu: lavAt("employment", "EU27_2020", "M") }
+      { name: "Donne, Italia", italy: lavAt("employment", "IT", "F"), eu: lavAt("employment", "EU27_2020", "F") },
+      { name: "Uomini, Italia", italy: lavAt("employment", "IT", "M"), eu: lavAt("employment", "EU27_2020", "M") }
     ];
     const [women, men] = groups;
-    assert.equal(await readText(card.locator(".playground-answer b")), lavPercent(must(women, "donne").italy));
-    assert.equal(await readText(card.locator(".playground-answer span")), `Italia, ${lavMonths(LAV_QUARTER)}: donne fra 15 e 64 anni che lavorano`);
-    assert.equal(await readText(card.locator(".playground-answer small")), `Uomini: ${lavPercent(must(men, "uomini").italy)}.`);
-    assert.deepEqual((await card.locator(".dot-strip-title").allInnerTexts()).map(norm), ["Donne", "Uomini"]);
-    const strips = card.locator(".dot-strip");
-    assert.equal(await strips.count(), 2);
+    const one = (value: number): string => FORMATS.it.one.format(value);
+    assert.equal(await readText(card.locator(".playground-answer b")), `${one(must(women, "donne").italy)} e ${lavPercent(must(men, "uomini").italy)}`);
+    assert.equal(await readText(card.locator(".playground-answer span")), `Italia, ${lavMonths(LAV_QUARTER)}: donne e uomini fra 15 e 64 anni che lavorano`);
+    const womenGap = Math.abs(round1(must(women, "donne").italy - must(women, "donne").eu));
+    const menGap = Math.abs(round1(must(men, "uomini").italy - must(men, "uomini").eu));
+    assert.equal(
+      await readText(card.locator(".playground-answer small")),
+      womenGap > menGap
+        ? "Le donne sono più lontane dall’UE degli uomini."
+        : womenGap < menGap
+          ? "Gli uomini sono più lontani dall’UE delle donne."
+          : "Donne e uomini sono alla stessa distanza dall’UE."
+    );
+    const bars = await refBarsShape(card.locator(".ref-bars"));
+    assert.equal(bars.length, 2);
     for (const [index, group] of groups.entries()) {
-      const strip = strips.nth(index);
+      const shape = must(bars[index], group.name);
       const gap = round1(group.italy - group.eu);
-      assert.deepEqual((await strip.locator(".dot-strip-label").allInnerTexts()).map(norm), [
-        `Italia ${lavPercent(group.italy)}`,
-        `UE ${lavPercent(group.eu)}`
-      ]);
-      assert.equal(
-        norm(await strip.locator(".dot-strip-gap-label").innerText()),
-        gap === 0 ? "" : `${FORMATS.it.one.format(Math.abs(gap))} su 100 in ${gap < 0 ? "meno" : "più"} dell’UE`,
-        `${group.name}: la distanza a parole, senza segno e senza «punti»`
-      );
-      // I due punti stanno dove dicono i tassi, sulla riga da 0 a 100, e il tratto li unisce.
-      const shape = await strip.evaluate(node => {
-        const box = node.getBoundingClientRect();
-        const at = (selector: string): number => ((node.querySelector(selector)?.getBoundingClientRect().right ?? NaN) - box.left) / box.width;
-        const bar = node.querySelector(".dot-strip-gap-bar")?.getBoundingClientRect();
-        const labels = [...node.querySelectorAll(".dot-strip-label, .dot-strip-gap-label > b")].map(label => label.getBoundingClientRect());
-        return {
-          italy: at(".dot-strip-mark.is-answer") * 100,
-          eu: at(".dot-strip-mark.is-aggregate") * 100,
-          barLeft: bar ? ((bar.left - box.left) / box.width) * 100 : NaN,
-          barRight: bar ? ((bar.right - box.left) / box.width) * 100 : NaN,
-          inside: labels.every(label => label.left >= box.left - 1 && label.right <= box.right + 1),
-          apart: labels.every((label, a) =>
-            labels.every(
-              (other, b) => a >= b || label.right <= other.left || other.right <= label.left || label.bottom <= other.top || other.bottom <= label.top
-            )
-          )
-        };
-      });
-      assert.ok(Math.abs(shape.italy - group.italy) < 0.5 && Math.abs(shape.eu - group.eu) < 0.5, `${group.name}: i punti sulla riga da 0 a 100`);
-      assert.ok(
-        Math.abs(shape.barLeft - Math.min(group.italy, group.eu)) < 0.5 && Math.abs(shape.barRight - Math.max(group.italy, group.eu)) < 0.5,
-        `${group.name}: il tratto va da un punto all'altro`
-      );
-      assert.ok(shape.inside, `${group.name}: a 390 px le scritte stanno dentro la striscia`);
-      assert.ok(shape.apart, `${group.name}: a 390 px le scritte non si toccano`);
+      assert.equal(norm(shape.name), group.name);
+      assert.equal(norm(shape.value), lavPercent(group.italy));
+      assert.equal(norm(shape.reference), `UE ${lavPercent(group.eu)}`);
+      assert.equal(norm(shape.gap), gap === 0 ? "come l’UE" : `${one(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`, group.name);
+      assertRefBar(shape, group.italy, group.eu, `/lavoro domanda 3, ${group.name}`);
     }
-    assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: punti");
+    assert.equal(await card.locator(".bar-row, .dot-strip").count(), 0, "barre con la loro linea, non punti");
     assert.equal(await card.locator('[data-labour-table="sex"] tbody tr').count(), LABOUR.quarters.length, "la tabella ha tutti i trimestri");
   }
 );
@@ -904,50 +884,57 @@ check(
 check(
   run,
   "LAV-21",
-  "domanda 4: inattive, disoccupate e chi lavora come tre gruppi di figure, una per persona su 100; la cifra è la somma di chi non lavora, detta; il limite sul tasso di disoccupazione nei dettagli",
+  "domanda 4: le stesse 100 persone in una griglia sola, chi lavora, chi cerca e chi non cerca; la parentesi di chi non lavora; il tasso ufficiale è un'altra divisione",
   async ({ open }) => {
-    const page = await open(LAV_PATH, { width: 390, height: 844 });
-    const card = page.locator("#chi-non-lavora");
-    const employed = lavAt("employment", "IT", "T");
-    const active = lavAt("activity", "IT", "T");
-    const looking = round1(active - employed);
-    const inactive = round1(100 - active);
-    const one = (value: number): string => FORMATS.it.one.format(value);
-    assert.ok(Math.abs(employed + looking + inactive - 100) < 0.05 + 1e-9, "le tre quote fanno 100");
-    assert.equal(await readText(card.locator(".playground-answer b")), one(round1(looking + inactive)));
-    assert.equal(await readText(card.locator(".playground-answer small")), `Sono ${one(inactive)} inattive più ${one(looking)} disoccupate.`);
-    assert.equal(norm(await card.locator(".unit-key").innerText()), "Una figura: una persona su 100.");
-    assert.equal(await card.locator(".treemap").count(), 0, "nessun riquadro a fasce");
-    // Tre gruppi: prima chi non lavora, nel colore della risposta, poi chi lavora. Ogni gruppo ha la sua
-    // cifra con un decimale e tante figure quante sono le sue persone su 100, arrotondate all'unità.
-    const groups = await crowdGroupsShape(card.locator(".crowd-groups"), PEOPLE_PER_ROW);
-    assert.deepEqual(
-      groups.map(group => norm(group.words)),
-      ["inattive (non cercano lavoro o non possono iniziare subito)", "disoccupate (cercano lavoro)", "lavorano"],
-      "dall'alto: chi non lavora, poi chi lavora"
-    );
-    assert.deepEqual(
-      groups.map(group => norm(group.figure)),
-      [inactive, looking, employed].map(one)
-    );
-    [inactive, looking, employed].forEach((value, index) => {
-      assert.ok(
-        Math.abs((groups[index]?.people ?? -1) - Math.round(value)) < 0.05,
-        `gruppo ${String(index + 1)}: ${String(groups[index]?.people)} figure, attese ${String(Math.round(value))}`
+    for (const width of [390, 1280]) {
+      const page = await open(LAV_PATH, { width, height: 844 });
+      const card = page.locator("#chi-non-lavora");
+      const employed = lavAt("employment", "IT", "T");
+      const active = lavAt("activity", "IT", "T");
+      const looking = round1(active - employed);
+      const inactive = round1(100 - active);
+      const one = (value: number): string => FORMATS.it.one.format(value);
+      assert.ok(Math.abs(employed + looking + inactive - 100) < 0.05 + 1e-9, "le tre quote fanno 100");
+      // La cifra grande è chi non lavora e non cerca: la maggior parte di chi non lavora.
+      assert.equal(await readText(card.locator(".playground-answer b")), one(inactive));
+      assert.equal(await readText(card.locator(".playground-answer small")), `Su ${one(round1(looking + inactive))} che non lavorano.`);
+      assert.equal(norm(await card.locator(".unit-key").innerText()), "Una figura: una persona su 100, fra 15 e 64 anni.");
+      assert.equal(await card.locator(".treemap, .crowd-groups").count(), 0, "nessun riquadro a fasce, nessun gruppo separato");
+      const groups = await crowdGridShape(card.locator(".crowd-grid"));
+      assertCrowdGrid(groups, [employed, looking, inactive], `/lavoro domanda 4 a ${String(width)} px`);
+      assert.deepEqual(
+        groups.map(group => group.kind),
+        ["", "is-second", "is-answer"],
+        "da sinistra chi lavora, chi cerca, e nel colore della risposta chi non cerca"
       );
-    });
-    assert.deepEqual(
-      groups.map(group => group.answer),
-      [true, true, false]
-    );
-    assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
-    const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
-    assert.match(details, /su tutte le persone fra 15 e 64 anni/);
-    assert.match(details, /tasso di disoccupazione usa invece le sole forze di lavoro, occupate più disoccupate/);
-    const table = card.locator('[data-labour-table="groups"] tbody tr');
-    assert.equal(await table.count(), 4, "occupate, in cerca, inattive, totale");
-    const overflow = await horizontalOverflow(page, { openAllDetails: true });
-    assert.equal(overflow.overflows, false, `a 390 px nessuno scorrimento di lato: ${overflow.offenders.join("; ")}`);
+      // La parentesi parte dove finiscono le figure di chi lavora e dice quanti non lavorano.
+      assert.equal(norm(await card.locator(".crowd-bracket b").innerText()), `${one(round1(looking + inactive))} non lavorano`);
+      const bracket = await card.locator(".crowd-figure").evaluate(node => {
+        const grid = node.querySelector(".crowd-grid")?.getBoundingClientRect();
+        const b = node.querySelector(".crowd-bracket b")?.getBoundingClientRect();
+        return grid && b ? { start: ((b.left - grid.left) / grid.width) * 100, end: ((b.right - grid.left) / grid.width) * 100 } : null;
+      });
+      const counts = groups.map(group => Math.round(group.figures));
+      assert.ok(bracket && Math.abs(bracket.start - (counts[0] ?? 0)) < 1.5 && Math.abs(bracket.end - 100) < 1.5, `la parentesi: ${JSON.stringify(bracket)}`);
+      assert.deepEqual(
+        (await card.locator(".crowd-key li b").allInnerTexts()).map(norm),
+        [employed, looking, inactive].map(one),
+        "le cifre esatte nella chiave"
+      );
+      // Il tasso di disoccupazione ufficiale: un'altra divisione, detta con il suo denominatore.
+      assert.equal(
+        norm(await card.locator('[data-lead="labour-groups-rate-note"]').innerText()),
+        `Il tasso di disoccupazione ufficiale è un altro numero: divide le ${one(looking)} persone che cercano lavoro per chi lavora o lo cerca (${one(round1(employed + looking))}), non per tutte le 100.`
+      );
+      assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
+      const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
+      assert.match(details, /su tutte le persone fra 15 e 64 anni/);
+      assert.match(details, /tasso di disoccupazione usa invece le sole forze di lavoro, occupate più disoccupate/);
+      const table = card.locator('[data-labour-table="groups"] tbody tr');
+      assert.equal(await table.count(), 4, "occupate, in cerca, inattive, totale");
+      const overflow = await horizontalOverflow(page, { openAllDetails: true });
+      assert.equal(overflow.overflows, false, `a ${String(width)} px nessuno scorrimento di lato: ${overflow.offenders.join("; ")}`);
+    }
   }
 );
 

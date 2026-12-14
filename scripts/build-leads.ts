@@ -65,7 +65,7 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsClasses, pensionsHeights, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
-import { incomeClasses, incomeHeights, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
+import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
@@ -75,7 +75,7 @@ import { wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthHeights, growthTexts, growthWidths } from "../src/site/growth-model.ts";
-import { labourClasses, labourHeights, labourTexts, labourWidths } from "../src/site/labour-model.ts";
+import { labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenHeights, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
@@ -289,20 +289,17 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 };
 
 // Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni e di
-// /debito-pubblico, alti quanto la loro parte di quello che resta dopo il tassello più grande, e i tre
-// gruppi su 100 persone di /lavoro, e le cinque fasce dei 100 euro di reddito di /disuguaglianza. L'elemento porta
+// /debito-pubblico, alti quanto la loro parte di quello che resta dopo il tassello più grande, e le cinque fasce dei 100 euro di reddito di /disuguaglianza. L'elemento porta
 // data-lead-height="<nome>" seguito da style="height:…".
 export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeHeights),
   ...pensionsLeads((_t, _locale, data) => pensionsHeights(data)),
   ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
-  ...comeVaLeads((_t, _locale, data) => labourHeights(data)),
   ...comeVaLeads((_t, _locale, data) => growthHeights(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenHeights(data)),
   ...europeLeads((_t, _locale, data) => europePageHeights(data)),
   ...regionsLeads((_t, _locale, data) => regionsHeights(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
-  ...incomeLeads((_t, _locale, data) => incomeHeights(data)),
   ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
   ...journeyLeads((_t, _locale, data) => journeyHeights(data))
 };
@@ -316,7 +313,6 @@ export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
-  ...comeVaLeads((_t, _locale, data) => labourClasses(data)),
   ...europeLeads((_t, _locale, data) => europePageClasses(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityClasses(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsClasses(data)),

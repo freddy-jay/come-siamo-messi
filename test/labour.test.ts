@@ -8,17 +8,17 @@ import {
   composition,
   firstCommon,
   euSide,
-  labourClasses,
+  groupFigures,
   labourFigures,
-  labourHeights,
   labourPanels,
   labourTables,
   labourTexts,
   labourWidths,
   latestCommon,
-  rateSeries
+  rateSeries,
+  refBar
 } from "../src/site/labour-model.ts";
-import { PEOPLE_PER_ROW } from "../src/site/people-rows.ts";
+import { GRID_COLUMNS, gridRuns } from "../src/site/people-rows.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
@@ -80,22 +80,25 @@ void test("Domanda 1: Italia e UE-27 nell'ultimo trimestre comune, come due barr
   assert.equal(figures.italy, rate(data, "employment", ITALY, "T", last));
   assert.equal(figures.eu, rate(data, "employment", EU, "T", last));
   const texts = must(labourTexts(italian, "it-IT", data), "scritte");
-  assert.equal(texts["labour-level-value"], `${figures.italy.toFixed(1).replace(".", ",")}%`);
-  assert.equal(texts["labour-level-eu-value"], `${figures.eu.toFixed(1).replace(".", ",")}%`);
-  // Il trimestre è detto con i suoi mesi, non con «T2» né con «secondo trimestre».
-  assert.match(must(texts["labour-level-label"], "etichetta"), /^Italia, (gennaio-marzo|aprile-giugno|luglio-settembre|ottobre-dicembre) \d{4}: /);
+  const one = (value: number): string => value.toFixed(1).replace(".", ",");
+  assert.equal(texts["labour-level-it-value"], `${one(figures.italy)}%`);
+  assert.equal(texts["labour-level-eu-value"], `UE ${one(figures.eu)}%`);
   assert.match(must(texts["labour-lead"], "frase"), /^Nel trimestre \S+ \d{4} in Italia lavorava .*Nell’Unione europea \(UE\) /);
-  // Le due barre sulla scala da 0 a 100: la barra dell'Italia è il pezzo fino al tasso più basso dei due
-  // più la distanza, tratteggiata quando l'Italia è sotto l'UE; la distanza è detta a parole.
+  // Una barra dell'Italia sulla scala da 0 a 100, la linea dell'UE sulla stessa scala e la parentesi fra
+  // le due, larga la distanza in % del tratto fino al valore più lontano. La distanza è detta a parole.
   const widths = must(labourWidths(data), "larghezze");
-  const tenth = (value: number): string => `${String(Math.round(value * 10) / 10)}%`;
-  assert.equal(widths["labour-level-eu"], tenth(figures.eu));
-  assert.equal(widths["labour-level-gap-start"], tenth(Math.min(figures.italy, figures.eu)));
-  assert.equal(widths["labour-level-gap"], tenth(Math.abs(Math.round(figures.italy * 10) / 10 - Math.round(figures.eu * 10) / 10)));
-  const classes = must(labourClasses(data), "classi");
-  assert.equal(classes["labour-level-strip"], figures.italy < figures.eu ? "scale-bars is-share is-pair is-below" : "scale-bars is-share is-pair");
+  assert.equal(widths["labour-level-it"], `${String(figures.italy)}%`);
+  assert.equal(widths["labour-level-eu"], `${String(figures.eu)}%`);
+  const far = Math.max(figures.italy, figures.eu);
+  assert.equal(widths["labour-level-span"], `${String(far)}%`);
+  assert.equal(widths["labour-level-gap"], `${String(Math.round((Math.abs(figures.italy - figures.eu) / far) * 1000) / 10)}%`);
   const gap = Math.round((figures.italy - figures.eu) * 10) / 10;
-  assert.equal(texts["labour-level-gap-value"], gap === 0 ? "" : `${Math.abs(gap).toFixed(1).replace(".", ",")} su 100 in ${gap < 0 ? "meno" : "più"} dell’UE`);
+  assert.equal(texts["labour-level-gap-value"], gap === 0 ? "come l’UE" : `${one(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`);
+  // Casi limite della barra con riferimento: fuori scala non si disegna, distanza zero è una parentesi vuota.
+  assert.equal(refBar(101, 50), null);
+  assert.equal(refBar(-1, 50), null);
+  assert.deepEqual(refBar(40, 40), { fill: "40%", reference: "40%", span: "40%", gap: "0%" });
+  assert.deepEqual(refBar(60, 80), { fill: "60%", reference: "80%", span: "80%", gap: "25%" });
 });
 
 void test("Domanda 2: da dove parte e dove arriva il tasso italiano, e l'UE sempre sopra solo se è vero", async () => {
@@ -155,22 +158,34 @@ void test("Domanda 3: donne e uomini, ognuno con il proprio dato UE-27 nello ste
   assert.equal(figures.menEu, rate(data, "employment", EU, "M", last));
   const texts = must(labourTexts(italian, "it-IT", data), "scritte");
   const one = (value: number): string => value.toFixed(1).replace(".", ",");
-  assert.equal(texts["labour-sex-value"], `${one(figures.womenItaly)}%`);
-  assert.equal(texts["labour-sex-note"], `Uomini: ${one(figures.menItaly)}%.`);
-  // La distanza sotto il tratto: a parole, senza segno e senza «punti», nella direzione giusta.
+  assert.equal(texts["labour-sex-value"], `${one(figures.womenItaly)} e ${one(figures.menItaly)}%`);
+  // Ognuno sulla sua barra, con la sua linea UE: la nota dice chi è più lontano, come si legge dalle parentesi.
   const widths = must(labourWidths(data), "larghezze");
-  const classes = must(labourClasses(data), "classi");
+  const distances: number[] = [];
   for (const [name, italy, eu] of [
     ["women", figures.womenItaly, figures.womenEu],
     ["men", figures.menItaly, figures.menEu]
   ] as const) {
     const gap = Math.round((italy - eu) * 10) / 10;
-    assert.equal(texts[`labour-sex-${name}-gap-value`], gap === 0 ? "" : `${one(Math.abs(gap))} su 100 in ${gap < 0 ? "meno" : "più"} dell’UE`);
-    assert.equal(widths[`labour-sex-${name}-it`], `${String(Math.round(italy * 10) / 10)}%`, "la scala va da 0 a 100");
-    assert.equal(widths[`labour-sex-${name}-eu`], `${String(Math.round(eu * 10) / 10)}%`);
-    assert.equal(widths[`labour-sex-${name}-gap-start`], `${String(Math.round(Math.min(italy, eu) * 10) / 10)}%`);
-    assert.equal(classes[`labour-sex-${name}-strip`], italy < eu ? "dot-strip has-gap-row is-below" : "dot-strip has-gap-row");
+    distances.push(Math.abs(gap));
+    assert.equal(texts[`labour-sex-${name}-gap-value`], gap === 0 ? "come l’UE" : `${one(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`);
+    assert.equal(texts[`labour-sex-${name}-it-value`], `${one(italy)}%`);
+    assert.equal(texts[`labour-sex-${name}-eu-value`], `UE ${one(eu)}%`);
+    const bar = must(refBar(italy, eu), name);
+    assert.equal(widths[`labour-sex-${name}-it`], bar.fill, "la scala va da 0 a 100");
+    assert.equal(widths[`labour-sex-${name}-eu`], bar.reference);
+    assert.equal(widths[`labour-sex-${name}-span`], bar.span);
+    assert.equal(widths[`labour-sex-${name}-gap`], bar.gap);
   }
+  const [womenGap = 0, menGap = 0] = distances;
+  assert.equal(
+    texts["labour-sex-note"],
+    womenGap > menGap
+      ? "Le donne sono più lontane dall’UE degli uomini."
+      : womenGap < menGap
+        ? "Gli uomini sono più lontani dall’UE delle donne."
+        : "Donne e uomini sono alla stessa distanza dall’UE."
+  );
   assert.doesNotMatch(Object.values(texts).join(" "), /punti/, "«punti» non si scrive: i lettori non lo conoscono");
 });
 
@@ -190,18 +205,34 @@ void test("Domanda 4: occupate, in cerca e inattive su 100 persone, sulla stessa
   const mix = figures.composition.IT;
   const notWorking = Math.round((mix.looking + mix.inactive) * 10) / 10;
   const one = (value: number): string => value.toFixed(1).replace(".", ",");
-  assert.equal(texts["labour-groups-value"], one(notWorking));
-  assert.equal(texts["labour-groups-note"], `Sono ${one(mix.inactive)} inattive più ${one(mix.looking)} disoccupate.`, "da dove viene la cifra");
-  // I tre gruppi di figure: tante figure quante sono le persone su 100 arrotondate all'unità, venti per
-  // riga. Le righe piene sono un'altezza, l'ultima riga una larghezza.
-  const heights = must(labourHeights(data), "altezze");
+  // La risposta sono le persone che non lavorano e non cercano: la maggior parte di chi non lavora.
+  assert.equal(texts["labour-groups-value"], one(mix.inactive));
+  assert.equal(texts["labour-groups-note"], `Su ${one(notWorking)} che non lavorano.`, "da dove viene la cifra");
+  assert.equal(texts["labour-groups-out-value"], one(notWorking));
+  for (const group of ["employed", "inactive", "looking"] as const) assert.equal(texts[`labour-groups-${group}-value`], one(mix[group]), group);
+  // Il tasso ufficiale è un'altra divisione, e la nota lo dice con il suo denominatore.
+  assert.equal(
+    texts["labour-groups-rate-note"],
+    `Il tasso di disoccupazione ufficiale è un altro numero: divide le ${one(mix.looking)} persone che cercano lavoro per chi lavora o lo cerca (${one(Math.round((mix.employed + mix.looking) * 10) / 10)}), non per tutte le 100.`
+  );
+  // Una griglia di 100 figure: le tre quote arrotondate con i resti più grandi, sempre 100, ognuna a meno
+  // di una figura dalla sua cifra esatta; chi lavora a sinistra, chi non lavora tutto a destra.
+  const counts = must(groupFigures(mix), "figure");
+  assert.equal(
+    counts.reduce((sum, value) => sum + value, 0),
+    100
+  );
+  [mix.employed, mix.looking, mix.inactive].forEach((value, index) => {
+    assert.ok(Math.abs((counts[index] ?? 0) - value) < 1, `gruppo ${String(index)}`);
+  });
   const crowdWidths = must(labourWidths(data), "larghezze");
-  for (const group of ["employed", "inactive", "looking"] as const) {
-    const count = Math.round(mix[group]);
-    assert.equal(heights[`labour-crowd-${group}`], `calc(${String(Math.floor(count / PEOPLE_PER_ROW))} * var(--person-row))`, group);
-    assert.equal(crowdWidths[`labour-crowd-${group}`], `${String(((count % PEOPLE_PER_ROW) * 100) / PEOPLE_PER_ROW)}%`, group);
-  }
-  assert.equal(Object.keys(heights).length, 3, "tre gruppi, nessun altro");
+  const runs = must(gridRuns(counts), "righe");
+  runs.forEach((row, line) => {
+    row.forEach((cells, group) => {
+      assert.equal(crowdWidths[`labour-grid-${String(line + 1)}-${String(group + 1)}`], `${String((cells * 100) / GRID_COLUMNS)}%`);
+    });
+  });
+  assert.equal(crowdWidths["labour-grid-out-start"], `${String(counts[0] ?? 0)}%`, "la parentesi parte dopo chi lavora");
   const tables = must(labourTables(italian, "it-IT", data), "tabelle");
   assert.equal(tables.groups.rows.length, 4, "occupate, in cerca, inattive e il totale");
   assert.deepEqual(tables.groups.rows.at(-1), ["Totale", "100,0", "100,0"]);
@@ -221,7 +252,10 @@ void test("le frasi non danno cause e non parlano del tasso di disoccupazione co
     const texts = must(labourTexts(t, locale, data), `scritte ${locale}`);
     const all = Object.values(texts).join(" ");
     assert.doesNotMatch(all, /perché|per colpa|grazie a|covid|pandemi|crisi|because|thanks to|crisis/i);
-    assert.doesNotMatch(all, /tasso di disoccupazione|unemployment rate/i);
+    // Il tasso di disoccupazione compare solo nella nota che lo distingue dalla quota su 100 persone.
+    const { ["labour-groups-rate-note"]: rateNote = "", ...others } = texts;
+    assert.doesNotMatch(Object.values(others).join(" "), /tasso di disoccupazione|unemployment rate/i);
+    assert.match(rateNote, /non per tutte le 100|not by all 100/);
     assert.doesNotMatch(all, /governo|government/i, "la risposta non dipende dai governi");
   }
 });
@@ -246,16 +280,16 @@ void test("la pagina /lavoro apre con la risposta e ha le quattro domande in ord
     const order = ["lavoro-intro-answer", "tasso-occupazione", "storia", "donne-uomini", "chi-non-lavora"].map(id => html.indexOf(`id="${id}"`));
     assert.ok(!order.includes(-1) && order.every((at, index) => index === 0 || at > (order[index - 1] ?? 0)), `${page}: domande in ordine`);
     assert.equal((html.match(/analysis-card-dark/g) ?? []).length, 0, `${page}: nessuna scheda scura`);
-    // Una forma per domanda, in quest'ordine, e nessuna riga a barre.
-    const forms = ['class="scale-bars is-share is-pair', 'id="labour-total-chart"', 'class="dot-strip has-gap-row', 'class="crowd-groups is-wide"'].map(mark =>
-      main.indexOf(mark)
-    );
-    assert.ok(
-      !forms.includes(-1) && forms.every((at, index) => index === 0 || at > (forms[index - 1] ?? 0)),
-      `${page}: due barre, linea, punti, persone a gruppi`
-    );
+    // Una forma per domanda, in quest'ordine: barra con l'UE, linea, due barre con l'UE, griglia di 100.
+    let from = 0;
+    for (const mark of ['class="ref-bars"', 'id="labour-total-chart"', 'class="ref-bars"', 'class="crowd-grid']) {
+      const at = main.indexOf(mark, from);
+      assert.ok(at >= 0, `${page}: ${mark} dopo la forma precedente`);
+      from = at + mark.length;
+    }
     assert.equal((main.match(/class="stage-echart/g) ?? []).length, 1, `${page}: un solo grafico a linee`);
-    assert.equal((main.match(/class="dot-strip has-gap-row/g) ?? []).length, 2, `${page}: una striscia per le donne e una per gli uomini`);
+    assert.equal((main.match(/class="ref-bar"/g) ?? []).length, 3, `${page}: l'Italia nella prima domanda, donne e uomini nella terza`);
+    assert.equal((main.match(/class="crowd-grid/g) ?? []).length, 1, `${page}: una sola griglia di 100 persone`);
     assert.doesNotMatch(main, /class="bar-rows|card-callout|class="card-caption"/, `${page}: niente barre, callout o didascalie sotto i disegni`);
     for (const kind of ["history", "sex", "groups"]) assert.match(html, new RegExp(`data-labour-table="${kind}"`), `${page}: la tabella ${kind}`);
     // Il limite sul tasso di disoccupazione e la rottura di serie stanno nei dettagli.

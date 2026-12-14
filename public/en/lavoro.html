@@ -65,8 +65,8 @@
     <main id="contenuto">
       <!-- /lavoro sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»
            (13 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna con la
-           sua forma (due barre da 0 a 100, una linea, due punti su una scala, 100 persone in tre
-           gruppi di figure) e una frase sola. Frasi, cifre, larghezze, altezze e classi le scrive
+           sua forma (una barra con la linea dell'UE, una linea, due barre con la loro linea UE, 100
+           persone in una griglia sola) e una frase sola. Frasi, cifre, larghezze, altezze e classi le scrive
            scripts/build-leads.ts da src/site/labour-model.ts: la pagina si legge senza JavaScript; il
            grafico a linee, le tabelle dei dettagli e l'entrata dei disegni allo scorrimento sono di
            src/site/labour-page.ts. -->
@@ -75,17 +75,15 @@
           <p class="eyebrow"><span></span> Eurostat, the European statistical office</p>
           <h1 id="lavoro-title">How many people are employed in Italy?</h1>
           <p class="home-lead"><b id="lavoro-intro-answer" data-lead="labour-lead">In the quarter April to June 2026, 63.2% of people aged 15 to 64 in Italy were in work. In the European Union (EU), 71.2%.</b></p>
-          <p class="home-source">Working means having done at least one hour of paid work in the survey week (<a href="/en/vocabolario#occupati">who counts as employed</a>).</p>
         </div>
         <article class="analysis-card thread-card" id="tasso-occupazione" aria-labelledby="lavoro-title">
           <p class="thread-question">Question 1 of 4</p>
-          <div class="playground-answer"><div><span data-lead="labour-level-label">Italy, April to June 2026: people aged 15 to 64 in work</span><b data-lead="labour-level-value">63.2%</b></div></div>
           <div class="chart-panel">
-            <ol data-lead-class="labour-level-strip" class="scale-bars is-share is-pair is-below" data-reveal aria-label="People in work out of 100 aged 15 to 64, in Italy and in the European Union in the same quarter: two bars on a scale from 0 to 100, with the distance between them hatched">
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italy</span> <span class="scale-bar-value" data-lead="labour-level-it-value">63.2%</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="labour-level-gap-start" style="width:63.2%"></span><span class="scale-bar-gap" data-lead-width="labour-level-gap" style="width:8%"></span></span><p class="scale-bar-note"><span data-lead-width="labour-level-gap-start" style="width:63.2%"></span><b data-lead="labour-level-gap-value">8.0 in 100 fewer than the EU</b></p></li>
-              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">EU</span> <span class="scale-bar-value" data-lead="labour-level-eu-value">71.2%</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="labour-level-eu" style="width:71.2%"></span></span></li>
+            <ol class="ref-bars" data-reveal aria-label="People in work out of 100 aged 15 to 64: Italy’s bar and the dashed line of the European Union in the same quarter, on a scale from 0 to 100">
+              <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Italy</span> <b class="ref-bar-value" data-lead="labour-level-it-value">63.2%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-level-eu" style="width:71.2%"><b data-lead="labour-level-eu-value">EU 71.2%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-level-it" style="width:63.2%"></span><span class="ref-bar-line" data-lead-width="labour-level-eu" style="width:71.2%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-level-span" style="width:71.2%"><i data-lead-width="labour-level-gap" style="width:11.2%"></i><b data-lead="labour-level-gap-value">8.0 less than the EU</b></span></p></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p><p class="chart-axis-title">People in work per 100 aged 15 to 64</p></div>
+            <p class="crowd-note">Working means having done at least one hour of paid work in the survey week (<a href="/en/vocabolario#occupati">who counts as employed</a>).</p>
           </div>
           <details class="card-details">
             <summary>Details, method and source</summary>
@@ -118,26 +116,12 @@
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="donne-uomini-title">And among women and men?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="donne-uomini-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-sex-label">Italy, April to June 2026: women aged 15 to 64 in work</span><b data-lead="labour-sex-value">54.5%</b><small data-lead="labour-sex-note">Men: 71.7%.</small></div></div></div>
-            <div class="step-visual"><div class="chart-panel" data-reveal>
-              <p class="dot-strip-title">Women</p>
-              <div data-lead-class="labour-sex-women-strip" class="dot-strip has-gap-row is-below">
-                <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="labour-sex-women-gap-start" style="width:54.5%"></span><span class="dot-strip-gap-bar" data-lead-width="labour-sex-women-gap" style="width:12.5%"></span></span>
-                <p class="dot-strip-gap-label"><span data-lead-width="labour-sex-women-gap-start" style="width:54.5%"></span><b data-lead="labour-sex-women-gap-value">12.5 in 100 fewer than the EU</b></p>
-                <ol class="dot-strip-marks" aria-label="Women in work out of 100 women aged 15 to 64: Italy and the European Union in the same quarter, on a scale from 0 to 100">
-                  <li class="dot-strip-mark is-answer" data-lead-width="labour-sex-women-it" style="width:54.5%"><span class="dot-strip-label"><span class="dot-strip-name">Italy</span> <b data-lead="labour-sex-women-it-value">54.5%</b></span></li>
-                  <li class="dot-strip-mark is-aggregate" data-lead-width="labour-sex-women-eu" style="width:67%"><span class="dot-strip-label"><span class="dot-strip-name">EU</span> <b data-lead="labour-sex-women-eu-value">67.0%</b></span></li>
-                </ol>
-              </div>
-              <p class="dot-strip-title">Men</p>
-              <div data-lead-class="labour-sex-men-strip" class="dot-strip has-gap-row is-below">
-                <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="labour-sex-men-gap-start" style="width:71.7%"></span><span class="dot-strip-gap-bar" data-lead-width="labour-sex-men-gap" style="width:3.7%"></span></span>
-                <p class="dot-strip-gap-label"><span data-lead-width="labour-sex-men-gap-start" style="width:71.7%"></span><b data-lead="labour-sex-men-gap-value">3.7 in 100 fewer than the EU</b></p>
-                <ol class="dot-strip-marks" aria-label="Men in work out of 100 men aged 15 to 64: Italy and the European Union in the same quarter, on a scale from 0 to 100">
-                  <li class="dot-strip-mark is-answer" data-lead-width="labour-sex-men-it" style="width:71.7%"><span class="dot-strip-label"><span class="dot-strip-name">Italy</span> <b data-lead="labour-sex-men-it-value">71.7%</b></span></li>
-                  <li class="dot-strip-mark is-aggregate" data-lead-width="labour-sex-men-eu" style="width:75.4%"><span class="dot-strip-label"><span class="dot-strip-name">EU</span> <b data-lead="labour-sex-men-eu-value">75.4%</b></span></li>
-                </ol>
-              </div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-sex-label">Italy, April to June 2026: women and men aged 15 to 64 in work</span><b data-lead="labour-sex-value">54.5 and 71.7%</b><small data-lead="labour-sex-note">Women are further behind the EU than men.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <ol class="ref-bars" data-reveal aria-label="Women and men in work out of 100 of the same age and sex, aged 15 to 64: Italy’s bar and the dashed line of the European Union, on a scale from 0 to 100">
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Women, Italy</span> <b class="ref-bar-value" data-lead="labour-sex-women-it-value">54.5%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-sex-women-eu" style="width:67%"><b data-lead="labour-sex-women-eu-value">EU 67.0%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-sex-women-it" style="width:54.5%"></span><span class="ref-bar-line" data-lead-width="labour-sex-women-eu" style="width:67%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-sex-women-span" style="width:67%"><i data-lead-width="labour-sex-women-gap" style="width:18.7%"></i><b data-lead="labour-sex-women-gap-value">12.5 less than the EU</b></span></p></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Men, Italy</span> <b class="ref-bar-value" data-lead="labour-sex-men-it-value">71.7%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-sex-men-eu" style="width:75.4%"><b data-lead="labour-sex-men-eu-value">EU 75.4%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-sex-men-it" style="width:71.7%"></span><span class="ref-bar-line" data-lead-width="labour-sex-men-eu" style="width:75.4%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-sex-men-span" style="width:75.4%"><i data-lead-width="labour-sex-men-gap" style="width:4.9%"></i><b data-lead="labour-sex-men-gap-value">3.7 less than the EU</b></span></p></li>
+              </ol>
               <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="labour-rate-scale-mid">50</span><span data-lead="labour-rate-scale-high">100%</span></p><p class="chart-axis-title">Out of 100 women, or 100 men, how many are in work</p></div>
             </div></div>
             <details class="card-details">
@@ -154,14 +138,21 @@
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="chi-non-lavora-title">And who is not employed?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="chi-non-lavora-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-groups-label">Italy, April to June 2026: out of 100 people aged 15 to 64, not in work</span><b data-lead="labour-groups-value">36.8</b><small data-lead="labour-groups-note">That is 32.9 inactive plus 3.9 unemployed.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-groups-label">Italy, April to June 2026: out of 100 people aged 15 to 64, neither working nor seeking work</span><b data-lead="labour-groups-value">32.9</b><small data-lead="labour-groups-note">Out of 36.8 not in work.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key">One figure: one person in 100.</p>
-              <ol class="crowd-groups is-wide" data-reveal aria-label="100 people aged 15 to 64 in Italy in three separate groups: one figure per person">
-                <li class="crowd-group is-answer"><p class="crowd-head"><b data-lead="labour-groups-inactive-value">32.9</b> <span>inactive (not seeking work or unable to start right away)</span></p><span class="crowd-figures" aria-hidden="true"><span class="crowd-full" data-lead-height="labour-crowd-inactive" style="height:calc(1 * var(--person-row))"></span><span class="crowd-rest" data-lead-width="labour-crowd-inactive" style="width:65%"></span></span></li>
-                <li class="crowd-group is-answer"><p class="crowd-head"><b data-lead="labour-groups-looking-value">3.9</b> <span>unemployed (seeking work)</span></p><span class="crowd-figures" aria-hidden="true"><span class="crowd-full" data-lead-height="labour-crowd-looking" style="height:calc(0 * var(--person-row))"></span><span class="crowd-rest" data-lead-width="labour-crowd-looking" style="width:20%"></span></span></li>
-                <li class="crowd-group"><p class="crowd-head"><b data-lead="labour-groups-employed-value">63.2</b> <span>in work</span></p><span class="crowd-figures" aria-hidden="true"><span class="crowd-full" data-lead-height="labour-crowd-employed" style="height:calc(3 * var(--person-row))"></span><span class="crowd-rest" data-lead-width="labour-crowd-employed" style="width:15%"></span></span></li>
-              </ol>
+              <p class="unit-key">One figure: one person in 100 aged 15 to 64.</p>
+              <div class="crowd-layout">
+              <div class="crowd-figure" data-reveal role="img" aria-label="The same 100 people aged 15 to 64 in Italy, in one grid: on the left those in work, then those seeking work, on the right those neither working nor seeking work">
+                <p class="crowd-bracket" aria-hidden="true"><span data-lead-width="labour-grid-out-start" style="width:63%"></span><b><span><span data-lead="labour-groups-out-value">36.8</span> not in work</span></b></p>
+                <span class="crowd-grid" aria-hidden="true"><span class="crowd-line"><span class="crowd-run" data-lead-width="labour-grid-1-1" style="width:65%"></span><span class="crowd-run is-second" data-lead-width="labour-grid-1-2" style="width:5%"></span><span class="crowd-run is-answer" data-lead-width="labour-grid-1-3" style="width:30%"></span></span><span class="crowd-line"><span class="crowd-run" data-lead-width="labour-grid-2-1" style="width:65%"></span><span class="crowd-run is-second" data-lead-width="labour-grid-2-2" style="width:5%"></span><span class="crowd-run is-answer" data-lead-width="labour-grid-2-3" style="width:30%"></span></span><span class="crowd-line"><span class="crowd-run" data-lead-width="labour-grid-3-1" style="width:65%"></span><span class="crowd-run is-second" data-lead-width="labour-grid-3-2" style="width:0%"></span><span class="crowd-run is-answer" data-lead-width="labour-grid-3-3" style="width:35%"></span></span><span class="crowd-line"><span class="crowd-run" data-lead-width="labour-grid-4-1" style="width:60%"></span><span class="crowd-run is-second" data-lead-width="labour-grid-4-2" style="width:5%"></span><span class="crowd-run is-answer" data-lead-width="labour-grid-4-3" style="width:35%"></span></span><span class="crowd-line"><span class="crowd-run" data-lead-width="labour-grid-5-1" style="width:60%"></span><span class="crowd-run is-second" data-lead-width="labour-grid-5-2" style="width:5%"></span><span class="crowd-run is-answer" data-lead-width="labour-grid-5-3" style="width:35%"></span></span></span>
+              </div>
+              <ul class="crowd-key">
+                <li><i></i><b data-lead="labour-groups-employed-value">63.2</b><span>in work</span></li>
+                <li class="is-second"><i></i><b data-lead="labour-groups-looking-value">3.9</b><span>unemployed: seeking work</span></li>
+                <li class="is-answer"><i></i><b data-lead="labour-groups-inactive-value">32.9</b><span>inactive: not seeking work, or unable to start right away</span></li>
+              </ul>
+              <p class="crowd-note" data-lead="labour-groups-rate-note">The official unemployment rate is a different number: it divides the 3.9 people seeking work by those working or seeking work (67.1), not by all 100.</p>
+              </div>
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
@@ -216,7 +207,6 @@
         "/page-start.js",
         "/people-rows.js",
         "/reveal.js",
-        "/scale-bars.js",
         "/text.js",
         "/theme.js",
         "/types.js"
