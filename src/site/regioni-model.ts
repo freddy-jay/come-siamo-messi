@@ -19,8 +19,10 @@
 // residuo non misura quanto pagano e ricevono i residenti, i trasferimenti fra regioni o la qualità dei
 // servizi: la pagina lo dice fuori dai dettagli.
 
+import type { CardTable } from "./card-table.ts";
 import { dotStrip, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
+import { inertCsvText } from "./csv.ts";
 import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
 import { pairBarsClass } from "./scale-bars.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
@@ -334,11 +336,7 @@ export function regionsClasses(accounts: TerritorialAccountsSnapshot, asked: str
 
 // --- Le tabelle e i file dei dettagli --------------------------------------------------------------
 
-export interface RegionsTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type RegionsTable = CardTable;
 
 export interface RegionsTables {
   readonly ranking: RegionsTable;
@@ -400,7 +398,7 @@ export function regionsTables(t: Translate, locale: string, accounts: Territoria
 
 // Una cella CSV: tra virgolette solo se serve.
 function csvCell(value: string | number): string {
-  const text = String(value);
+  const text = typeof value === "string" ? inertCsvText(value) : String(value);
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 

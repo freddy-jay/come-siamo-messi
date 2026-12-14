@@ -10,8 +10,8 @@
 #     lavoro finito e si toglie se servono altri commit;
 #   - a mano, da «Run workflow» o con `gh workflow run e2e --ref <ramo> -f gruppo=<gruppo>`,
 #     anche su un gruppo solo di file.
-# Il repository è privato e i minuti di GitHub Actions sono contati: i numeri stanno in
-# CLAUDE.md, «Minuti di GitHub Actions».
+# Il repository è pubblico dal 14 dicembre 2026 e i minuti non si pagano più, ma la suite dura
+# a lungo: i numeri e le regole stanno in CLAUDE.md, «Minuti di GitHub Actions».
 #
 # I gruppi sono quattro, con gli stessi file del glob di `npm run e2e`. La suite intera li esegue
 # in due lavori paralleli da due gruppi l’uno. I 25 e 22 minuti misurati prima della
@@ -139,6 +139,13 @@ jobs:
       # Lo stesso comando di `npm run e2e`, sui file dei gruppi del lavoro.
       # Come in locale: massimo due file per worker pool, contesti isolati e rapporti per file.
       - run: npm run build:site && node --test --test-concurrency=2 --test-global-setup=test/e2e/global-setup.ts ${{ steps.file.outputs.files }}
+      # Lighthouse SEO su ogni pagina indicizzabile (scripts/misura-seo.ts), una volta sola: nel
+      # lavoro che esegue il gruppo «sito». Circa due minuti e mezzo sullo stesso Chromium.
+      - if: matrix.gruppi == 'sito' || startsWith(matrix.gruppi, 'sito+')
+        run: |
+          node server.ts &
+          until curl -sf -o /dev/null http://127.0.0.1:4173/; do sleep 1; done
+          npm run misura:seo -- --port 4173 --pages tutte
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

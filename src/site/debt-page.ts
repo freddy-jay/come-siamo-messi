@@ -11,7 +11,8 @@ import { decimalFormatter, formatCompactMoney, moneyAxis, plainAxis } from "./ap
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { debtShareNote, type ChartNote } from "./chart-notes.ts";
 import type { AppContext } from "./context.ts";
-import { bindScrollEdge, cardTableMarkup } from "./chart-frame.ts";
+import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import { debtClasses, debtHeights, debtStockTable, debtTexts, debtWidths, type DebtPageData } from "./debt-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { moneyFormatters } from "./leads.ts";

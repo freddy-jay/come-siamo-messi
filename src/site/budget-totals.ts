@@ -1,6 +1,5 @@
 // Le somme dei capitoli del rendiconto, scritte una volta sola: le usano /previsto-e-speso
-// (execution-model.ts, che scripts/build-leads.ts scrive nell'HTML), la scena del rendiconto di /analisi
-// (app/analyses.ts) e l'esempio di accertato, riscosso e versato del vocabolario. Stanno in una foglia
+// (execution-model.ts, che scripts/build-leads.ts scrive nell'HTML) e l'esempio di accertato, riscosso e versato del vocabolario. Stanno in una foglia
 // senza DOM perché le frasi le calcola anche Node e vocabolario.ts deve restare importabile dai test:
 // devono essere le stesse somme del browser, non una seconda somma che prima o poi diverge.
 
@@ -49,7 +48,7 @@ export function executionAnswerFigures(totals: SpendingExecutionTotals): Executi
 
 // Un importo come lo stampa formatCompactMoney: al decimo di miliardo, al decimo di milione o
 // all'euro. Le differenze fra cifre stampate nella stessa scheda si fanno su questi valori, così
-// «rimasto sulla carta» nella scena del rendiconto di /analisi dice 97,7 come /previsto-e-speso.
+// la cifra di una differenza dice 97,7 come le due cifre stampate accanto.
 export function asShownCompact(value: number): number {
   const size = Math.abs(value);
   const step = size >= 1_000_000_000 ? 100_000_000 : size >= 1_000_000 ? 100_000 : 1;

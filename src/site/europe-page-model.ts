@@ -15,6 +15,8 @@
 // fila sono calcoli del portale, e la pagina lo dice nei dettagli. Nessuna causa: una spesa più alta non
 // è un giudizio sulla qualità o sull'efficienza dei servizi.
 
+import { countryName as regionName } from "./country-name.ts";
+import type { CardTable } from "./card-table.ts";
 import { dotStrip, gdpLimit, halfWidths, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, type ComeVaWords } from "./come-va-model.ts";
 import { europeMetricNames } from "./europe-lead.ts";
@@ -227,7 +229,7 @@ export function functionFigures(snapshot: EuropeWireSnapshot): FunctionFigures |
 // Il nome di un paese nella lingua della pagina (EL è la Grecia per Eurostat, GR per lo standard).
 export function countryName(t: Translate, locale: string, geo: string): string {
   if (geo === EU) return t`UE-27`;
-  return new Intl.DisplayNames([locale], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
+  return regionName(locale, geo);
 }
 
 function listNames(t: Translate, names: readonly string[]): string {
@@ -496,11 +498,7 @@ export function europePageClasses(snapshot: EuropeWireSnapshot): Readonly<Record
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface EuropeTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type EuropeTable = CardTable;
 
 export interface EuropeTables {
   readonly countries: EuropeTable;

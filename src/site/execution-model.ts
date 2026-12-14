@@ -18,8 +18,9 @@
 // fra le due cifre stampate nella prima (941,6 − 843,9 = 97,7), come prima (budget-totals.ts,
 // executionAnswerFigures). Nessuna differenza si chiama risparmio, spreco o evasione.
 
+import type { CardTable } from "./card-table.ts";
 import { barWidths, widthStyle } from "./answer-bars.ts";
-import { budgetCategoryLabels, hasCode, revenueTitleLabels, taxTypeLabels } from "./budget-items.ts";
+import { budgetCategoryLabels, hasCode, taxTypeLabels } from "./budget-items.ts";
 import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { compactMoney, moneyFormatters, type MoneyFormatters } from "./leads.ts";
 import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
@@ -372,11 +373,6 @@ export function categoryName(t: Translate, row: { readonly code: string; readonl
   return hasCode(names, row.code) ? names[row.code] : tidyLabel(row.official);
 }
 
-export function titleName(t: Translate, row: { readonly code: string; readonly official: string }): string {
-  const names = revenueTitleLabels(t);
-  return hasCode(names, row.code) ? names[row.code] : tidyLabel(row.official);
-}
-
 export function taxTypeName(t: Translate, row: { readonly official: string }): string {
   return taxTypeLabels(t)[row.official.toLocaleLowerCase("it-IT")] ?? tidyLabel(row.official);
 }
@@ -676,11 +672,7 @@ export function executionClasses(data: ExecutionSnapshot): Readonly<Record<strin
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------------
-export interface ExecutionTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type ExecutionTable = CardTable;
 
 export interface ExecutionTables {
   readonly history: ExecutionTable;

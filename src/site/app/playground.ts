@@ -1,22 +1,10 @@
-// La fabbrica delle scene interattive, condivisa da analisi, pensioni, debito e ricchezza:
+// La fabbrica delle scene interattive, condivisa da pensioni, debito e ricchezza:
 // mazzo di schede, controlli, palco e riga di lettura sotto.
 // Qui stanno anche l'interruttore euro/quota e i pezzi di markup comuni a ogni scena.
 
 import type { AppContext } from "../context.ts";
-import type { CardFigure } from "../leads.ts";
 import { MissingElementError, must, mustBe } from "../errors.ts";
-import type {
-  AnalysesDataset,
-  AppState,
-  ExecutionSnapshot,
-  ExplorerSelectionId,
-  PlaygroundController,
-  SceneSelection,
-  SceneView,
-  ShareBaseId,
-  UnitKey,
-  UnitMode
-} from "../types.ts";
+import type { AnalysesDataset, AppState, PlaygroundController, SceneSelection, SceneView } from "../types.ts";
 import { echartsLibrary, mountEuroSwitch, scrollChartToLatest } from "./charts.ts";
 import { detailsTools, mountYearControls } from "./chart-controls.ts";
 import { acceptSceneUrl, readSceneUrl, writeCardUrl, type SceneUrlKeys, type SceneUrlValues } from "./chart-state.ts";
@@ -24,7 +12,6 @@ import { escapeHtml, escapeLabel, formatCompactMoney } from "./format.ts";
 import { t } from "./i18n.ts";
 import { amountDisclosure } from "./inflation.ts";
 import { sharePage } from "./nav.ts";
-import { SHARE_BASES, unitMode } from "./state.ts";
 
 // Ogni renderer di scena deve restituire una view completa: render() legge view.title,
 // view.stage e compagnia senza guardie, quindi un null farebbe saltare l'intero pannello.
@@ -160,7 +147,7 @@ function detailsBodyOf(details: HTMLDetailsElement | null): HTMLElement {
   );
 }
 
-// Fabbrica condivisa da analisi/pensioni/debito/ricchezza: stessa struttura
+// Fabbrica condivisa da pensioni/debito/ricchezza: stessa struttura
 // (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
 // deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
 // elementsFor() è una funzione, non un oggetto già pronto: i nodi della pagina esistono
@@ -561,40 +548,6 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   return { render, bind };
 }
 
-export interface UnitSwitchOptions {
-  readonly key: UnitKey;
-  readonly baseId: ShareBaseId;
-  readonly absoluteLabel?: string;
-  readonly onChange: () => void;
-}
-
-// L'interruttore si disegna una volta sola. Le schede si ridisegnano a ogni cambio d'anno,
-// che parte da updateAxisPointer, cioè a ogni passaggio del puntatore sul grafico:
-// riscrivere l'innerHTML porterebbe via il focus dal pulsante appena premuto e farebbe
-// cadere nel vuoto un tocco arrivato fra due ridisegni.
-export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, options: UnitSwitchOptions): void {
-  if (!container) return;
-  const { key, baseId, absoluteLabel = t`In euro`, onChange } = options;
-  const base = SHARE_BASES[baseId];
-  ctx.units.renderers.set(key, onChange);
-  if (container.dataset["unitHost"] !== key) {
-    container.dataset["unitHost"] = key;
-    const button = (mode: UnitMode, text: string): string =>
-      `<button type="button" data-unit-key="${escapeHtml(key)}" data-unit="${mode}">${escapeHtml(text)}</button>`;
-    container.innerHTML = `<div class="view-switch unit-switch" role="group" aria-label="${t`Unità di misura del grafico: in euro o in quota ${escapeHtml(base.long)}`}">${button("absolute", absoluteLabel)}${button("share", base.button)}</div><p class="unit-note" hidden></p>`;
-  }
-  const isShare = unitMode(ctx, key) === "share";
-  container.querySelectorAll("button[data-unit]").forEach(item => {
-    const node = mustBe(item, HTMLButtonElement, "button[data-unit]");
-    const active = (node.dataset["unit"] === "share") === isShare;
-    node.classList.toggle("active", active);
-    node.setAttribute("aria-pressed", String(active));
-  });
-  const note = mustBe(container.querySelector(".unit-note"), HTMLElement, ".unit-note");
-  note.textContent = isShare ? base.note : "";
-  note.hidden = !isShare;
-}
-
 export function metric(label: string, value: string | null, note = ""): string {
   // Una cifra assente si spiega in parole: non è uno zero né la stringa "null".
   const text = value ?? t`Dati non disponibili`;
@@ -602,12 +555,6 @@ export function metric(label: string, value: string | null, note = ""): string {
   // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
   const wordy = text.length > 18 ? ' class="wordy"' : "";
   return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(text)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
-}
-
-// La risposta di una scheda scritta da leads.ts: la stessa che scripts/build-leads.ts mette
-// nell'HTML per la prima resa.
-export function metricFigure(figure: CardFigure): string {
-  return metric(figure.label, figure.value, figure.note);
 }
 
 // Una voce del menu di una scena: o direttamente il valore (gli anni sono numeri) oppure
@@ -628,34 +575,6 @@ export function controlSelect(key: string, label: string, options: readonly Cont
       return `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? " selected" : ""}>${escapeLabel(String(text))}</option>`;
     })
     .join("")}</select></label>`;
-}
-
-// La scelta della misura di un grafico, dentro il palco e sotto la tela: i due o tre modi di
-// leggere la stessa serie (% del PIL o euro, mediana o media). È l'interruttore del sito
-// (.view-switch), non un menu: le voci sono poche e si vedono tutte, e sul telefono arrivano dopo
-// il grafico invece di stare fra la risposta e il disegno. I pulsanti portano data-stage-key, così
-// il tocco passa dallo stesso gestore delle voci sotto le barre e la scelta va nell'URL con le
-// altre della scheda.
-export function stageSwitch(key: string, label: string, options: readonly ControlOption[], selected: string | number | null): string {
-  const buttons = options
-    .map(option => {
-      const active = String(option.value) === String(selected);
-      return `<button type="button"${active ? ' class="active"' : ""} data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(option.value)}" aria-pressed="${active}">${escapeHtml(option.label)}</button>`;
-    })
-    .join("");
-  return `<div class="chart-units stage-units"><div class="view-switch unit-switch" role="group" aria-label="${escapeHtml(label)}">${buttons}</div></div>`;
-}
-
-export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.explorerSelections[id] ?? {}) };
-  ctx.state.explorerSelections[id] = selection;
-  return selection;
-}
-
-// Il rendiconto voce per voce della scena «budget» di /analisi (non pubblicata), da analyses.json.
-// /previsto-e-speso legge execution.json con un modulo suo (src/site/execution-page.ts).
-export function executionData(ctx: AppContext): ExecutionSnapshot | null {
-  return ctx.state.analyses;
 }
 
 // Senza snapshot non c'è nessuna pubblicazione da citare: si restituisce undefined e

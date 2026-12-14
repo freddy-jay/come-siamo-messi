@@ -20,6 +20,8 @@
 // persona sola, i dettagli anche quella di due adulti con due figli sotto i 14 anni. Posizioni, medie
 // stimate e quadratini arrotondati sono calcoli del portale, e la pagina lo dice nei dettagli.
 
+import { countryName as regionName } from "./country-name.ts";
+import type { CardTable } from "./card-table.ts";
 import { barWidths, widthStyle } from "./answer-bars.ts";
 import { pileHeight } from "./coin-piles.ts";
 import { comeVaWords } from "./come-va-model.ts";
@@ -206,7 +208,7 @@ export function ordinal(locale: string, rank: number): string {
 // Il nome di un paese nella lingua della pagina (EL è la Grecia per Eurostat, GR per lo standard).
 export function countryName(t: Translate, locale: string, geo: string): string {
   if (geo === EU) return t`UE-27`;
-  return new Intl.DisplayNames([locale], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
+  return regionName(locale, geo);
 }
 
 export interface InequalityWords {
@@ -393,11 +395,7 @@ export function inequalityClasses(data: InequalitySnapshot): Readonly<Record<str
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface InequalityTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type InequalityTable = CardTable;
 
 export interface InequalityTables {
   readonly countries: InequalityTable;

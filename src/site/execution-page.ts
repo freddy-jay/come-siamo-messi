@@ -9,6 +9,7 @@ import { renderEchartsTimeLine } from "./app/charts.ts";
 import { decimalFormatter, plainAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import type { AppContext } from "./context.ts";
 import {
   executionClasses,
@@ -18,8 +19,7 @@ import {
   executionWidths,
   historyLowNote,
   historySeries,
-  unpaidOthers,
-  type ExecutionTable
+  unpaidOthers
 } from "./execution-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
@@ -48,17 +48,6 @@ function renderTexts(data: ExecutionSnapshot): void {
   target.hidden = others.length < 2;
 }
 
-// Una tabella dei dettagli, come su /europa: la prima colonna nomina la riga, le altre sono le cifre; la
-// didascalia sta fuori dal riquadro che scorre, e chi usa un lettore di schermo la trova come nome.
-function tableMarkup(table: ExecutionTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
 function renderTables(data: ExecutionSnapshot): void {
   const tables = executionTables(t, LOCALE_TAG, data);
   if (tables === null) return;
@@ -77,7 +66,7 @@ function renderTables(data: ExecutionSnapshot): void {
               : null;
     if (table === null) continue;
     const file = kind === "taxTypes" ? executionTaxTypesCsv(t, data) : null;
-    node.innerHTML = tableMarkup(table) + (file === null ? "" : csvDownloadMarkup(file, t`Scarica tutti i valori della tabella (CSV)`));
+    node.innerHTML = cardTableMarkup(table) + (file === null ? "" : csvDownloadMarkup(file, t`Scarica tutti i valori della tabella (CSV)`));
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more), come le tabelle di /europa.
     const box = node.querySelector(".card-table");

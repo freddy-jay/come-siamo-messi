@@ -15,6 +15,7 @@
 //
 // È un caso modellato, non la busta paga osservata di una persona: un single senza figli con il salario
 // medio (codice Eurostat P1_NCH_AW100), che spende tutto il netto in un paniere.
+import type { CardTable } from "./card-table.ts";
 import { waterfallRows, type WaterfallRow } from "./answer-bars.ts";
 import { pileHeight } from "./coin-piles.ts";
 import { assertNever, PortalError } from "./errors.ts";
@@ -431,11 +432,6 @@ function averageShare(value: number | null): number {
   return value;
 }
 
-// Le quattro tappe del viaggio della prima domanda, ognuna su un binario largo 100 euro: il costo del
-// lavoro, lo stipendio lordo, lo stipendio netto e il carrello. Ogni tappa porta le uscite già tolte fino
-// a lì: un pezzo resta nello stesso punto del binario in ogni tappa, così i 100 euro di partenza non si
-// perdono mai di vista e si vede dove va ogni euro.
-export const JOURNEY_STAGES = 4;
 const STAGE_OUTFLOWS: readonly (readonly OutflowId[])[] = [[], ["employer"], ["employer", "employee", "incomeTax"], OUTFLOW_IDS];
 
 // Quanto resta in ogni tappa, sulle uscite stampate: 100, 100 − azienda, … , il carrello.
@@ -716,11 +712,7 @@ export function journeyWidths(data: EuroJourneySnapshot): Readonly<Record<string
 
 // --- Le tabelle dei dettagli -------------------------------------------------------------------------
 
-export interface JourneyTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type JourneyTable = CardTable;
 
 export interface JourneyTables {
   readonly steps: JourneyTable;
