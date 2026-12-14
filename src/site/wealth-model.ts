@@ -15,6 +15,7 @@
 // La ricerca dice fra quali soglie pubblicate cade un patrimonio, mai una posizione dentro l'intervallo:
 // fra due soglie la fonte non pubblica altro, e un percentile interpolato sarebbe un dato inventato.
 
+import type { CardTable } from "./card-table.ts";
 import { pileHeight } from "./coin-piles.ts";
 import { type SearchHead, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
@@ -404,11 +405,7 @@ export function placementText(t: Translate, locale: string, data: WealthSnapshot
 
 // --- Le tabelle dei dettagli ------------------------------------------------------------------------------
 
-export interface WealthTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type WealthTable = CardTable;
 
 export interface WealthTables {
   readonly median: WealthTable;

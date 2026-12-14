@@ -9,8 +9,6 @@ import type { AccountDeepDetails, AccountDetailItem, StateAccountRow, Translate 
 // I due gruppi di spesa del rendiconto: le missioni si sommano su entrambi.
 export const SPENDING_GROUPS = ["currentSpending", "capitalSpending"] as const;
 
-export type SpendingGroup = (typeof SPENDING_GROUPS)[number];
-
 // Il secondo livello di dettaglio di un anno, letto in modo tollerante. isStateAccountSnapshot
 // controlla lo snapshot, non riga per riga: un anno che pubblica solo una parte del dettaglio esiste, e
 // Object.values(undefined) farebbe saltare tutta la pagina. Qui il gruppo che manca vale "nessuna
@@ -162,7 +160,7 @@ export function taxLabels(t: Translate) {
 // Le categorie economiche della spesa del rendiconto hanno nomi da contabilità pubblica, in maiuscolo
 // («TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE»): qui diventano leggibili. Il nome ufficiale
 // resta nei dati, nelle tabelle dei dettagli e nella fonte collegata. Le usano il pannello «Voce per
-// voce» di /analisi (app/budget.ts) e /previsto-e-speso (execution-model.ts).
+// voce» di /previsto-e-speso (execution-model.ts).
 export function budgetCategoryLabels(t: Translate) {
   return {
     "1": t`Stipendi dei dipendenti pubblici`,
@@ -186,16 +184,6 @@ export function budgetCategoryLabels(t: Translate) {
     "27": t`Fondi non ancora assegnati (investimenti)`,
     "31": t`Acquisto di partecipazioni e crediti`,
     "61": t`Rimborso di prestiti in scadenza`
-  } as const;
-}
-
-// I quattro titoli delle entrate del rendiconto, per codice.
-export function revenueTitleLabels(t: Translate) {
-  return {
-    "1": t`Imposte e tasse`,
-    "2": t`Entrate non tributarie`,
-    "3": t`Vendita di beni pubblici e crediti riscossi`,
-    "4": t`Nuovi prestiti accesi dallo Stato`
   } as const;
 }
 

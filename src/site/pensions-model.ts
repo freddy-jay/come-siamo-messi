@@ -17,6 +17,8 @@
 // calcoli del portale, dichiarati dove compaiono: somma delle categorie pubblicate, differenza
 // dal totale, beneficiari per 100 occupati, quote delle entrate, anni sopra l'UE-27.
 
+import { countryName as regionName } from "./country-name.ts";
+import type { CardTable } from "./card-table.ts";
 import { dotStrip, gdpLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
@@ -298,7 +300,7 @@ export function pensionsWords(t: Translate, locale: string): PensionsWords {
 
 // Il nome di un paese nella lingua della pagina.
 export function countryName(locale: string, geo: PensionCountry): string {
-  return new Intl.DisplayNames([locale], { type: "region" }).of(geo) ?? geo;
+  return regionName(locale, geo);
 }
 
 // Un valore con la nota di Eurostat fra parentesi, come nelle tabelle di /europa: «12,57% (p)».
@@ -585,11 +587,7 @@ export function pensionsClasses(data: PensionsSnapshot): Readonly<Record<string,
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface PensionsTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type PensionsTable = CardTable;
 
 export interface PensionsTables {
   readonly history: PensionsTable;

@@ -12,7 +12,7 @@
 // Quello che il ridisegno e i comandi condivisi chiedono a quei moduli passa da ctx.playgrounds,
 // dove la pagina li registra appena arrivano (repaintPage, bindEvents).
 
-import { type AppContext, createAppContext, playground } from "./context.ts";
+import { type AppContext, createAppContext } from "./context.ts";
 import {
   type CatalogSnapshot,
   type EuropeWireSnapshot,
@@ -20,7 +20,6 @@ import {
   type UnitKey,
   type UnitMode,
   type ValueMode,
-  isAnalysesSnapshot,
   isAtlasSnapshot,
   isCatalogIndexSnapshot,
   isCatalogSnapshot,
@@ -30,7 +29,6 @@ import {
   isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
-  isHouseholdsSnapshot,
   isIncomeSnapshot,
   isInequalitySnapshot,
   isIrpefSnapshot,
@@ -76,7 +74,7 @@ const ctx = createAppContext(document);
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto, in ctx.playgrounds. Nascono tutti con il loro modulo,
 // che arriva con import() solo sulla pagina che li mostra: il conto dello Stato della home
-// (initializeHome), le schede di /analisi (initializeAnalysis), previsto e speso, pensioni, debito,
+// (initializeHome), previsto e speso, pensioni, debito,
 // ricchezza e disuguaglianza. repaintPage e bindEvents li
 // cercano con ctx.playgrounds.get, che sulle altre pagine non trova niente. Fino a ottobre 2026 la
 // home e le analisi stavano nel grafo di app.js e ogni pagina ne scaricava il codice.
@@ -107,15 +105,9 @@ function applyValueMode(context: AppContext, mode: ValueMode): void {
 }
 
 function repaintPage(context: AppContext): void {
-  const { elements } = context;
   renderInflationNote(context);
-  // La scheda scura della home (src/site/home-page.ts) e il pannello dei movimenti di /analisi: i loro
-  // moduli arrivano con import() solo lì (initializeHome, initializeAnalysis).
+  // La scheda scura della home (src/site/home-page.ts): il suo modulo arriva con import() solo lì.
   context.playgrounds.get("accounts")?.render();
-  if (elements.analysisDeck) {
-    context.playgrounds.get("drivers")?.render();
-    context.playgrounds.get("analysis")?.render();
-  }
   // /pensioni (src/site/pensions-page.ts): il tema cambia i colori del grafico della quota sul PIL.
   context.playgrounds.get("pensions")?.render();
   // /debito-pubblico (src/site/debt-page.ts): il tema cambia i colori dei suoi quattro grafici.
@@ -303,12 +295,8 @@ function bindEvents(context: AppContext): void {
     if (!(event instanceof CustomEvent)) return;
     applyValueMode(context, mustBeOneOf(typeof event.detail === "string" ? event.detail : undefined, VALUE_MODES, "valuemodechange"));
   });
-  // I comandi del conto dello Stato (home) e dei movimenti (/analisi) stanno in app/home.ts, con i
-  // loro moduli: initializeHome e initializeAnalysis registrano i pannelli prima di chiamare
-  // bindEvents. Così le schede di /analisi (initializeAnalysis).
+  // La home registra la sua scheda scura prima di chiamare bindEvents.
   context.playgrounds.get("accounts")?.bind();
-  context.playgrounds.get("drivers")?.bind();
-  context.playgrounds.get("analysis")?.bind();
   // Il debito esiste solo sulla sua pagina, dove initializeDebt lo crea prima di chiamare bindEvents.
   context.playgrounds.get("debt")?.bind();
   context.playgrounds.get("inequality")?.bind();
@@ -467,39 +455,15 @@ async function initializeRegionsPage(context: AppContext): Promise<void> {
   });
 }
 
-// /analisi (non pubblicata): il pannello dei movimenti vive in app/home.ts, le schede del mazzo in
-// app/analyses.ts; arrivano entrambi con import() solo qui.
-async function initializeAnalysis(context: AppContext): Promise<void> {
-  const { elements, state } = context;
-  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
-  const [accounts, inflation, households, { createAnalysisPlayground, deepDiveQuestions, explorerQuestions }, { createDriversController, renderDriverPanel }] =
-    await Promise.all([
-      fetchJson("/data/state-account.json", isStateAccountSnapshot),
-      fetchJson("/data/inflation.json", isInflationSnapshot),
-      fetchJson("/data/households.json", isHouseholdsSnapshot),
-      import("./app/analyses.ts"),
-      import("./app/home.ts")
-    ]);
-  context.playgrounds.set("analysis", createAnalysisPlayground(context));
-  context.playgrounds.set("drivers", createDriversController(context));
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.households = households;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  const requestedAnalysis = new URLSearchParams(window.location.search).get("analysis");
-  const requestedQuestion = explorerQuestions.find(item => item.id === requestedAnalysis) ?? deepDiveQuestions.find(item => item.id === requestedAnalysis);
-  if (requestedQuestion) state.explorerId = requestedQuestion.id;
-  renderInflationNote(context);
-  renderDriverPanel(context);
-  bindEvents(context);
-  state.analyses = await analysesRequest;
-  playground(context, "analysis").render();
-  if (requestedAnalysis)
-    requestAnimationFrame(() => {
-      must(elements.analysisPlayground, "#analysis-playground").scrollIntoView({ block: "center" });
-    });
+// Quando i dati di una pagina non arrivano, le frasi e le barre restano quelle scritte nell'HTML; i
+// riquadri dei grafici ancora in attesa smettono di tenere il posto e dicono che il grafico non c'è.
+// Era scritto uguale in quattro funzioni di avvio.
+function showChartsUnavailable(selector: string): void {
+  for (const panel of document.querySelectorAll(selector)) {
+    const chart = panel.querySelector(".chart-panel-chart");
+    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+    panel.removeAttribute("aria-busy");
+  }
 }
 
 // /pensioni sul modello A2, come /disuguaglianza: frasi, barre e classi sono già nell'HTML
@@ -526,11 +490,7 @@ async function initializePensions(context: AppContext): Promise<void> {
     // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
     // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
-    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
+    showChartsUnavailable("main .chart-panel[aria-busy]");
     throw error;
   }
 }
@@ -550,11 +510,7 @@ async function initializeSavings(context: AppContext): Promise<void> {
       page.render();
     });
   } catch (error) {
-    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
+    showChartsUnavailable("main .chart-panel[aria-busy]");
     throw error;
   }
 }
@@ -618,11 +574,7 @@ async function initializeLabour(context: AppContext): Promise<void> {
     // Le frasi e le barre restano quelle scritte nell'HTML; i riquadri dei grafici non aspettano più e
     // dicono che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
-    for (const panel of document.querySelectorAll("#contenuto .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
+    showChartsUnavailable("#contenuto .chart-panel[aria-busy]");
     throw error;
   }
 }
@@ -773,11 +725,7 @@ async function initializeInequality(context: AppContext): Promise<void> {
     // Le frasi e le barre restano quelle scritte nell'HTML; i riquadri dei grafici non aspettano più e
     // dicono che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
-    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
+    showChartsUnavailable("main .chart-panel[aria-busy]");
     throw error;
   }
 }
@@ -854,9 +802,6 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       case "regions":
         await initializeRegionsPage(context);
-        break;
-      case "analysis":
-        await initializeAnalysis(context);
         break;
       case "taxes":
         await initializeTaxes(context);

@@ -19,6 +19,7 @@
 // residuo non misura quanto pagano e ricevono i residenti, i trasferimenti fra regioni o la qualità dei
 // servizi: la pagina lo dice fuori dai dettagli.
 
+import type { CardTable } from "./card-table.ts";
 import { dotStrip, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
 import { inertCsvText } from "./csv.ts";
@@ -335,11 +336,7 @@ export function regionsClasses(accounts: TerritorialAccountsSnapshot, asked: str
 
 // --- Le tabelle e i file dei dettagli --------------------------------------------------------------
 
-export interface RegionsTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type RegionsTable = CardTable;
 
 export interface RegionsTables {
   readonly ranking: RegionsTable;

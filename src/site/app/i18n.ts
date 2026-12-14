@@ -3,7 +3,7 @@
 // interni passano tutti da localHref, che sotto /en aggiunge il prefisso.
 // Questo modulo importa solo tipi e la foglia leads.ts: è la base su cui poggiano tutti gli altri.
 
-import type { Bilingual, Translate } from "../types.ts";
+import type { Translate } from "../types.ts";
 import { translator } from "../leads.ts";
 
 // La lingua la decide <html lang>. L'italiano è il testo sorgente: in inglese
@@ -49,13 +49,6 @@ export function ordinal(value: number): string {
   const suffixes: Readonly<Record<number, string>> = { 1: "st", 2: "nd", 3: "rd" };
   const suffix = tens >= 11 && tens <= 13 ? "th" : (suffixes[number % 10] ?? "th");
   return `${number}${suffix}`;
-}
-
-// Etichette bilingui negli snapshot ({ it, en }): la lingua della pagina, altrimenti l'italiano.
-// Il tipo resta tollerante ai valori assenti perché la funzione lo è sempre stata: uno
-// snapshot che non pubblica l'etichetta arriva qui e deve continuare a dare "".
-export function localized(text: Bilingual | null | undefined): string {
-  return text?.[LANG] ?? text?.it ?? "";
 }
 
 // Etichette inferite dal portale nel catalogo (tema, tipo di contenuto, cadenza): parole
