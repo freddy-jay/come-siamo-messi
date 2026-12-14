@@ -2839,7 +2839,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .has-side-visual.is-beside > .step-visual { grid-column: 2; }
   .is-beside > .step-intro { grid-template-columns: minmax(0, 1fr); align-self: center; }
 }
-.rank-strip.is-short .rank-cell.is-pick { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.rank-strip.is-short .rank-cell.is-pick { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--surface-soft), 0 0 0 4px var(--ink); }
 .rank-cell.is-missing { box-sizing: border-box; border: 1px dashed var(--axis-line); background: none; }
 .rank-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--aggregate-grey); }
 .rank-swatch.is-answer { background: var(--primary); }
@@ -2882,6 +2882,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 }
 /* La scritta in fondo alla classifica (.rank-bars-foot): dove si trova il resto, in poche parole. */
 .rank-bars-foot { margin: 8px 0 0; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
+/* Sotto tutta la scheda, quando la risposta e il disegno stanno affiancati (/crescita, domanda 4). */
+.has-side-visual > .rank-bars-foot.is-card-foot { grid-column: 1 / -1; margin: 0 0 12px; }
 
 /* D · L'anno in cui una serie passa sopra l'altra, segnato sulle colonne degli anni (.rank-strip.is-signed,
    src/site/gap-columns.ts): le colonne della corsa senza interruzioni fino all'ultimo anno sono in
