@@ -77,7 +77,7 @@ import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } fr
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourClasses, labourHeights, labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
-import { executionTexts, executionWidths } from "../src/site/execution-model.ts";
+import { executionClasses, executionHeights, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -296,7 +296,8 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => labourHeights(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
   ...incomeLeads((_t, _locale, data) => incomeHeights(data)),
-  ...wealthLeads((_t, _locale, data) => wealthHeights(data))
+  ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
+  ...executionLeads((_t, _locale, data) => executionHeights(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -314,7 +315,8 @@ export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...pensionsLeads((_t, _locale, data) => pensionsClasses(data)),
   ...debtLeads((t, formatters, _lang, data) => debtClasses(t, formatters, data)),
   ...incomeLeads((_t, _locale, data) => incomeClasses(data)),
-  ...taxesLeads((_t, _locale, data) => taxesClasses(data))
+  ...taxesLeads((_t, _locale, data) => taxesClasses(data)),
+  ...executionLeads((_t, _locale, data) => executionClasses(data))
 };
 
 // Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso

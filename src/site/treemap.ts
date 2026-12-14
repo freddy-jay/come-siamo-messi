@@ -65,6 +65,14 @@ export function tileNamed(tiles: Column, tile: Sized): boolean {
   return sideShare(tiles, tile) >= TILE_NAME_MIN_SHARE;
 }
 
+// In un riquadro a fasce (.treemap.is-rows) le fasce stanno una sotto l'altra e la colonna è il riquadro
+// intero: il nome sta nella fascia se questa è alta almeno TILE_NAME_MIN_SHARE del riquadro, non di
+// quello che resta sotto la prima fascia. Con la regola della colonna una fascia al 10% del resto, sotto
+// una prima fascia grande, tagliava il proprio nome a 820 e 1280 px.
+export function rowNamed(tiles: Column, tile: Sized): boolean {
+  return tiles.base > 0 && (tile.value / tiles.base) * 100 >= TILE_NAME_MIN_SHARE;
+}
+
 // La riga sotto il disegno, per i tasselli troppo bassi per il loro nome. Uno solo, in fondo alla
 // colonna e senza spazio vuoto sotto: il suo nome e la sua cifra, scritti sotto la colonna. Altrimenti
 // una frase che dice quali sono, dall'alto.
@@ -81,15 +89,20 @@ export interface TreemapWords<Key> {
   readonly bare: (value: number) => string;
 }
 
-export function treemapKey<Key>(t: Translate, tiles: TreemapTiles<Key>, words: TreemapWords<Key>): TreemapKey {
-  const unnamed = tiles.side.filter(tile => !tileNamed(tiles, tile));
+export function treemapKey<Key>(
+  t: Translate,
+  tiles: TreemapTiles<Key>,
+  words: TreemapWords<Key>,
+  named: (tiles: Column, tile: Sized) => boolean = tileNamed
+): TreemapKey {
+  const unnamed = tiles.side.filter(tile => !named(tiles, tile));
   const [thin] = unnamed;
   if (thin === undefined) return { text: "", value: "" };
   // «In fondo» solo quando è vero: il tassello senza nome è l'ultimo della colonna e sotto non resta
   // lo spazio vuoto di una differenza fra totale e somma pubblicata.
   const last = tiles.side.at(-1);
   const filled = tiles.lead.value + tiles.side.reduce((sum, tile) => sum + tile.value, 0) >= tiles.base;
-  const atBottom = last !== undefined && !tileNamed(tiles, last) && filled;
+  const atBottom = last !== undefined && !named(tiles, last) && filled;
   if (unnamed.length > 1)
     return {
       text: t`Le fasce più sottili, dall’alto, in miliardi di euro: ${unnamed.map(tile => `${words.name(tile)} ${words.bare(tile.value)}`).join("; ")}.`,

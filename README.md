@@ -216,6 +216,16 @@ I dettagli di Crescita e il dettaglio per tipo d’imposta di Previsto e speso o
 preparati dal portale, con tutte le righe e gli importi non arrotondati. I collegamenti ai file
 ufficiali restano distinti da queste esportazioni.
 
+Su Previsto e speso le quote sono dette in euro ogni 100: «pagati entro l’anno ogni 100 euro
+autorizzati» è il pagato in conto competenza diviso per l’autorizzazione definitiva delle spese
+finali, «riscossi ogni 100 euro previsti» è il riscosso (versato più riscosso e non ancora versato)
+diviso per la previsione definitiva, per le entrate dei titoli I, II e III e per ciascuna delle due
+tipologie di imposta con il riscosso più alto. Sono calcoli del portale sui valori pieni del
+rendiconto BDAP, dichiarati nei dettagli di ogni scheda; i quadratini pieni li arrotondano
+all’unità. Il non pagato entro l’anno, per categoria economica, è l’autorizzazione definitiva meno
+il pagato in conto competenza: non è un risparmio, perché una spesa può essere pagata l’anno dopo,
+rinviata o non fatta, e la pagina lo dice accanto alla risposta.
+
 La composizione del debito per strumenti, detentori e durata originaria (`gov_10dd_ggd`) si
 riconcilia con il totale ufficiale della stessa pubblicazione (`GD`, `S1_S2`, `S13`, `TOTAL`,
 `MIO_EUR`), conservato in `debt.json` come `compositionTotals`. Lo stock in apertura e la

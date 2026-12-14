@@ -1302,7 +1302,7 @@ a.term-link { padding-block: 12px; }
    titolo, che altrimenti finisce a filo del bordo (o mezzo pixel oltre, con le altezze frazionarie). */
 #debt-instruments, #debt-maturity { scroll-margin-top: 16px; }
 /* /lavoro, /redditi: i quadrati della prima scheda non toccano la riga dei dettagli. */
-#tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks { margin: 12px 0 20px; }
+#tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks, #pagato .unit-blocks, #entrate .unit-blocks, #imposte .unit-blocks { margin: 12px 0 20px; }
 /* /le-mie-tasse: cinque riquadri su una riga quando c'è posto; i due della terza domanda più larghi, con
    i quadratini alla stessa altezza anche se una scritta va a capo. */
 #rapporto .unit-blocks { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
@@ -1534,10 +1534,8 @@ a.term-link { padding-block: 12px; }
 .gap-scale { color: var(--muted); font-size: 12px; line-height: 16px; }
 .gap-scale-ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 /* I confronti di quantità su una scala che parte da zero (consegna «Regole dei grafici di
-   confronto»): sotto le barre gli estremi della scala, «0» e il limite arrotondato con l'unità, e
-   una riga sopra le barre che dice come leggerle. */
+   confronto»): sotto le barre gli estremi della scala, «0» e il limite arrotondato con l'unità. */
 .bar-scale { margin: -12px 0 16px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
-.bar-reference-note { max-width: var(--measure); margin: 0 0 4px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* /ricchezza, la ricerca dell'intervallo: sotto il risultato viene la fila delle 100 famiglie. */
 #soglie .income-search-result + .chart-panel { margin-top: 24px; }
 /* /europa, le voci di spesa: il nome è lungo («Cultura, ricreazione e religione»), quindi sta sopra la

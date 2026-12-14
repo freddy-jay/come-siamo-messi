@@ -14,17 +14,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Calcolo del portale: patrimonio dell’anno × indice dei prezzi del {0} ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.":
     "Portal calculation: wealth in the year × the {0} price index ÷ the index for that year. We use ISTAT’s annual average consumer price index to compare purchasing power; it does not measure house price changes. Wealth is measured at year end.",
 
-  "Differenza complessiva: {0}\u00a0miliardi di euro.": "Overall difference: {0}\u00a0billion euros.",
-  "Entrate previste e riscosse, {0}": "Forecast and collected revenue, {0}",
-  "Previsto definitivo": "Final forecast",
-  "Ogni barra parte da zero: a sinistra gli incassi in meno rispetto al previsto, a destra quelli in più.":
-    "Each bar starts at zero: revenue below the forecast goes left, revenue above it goes right.",
-
   "{0} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.":
     "The total includes {0} taxpayers whom we cannot allocate precisely to the bands. This is the difference calculated by the portal between the official total and the published counts, not a sixth income band.",
 
-  "Rapporto non calcolabile su una previsione non positiva.": "The ratio cannot be calculated when the forecast is zero or negative.",
-  "Previsione definitiva: {0}\u00a0miliardi.": "Final forecast: {0}\u00a0billion.",
   "Rapporto non calcolabile": "Ratio cannot be calculated",
   "Il totale dei costi della sanità regionale, seguito dalle voci che lo compongono.":
     "Total regional healthcare costs, followed by the items that make them up.",
@@ -1235,7 +1227,6 @@ export const EN: Readonly<Record<string, string>> = {
   Disuguaglianza: "Inequality",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
   // /in-un-grafico: i conti pubblici, un fatto alla volta (insights-model.ts, in-un-grafico.ts).
-  " e ": " and ",
   // La home sul modello A2 (src/site/home-model.ts, src/site/budget-items.ts, src/site/home-page.ts).
   "IRPEF, l’imposta sul reddito delle persone": "IRPEF, the personal income tax",
   "IVA, l’imposta su quello che si compra": "VAT, the tax on what you buy",
@@ -1477,57 +1468,25 @@ export const EN: Readonly<Record<string, string>> = {
   "Con imposta netta": "With net tax",
   "Imposta netta (migliaia di €)": "Net tax (thousand €)",
   "Media per contribuente": "Average per taxpayer",
-  "Imposte di registro e di bollo": "Registration and stamp duties",
   "Imposte sui giochi": "Gaming taxes",
   "Altre imposte sugli affari": "Other taxes on transactions",
   "Vendita di generi di monopolio": "Sale of state-monopoly goods",
-  "Spese finali, {0}, miliardi di euro": "Final spending, {0}, € billion",
   "Oltre al pagato in conto competenza, nel {0} lo Stato ha pagato {1} di impegni presi negli anni precedenti (i residui): stanno fuori da questo confronto, che riguarda le spese di quell’anno.":
     "Besides payments against current-year appropriations, in {0} the State paid {1} of commitments made in previous years (carry-overs): they are outside this comparison, which concerns that year’s spending.",
-  "Dal {0} al {1} la quota più bassa è del {2}, {3}, la più alta del {4}, {5}.": "From {0} to {1} the lowest share is in {2}, {3}, the highest in {4}, {5}.",
-  "È un calcolo del portale sulle somme del rendiconto: da solo non dice se una spesa è stata rinviata, risparmiata o non fatta.":
-    "It is a portal calculation on the account totals: on its own it does not say whether spending was delayed, saved or not carried out.",
-  "{0} categorie su {1} hanno pagato più del bilancio iniziale, {2} meno.": "{0} of {1} categories paid more than the initial budget, {2} less.",
-  "Lo scarto più grande in meno è nella categoria «{0}»: {1}\u00a0miliardi sotto il bilancio iniziale.":
-    "The largest shortfall is in the category “{0}”: €{1}\u00a0billion below the initial budget.",
-  "Qui usiamo il bilancio iniziale; nelle altre domande quello definitivo, aggiornato durante l’anno. Pagare più dell’iniziale non significa superare il tetto finale:":
-    "Here we use the initial budget; the other questions use the final budget, updated during the year. Paying more than the initial budget does not mean exceeding the final ceiling:",
-  "nel {0} nessuna delle {1} categorie ha pagato più della sua autorizzazione definitiva.":
-    "in {0} none of the {1} categories paid more than its final authorisation.",
-  "nel {0} una sola categoria su {1} ha pagato più della sua autorizzazione definitiva.":
-    "in {0} only one of {1} categories paid more than its final authorisation.",
-  "nel {0} {1} categorie su {2} hanno pagato più della loro autorizzazione definitiva.":
-    "in {0} {1} of {2} categories paid more than their final authorisation.",
-  "Uno scarto, da solo, non dice se c’è stato spreco o risparmio.": "A difference, on its own, does not show waste or savings.",
-  "Pagato meno bilancio iniziale, per categoria, {0}, miliardi di euro: le {1} differenze più grandi su {2}":
-    "Paid minus the initial budget, by category, {0}, € billion: the {1} largest differences of {2}",
-  "Entrate finali riscosse, {0}": "Final revenue collected, {0}",
-  "Su {0}\u00a0miliardi previsti in via definitiva: {1} riscosso, calcolo del portale.":
-    "Out of €{0}\u00a0billion in final forecasts: {1} collected, a portal calculation.",
   "Accertato nel {0}: {1}. È il diritto a incassare maturato nell’anno, né il previsto né il riscosso. Del riscosso, {2} sono già versati in Tesoreria (il conto dello Stato presso la Banca d’Italia) e {3} sono riscossi e non ancora versati.":
     "Assessed in {0}: {1}. It is the right to collect accrued in the year, neither the forecast nor the amount collected. Of the amount collected, {2} has already been paid into the Treasury (the State’s account at the Banca d’Italia) and {3} has been collected but not yet paid in.",
-  "«{0}» {1}\u00a0miliardi": "“{0}” €{1}\u00a0billion",
-  "Poi {0} sotto la previsione.": "Then {0} below the forecast.",
-  "Poi {0} sopra la previsione.": "Then {0} above the forecast.",
-  "In altre voci si è riscosso più del previsto: {0}.": "Other items collected more than forecast: {0}.",
-  "In altre voci si è riscosso meno del previsto: {0}.": "Other items collected less than forecast: {0}.",
   "Sommando tutte le {0} tipologie, le entrate tributarie restano {1}\u00a0miliardi sotto la previsione definitiva.":
     "Adding up all {0} tax types, tax revenue remains €{1}\u00a0billion below the final forecast.",
   "Sommando tutte le {0} tipologie, le entrate tributarie superano la previsione definitiva di {1}\u00a0miliardi.":
     "Adding up all {0} tax types, tax revenue exceeds the final forecast by €{1}\u00a0billion.",
   "Sommando tutte le {0} tipologie, le entrate tributarie arrivano alla previsione definitiva.":
     "Adding up all {0} tax types, tax revenue matches the final forecast.",
-  "{0}: riscosso meno previsione definitiva, {1}": "{0}: collected minus the final forecast, {1}",
-  "Riscosso meno previsto in via definitiva, per tipologia di imposta, {0}, miliardi di euro: le {1} differenze più grandi su {2}":
-    "Collected minus the final forecast, by tax type, {0}, € billion: the {1} largest differences of {2}",
   "Le {0} tipologie sommano {1} articoli del Titolo I e tornano ai suoi totali: {2}\u00a0euro previsti in via definitiva e {3}\u00a0euro riscossi.":
     "The {0} tax types add up to {1} Title I articles and reconcile to its totals: €{2} in final forecasts and €{3} collected.",
   "Spese finali per anno, in miliardi di euro, dal più recente: autorizzazione definitiva e pagato in conto competenza dal rendiconto; la quota pagata è un calcolo del portale.":
     "Final spending by year, in € billion, most recent first: final authorisation and payments against current-year appropriations from the final accounts; the share paid is a portal calculation.",
   Autorizzato: "Authorised",
   "Pagato in % dell’autorizzato": "Paid as % of authorised",
-  "Le {0} categorie delle spese finali nel {1}, in miliardi di euro, dalla differenza più alta; senza il rimborso dei prestiti (categoria 61). Bilancio iniziale, autorizzazione definitiva e pagato dal rendiconto; la differenza, pagato meno iniziale, è un calcolo del portale sui valori pieni: rifatta sulle cifre arrotondate può scostarsi di 0,1.":
-    "The {0} categories of final spending in {1}, in € billion, highest difference first; without loan repayments (category 61). Initial budget, final authorisation and payments from the final accounts; the difference, paid minus initial, is a portal calculation on the full values: redone on the rounded figures it can differ by 0.1.",
   "Categoria (codice e nome nel rendiconto)": "Category (code and name in the final accounts)",
   Iniziale: "Initial",
   Definitivo: "Final",
@@ -1734,21 +1693,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Percorso sul bilancio. Continua: {0}": "Budget guide. Continue: {0}",
   "Il PIL italiano a confronto con il totale UE-27 e gli altri paesi dal 2000, nei periodi dei governi. Dati Eurostat.":
     "Italian GDP compared with the EU-27 aggregate and other countries since 2000, across government periods. Eurostat data.",
-  "Nel {0}, su {1} miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati {2} nello stesso anno. Il confronto esclude {3} miliardi pagati per impegni degli anni precedenti.":
-    "In {0}, the State paid €{2}\u00a0billion against €{1} billion of definitive spending authorisations for that year. This comparison excludes €{3} billion paid for commitments from previous years.",
-  "Pagato per le spese del {0} (in conto competenza)": "Payments for {0} spending (against current-year appropriations)",
-  "Su {0} miliardi autorizzati in via definitiva, {1} miliardi non risultano pagati in conto competenza. Il bilancio iniziale ne prevedeva {2}.":
-    "Out of €{0} billion definitively authorised, €{1} billion is not recorded as paid against current-year appropriations. The initial budget provided for €{2}\u00a0billion.",
-  "I pagamenti in conto competenza raggiungono l’autorizzazione definitiva di {0} miliardi. Il bilancio iniziale ne prevedeva {1}.":
-    "Payments against current-year appropriations reach the definitive authorisation of €{0} billion. The initial budget provided for €{1}\u00a0billion.",
-  "Pagato in conto competenza, in % dell’autorizzato definitivo, {0}": "Payments against current-year appropriations, as % of definitive authorisations, {0}",
-  "Autorizzazioni definitive e pagamenti in conto competenza, dal {0} al {1}, miliardi di euro":
-    "Definitive authorisations and payments against current-year appropriations, from {0} to {1}, € billion",
-  "{0}: pagato in conto competenza meno bilancio iniziale, {1}": "{0}: payments against current-year appropriations minus the initial budget, {1}",
-  "Spese finali: autorizzazioni definitive e pagamenti in conto competenza, anno per anno":
-    "Final spending: definitive authorisations and payments against current-year appropriations, year by year",
-  "Pagato in conto competenza": "Paid against current-year appropriations",
-  "Autorizzato in via definitiva": "Definitively authorised",
   "Quota pagata in conto competenza · {0}": "Share paid against current-year appropriations · {0}",
   "pagato in conto competenza ({0}) diviso autorizzazioni definitive: calcolo del portale":
     "payments against current-year appropriations ({0}) divided by definitive authorisations: a portal calculation",
@@ -2021,5 +1965,40 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: spese più alte delle entrate.": "{0}: spending higher than revenue.",
   "Un quadratino: {0}\u00a0euro per abitante.": "One square: {0}\u00a0euros per resident.",
   "Sotto lo zero: spese più alte delle entrate.": "Below zero: spending higher than revenue.",
-  "Da {0}{1} a {2}{3}\u00a0€": "From {0}€{1} to {2}€{3}"
+  "Da {0}{1} a {2}{3}\u00a0€": "From {0}€{1} to {2}€{3}",
+  "Nel {0}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati {1} entro l’anno.":
+    "In {0}, out of every 100 euros the State was authorised to spend, it paid {1} within the year.",
+  "{0}: pagati entro l’anno, ogni 100 euro autorizzati": "{0}: paid within the year, per 100 euros authorised",
+  "{0}\u00a0miliardi di euro autorizzati": "{0}\u00a0billion euros authorised",
+  "{0} pagati entro l’anno": "{0} paid within the year",
+  "Il bilancio iniziale, approvato prima dell’inizio dell’anno, autorizzava {0}: durante l’anno l’autorizzazione cambia, e quella definitiva è l’ultima.":
+    "The initial budget, approved before the year began, authorised {0}: the authorisation changes during the year, and the final one is the last.",
+  "Il valore più basso è del {0}, {1}\u00a0euro pagati ogni 100 autorizzati; il più alto del {2}, {3}.":
+    "The lowest value is in {0}, {1}\u00a0euros paid per 100 authorised; the highest in {2}, {3}.",
+  "Pagati entro l’anno ogni 100 euro autorizzati: dal {0} al {1}": "Paid within the year per 100 euros authorised: {0} to {1}",
+  "È un calcolo del portale sulle somme del rendiconto.": "It is a portal calculation on the sums in the final accounts.",
+  "Altre spese": "Other spending",
+  "{0}: la parte più grande del non pagato, {1}": "{0}: the largest part of what was not paid, {1}",
+  "Nel {0} nessuna delle {1} categorie ha pagato più della sua autorizzazione definitiva.":
+    "In {0} none of the {1} categories paid more than its final authorisation.",
+  "Nel {0} una sola categoria su {1} ha pagato più della sua autorizzazione definitiva: non ha una fascia nel riquadro.":
+    "In {0} only one category out of {1} paid more than its final authorisation: it has no band in the box.",
+  "Nel {0} {1} categorie su {2} hanno pagato più della loro autorizzazione definitiva: non hanno una fascia nel riquadro.":
+    "In {0}, {1} categories out of {2} paid more than their final authorisation: they have no band in the box.",
+  "{0}: riscossi, ogni 100 euro di entrate previste": "{0}: collected, per 100 euros of forecast revenue",
+  "non calcolabile": "cannot be calculated",
+  "{0}\u00a0miliardi di euro previsti": "{0}\u00a0billion euros forecast",
+  "{0} riscossi: più del previsto, i quadratini sono tutti pieni": "{0} collected: more than forecast, every square is filled",
+  "{0} riscossi": "{0} collected",
+  "Le {0} categorie delle spese finali nel {1}, in miliardi di euro, dal non pagato più alto; senza il rimborso dei prestiti (categoria 61). Bilancio iniziale, autorizzazione definitiva e pagato dal rendiconto; il non pagato, definitivo meno pagato, e la differenza fra pagato e iniziale sono calcoli del portale sui valori pieni: rifatti sulle cifre arrotondate possono scostarsi di 0,1.":
+    "The {0} categories of final spending in {1}, in billions of euros, from the highest unpaid amount; without loan repayments (category 61). Initial budget, final authorisation and payments from the final accounts; the unpaid amount, final minus paid, and the difference between paid and initial are portal calculations on the full values: redone on the rounded figures they can differ by 0.1.",
+  "Non pagato": "Not paid",
+  "Spese finali: euro pagati entro l’anno ogni 100 euro autorizzati in via definitiva, anno per anno":
+    "Final spending: euros paid within the year per 100 euros in the final authorisation, year by year",
+  "Pagati ogni 100 euro autorizzati": "Paid per 100 euros authorised",
+  "{0}, {1}: riscossi, ogni 100 euro previsti": "{0}, {1}: collected, per 100 euros forecast",
+  "Le {0} imposte che rendono di più. Un quadratino: 1 euro dei 100 previsti. Pieno: riscosso.":
+    "The {0} taxes that bring in the most. One square: 1 euro of the 100 forecast. Filled: collected.",
+  "{0} su 100 previsti": "{0} of 100 forecast",
+  "Imposte di registro e di bollo": "Registration and stamp duties"
 };

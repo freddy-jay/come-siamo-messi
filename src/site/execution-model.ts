@@ -1,9 +1,9 @@
-// /previsto-e-speso sul modello A2 (CLAUDE.md, «Il modello A2»): «Quanto è stato pagato
-// dell’autorizzato?» risposto con le spese finali dell'ultimo rendiconto (bilancio iniziale,
-// autorizzazione definitiva, pagato in conto competenza), poi quattro domande che si seguono (consegna
-// in docs/design/developer-handoff, «Previsto e speso»): gli altri anni, le categorie di spesa che pagano
-// più o meno del bilancio iniziale, le entrate riscosse rispetto alle previste e le tipologie di imposta
-// da cui viene lo scarto. Frasi, cifre e larghezze delle barre escono da qui: le scrive nell'HTML
+// /previsto-e-speso su «Il dato parla da sé» (CLAUDE.md): «Quanto è stato pagato dell’autorizzato?»
+// risposto con gli euro pagati entro l'anno ogni 100 euro di spese finali autorizzate in via definitiva
+// nell'ultimo rendiconto, poi quattro domande che si seguono, ognuna con la sua forma: gli altri anni (una
+// linea), quello che non è stato pagato, per categoria di spesa (fasce in proporzione), le entrate
+// riscosse ogni 100 previste (quadratini) e le tipologie di imposta da cui viene lo scarto (righe con il
+// segno). Frasi, cifre, larghezze, altezze e classi escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati (src/site/execution-page.ts) e
 // test/execution.test.ts controlla che dicano quello che dice lo snapshot. Foglia senza DOM.
 //
@@ -12,25 +12,34 @@
 // delle passività finanziarie (categoria 61), le entrate finali l'accensione di prestiti (Titolo IV), come
 // nel resto del sito (budget-totals.ts). Le previsioni definitive sono un tetto o una stima, non soldi
 // pagati o incassati. Sono calcoli del portale, e la pagina lo dice dove li mostra: le somme, le quote e
-// le differenze. Quote e differenze delle domande 2-5 si fanno sui valori pieni, come la consegna le
-// verifica (l'IRPEF è 10,4 miliardi sotto la previsione, non i 10,3 che darebbero 234,5 − 244,8): le
-// tabelle dicono che, rifatte sulle cifre arrotondate, possono scostarsi di 0,1. Solo la frase della
-// prima domanda fa la differenza sulle cifre che stampa accanto (941,6 − 843,9 = 97,7), come prima di
-// A2 (budget-totals.ts, executionAnswerFigures). Nessuna differenza si chiama risparmio, spreco o evasione.
+// le differenze. Quote e differenze si fanno sui valori pieni (l'IRPEF è 10,4 miliardi sotto la
+// previsione, non i 10,3 che darebbero 234,5 − 244,8): le tabelle dicono che, rifatte sulle cifre
+// arrotondate, possono scostarsi di 0,1. Solo il totale del non pagato della terza domanda è la differenza
+// fra le due cifre stampate nella prima (941,6 − 843,9 = 97,7), come prima (budget-totals.ts,
+// executionAnswerFigures). Nessuna differenza si chiama risparmio, spreco o evasione.
 
-import { halfWidths, barWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { barWidths, widthStyle } from "./answer-bars.ts";
 import { budgetCategoryLabels, hasCode, revenueTitleLabels, taxTypeLabels } from "./budget-items.ts";
 import { executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { compactMoney, moneyFormatters, type MoneyFormatters } from "./leads.ts";
 import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
+import { rowNamed, sideShare, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
+import { unitRowWidths } from "./unit-grid.ts";
 import type { CsvFile } from "./csv.ts";
 import type { BudgetExecutionYear, ExecutionSnapshot, RevenueCollectionYear, Translate } from "./types.ts";
 
 // Le categorie e i titoli che il resto del sito tiene fuori dai totali «finali».
 const EXCLUDED_SPENDING_CODE = "61";
 const EXCLUDED_REVENUE_CODE = "4";
-// Le righe dei due grafici degli scarti: le otto differenze più grandi in valore assoluto; tabelle con tutte.
-export const SHOWN_GAPS = 8;
+// I riquadri delle imposte: le due imposte con il riscosso più alto (oggi IRPEF e IVA), quelle che tutti
+// conoscono, ognuna con i suoi 100 quadratini come la quarta domanda; la tabella le ha tutte. Le file di
+// quadratini da un miliardo con la differenza dal previsto (le più grandi, i due estremi, poi queste due)
+// restavano non capite da uno o due lettori su sette a ogni giro; la forma già letta nella pagina no.
+export const SHOWN_TAXES = 2;
+// Le fasce del non pagato sotto la più grande: due categorie e, sommate, le altre. Con tre categorie la
+// più piccola (gli interessi sul debito, un decimo scarso del riquadro) tagliava il proprio nome sul
+// computer.
+export const UNPAID_SIDE_TILES = 3;
 const BILLION = 1_000_000_000;
 
 // Una quota in percentuale, null su una base non positiva (nessuna quota su una base negativa o nulla).
@@ -44,6 +53,8 @@ export interface SpendingFigures {
   readonly initial: number;
   readonly definitive: number;
   readonly paid: number;
+  // Euro pagati entro l'anno ogni 100 autorizzati in via definitiva, sui valori pieni: calcolo del portale.
+  readonly share: number;
   // Autorizzato meno pagato, sulle cifre stampate (97,7 e non 97,6 nel 2025).
   readonly unspent: number;
   // Impegni degli anni precedenti pagati nell'anno: fuori dal confronto.
@@ -60,6 +71,7 @@ export function spendingFigures(data: ExecutionSnapshot): SpendingFigures | null
     initial: totals.initial,
     definitive: totals.definitive,
     paid: totals.paidCompetence,
+    share: (totals.paidCompetence / totals.definitive) * 100,
     unspent: executionAnswerFigures(totals).unspent,
     paidResiduals: totals.paidResiduals
   };
@@ -76,6 +88,8 @@ export interface HistoryRow {
 
 export interface HistoryFigures {
   readonly rows: readonly HistoryRow[];
+  // Il primo anno con una quota calcolabile: l'inizio della linea.
+  readonly first: HistoryRow & { readonly share: number };
   readonly latest: HistoryRow & { readonly share: number };
   readonly lowest: HistoryRow & { readonly share: number };
   readonly highest: HistoryRow & { readonly share: number };
@@ -102,12 +116,13 @@ export function historyFigures(data: ExecutionSnapshot): HistoryFigures | null {
   const highest = withShare(
     known.reduce<HistoryRow | undefined>((best, row) => (best === undefined || (row.share ?? 0) >= (best.share ?? 0) ? row : best), undefined)
   );
+  const first = withShare(known[0]);
   const latest = withShare(rows.at(-1));
-  if (latest === null || lowest === null || highest === null) return null;
-  return { rows, latest, lowest, highest };
+  if (first === null || latest === null || lowest === null || highest === null) return null;
+  return { rows, first, latest, lowest, highest };
 }
 
-// --- Domanda 3: le categorie di spesa, pagato meno bilancio iniziale ----------------------------------
+// --- Domanda 3: quello che non è stato pagato, per categoria di spesa -----------------------------------
 export interface CategoryRow {
   readonly code: string;
   // Il nome ufficiale del rendiconto, in maiuscolo come lo pubblica BDAP.
@@ -115,36 +130,23 @@ export interface CategoryRow {
   readonly initial: number;
   readonly definitive: number;
   readonly paid: number;
-  // Pagato meno iniziale, sui valori pieni.
+  // Autorizzazione definitiva meno pagato in conto competenza, sui valori pieni: il non pagato.
+  readonly unpaid: number;
+  // Pagato meno iniziale, sui valori pieni: resta nella tabella dei dettagli.
   readonly gap: number;
 }
 
 export interface CategoryFigures {
   readonly year: number;
-  // Tutte le categorie delle spese finali, dalla differenza più alta alla più bassa.
+  // Tutte le categorie delle spese finali, dal non pagato più alto al più basso.
   readonly rows: readonly CategoryRow[];
-  // Le otto del grafico (le differenze più grandi in valore assoluto), nello stesso ordine.
-  readonly shown: readonly CategoryRow[];
-  // La cifra della risposta: la categoria che paga di più oltre il bilancio iniziale; se nessuna lo
-  // supera, quella più sotto.
+  // Il disegno: la fascia più grande, tre categorie e le altre sommate (src/site/treemap.ts). Le chiavi
+  // sono i codici delle categorie. Una categoria che ha pagato più dell'autorizzato non ha una fascia.
+  readonly tiles: TreemapTiles<string>;
+  // La categoria della fascia più grande: la cifra della risposta.
   readonly headline: CategoryRow;
   // Le categorie che hanno pagato più della loro autorizzazione definitiva (sui valori pieni).
   readonly overDefinitive: readonly CategoryRow[];
-}
-
-const byGap = (a: { readonly gap: number; readonly code: string }, b: { readonly gap: number; readonly code: string }): number =>
-  b.gap - a.gap || a.code.localeCompare(b.code, "en", { numeric: true });
-const bySize = (a: { readonly gap: number; readonly code: string }, b: { readonly gap: number; readonly code: string }): number =>
-  Math.abs(b.gap) - Math.abs(a.gap) || byGap(a, b);
-
-function largest<Row extends { readonly gap: number; readonly code: string }>(rows: readonly Row[]): readonly Row[] {
-  const codes = new Set(
-    [...rows]
-      .sort(bySize)
-      .slice(0, SHOWN_GAPS)
-      .map(row => row.code)
-  );
-  return rows.filter(row => codes.has(row.code));
 }
 
 export function categoryFigures(data: ExecutionSnapshot): CategoryFigures | null {
@@ -158,17 +160,23 @@ export function categoryFigures(data: ExecutionSnapshot): CategoryFigures | null
       initial: item.initial,
       definitive: item.definitive,
       paid: item.paidCompetence,
+      unpaid: item.definitive - item.paidCompetence,
       gap: item.paidCompetence - item.initial
     }))
-    .sort(byGap);
-  const first = rows[0];
-  const last = rows.at(-1);
-  if (first === undefined || last === undefined) return null;
+    .sort((a, b) => b.unpaid - a.unpaid || a.code.localeCompare(b.code, "en", { numeric: true }));
+  const totals = spendingExecutionTotals(row);
+  const tiles = treemapTiles(
+    rows.map(item => ({ key: item.code, value: item.unpaid })),
+    totals.definitive - totals.paidCompetence,
+    UNPAID_SIDE_TILES
+  );
+  const headline = rows.find(item => item.code === tiles?.lead.keys[0]);
+  if (tiles === null || headline === undefined) return null;
   return {
     year: row.year,
     rows,
-    shown: largest(rows),
-    headline: first.gap > 0 ? first : last,
+    tiles,
+    headline,
     overDefinitive: rows.filter(item => item.paid > item.definitive)
   };
 }
@@ -242,15 +250,23 @@ export interface TaxTypeRow {
   // (revenue-detail-2025.json) scrive gap = previsto − riscosso, con il segno opposto: qui il segno è
   // quello della pagina, negativo quando si è riscosso meno del previsto.
   readonly gap: number;
+  // Euro riscossi ogni 100 previsti in via definitiva, sui valori pieni; null senza una previsione positiva.
+  readonly share: number | null;
+}
+
+// Un'imposta che ha la sua quota: solo queste entrano nel disegno.
+export interface ShownTaxType extends TaxTypeRow {
+  readonly share: number;
 }
 
 export interface TaxTypeFigures {
   readonly year: number;
   // Tutte le tipologie, dalla differenza più bassa (il minor riscosso più grande) alla più alta.
   readonly rows: readonly TaxTypeRow[];
-  readonly shown: readonly TaxTypeRow[];
-  // La differenza più grande in valore assoluto.
-  readonly headline: TaxTypeRow;
+  // I riquadri del disegno: le SHOWN_TAXES imposte con il riscosso più alto, dalla quota più bassa.
+  readonly shown: readonly ShownTaxType[];
+  // Il primo riquadro: fra le imposte disegnate, quella con meno euro riscossi ogni 100 previsti.
+  readonly headline: ShownTaxType;
   readonly articles: number;
   // I totali del Titolo I dello stesso anno, a cui le tipologie tornano (sync-analyses.ts lo controlla).
   readonly definitive: number;
@@ -271,15 +287,21 @@ export function taxTypeFigures(data: ExecutionSnapshot): TaxTypeFigures | null {
       articles: item.articles,
       definitive: item.definitive,
       collected: item.collected,
-      gap: item.collected - item.definitive
+      gap: item.collected - item.definitive,
+      share: item.definitive > 0 ? (item.collected / item.definitive) * 100 : null
     }))
     .sort(byShortfall);
-  const headline = [...rows].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap) || byShortfall(a, b))[0];
+  const shown = [...rows]
+    .sort((a, b) => b.collected - a.collected || byShortfall(a, b))
+    .flatMap((item): ShownTaxType[] => (item.share === null ? [] : [{ ...item, share: item.share }]))
+    .slice(0, SHOWN_TAXES)
+    .sort((a, b) => a.share - b.share || byShortfall(a, b));
+  const headline = shown[0];
   if (headline === undefined) return null;
   return {
     year: row.year,
     rows,
-    shown: largest(rows).slice().sort(byShortfall),
+    shown,
     headline,
     articles: rows.reduce((total, item) => total + item.articles, 0),
     definitive: title.definitive,
@@ -294,13 +316,12 @@ interface Words {
   readonly one: NumberFormat;
   readonly tick: NumberFormat;
   readonly euros: NumberFormat;
-  // «843,9», senza unità: le righe delle barre, con l'unità nel titolo del grafico.
+  // «843,9», senza unità: le tabelle e le frasi, con l'unità scritta accanto.
   readonly bn: (value: number) => string;
   // «+8,0», «−31,2», «0,0»: una differenza in miliardi con il segno sempre scritto.
   readonly signedBn: (value: number) => string;
   // «843,9 mld €».
   readonly amount: (value: number) => string;
-  readonly signedAmount: (value: number) => string;
   readonly percent: (value: number | null) => string;
 }
 
@@ -320,7 +341,6 @@ function words(t: Translate, locale: string): Words {
       return `${value < 0 ? MINUS : "+"}${shown}`;
     },
     amount: value => compactMoney(t, money, value),
-    signedAmount: value => compactMoney(t, money, value, true),
     percent: value => (value === null ? t`n.d.` : `${one.format(value)}%`)
   };
 }
@@ -341,147 +361,137 @@ export function taxTypeName(t: Translate, row: { readonly official: string }): s
   return taxTypeLabels(t)[row.official.toLocaleLowerCase("it-IT")] ?? tidyLabel(row.official);
 }
 
+// «89,6 €»: gli euro ogni 100, con un decimale.
+function perHundred(t: Translate, w: Words, value: number): string {
+  return t`${w.one.format(value)}\u00a0€`;
+}
+
 function spendingTexts(t: Translate, w: Words, figures: SpendingFigures): Record<string, string> {
-  const limit = spendingLimit(figures);
   return {
-    "exec-lead": t`Nel ${figures.year}, su ${w.bn(figures.definitive)}\u00a0miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati ${w.bn(figures.paid)} nello stesso anno. Il confronto esclude ${w.bn(figures.paidResiduals)}\u00a0miliardi pagati per impegni degli anni precedenti.`,
-    "exec-paid-label": t`Pagato per le spese del ${figures.year} (in conto competenza)`,
-    "exec-paid-value": w.amount(figures.paid),
-    "exec-paid-note":
-      figures.unspent > 0
-        ? t`Su ${w.bn(figures.definitive)}\u00a0miliardi autorizzati in via definitiva, ${w.bn(figures.unspent)}\u00a0miliardi non risultano pagati in conto competenza. Il bilancio iniziale ne prevedeva ${w.bn(figures.initial)}.`
-        : t`I pagamenti in conto competenza raggiungono l’autorizzazione definitiva di ${w.bn(figures.definitive)}\u00a0miliardi. Il bilancio iniziale ne prevedeva ${w.bn(figures.initial)}.`,
-    "exec-paid-title": t`Spese finali, ${figures.year}, miliardi di euro`,
-    "exec-paid-initial-value": w.bn(figures.initial),
-    "exec-paid-definitive-value": w.bn(figures.definitive),
-    "exec-paid-paid-value": w.bn(figures.paid),
-    "exec-paid-scale-high": t`${w.tick.format(limit)}\u00a0mld\u00a0€`,
+    "exec-lead": t`Nel ${figures.year}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati ${w.one.format(figures.share)} entro l’anno.`,
+    "exec-paid-label": t`${figures.year}: pagati entro l’anno, ogni 100 euro autorizzati`,
+    "exec-paid-value": perHundred(t, w, figures.share),
+    "exec-paid-authorised": t`${w.bn(figures.definitive)}\u00a0miliardi di euro autorizzati`,
+    "exec-paid-paid": t`${w.bn(figures.paid)} pagati entro l’anno`,
+    "exec-paid-initial": t`Il bilancio iniziale, approvato prima dell’inizio dell’anno, autorizzava ${w.amount(figures.initial)}: durante l’anno l’autorizzazione cambia, e quella definitiva è l’ultima.`,
     "exec-paid-residuals": t`Oltre al pagato in conto competenza, nel ${figures.year} lo Stato ha pagato ${w.amount(figures.paidResiduals)} di impegni presi negli anni precedenti (i residui): stanno fuori da questo confronto, che riguarda le spese di quell’anno.`
   };
 }
 
-export function spendingLimit(figures: SpendingFigures): number {
-  return roundedLimit([figures.initial, figures.definitive, figures.paid].map(value => value / BILLION));
-}
-
 function historyTexts(t: Translate, w: Words, history: HistoryFigures): Record<string, string> {
-  const first = history.rows[0]?.year ?? history.latest.year;
   const range =
     history.lowest.year === history.highest.year
       ? ""
-      : t`Dal ${first} al ${history.latest.year} la quota più bassa è del ${history.lowest.year}, ${w.percent(history.lowest.share)}, la più alta del ${history.highest.year}, ${w.percent(history.highest.share)}.`;
+      : t`Il valore più basso è del ${history.lowest.year}, ${w.one.format(history.lowest.share)}\u00a0euro pagati ogni 100 autorizzati; il più alto del ${history.highest.year}, ${w.one.format(history.highest.share)}.`;
   return {
-    "exec-history-label": t`Pagato in conto competenza, in % dell’autorizzato definitivo, ${history.latest.year}`,
-    "exec-history-value": w.percent(history.latest.share),
-    "exec-history-note":
-      `${range} ${t`È un calcolo del portale sulle somme del rendiconto: da solo non dice se una spesa è stata rinviata, risparmiata o non fatta.`}`.trim(),
-    "exec-history-title": t`Autorizzazioni definitive e pagamenti in conto competenza, dal ${first} al ${history.latest.year}, miliardi di euro`
+    "exec-history-label": t`Pagati entro l’anno ogni 100 euro autorizzati: dal ${history.first.year} al ${history.latest.year}`,
+    "exec-history-value": t`Da ${w.one.format(history.first.share)} a ${w.one.format(history.latest.share)}\u00a0€`,
+    "exec-history-range": `${range} ${t`È un calcolo del portale sulle somme del rendiconto.`}`.trim()
   };
 }
 
-function categoryTexts(t: Translate, w: Words, categories: CategoryFigures): Record<string, string> {
-  const headline = categories.headline;
-  const name = categoryName(t, headline);
-  const below = categories.rows.filter(row => row.gap < 0);
-  const above = categories.rows.filter(row => row.gap > 0);
-  const deepest = below.at(-1);
+// Il nome di una fascia del non pagato: la categoria, o «Altre spese» per le più piccole sommate.
+function unpaidTileName(t: Translate, categories: CategoryFigures, tile: TreemapTile<string>): string {
+  const [code] = tile.keys;
+  const row = tile.keys.length === 1 ? categories.rows.find(item => item.code === code) : undefined;
+  return row === undefined ? t`Altre spese` : categoryName(t, row);
+}
+
+// Le cifre scritte nelle fasce sotto la prima, in ordine. Ognuna è il suo valore; l'ultima, quando somma
+// le categorie più piccole, è quello che resta del totale scritto tolte le altre fasce scritte, così la
+// somma che il lettore fa a mente torna (37,4 + 20,2 + 12,2 + 27,9 = 97,7), come la sottrazione della
+// prima domanda (budget-totals.ts). Vale solo se il riquadro contiene tutto il non pagato (nessuna
+// categoria sopra la sua autorizzazione) e se quello che resta dista dal valore pieno al più due decimi
+// e mezzo di miliardo: altrimenti si scrive il valore pieno. Le altezze restano sui valori pieni.
+const TENTH_OF_BILLION = 100_000_000;
+const REST_TOLERANCE = 2.5 * TENTH_OF_BILLION;
+
+export function unpaidSideFigures(categories: CategoryFigures, unspent: number): readonly number[] {
+  const { lead, side } = categories.tiles;
+  const last = side.at(-1);
+  const values = side.map(tile => tile.value);
+  if (last === undefined || last.keys.length < 2 || categories.overDefinitive.length > 0) return values;
+  const printed = (value: number): number => Math.round(value / TENTH_OF_BILLION) * TENTH_OF_BILLION;
+  const named = side.slice(0, -1).reduce((sum, tile) => sum + printed(tile.value), printed(lead.value));
+  const rest = unspent - named;
+  return Math.abs(rest - last.value) <= REST_TOLERANCE ? [...values.slice(0, -1), rest] : values;
+}
+
+function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spending: SpendingFigures): Record<string, string> {
   const total = categories.rows.length;
-  const counts = t`${above.length} categorie su ${total} hanno pagato più del bilancio iniziale, ${below.length} meno.`;
-  const other =
-    headline.gap > 0 && deepest !== undefined
-      ? t`Lo scarto più grande in meno è nella categoria «${categoryName(t, deepest)}»: ${w.bn(-deepest.gap)}\u00a0miliardi sotto il bilancio iniziale.`
-      : "";
   const over = categories.overDefinitive;
+  const key = treemapKey(
+    t,
+    categories.tiles,
+    {
+      name: tile => unpaidTileName(t, categories, tile),
+      money: w.amount,
+      longMoney: value => t`${w.bn(value)}\u00a0miliardi di euro`,
+      bare: w.bn
+    },
+    rowNamed
+  );
   const texts: Record<string, string> = {
-    "exec-cat-label": t`${name}: pagato in conto competenza meno bilancio iniziale, ${categories.year}`,
-    "exec-cat-value": w.signedAmount(headline.gap),
-    "exec-cat-note": [other, counts].filter(Boolean).join(" "),
-    "exec-cat-callout": `${t`Qui usiamo il bilancio iniziale; nelle altre domande quello definitivo, aggiornato durante l’anno. Pagare più dell’iniziale non significa superare il tetto finale:`} ${
+    "exec-unpaid-label": t`${categoryName(t, categories.headline)}: la parte più grande del non pagato, ${categories.year}`,
+    "exec-unpaid-value": w.amount(categories.tiles.lead.value),
+    "exec-unpaid-total": t`${w.bn(spending.unspent)}\u00a0miliardi di euro`,
+    "exec-unpaid-lead-name": unpaidTileName(t, categories, categories.tiles.lead),
+    "exec-unpaid-lead-value": w.amount(categories.tiles.lead.value),
+    "exec-unpaid-key": key.text,
+    "exec-unpaid-key-value": key.value,
+    "exec-unpaid-over":
       over.length === 0
-        ? t`nel ${categories.year} nessuna delle ${total} categorie ha pagato più della sua autorizzazione definitiva.`
+        ? t`Nel ${categories.year} nessuna delle ${total} categorie ha pagato più della sua autorizzazione definitiva.`
         : over.length === 1
-          ? t`nel ${categories.year} una sola categoria su ${total} ha pagato più della sua autorizzazione definitiva.`
-          : t`nel ${categories.year} ${over.length} categorie su ${total} hanno pagato più della loro autorizzazione definitiva.`
-    } ${t`Uno scarto, da solo, non dice se c’è stato spreco o risparmio.`}`,
-    "exec-cat-title": t`Pagato meno bilancio iniziale, per categoria, ${categories.year}, miliardi di euro: le ${categories.shown.length} differenze più grandi su ${total}`
+          ? t`Nel ${categories.year} una sola categoria su ${total} ha pagato più della sua autorizzazione definitiva: non ha una fascia nel riquadro.`
+          : t`Nel ${categories.year} ${over.length} categorie su ${total} hanno pagato più della loro autorizzazione definitiva: non hanno una fascia nel riquadro.`
   };
-  const limit = symmetricLimit(categories.shown.map(row => row.gap / BILLION));
-  texts["exec-cat-scale-low"] = `${MINUS}${w.tick.format(limit)}`;
-  texts["exec-cat-scale-high"] = `+${w.tick.format(limit)}`;
-  categories.shown.forEach((row, index) => {
-    texts[`exec-cat-${String(index + 1)}-name`] = categoryName(t, row);
-    texts[`exec-cat-${String(index + 1)}-value`] = w.signedBn(row.gap);
-  });
+  const figures = unpaidSideFigures(categories, spending.unspent);
+  for (let index = 0; index < UNPAID_SIDE_TILES; index += 1) {
+    const tile = categories.tiles.side[index];
+    const figure = figures[index];
+    texts[`exec-unpaid-side-${String(index + 1)}-name`] = tile === undefined ? "" : unpaidTileName(t, categories, tile);
+    texts[`exec-unpaid-side-${String(index + 1)}-value`] = figure === undefined ? "" : w.amount(figure);
+  }
   return texts;
 }
 
 function revenueTexts(t: Translate, w: Words, revenue: RevenueFigures): Record<string, string> {
-  const limit = symmetricLimit(revenue.titles.map(row => row.gap / BILLION));
-  const missingRatio = t`Rapporto non calcolabile su una previsione non positiva.`;
-  const totalNote =
-    revenue.share === null
-      ? `${t`Previsione definitiva: ${w.bn(revenue.definitive)}\u00a0miliardi.`} ${missingRatio}`
-      : t`Su ${w.bn(revenue.definitive)}\u00a0miliardi previsti in via definitiva: ${w.percent(revenue.share)} riscosso, calcolo del portale.`;
-  const tick = (value: number): string => (value < 0 ? `${MINUS}${w.tick.format(-value)}` : value > 0 ? `+${w.tick.format(value)}` : "0");
-  const texts: Record<string, string> = {
-    "exec-rev-label": t`Entrate finali riscosse, ${revenue.year}`,
-    "exec-rev-value": w.amount(revenue.collected),
-    "exec-rev-note": `${totalNote} ${t`Differenza complessiva: ${w.signedBn(revenue.collected - revenue.definitive)}\u00a0miliardi di euro.`}`,
-    "exec-rev-title": t`Entrate previste e riscosse, ${revenue.year}`,
-    "exec-rev-forecast-name": t`Previsto definitivo`,
-    "exec-rev-forecast-value": w.amount(revenue.definitive),
-    "exec-rev-collected-name": t`Riscosso`,
-    "exec-rev-collected-value": w.amount(revenue.collected),
-    "exec-rev-amount-scale-high": w.amount(roundedLimit([revenue.definitive / BILLION, revenue.collected / BILLION]) * BILLION),
-    "exec-rev-scale-low": tick(-limit),
-    "exec-rev-scale-high": tick(limit),
-    "exec-rev-composition-note": t`Ogni barra parte da zero: a sinistra gli incassi in meno rispetto al previsto, a destra quelli in più.`,
+  return {
+    "exec-rev-label": t`${revenue.year}: riscossi, ogni 100 euro di entrate previste`,
+    "exec-rev-value": revenue.share === null ? t`non calcolabile` : perHundred(t, w, revenue.share),
+    "exec-rev-forecast": t`${w.bn(revenue.definitive)}\u00a0miliardi di euro previsti`,
+    // Oltre i 100 i quadratini non bastano: sono tutti pieni, e la riga lo dice.
+    "exec-rev-collected":
+      revenue.share !== null && revenue.share > 100
+        ? t`${w.bn(revenue.collected)} riscossi: più del previsto, i quadratini sono tutti pieni`
+        : t`${w.bn(revenue.collected)} riscossi`,
     "exec-rev-assessed": t`Accertato nel ${revenue.year}: ${w.amount(revenue.assessed)}. È il diritto a incassare maturato nell’anno, né il previsto né il riscosso. Del riscosso, ${w.amount(revenue.paidToTreasury)} sono già versati in Tesoreria (il conto dello Stato presso la Banca d’Italia) e ${w.amount(revenue.awaitingTransfer)} sono riscossi e non ancora versati.`
   };
-  revenue.titles.forEach((row, index) => {
-    texts[`exec-rev-${String(index + 1)}-name`] = titleName(t, row);
-    texts[`exec-rev-${String(index + 1)}-value`] = w.signedBn(row.gap);
-  });
-  return texts;
 }
 
 function taxTypeTexts(t: Translate, w: Words, taxes: TaxTypeFigures): Record<string, string> {
   const headline = taxes.headline;
-  const sign = Math.sign(headline.gap);
-  const bySizeOnly = (a: TaxTypeRow, b: TaxTypeRow): number => Math.abs(b.gap) - Math.abs(a.gap) || byShortfall(a, b);
-  const next = taxes.rows.filter(row => row !== headline && Math.sign(row.gap) === sign && row.gap !== 0).sort(bySizeOnly)[0];
-  const other = taxes.rows
-    .filter(row => row.gap !== 0 && Math.sign(row.gap) !== sign)
-    .sort(bySizeOnly)
-    .slice(0, 2);
-  const named = (row: TaxTypeRow): string => t`«${taxTypeName(t, row)}» ${w.bn(Math.abs(row.gap))}\u00a0miliardi`;
-  const parts = [
-    next === undefined ? "" : next.gap < 0 ? t`Poi ${named(next)} sotto la previsione.` : t`Poi ${named(next)} sopra la previsione.`,
-    other.length === 0
-      ? ""
-      : sign < 0
-        ? t`In altre voci si è riscosso più del previsto: ${other.map(named).join(t` e `)}.`
-        : t`In altre voci si è riscosso meno del previsto: ${other.map(named).join(t` e `)}.`,
-    taxes.gap < 0
-      ? t`Sommando tutte le ${taxes.rows.length} tipologie, le entrate tributarie restano ${w.bn(-taxes.gap)}\u00a0miliardi sotto la previsione definitiva.`
-      : taxes.gap > 0
-        ? t`Sommando tutte le ${taxes.rows.length} tipologie, le entrate tributarie superano la previsione definitiva di ${w.bn(taxes.gap)}\u00a0miliardi.`
-        : t`Sommando tutte le ${taxes.rows.length} tipologie, le entrate tributarie arrivano alla previsione definitiva.`
-  ];
-  const limit = symmetricLimit(taxes.shown.map(row => row.gap / BILLION));
+  const name = taxTypeName(t, headline);
   const texts: Record<string, string> = {
-    "exec-tax-label": t`${taxTypeName(t, headline)}: riscosso meno previsione definitiva, ${taxes.year}`,
-    "exec-tax-value": w.signedAmount(headline.gap),
-    "exec-tax-note": parts.filter(Boolean).join(" "),
-    "exec-tax-title": t`Riscosso meno previsto in via definitiva, per tipologia di imposta, ${taxes.year}, miliardi di euro: le ${taxes.shown.length} differenze più grandi su ${taxes.rows.length}`,
-    "exec-tax-scale-low": `${MINUS}${w.tick.format(limit)}`,
-    "exec-tax-scale-high": `+${w.tick.format(limit)}`,
+    // La risposta ha la forma di quella della quarta domanda, con il nome dell'imposta.
+    "exec-tax-label": t`${taxes.year}, ${name}: riscossi, ogni 100 euro previsti`,
+    "exec-tax-value": perHundred(t, w, headline.share),
+    "exec-tax-key": t`Le ${taxes.shown.length} imposte che rendono di più. Un quadratino: 1 euro dei 100 previsti. Pieno: riscosso.`,
+    "exec-tax-total":
+      taxes.gap < 0
+        ? t`Sommando tutte le ${taxes.rows.length} tipologie, le entrate tributarie restano ${w.bn(-taxes.gap)}\u00a0miliardi sotto la previsione definitiva.`
+        : taxes.gap > 0
+          ? t`Sommando tutte le ${taxes.rows.length} tipologie, le entrate tributarie superano la previsione definitiva di ${w.bn(taxes.gap)}\u00a0miliardi.`
+          : t`Sommando tutte le ${taxes.rows.length} tipologie, le entrate tributarie arrivano alla previsione definitiva.`,
     "exec-tax-reconcile": t`Le ${taxes.rows.length} tipologie sommano ${w.euros.format(taxes.articles)} articoli del Titolo I e tornano ai suoi totali: ${w.euros.format(taxes.definitive)}\u00a0euro previsti in via definitiva e ${w.euros.format(taxes.collected)}\u00a0euro riscossi.`
   };
-  taxes.shown.forEach((row, index) => {
-    texts[`exec-tax-${String(index + 1)}-name`] = taxTypeName(t, row);
-    texts[`exec-tax-${String(index + 1)}-value`] = w.signedBn(row.gap);
-  });
+  // I riquadri: uno che non c'è resta senza scritte ed è nascosto dalla classe.
+  for (let index = 0; index < SHOWN_TAXES; index += 1) {
+    const row = taxes.shown[index];
+    texts[`exec-tax-${String(index + 1)}-name`] = row === undefined ? "" : taxTypeName(t, row);
+    texts[`exec-tax-${String(index + 1)}-value`] = row === undefined ? "" : t`${w.one.format(row.share)} su 100 previsti`;
+  }
   return texts;
 }
 
@@ -498,62 +508,65 @@ export function executionTexts(t: Translate, locale: string, data: ExecutionSnap
   return {
     ...spendingTexts(t, w, spending),
     ...historyTexts(t, w, history),
-    ...categoryTexts(t, w, categories),
+    ...categoryTexts(t, w, categories, spending),
     ...revenueTexts(t, w, revenue),
     ...taxTypeTexts(t, w, taxes)
   };
 }
 
-// Le mezze barre di un elenco di differenze sulla stessa scala simmetrica attorno allo zero.
-function gapWidths(widths: Record<string, string>, prefix: string, gaps: readonly number[]): void {
-  const limit = symmetricLimit(gaps.map(value => value / BILLION));
-  gaps.forEach((gap, index) => {
-    const half = halfWidths(gap / BILLION, limit);
-    widths[`${prefix}-${String(index + 1)}-negative`] = widthStyle(half.negative);
-    widths[`${prefix}-${String(index + 1)}-positive`] = widthStyle(half.positive);
-  });
-}
-
-// Le larghezze di tutte le barre della pagina, per nome di data-lead-width: le tre della prima domanda
-// sulla scala da zero, le differenze delle domande 3, 4 e 5 sulla scala simmetrica,
-// e le due barre delle entrate previste e riscosse della domanda 4 da uno zero comune.
+// Le larghezze della pagina, per nome di data-lead-width: le righe piene dei due riquadri di 100
+// quadratini (prima e quarta domanda, la quota arrotondata all'unità; oltre i 100 tutti pieni) e le
+// riquadri di 100 quadratini delle due imposte più grandi.
 export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
   const spending = spendingFigures(data);
-  const categories = categoryFigures(data);
   const revenue = revenueFigures(data);
   const taxes = taxTypeFigures(data);
-  if (spending === null || categories === null || revenue === null || taxes === null) return null;
-  const [initial = 0, definitive = 0, paid = 0] = barWidths(
-    [spending.initial, spending.definitive, spending.paid].map(value => value / BILLION),
-    spendingLimit(spending)
-  );
+  if (spending === null || revenue === null || taxes === null) return null;
   const widths: Record<string, string> = {
-    "exec-paid-initial": widthStyle(initial),
-    "exec-paid-definitive": widthStyle(definitive),
-    "exec-paid-paid": widthStyle(paid)
+    ...unitRowWidths("exec-paid", Math.min(100, spending.share)),
+    ...unitRowWidths("exec-rev", Math.min(100, Math.max(0, revenue.share ?? 0)))
   };
-  gapWidths(
-    widths,
-    "exec-cat",
-    categories.shown.map(row => row.gap)
-  );
-  const [forecast = 0, collected = 0] = barWidths(
-    [revenue.definitive / BILLION, revenue.collected / BILLION],
-    roundedLimit([revenue.definitive / BILLION, revenue.collected / BILLION])
-  );
-  widths["exec-rev-forecast"] = widthStyle(forecast);
-  widths["exec-rev-collected"] = widthStyle(collected);
-  gapWidths(
-    widths,
-    "exec-rev",
-    revenue.titles.map(row => row.gap)
-  );
-  gapWidths(
-    widths,
-    "exec-tax",
-    taxes.shown.map(row => row.gap)
-  );
+  // I 100 quadratini di ogni imposta, come quelli delle entrate: la quota arrotondata all'unità, oltre i 100 tutti pieni.
+  for (let index = 0; index < SHOWN_TAXES; index += 1) {
+    Object.assign(widths, unitRowWidths(`exec-tax-${String(index + 1)}`, Math.min(100, Math.max(0, taxes.shown[index]?.share ?? 0))));
+  }
   return widths;
+}
+
+// Le altezze delle fasce del non pagato, per nome di data-lead-height: la più grande è alta quanto la
+// sua parte del totale, le altre quanto la loro parte di quello che resta. Una fascia che non c'è vale
+// zero ed è nascosta dalla classe.
+export function executionHeights(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
+  const categories = categoryFigures(data);
+  if (categories === null) return null;
+  const tiles = categories.tiles;
+  const heights: Record<string, string> = { "exec-unpaid-lead": widthStyle(barWidths([tiles.lead.value], tiles.base)[0] ?? 0) };
+  for (let index = 0; index < UNPAID_SIDE_TILES; index += 1) {
+    const tile = tiles.side[index];
+    heights[`exec-unpaid-side-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([sideShare(tiles, tile)], 100)[0] ?? 0));
+  }
+  return heights;
+}
+
+// Le classi delle fasce sotto la prima, per nome di data-lead-class: nascoste se non ci sono, senza nome
+// dentro se sono troppo basse per contenerlo.
+export function executionClasses(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
+  const categories = categoryFigures(data);
+  const taxes = taxTypeFigures(data);
+  if (categories === null || taxes === null) return null;
+  // Un riquadro che non c'è è nascosto. I due riquadri hanno lo stesso colore dei quadratini delle altre
+  // domande: con quello della risposta in primario e l'altro in grigio, i lettori chiedevano che cosa
+  // volesse dire il grigio, perché in tutta la pagina «pieno» è un colore solo.
+  const classes: Record<string, string> = {};
+  for (let index = 0; index < SHOWN_TAXES; index += 1) {
+    classes[`exec-tax-${String(index + 1)}`] = taxes.shown[index] === undefined ? "unit-block is-missing-row" : "unit-block is-answer";
+  }
+  for (let index = 0; index < UNPAID_SIDE_TILES; index += 1) {
+    const tile = categories.tiles.side[index];
+    classes[`exec-unpaid-side-${String(index + 1)}`] =
+      tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${rowNamed(categories.tiles, tile) ? "" : " is-unnamed"}`;
+  }
+  return classes;
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------------
@@ -586,13 +599,14 @@ export function executionTables(t: Translate, locale: string, data: ExecutionSna
       rows: [...history.rows].reverse().map(row => [String(row.year), w.bn(row.definitive), w.bn(row.paid), w.percent(row.share)])
     },
     categories: {
-      caption: t`Le ${categories.rows.length} categorie delle spese finali nel ${categories.year}, in miliardi di euro, dalla differenza più alta; senza il rimborso dei prestiti (categoria 61). Bilancio iniziale, autorizzazione definitiva e pagato dal rendiconto; la differenza, pagato meno iniziale, è un calcolo del portale sui valori pieni: rifatta sulle cifre arrotondate può scostarsi di 0,1.`,
-      head: [t`Categoria (codice e nome nel rendiconto)`, t`Iniziale`, t`Definitivo`, t`Pagato`, t`Pagato meno iniziale`],
+      caption: t`Le ${categories.rows.length} categorie delle spese finali nel ${categories.year}, in miliardi di euro, dal non pagato più alto; senza il rimborso dei prestiti (categoria 61). Bilancio iniziale, autorizzazione definitiva e pagato dal rendiconto; il non pagato, definitivo meno pagato, e la differenza fra pagato e iniziale sono calcoli del portale sui valori pieni: rifatti sulle cifre arrotondate possono scostarsi di 0,1.`,
+      head: [t`Categoria (codice e nome nel rendiconto)`, t`Iniziale`, t`Definitivo`, t`Pagato`, t`Non pagato`, t`Pagato meno iniziale`],
       rows: categories.rows.map(row => [
         `${categoryName(t, row)} (${row.code} · ${tidyLabel(row.official)})`,
         w.bn(row.initial),
         w.bn(row.definitive),
         w.bn(row.paid),
+        w.bn(row.unpaid),
         w.signedBn(row.gap)
       ])
     },
@@ -621,14 +635,10 @@ export interface HistoryPoint {
   readonly value: number;
 }
 
-// Le due linee: il pagato in conto competenza (la serie della scheda) e l'autorizzazione definitiva (il
-// contesto), in euro come pubblicati.
-export function historySeries(data: ExecutionSnapshot): { readonly paid: readonly HistoryPoint[]; readonly definitive: readonly HistoryPoint[] } {
-  const rows = historyRows(data);
-  return {
-    paid: rows.map(row => ({ year: row.year, value: row.paid })),
-    definitive: rows.map(row => ({ year: row.year, value: row.definitive }))
-  };
+// La linea: gli euro pagati entro l'anno ogni 100 autorizzati in via definitiva, per gli anni in cui la
+// quota è calcolabile.
+export function historySeries(data: ExecutionSnapshot): readonly HistoryPoint[] {
+  return historyRows(data).flatMap(row => (row.share === null ? [] : [{ year: row.year, value: row.share }]));
 }
 
 // Tutte le tipologie della tabella, con i nomi ufficiali e gli importi in euro, senza arrotondarli a

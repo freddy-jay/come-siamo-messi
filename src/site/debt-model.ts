@@ -25,7 +25,7 @@ import {
   type LeadLanguage,
   type MoneyFormatters
 } from "./leads.ts";
-import { sideShare, tileNamed, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
+import { rowNamed, sideShare, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import type { DebtSnapshot, EuropeDebtSnapshot, StateAccountSnapshot, Translate } from "./types.ts";
 
 export interface DebtPageData {
@@ -425,12 +425,18 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
   if (interest === null || instruments === null || maturity === null) return null;
   // La parte del totale di un tassello, come la risposta della scheda: un decimale.
   const tileShare = (value: number): string => percent(formatters, (value / holders.total) * 100);
-  const key = treemapKey(t, holders.tiles, {
-    name: tile => tileName(t, tile),
-    money: tileShare,
-    longMoney: value => longBillions(t, formatters, value),
-    bare: value => formatters.decimal.format(value / 1_000_000_000)
-  });
+  // Le fasce stanno una sotto l'altra: il nome sta nella fascia se è alta almeno un decimo del riquadro.
+  const key = treemapKey(
+    t,
+    holders.tiles,
+    {
+      name: tile => tileName(t, tile),
+      money: tileShare,
+      longMoney: value => longBillions(t, formatters, value),
+      bare: value => formatters.decimal.format(value / 1_000_000_000)
+    },
+    rowNamed
+  );
   const texts: Record<string, string> = {
     // Il confronto con l'UE entra nella frase solo se è dello stesso anno del debito in euro.
     debt: stock.year === data.debt.stock.at(-1)?.year ? `${lead} ${stock.union}` : lead,
@@ -537,7 +543,7 @@ export function debtClasses(t: Translate, formatters: MoneyFormatters, data: Deb
   for (let index = 0; index < HOLDER_SIDE_TILES; index += 1) {
     const tile = holders.tiles.side[index];
     classes[`debt-tile-side-${String(index + 1)}`] =
-      tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${tileNamed(holders.tiles, tile) ? "" : " is-unnamed"}`;
+      tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${rowNamed(holders.tiles, tile) ? "" : " is-unnamed"}`;
   }
   return classes;
 }

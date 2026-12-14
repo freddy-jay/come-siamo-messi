@@ -1,6 +1,6 @@
 // /previsto-e-speso sul modello A2: la derivazione delle tipologie di imposta in sync-analyses.ts, lo
 // snapshot execution.json che la pagina legge e il modello src/site/execution-model.ts che ne scrive frasi,
-// barre e tabelle. I casi sono quelli della consegna (docs/design/developer-handoff/acceptance.md,
+// disegni e tabelle. I casi sono quelli della consegna (docs/design/developer-handoff/acceptance.md,
 // «Riscossione»; data-plan.md, «Esecuzione e riscossione»).
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -13,8 +13,12 @@ import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import {
-  SHOWN_GAPS,
+  SHOWN_TAXES,
+  UNPAID_SIDE_TILES,
+  unpaidSideFigures,
   categoryFigures,
+  executionClasses,
+  executionHeights,
   executionTables,
   executionTexts,
   executionWidths,
@@ -160,9 +164,17 @@ void test("le spese finali del 2025: iniziale, definitivo e pagato senza il rimb
   // La differenza sulle cifre stampate: 941,6 − 843,9.
   assert.equal(figures.unspent, 97.7 * BILLION);
   const texts = must(executionTexts(it, "it-IT", await snapshot()), "frasi");
-  assert.equal(
-    texts["exec-lead"],
-    "Nel 2025, su 941,6\u00a0miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati 843,9 nello stesso anno. Il confronto esclude 40,3\u00a0miliardi pagati per impegni degli anni precedenti."
+  // La risposta è la quota pagata sul definitivo, sui valori pieni: 843,9 su 941,6.
+  assert.ok(Math.abs(figures.share - (figures.paid / figures.definitive) * 100) < 1e-9);
+  assert.equal(texts["exec-lead"], "Nel 2025, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati 89,6 entro l’anno.");
+  assert.equal(texts["exec-paid-value"], "89,6\u00a0€");
+  assert.equal(texts["exec-paid-authorised"], "941,6\u00a0miliardi di euro autorizzati");
+  assert.equal(texts["exec-paid-paid"], "843,9 pagati entro l’anno");
+  // I 100 quadratini: 90 pieni (la quota arrotondata all'unità), 25 per riga.
+  const widths = must(executionWidths(await snapshot()), "larghezze");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(row => widths[`exec-paid-row-${String(row)}`]),
+    ["92%", "92%", "88%", "88%"]
   );
   for (const text of Object.values(texts)) assert.doesNotMatch(text, /ha speso|ha incassato|evasion/i, text);
 });
@@ -174,6 +186,10 @@ void test("la seconda domanda: la quota pagata è sul definitivo, ogni anno, sui
   for (const row of history.rows) assert.ok(row.share !== null && Math.abs(row.share - (row.paid / row.definitive) * 100) < 1e-9);
   assert.equal(history.latest.year, 2025);
   assert.ok(history.lowest.share <= history.latest.share && history.latest.share <= history.highest.share);
+  assert.equal(history.first.year, 2011);
+  const texts = must(executionTexts(it, "it-IT", data), "frasi");
+  assert.equal(texts["exec-history-value"], "Da 87,3 a 89,6\u00a0€");
+  assert.match(must(texts["exec-history-range"], "estremi"), /più basso è del 2020, 81,6\u00a0euro.*più alto del 2024, 90,2/);
 });
 
 void test("i pagamenti per impegni precedenti cambiano l’esclusione visibile, non il pagato o la quota dell’anno", async () => {
@@ -187,37 +203,62 @@ void test("i pagamenti per impegni precedenti cambiano l’esclusione visibile, 
   };
   const before = must(executionTexts(it, "it-IT", data), "frasi originali");
   const after = must(executionTexts(it, "it-IT", changed), "frasi con residui diversi");
-  assert.match(must(after["exec-lead"], "risposta"), /esclude 1,0\u00a0miliardi pagati per impegni degli anni precedenti/);
-  assert.notEqual(after["exec-lead"], before["exec-lead"]);
+  assert.match(must(after["exec-paid-residuals"], "residui"), /ha pagato 1,0\u00a0mld\u00a0€ di impegni presi negli anni precedenti/);
+  assert.notEqual(after["exec-paid-residuals"], before["exec-paid-residuals"]);
+  assert.equal(after["exec-lead"], before["exec-lead"], "i residui non entrano nella risposta");
   assert.equal(after["exec-paid-value"], before["exec-paid-value"], "i residui non entrano nel pagato in conto competenza");
   assert.equal(after["exec-history-value"], before["exec-history-value"], "la quota mantiene il numeratore in conto competenza");
 });
 
-void test("la terza domanda: pagato meno iniziale per ogni categoria tranne la 61, nei due versi", async () => {
+void test("la terza domanda: il non pagato entro l’anno per categoria, tutte tranne la 61, in fasce che tornano al totale", async () => {
   const data = await snapshot();
   const categories = must(categoryFigures(data), "categorie");
+  const spending = must(spendingFigures(data), "spese");
   const row = must(data.budgetExecution.at(-1), "2025");
   assert.equal(categories.rows.length, row.categories.filter(item => item.code !== "61").length);
   assert.ok(categories.rows.every(item => item.code !== "61"));
-  for (const item of categories.rows) assert.ok(Math.abs(item.gap - (item.paid - item.initial)) < 1e-6, `${item.code}: sul bilancio iniziale`);
-  assert.equal(categories.shown.length, SHOWN_GAPS);
-  assert.ok(categories.shown.some(item => item.gap > 0) && categories.shown.some(item => item.gap < 0), "scarti nei due versi");
-  // Superare l'iniziale non è superare il definitivo: nel 2025 nessuna categoria paga più del definitivo.
+  for (const item of categories.rows) {
+    assert.ok(Math.abs(item.unpaid - (item.definitive - item.paid)) < 1e-6, `${item.code}: definitivo meno pagato`);
+    assert.ok(Math.abs(item.gap - (item.paid - item.initial)) < 1e-6, `${item.code}: lo scarto dal bilancio iniziale resta in tabella`);
+  }
+  // Il non pagato delle categorie torna a quello delle spese finali, sui valori pieni.
+  const unpaid = categories.rows.reduce((sum, item) => sum + item.unpaid, 0);
+  assert.ok(Math.abs(unpaid - (spending.definitive - spending.paid)) < 1, "somma del non pagato");
+  // Nel 2025 nessuna categoria paga più del definitivo: nessuna fascia negativa da nascondere.
   assert.equal(categories.overDefinitive.length, 0);
-  assert.equal(categories.headline.code, "10");
-  const shownGaps = new Set(categories.shown.map(item => item.code));
-  const smallest = Math.min(...categories.shown.map(item => Math.abs(item.gap)));
-  assert.ok(
-    categories.rows.filter(item => !shownGaps.has(item.code)).every(item => Math.abs(item.gap) <= smallest),
-    "gli otto scarti più grandi"
+  assert.equal(categories.headline.code, "4");
+  assert.deepEqual(categories.tiles.lead.keys, ["4"]);
+  assert.deepEqual(
+    categories.tiles.side.slice(0, 2).map(tile => tile.keys),
+    [["22"], ["1"]]
   );
-  const widths = must(executionWidths(data), "larghezze");
-  categories.shown.forEach((item, index) => {
-    const side = item.gap < 0 ? "negative" : "positive";
-    const other = item.gap < 0 ? "positive" : "negative";
-    assert.notEqual(widths[`exec-cat-${String(index + 1)}-${side}`], "0%");
-    assert.equal(widths[`exec-cat-${String(index + 1)}-${other}`], "0%");
-  });
+  assert.equal(categories.tiles.side.length, UNPAID_SIDE_TILES);
+  const tiled = categories.tiles.lead.value + categories.tiles.side.reduce((sum, tile) => sum + tile.value, 0);
+  assert.ok(Math.abs(tiled - unpaid) < 1, "le fasce sommano tutto il non pagato, senza riproporzionare");
+  const texts = must(executionTexts(it, "it-IT", data), "frasi");
+  assert.equal(texts["exec-unpaid-value"], "37,4\u00a0mld\u00a0€");
+  assert.equal(texts["exec-unpaid-total"], "97,7\u00a0miliardi di euro");
+  assert.equal(texts["exec-unpaid-side-3-name"], "Altre spese");
+  // Le cifre scritte tornano al totale scritto: «Altre spese» è quello che resta (27,9; sui valori pieni 27,7).
+  assert.deepEqual(
+    [texts["exec-unpaid-lead-value"], texts["exec-unpaid-side-1-value"], texts["exec-unpaid-side-2-value"], texts["exec-unpaid-side-3-value"]],
+    ["37,4\u00a0mld\u00a0€", "20,2\u00a0mld\u00a0€", "12,2\u00a0mld\u00a0€", "27,9\u00a0mld\u00a0€"]
+  );
+  const figures = unpaidSideFigures(categories, spending.unspent);
+  const tenths = (value: number): number => Math.round(value / 1e8);
+  assert.equal(tenths(categories.tiles.lead.value) + figures.reduce((sum, value) => sum + tenths(value), 0), tenths(spending.unspent));
+  const rest = must(categories.tiles.side.at(-1), "altre spese");
+  assert.ok(Math.abs(must(figures.at(-1), "resto") - rest.value) <= 0.25e9, "il resto dista dal valore pieno al più due decimi e mezzo");
+  // Con un totale lontano dalla somma delle fasce il resto non assorbe niente: si scrive il valore pieno.
+  assert.deepEqual(
+    unpaidSideFigures(categories, spending.unspent + 5e9),
+    categories.tiles.side.map(tile => tile.value)
+  );
+  assert.equal(texts["exec-unpaid-over"], "Nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva.");
+  const heights = must(executionHeights(data), "altezze");
+  assert.equal(heights["exec-unpaid-lead"], "38.3%");
+  const classes = must(executionClasses(data), "classi");
+  for (let index = 1; index <= UNPAID_SIDE_TILES; index += 1) assert.equal(classes[`exec-unpaid-side-${String(index)}`], "treemap-tile");
 });
 
 void test("la quarta domanda: i titoli I, II e III, prestiti esclusi, con riscosso meno previsto", async () => {
@@ -231,9 +272,20 @@ void test("la quarta domanda: i titoli I, II e III, prestiti esclusi, con riscos
   assert.ok(Math.abs(must(first, "Titolo I").gap - (631_498_831_309.37 - 651_975_240_057)) < 0.01);
   assert.equal(Math.round(revenue.definitive / 1e8) / 10, 754.6);
   assert.equal(Math.round(revenue.collected / 1e8) / 10, 728.4);
+  const data = await snapshot();
+  const texts = must(executionTexts(it, "it-IT", data), "frasi");
+  assert.equal(texts["exec-rev-value"], "96,5\u00a0€");
+  assert.equal(texts["exec-rev-forecast"], "754,6\u00a0miliardi di euro previsti");
+  assert.equal(texts["exec-rev-collected"], "728,4 riscossi");
+  // 97 quadratini pieni su 100: 96,5 arrotondato all'unità.
+  const widths = must(executionWidths(data), "larghezze");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(row => widths[`exec-rev-row-${String(row)}`]),
+    ["100%", "96%", "96%", "96%"]
+  );
 });
 
-void test("la quinta domanda: IVA e IRPEF sotto la previsione definitiva, altre voci sopra; otto nel grafico, tredici in tabella", async () => {
+void test("la quinta domanda: le due imposte con il riscosso più alto, ognuna sui suoi 100 euro previsti; tredici in tabella", async () => {
   const data = await snapshot();
   const taxes = must(taxTypeFigures(data), "tipologie");
   const gap = (official: string): number =>
@@ -245,31 +297,81 @@ void test("la quinta domanda: IVA e IRPEF sotto la previsione definitiva, altre 
   assert.ok(gap("Imposta sul reddito delle persone fisiche") < 0);
   assert.ok(gap("Imposte sostitutive di imposte sui redditi") > 0);
   assert.ok(gap("Registro e bollo") > 0);
-  assert.equal(taxes.headline.official, "Imposta sul valore aggiunto");
-  assert.equal(taxes.shown.length, SHOWN_GAPS);
   assert.equal(taxes.rows.length, 13);
   assert.ok(Math.abs(taxes.gap - (631_498_831_309.37 - 651_975_240_057)) < 0.01);
+  // Nel disegno le SHOWN_TAXES imposte con il riscosso più alto, dalla quota più bassa: la prima è la risposta.
+  assert.equal(taxes.shown.length, SHOWN_TAXES);
+  assert.deepEqual(
+    taxes.shown.map(item => item.official),
+    ["Imposta sul valore aggiunto", "Imposta sul reddito delle persone fisiche"]
+  );
+  const smallest = Math.min(...taxes.shown.map(item => item.collected));
+  const shown = new Set(taxes.shown.map(item => item.code));
+  assert.ok(
+    taxes.rows.filter(item => !shown.has(item.code)).every(item => item.collected <= smallest),
+    "nessuna imposta fuori dal disegno ha riscosso di più"
+  );
+  for (const item of taxes.shown) assert.ok(Math.abs(item.share - (item.collected / item.definitive) * 100) < 1e-9, item.official);
+  assert.equal(taxes.headline.official, "Imposta sul valore aggiunto");
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
-  assert.equal(texts["exec-tax-value"], "−16,5\u00a0mld\u00a0€");
-  assert.match(must(texts["exec-tax-note"], "nota"), /10,4\u00a0miliardi sotto la previsione/);
-  assert.match(must(texts["exec-tax-note"], "nota"), /20,5\u00a0miliardi sotto la previsione definitiva/);
+  assert.equal(texts["exec-tax-label"], "2025, IVA, l’imposta su quello che si compra: riscossi, ogni 100 euro previsti");
+  assert.equal(texts["exec-tax-value"], "92,0\u00a0€");
+  assert.equal(texts["exec-tax-key"], "Le 2 imposte che rendono di più. Un quadratino: 1 euro dei 100 previsti. Pieno: riscosso.");
+  assert.equal(texts["exec-tax-1-value"], "92,0 su 100 previsti");
+  assert.equal(texts["exec-tax-2-name"], "IRPEF, l’imposta sul reddito delle persone");
+  assert.equal(texts["exec-tax-2-value"], "95,8 su 100 previsti");
+  assert.match(must(texts["exec-tax-total"], "totale"), /20,5\u00a0miliardi sotto la previsione definitiva/);
   assert.equal(
     texts["exec-tax-reconcile"],
     "Le 13 tipologie sommano 515 articoli del Titolo I e tornano ai suoi totali: 651.975.240.057\u00a0euro previsti in via definitiva e 631.498.831.309,37\u00a0euro riscossi."
   );
+  // 92 e 96 quadratini pieni su 100, le quote arrotondate all'unità.
+  const widths = must(executionWidths(data), "larghezze");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(row => widths[`exec-tax-1-row-${String(row)}`]),
+    ["92%", "92%", "92%", "92%"]
+  );
+  assert.deepEqual(
+    [1, 2, 3, 4].map(row => widths[`exec-tax-2-row-${String(row)}`]),
+    ["96%", "96%", "96%", "96%"]
+  );
+  const classes = must(executionClasses(data), "classi");
+  assert.equal(classes["exec-tax-1"], "unit-block is-answer");
+  assert.equal(classes["exec-tax-2"], "unit-block is-answer");
   const tables = must(executionTables(it, "it-IT", data), "tabelle");
   assert.equal(tables.taxTypes.rows.length, 13);
   assert.equal(tables.categories.rows.length, 20);
   assert.equal(tables.titles.rows.length, 3);
 });
 
+void test("un’imposta senza previsione positiva non entra nel disegno e non diventa uno zero", async () => {
+  const data = await snapshot();
+  const changed: ExecutionSnapshot = {
+    ...data,
+    revenueCollection: data.revenueCollection.map(row => ({
+      ...row,
+      taxTypes: row.taxTypes.map(item => (item.label === "Imposta sul valore aggiunto" ? { ...item, definitive: 0 } : item))
+    }))
+  };
+  const taxes = must(taxTypeFigures(changed), "tipologie");
+  assert.deepEqual(
+    taxes.shown.map(item => item.official),
+    ["Imposta sul reddito delle persone fisiche", "Imposta sul reddito delle societa'"]
+  );
+  assert.equal(
+    must(
+      taxes.rows.find(item => item.official === "Imposta sul valore aggiunto"),
+      "IVA"
+    ).share,
+    null
+  );
+});
+
 void test("le frasi in inglese e nell'HTML sono quelle del modello", async () => {
   const data = await snapshot();
   const english = must(executionTexts(en, "en-GB", data), "frasi inglesi");
-  assert.equal(
-    english["exec-lead"],
-    "In 2025, the State paid €843.9\u00a0billion against €941.6\u00a0billion of definitive spending authorisations for that year. This comparison excludes €40.3\u00a0billion paid for commitments from previous years."
-  );
+  assert.equal(english["exec-lead"], "In 2025, out of every 100 euros the State was authorised to spend, it paid 89.6 within the year.");
+  assert.equal(english["exec-tax-1-value"], "92.0 of 100 forecast");
   for (const [page, lang] of [
     ["../public/previsto-e-speso.html", "it"],
     ["../public/en/previsto-e-speso.html", "en"]
@@ -279,7 +381,7 @@ void test("le frasi in inglese e nell'HTML sono quelle del modello", async () =>
   }
 });
 
-void test("le note delle entrate spiegano un rapporto non calcolabile senza abbreviazioni, anche con totale non positivo", async () => {
+void test("una previsione di entrata non positiva: la risposta dice che il rapporto non è calcolabile, senza abbreviazioni e senza quadratini", async () => {
   const data = await snapshot();
   for (const allTitles of [false, true]) {
     const changed = {
@@ -291,6 +393,7 @@ void test("le note delle entrate spiegano un rapporto non calcolabile senza abbr
     };
     const figures = must(revenueFigures(changed), "entrate con previsione nulla");
     const texts = must(executionTexts(it, "it-IT", changed), "frasi con previsione nulla");
+    const widths = must(executionWidths(changed), "larghezze con previsione nulla");
     assert.equal(
       must(
         figures.titles.find(item => item.code === "1"),
@@ -298,12 +401,19 @@ void test("le note delle entrate spiegano un rapporto non calcolabile senza abbr
       ).share,
       null
     );
-    if (allTitles) assert.equal(figures.share, null);
-    const note = must(texts["exec-rev-note"], "nota");
-    if (allTitles) assert.match(note, /Rapporto non calcolabile su una previsione non positiva/);
-    assert.doesNotMatch(note, /n\.d\.|n\/a|NaN|Infinity/);
-    assert.equal(texts["exec-rev-1-name"], "Imposte e tasse", "le categorie restano nel confronto degli scarti");
-    assert.equal(texts["exec-rev-value"], must(executionTexts(it, "it-IT", data), "frasi originali")["exec-rev-value"]);
+    const rows = [1, 2, 3, 4].map(row => widths[`exec-rev-row-${String(row)}`]);
+    if (allTitles) {
+      assert.equal(figures.share, null);
+      assert.equal(texts["exec-rev-value"], "non calcolabile");
+      assert.deepEqual(rows, ["0%", "0%", "0%", "0%"], "nessun quadratino pieno senza un rapporto");
+    } else {
+      // Il riscosso supera il previsto rimasto: i 100 quadratini non bastano, e la riga lo dice.
+      assert.deepEqual(rows, ["100%", "100%", "100%", "100%"]);
+      assert.match(must(texts["exec-rev-collected"], "riscosso"), /più del previsto, i quadratini sono tutti pieni/);
+    }
+    for (const [name, text] of Object.entries(texts)) {
+      if (name.startsWith("exec-rev")) assert.doesNotMatch(text, /n\.d\.|n\/a|NaN|Infinity/, name);
+    }
     assert.match(
       executionTables(it, "it-IT", changed)
         ?.titles.rows.map(row => row.join(" "))
