@@ -26,6 +26,7 @@ import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { csvDownloadMarkup } from "./csv.ts";
 import type { ExecutionSnapshot, PlaygroundController } from "./types.ts";
+import { echartsReady } from "./echarts.ts";
 
 // Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato, con le stesse
 // funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
@@ -179,4 +180,19 @@ export function restoreExecutionLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (legacyParams || url.hash.slice(1) !== id) window.history.replaceState(window.history.state, "", `${address}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): il grafico della seconda domanda e le tabelle. Quando arriva
+// ECharts la pagina si ridisegna, e la tabella dei valori che il grafico scrive nei dettagli prende il
+// bordo che sfuma.
+export function startPage(context: AppContext, data: ExecutionSnapshot): void {
+  const page = createExecutionController(context, data);
+  context.playgrounds.set("execution", page);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
+  page.render();
+  restoreExecutionLocation();
+  void echartsReady().then(() => {
+    page.render();
+  });
 }

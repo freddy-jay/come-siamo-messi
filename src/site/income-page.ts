@@ -19,6 +19,7 @@ import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import type { IncomeSnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato, con le stesse funzioni di
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
@@ -135,7 +136,7 @@ export function createIncomeController(data: IncomeSnapshot): PlaygroundControll
 
 // Senza lo snapshot la ricerca non può rispondere: lo dice nel suo riquadro, invece di restare spenta
 // senza spiegazione. Frasi e barre restano quelle scritte nell'HTML.
-export function showIncomeUnavailable(): void {
+export function showUnavailable(): void {
   const form = document.getElementById("income-search");
   const output = document.getElementById("income-search-result");
   form?.removeAttribute("aria-busy");
@@ -170,4 +171,12 @@ export function restoreIncomeLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (asked !== id) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): le tabelle dei dettagli e la ricerca della classe.
+export function startPage(_context: AppContext, data: IncomeSnapshot): void {
+  const page = createIncomeController(data);
+  page.render();
+  page.bind();
+  restoreIncomeLocation();
 }

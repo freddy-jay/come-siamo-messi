@@ -1,8 +1,8 @@
+import { MAIN_PAGES } from "../src/site/page-start.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { siteSource } from "../scripts/site-modules.ts";
 import { gzipSync } from "node:zlib";
 import { buildExecutionSnapshot } from "../scripts/sync-analyses.ts";
 import { isAnalysesSnapshot, isExecutionSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
@@ -191,10 +191,9 @@ void test("execution.json è il ritaglio di analyses.json che legge /previsto-e-
 });
 
 void test("/previsto-e-speso legge solo execution.json", () => {
-  const app = siteSource();
-  const init = must(/async function initializeExecution[\s\S]*?\n}\n/.exec(app)?.[0], "initializeExecution in app.ts");
-  assert.deepEqual(
-    [...init.matchAll(/"\/data\/([^"]+)"/g)].map(match => match[1]),
-    ["execution.json"]
-  );
+  const entry = must(
+    MAIN_PAGES.find(([id]) => id === "execution"),
+    "execution in page-start.ts"
+  )[1];
+  assert.deepEqual(entry.data, ["/data/execution.json"]);
 });

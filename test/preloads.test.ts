@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { MAIN_PAGES, SIDE_FEATURES, type MainPageId, type SideFeatureId, type StartEntry, startPath } from "../src/site/page-start.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { MAIN_PAGES, SIDE_FEATURES, type MainPageId, type SideFeatureId, type StartEntry, snapshotPaths, startPath } from "../src/site/page-start.ts";
+import { SNAPSHOTS } from "../src/site/snapshots.ts";
+import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
+import { must } from "../src/site/errors.ts";
 import {
   LOADER_END,
   LOADER_START,
@@ -52,50 +55,37 @@ void test("ogni pagina precarica tutti gli snapshot che chiede all'avvio e i mod
   }
 });
 
-// Dove sta il codice che chiede gli snapshot di ogni voce di page-start.ts: una funzione di un
-// file, o il file intero quando la richiesta vive in un modulo a parte. Se una funzione cambia
-// nome il test si ferma qui e chiede di aggiornare questa riga, invece di passare senza guardare.
-const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: string; readonly fn: string | null }>> = {
-  income: { file: "src/site/app.ts", fn: "initializeIncomePage" },
-  pensions: { file: "src/site/app.ts", fn: "initializePensions" },
-  debt: { file: "src/site/app.ts", fn: "initializeDebt" },
-  growth: { file: "src/site/app.ts", fn: "initializeGrowth" },
-  labour: { file: "src/site/app.ts", fn: "initializeLabour" },
-  taxBurden: { file: "src/site/app.ts", fn: "initializeTaxBurden" },
-  europe: { file: "src/site/app.ts", fn: "initializeEurope" },
-  wealth: { file: "src/site/app.ts", fn: "initializeWealth" },
-  inequality: { file: "src/site/app.ts", fn: "initializeInequality" },
-  execution: { file: "src/site/app.ts", fn: "initializeExecution" },
-  regions: { file: "src/site/app.ts", fn: "initializeRegionsPage" },
-  taxes: { file: "src/site/app.ts", fn: "initializeTaxes" },
-  catalog: { file: "src/site/app.ts", fn: "initializeCatalog" },
-  vocabulary: { file: "src/site/app.ts", fn: "initializeVocabulary" },
-  journey: { file: "src/site/app.ts", fn: "initializeJourney" },
-  static: { file: "src/site/app.ts", fn: null },
-  savings: { file: "src/site/app.ts", fn: "initializeSavings" },
-  home: { file: "src/site/app.ts", fn: "initializeHome" },
-  europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" }
-};
-
-function requestedSnapshots(file: string, fn: string): Set<string> {
-  const source = readText(file);
-  const start = source.indexOf(`function ${fn}(`);
-  assert.ok(start >= 0, `${file}: la funzione ${fn} non c'è più, aggiorna SOURCES in test/preloads.test.ts`);
-  // La funzione finisce alla prima graffa chiusa in colonna zero.
-  const end = start + (/\n\}\r?\n/.exec(source.slice(start))?.index ?? source.length);
-  return new Set([...source.slice(start, end).matchAll(/"(\/data\/[\w.-]+\.json)"/g)].map(match => match[1] ?? ""));
-}
-
-function declared(entry: StartEntry): Set<string> {
-  return new Set([...entry.data, ...entry.later].flatMap(path => [startPath(path, "it"), startPath(path, "en")]));
-}
-
-void test("page-start.ts dichiara proprio gli snapshot che il codice di ogni pagina chiede", () => {
-  for (const [id, entry] of [...MAIN_PAGES, ...SIDE_FEATURES]) {
-    const { file, fn } = SOURCES[id];
-    if (fn === null && entry.data.length + entry.later.length === 0) continue;
-    const requested =
-      fn === null ? new Set([...readText(file).matchAll(/"(\/data\/[\w.-]+\.json)"/g)].map(match => match[1] ?? "")) : requestedSnapshots(file, fn);
-    assert.deepEqual(declared(entry), requested, `${id}: page-start.ts e ${file}${fn ? ` (${fn})` : ""} non chiedono gli stessi snapshot`);
+// Gli snapshot di ogni pagina non sono più scritti due volte (in page-start.ts per i precarichi e nella
+// funzione di avvio in app.ts, che questo test leggeva come testo): page-start.ts li dichiara come
+// funzione, il browser la chiama con fetchSnapshot e build-preloads con il registratore snapshotPaths.
+// Restano da controllare due cose: che il registratore veda ogni snapshot chiesto, e che nessun modulo
+// del sito chieda un /data/*.json scritto a mano, fuori da src/site/snapshots.ts.
+void test("snapshotPaths registra ogni snapshot che una pagina chiede all'avvio", () => {
+  const paths = (entry: StartEntry): string[] => entry.data.map(path => startPath(path, "it"));
+  const pages = new Map<MainPageId | SideFeatureId, StartEntry>([...MAIN_PAGES, ...SIDE_FEATURES]);
+  assert.deepEqual(paths(must(pages.get("debt"), "debt")), ["/data/state-account.json", "/data/debt.json", "/data/europe-debt.json"]);
+  // Anche uno snapshot facoltativo, con il suo .catch: l'indice dei prezzi di /ricchezza.
+  assert.deepEqual(paths(must(pages.get("wealth"), "wealth")), ["/data/wealth.json", "/data/inflation.json"]);
+  assert.deepEqual(paths(must(pages.get("static"), "static")), []);
+  for (const [id, entry] of pages) {
+    if (id === "static" || id === "catalog" || id === "vocabulary") continue;
+    assert.ok(entry.data.length > 0, `${id}: nessuno snapshot registrato`);
   }
+  assert.deepEqual(
+    snapshotPaths(get => Promise.all([get(SNAPSHOTS.atlas), get(SNAPSHOTS.irpef)])),
+    [SNAPSHOTS.atlas.path, "/data/irpef.json"]
+  );
+});
+
+void test("solo src/site/snapshots.ts scrive l'indirizzo di uno snapshot", () => {
+  for (const module of siteModules()) {
+    if (module === "snapshots.ts") continue;
+    const source = readSiteModule(module);
+    assert.doesNotMatch(source, /["'`]\/data\/[\w.-]+\.json["'`]/, `${module}: chiedi lo snapshot con SNAPSHOTS (src/site/snapshots.ts)`);
+  }
+});
+
+void test("ogni snapshot di SNAPSHOTS esiste in public/data", () => {
+  for (const spec of Object.values(SNAPSHOTS))
+    for (const lang of ["it", "en"] as const) assert.ok(existsSync(new URL(`public${startPath(spec.path, lang)}`, root)), startPath(spec.path, lang));
 });

@@ -26,7 +26,7 @@ import {
   yearAxisLabel,
   yearLabels
 } from "./chart-theme.ts";
-import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
+import { echartsReady, echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
 import {
   historyFigures,
   historyPanel,
@@ -42,6 +42,7 @@ import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme, type Theme } from "./theme.ts";
 import type { PensionsSnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
 function renderTexts(data: PensionsSnapshot): void {
@@ -329,4 +330,17 @@ export function restorePensionsLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (legacy.length || url.hash.slice(1) !== id) window.history.replaceState(window.history.state, "", `${address}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): il grafico della quota sul PIL e le tabelle, e il grafico di nuovo
+// quando arriva ECharts. I disegni si scoprono dopo l'eventuale salto a un'ancora.
+export function startPage(context: AppContext, data: PensionsSnapshot): void {
+  const page = createPensionsController(data);
+  context.playgrounds.set("pensions", page);
+  page.render();
+  restorePensionsLocation();
+  page.bind();
+  void echartsReady().then(() => {
+    page.render();
+  });
 }

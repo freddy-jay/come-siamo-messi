@@ -24,7 +24,7 @@ import {
   yearAxisLabel,
   yearLabels
 } from "./chart-theme.ts";
-import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
+import { echartsReady, echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
 import {
   inequalityClasses,
   inequalityHeights,
@@ -41,6 +41,7 @@ import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme, type Theme } from "./theme.ts";
 import type { InequalitySnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato, con le stesse
 // funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
@@ -312,4 +313,16 @@ export function restoreInequalityLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (legacyParams || url.hash.slice(1) !== id) window.history.replaceState(window.history.state, "", `${address}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): i grafici e le tabelle, e i grafici di nuovo quando arriva ECharts.
+export function startPage(context: AppContext, data: InequalitySnapshot): void {
+  const page = createInequalityController(data);
+  context.playgrounds.set("inequality", page);
+  page.bind();
+  page.render();
+  restoreInequalityLocation();
+  void echartsReady().then(() => {
+    page.render();
+  });
 }

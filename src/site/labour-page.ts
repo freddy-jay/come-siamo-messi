@@ -28,13 +28,14 @@ import {
   yearLabels
 } from "./chart-theme.ts";
 import { comeVaWords, quarterPeriod } from "./come-va-model.ts";
-import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
+import { echartsReady, echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
 import { labourPanels, labourTables, labourTexts, labourWidths, type LabourLine } from "./labour-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme, type Theme } from "./theme.ts";
 import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
 function renderTexts(data: ComeVaSnapshot): void {
@@ -271,4 +272,18 @@ export function restoreLabourLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (url.search || url.hash.slice(1) !== id) window.history.replaceState(window.history.state, "", `${url.pathname}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): i grafici a linee e le tabelle, e i grafici di nuovo quando arriva
+// ECharts.
+export function startPage(context: AppContext, data: ComeVaSnapshot): void {
+  const page = createLabourController(data);
+  context.playgrounds.set("labour", page);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
+  page.render();
+  restoreLabourLocation();
+  void echartsReady().then(() => {
+    page.render();
+  });
 }

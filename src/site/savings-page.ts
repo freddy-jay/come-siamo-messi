@@ -23,13 +23,14 @@ import {
   yearAxisLabel,
   yearLabels
 } from "./chart-theme.ts";
-import { echartsFailed, type EChartsAxisTooltipParams } from "./echarts.ts";
+import { echartsReady, echartsFailed, type EChartsAxisTooltipParams } from "./echarts.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { realDeposits, type RealDeposits, savingsClasses, savingsHeights, savingsTexts, savingsWidths } from "./savings-model.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { siteTheme } from "./theme.ts";
 import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 function drawHistory(node: HTMLElement, real: RealDeposits, redraw: () => void): void {
   const instance = fittedChart(node, redraw);
@@ -139,4 +140,14 @@ export function createSavingsController(data: WealthSnapshot, inflation: Inflati
       bindReveals(document);
     }
   };
+}
+
+// A dati arrivati (src/site/pages.ts): la linea dei depositi tolta l'inflazione, quando arriva ECharts.
+export function startPage(context: AppContext, [wealth, inflation]: readonly [WealthSnapshot, InflationSnapshot]): void {
+  const page = createSavingsController(wealth, inflation);
+  context.playgrounds.set("savings", page);
+  page.bind();
+  void echartsReady().then(() => {
+    page.render();
+  });
 }
