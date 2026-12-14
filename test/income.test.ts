@@ -116,7 +116,26 @@ void test("il campo: vuoto, testo che non è un importo, separatori della lingua
   assert.deepEqual(parseIncomeInput("-0", "it-IT"), { kind: "value", value: 0 });
   assert.deepEqual(parseIncomeInput("20,000", "en-GB"), { kind: "value", value: 20_000 });
   assert.deepEqual(parseIncomeInput("€20,000.50", "en-GB"), { kind: "value", value: 20_000.5 });
-  assert.deepEqual(parseIncomeInput("20.000", "en-GB"), { kind: "value", value: 20 });
+  // Oltre i centesimi non è un importo in euro, e così si fermano le cifre scritte con i separatori
+  // dell'altra lingua: «40.000» in inglese non diventa quaranta euro, «40,000» in italiano neppure.
+  assert.deepEqual(parseIncomeInput("20.000", "en-GB"), { kind: "invalid", reason: "cents" });
+  assert.deepEqual(parseIncomeInput("40.000", "en-GB"), { kind: "invalid", reason: "cents" });
+  assert.deepEqual(parseIncomeInput("40000,001", "it-IT"), { kind: "invalid", reason: "cents" });
+  assert.deepEqual(parseIncomeInput("40,000", "it-IT"), { kind: "invalid", reason: "cents" });
+  assert.deepEqual(parseIncomeInput("abc", "it-IT"), { kind: "invalid", reason: "format" });
+  assert.deepEqual(parseIncomeInput("40000,01", "it-IT"), { kind: "value", value: 40_000.01 });
+  assert.deepEqual(parseIncomeInput("40000.5", "en-GB"), { kind: "value", value: 40_000.5 });
+  // Gli importi della consegna di revisione si leggono tutti, in tutte e due le lingue.
+  for (const [text, value] of [
+    ["−1500", -1500],
+    ["0", 0],
+    ["40000", 40_000],
+    ["43000", 43_000],
+    ["400000", 400_000]
+  ] as const) {
+    assert.deepEqual(parseIncomeInput(text, "it-IT"), { kind: "value", value }, text);
+    assert.deepEqual(parseIncomeInput(text, "en-GB"), { kind: "value", value }, text);
+  }
 });
 
 void test("ricerca della classe: ogni confine della consegna cade nella classe e nella fascia giuste", async () => {

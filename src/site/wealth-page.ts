@@ -184,7 +184,11 @@ function bindSearch(data: WealthSnapshot): void {
       case "invalid":
         lightCells(null);
         writeSegments([]);
-        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(t`Questo non è un importo: scrivi solo cifre, per esempio 150.000 oppure −5.000.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(
+          parsed.reason === "cents"
+            ? t`Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 150000.`
+            : t`Questo non è un importo: scrivi solo cifre, per esempio 150000 oppure −5000.`
+        )}</p>`;
         return;
       case "value": {
         const result = placementText(t, LOCALE_TAG, data, parsed.value);

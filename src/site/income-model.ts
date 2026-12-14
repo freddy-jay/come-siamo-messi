@@ -20,7 +20,7 @@
 import { must } from "./errors.ts";
 import { INCOME_RANGES, classLimits, locateIncome, rangeClasses, rangeOf, type IncomeBandBounds, type IncomeRange } from "./income-classes.ts";
 import { countBounds, nationalBounds, type CountBounds, type IncomeCounts } from "./income-counts.ts";
-import { classPosition, type ClassPosition } from "./class-position.ts";
+import { classPosition, placeLabels, type ClassPosition } from "./class-position.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
 import { apportion, gridWidths } from "./people-rows.ts";
 import { scaleBarWidth } from "./scale-bars.ts";
@@ -502,6 +502,7 @@ export interface PlacementText {
   // Dove sta la classe fra 100 contribuenti (class-position.ts), con la fascia della prima domanda.
   readonly position: ClassPosition | null;
   readonly band: string;
+  readonly official: string;
   readonly description: string;
 }
 
@@ -528,7 +529,10 @@ export function placementText(t: Translate, locale: string, data: IncomeSnapshot
           bounds: indices => nationalBounds(data, indices),
           known: indices => publishedCount(data, indices)
         });
-  const bandName = range === null ? "" : t`Fascia ${rangeInline(t, words, range)}`;
+  const names =
+    range === null
+      ? { band: "", official: "", description: "" }
+      : placeLabels(t, value => words.integer.format(value), words.money, range, place.band.label);
   const limits: readonly [string, string] | null =
     lower !== null && upper !== null && lower >= 0 && upper > lower ? [t`${words.money(lower)} escluso`, t`${words.money(upper)} incluso`] : null;
   const classes = t`È una delle ${data.bands.length} classi, cioè gruppi di importo, in cui il fisco conta i redditi.`;
@@ -544,7 +548,6 @@ export function placementText(t: Translate, locale: string, data: IncomeSnapshot
     ],
     limits,
     position,
-    band: bandName,
-    description: t`100 contribuenti in ordine di reddito dichiarato: la classe «${place.band.label}» è evidenziata, dentro la ${bandName.toLowerCase()}.`
+    ...names
   };
 }

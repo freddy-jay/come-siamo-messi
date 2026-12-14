@@ -3186,7 +3186,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .crowd-key b { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .crowd-key .is-answer > b { color: var(--primary); }
 .crowd-key.is-pair { max-width: 420px; }
-.crowd-key.is-place { margin-bottom: 16px; }
+/* Nella chiave della classe una cifra può essere «meno di 0,1» o un intervallo: la colonna delle cifre è
+   larga quanto la più lunga, la stessa per le tre righe (subgrid). */
+.crowd-key.is-place { margin-bottom: 16px; grid-template-columns: 14px max-content minmax(0, 1fr); }
+.crowd-key.is-place > li { grid-column: 1 / -1; grid-template-columns: subgrid; }
 .crowd-key.is-pair > li { grid-template-columns: 14px minmax(0, 1fr) 3.4em 3.4em; }
 .crowd-key.is-pair > li.crowd-key-head { color: var(--muted); font-size: 13px; font-weight: 600; }
 .crowd-key.is-pair > li.crowd-key-head > span:nth-child(n + 3) { text-align: right; }
@@ -3213,14 +3216,24 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
 /* Gruppo C: dove sta una classe fra 100 contribuenti (.class-place; src/site/class-position.ts; il risultato
    della ricerca di /redditi e /le-mie-tasse). Una barra in ordine di reddito: classi più basse, la classe
-   (in primario, mai più stretta di un tratto visibile), classi più alte; sopra, la parentesi della fascia. */
+   in primario, classi più alte, ognuna larga quanto i suoi contribuenti anche sotto il pixel; sopra, la
+   parentesi della fascia più ampia; sotto, fuori dalla barra, una freccia al centro della classe con il
+   suo nome ufficiale, così una classe al bordo si trova senza allargarla. I tre colori stanno su tre
+   classi (--tone), che portano la barra e la chiave: il segno della chiave è il colore del suo tratto. */
 .class-place-title { margin: 16px 0 6px; font-size: 14px; font-weight: 700; line-height: 20px; }
 .class-place { max-width: 560px; }
+.class-place-below { --tone: var(--aggregate-grey); }
+.class-place-in { --tone: var(--primary); }
+.class-place-above { --tone: var(--axis-line); }
 .class-place-bar { height: 28px; display: flex; overflow: hidden; border-radius: var(--radius); background: var(--track-fill); }
-.class-place-bar > span { flex: none; }
-.class-place-below { background: var(--aggregate-grey); }
-.class-place-in { min-width: 3px; background: var(--primary); }
-.class-place-above { background: var(--axis-line); }
+.class-place-bar > span { flex: none; background: var(--tone); }
+.class-place-mark { margin: 0; display: flex; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; }
+.class-place-mark > span { flex: none; }
+.class-place-mark > b { min-width: 0; flex: 1 1 auto; padding-top: 10px; position: relative; font-weight: 700; }
+.class-place-mark > b::before { content: ""; width: 0; height: 0; position: absolute; top: 1px; border-right: 6px solid transparent; border-bottom: 8px solid var(--primary); border-left: 6px solid transparent; }
+.class-place-mark.is-start > b::before { left: -6px; }
+.class-place-mark.is-end > b { text-align: right; }
+.class-place-mark.is-end > b::before { right: -6px; }
 .class-range { max-width: 560px; margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .class-range > i { height: 2px; margin: 4px 5px; grid-column: 1 / -1; position: relative; display: block; background: var(--primary); }
 .class-range > i::before, .class-range > i::after { content: ""; width: 10px; height: 10px; position: absolute; top: -4px; box-sizing: border-box; border: 2px solid var(--primary); border-radius: 50%; background: var(--card); }

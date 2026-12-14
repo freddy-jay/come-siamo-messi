@@ -25,7 +25,7 @@ import { numberFormat, type NumberFormat } from "./text.ts";
 import type { IrpefClass, IrpefFigures, IrpefSnapshot, Translate } from "./types.ts";
 import { unitRowWidths } from "./unit-grid.ts";
 import { apportion, gridOffset, gridWidths } from "./people-rows.ts";
-import { classPosition, type ClassPosition } from "./class-position.ts";
+import { classPosition, placeLabels, type ClassPosition } from "./class-position.ts";
 
 // Il gruppo della terza domanda: le due fasce più alte riunite (oltre 50.000 euro), senza dividere
 // nessuna classe MEF.
@@ -434,6 +434,7 @@ export interface TaxPlacementText {
   readonly lines: readonly string[];
   readonly position: ClassPosition | null;
   readonly band: string;
+  readonly official: string;
   readonly description: string;
 }
 
@@ -456,14 +457,14 @@ export function taxPlacementText(t: Translate, locale: string, data: IrpefSnapsh
           bounds: indices => [taxpayers(indices), taxpayers(indices)],
           known: taxpayers
         });
-  const band = range === null ? "" : t`Fascia ${rangeShort(t, words, range).toLowerCase()}`;
+  const names =
+    range === null ? { band: "", official: "", description: "" } : placeLabels(t, value => words.integer.format(value), words.money, range, item.label);
   return {
     label: t`Media di ${classPhrase(t, words.integer, item).toLowerCase()}`,
     title: place.mean === null ? t`L’IRPEF media non si può calcolare` : t`${words.money(place.mean)} di IRPEF`,
     lines: [t`Nel ${data.taxYear} sono ${words.integer.format(item.taxpayers)} persone.`, t`È una media: non è il calcolo della tua imposta.`],
     position,
-    band,
-    description: t`100 contribuenti in ordine di reddito dichiarato: è evidenziata la classe di chi ha un reddito come quello scritto, dentro la ${band.toLowerCase()}.`
+    ...names
   };
 }
 

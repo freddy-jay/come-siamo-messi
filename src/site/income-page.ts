@@ -72,7 +72,11 @@ function bindSearch(data: IncomeSnapshot): void {
         output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
-        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(t`Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(
+          parsed.reason === "cents"
+            ? t`Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 40000.`
+            : t`Questo non è un importo: scrivi solo cifre, per esempio 40000 oppure −1500.`
+        )}</p>`;
         return;
       case "value": {
         const result = placementText(t, LOCALE_TAG, data, parsed.value);
@@ -88,6 +92,7 @@ function bindSearch(data: IncomeSnapshot): void {
             : classPositionMarkup(t, LOCALE_TAG, result.position, {
                 title: t`100 contribuenti, dal reddito dichiarato più basso al più alto`,
                 band: result.band,
+                official: result.official,
                 description: result.description
               });
         output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p>${limits}${position}<ul class="income-search-lines">${result.lines

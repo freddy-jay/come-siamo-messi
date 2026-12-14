@@ -88,8 +88,12 @@ export function rangeOf(value: number): number {
 // Quello che il lettore scrive: niente, un testo che non è un importo, o un importo (anche zero o
 // negativo). Le cifre si leggono con i separatori della lingua della pagina: in italiano «20.000» sono
 // ventimila e la virgola separa i decimali, in inglese il contrario. Il meno può essere il trattino o il
-// meno vero (U+2212); «€» e gli spazi si ignorano.
-export type IncomeInput = { readonly kind: "empty" } | { readonly kind: "invalid" } | { readonly kind: "value"; readonly value: number };
+// meno vero (U+2212); «€» e gli spazi si ignorano. Dopo il separatore dei decimali si arriva ai
+// centesimi: tre cifre o più non sono un importo in euro (reason "cents"), e così si fermano anche le
+// cifre scritte con i separatori dell'altra lingua, «40.000» in inglese o «40,000» in italiano, che
+// altrimenti diventerebbero quaranta euro senza che il lettore se ne accorga.
+export type IncomeInput =
+  { readonly kind: "empty" } | { readonly kind: "invalid"; readonly reason: "format" | "cents" } | { readonly kind: "value"; readonly value: number };
 
 export function parseIncomeInput(text: string, locale: string): IncomeInput {
   const clean = text.replace(/[\s\u00a0\u202f€]/g, "").replace(/[−–]/g, "-");
@@ -100,8 +104,9 @@ export function parseIncomeInput(text: string, locale: string): IncomeInput {
   const escape = (symbol: string): string => `\\${symbol}`;
   const pattern = new RegExp(`^(-?)(\\d{1,3}(?:${escape(group)}\\d{3})+|\\d+)(?:${escape(decimal)}(\\d+))?$`);
   const match = pattern.exec(clean);
-  if (match === null) return { kind: "invalid" };
+  if (match === null) return { kind: "invalid", reason: "format" };
   const [, sign = "", whole = "", fraction] = match;
+  if (fraction !== undefined && fraction.length > 2) return { kind: "invalid", reason: "cents" };
   const value = Number(`${sign}${whole.replaceAll(group, "")}${fraction === undefined ? "" : `.${fraction}`}`);
-  return Number.isFinite(value) ? { kind: "value", value: Object.is(value, -0) ? 0 : value } : { kind: "invalid" };
+  return Number.isFinite(value) ? { kind: "value", value: Object.is(value, -0) ? 0 : value } : { kind: "invalid", reason: "format" };
 }

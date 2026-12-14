@@ -1396,7 +1396,13 @@ export const EN: Readonly<Record<string, string>> = {
   "Comprende i redditi oltre {0}: la classe non ha un limite superiore.": "It contains incomes over {0}: the class has no upper limit.",
   "Comprende i redditi da {0} incluso fino a zero escluso.": "It contains incomes from {0} included up to zero excluded.",
   "Comprende i redditi oltre {0} e fino a {1} incluso.": "It contains incomes over {0} and up to {1} included.",
-  "Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.": "This is not an amount: type digits only, for example 25,000 or −1,500.",
+  "Questo non è un importo: scrivi solo cifre, per esempio 40000 oppure −1500.": "This is not an amount: type digits only, for example 40000 or −1500.",
+  "Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 40000.": "Amounts go down to cents at most, two digits after the decimal point: type for example 40000.",
+  "Questo non è un importo: scrivi solo cifre, per esempio 150000 oppure −5000.": "This is not an amount: type digits only, for example 150000 or −5000.",
+  "Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 150000.": "Amounts go down to cents at most, two digits after the decimal point: type for example 150000.",
+  "Fascia più ampia: {0}": "Wider band: {0}",
+  "Classe ufficiale «{0}»": "Official class “{0}”",
+  "100 contribuenti in ordine di reddito dichiarato: è evidenziata la classe ufficiale «{0}», dentro la fascia più ampia {1}.": "100 taxpayers in order of reported income: the official class “{0}” is highlighted, inside the wider band {1}.",
   "Non è stato possibile caricare le classi MEF: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
     "The MEF classes could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details.",
   // /le-mie-tasse sul modello A2 (src/site/taxes-model.ts, src/site/taxes-page.ts)
@@ -1486,7 +1492,6 @@ export const EN: Readonly<Record<string, string>> = {
   "40% in mezzo (calcolo del portale)": "Middle 40% (portal calculation)",
   "Soglie del patrimonio netto per famiglia pubblicate dalla Banca d’Italia, dal periodo più recente, in euro correnti. Fra p20 e p40 la fonte non pubblica una soglia.":
     "Household net wealth thresholds published by Banca d’Italia, most recent period first, in current euros. Between p20 and p40 the source publishes no threshold.",
-  "Questo non è un importo: scrivi solo cifre, per esempio 150.000 oppure −5.000.": "This is not an amount: type digits only, for example 150,000 or −5,000.",
   "Non è stato possibile caricare le soglie della Banca d’Italia: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
     "Banca d’Italia’s thresholds could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details.",
   "T{0}\u00a0{1}": "Q{0}\u00a0{1}",
@@ -2020,11 +2025,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Su 100 contribuenti {0} nel {1}, hanno dichiarato fino a {2}": "Out of 100 taxpayers {0} in {1}, reported up to {2}",
   "Meno della metà: è l’età con la quota più bassa.": "Fewer than half: the age group with the lowest share.",
   "È l’età con la quota più bassa.": "The age group with the lowest share.",
-  "Fascia {0}": "Band {0}",
   "{0} escluso": "{0} excluded",
   "{0} incluso": "{0} included",
-  "100 contribuenti in ordine di reddito dichiarato: la classe «{0}» è evidenziata, dentro la {1}.":
-    "100 taxpayers in order of reported income: the class “{0}” is highlighted, within the {1}.",
   "100 contribuenti, dal reddito dichiarato più basso al più alto": "100 taxpayers, from the lowest reported income to the highest",
   "Italia, {0}: donne e uomini fra 15 e 64 anni che lavorano": "Italy, {0}: women and men aged 15 to 64 in work",
   "Le donne sono più lontane dall’UE degli uomini.": "Women are further behind the EU than men.",
@@ -2040,8 +2042,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} di IRPEF": "{0} of IRPEF",
   "Media di {0}": "Average for {0}",
   "L’IRPEF media non si può calcolare": "The average IRPEF cannot be calculated",
-  "100 contribuenti in ordine di reddito dichiarato: è evidenziata la classe di chi ha un reddito come quello scritto, dentro la {0}.":
-    "100 taxpayers in order of reported income: the class of those with an income like the one entered is highlighted, within the {0}.",
   "Crescita fra {0} e {1}, tolti gli aumenti dei prezzi": "Growth between {0} and {1}, with price increases removed",
   "Prov. {0}": "Prov. {0}",
   "Entrate meno spese, euro per abitante, {0}": "Revenue minus spending, euros per resident, {0}",

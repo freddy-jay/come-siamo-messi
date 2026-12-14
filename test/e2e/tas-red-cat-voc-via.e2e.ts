@@ -397,7 +397,7 @@ check(run, "TAS-31", "domanda 4: la ricerca dà i limiti della classe MEF, la su
     assert.ok(shown.startsWith(`${plain(expected.label)} ${plain(expected.title)}`), `${text}: «${shown}»`);
     assert.match(shown, /^Media di chi ha dichiarato /, `${text}: la classe detta con i suoi limiti`);
     // La classe evidenziata fra 100 contribuenti, dentro la sua fascia: una parte sola in primario.
-    assert.equal(await page.locator("#tax-search-result .class-place-in").count(), 1, `${text}: la classe nel disegno`);
+    assert.equal(await page.locator("#tax-search-result .class-place-bar .class-place-in").count(), 1, `${text}: la classe nel disegno`);
     assert.equal(plain(await page.locator("#tax-search-result .crowd-bracket b").innerText()), plain(expected.band));
     assert.ok(
       shown.includes(`${numberFormat("it-IT", { maximumFractionDigits: 0 }).format(placeTaxIncome(irpef, parsed.value).item.taxpayers)} persone`),
@@ -694,10 +694,140 @@ check(run, "RED-26", "domanda 3: la ricerca dà la classe MEF giusta a ogni conf
     // L'intervallo della classe, con il limite escluso e quello incluso, e la classe fra 100 contribuenti.
     if (expected.limits === null) assert.equal(await page.locator("#income-search-result .class-range").count(), 0, `${text}: nessun intervallo`);
     else assert.deepEqual((await page.locator("#income-search-result .class-range span").allInnerTexts()).map(plain), expected.limits.map(plain));
-    assert.equal(await page.locator("#income-search-result .class-place-in").count(), expected.position === null ? 0 : 1, `${text}: la classe nel disegno`);
+    assert.equal(
+      await page.locator("#income-search-result .class-place-bar .class-place-in").count(),
+      expected.position === null ? 0 : 1,
+      `${text}: la classe nel disegno`
+    );
     assert.doesNotMatch(shown, /%|su 10|meno di te/, `${text}: nessun percentile`);
   }
 });
+
+// La revisione dell'anteprima (14 dicembre 2026): le due ricerche, sistemate insieme. Per −1.500, 0,
+// 40.000, 43.000 e 400.000 euro: la chiave ha i colori veri dei tre tratti; ogni tratto è largo quanto
+// i suoi contribuenti, senza larghezza minima, e una classe al bordo la indica una freccia fuori dalla
+// barra, al centro della classe; una parte che c'è e arrotonda a zero è «meno di 0,1»; la fascia più
+// ampia e la classe ufficiale hanno due nomi diversi. Un importo oltre i centesimi («40000,001») e le
+// cifre scritte con i separatori dell'altra lingua («40.000» in inglese) si fermano con un esempio
+// senza separatori, «40000», e tolgono il risultato di prima.
+const REVIEW_AMOUNTS = ["−1500", "0", "40000", "43000", "400000"] as const;
+
+async function assertClassPlace(page: Page, result: string, text: string, lang: Lang): Promise<void> {
+  const shape = await page.locator(`${result} .class-place`).evaluate(place => {
+    const box = (node: Element | null): DOMRect => {
+      if (node === null) throw new Error("parte mancante");
+      return node.getBoundingClientRect();
+    };
+    const colour = (selector: string): string => getComputedStyle(place.ownerDocument.querySelector(selector) ?? place).backgroundColor;
+    const root = place.closest("[id$='search-result']");
+    const scope = root === null ? "" : `#${root.id} `;
+    const bar = box(place.querySelector(".class-place-bar"));
+    const inside = place.querySelector(".class-place-bar .class-place-in");
+    const mark = place.querySelector(".class-place-mark");
+    const label = mark?.querySelector("b") ?? null;
+    const arrow = label === null ? null : getComputedStyle(label, "::before");
+    const end = mark?.classList.contains("is-end") === true;
+    const labelBox = box(label);
+    return {
+      parts: ["below", "in", "above"].map(part => ({
+        bar: colour(`${scope}.class-place-bar .class-place-${part}`),
+        key: colour(`${scope}.crowd-key.is-place .class-place-${part} > i`),
+        width: box(place.querySelector(`.class-place-bar .class-place-${part}`)).width,
+        style: ((node: Element | null): string => (node instanceof HTMLElement ? node.style.width : ""))(
+          place.querySelector(`.class-place-bar .class-place-${part}`)
+        )
+      })),
+      minWidth: inside === null ? "" : getComputedStyle(inside).minWidth,
+      barLeft: bar.left,
+      barRight: bar.right,
+      barWidth: bar.width,
+      classCentre: box(inside).left + box(inside).width / 2,
+      arrowCentre: end ? labelBox.right : labelBox.left,
+      arrowHeight: arrow === null ? 0 : Number.parseFloat(arrow.borderBottomWidth),
+      markBelow: labelBox.top >= bar.bottom - 0.5,
+      band: place.querySelector(".crowd-bracket b")?.textContent ?? "",
+      official: label?.textContent ?? ""
+    };
+  });
+  for (const [index, part] of shape.parts.entries()) {
+    assert.equal(part.key, part.bar, `${text}: il segno ${String(index + 1)} della chiave ha il colore del suo tratto`);
+    const share = Number.parseFloat(part.style);
+    assert.ok(Math.abs(part.width - (share / 100) * shape.barWidth) < 0.75, `${text}: il tratto ${String(index + 1)} è largo quanto i suoi contribuenti`);
+  }
+  assert.ok(shape.minWidth === "0px" || shape.minWidth === "auto", `${text}: nessuna larghezza minima sulla classe (${shape.minWidth})`);
+  assert.ok(shape.arrowHeight > 0, `${text}: la freccia c'è`);
+  assert.ok(shape.markBelow, `${text}: la freccia sta sotto la barra, fuori dai dati`);
+  assert.ok(
+    Math.abs(shape.arrowCentre - shape.classCentre) < 1.5,
+    `${text}: la freccia è al centro della classe (${String(shape.arrowCentre)} contro ${String(shape.classCentre)})`
+  );
+  assert.ok(shape.arrowCentre >= shape.barLeft - 0.5 && shape.arrowCentre <= shape.barRight + 0.5, `${text}: la freccia resta sulla barra`);
+  const [bandStart, officialStart] = lang === "it" ? ["Fascia più ampia: ", "Classe ufficiale «"] : ["Wider band: ", "Official class “"];
+  assert.ok(normalizeText(shape.band).startsWith(bandStart), `${text}: «${shape.band}»`);
+  assert.ok(normalizeText(shape.official).startsWith(officialStart), `${text}: «${shape.official}»`);
+  // Le cifre della chiave: una parte con contribuenti non si scrive mai zero.
+  const figures = (await page.locator(`${result} .crowd-key.is-place li b`).allInnerTexts()).map(plain);
+  for (const [index, figure] of figures.entries()) {
+    if (Number.parseFloat(must(shape.parts[index], "parte").style) > 0) assert.notEqual(figure.replace(",", "."), "0.0", `${text}: parte ${String(index + 1)}`);
+  }
+}
+
+for (const [code, path, input, result] of [
+  ["RED-29", INCOME, "#income-amount", "#income-search-result"],
+  ["TAS-34", TAX, "#tax-search-amount", "#tax-search-result"]
+] as const) {
+  for (const lang of LANGS_BOTH) {
+    check(
+      run,
+      code,
+      `la ricerca: chiave con i colori veri, freccia fuori dalla barra, «meno di 0,1», fascia e classe con due nomi, importi ambigui fermati (${lang})`,
+      async ({ open }) => {
+        for (const [width, theme] of [
+          [390, "light"],
+          [320, "dark"]
+        ] as const) {
+          const page = await open(path, { width, height: 900, lang, theme });
+          const field = page.locator(input);
+          for (const amount of REVIEW_AMOUNTS) {
+            await field.fill(lang === "it" ? amount : amount.replace("−", "-"));
+            await field.press("Enter");
+            await settle(page);
+            await assertClassPlace(page, result, `${amount} € a ${String(width)} px`, lang);
+            assert.equal(await field.getAttribute("aria-invalid"), "false");
+          }
+          // L'importo più piccolo: la classe ha contribuenti ma arrotonda a zero su 100.
+          await field.fill("-1500");
+          await field.press("Enter");
+          await settle(page);
+          assert.equal(plain(await page.locator(`${result} .crowd-key.is-place li.is-answer b`).innerText()), lang === "it" ? "meno di 0,1" : "under 0.1");
+          const overflow = await horizontalOverflow(page);
+          assert.equal(overflow.overflows, false, `a ${String(width)} px nessuno scorrimento di lato: ${overflow.offenders.join("; ")}`);
+          // Gli importi ambigui: il risultato di prima se ne va e l'esempio non ha separatori.
+          for (const [typed, message] of lang === "it"
+            ? ([
+                ["40000,001", /^Si arriva al massimo ai centesimi.*per esempio 40000\.$/],
+                ["40,000", /^Si arriva al massimo ai centesimi/]
+              ] as const)
+            : ([
+                ["40.000", /^Amounts go down to cents at most.*for example 40000\.$/],
+                ["40000.001", /^Amounts go down to cents at most/]
+              ] as const)) {
+            await field.fill(typed);
+            await field.press("Enter");
+            await settle(page);
+            assert.match(plain(await page.locator(result).innerText()), message, typed);
+            assert.equal(await field.getAttribute("aria-invalid"), "true", typed);
+            assert.equal(await page.locator(`${result} .class-place`).count(), 0, `${typed}: nessun disegno`);
+          }
+          await field.fill("abc");
+          await field.press("Enter");
+          await settle(page);
+          assert.match(plain(await page.locator(result).innerText()), lang === "it" ? /per esempio 40000 oppure −1500\.$/ : /for example 40000 or −1500\.$/);
+        }
+      }
+    );
+  }
+}
 
 check(run, "RED-27", "i link della pagina di prima portano alle domande nuove", async ({ open }) => {
   const page = await open(`${INCOME}#fonti-redditi`, { width: 1280 });

@@ -348,7 +348,8 @@ void test("la ricerca: ogni confine cade nella classe giusta, con media e contri
       position.bandStart <= position.below.drawn + 1e-9 && position.bandStart + position.bandWidth >= position.below.drawn + position.inside.drawn - 1e-9,
       text
     );
-    assert.ok(result.band.startsWith("Fascia "), result.band);
+    assert.ok(result.band.startsWith("Fascia più ampia: "), result.band);
+    assert.equal(result.official, `Classe ufficiale «${place.item.label}»`, text);
     assert.doesNotMatch(`${result.title} ${body}`, /paghi|dovrai|la tua IRPEF è/, `${text}: nessuna imposta personale`);
   }
   assert.deepEqual(parseIncomeInput("", "it-IT"), { kind: "empty" });
