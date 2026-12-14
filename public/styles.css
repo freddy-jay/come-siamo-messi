@@ -2932,12 +2932,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ratio-pairs { margin-top: 12px; container-type: inline-size; }
 .ratio-blocks.is-paired { --sq: min(64px, calc((100cqw - 3.25rem - 16px) / 8)); max-width: none; margin: 0; display: grid; grid-template-columns: 3.25rem var(--sq) calc(7 * var(--sq)); gap: 8px; align-items: center; }
 .ratio-blocks.is-paired > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 4px; }
-/* I nomi delle due colonne cominciano dove comincia il loro gruppo, su due righe sfalsate, con un filo
-   che scende verso il primo quadrato: il nome del più povero è più largo del suo quadrato, e allineato a
-   destra sporgeva verso il nome del paese (14 dicembre 2026, «not aligned???»). */
-.ratio-key { color: var(--ink-secondary); font-size: 14px; line-height: 20px; grid-template-rows: 20px 20px; row-gap: 0; }
-.ratio-key > span { grid-row: 2; grid-column: 3 / -1; align-self: stretch; padding-left: 6px; border-left: 2px solid var(--ink-secondary); white-space: nowrap; }
-.ratio-key > .ratio-key-base { grid-row: 1 / span 2; grid-column: 2 / -1; }
+/* I nomi dei due gruppi stanno una volta sola, sopra l'Italia, centrati sul loro gruppo come titoli: il
+   più povero sul suo quadrato (su due righe, perché il nome è più largo del quadrato), il più ricco sui
+   quadrati dell'Italia, larghi quanto la loro graffa (14 dicembre 2026: allineato a destra, il nome del
+   più povero sporgeva verso il nome del paese, «not aligned???»). */
+.ratio-key { color: var(--ink-secondary); font-size: 14px; line-height: 20px; align-items: end; }
+.ratio-key > span { grid-column: 3; text-align: center; }
+.ratio-key > .ratio-key-base { grid-column: 2; justify-self: center; width: max(var(--sq), 4.5em); }
 .ratio-blocks.is-paired .ratio-name { margin: 0; }
 .ratio-blocks.is-paired .ratio-track { width: auto; margin: 0; display: flex; align-items: center; container-type: normal; }
 .ratio-blocks.is-paired .ratio-track.is-base .ratio-fill { width: var(--sq); }
