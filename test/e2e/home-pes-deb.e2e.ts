@@ -579,14 +579,19 @@ check(
 check(
   run,
   "DEB-06",
-  "domanda 1: il debito ogni 100 euro prodotti, Italia e UE come due barre sulla stessa scala da zero, la distanza un pezzo della barra dell'Italia e scritta a parole",
+  "domanda 1: il debito ogni 100 euro prodotti, Italia e UE come due barre sulla stessa scala da zero, la distanza un pezzo della barra dell'Italia e scritta a parole, una linea a 100 (un anno di PIL)",
   async ({ open }) => {
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#quanto-debito");
     const euros = (value: number): string => `${num(value, 1)}${NBSP}€`;
-    assert.equal(await textOf(card.locator('[data-lead="debt-stock-value"]')), euros(LATEST_DEBT.gdpShare));
-    assert.equal(await textOf(card.locator('[data-lead="debt-stock-label"]')), `Italia, fine ${LATEST_DEBT.year}: debito ogni 100${NBSP}euro prodotti`);
-    assert.equal(await textOf(card.locator('[data-lead="debt-stock-note"]')), "Il debito di tutti gli enti pubblici, non solo dello Stato.");
+    // Sopra le barre che cosa misurano e di chi è il debito; la cifra dell'Italia sta nella frase
+    // d'apertura e sulla sua barra, non una terza volta nella scheda (revisione del 14 dicembre 2026).
+    assert.equal(
+      await textOf(card.locator('[data-lead="debt-stock-key"]')),
+      `Fine ${LATEST_DEBT.year}, euro di debito ogni 100${NBSP}euro di PIL. Il debito di tutti gli enti pubblici, non solo dello Stato.`
+    );
+    assert.equal(await card.locator(".playground-answer").count(), 0, "la cifra non si ripete nella scheda");
+    assert.equal(await textOf(card.locator('[data-lead="debt-ratio-it-value"]')), euros(LATEST_DEBT.gdpShare));
     const bars = await scaleBarRows(card);
     assert.deepEqual(
       bars.map(bar => bar.name),
@@ -613,7 +618,16 @@ check(
     assert.ok(Math.abs(euBar.fill - share(eu)) <= 0.5, `la barra dell'UE: ${String(euBar.fill)}%`);
     assert.ok(Math.abs(italyBar.fill - share(Math.min(italy, eu))) <= 0.5, `la parte in comune: ${String(italyBar.fill)}%`);
     assert.ok(Math.abs(italyBar.gap - share(Math.abs(italy - eu))) <= 0.5, `la distanza: ${String(italyBar.gap)}%`);
-    assert.equal((await card.locator(".scale-bars").getAttribute("class")) ?? "", italy < eu ? "scale-bars is-pair is-below" : "scale-bars is-pair");
+    assert.equal(
+      (await card.locator(".scale-bars").getAttribute("class")) ?? "",
+      italy < eu ? "scale-bars is-pair is-below has-marks" : "scale-bars is-pair has-marks"
+    );
+    // La linea a 100 attraversa le due barre e ha la sua tacca sulla scala, nello stesso punto.
+    assert.ok(ticks.includes(100), `la tacca a 100 sulla scala: ${ticks.join(", ")}`);
+    const marks = await card.locator(".scale-bar-mark").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().right));
+    const tick = await card.locator(".bar-scale-mark").evaluate(node => node.getBoundingClientRect().right);
+    assert.equal(marks.length, 2, "una linea per barra");
+    for (const right of marks) assert.ok(Math.abs(right - tick) <= 2, `la linea a 100 e la sua tacca: ${String(right)} e ${String(tick)}`);
     assert.ok(italyBar.answer && !euBar.answer, "solo l'Italia in primario");
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
   }
@@ -661,6 +675,39 @@ check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti 
       `${row.year} con ${num(row.gdpShare, 1)}`
     );
 });
+
+check(
+  run,
+  "DEB-28",
+  "domanda 3 sul telefono: le sei pile diventano file di monete coricate, tutte dalla stessa linea a sinistra, lunghe quanto le loro monete",
+  async ({ open }) => {
+    const page = await open(DEB_PATH, { width: 390, height: 844, reducedMotion: "reduce" });
+    const card = page.locator("#chi-lo-detiene");
+    await card.locator(".coin-stacks").scrollIntoViewIfNeeded();
+    assert.equal(await card.locator(".coin-pile:visible").count(), 0, "sul telefono nessuna pila su due righe");
+    const rolls = await card.locator(".coin-roll").evaluateAll(nodes =>
+      nodes.map(node => {
+        const box = node.getBoundingClientRect();
+        return { left: box.left, width: box.width };
+      })
+    );
+    const total = must(
+      debt.compositionTotals.find(row => row.year === LATEST_HOLDERS.year),
+      "totale ufficiale dei detentori"
+    ).euro;
+    const sorted = [...HOLDER_KEYS].sort((left, right) => LATEST_HOLDERS[right] - LATEST_HOLDERS[left]);
+    assert.equal(rolls.length, sorted.length, "una fila per gruppo");
+    const first = must(rolls[0], "prima fila");
+    const coinWidth = first.width / ((LATEST_HOLDERS[must(sorted[0], "gruppo più grande")] / total) * 100);
+    rolls.forEach((roll, index) => {
+      assert.ok(Math.abs(roll.left - first.left) <= 0.5, `fila ${String(index + 1)}: stessa linea di partenza`);
+      const coins = (LATEST_HOLDERS[must(sorted[index], "gruppo")] / total) * 100;
+      assert.ok(Math.abs(roll.width - coins * coinWidth) <= 1, `fila ${String(index + 1)}: ${String(roll.width)} px per ${String(coins)} monete`);
+    });
+    const card390 = await card.evaluate(node => node.getBoundingClientRect().right);
+    assert.ok(Math.max(...rolls.map(roll => roll.left + roll.width)) <= card390, "la fila più lunga sta nella scheda");
+  }
+);
 
 check(
   run,
@@ -731,7 +778,15 @@ check(
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#interessi");
     assert.equal(await textOf(card.locator('[data-lead="debt-interest-value"]')), billions(LATEST_INTEREST.euro));
-    assert.equal(await textOf(card.locator('[data-lead="debt-interest-note"]')), "Di tutti gli enti pubblici, non solo dello Stato.");
+    // Gli interessi sono il costo di un anno, il debito quello accumulato: la nota li mette accanto.
+    const stockAtYear = must(
+      debt.stock.find(row => row.year === LATEST_INTEREST.year),
+      "debito dello stesso anno"
+    );
+    assert.equal(
+      await textOf(card.locator('[data-lead="debt-interest-note"]')),
+      `Pagati da tutti gli enti pubblici, non solo dallo Stato. Il debito accumulato negli anni, a fine ${LATEST_INTEREST.year}: ${billions(stockAtYear.euro)}.`
+    );
     const chart = card.locator("#debt-interest-pa");
     await chart.scrollIntoViewIfNeeded();
     await chart.locator(":is(svg, canvas)").first().waitFor({ state: "attached" });
@@ -742,6 +797,7 @@ check(
     if (breaks.length > 0) assert.ok((await textOf(card.locator('[data-lead="debt-interest-break"]'))).includes(breaks.join(", ")));
     const note = await textOf(card.locator('[data-lead="debt-interest-state"]'));
     assert.ok(note.includes(billions(LATEST_STATE_INTEREST.actual.interestSpending)), note);
+    assert.match(note, /^Un altro perimetro: /);
     assert.match(note, /non un pagamento/);
     assert.match(note, /non si sottraggono/);
     const difference = billions(LATEST_STATE_INTEREST.actual.interestSpending - LATEST_INTEREST.euro);

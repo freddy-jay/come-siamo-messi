@@ -3035,6 +3035,41 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 }
 @keyframes journey-split { from { opacity: 1; } to { opacity: 0; } }
 
+/* Gruppo B (/debito-pubblico, /pensioni), 14 dicembre 2026.
+   Le linee di riferimento sulle due barre (.scale-bars.has-marks): la barra dell'Italia resta piena fino
+   in fondo, senza il taglio bianco che sembrava separare due prestatori, e dove finisce la barra dell'UE
+   la attraversa una linea tratteggiata che scende fino alla frase della distanza («55,2 € in più
+   dell'UE»). Una seconda linea, piena e a due toni perché si veda sul pieno e sul vuoto, segna 100 su
+   tutte e due le barre e sulla scala: lì il debito è pari a un anno di PIL. Le posizioni sono larghezze
+   (data-lead-width), come le barre. */
+.scale-bars.has-marks:not(.is-below) .scale-bar-gap { border-left: 0; background: linear-gradient(var(--card) 60%, transparent 0) 0 0 / 2px 6px repeat-y, var(--primary); }
+.scale-bars.has-marks:not(.is-below) .scale-bar-note > b { padding: 2px 0 0 6px; border-left: 2px dashed var(--primary); }
+.scale-bar-mark { position: absolute; top: 0; bottom: 0; left: 0; border-right: 2px solid var(--card); box-shadow: 2px 0 0 var(--ink); pointer-events: none; }
+.chart-scale .bar-scale.has-mark { position: relative; }
+.chart-scale .bar-scale.has-mark > .bar-scale-mark:not(:first-child) { position: absolute; top: 8px; left: 0; text-align: right; }
+.chart-scale .bar-scale.has-mark > .bar-scale-mark > b { display: inline-block; transform: translateX(50%); color: var(--ink); font-weight: 700; }
+.chart-scale .bar-scale.has-mark > .bar-scale-mark:not(:first-child)::before { left: auto; right: -1px; height: 7px; border-left-width: 2px; border-left-color: var(--ink); }
+
+/* Chi detiene il debito, sul telefono (.coin-stacks.has-rolls): sei pile su due righe avevano due linee
+   di base, e il confronto fra la prima e la quarta non si poteva fare a occhio. Sotto i 768px ogni gruppo
+   è una pila coricata, tutte da sinistra sulla stessa linea: nome e cifra sopra, la pila sotto, lunga
+   quante sono le sue monete (una per euro ogni 100 di debito, separate da un solco come nelle pile; la
+   frazione è una moneta tagliata).
+   La moneta è larga un quarantesimo del disegno (ROLL_COINS in src/site/debt-model.ts). Dal computer le
+   sei pile stanno su una riga sola e restano pile. */
+.coin-roll { display: none; }
+/* /pensioni, le parti del totale: cinque barre sulla scala da 0 a 100 euro, che dal computer non si
+   allungano su tutta la scheda (la quinta, 0,6 €, resta comunque visibile). */
+#composizione :is(.scale-bars, .chart-scale) { max-width: 760px; }
+@media (max-width: 767px) {
+  .coin-stacks.has-rolls { container-type: inline-size; grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding-left: 0; border-left: 2px solid var(--axis-line); }
+  .coin-stacks.has-rolls > .coin-stack { --coin-w: calc(100cqw / 40); grid-row: auto; grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "name count" "roll roll"; column-gap: 8px; row-gap: 4px; justify-items: start; align-items: baseline; padding: 0; text-align: left; }
+  .coin-stacks.has-rolls .coin-pile { display: none; }
+  .coin-stacks.has-rolls .coin-name { grid-area: name; margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; }
+  .coin-stacks.has-rolls .coin-count { grid-area: count; margin: 0; font-size: 14px; line-height: 20px; }
+  .coin-stacks.has-rolls .coin-roll { grid-area: roll; display: block; max-width: 100%; height: 24px; border-radius: 0 4px 4px 0 / 0 12px 12px 0; background: repeating-linear-gradient(90deg, var(--coin-fill) 0 calc(var(--coin-w) - 1px), var(--coin-line) 0 var(--coin-w)); }
+}
+
 /* Cento persone divise in gruppi, come figure che si contano (.crowd-groups; src/site/people-rows.ts;
    /redditi): ogni gruppo ha la sua riga, cifra e parole, e sotto tante figure quante sono le sue persone
    su 100, venti per riga. Le figure sono una maschera che si ripete ogni ventesimo della riga (5cqw di
@@ -3144,6 +3179,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   [data-reveal="in"] .coin-stack:nth-child(4) .coin-pile { animation-delay: calc(3 * var(--reveal-step)); }
   [data-reveal="in"] .coin-stack:nth-child(5) .coin-pile { animation-delay: calc(4 * var(--reveal-step)); }
   [data-reveal="in"] .coin-stack:nth-child(6) .coin-pile { animation-delay: calc(5 * var(--reveal-step)); }
+  /* Gruppo B: sul telefono le file di monete del debito entrano da sinistra, tutte insieme. */
+  [data-reveal="pending"] .coin-roll { clip-path: inset(0 100% 0 0); }
+  [data-reveal="in"] .coin-roll { animation: bar-reveal var(--reveal) var(--ease-out) both; }
   /* Lo scontrino è testo: resta fermo e leggibile da subito. Crescono solo le barrette, insieme. */
   .receipt[data-reveal="pending"] .receipt-bar { clip-path: inset(0 100% 0 0); }
   .receipt[data-reveal="in"] .receipt-bar { animation: bar-reveal var(--reveal) var(--ease-out) both; }

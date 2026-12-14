@@ -32,7 +32,6 @@ import {
   peopleFigures,
   peopleFlagNote,
   pensionsClasses,
-  pensionsHeights,
   pensionsTables,
   pensionsTexts,
   pensionsWidths,
@@ -288,7 +287,10 @@ void test("beneficiari per 100 occupati: i casi 2024 della consegna, stesso anno
   assert.equal(texts["pens-people-value"], "68,3");
   // Accanto alla cifra, in parole di tutti i giorni: il rapporto è un calcolo del portale e non parla
   // di finanziamento. Che i due conteggi possano contare la stessa persona lo dicono i dettagli.
-  assert.equal(texts["pens-people-note"], "Numero calcolato da questo sito. Non dice chi paga le pensioni.");
+  assert.equal(
+    texts["pens-people-note"],
+    "Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni."
+  );
   for (const index of [1, 2, 3, 4]) assert.match(must(texts[`pens-people-${String(index)}-value`], "la cifra del paese"), /^[\d,]+\u00a0pensionati$/);
   // Le note di Eurostat dell'anno stanno in cima ai dettagli della scheda, per esteso: senza, il
   // confronto fra paesi sembrerebbe fra dati omogenei. Le definizioni dei due conteggi le seguono.
@@ -387,7 +389,9 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
       `^Nel ${latest.year} in Italia si spendono in pensioni ${(spending.total / 1e9).toFixed(1).replace(".", ",")}\u00a0miliardi di euro: ${two(latest.italy)}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno \\(il PIL\\)\\. Nell’Unione europea \\(UE\\) ${two(latest.eu27)}\u00a0euro`
     )
   );
-  assert.equal(texts["pens-weight-value"], `${two(latest.italy)}\u00a0€`);
+  // Sopra le due barre che cosa misurano, non una terza volta la cifra dell'Italia.
+  assert.equal(texts["pens-weight-key"], `${latest.year}: euro in pensioni ogni 100\u00a0euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.`);
+  assert.equal(texts["pens-weight-it-value"], `${two(latest.italy)}\u00a0€`);
   assert.equal(texts["pens-weight-eu-value"], `${two(latest.eu27)}\u00a0€`);
 
   const history = must(historyFigures(data), "la storia");
@@ -405,8 +409,8 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   // I flag di Eurostat detti a parole accanto alla cifra: «provvisorio» è «può ancora cambiare».
   assert.match(must(texts["pens-mix-note"], "i flag"), /Dati che possono ancora cambiare\.$/);
   assert.match(must(texts["pens-mix-sum-note"], "la somma nei dettagli"), /Le 6 categorie disponibili sommano il totale/);
-  // Le pile: la più grande è la categoria più grande, e tutte insieme sono la somma pubblicata; la
-  // cifra scritta come risposta sono le sue monete, la parte su 100 del totale ufficiale, detta calcolo.
+  // Le parti: la più grande è la categoria più grande, e tutte insieme sono la somma pubblicata; la
+  // cifra scritta come risposta sono i suoi euro ogni 100 del totale ufficiale, detta calcolo.
   const piles = must(mixPiles(mix), "le pile");
   assert.deepEqual(must(piles[0], "la pila più grande").keys, ["oldAge"]);
   assert.equal(
@@ -417,17 +421,18 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   assert.ok(piles.length <= MIX_PILES);
   assert.ok(!piles.some(pile => pile.keys.includes("partial")), "una categoria non pubblicata non ha pila");
   assert.equal(texts["pens-mix-value"], `${((must(mix.values.oldAge, "vecchiaia") / mix.total) * 100).toFixed(1).replace(".", ",")}\u00a0€`);
-  assert.equal(texts["pens-pile-1-value"], texts["pens-mix-value"], "sopra la pila la stessa cifra della risposta");
+  assert.equal(texts["pens-mix-1-value"], texts["pens-mix-value"], "accanto alla barra la stessa cifra della risposta");
   assert.match(must(texts["pens-mix-note"], "la frase"), /^ogni 100\u00a0euro di pensioni\. Calcolo di questo sito: [\d,]+\u00a0miliardi di euro su [\d,]+\./);
-  // Le pile portano il nome di chi riceve la pensione, non la parola della fonte: nessuna glossa
+  // Le barre portano il nome di chi riceve la pensione, non la parola della fonte: nessuna glossa
   // sotto il disegno. Il nome ufficiale resta nella tabella dei dettagli, con il codice di Eurostat.
-  assert.equal(texts["pens-pile-1-name"], "A chi ha raggiunto l’età della pensione");
-  assert.equal(texts["pens-pile-2-name"], "Ai familiari di chi è morto");
+  assert.equal(texts["pens-mix-1-name"], "A chi ha raggiunto l’età della pensione");
+  assert.equal(texts["pens-mix-2-name"], "Ai familiari di chi è morto");
   const official = must(pensionsTables(IT, "it-IT", data), "le tabelle").mix.rows.map(row => row[0]);
   for (const name of ["Vecchiaia (OLD)", "Superstiti (SRV)", "Pensioni anticipate (AOLD)"]) assert.ok(official.includes(name), `nei dettagli: ${name}`);
-  const heights = must(pensionsHeights(data), "le altezze");
-  const coins = Object.values(heights).reduce((sum, height) => sum + Number(must(/^calc\(([\d.]+) \* var\(--coin\)\)$/.exec(height)?.[1], height)), 0);
-  assert.ok(Math.abs(coins - 100) < 0.05, `le sei categorie formano il totale: cento monete in tutto, ${String(coins)}`);
+  // Le barre stanno sulla scala da 0 a 100 euro di pensioni, senza minimo: la loro somma è il totale.
+  const mixWidths = must(pensionsWidths(data), "le larghezze");
+  const euros = [1, 2, 3, 4, 5].reduce((sum, index) => sum + Number.parseFloat(must(mixWidths[`pens-mix-${String(index)}-fill`], "barra")), 0);
+  assert.ok(Math.abs(euros - 100) < 0.3, `le sei categorie formano il totale: 100 euro in tutto, ${String(euros)}`);
   // La distanza della prima domanda: il tratto comincia al punto più basso e arriva al più alto.
   const drawn = must(pensionsWidths(data), "le larghezze");
   const at = (key: string): number => Number.parseFloat(must(drawn[key], key));
@@ -436,7 +441,7 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   assert.ok(weight.italy > weight.eu, "l'Italia sopra l'UE");
   assert.equal(at("pens-weight-gap-start"), at("pens-weight-eu"));
   assert.ok(at("pens-weight-gap") > 0 && at("pens-weight-gap-start") + at("pens-weight-gap") <= 100);
-  assert.equal(must(pensionsClasses(data), "le classi")["pens-weight-strip"], "scale-bars is-pair");
+  assert.equal(must(pensionsClasses(data), "le classi")["pens-weight-strip"], "scale-bars is-pair has-marks");
   // La cifra sotto la barra dell'Italia: la differenza fra le due quote pubblicate, a parole.
   assert.equal(texts["pens-weight-gap-value"], `${(weight.italy - weight.eu).toFixed(2).replace(".", ",")}\u00a0€ in più dell’UE`);
 
@@ -455,11 +460,8 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
 
   // Nessuna causa: le frasi dicono che cosa fanno i dati.
   for (const [key, text] of Object.entries(texts)) assert.doesNotMatch(text, /perché|a causa|per colpa|grazie a|covid|pandemi|crisi|riforma/i, key);
-  // Le larghezze stanno fra 0 e 100, e così le monete di ogni pila.
-  for (const [key, width] of [
-    ...Object.entries(must(pensionsWidths(data), "le larghezze")),
-    ...Object.entries(heights).map(([name, height]) => [name, height.replace(/^calc\(/, "")] as const)
-  ]) {
+  // Le larghezze stanno fra 0 e 100.
+  for (const [key, width] of Object.entries(must(pensionsWidths(data), "le larghezze"))) {
     const value = Number.parseFloat(width);
     assert.ok(value >= 0 && value <= 100, `${key}: ${width}`);
   }
@@ -560,10 +562,10 @@ void test("la pagina delle pensioni apre con la risposta e segue le quattro doma
     // «Il dato parla da sé»: una forma diversa per ogni domanda, nell'ordine,
     // e nessuna barra orizzontale nelle quattro domande (restano solo in «Altre domande»).
     const thread = html.slice(html.indexOf('id="peso"'), html.indexOf('id="pensioni-altre"'));
-    const forms = ['class="scale-bars is-pair"', 'id="pensions-history-chart"', 'class="coin-stacks is-tall"', 'class="scale-bars is-share is-tight"'].map(
+    const forms = ['class="scale-bars is-pair', 'id="pensions-history-chart"', 'class="scale-bars is-tight"', 'class="scale-bars is-share is-tight"'].map(
       mark => thread.indexOf(mark)
     );
-    assert.ok(!forms.includes(-1), `${page}: due barre, una linea, pile di monete, una barra per paese`);
+    assert.ok(!forms.includes(-1), `${page}: due barre, una linea, una barra per parte, una barra per paese`);
     assert.deepEqual(
       forms,
       [...forms].sort((left, right) => left - right),
@@ -575,8 +577,16 @@ void test("la pagina delle pensioni apre con la risposta e segue le quattro doma
     assert.equal(thread.split('class="card-callout"').length - 1, 0, `${page}: nessuna avvertenza in vista nelle quattro domande`);
     assert.ok(thread.split('class="card-details"').length - 1 >= 4, `${page}: i dettagli in ogni scheda`);
     assert.match(thread, /<b data-lead="pens-weight-gap-value">[^<]*\d[^<]*<\/b>/, `${page}: la distanza ha la sua cifra sotto la barra dell'Italia`);
-    assert.match(thread, /class="unit-key">[^<]*100[^<]*<\/p>\s*<ol class="coin-stacks is-tall"/, `${page}: sopra le pile, che cosa vale una moneta`);
-    assert.equal(thread.split('class="coin-pile"').length - 1, MIX_PILES, `${page}: cinque pile`);
+    // Dal 14 dicembre 2026 le parti del totale sono barre da zero su una scala da 0 a 100 euro di
+    // pensioni: una faccia di moneta intera in cima a ogni pila faceva sembrare grande 0,6 €.
+    assert.equal(thread.split('data-lead-width="pens-mix-').length - 1, MIX_PILES, `${page}: cinque barre per le parti`);
+    assert.doesNotMatch(thread, /class="coin-stacks/, `${page}: nessuna pila di monete`);
+    assert.match(thread, /class="unit-key" data-lead="pens-weight-key">[^<]*100[^<]*<\/p>/, `${page}: sopra le due barre, che cosa misurano`);
+    assert.doesNotMatch(
+      thread.slice(0, thread.indexOf('id="storia"')),
+      /class="playground-answer"/,
+      `${page}: la prima scheda non ripete la cifra della frase d'apertura`
+    );
     assert.doesNotMatch(thread, /treemap/, `${page}: nessun riquadro di tasselli`);
     assert.equal(thread.split('data-lead-width="pens-people-').length - 1, 4, `${page}: una barra per paese, sulla stessa scala`);
     assert.equal(thread.split('class="unit-grid"').length - 1, 0, `${page}: nessun riquadro di quadratini`);
@@ -660,31 +670,30 @@ void test("i tasselli della composizione seguono gli importi pubblicati, e il fi
     receipts: [{ year: 2024, total: 100, contributions: 45, generalGovernment: 50, other: 5 }]
   };
   const widths = must(pensionsWidths(example), "larghezze");
-  const heights = must(pensionsHeights(example), "altezze");
   const classes = must(pensionsClasses(example), "classi");
   const texts = must(pensionsTexts(IT, "it-IT", example), "testi");
-  // Cento monete: 40 alla categoria più grande, poi 20, 15 e 10; le ultime due categorie (10 + 5)
+  // Cento euro: 40 alla categoria più grande, poi 20, 15 e 10; le ultime due categorie (10 + 5)
   // stanno insieme in «Altre pensioni».
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(index => heights[`pens-pile-${String(index)}`]),
-    [40, 20, 15, 10, 15].map(coins => `calc(${String(coins)} * var(--coin))`)
+    [1, 2, 3, 4, 5].map(index => widths[`pens-mix-${String(index)}-fill`]),
+    ["40%", "20%", "15%", "10%", "15%"]
   );
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(index => texts[`pens-pile-${String(index)}-name`]),
+    [1, 2, 3, 4, 5].map(index => texts[`pens-mix-${String(index)}-name`]),
     ["A chi ha raggiunto l’età della pensione", "Ai familiari di chi è morto", "A chi va in pensione prima dell’età", "Invalidità", "Altre pensioni"]
   );
   assert.equal(texts["pens-mix-value"], "40,0\u00a0€");
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(index => classes[`pens-pile-${String(index)}`]),
-    ["coin-stack is-answer", "coin-stack", "coin-stack", "coin-stack", "coin-stack"]
+    [1, 2, 3, 4, 5].map(index => classes[`pens-mix-${String(index)}`]),
+    ["scale-bar is-answer", "scale-bar", "scale-bar", "scale-bar", "scale-bar"]
   );
   assert.equal(widths["pens-funding-total"], "100%");
   assert.equal(widths["pens-funding-gap-1"], "55%");
   assert.equal(widths["pens-funding-gap-2"], "5%");
   assert.equal(widths["pens-funding-gap-3"], "0%");
 
-  // Meno categorie pubblicate: le pile che non ci sono restano nascoste. Se la somma pubblicata non
-  // arriva al totale, le pile hanno meno di 100 monete e i dettagli dicono la differenza: non si spalma.
+  // Meno categorie pubblicate: le barre che non ci sono restano nascoste. Se la somma pubblicata non
+  // arriva al totale, le barre sommano meno di 100 euro e i dettagli dicono la differenza: non si spalma.
   const sparse: PensionsSnapshot = {
     ...example,
     expenditure: [
@@ -701,18 +710,18 @@ void test("i tasselli della composizione seguono gli importi pubblicati, e il fi
       }
     ]
   };
-  const sparseHeights = must(pensionsHeights(sparse), "altezze");
+  const sparseWidths = must(pensionsWidths(sparse), "larghezze");
   const sparseClasses = must(pensionsClasses(sparse), "classi");
   const sparseTexts = must(pensionsTexts(IT, "it-IT", sparse), "testi");
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(index => sparseHeights[`pens-pile-${String(index)}`]),
-    [60, 27, 3, 0, 0].map(coins => `calc(${String(coins)} * var(--coin))`),
-    "60, 27 e 3 monete: le 10 che mancano al totale non vanno a nessuna pila"
+    [1, 2, 3, 4, 5].map(index => sparseWidths[`pens-mix-${String(index)}-fill`]),
+    ["60%", "27%", "3%", "0%", "0%"],
+    "60, 27 e 3 euro: i 10 che mancano al totale non vanno a nessuna barra"
   );
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(index => sparseClasses[`pens-pile-${String(index)}`]),
-    ["coin-stack is-answer", "coin-stack", "coin-stack", "coin-stack is-missing-row", "coin-stack is-missing-row"]
+    [1, 2, 3, 4, 5].map(index => sparseClasses[`pens-mix-${String(index)}`]),
+    ["scale-bar is-answer", "scale-bar", "scale-bar", "scale-bar is-missing-row", "scale-bar is-missing-row"]
   );
   assert.match(must(sparseTexts["pens-mix-sum-note"], "la differenza"), /La differenza fra il totale e la somma degli importi pubblicati è /);
-  assert.equal(sparseTexts["pens-pile-4-name"], "");
+  assert.equal(sparseTexts["pens-mix-4-name"], "");
 });

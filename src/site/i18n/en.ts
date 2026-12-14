@@ -93,8 +93,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The items are shown as a comparison: they do not form a positive composition of the total. Displayed amounts are rounded.",
   "Totale e componenti": "Total and components",
   "Totale e confronto per voce": "Total and comparison by item",
-  "Il solo Stato centrale autorizza {0} per interessi e altri oneri finanziari nel {1}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.":
-    "The central State alone authorises {0} for interest and other financial charges in {1}: a final appropriation, not a payment. Eurostat covers all public bodies, using different rules: the two figures cannot be subtracted.",
 
   "Alcuni dettagli non sono disponibili perché il file MEF contiene importi mancanti. I totali pubblicati restano disponibili; le lacune sono indicate nel file del portale e non valgono zero.":
     "Some breakdowns are unavailable because the MEF file has missing amounts. Published totals remain available; gaps are marked in the portal’s file and are not zero.",
@@ -1673,14 +1671,12 @@ export const EN: Readonly<Record<string, string>> = {
   "A chi va in pensione prima dell’età": "To people who retire before that age",
   "La parte più grande delle pensioni, {0}": "The largest part of pensions, {0}",
   "Italia, {0}: pensionati ogni 100 persone che lavorano": "Italy, {0}: pensioners per 100 people in work",
-  "Numero calcolato da questo sito. Non dice chi paga le pensioni.": "Number calculated by this site. It does not say who pays for pensions.",
   "{0}\u00a0pensionati": "{0}\u00a0pensioners",
   ", dato che può ancora cambiare": ", a figure that can still change",
   "{0}: ": "{0}, that is ",
   euro: "euros",
   "Nel {0} in Italia si spendono in pensioni {1}{2} ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) {3}{4}.":
     "In {0} Italy’s pension spending is {1}{2} per 100\u00a0euros the country produces in a year (its GDP). In the European Union (EU), {3}{4}.",
-  "Italia, {0}: in pensioni ogni 100\u00a0euro prodotti": "Italy, {0}: on pensions per 100\u00a0euros produced",
   "Italia, in pensioni ogni 100\u00a0euro prodotti: dal {0} al {1}": "Italy, on pensions per 100\u00a0euros produced: from {0} to {1}",
   "Da {0} a {1}, ogni 100\u00a0euro prodotti dal paese: la differenza è un calcolo del portale.":
     "From {0} to {1}, per 100\u00a0euros the country produces: the difference is a portal calculation.",
@@ -1688,21 +1684,29 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} Eurostat segnala un’interruzione di serie (b): i valori prima e dopo non sono del tutto confrontabili.":
     "In {0} Eurostat flags a break in the series (b): the values before and after are not fully comparable.",
   "Da {0} a {1} €": "From €{0} to €{1}",
-  "Di tutti gli enti pubblici, non solo dello Stato.": "Of all public bodies, not only the State.",
   "{0}: {1}{2} € in un anno": "{0}: {1}€{2} in one year",
   "Nota sul grafico: dal {0} al {1} il debito ogni 100 euro prodotti sale di {2} euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} debt per 100 euros produced rises by {2} euros, the largest change between two years of the series (a portal calculation).",
   "Nota sul grafico: dal {0} al {1} il debito ogni 100 euro prodotti scende di {2} euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} debt per 100 euros produced falls by {2} euros, the largest change between two years of the series (a portal calculation).",
-  "Italia, fine {0}: debito ogni 100 euro prodotti": "Italy, end of {0}: debt per 100 euros produced",
-  "Il debito di tutti gli enti pubblici, non solo dello Stato.": "The debt of all public bodies, not only the State.",
   "Italia, debito ogni 100 euro prodotti: dal {0} al {1}": "Italy, debt per 100 euros produced: from {0} to {1}",
   "Debito pubblico italiano a fine anno, dal {0} al {1} (Eurostat): in miliardi di euro di ogni anno e in euro ogni 100 euro di PIL.":
     "Italy’s public debt at year end, from {0} to {1} (Eurostat): in billions of euros of each year and in euros per 100 euros of GDP.",
   "Ogni 100 € di PIL": "Per €100 of GDP",
   "{0}: la parte più grande del debito, fine {1}": "{0}: the largest part of the debt, end of {1}",
   "Altri detentori": "Other holders",
-  "Interessi sul debito nel {0}": "Interest on the debt in {0}",
+  "Fine {0}, euro di debito ogni 100 euro di PIL. Il debito di tutti gli enti pubblici, non solo dello Stato.":
+    "End of {0}, euros of debt per 100 euros of GDP. The debt of all public bodies, not only the State.",
+  "Pagati da tutti gli enti pubblici, non solo dallo Stato.": "Paid by all public bodies, not only the State.",
+  "Il debito accumulato negli anni, a fine {0}: {1}.": "The debt built up over the years, at the end of {0}: {1}.",
+  "Interessi di un anno, {0}": "Interest for one year, {0}",
+  "Un altro perimetro: il solo Stato centrale autorizza {0} per interessi e altri oneri finanziari nel {1}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.":
+    "A different scope: the central State alone authorises {0} for interest and other financial charges in {1}: it is a final forecast, not a payment. Eurostat instead counts all public bodies, with different rules: the two figures are not subtracted from each other.",
+  "{0}: euro in pensioni ogni 100 euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.":
+    "{0}: euros on pensions per 100 euros of GDP. All pensions, not only those paid by the State.",
+  "Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni.":
+    "Number calculated by this site. Pensioners and workers are counted separately: someone who receives a pension may also work. It does not say who pays for pensions.",
+  "{0}: dati dal {1}": "{0}: data from {1}",
   "Debito pubblico ogni 100 euro di PIL, anno per anno": "Public debt per 100 euros of GDP, year by year",
   "Debito ogni 100 € prodotti": "Debt per €100 produced",
   "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":

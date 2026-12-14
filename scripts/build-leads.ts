@@ -64,7 +64,7 @@ import {
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
-import { pensionsClasses, pensionsHeights, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
+import { pensionsClasses, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
 import { incomeClasses, incomeHeights, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
@@ -294,7 +294,6 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 // data-lead-height="<nome>" seguito da style="height:…".
 export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeHeights),
-  ...pensionsLeads((_t, _locale, data) => pensionsHeights(data)),
   ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
   ...comeVaLeads((_t, _locale, data) => labourHeights(data)),
   ...comeVaLeads((_t, _locale, data) => growthHeights(data)),

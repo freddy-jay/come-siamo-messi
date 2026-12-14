@@ -20,11 +20,9 @@ import type { ComeVaSnapshot, Government, PensionsSnapshot, Translate } from "..
 import {
   LANGS,
   THEMES,
-  assertCoinPiles,
   assertPairBars,
   assertRankColumns,
   check,
-  coinPilesShape,
   crowdGroupsShape,
   firstScreen,
   horizontalOverflow,
@@ -240,16 +238,18 @@ check(
     const card = page.locator("#peso");
     const italy = must(PEN_WEIGHT.italy, "Italia");
     const eu = must(PEN_WEIGHT.eu27, "UE-27");
-    // La quota del PIL è detta in euro ogni 100 euro prodotti: la stessa cifra che Eurostat pubblica in %.
-    assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${FORMATS.it.two.format(italy)} €`);
-    assert.match(norm(await card.locator(".playground-answer span").innerText()), new RegExp(String(PEN_WEIGHT.year)));
-    assert.match(norm(await card.locator(".playground-answer span").innerText()), /in pensioni ogni 100 euro prodotti$/);
+    // La quota del PIL è detta in euro ogni 100 euro di PIL, sopra le due barre, con l'anno e il limite:
+    // la cifra dell'Italia sta nella frase d'apertura e sulla sua barra, non una terza volta nella scheda.
     assert.equal(
-      norm(await card.locator(".playground-answer small").innerText()),
-      "Tutte le pensioni, non solo quelle pagate dallo Stato.",
+      norm(await card.locator(".unit-key").innerText()),
+      `${String(PEN_WEIGHT.year)}: euro in pensioni ogni 100 euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.`,
       "il limite si legge senza aprire nulla"
     );
-    assert.equal(await card.locator(".scale-bars").getAttribute("class"), italy < eu ? "scale-bars is-pair is-below" : "scale-bars is-pair");
+    assert.equal(await card.locator(".playground-answer").count(), 0, "la cifra non si ripete nella scheda");
+    assert.equal(
+      await card.locator(".scale-bars").getAttribute("class"),
+      italy < eu ? "scale-bars is-pair is-below has-marks" : "scale-bars is-pair has-marks"
+    );
     const rows = await scaleBarRows(card);
     assert.deepEqual(
       rows.map(row => norm(row.name)),
@@ -339,7 +339,7 @@ check(
 check(
   run,
   "PEN-38",
-  "/pensioni: domanda 3, le categorie pubblicate come pile di monete, 100 in tutto, i mancanti e gli importi completi nei dettagli",
+  "/pensioni: domanda 3, le categorie pubblicate come barre da zero su una scala da 0 a 100 euro di pensioni, dalla più grande, i mancanti e gli importi completi nei dettagli",
   async ({ open }) => {
     const page = await open(PEN_PATH, { width: 1280, height: 900 });
     const card = page.locator("#composizione");
@@ -347,8 +347,9 @@ check(
     const parts = SPENDING_CATEGORIES.flatMap(key => (row[key] === null ? [] : [row[key]])).sort((left, right) => right - left);
     const covered = parts.reduce<number>((sum, value) => sum + value, 0);
     const lead = must(parts[0], "la categoria più grande");
-    const coins = (value: number): string => `${FORMATS.it.one.format((value / row.total) * 100)} €`;
-    assert.equal(norm(await card.locator(".playground-answer b").innerText()), coins(lead));
+    const perHundred = (value: number): number => (value / Math.max(row.total, covered)) * 100;
+    const euros = (value: number): string => `${FORMATS.it.one.format(perHundred(value))} €`;
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), euros(lead));
     assert.equal(norm(await card.locator(".playground-answer small").innerText()), norm(penText("it", "pens-mix-note")));
     assert.ok(
       norm(penText("it", "pens-mix-note")).startsWith(
@@ -356,29 +357,30 @@ check(
       ),
       "i due importi, con l'unità per esteso, e la cifra detta calcolo del sito"
     );
-    assert.equal(norm(await card.locator(".unit-key").innerText()), "Una moneta: 1 euro ogni 100 di pensioni.", "sopra le pile: che cosa vale una moneta");
-    assert.equal(await card.locator(".bar-row, .treemap").count(), 0, "nessuna barra e nessun riquadro: pile di monete");
-    // Le pile che si vedono: nome dello snapshot e monete, la più grande in primario, ognuna alta quante
-    // monete ha (la sua parte su 100 del totale).
+    assert.equal(await card.locator(".bar-row, .treemap, .coin-stacks").count(), 0, "né righe, né tasselli, né pile");
+    // Una barra per parte, dalla più grande, sulla scala da 0 a 100 euro di pensioni: lunga quanto i suoi
+    // euro ogni 100, senza minimo (una faccia di moneta intera faceva sembrare grande 0,6 €).
     const values = [...parts.slice(0, 4), parts.slice(4).reduce((sum, value) => sum + value, 0)];
-    const piles = await coinPilesShape(card.locator(".coin-stacks"));
-    assertCoinPiles(
-      piles,
-      values.map(value => (value / Math.max(row.total, covered)) * 100),
-      "PEN-38"
-    );
+    const bars = await scaleBarRows(card);
     assert.deepEqual(
-      piles.map(pile => pile.name),
+      bars.map(bar => bar.name),
       ["A chi ha raggiunto l’età della pensione", "Ai familiari di chi è morto", "A chi va in pensione prima dell’età", "Invalidità", "Altre pensioni"],
-      "le pile dicono chi riceve la pensione, non la parola della fonte"
+      "le barre dicono chi riceve la pensione, non la parola della fonte"
     );
     assert.deepEqual(
-      piles.map(pile => norm(pile.figure)),
-      values.map(value => coins(value)),
-      "sopra ogni pila le sue monete: gli euro ogni 100 di pensioni"
+      bars.map(bar => norm(bar.value)),
+      values.map(value => euros(value)),
+      "accanto a ogni nome i suoi euro ogni 100 di pensioni"
     );
+    bars.forEach((bar, index) => {
+      const expected = perHundred(must(values[index], "valore"));
+      assert.ok(Math.abs(bar.fill - expected) <= 0.5, `barra ${String(index + 1)}: ${String(bar.fill)}%, attesi ${String(expected)}`);
+      assert.equal(bar.answer, index === 0, "solo la parte più grande in primario");
+    });
+    assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(norm), ["0", "50", "100 €"], "la scala è 0-100 euro");
+    assert.equal(norm(await card.locator(".chart-axis-title").innerText()), "Euro ogni 100 euro di pensioni");
     assert.doesNotMatch(
-      norm(await card.locator(".coin-stacks").innerText()),
+      norm(await card.locator(".scale-bars").innerText()),
       /\((?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|p)\)|n\.d\./,
       "niente codici o abbreviazioni nel disegno"
     );
@@ -391,6 +393,7 @@ check(
     assert.match(norm(await missing.innerText()), /non (?:pubblicat|disponibil)/i, "la categoria senza dato resta nei dettagli, scritta per esteso");
     const details = norm(await card.locator(".card-details-body").innerText());
     assert.match(details, /Le 6 categorie disponibili sommano il totale/, "la somma è detta nei dettagli");
+    assert.match(details, /possono sommare 100,1 o 99,9/, "l'arrotondamento delle cifre è detto nei dettagli");
     for (const name of ["Vecchiaia (OLD)", "Superstiti (SRV)", "Pensioni anticipate (AOLD)"])
       assert.ok(details.includes(name), `il nome ufficiale resta nei dettagli: ${name}`);
   }
@@ -440,7 +443,15 @@ check(
     assert.equal(await card.locator(".bar-row, .unit-block").count(), 0, "barre da zero, non quadratini");
     assert.doesNotMatch(norm(await card.locator(".scale-bars").innerText()), /UE/, "nessun totale UE fra le barre");
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
-    assert.equal(norm(await card.locator(".playground-answer small").innerText()), "Numero calcolato da questo sito. Non dice chi paga le pensioni.");
+    assert.equal(
+      norm(await card.locator(".playground-answer small").innerText()),
+      "Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni."
+    );
+    assert.equal(
+      norm(await card.locator(".chart-axis-title").innerText()),
+      "Pensionati ogni 100 persone che lavorano, da 15 a 64 anni",
+      "l'età dei lavoratori accanto alla scala"
+    );
     await card.locator("article > details.card-details > summary").click();
     const details = norm(await card.locator("article > details.card-details .card-details-body").innerText());
     assert.match(details, /^Note di Eurostat per il \d{4}/, "le note di Eurostat dell'anno aprono i dettagli, per esteso");
@@ -460,20 +471,21 @@ check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo s
   assert.deepEqual(
     await states(),
     ["", "pending", "pending", "pending"],
-    "le prime barre sono in vista; linea, pile e barre dei paesi aspettano fuori dallo schermo"
+    "le prime barre sono in vista; linea, barre delle parti e barre dei paesi aspettano fuori dallo schermo"
   );
   assert.equal(await page.locator("#peso .scale-bars").isVisible(), true, "il primo disegno, in vista, non aspetta");
-  const hidden = await page.locator(".coin-stack.is-answer .coin-pile").evaluate(node => getComputedStyle(node).clipPath);
-  assert.notEqual(hidden, "none", "in attesa la pila è ritagliata, non tolta dalla pagina");
+  const mixFill = page.locator("#composizione .scale-bar.is-answer .scale-bar-fill");
+  const hidden = await mixFill.evaluate(node => getComputedStyle(node).clipPath);
+  assert.notEqual(hidden, "none", "in attesa la barra è ritagliata, non tolta dalla pagina");
   const before = await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height);
-  await page.locator(".coin-stacks").scrollIntoViewIfNeeded();
-  await page.locator('.coin-stacks[data-reveal="in"]').waitFor();
+  await page.locator("#composizione .scale-bars").scrollIntoViewIfNeeded();
+  await page.locator('#composizione .scale-bars[data-reveal="in"]').waitFor();
   await settle(page);
   assert.equal(await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height), before, "entrando, la scheda non cambia altezza");
   assert.match(
-    await page.locator(".coin-stack.is-answer .coin-pile").evaluate(node => getComputedStyle(node).clipPath),
-    /^inset\((?:-16px|calc\(0% - 16px\)) 0(?:px|%)? 0(?:px|%)?(?: 0(?:px|%)?)?\)$/,
-    "finita l'entrata la pila è intera, con la moneta in cima"
+    await mixFill.evaluate(node => getComputedStyle(node).clipPath),
+    /^(?:none|inset\(0(?:px|%)?(?: 0(?:px|%)?){0,3}\))$/,
+    "finita l'entrata la barra è intera"
   );
   await page.locator("#persone .scale-bars").scrollIntoViewIfNeeded();
   await page.locator('#persone .scale-bars[data-reveal="in"]').waitFor();
@@ -483,7 +495,7 @@ check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo s
     ["", "", "", ""],
     "con «riduci movimento» nessun disegno aspetta"
   );
-  assert.equal(await calm.locator(".coin-stack.is-answer .coin-pile").evaluate(node => getComputedStyle(node).clipPath), "none");
+  assert.equal(await calm.locator("#composizione .scale-bar.is-answer .scale-bar-fill").evaluate(node => getComputedStyle(node).clipPath), "none");
   assert.equal(await calm.locator("#peso .scale-bar-gap").evaluate(node => getComputedStyle(node).animationName), "none");
 });
 
