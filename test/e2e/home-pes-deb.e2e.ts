@@ -678,6 +678,39 @@ check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti 
 
 check(
   run,
+  "DEB-28",
+  "domanda 3 sul telefono: le sei pile diventano file di monete coricate, tutte dalla stessa linea a sinistra, lunghe quanto le loro monete",
+  async ({ open }) => {
+    const page = await open(DEB_PATH, { width: 390, height: 844, reducedMotion: "reduce" });
+    const card = page.locator("#chi-lo-detiene");
+    await card.locator(".coin-stacks").scrollIntoViewIfNeeded();
+    assert.equal(await card.locator(".coin-pile:visible").count(), 0, "sul telefono nessuna pila su due righe");
+    const rolls = await card.locator(".coin-roll").evaluateAll(nodes =>
+      nodes.map(node => {
+        const box = node.getBoundingClientRect();
+        return { left: box.left, width: box.width };
+      })
+    );
+    const total = must(
+      debt.compositionTotals.find(row => row.year === LATEST_HOLDERS.year),
+      "totale ufficiale dei detentori"
+    ).euro;
+    const sorted = [...HOLDER_KEYS].sort((left, right) => LATEST_HOLDERS[right] - LATEST_HOLDERS[left]);
+    assert.equal(rolls.length, sorted.length, "una fila per gruppo");
+    const first = must(rolls[0], "prima fila");
+    const coinWidth = first.width / ((LATEST_HOLDERS[must(sorted[0], "gruppo più grande")] / total) * 100);
+    rolls.forEach((roll, index) => {
+      assert.ok(Math.abs(roll.left - first.left) <= 0.5, `fila ${String(index + 1)}: stessa linea di partenza`);
+      const coins = (LATEST_HOLDERS[must(sorted[index], "gruppo")] / total) * 100;
+      assert.ok(Math.abs(roll.width - coins * coinWidth) <= 1, `fila ${String(index + 1)}: ${String(roll.width)} px per ${String(coins)} monete`);
+    });
+    const card390 = await card.evaluate(node => node.getBoundingClientRect().right);
+    assert.ok(Math.max(...rolls.map(roll => roll.left + roll.width)) <= card390, "la fila più lunga sta nella scheda");
+  }
+);
+
+check(
+  run,
   "DEB-12",
   "domanda 3: sei pile di monete, 100 in tutto, ognuna alta quanto la parte del gruppo; nei dettagli le sei righe con gli importi, che si aprono",
   async ({ open }) => {
