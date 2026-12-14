@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
+import { DATASET_PAGES, withDataset } from "../scripts/build-datasets.ts";
 
 // Quello che Google legge di ogni pagina oltre all'indicizzazione (indexing.test.ts) e al JSON-LD
 // (structured-data.test.ts): un titolo e una descrizione propri per pagina e per lingua, uguali
@@ -128,5 +129,25 @@ void test("nessun link interno porta a una pagina o a un'ancora che non esiste",
   const idsByPage = new Map([...htmlByPage].map(([page, html]) => [page, idsOf(html)] as const));
   for (const [page, html] of htmlByPage) {
     assert.deepEqual(brokenLinks(page, html, files, idsByPage), [], `${page}: link interni rotti`);
+  }
+});
+
+void test("ogni pagina di dati dichiara un Dataset aggiornato, con fonti e file che esistono", async () => {
+  const files = await publishedFiles();
+  for (const [stem, entry] of Object.entries(DATASET_PAGES)) {
+    for (const page of [`${stem}.html`, `en/${stem}.html`]) {
+      const html = await readText(`public/${page}`);
+      assert.equal(withDataset(page, html, entry), html, `${page}: il Dataset non è aggiornato, esegui npm run build:leads`);
+      const block = must(/<script type="application\/ld\+json" data-dataset>([^<]*)<\/script>/.exec(html)?.[1], `${page}: manca il Dataset`);
+      const parsed: unknown = JSON.parse(block);
+      assert.ok(typeof parsed === "object" && parsed !== null, `${page}: il Dataset non è un oggetto`);
+      const description = "description" in parsed ? parsed.description : null;
+      assert.ok(
+        typeof description === "string" && description.length >= 50 && description.length <= 5000,
+        `${page}: Google vuole una descrizione fra 50 e 5.000 caratteri`
+      );
+      assert.ok(entry.sources.length > 0, `${stem}: nessuna fonte dichiarata`);
+      for (const file of entry.files) assert.ok(files.has(`data/${file}`), `${stem}: data/${file} non è pubblicato`);
+    }
   }
 });
