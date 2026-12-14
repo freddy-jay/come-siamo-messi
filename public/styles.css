@@ -227,12 +227,14 @@
   --part-2: var(--it-color-teal-32);    /* su --surface-soft 3,3:1 */
   --part-3: var(--it-color-red-44);     /* su --surface-soft 6,1:1 */
   --part-4: var(--it-color-red-25);     /* su --surface-soft 12,0:1; contro --part-3 17,7 a vista normale */
-  /* Gruppi in ordine (/disuguaglianza, dal quinto più povero al più ricco): l'ordine è il dato, quindi
-     una scala dello stesso blu, più chiara per chi ha meno, che arriva al primario della risposta. */
-  --order-1: var(--it-color-blue-77);
-  --order-2: var(--it-color-blue-67);
-  --order-3: var(--it-color-blue-57);
-  --order-4: var(--it-color-blue-48);
+  /* Gruppi in ordine (/disuguaglianza, dal quinto più povero al più ricco): l'ordine lo dicono la
+     posizione, l'altezza della pila e il nome; il colore distingue la risposta (primario) dagli altri
+     gruppi, tutti in questo blu, che regge 3:1 sulla scheda in tutti e due i temi (3,27:1 su --card,
+     3,03:1 su --surface-soft). Revisione dell'anteprima, 14 dicembre 2026: la scala di prima partiva da
+     blue-77 e blue-67, 1,8 e 2,5:1, e i primi gruppi quasi sparivano; nessun blu più chiaro di questo
+     arriva a 3:1, quindi la scala non può avere quattro passi. Lo stesso blu è la seconda tinta di
+     /le-mie-tasse (tone-soft). */
+  --group-other: var(--it-color-blue-57);
   --aggregate-grey: var(--it-color-gray-32);    /* gray-32: UE-27, area euro e le barre "altri paesi". Su --card
                                    7,81:1, su --paper 7,17:1, su --surface-soft 7,25:1, su
                                    --surface-track 6,61:1: regge l'etichetta "UE-27" (la markLine
@@ -646,10 +648,7 @@
   --part-2: var(--it-color-teal-32);
   --part-3: var(--it-color-red-60);
   --part-4: var(--it-color-red-80);
-  --order-1: var(--it-color-blue-30);
-  --order-2: var(--it-color-blue-40);
-  --order-3: var(--it-color-blue-48);
-  --order-4: var(--it-color-blue-57);
+  --group-other: var(--it-color-blue-48); /* 3,46:1 su --card */
   --aggregate-grey: var(--it-color-gray-64); /* su --card 6,00:1, su --paper 6,90:1: regge
                                l'etichetta "UE-27" della markLine */
   --context-mark: var(--it-color-gray-45);   /* gli altri Stati come contesto: 3,19:1 su --card, sotto il
@@ -2960,8 +2959,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .tone-2 { --tone: var(--part-2); }
 .tone-3 { --tone: var(--part-3); }
 .tone-4 { --tone: var(--part-4); }
-.tone-light { --tone: var(--order-1); }
-.tone-soft { --tone: var(--order-3); }
+.tone-soft { --tone: var(--group-other); }
 .tone-rest { --tone: var(--aggregate-grey); }
 .tone-ink { --tone: var(--ink); }
 
@@ -2996,10 +2994,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Cinque pile in ordine (/disuguaglianza, dal gruppo più ricco al più povero): su una riga anche sul
    telefono, così la scala si vede; cifre e nomi più piccoli per starci. */
 .coin-stacks.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; }
-.coin-stacks.is-five > .coin-stack:nth-child(1 of :not(.is-answer)) { --coin-fill: var(--tone, var(--order-1)); }
-.coin-stacks.is-five > .coin-stack:nth-child(2 of :not(.is-answer)) { --coin-fill: var(--tone, var(--order-2)); }
-.coin-stacks.is-five > .coin-stack:nth-child(3 of :not(.is-answer)) { --coin-fill: var(--tone, var(--order-3)); }
-.coin-stacks.is-five > .coin-stack:nth-child(4 of :not(.is-answer)) { --coin-fill: var(--tone, var(--order-4)); }
+.coin-stacks.is-five > .coin-stack:not(.is-answer) { --coin-fill: var(--tone, var(--group-other)); }
 @media (max-width: 767px) {
   .coin-stacks.is-five .coin-count { font-size: 14px; }
   .coin-stacks:is(.is-four, .is-five) .coin-name { font-size: 12px; line-height: 16px; }
