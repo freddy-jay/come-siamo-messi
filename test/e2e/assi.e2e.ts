@@ -107,15 +107,7 @@ function plain(label: string): string {
 
 const BARE_NUMBER = /^\u2212?\d{1,3}(?:[.,\u00a0\u202f]\d{3})*(?:[.,]\d+)?$/u;
 
-const TIME_SERIES_PAGES: ReadonlySet<string> = new Set([
-  "/pensioni",
-  "/debito-pubblico",
-  "/ricchezza",
-  "/lavoro",
-  "/crescita",
-  "/pressione-fiscale",
-  "/disuguaglianza"
-]);
+const TIME_SERIES_PAGES: ReadonlySet<string> = new Set(["/pensioni", "/debito-pubblico", "/ricchezza", "/lavoro", "/pressione-fiscale", "/disuguaglianza"]);
 
 // Il registro di avvio dichiara quali pagine disegnano grafici. Un test degli assi su
 // catalogo, vocabolario, redditi, tasse o viaggio non guardava alcun asse.

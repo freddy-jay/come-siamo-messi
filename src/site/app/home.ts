@@ -146,6 +146,9 @@ interface DriverPart {
 
 interface DriverConfig {
   readonly label: string;
+  // Che cosa misura il conto, detto per esteso: sono previsioni definitive (tetti di spesa ed entrate
+  // attese), non pagamenti o incassi. Una crescita va letta come «autorizzate di più», non «spese di più».
+  readonly basis: string;
   readonly parts: (row: StateAccountRow) => readonly DriverPart[];
 }
 
@@ -1230,6 +1233,7 @@ const SPENDING_GROUPS = ["currentSpending", "capitalSpending"] as const;
 const DRIVER_MEASURE_CONFIG = {
   finalSpending: {
     label: t`Spese finali`,
+    basis: t`Spese finali autorizzate`,
     parts: (row: StateAccountRow): readonly DriverPart[] =>
       SPENDING_GROUPS.flatMap(group =>
         row.details[group].map(item => ({
@@ -1241,6 +1245,7 @@ const DRIVER_MEASURE_CONFIG = {
   },
   finalRevenue: {
     label: t`Entrate finali`,
+    basis: t`Entrate finali previste`,
     parts: (row: StateAccountRow): readonly DriverPart[] => [
       ...row.details.taxRevenue.map(item => ({ key: `tax:${item.code}`, label: item.label, value: item.value })),
       {
@@ -1327,9 +1332,9 @@ function renderDrivers(ctx: AppContext, row: StateAccountRow, previous: StateAcc
     : "";
 
   must(elements.driverExplanation, "#driver-explanation").textContent =
-    t`${config.label} ${direction} di ${formatBillions(Math.abs(totalDelta))}. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.${inflationNote}`;
+    t`${config.basis} ${direction} di ${formatBillions(Math.abs(totalDelta))} nella previsione definitiva. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.${inflationNote}`;
   must(elements.driverSummary, "#driver-summary").innerHTML = `
-    <div><span>${t`${row.year}, rendiconto`}</span><b>${escapeHtml(formatBillions(total))}</b><small>${escapeHtml(config.label.toLocaleLowerCase(LANG))}</small></div>
+    <div><span>${t`${row.year}, previsione definitiva`}</span><b>${escapeHtml(formatBillions(total))}</b><small>${escapeHtml(config.basis.toLocaleLowerCase(LANG))}</small></div>
     <div><span>${t`Rispetto al ${previous.year}`}</span><b>${escapeHtml(formatBillions(totalDelta, { signed: true }))}</b><small>${escapeHtml(formatPercent(changePercent(total, previousTotal)))}</small></div>
     <div><span>${t`Impatto maggiore`}</span><b>${escapeHtml(formatBillions(largest.delta, { signed: true }))}</b><small>${escapeLabel(largest.label)}</small></div>
   `;

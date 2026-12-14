@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Nel primo trimestre 2026 le famiglie italiane avevano 1.356,3 miliardi di euro di depositi: in media 54.130 euro per famiglia. Nella metà meno ricca 15.758 euro, nel 10% più ricco 234.357 euro. E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi." data-lead-content="savings-head-description">
+    <meta name="description" content="Nel primo trimestre 2026 le famiglie italiane avevano 1.356,3 miliardi di euro di depositi: in media 54.130 euro per famiglia, 15.758 euro nella metà con meno patrimonio e 234.357 euro nel 10% con più patrimonio. Nella metà meno ricca 15.758 euro, nel 10% più ricco 234.357 euro. E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi." data-lead-content="savings-head-description">
     <link rel="canonical" href="https://www.comesiamomessi.it/risparmi">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/risparmi">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/risparmi">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Quanti soldi hanno in banca le famiglie italiane? In media 54.130 € di depositi · Come siamo messi?" data-lead-content="savings-head-title">
-    <meta property="og:description" content="Nel primo trimestre 2026 le famiglie italiane avevano 1.356,3 miliardi di euro di depositi: in media 54.130 euro per famiglia. Nella metà meno ricca 15.758 euro, nel 10% più ricco 234.357 euro. E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi." data-lead-content="savings-head-description">
+    <meta property="og:description" content="Nel primo trimestre 2026 le famiglie italiane avevano 1.356,3 miliardi di euro di depositi: in media 54.130 euro per famiglia, 15.758 euro nella metà con meno patrimonio e 234.357 euro nel 10% con più patrimonio. Nella metà meno ricca 15.758 euro, nel 10% più ricco 234.357 euro. E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi." data-lead-content="savings-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/risparmi">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=310">
-    <link rel="stylesheet" href="/styles.css?v=310">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=346">
+    <link rel="stylesheet" href="/styles.css?v=346">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -64,33 +64,31 @@
 
     <main id="contenuto">
       <!-- /risparmi: la domanda, la risposta in una frase, poi quattro domande. Frasi, cifre, barre e
-           tasselli li scrive scripts/build-leads.ts da src/site/savings-model.ts; src/site/savings-page.ts
+           pile le scrive scripts/build-leads.ts da src/site/savings-model.ts; src/site/savings-page.ts
            disegna la linea della seconda domanda. Stesso snapshot di /ricchezza (wealth.json). -->
       <section class="home-hero" id="risparmi">
         <div class="home-hero-copy">
           <p class="eyebrow"><span></span> Fonte: Banca d’Italia</p>
           <h1 id="risparmi-title">Quanti soldi hanno in banca le famiglie italiane?</h1>
-          <p class="home-lead"><b id="risparmi-intro-answer" data-lead="savings-lead">Nel primo trimestre 2026 le famiglie italiane avevano 1.356,3 miliardi di euro di depositi: in media 54.130 euro per famiglia.</b></p>
+          <p class="home-lead"><b id="risparmi-intro-answer" data-lead="savings-lead">Nel primo trimestre 2026 le famiglie italiane avevano 1.356,3 miliardi di euro di depositi: in media 54.130 euro per famiglia, 15.758 euro nella metà con meno patrimonio e 234.357 euro nel 10% con più patrimonio.</b></p>
           <p class="home-source">Depositi: conti correnti, conti deposito e libretti. Sono <a class="term-link" href="/vocabolario#media">medie</a>: la fonte non dice quanto ha la famiglia tipica.</p>
         </div>
         <article class="analysis-card thread-card" id="risparmi-depositi" aria-labelledby="risparmi-title">
           <p class="thread-question">Domanda 1 di 4</p>
-          <div class="playground-answer"><div><span data-lead="savings-deposits-label">Depositi per famiglia, media, 1° trimestre 2026</span><b data-lead="savings-deposits-value">54.130 €</b></div></div>
+          <div class="playground-answer"><div><span data-lead="savings-deposits-label">Depositi per famiglia, 1° trimestre 2026: media di tutte le famiglie</span><b data-lead="savings-deposits-value">54.130 €</b></div></div>
           <div class="chart-panel">
-            <h3 data-lead="savings-deposits-title">Le famiglie più ricche tirano su la media</h3>
-            <p class="bar-reference-note">100 famiglie in fila, dalla meno ricca alla più ricca.</p>
-            <ol class="bar-rows answer-bars" aria-label="Depositi medi per famiglia di ogni gruppo, in euro, sulla stessa scala che parte da zero">
-              <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">Tutte le famiglie</span><span class="bar-row-figure" data-lead="savings-deposits-all">54.130 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="savings-deposits-all" style="width:21.7%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-group-b50-name">Le 50 meno ricche</span><span class="bar-row-figure" data-lead="savings-group-b50-deposits">15.758 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-group-b50" style="width:6.3%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-group-d6-name">Dalla 51ª alla 60ª</span><span class="bar-row-figure" data-lead="savings-group-d6-deposits">29.891 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-group-d6" style="width:12%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-group-d7-name">Dalla 61ª alla 70ª</span><span class="bar-row-figure" data-lead="savings-group-d7-deposits">36.036 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-group-d7" style="width:14.4%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-group-d8-name">Dalla 71ª all’80ª</span><span class="bar-row-figure" data-lead="savings-group-d8-deposits">60.480 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-group-d8" style="width:24.2%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-group-d9-name">Dall’81ª alla 90ª</span><span class="bar-row-figure" data-lead="savings-group-d9-deposits">101.481 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-group-d9" style="width:40.6%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-group-d10-name">Le 10 più ricche</span><span class="bar-row-figure" data-lead="savings-group-d10-deposits">234.357 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-group-d10" style="width:93.7%"></span></span></li>
+            <p class="unit-key">100 famiglie in fila per patrimonio netto (quello che possiedono meno i debiti), dalla meno ricca alla più ricca. Ogni barra è la media del gruppo.</p>
+            <ol class="scale-bars is-tight" data-reveal aria-label="Depositi medi per famiglia, di tutte le famiglie e di ogni gruppo di patrimonio: una barra per gruppo sulla stessa scala che parte da zero">
+            <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Media di tutte le famiglie</span> <span class="scale-bar-value" data-lead="savings-deposits-all">54.130 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-deposits-all" style="width:21.7%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-b50-name">Le 50 meno ricche</span> <span class="scale-bar-value" data-lead="savings-group-b50-deposits">15.758 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-b50" style="width:6.3%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d6-name">Dalla 51ª alla 60ª</span> <span class="scale-bar-value" data-lead="savings-group-d6-deposits">29.891 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d6" style="width:12%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d7-name">Dalla 61ª alla 70ª</span> <span class="scale-bar-value" data-lead="savings-group-d7-deposits">36.036 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d7" style="width:14.4%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d8-name">Dalla 71ª all’80ª</span> <span class="scale-bar-value" data-lead="savings-group-d8-deposits">60.480 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d8" style="width:24.2%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d9-name">Dall’81ª alla 90ª</span> <span class="scale-bar-value" data-lead="savings-group-d9-deposits">101.481 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d9" style="width:40.6%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d10-name">Le 10 più ricche</span> <span class="scale-bar-value" data-lead="savings-group-d10-deposits">234.357 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d10" style="width:93.7%"></span></span></li>
             </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Depositi per famiglia (€)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-deposits-scale-high">250.000 €</span></p></div>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-deposits-scale-mid">125.000</span><span data-lead="savings-deposits-scale-high">250.000 €</span></p><p class="chart-axis-title">Depositi per famiglia, media del gruppo, in euro</p></div>
           </div>
-          <p class="card-callout">Una media: la tirano su le famiglie più ricche.</p>
           <details class="card-details" id="risparmi-depositi-dettagli">
             <summary>Dettagli, metodo e fonte</summary>
             <div class="card-details-body"><p>Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie italiane (DWA), voce «Depositi» (codice F2M): valore medio per famiglia, in euro correnti, di tutte le famiglie e di ogni gruppo di patrimonio netto. La Banca d’Italia ripartisce i conti patrimoniali nazionali fra le famiglie integrandoli con l’indagine campionaria europea sulle famiglie (HFCS), e classifica queste statistiche come sperimentali. I gruppi sono ordinati per patrimonio netto, non per reddito né per depositi: una famiglia con molti depositi e pochi altri beni può stare in un gruppo basso.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
@@ -118,22 +116,19 @@
           <p class="thread-question">Domanda 3 di 4</p>
           <h2 id="attivita-title">Quanto pesano i depositi su tutto quello che possiedono?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="attivita-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-assets-label">Depositi, quota di tutto quello che le famiglie possiedono, 1° trimestre 2026</span><b data-lead="savings-assets-value">11,2%</b></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-assets-label">Depositi, 1° trimestre 2026: su 100 euro di tutto quello che le famiglie possiedono</span><b data-lead="savings-assets-value">11,2 €</b><small data-lead="savings-assets-note">Calcolo di questo sito: 1.356,3 miliardi di euro su 12.104,4.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="treemap-total"><span>Tutto quello che possiedono</span> <b data-lead="savings-assets-total">12.104,4 miliardi di euro</b></p>
-              <div class="treemap" role="list" data-reveal aria-label="Tutto quello che le famiglie possiedono, per voce: l’area di ogni tassello è la sua parte del totale">
-                <div role="listitem" data-lead-class="savings-tile-lead" class="treemap-tile treemap-lead" data-lead-width="savings-tile-lead" style="width:46.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="savings-tile-lead-name">Case</span> <span class="treemap-figure" data-lead="savings-tile-lead-value">46,3%</span></div>
-                <div class="treemap-side" role="presentation">
-                  <div role="listitem" data-lead-class="savings-tile-1" class="treemap-tile" data-lead-height="savings-tile-1" style="height:42.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="savings-tile-1-name">Imprese</span> <span class="treemap-figure" data-lead="savings-tile-1-value">22,7%</span></div>
-                  <div role="listitem" data-lead-class="savings-tile-2" class="treemap-tile is-answer" data-lead-height="savings-tile-2" style="height:20.9%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="savings-tile-2-name">Depositi</span> <span class="treemap-figure" data-lead="savings-tile-2-value">11,2%</span></div>
-                  <div role="listitem" data-lead-class="savings-tile-3" class="treemap-tile" data-lead-height="savings-tile-3" style="height:36.8%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="savings-tile-3-name">Altro</span> <span class="treemap-figure" data-lead="savings-tile-3-value">19,8%</span></div>
-                </div>
-              </div>
-              <p class="treemap-key" data-lead="savings-tiles-key">Imprese: quote di società e aziende di famiglia. Altro: fondi d’investimento, polizze vita, titoli di Stato e obbligazioni, azioni in borsa.</p>
+              <p class="unit-key">Una moneta: 1&nbsp;euro ogni 100 di quello che le famiglie possiedono.</p>
+              <ol class="coin-stacks is-four" data-reveal aria-label="Tutto quello che le famiglie possiedono: cento monete in quattro pile, ogni pila è alta quanto la sua parte">
+                <li data-lead-class="savings-pile-1" class="coin-stack"><b class="coin-count" data-lead="savings-pile-1-value">46,3 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-pile-1" style="height:calc(46.32 * var(--coin))"></span><span class="coin-name" data-lead="savings-pile-1-name">Case</span></li>
+                <li data-lead-class="savings-pile-2" class="coin-stack"><b class="coin-count" data-lead="savings-pile-2-value">22,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-pile-2" style="height:calc(22.71 * var(--coin))"></span><span class="coin-name" data-lead="savings-pile-2-name">Imprese di famiglia e quote di società</span></li>
+                <li data-lead-class="savings-pile-3" class="coin-stack"><b class="coin-count" data-lead="savings-pile-3-value">19,8 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-pile-3" style="height:calc(19.77 * var(--coin))"></span><span class="coin-name" data-lead="savings-pile-3-name">Fondi, polizze, titoli e azioni</span></li>
+                <li data-lead-class="savings-pile-4" class="coin-stack is-answer"><b class="coin-count" data-lead="savings-pile-4-value">11,2 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-pile-4" style="height:calc(11.21 * var(--coin))"></span><span class="coin-name" data-lead="savings-pile-4-name">Depositi</span></li>
+              </ol>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Banca d’Italia, DWA: totali delle attività di tutte le famiglie per strumento, in euro correnti. Voci e codici della fonte: abitazioni (NUN), depositi (F2M), azioni non quotate e altre partecipazioni (F51M), ricchezza delle imprese familiari (NUB), quote di fondi comuni (F52), polizze vita e rendite (F62), titoli di debito (F3), azioni quotate (F511). Debiti: mutui (F4B) e altri prestiti (F4X). Le quote sul totale delle attività sono un calcolo del portale.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: totali delle attività di tutte le famiglie per strumento, in euro correnti. Voci e codici della fonte: abitazioni (NUN), depositi (F2M), azioni non quotate e altre partecipazioni (F51M), ricchezza delle imprese familiari (NUB), quote di fondi comuni (F52), polizze vita e rendite (F62), titoli di debito (F3), azioni quotate (F511). Debiti: mutui (F4B) e altri prestiti (F4X). Le quote sul totale delle attività sono un calcolo del portale.</p><p>Nel disegno le voci sono riunite in quattro pile: case (NUN); imprese di famiglia e quote di società (NUB, F51M); depositi (F2M); fondi, polizze, titoli e azioni (F52, F62, F3, F511). Le monete sono 100, tutte dello stesso spessore. La cifra di «Fondi, polizze, titoli e azioni» è quello che resta di 100 tolte le altre tre, così le cifre scritte sommano a 100.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -141,18 +136,19 @@
           <p class="thread-question">Domanda 4 di 4</p>
           <h2 id="senza-casa-title">E senza la casa e il suo mutuo, quanto resta?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="senza-casa-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-nohouse-label">Ricchezza senza la casa e il suo mutuo, media, 1° trimestre 2026</span><b data-lead="savings-nohouse-value">247.811 €</b></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-nohouse-label">Ricchezza senza la casa e il suo mutuo, media, 1° trimestre 2026</span><b data-lead="savings-nohouse-value">247.811 €</b><small data-lead="savings-nohouse-note">per famiglia. Le 10 più ricche su 100: 7,7 volte la media.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3 data-lead="savings-nohouse-title">Le 10 più ricche: 7,7 volte la media</h3>
-              <ol class="bar-rows" aria-label="Patrimonio senza la casa e il suo mutuo, media per famiglia di ogni gruppo, in euro">
-                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">Tutte le famiglie</span><span class="bar-row-figure"><span data-lead="savings-nohouse-all">247.811 €</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-b50-name">Le 50 meno ricche</span><span class="bar-row-figure"><span data-lead="savings-nohouse-b50-value">16.849 €</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d6-name">Dalla 51ª alla 60ª</span><span class="bar-row-figure"><span data-lead="savings-nohouse-d6-value">44.204 €</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d7-name">Dalla 61ª alla 70ª</span><span class="bar-row-figure"><span data-lead="savings-nohouse-d7-value">62.289 €</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d8-name">Dalla 71ª all’80ª</span><span class="bar-row-figure"><span data-lead="savings-nohouse-d8-value">125.822 €</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d9-name">Dall’81ª alla 90ª</span><span class="bar-row-figure"><span data-lead="savings-nohouse-d9-value">246.286 €</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d10-name">Le 10 più ricche</span><span class="bar-row-figure"><span data-lead="savings-nohouse-d10-value">1.912.265 €</span></span></li>
+              <p class="unit-key">100 famiglie in fila per patrimonio netto (quello che possiedono meno i debiti), dalla meno ricca alla più ricca. Ogni barra è la media del gruppo.</p>
+              <ol class="scale-bars is-tight" data-reveal aria-label="Patrimonio senza la casa e il suo mutuo, media per famiglia, di tutte le famiglie e di ogni gruppo: una barra per gruppo sulla stessa scala che parte da zero">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Media di tutte le famiglie</span> <span class="scale-bar-value" data-lead="savings-nohouse-all">247.811 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-all" style="width:12.4%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-b50-name">Le 50 meno ricche</span> <span class="scale-bar-value" data-lead="savings-nohouse-b50-value">16.849 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-b50" style="width:0.8%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d6-name">Dalla 51ª alla 60ª</span> <span class="scale-bar-value" data-lead="savings-nohouse-d6-value">44.204 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d6" style="width:2.2%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d7-name">Dalla 61ª alla 70ª</span> <span class="scale-bar-value" data-lead="savings-nohouse-d7-value">62.289 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d7" style="width:3.1%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d8-name">Dalla 71ª all’80ª</span> <span class="scale-bar-value" data-lead="savings-nohouse-d8-value">125.822 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d8" style="width:6.3%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d9-name">Dall’81ª alla 90ª</span> <span class="scale-bar-value" data-lead="savings-nohouse-d9-value">246.286 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d9" style="width:12.3%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d10-name">Le 10 più ricche</span> <span class="scale-bar-value" data-lead="savings-nohouse-d10-value">1.912.265 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d10" style="width:95.6%"></span></span></li>
               </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-nohouse-scale-mid">1.000.000</span><span data-lead="savings-nohouse-scale-high">2.000.000 €</span></p><p class="chart-axis-title">Patrimonio senza la casa e il suo mutuo, per famiglia, media del gruppo, in euro</p></div>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
@@ -195,19 +191,23 @@
         "/breakdown.js",
         "/chart-frame.js",
         "/chart-theme.js",
+        "/coin-piles.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
         "/reveal.js",
         "/savings-model.js",
         "/savings-page.js",
+        "/scale-bars.js",
         "/text.js",
         "/theme.js",
+        "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=310" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=346" }));
     </script>
     <!-- caricatore:fine -->
   </body>

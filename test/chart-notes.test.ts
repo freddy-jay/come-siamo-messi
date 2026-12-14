@@ -58,8 +58,8 @@ void test("la nota del debito è la variazione più ampia della quota sul PIL, d
   assert.ok(note !== null);
   assert.equal(note.year, expected.year);
   const points = (Math.round(Math.abs(expected.change) * 10) / 10).toFixed(1).replace(".", ",");
-  assert.equal(note.text, `${expected.year}: ${expected.change > 0 ? "+" : "−"}${points}\u00a0punti in un anno`);
-  assert.match(note.aria, /punti percentuali/);
+  assert.equal(note.text, `${expected.year}: ${expected.change > 0 ? "+" : "−"}${points}\u00a0€ in un anno`);
+  assert.match(note.aria, /debito ogni 100\seuro prodotti (sale|scende) di/);
   assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi/i);
 });
 

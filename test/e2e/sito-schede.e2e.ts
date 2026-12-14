@@ -58,6 +58,12 @@ async function chartYears(chart: Locator): Promise<ChartYears> {
 // vanno dati al grafico sul punto vero, non su una stima.
 async function pointFor(chart: Locator, year: number): Promise<{ readonly x: number; readonly y: number }> {
   await chart.scrollIntoViewIfNeeded();
+  // Un grafico che entra quando arriva in vista (data-reveal, src/site/reveal.ts) resta ritagliato finché
+  // non si è scoperto, e la parte ritagliata non riceve il tocco: si aspetta che sia entrato e fermo.
+  await chart
+    .page()
+    .waitForFunction(element => element instanceof HTMLElement && element.dataset["reveal"] !== "pending", await chart.elementHandle(), { timeout: 2000 });
+  await settle(chart.page());
   return chart.evaluate((element, wanted: number) => {
     const library: unknown = Reflect.get(window, "echarts");
     if (typeof library !== "object" || library === null) throw new Error("ECharts non c'è");
@@ -352,14 +358,16 @@ check(
 
 // SITO-47 (valori di segno opposto) girava su «Un dato, tanti anni» della home, uscito con la home A2: docs/comportamento-atteso.md.
 
-toConfirm(run, "SITO-49", "su una serie in quota la differenza è in punti, non in percentuale", async ({ open, observe }) => {
+toConfirm(run, "SITO-49", "su una serie in quota la differenza è nell'unità della linea, non in percentuale", async ({ open, observe }) => {
   const page = await open("/debito-pubblico", sizeFor(1280));
-  // Il grafico della quota sul PIL di /debito-pubblico, il secondo della scheda scura.
+  // Il grafico del debito ogni 100 euro di PIL di /debito-pubblico, quello della scheda scura: la quota
+  // è detta in euro ogni 100 euro prodotti, e la differenza fra due anni resta in quella unità.
   const chart = chartOf(page, "#sempre-cosi .chart-panel:last-child");
   await dragYears(page, chart, 2000, 2010);
   const panel = await compareText(chart);
   observe("pannello", panel);
-  assert.match(panel, /punti/);
+  assert.match(panel, /[+−]\d+[.,]\d+\s€/);
+  assert.match(panel, /calcolo del portale/);
   assert.doesNotMatch(panel, /[+−]\d+[.,]\d+\s?%/, "nessuna variazione percentuale della quota");
 });
 
@@ -415,10 +423,15 @@ for (const width of [390, 767, 768, 820, 1280] as const) {
       const card = page.locator(SERIES.card);
       await openDetails(card);
       const opener = card.locator("[data-all-years]");
+      // Il pulsante a metà schermo, non in cima: sotto i 992 px in cima lo copre l'intestazione, e il
+      // clic di Playwright fa scorrere la pagina per scoprirlo, con lo scorrimento morbido del foglio di
+      // stile, mentre il riquadro si apre (in CI il riquadro e il pulsante si misuravano a metà corsa).
       await opener.evaluate(element => {
-        element.scrollIntoView({ block: "start", behavior: "instant" });
+        element.scrollIntoView({ block: "center", behavior: "instant" });
       });
+      await settle(page);
       await opener.click();
+      await settle(page);
       const dialog = card.locator("dialog.year-picker");
       const popover = card.locator("[popover].year-picker");
       if (phone) {

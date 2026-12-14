@@ -145,11 +145,11 @@ for (const entry of SITE_PAGES) {
 // espandibili dei detentori. Non ripetiamo qui i controlli del vecchio playground.
 
 // Il grafico del debito seleziona l'anno; la frase editoriale continua a descrivere l'intera serie.
-check(run, "SITO-80", "/debito-pubblico: la tastiera sceglie un anno sui due grafici senza riscrivere la storia completa", async ({ open }) => {
+check(run, "SITO-80", "/debito-pubblico: la tastiera sceglie un anno sui due grafici senza riscrivere la risposta della scheda", async ({ open }) => {
   const page = await open("/debito-pubblico", { width: 390, height: 844 });
-  const story = page.locator('[data-lead="debt-history-answer"]');
+  const story = page.locator('[data-lead="debt-history-value"]');
   const narrative = await story.innerText();
-  for (const id of ["#debt-history-euro", "#debt-history-ratio"]) {
+  for (const id of ["#debt-history-ratio", "#debt-interest-pa"]) {
     const chart = page.locator(id);
     await chart.scrollIntoViewIfNeeded();
     await chart.locator("svg").first().waitFor();
@@ -159,7 +159,7 @@ check(run, "SITO-80", "/debito-pubblico: la tastiera sceglie un anno sui due gra
     await settle(page);
     assert.equal(Number(await chart.getAttribute("aria-valuenow")), before - 1, `${id}: la freccia sposta l'anno`);
     assert.match((await chart.getAttribute("aria-valuetext")) ?? "", new RegExp(`^${before - 1}:`));
-    assert.equal(await story.innerText(), narrative, "la frase continua a descrivere la serie intera");
+    assert.equal(await story.innerText(), narrative, "la risposta continua a descrivere la serie intera");
   }
 });
 

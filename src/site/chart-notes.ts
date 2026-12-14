@@ -90,10 +90,10 @@ export function debtShareNote(t: Translate, formatters: MoneyFormatters, data: D
   return {
     key: String(year),
     year,
-    text: t`${year}: ${sign}${points}\u00a0punti in un anno`,
+    text: t`${year}: ${sign}${points}\u00a0€ in un anno`,
     aria:
       rounded > 0
-        ? t`Nota sul grafico: dal ${year - 1} al ${year} la quota sale di ${points}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).`
-        : t`Nota sul grafico: dal ${year - 1} al ${year} la quota scende di ${points}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).`
+        ? t`Nota sul grafico: dal ${year - 1} al ${year} il debito ogni 100\u00a0euro prodotti sale di ${points}\u00a0euro, la variazione più ampia fra due anni della serie (calcolo del portale).`
+        : t`Nota sul grafico: dal ${year - 1} al ${year} il debito ogni 100\u00a0euro prodotti scende di ${points}\u00a0euro, la variazione più ampia fra due anni della serie (calcolo del portale).`
   };
 }

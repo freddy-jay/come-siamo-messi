@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 18" width="56" height="18">
+  <g id="coin-edge" fill="currentColor">
+    <g id="edge">
+      <path fill="none" style="fill:var(--coin-line, none)" d="M1 8a28 7 0 0 0 54 0V11a28 7 0 0 1-54 0Z"/>
+      <path d="M0 7 3 9V11.65a28 7 0 0 0 50 0V9L56 7V11a28 7 0 0 1-56 0Z"/>
+    </g>
+  </g>
+  <g id="coin-top" fill="currentColor">
+    <g id="fill">
+      <path fill-rule="evenodd" d="M0 7a28 7 0 1 1 56 0A28 7 0 1 1 0 7Z M33 2.7Q31.4 1.5 29 1.5C26 1.5 24 2.7 23.2 4.75H21V6.25H22.9V7.75H21V9.25H23.2C24 11.3 26 12.5 29 12.5Q31.4 12.5 33 11.3L32 9.8Q30.7 10.7 29 10.7Q26.7 10.7 25.6 9.25H30L30.5 7.75H25V6.25H31L31.5 4.75H25.6Q26.7 3.3 29 3.3Q30.7 3.3 32 4.2Z"/>
+    </g>
+  </g>
+</svg>

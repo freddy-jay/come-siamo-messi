@@ -11,8 +11,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=310">
-    <link rel="stylesheet" href="/styles.css?v=310">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=346">
+    <link rel="stylesheet" href="/styles.css?v=346">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -31,15 +31,36 @@
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
     <header class="site-header" data-source="mef"></header>
 
-    <main id="contenuto">
+    <main id="contenuto" data-static-page>
       <section class="analysis-section" id="analisi">
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Le prime risposte</p>
             <h1>Dove sono finiti<br>i soldi in più?</h1>
           </div>
-          <p>Sapere che la spesa è salita o scesa non basta: qui vedi quali voci l’hanno fatta muovere, una domanda alla volta.</p>
+          <p>Sapere che la spesa è salita o scesa non basta: qui vedi quali voci l’hanno fatta muovere, una domanda alla volta.<br><span class="language-note" lang="en">This page is only in Italian. <a href="/en" hreflang="en">Go to the English home page</a>.</span></p>
         </div>
+
+        <article class="driver-panel" aria-labelledby="driver-title">
+          <div class="driver-head">
+            <div>
+              <p class="analysis-number">Variazione annuale</p>
+              <h3 id="driver-title">Cosa ha spinto il cambiamento, voce per voce?</h3>
+              <p id="driver-explanation">Le voci che hanno pesato di più stanno in cima.</p>
+            </div>
+          </div>
+          <div class="driver-summary" id="driver-summary" aria-live="polite"></div>
+          <ol class="driver-list" id="driver-list"></ol>
+          <!-- I comandi dopo la risposta: prima la variazione e le voci che l'hanno spinta, poi l'anno e il conto. -->
+          <div class="analysis-controls driver-controls">
+            <label for="analysis-year"><span>Anno</span><select id="analysis-year"></select></label>
+            <label for="analysis-compare-year"><span>Rispetto a</span><select id="analysis-compare-year"></select></label>
+            <label for="driver-measure"><span>Scegli il conto</span><select id="driver-measure"><option value="finalSpending">Spese finali autorizzate</option><option value="finalRevenue">Entrate finali previste</option></select></label>
+          </div>
+          <p class="analysis-boundary">Una variazione grande dice solo dove guardare: da sola non dimostra né uno spreco né una scelta politica. Per confrontare anni lontani ad armi pari, attiva “Rivalutato a oggi” qui sotto.</p>
+        </article>
+
+        <p class="analysis-provenance" id="analysis-provenance"></p>
 
         <div class="analysis-toolbar">
           <span>Apri i valori</span>
@@ -50,25 +71,6 @@
         </div>
         <details class="supporting-details value-switch-note"><summary>Come vengono rivalutati gli euro</summary><p>“Come pubblicato” = le cifre così come la fonte le ha registrate all’epoca. “<a class="term-link" href="/vocabolario#rivalutato-a-oggi">Rivalutato a oggi</a>” = le stesse cifre tradotte in euro di oggi con l’indice ISTAT dei prezzi, per confrontare anni lontani.</p></details>
 
-        <article class="driver-panel" aria-labelledby="driver-title">
-          <div class="driver-head">
-            <div>
-              <p class="analysis-number">Variazione annuale</p>
-              <h3 id="driver-title">Cosa ha spinto il cambiamento, voce per voce?</h3>
-              <p id="driver-explanation">Le voci che hanno pesato di più stanno in cima.</p>
-            </div>
-            <div class="analysis-controls">
-              <label for="analysis-year"><span>Anno</span><select id="analysis-year"></select></label>
-              <label for="analysis-compare-year"><span>Rispetto a</span><select id="analysis-compare-year"></select></label>
-              <label for="driver-measure"><span>Scegli il conto</span><select id="driver-measure"><option value="finalSpending">Spese finali</option><option value="finalRevenue">Entrate finali</option></select></label>
-            </div>
-          </div>
-          <div class="driver-summary" id="driver-summary" aria-live="polite"></div>
-          <ol class="driver-list" id="driver-list"></ol>
-          <p class="analysis-boundary">Una variazione grande dice solo dove guardare: da sola non dimostra né uno spreco né una scelta politica. Per confrontare anni lontani ad armi pari, attiva “Rivalutato a oggi” qui sopra.</p>
-        </article>
-
-        <p class="analysis-provenance" id="analysis-provenance"></p>
 
         <div class="analysis-explorer" id="altre-analisi">
           <div class="explorer-intro">
@@ -78,7 +80,7 @@
             </div>
             <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
           </div>
-          <div class="question-deck" id="analysis-deck" role="tablist" aria-label="Domande sui dati pubblici"></div>
+          <div class="question-deck is-wrapping" id="analysis-deck" role="tablist" aria-label="Domande sui dati pubblici"></div>
           <article class="analysis-playground" id="analysis-playground">
             <header class="playground-head">
               <div><p class="analysis-number" id="playground-number"></p><h3 id="playground-title"></h3><p id="playground-lead"></p><div class="playground-answer" data-playground-answer></div></div>
@@ -130,7 +132,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=310" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=346" }));
     </script>
     <!-- caricatore:fine -->
   </body>

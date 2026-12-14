@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEADS, LEAD_CONTENTS, LEAD_WIDTHS, leadContext, withLeads } from "../scripts/build-leads.ts";
+import { LEADS, LEAD_CONTENTS, LEAD_HEIGHTS, LEAD_WIDTHS, leadContext, withLeads } from "../scripts/build-leads.ts";
 import { debtHoldersFigure, moneyFormatters } from "../src/site/leads.ts";
 import { pageLanguage, sitePages } from "../scripts/build-preloads.ts";
 
@@ -35,7 +35,7 @@ void test("ogni frase dichiarata in LEADS è usata in italiano e in inglese", ()
 // Le barre disegnate in HTML hanno la larghezza nello stile: la scrive lo stesso script, dallo
 // stesso snapshot, e il primo test di questo file la confronta come confronta le frasi.
 void test("ogni larghezza dichiarata in LEAD_WIDTHS è usata in italiano e in inglese", () => {
-  assert.ok(Object.keys(LEAD_WIDTHS).length >= 10, "le barre del waterfall del viaggio e delle pagine A2");
+  assert.ok(Object.keys(LEAD_WIDTHS).length >= 10, "i quadratini del viaggio e le barre delle pagine A2");
   for (const name of Object.keys(LEAD_WIDTHS)) {
     const pages = sitePages().filter(page => readPage(page).includes(`data-lead-width="${name}" style="width:`));
     assert.ok(
@@ -45,23 +45,47 @@ void test("ogni larghezza dichiarata in LEAD_WIDTHS è usata in italiano e in in
   }
 });
 
+// Le altezze che sono un dato (i tasselli in colonna di /pensioni) seguono la stessa strada delle
+// larghezze: scritte dallo script, confrontate dal primo test, e uno stile mancante ferma lo script.
+void test("ogni altezza dichiarata in LEAD_HEIGHTS è usata nelle due lingue, e una scritta a mano viene riscritta", () => {
+  assert.ok(Object.keys(LEAD_HEIGHTS).length >= 4, "i tasselli in colonna di /pensioni");
+  for (const name of Object.keys(LEAD_HEIGHTS)) {
+    const pages = sitePages().filter(page => readPage(page).includes(`data-lead-height="${name}" style="height:`));
+    assert.ok(
+      pages.some(page => pageLanguage(page) === "it") && pages.some(page => pageLanguage(page) === "en"),
+      `data-lead-height="${name}" deve stare sia nella pagina italiana sia nel clone inglese`
+    );
+  }
+  for (const page of ["debito-pubblico.html", "en/debito-pubblico.html"]) {
+    const html = readPage(page);
+    const lang = pageLanguage(page);
+    const height = /data-lead-height="debt-pile-2" style="height:(calc\([\d.]+ \* var\(--coin\)\))"/.exec(html)?.[1];
+    assert.ok(height, `${page}: l'altezza della seconda pila`);
+    const written = `data-lead-height="debt-pile-2" style="height:${height}"`;
+    assert.equal(
+      withLeads(html.replace(written, 'data-lead-height="debt-pile-2" style="height:1%"'), lang),
+      html,
+      `${page}: l'altezza torna quella dello snapshot`
+    );
+    assert.throws(() => withLeads(html.replace(written, 'data-lead-height="debt-pile-2"'), lang), /data-lead-height senza style/);
+    assert.throws(() => withLeads(html.replace('data-lead-height="debt-pile-2"', 'data-lead-height="senza-voce"'), lang), /senza voce in LEAD_HEIGHTS/);
+  }
+});
+
 void test("una larghezza scritta a mano viene riscritta dallo snapshot, e un data-lead-width senza stile ferma lo script", () => {
   for (const page of ["viaggio-di-un-euro.html", "en/viaggio-di-un-euro.html"]) {
     const html = readPage(page);
     const lang = pageLanguage(page);
-    // Il waterfall: la barra dei contributi del datore è larga quanto la sua cifra, e il vuoto a
-    // sinistra quanto resta dopo di lei.
-    const bar = /data-lead-width="journey-bar-employer" style="width:(\d+)%"/.exec(html)?.[1];
-    const gap = /data-lead-width="journey-gap-employer" style="width:(\d+)%"/.exec(html)?.[1];
-    assert.ok(bar !== undefined && Number(bar) > 0 && Number(bar) < 50, `${page}: la barra dei contributi del datore ha la sua larghezza nell'HTML`);
-    assert.equal(Number(gap) + Number(bar), 100, `${page}: la prima uscita parte da 100`);
-    assert.match(html, new RegExp(`data-lead="journey-step-employer">−€?${bar}`), `${page}: la barra è larga quanto la sua cifra`);
-    const stale = html.replace(`data-lead-width="journey-bar-employer" style="width:${bar}%"`, 'data-lead-width="journey-bar-employer" style="width:1%"');
+    // Il viaggio dei 100 euro: quello che resta nello stipendio netto è largo quanto dice lo snapshot.
+    const key = 'data-lead-width="journey-stage-3-keep"';
+    const row = new RegExp(`${key} style="width:(\\d+)%"`).exec(html)?.[1];
+    assert.ok(row !== undefined && Number(row) > 0 && Number(row) < 100, `${page}: lo stipendio netto ha la sua larghezza nell'HTML`);
+    const stale = html.replace(`${key} style="width:${row}%"`, `${key} style="width:1%"`);
     assert.notEqual(stale, html);
     assert.equal(withLeads(stale, lang), html, `${page}: la larghezza torna quella dello snapshot`);
-    const bare = html.replace(`data-lead-width="journey-bar-employer" style="width:${bar}%"`, 'data-lead-width="journey-bar-employer"');
+    const bare = html.replace(`${key} style="width:${row}%"`, key);
     assert.throws(() => withLeads(bare, lang), /data-lead-width senza style/);
-    const unknown = html.replace('data-lead-width="journey-bar-employer"', 'data-lead-width="senza-voce"');
+    const unknown = html.replace(key, 'data-lead-width="senza-voce"');
     assert.throws(() => withLeads(unknown, lang), /senza voce in LEAD_WIDTHS/);
   }
 });
@@ -91,9 +115,9 @@ void test("la pressione fiscale e l’IRPEF hanno risposte d’apertura distinte
   const incomeTax = readPage("le-mie-tasse.html");
   const burdenAnswer = /id="pressione-fiscale-intro-answer"[^>]*>([^<]*)</.exec(taxBurden)?.[1] ?? "";
   const incomeAnswer = /id="tasse-intro-answer"[^>]*>([^<]*)</.exec(incomeTax)?.[1] ?? "";
-  assert.match(burdenAnswer, /imposte e contributi sociali/);
-  assert.match(burdenAnswer, /prodotto interno lordo/);
-  assert.match(incomeAnswer, /IRPEF netta/);
+  assert.match(burdenAnswer, /tasse e contributi erano/);
+  assert.match(burdenAnswer, /ogni 100\u00a0euro che il paese produce in un anno \(il PIL\)/);
+  assert.match(incomeAnswer, /di reddito dichiarato, .* sono di imposta sul reddito \(IRPEF\)/);
   assert.notEqual(burdenAnswer, incomeAnswer);
 });
 

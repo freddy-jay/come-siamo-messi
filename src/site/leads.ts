@@ -80,10 +80,16 @@ export function percentArticle(lang: string, value: number | null | undefined): 
 // /debito-pubblico: l'ultimo anno con lo stock sia in euro sia in quota del PIL, come Eurostat lo
 // pubblica. Come su /pensioni non segue «Rivalutato a oggi», che vale per le schede. null se
 // nessun anno ha le due misure.
-export function debtLead(t: Translate, formatters: MoneyFormatters, lang: LeadLanguage, data: DebtSnapshot): string | null {
+export function debtLead(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): string | null {
   const row = [...data.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
   if (row === undefined) return null;
-  return t`A fine ${row.year} il debito pubblico italiano vale ${compactMoney(t, formatters, row.euro)}, ${percentArticle(lang, row.gdpShare)}${formatters.decimal.format(row.gdpShare)}% del PIL.`;
+  return t`A fine ${row.year} il debito pubblico italiano è ${longBillions(t, formatters, row.euro)}: ${formatters.decimal.format(row.gdpShare)}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL).`;
+}
+
+// Un importo in miliardi con l'unità per esteso: «3.097,1 miliardi di euro». La frase d'apertura lo
+// scrive così una volta, e «mld €» nei disegni si capisce da lì.
+export function longBillions(t: Translate, formatters: MoneyFormatters, value: number): string {
+  return t`${formatters.decimal.format(value / 1_000_000_000)}\u00a0miliardi di euro`;
 }
 
 // Il trimestre di un anno della serie della ricchezza quando non è il quarto: per ogni anno la fonte

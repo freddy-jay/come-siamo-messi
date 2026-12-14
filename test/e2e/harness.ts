@@ -91,7 +91,8 @@ function messageOf(error: unknown): string {
 
 // ─── Il registro delle pagine ────────────────────────────────────────────────────────────────
 
-export type PageCode = "HOME" | "PES" | "DEB" | "PEN" | "LAV" | "REG" | "EUR" | "CRE" | "PRF" | "TAS" | "RED" | "RIC" | "CAT" | "VOC" | "VIA" | "DIS" | "GRA";
+export type PageCode =
+  "HOME" | "PES" | "DEB" | "PEN" | "LAV" | "REG" | "EUR" | "CRE" | "PRF" | "TAS" | "RED" | "RIC" | "RIS" | "CAT" | "VOC" | "VIA" | "DIS" | "GRA";
 export type CheckPrefix = "SITO" | PageCode;
 // Il codice di un controllo, come in docs/comportamento-atteso.md: «SITO-07», «PEN-12».
 export type CheckId = `${CheckPrefix}-${number}`;
@@ -122,6 +123,7 @@ export const SITE_PAGES = [
   { path: "/le-mie-tasse", code: "TAS", inMenu: true, answer: "#tasse-intro-answer", ready: '[data-irpef-table="classes"] table' },
   { path: "/redditi", code: "RED", inMenu: true, answer: "#redditi-intro-answer", ready: '[data-income-table="bands"] table' },
   { path: "/ricchezza", code: "RIC", inMenu: true, answer: "#ricchezza-intro-answer", ready: '[data-wealth-table="median"] table' },
+  { path: "/risparmi", code: "RIS", inMenu: true, answer: "#risparmi-intro-answer", ready: "#savings-history-chart svg" },
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".home-lead", ready: "#fonti .sources-case tbody tr" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "#viaggio-intro-answer", ready: '[data-journey-table="steps"] table' },
@@ -396,10 +398,11 @@ export async function waitForData(page: Page, options: { readonly timeout?: numb
 
 // Aspetta i caratteri, la fine delle animazioni e transizioni CSS in corso (al massimo due secondi;
 // quelle infinite, come lo scheletro di caricamento, non contano) e due fotogrammi: dopo, misure e
-// schermate vedono la pagina ferma. Serve anche dopo un clic: le schede entrano con `stage-in`, che
-// le scala a .99 per 320 ms, e un bottone da 44 px misurato in quel momento ne misura 43,7.
+// schermate vedono la pagina ferma. Serve anche dopo un clic: fino al 14 dicembre 2026 le schede
+// entravano con `stage-in`, che le scalava a .99 per 320 ms, e un bottone da 44 px misurato in quel
+// momento ne misurava 43,7; oggi restano l'accento sui segni della risposta e il «Rivedi il viaggio».
 // Si guarda playState a ogni fotogramma invece di aspettare animation.finished: misurato su
-// /pensioni, le promesse di stage-in restano appese anche ad animazioni finite.
+// /pensioni, le promesse di stage-in restavano appese anche ad animazioni finite.
 export async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -416,6 +419,16 @@ export async function settle(page: Page): Promise<void> {
       });
     const deadline = performance.now() + 2000;
     while (moving() && performance.now() < deadline) await nextFrame();
+    // Anche lo scorrimento è movimento: il foglio di stile ha `scroll-behavior: smooth`, e un'ancora
+    // raggiunta da codice (scrollIntoView) arriva in mezzo secondo. Si aspetta che scrollY resti fermo
+    // per tre fotogrammi di fila (prima l'ingresso a dissolvenza dei palchi copriva questa attesa).
+    let still = 0;
+    let last = window.scrollY;
+    while (still < 3 && performance.now() < deadline + 1000) {
+      await nextFrame();
+      still = window.scrollY === last ? still + 1 : 0;
+      last = window.scrollY;
+    }
     await nextFrame();
     await nextFrame();
   });
@@ -434,6 +447,255 @@ export async function scrollToTop(page: Page): Promise<void> {
 // domanda del menu. Lo spazio indivisibile resta: SITO-65 lo cerca.
 export function normalizeText(text: string): string {
   return text.replace(/[ \t\r\n]+/g, " ").trim();
+}
+
+// Una riga di .scale-bars (src/site/scale-bars.ts) come la vede chi guarda: il nome, la cifra, se è la
+// risposta, la riga sotto la barra, e le lunghezze misurate sul binario in % con un decimale: la parte
+// piena, il resto tratteggiato (.scale-bar-rest) e la distanza dal riferimento (.scale-bar-gap); 0 dove il
+// pezzo non c'è.
+export interface ScaleBarRow {
+  readonly name: string;
+  readonly value: string;
+  readonly answer: boolean;
+  readonly note: string;
+  readonly fill: number;
+  readonly rest: number;
+  readonly gap: number;
+}
+
+// Le righe visibili delle barre dentro `scope`, nell'ordine in cui si leggono.
+export async function scaleBarRows(scope: Locator): Promise<readonly ScaleBarRow[]> {
+  return scope.locator(".scale-bars > .scale-bar:visible").evaluateAll(rows =>
+    rows.map(row => {
+      const text = (selector: string): string => (row.querySelector(selector)?.textContent ?? "").replace(/[ \t\r\n]+/g, " ").trim();
+      const track = row.querySelector(".scale-bar-track")?.getBoundingClientRect().width ?? 0;
+      const part = (selector: string): number => {
+        const width = row.querySelector(selector)?.getBoundingClientRect().width ?? 0;
+        return track > 0 ? Math.round((width / track) * 1000) / 10 : 0;
+      };
+      return {
+        name: text(".scale-bar-name"),
+        value: text(".scale-bar-value"),
+        answer: row.classList.contains("is-answer"),
+        note: text(".scale-bar-note"),
+        fill: part(".scale-bar-fill"),
+        rest: part(".scale-bar-rest"),
+        gap: part(".scale-bar-gap")
+      };
+    })
+  );
+}
+
+// Due barre sulla stessa scala, la risposta e il riferimento (.scale-bars.is-pair): quella del riferimento
+// è lunga il suo valore; quella della risposta arriva al più basso dei due e il tratto che segue è la
+// distanza. Le lunghezze sono in percentuale della scala, con mezzo punto di tolleranza.
+export function assertPairBars(rows: readonly ScaleBarRow[], answer: number, reference: number, limit: number, what: string): void {
+  const [first, second] = rows;
+  if (first === undefined || second === undefined || rows.length !== 2) throw new E2EError(`${what}: attese due barre, trovate ${String(rows.length)}`);
+  if (!first.answer || second.answer) throw new E2EError(`${what}: solo la prima barra, la risposta, è in primario`);
+  const near = (drawn: number, value: number, part: string): void => {
+    const expected = (value / limit) * 100;
+    if (Math.abs(drawn - expected) > 0.5) throw new E2EError(`${what}: ${part} al ${String(drawn)}% della scala, atteso ${expected.toFixed(1)}%`);
+  };
+  near(second.fill, reference, "la barra del riferimento");
+  near(first.fill, Math.min(answer, reference), "la parte comune della barra della risposta");
+  near(first.gap, Math.abs(answer - reference), "il tratto della distanza");
+  if (second.gap !== 0) throw new E2EError(`${what}: la barra del riferimento non ha un tratto di distanza`);
+}
+
+// Le colonne attorno allo zero (.rank-strip.is-signed): quanta parte del riquadro sta sopra la riga dello
+// zero, l'altezza di ogni colonna sopra e sotto (in percentuale della propria metà) e gli anni scritti.
+export interface SignedColumnsShape {
+  readonly up: number;
+  readonly rises: readonly number[];
+  readonly falls: readonly number[];
+  readonly years: readonly string[];
+}
+
+export async function signedColumnsShape(strip: Locator): Promise<SignedColumnsShape> {
+  return strip.evaluate(node => {
+    const box = node.querySelector(".rank-columns");
+    const up = node.querySelector(".rank-strip-cells.is-up");
+    const down = node.querySelector(".rank-strip-cells.is-down");
+    const share = (part: number, whole: number): number => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0);
+    // L'altezza utile della fila, senza i bordi e senza arrotondarla al pixel (clientHeight la arrotonda, e
+    // su una fila bassa mezzo pixel vale due punti).
+    const inner = (list: Element): number => {
+      const style = getComputedStyle(list);
+      return list.getBoundingClientRect().height - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth);
+    };
+    const heights = (list: Element | null): number[] =>
+      list === null ? [] : [...list.querySelectorAll(".rank-cell")].map(cell => share(cell.getBoundingClientRect().height, inner(list)));
+    return {
+      up: box && up ? share(up.getBoundingClientRect().height, box.clientHeight) : 0,
+      rises: heights(up),
+      falls: heights(down),
+      years: [...node.querySelectorAll(".rank-strip-cells.is-years > .rank-year")].map(year => year.textContent.trim())
+    };
+  });
+}
+
+// Le altezze delle colonne di una fila in ordine (.rank-strip.is-columns), in % del riquadro e con un
+// decimale, e quella della riga di riferimento; `answer` è il posto della colonna in primario, da zero.
+export interface RankColumnsShape {
+  readonly heights: readonly number[];
+  readonly reference: number | null;
+  readonly answer: number;
+  readonly widths: readonly number[];
+}
+
+export async function rankColumnsShape(strip: Locator): Promise<RankColumnsShape> {
+  return strip.evaluate(node => {
+    const box = node.querySelector(".rank-columns")?.getBoundingClientRect();
+    const share = (height: number): number => (box && box.height > 0 ? Math.round((height / box.height) * 1000) / 10 : 0);
+    const cells = [...node.querySelectorAll(".rank-strip-cells:not(.is-years) > .rank-cell")];
+    const reference = node.querySelector(".rank-reference:not(.is-missing-row)");
+    return {
+      heights: cells.map(cell => share(cell.getBoundingClientRect().height)),
+      reference: reference && box ? share(box.bottom - reference.getBoundingClientRect().top) : null,
+      answer: cells.findIndex(cell => cell.classList.contains("is-answer")),
+      widths: cells.map(cell => cell.getBoundingClientRect().width)
+    };
+  });
+}
+
+// Le righe visibili di uno scontrino (.receipt), dall'alto: nome, cifra e la barretta in percentuale della
+// riga, com'è misurata nella pagina.
+export interface ReceiptLine {
+  readonly name: string;
+  readonly figure: string;
+  readonly bar: number;
+  readonly answer: boolean;
+  readonly rest: boolean;
+}
+
+export async function receiptLines(receipt: Locator): Promise<readonly ReceiptLine[]> {
+  return receipt.locator(".receipt-line:visible").evaluateAll(lines =>
+    lines.map(line => {
+      const text = (selector: string): string => (line.querySelector(selector)?.textContent ?? "").replace(/[ \t\r\n]+/g, " ").trim();
+      const full = line.getBoundingClientRect().width;
+      const bar = line.querySelector(".receipt-bar")?.getBoundingClientRect().width ?? 0;
+      return {
+        name: text(".receipt-name"),
+        figure: text(":scope > b"),
+        bar: full > 0 ? (bar / full) * 100 : 0,
+        answer: line.classList.contains("is-answer"),
+        rest: line.classList.contains("is-rest")
+      };
+    })
+  );
+}
+
+// Le barrette di uno scontrino sono lunghe quanto i valori pieni sulla riga più lunga, entro un punto e mezzo.
+export function assertReceiptBars(lines: readonly ReceiptLine[], values: readonly number[], what: string): void {
+  if (lines.length !== values.length) throw new E2EError(`${what}: ${String(lines.length)} righe, attese ${String(values.length)}`);
+  const longest = Math.max(...values);
+  values.forEach((value, index) => {
+    const expected = (value / longest) * 100;
+    const bar = lines[index]?.bar ?? -1;
+    if (Math.abs(bar - expected) > 1.5)
+      throw new E2EError(`${what}: barretta ${String(index + 1)} al ${bar.toFixed(1)}% della riga, attesa al ${expected.toFixed(1)}%`);
+  });
+}
+
+// Le pile di monete (.coin-stacks): per ogni pila in vista la cifra sopra, il nome sotto, le monete
+// (l'altezza della pila divisa per lo spessore di una moneta, --coin), se è in primario e dove sta la base.
+export interface CoinPileShape {
+  readonly figure: string;
+  readonly name: string;
+  readonly coins: number;
+  readonly answer: boolean;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+export async function coinPilesShape(stacks: Locator): Promise<readonly CoinPileShape[]> {
+  return stacks.evaluate(node => {
+    const coin = parseFloat(getComputedStyle(node).getPropertyValue("--coin"));
+    return [...node.querySelectorAll(".coin-stack")]
+      .filter(stack => stack.getClientRects().length > 0)
+      .map(stack => {
+        const element = stack.querySelector(".coin-pile");
+        const pile = element?.getBoundingClientRect();
+        // L'altezza che si vede, dalla cima della faccia alla base: la faccia sta dentro la pila (top 0) e
+        // non aggiunge altezza, quindi le monete sono l'altezza della scatola. Se la faccia sporgesse, le
+        // monete misurate crescerebbero di quanto sporge.
+        const overhang = element ? -Math.min(0, parseFloat(getComputedStyle(element, "::before").top)) : 0;
+        return {
+          figure: stack.querySelector(".coin-count")?.textContent ?? "",
+          name: stack.querySelector(".coin-name")?.textContent ?? "",
+          coins: pile && coin > 0 ? (pile.height + overhang) / coin : -1,
+          answer: stack.classList.contains("is-answer"),
+          top: pile?.top ?? -1,
+          bottom: pile?.bottom ?? -1
+        };
+      });
+  });
+}
+
+// Una pila è alta quante monete ha (le parti su 100 del totale), entro un terzo di moneta; solo la prima è
+// in primario; le pile che stanno sulla stessa riga hanno la stessa base, così si confrontano.
+export function assertCoinPiles(shape: readonly CoinPileShape[], coins: readonly number[], what: string): void {
+  if (shape.length !== coins.length) throw new E2EError(`${what}: ${String(shape.length)} pile, attese ${String(coins.length)}`);
+  coins.forEach((expected, index) => {
+    const pile = shape[index];
+    if (pile === undefined || Math.abs(pile.coins - expected) > 0.34)
+      throw new E2EError(`${what}: la pila ${String(index + 1)} ha ${String(pile?.coins)} monete, attese ${expected.toFixed(2)}`);
+    if (pile.answer !== (index === 0)) throw new E2EError(`${what}: solo la prima pila è in primario (pila ${String(index + 1)})`);
+    const row = shape.filter(other => other.bottom > pile.top && other.top < pile.bottom + 1);
+    if (row.some(other => Math.abs(other.bottom - pile.bottom) > 0.6))
+      throw new E2EError(`${what}: le pile della stessa riga non hanno la stessa base (pila ${String(index + 1)})`);
+  });
+}
+
+// Le persone a gruppi (.crowd-groups): per ogni gruppo la cifra, le parole, se è in primario e le figure
+// disegnate: le righe piene (l'altezza del pezzo pieno divisa per l'altezza di una riga) per le figure di
+// una riga, più quelle dell'ultima riga (la sua larghezza divisa per quella di una figura).
+export interface CrowdGroupShape {
+  readonly figure: string;
+  readonly words: string;
+  readonly answer: boolean;
+  readonly people: number;
+}
+
+export async function crowdGroupsShape(groups: Locator, perRow: number): Promise<readonly CrowdGroupShape[]> {
+  return groups.evaluate(
+    (node, columns) =>
+      [...node.querySelectorAll(".crowd-group")].map(group => {
+        const figures = group.querySelector(".crowd-figures")?.getBoundingClientRect();
+        const full = group.querySelector(".crowd-full")?.getBoundingClientRect();
+        const rest = group.querySelector(".crowd-rest")?.getBoundingClientRect();
+        const person = figures ? figures.width / columns : 0;
+        const rows = rest && full && rest.height > 0 ? full.height / rest.height : 0;
+        return {
+          figure: group.querySelector(".crowd-head > b")?.textContent ?? "",
+          words: group.querySelector(".crowd-head > span")?.textContent ?? "",
+          answer: group.classList.contains("is-answer"),
+          people: person > 0 && rest ? Math.round(rows * columns * 100 + (rest.width / person) * 100) / 100 : -1
+        };
+      }),
+    perRow
+  );
+}
+
+// Le colonne in ordine (.rank-strip.is-columns): ogni colonna è alta quanto il suo valore sul più alto fra
+// i valori e il riferimento, tutte da zero; la linea tratteggiata sta all'altezza del riferimento; una
+// sola colonna, al suo posto, è in primario, e tutte sono larghe uguali.
+export function assertRankColumns(shape: RankColumnsShape, values: readonly number[], reference: number | null, place: number, what: string): void {
+  if (shape.heights.length !== values.length) throw new E2EError(`${what}: ${String(shape.heights.length)} colonne, attese ${String(values.length)}`);
+  const limit = Math.max(0, ...values, reference ?? 0);
+  const near = (drawn: number | null | undefined, value: number, part: string): void => {
+    const expected = limit > 0 ? (value / limit) * 100 : 0;
+    if (drawn == null || Math.abs(drawn - expected) > 1) throw new E2EError(`${what}: ${part} alta ${String(drawn)}%, attesa ${expected.toFixed(1)}%`);
+  };
+  values.forEach((value, index) => {
+    near(shape.heights[index], value, `la colonna ${String(index + 1)}`);
+  });
+  if (reference === null) {
+    if (shape.reference !== null) throw new E2EError(`${what}: una linea di riferimento senza il suo dato`);
+  } else near(shape.reference, reference, "la linea del riferimento");
+  if (shape.answer !== place) throw new E2EError(`${what}: in primario la colonna ${String(shape.answer + 1)}, attesa la ${String(place + 1)}`);
+  if (Math.max(...shape.widths) - Math.min(...shape.widths) > 0.5) throw new E2EError(`${what}: le colonne non sono larghe uguali`);
 }
 
 // ─── Misure ──────────────────────────────────────────────────────────────────────────────────
@@ -891,7 +1153,8 @@ export interface RepeatedFigure {
 // casella. Conta una cifra scritta come dato: con la sua unità (€, %, punti, mld, mln, mila, milioni,
 // miliardi, bn, m, k, million, billion, thousand) e con la virgola decimale, il separatore delle
 // migliaia o una scala. Anni, numeri nudi e percentuali intere che nominano un gruppo («il 10% più
-// ricco», «oltre il 40% del reddito») non contano.
+// ricco», «oltre il 40% del reddito») non contano, e nemmeno i limiti di una fascia, che nominano un
+// gruppo («Oltre 50.000 €», «Fino a 20.000 €», «35.000–50.000 €»): BAND_LIMIT di scripts/card-checks.ts.
 function measureRepeatedFigures(args: { readonly cardSelector: string; readonly maxRepeats: number }): RepeatedFigure[] {
   const visible = (element: Element): boolean => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const describe = (element: Element): string => {
@@ -921,6 +1184,7 @@ function measureRepeatedFigures(args: { readonly cardSelector: string; readonly 
     /(?<![\p{L}\p{N}.,])[-+−]?(?:€ ?)?\d+(?:[.,]\d+)*(?: ?(?:mld|mln|mila|milioni|miliardi|bn|m|k|million|billion|thousand)(?!\p{L}))?(?: ?(?:€|%|punti(?!\p{L})|points(?!\p{L})|pp(?!\p{L})))?/gu;
   const hasUnit = /€|%|\p{L}/u;
   const isDatum = /\d[.,]\d|\p{L}/u;
+  const bandLimit = /(?:(?:^|[^\p{L}])(?:oltre|fino a|over|up to)\s|\d\s?[–-]\s?)$/iu;
   const results: RepeatedFigure[] = [];
   for (const card of document.querySelectorAll(args.cardSelector)) {
     if (!visible(card)) continue;
@@ -937,6 +1201,7 @@ function measureRepeatedFigures(args: { readonly cardSelector: string; readonly 
     for (const text of blocks.values()) {
       const normalized = text.replace(/\s+/g, " ");
       for (const match of normalized.matchAll(figure)) {
+        if (bandLimit.test(normalized.slice(0, match.index))) continue;
         const found = match[0].trim();
         if (!hasUnit.test(found) || !isDatum.test(found)) continue;
         const key = found.replace(/\s+/g, "").replaceAll("−", "-");
