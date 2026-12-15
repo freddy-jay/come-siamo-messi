@@ -14,6 +14,8 @@ import { gapColumnsMarkup } from "./gap-columns.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import type { EuropeWireSnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
+import { showDrawingUnavailable } from "./page-module.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato, con le stesse funzioni di
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
@@ -104,4 +106,19 @@ export function restoreEuropeLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (legacyParams || url.hash.slice(1) !== id) window.history.replaceState(window.history.state, "", `${address}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): le colonne della storia e le tabelle. Nessun grafico ECharts.
+export function startPage(context: AppContext, data: EuropeWireSnapshot): void {
+  const page = createEuropeController(data);
+  context.playgrounds.set("europe", page);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
+  page.render();
+  restoreEuropeLocation();
+}
+
+// Se i dati non arrivano, il riquadro delle colonne dice che il disegno non c'è.
+export function showUnavailable(): void {
+  showDrawingUnavailable("europe-history-chart");
 }

@@ -422,6 +422,8 @@ export function renderSiteFooter(): void {
       <a href="${localHref("/catalogo")}">${t`Fonti dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
       <a href="${localHref("/catalogo#copertura")}">${t`Che cosa misurano i dati`}</a>
+      <a href="${localHref("/privacy")}">${t`Privacy`}</a>
+      <a href="${localHref("/note-legali")}">${t`Note legali`}</a>
       <a class="footer-repo" href="${REPOSITORY_URL}" target="_blank" rel="noreferrer">${t`Codice su GitHub`} ↗</a>
       ${sourceLink}`
   );

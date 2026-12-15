@@ -20,6 +20,7 @@ import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
 import { historySeries, placementText, wealthHeights, wealthRealTexts, wealthTables, wealthTexts, type PlacementSegment } from "./wealth-model.ts";
+import { echartsReady } from "./echarts.ts";
 
 // L'anno scelto sul grafico va nell'indirizzo (?anno=), così il link dell'altra lingua e un link
 // condiviso riaprono la stessa lettura; l'anno di partenza (l'ultimo) non ci va.
@@ -243,7 +244,7 @@ export function createWealthController(ctx: AppContext, data: WealthSnapshot, in
 
 // Senza lo snapshot la ricerca e il grafico non possono rispondere: lo dicono nel loro riquadro, invece
 // di restare spenti senza spiegazione. Frasi e barre restano quelle scritte nell'HTML.
-export function showWealthUnavailable(): void {
+export function showUnavailable(): void {
   const form = document.getElementById("wealth-search");
   const output = document.getElementById("wealth-search-result");
   form?.removeAttribute("aria-busy");
@@ -311,4 +312,23 @@ export function restoreWealthLocation(): void {
   const details = target.closest("details");
   if (details instanceof HTMLDetailsElement) details.open = true;
   target.scrollIntoView({ block: "start" });
+}
+
+// A modulo arrivato: i link della pagina di prima si riscrivono prima che il grafico legga l'anno
+// dall'indirizzo.
+export function preparePage(): void {
+  restoreWealthLocation();
+}
+
+// A dati arrivati (src/site/pages.ts). L'indice ISTAT può mancare: serve solo alla colonna in euro
+// costanti dei dettagli.
+export function startPage(context: AppContext, [data, prices]: readonly [WealthSnapshot, InflationSnapshot | null]): void {
+  const page = createWealthController(context, data, prices);
+  context.playgrounds.set("wealth", page);
+  page.render();
+  page.bind();
+  // Il grafico arriva con ECharts: allora la pagina si ridisegna.
+  void echartsReady().then(() => {
+    page.render();
+  });
 }

@@ -7,7 +7,7 @@
 // scripts/build-vocabulary.ts con le funzioni di qui.
 //
 // Montata da app.ts su [data-vocabulary], come le altre pagine con un modulo proprio: riceve
-// t, la località, il registro delle pagine e fetchJson come parametri. L'articolo davanti a una
+// t, la località, il registro delle pagine e fetchSnapshot come parametri. L'articolo davanti a una
 // percentuale e gli indirizzi nella lingua della pagina vengono da numberArticle e localHref,
 // gli stessi del resto del sito: leggono <html lang> all'import, quindi test/vocabulary.test.ts
 // carica questo modulo dopo aver messo un document finto, come fa income-page.test.ts.
@@ -26,8 +26,8 @@ import { GLOSSARY_IDS, type GlossaryId } from "./glossary.ts";
 import { IRPEF_BRACKETS_SINCE, irpefBracketList, irpefSlices } from "./irpef.ts";
 import { escapeHtml, numberFormat, type NumberFormat } from "./text.ts";
 import { wealthPeriodLabel } from "./leads.ts";
-import { isExecutionSnapshot, isInflationSnapshot, isWealthSnapshot } from "./types.ts";
-import type { ExecutionSnapshot, InflationSnapshot, SnapshotGuard, Translate, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
+import { type GetSnapshot, SNAPSHOTS } from "./snapshots.ts";
+import type { ExecutionSnapshot, InflationSnapshot, Translate, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 // Solo il tipo: il registro delle pagine lo passa app.ts. La riga sparisce dal codice emesso.
 import type { NAV_LINKS } from "./app/nav.ts";
 import { numberArticle } from "./app/format.ts";
@@ -384,7 +384,7 @@ export interface VocabularyOptions {
   readonly t: Translate;
   readonly locale: string;
   readonly pages: readonly VocabularyPage[];
-  readonly fetchJson: <T>(path: string, guard: SnapshotGuard<T>) => Promise<T>;
+  readonly fetchSnapshot: GetSnapshot;
 }
 
 // La frase sotto la risposta d'apertura (modello A2, consegna «Vocabolario»): la risposta è una parola,
@@ -704,13 +704,13 @@ async function loadExample(kind: GlossaryExampleId, options: VocabularyOptions):
   const { t, locale } = options;
   switch (kind) {
     case "inflation":
-      return inflationExample(t, locale, await options.fetchJson("/data/inflation.json", isInflationSnapshot));
+      return inflationExample(t, locale, await options.fetchSnapshot(SNAPSHOTS.inflation));
     case "irpef":
       return irpefExample(t, locale);
     case "median":
-      return medianExample(t, locale, await options.fetchJson("/data/wealth.json", isWealthSnapshot));
+      return medianExample(t, locale, await options.fetchSnapshot(SNAPSHOTS.wealth));
     case "collection":
-      return collectionExample(t, locale, await options.fetchJson("/data/execution.json", isExecutionSnapshot));
+      return collectionExample(t, locale, await options.fetchSnapshot(SNAPSHOTS.execution));
     default:
       return assertNever(kind, "esempio del vocabolario");
   }

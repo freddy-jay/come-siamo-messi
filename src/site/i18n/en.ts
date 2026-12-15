@@ -130,6 +130,8 @@ export const EN: Readonly<Record<string, string>> = {
   "API ufficiali BDAP": "Official BDAP APIs",
   "Fonti dei dati": "Data sources",
   "Codice su GitHub": "Code on GitHub",
+  Privacy: "Privacy",
+  "Note legali": "Legal notes",
   pagina: "page",
   pagine: "pages",
   "Atlante dei sistemi": "Atlas of the systems",
@@ -1864,5 +1866,32 @@ export const EN: Readonly<Record<string, string>> = {
     "Euro area ({0}), net balance of each sector (+ surplus, − deficit) and GDP, billions of current euros",
   "Senza dati nel {0}: {1}. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.":
     "No data for {0}: {1}. Eurostat does not yet have all four figures for that year.",
-  "Dal {0} al {1}": "From {0} to {1}"
+  "Dal {0} al {1}": "From {0} to {1}",
+  "Bilancio dello Stato: {0} di spese autorizzate, {1} da finanziare": "Italian State budget: {0} of authorised spending, {1} left to finance",
+  "Quanto pesa l’IRPEF sui redditi dichiarati? Da {0} a {1} ogni 100\u00a0€ di reddito":
+    "How much IRPEF on declared income? From {0} to {1} per €100 of income",
+  "Quanto è stato pagato dell’autorizzato? {0} ogni 100\u00a0€, su {1}": "How much of the authorised spending was paid? {0} per €100, out of {1}",
+  "Quanto pesano le pensioni? {0} ogni 100\u00a0€ di PIL in Italia, {1} nell’UE-27":
+    "How much do pensions weigh? {0} per €100 of GDP in Italy, {1} in the EU-27",
+  "Quanto pesano tasse e contributi sul PIL? {0} ogni 100\u00a0€ in Italia, {1} nell’UE-27":
+    "How much do taxes and contributions weigh on GDP? {0} per €100 in Italy, {1} in the EU-27",
+  "La spesa pubblica italiana è più alta che negli altri paesi UE? {0} ogni 100\u00a0€ di PIL, {1} nell’UE-27":
+    "Is Italian public spending higher than in other EU countries? {0} per €100 of GDP, {1} in the EU-27",
+  "Quanto distano i redditi alti da quelli bassi? {0} a 1 in Italia, {1} nell’UE-27":
+    "How far apart are high and low incomes? {0} to 1 in Italy, {1} in the EU-27",
+  "Come si distribuiscono i redditi dichiarati? {0} contribuenti su 100 fino a 20.000\u00a0€":
+    "How are declared incomes distributed? {0} taxpayers in 100 up to €20,000",
+  "Quali territori versano più di quanto ricevono? In testa {0}, {1} per abitante":
+    "Which territories pay in more than they receive? {0} leads, {1} per resident",
+  "Dati del bilancio dello Stato, MEF su BDAP.": "State budget data, MEF on BDAP.",
+  "Dati MEF, Dipartimento delle Finanze.": "MEF Dipartimento delle Finanze data.",
+  "Dati del rendiconto MEF su BDAP.": "MEF final accounts data on BDAP.",
+  "Dati Eurostat (ESSPROS).": "Eurostat data (ESSPROS).",
+  "Cresciamo quanto gli altri? PIL reale {0} in Italia, {1} nell’UE-27": "Are we growing as fast as the others? Real GDP {0} in Italy, {1} in the EU-27",
+  "Dati Eurostat, variazioni calcolate dal portale.": "Eurostat data, changes calculated by the portal.",
+  "Dati Eurostat.": "Eurostat data.",
+  "Dati Eurostat, indagine EU-SILC.": "Eurostat data, EU-SILC survey.",
+  "Conti Pubblici Territoriali e abitanti Eurostat.": "Territorial Public Accounts and Eurostat population.",
+  "Quanto resta nel carrello da 100 euro di costo del lavoro? {0}": "How much of €100 in labour cost ends up in the basket? {0}",
+  "Dati Eurostat e Commissione europea.": "Eurostat and European Commission data."
 };

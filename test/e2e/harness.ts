@@ -153,6 +153,59 @@ const DATA_TIMEOUT_MS = 5_000;
 const ACTION_TIMEOUT_MS = 5_000;
 const TEST_TIMEOUT_MS = 10_000;
 
+// ─── Le fette della suite (E2E_SHARD) ────────────────────────────────────────────────────────
+
+// In CI la suite gira in più lavori paralleli: ognuno ha E2E_SHARD="<i>/<n>" ed esegue solo i
+// controlli il cui nome cade nella sua fetta. La fetta si decide dal nome del test (FNV-1a, rimescolato), non
+// dall'ordine: aggiungere o togliere un controllo sposta solo quel controllo, e lo stesso nome cade
+// sempre nella stessa fetta. Senza E2E_SHARD (in locale) girano tutti. I controlli non condividono
+// pagine né stato fra loro (ognuno apre i suoi contesti), quindi si possono dividere uno per uno.
+export interface Shard {
+  readonly index: number;
+  readonly total: number;
+}
+
+export function parseShard(raw: string | undefined): Shard | null {
+  if (raw === undefined || raw === "") return null;
+  const match = /^(\d+)\/(\d+)$/.exec(raw);
+  const index = match === null ? Number.NaN : Number.parseInt(match[1] ?? "", 10);
+  const total = match === null ? Number.NaN : Number.parseInt(match[2] ?? "", 10);
+  if (!Number.isInteger(index) || !Number.isInteger(total) || total < 1 || index < 1 || index > total) {
+    throw new E2EError(`E2E_SHARD deve essere «<i>/<n>» con 1 ≤ i ≤ n: «${raw}»`);
+  }
+  return { index, total };
+}
+
+export function shardOfName(name: string, total: number): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < name.length; i += 1) {
+    hash ^= name.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  // I bit bassi di FNV-1a variano poco fra nomi simili («… 1», «… 2»): il rimescolamento finale
+  // di MurmurHash3 li sparge, altrimenti con otto fette metà resterebbe vuota.
+  hash ^= hash >>> 16;
+  hash = Math.imul(hash, 0x85ebca6b) >>> 0;
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 0xc2b2ae35) >>> 0;
+  hash ^= hash >>> 16;
+  return ((hash >>> 0) % total) + 1;
+}
+
+// Le opzioni di un controllo: fuori dalla fetta è registrato ma saltato. Registrarlo comunque serve:
+// un file senza test non esegue after(), il collegamento al browser resta aperto e il processo del
+// file non finisce più.
+export function shardSkip(name: string): string | false {
+  const shard = parseShard(process.env["E2E_SHARD"]);
+  if (shard === null) return false;
+  const own = shardOfName(name, shard.total);
+  return own === shard.index ? false : `fetta ${own}/${shard.total}`;
+}
+
+export function testOptions(name: string): { readonly timeout: number; readonly skip: string | false } {
+  return { timeout: TEST_TIMEOUT_MS, skip: shardSkip(name) };
+}
+
 // ─── L'oracolo ───────────────────────────────────────────────────────────────────────────────
 
 const ORACLE_FILE = new URL("../../docs/comportamento-atteso.md", import.meta.url);
@@ -1475,7 +1528,8 @@ function testFile(): string {
 export function check(run: E2ERun, id: CheckId | readonly [CheckId, ...CheckId[]], title: string, body: (scope: CheckScope) => Promise<void>): void {
   const ids = typeof id === "string" ? ([id] as const) : id;
   for (const entry of ids) assertInOracle(run.oracle, entry, "check");
-  void test(`${ids.join(" + ")}: ${title}`, { timeout: TEST_TIMEOUT_MS }, async t => {
+  const name = `${ids.join(" + ")}: ${title}`;
+  void test(name, testOptions(name), async t => {
     const opened: OpenedPage[] = [];
     try {
       await body(scopeFor(run, opened));
@@ -1493,7 +1547,8 @@ export function check(run: E2ERun, id: CheckId | readonly [CheckId, ...CheckId[]
 // con KnownDefectFixedError, per ricordare di passarlo a check().
 export function knownDefect(run: E2ERun, id: CheckId, title: string, body: (scope: CheckScope) => Promise<void>): void {
   assertInOracle(run.oracle, id, "knownDefect");
-  void test(`${id}: ${title} (DIFETTO NOTO)`, { timeout: TEST_TIMEOUT_MS }, async t => {
+  const name = `${id}: ${title} (DIFETTO NOTO)`;
+  void test(name, testOptions(name), async t => {
     const opened: OpenedPage[] = [];
     try {
       try {
@@ -1515,7 +1570,7 @@ export function knownDefect(run: E2ERun, id: CheckId, title: string, body: (scop
 export function toConfirm(run: E2ERun, id: CheckId, title: string, body: (scope: ToConfirmScope) => Promise<void>): void {
   assertInOracle(run.oracle, id, "toConfirm");
   const key = `${id}: ${title}`;
-  void test(key, { timeout: TEST_TIMEOUT_MS }, async t => {
+  void test(key, testOptions(key), async t => {
     const opened: OpenedPage[] = [];
     const observed: Observation[] = [];
     const scope: ToConfirmScope = {

@@ -156,3 +156,17 @@ export function restoreDebtLocation(): void {
   if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   target.scrollIntoView({ block: "start" });
 }
+
+// A dati arrivati (src/site/pages.ts): conto dello Stato, debito e la fetta europea.
+export function startPage(
+  context: AppContext,
+  [account, debt, europe]: readonly [DebtPageData["account"], DebtPageData["debt"], DebtPageData["europe"]]
+): void {
+  context.state.accounts = account;
+  context.state.debt = debt;
+  const page = createDebtController(context, { account, debt, europe });
+  context.playgrounds.set("debt", page);
+  page.bind();
+  page.render();
+  restoreDebtLocation();
+}

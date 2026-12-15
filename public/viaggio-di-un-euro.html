@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Quanto arriva in busta paga e quanto resta nel carrello da 100 euro di costo del lavoro: il caso Eurostat dello stipendio medio, da contributi e imposta sul reddito a IVA e accise, con tre stipendi e le tasse dentro i prezzi. Dati Eurostat e Commissione europea.">
+    <meta name="description" content="Nel 2025, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, 53 arrivano in busta paga e circa 45 restano nel carrello in beni e servizi. Dati Eurostat e Commissione europea." data-lead-content="journey-head-description">
     <link rel="canonical" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
@@ -13,19 +13,19 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Quanto resta nel carrello da 100 euro di costo del lavoro? Il viaggio di un euro · Come siamo messi?">
-    <meta property="og:description" content="Quanto arriva in busta paga e quanto resta nel carrello da 100 euro di costo del lavoro: il caso Eurostat dello stipendio medio, da contributi e imposta sul reddito a IVA e accise, con tre stipendi e le tasse dentro i prezzi. Dati Eurostat e Commissione europea.">
+    <meta property="og:title" content="Quanto resta nel carrello da 100 euro di costo del lavoro? 45 € · Come siamo messi?" data-lead-content="journey-head-title">
+    <meta property="og:description" content="Nel 2025, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, 53 arrivano in busta paga e circa 45 restano nel carrello in beni e servizi. Dati Eurostat e Commissione europea." data-lead-content="journey-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Quanto resta nel carrello da 100 euro di costo del lavoro? Il viaggio di un euro · Come siamo messi?</title>
+    <title data-lead="journey-head-title">Quanto resta nel carrello da 100 euro di costo del lavoro? 45 € · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=350">
-    <link rel="stylesheet" href="/styles.css?v=350">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
+    <link rel="stylesheet" href="/styles.css?v=352">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,6 +36,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Quanto resta nel carrello da 100 euro di costo del lavoro?","description":"Nel 2025, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, 53 arrivano in busta paga e circa 45 restano nel carrello in beni e servizi. Dati Eurostat e Commissione europea.","url":"https://www.comesiamomessi.it/viaggio-di-un-euro","inLanguage":"it","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"},{"@type":"Organization","name":"Commissione europea, Weekly Oil Bulletin","url":"https://energy.ec.europa.eu"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/euro-journey.json"}]}</script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -154,6 +155,8 @@
         <a href="/catalogo">Fonti dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
         <a href="/catalogo#copertura">Che cosa misurano i dati</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/note-legali">Note legali</a>
       </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul viaggio di un euro. Ricarica la pagina per riprovare.</div>
@@ -182,17 +185,21 @@
         "/errors.js",
         "/euro-journey-model.js",
         "/euro-journey-page.js",
+        "/fetch-snapshot.js",
         "/lead-writer.js",
         "/leads.js",
+        "/page-module.js",
         "/page-start.js",
+        "/pages.js",
         "/reveal.js",
         "/scale-bars.js",
+        "/snapshots.js",
         "/text.js",
         "/theme.js",
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=350" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
     </script>
     <!-- caricatore:fine -->
   </body>

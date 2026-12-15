@@ -49,6 +49,10 @@
 !/public/errors.js
 !/public/lead-writer.js
 !/public/page-start.js
+!/public/pages.js
+!/public/page-module.js
+!/public/snapshots.js
+!/public/fetch-snapshot.js
 !/public/home-page.js
 !/public/budget-flow.js
 !/public/budget-sankey.js
@@ -197,6 +201,10 @@
 # La disuguaglianza (/disuguaglianza): pagine, modulo, modello e snapshot EU-SILC.
 !/public/data/inequality.json
 !/public/disuguaglianza.html
+!/public/privacy.html
+!/public/note-legali.html
+!/public/en/privacy.html
+!/public/en/note-legali.html
 !/public/en/disuguaglianza.html
 !/public/inequality-model.js
 !/public/inequality-page.js

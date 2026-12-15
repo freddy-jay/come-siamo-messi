@@ -26,7 +26,7 @@ import {
   valueAxis,
   valueScale
 } from "./chart-theme.ts";
-import { echartsFailed, type EChartsClickParams, type EChartsScatterPoint } from "./echarts.ts";
+import { echartsFailed, echartsReady, type EChartsClickParams, type EChartsScatterPoint } from "./echarts.ts";
 import { gapColumnsMarkup } from "./gap-columns.ts";
 import { writeLeads } from "./lead-writer.ts";
 import {
@@ -47,7 +47,8 @@ import {
 } from "./savings-debt-model.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { siteTheme } from "./theme.ts";
-import type { PlaygroundController } from "./types.ts";
+import type { DebtSnapshot, PlaygroundController, SavingsDebtSnapshot } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Il paese accanto all'Italia, nel link: ?paese=FR.
 const PEER_PARAM = "paese";
@@ -282,4 +283,14 @@ export function createSavingsDebtController(data: SavingsDebtData): PlaygroundCo
       });
     }
   };
+}
+
+// A dati arrivati (src/site/pages.ts): colonne, paesi e tabelle, quando arriva ECharts.
+export function startPage(context: AppContext, [sectors, debt]: readonly [SavingsDebtSnapshot, DebtSnapshot]): void {
+  const page = createSavingsDebtController({ sectors, debt });
+  context.playgrounds.set("savingsDebt", page);
+  page.bind();
+  void echartsReady().then(() => {
+    page.render();
+  });
 }

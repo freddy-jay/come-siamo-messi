@@ -77,6 +77,7 @@ import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
+import { TEXT_HEAD_PAGES, textHead } from "../src/site/search-heads.ts";
 import { savingsClasses, savingsHead, savingsHeights, savingsTexts, savingsWidths } from "../src/site/savings-model.ts";
 import { savingsDebtClasses, savingsDebtHeights, savingsDebtTexts, savingsDebtWidths, type SavingsDebtData } from "../src/site/savings-debt-model.ts";
 import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
@@ -252,7 +253,19 @@ const HEADS: Readonly<Record<string, Lead>> = {
   ...debtLeads((t, formatters, lang, data) => headTexts("debt", debtHead(t, formatters, lang, data))),
   ...wealthLeads((t, locale, data) => headTexts("wealth", wealthHead(t, locale, data))),
   ...wealthLeads((t, locale, data) => headTexts("savings", savingsHead(t, locale, data))),
-  ...comeVaLeads((t, locale, data) => headTexts("labour", labourHead(t, locale, data)))
+  ...comeVaLeads((t, locale, data) => headTexts("labour", labourHead(t, locale, data))),
+  // Le altre pagine di dati compongono il loro risultato di ricerca dalle frasi che già scrivono
+  // (src/site/search-heads.ts): la stessa lingua, gli stessi numeri, nessun secondo calcolo.
+  ...Object.fromEntries(
+    TEXT_HEAD_PAGES.flatMap(page => {
+      const head = (context: LeadContext): SearchHead | null => textHead(context.t, page, name => LEADS[name]?.(context) ?? null);
+      const title = [`${page}-head-title`, (context: LeadContext) => head(context)?.title ?? null] as const;
+      const description = [`${page}-head-description`, (context: LeadContext) => head(context)?.description ?? null] as const;
+      // La home tiene la sua descrizione fissa: è anche WebSite.description nel suo JSON-LD
+      // (test/structured-data.test.ts) e parla del sito, non di una cifra.
+      return page === "home" ? [title] : [title, description];
+    })
+  )
 };
 
 // Gli attributi content="…" della testata (meta description, og:title, og:description): titoli e descrizioni.

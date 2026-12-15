@@ -23,6 +23,7 @@ import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { assertNever } from "./errors.ts";
 import type { EuroJourneyLawId, EuroJourneyRate, EuroJourneySnapshot } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Che cosa dice ognuna delle due regole su cui poggia il litro di benzina.
 function lawName(id: EuroJourneyLawId): string {
@@ -176,7 +177,7 @@ export function renderJourneyPage(data: EuroJourneySnapshot): void {
 
 // Senza lo snapshot frasi e disegni restano quelli scritti nell'HTML; le tabelle dei dettagli lo dicono nel
 // loro riquadro, invece di restare vuote senza spiegazione.
-export function showJourneyUnavailable(): void {
+export function showUnavailable(): void {
   for (const node of document.querySelectorAll("[data-journey-table], [data-journey-laws], [data-journey-litre]")) {
     node.textContent = t`I dati non sono arrivati: la tabella non è disponibile. Ricarica la pagina per riprovare, oppure scarica il file dei dati qui sotto.`;
   }
@@ -219,4 +220,16 @@ export function restoreJourneyLocation(): void {
   if (legacy || asked !== id) window.history.replaceState(window.history.state, "", `${address}#${id}`);
   if (asked === id) return;
   target.scrollIntoView({ block: "start" });
+}
+
+// A modulo arrivato, prima dei dati: i pulsanti delle tappe funzionano già, le frasi sono nell'HTML.
+export function preparePage(): void {
+  restoreJourneyLocation();
+  bindJourneyPage();
+}
+
+// A dati arrivati (src/site/pages.ts): frasi e barre riscritte se lo snapshot dice altro, le tabelle, il
+// litro di benzina e le aliquote IVA.
+export function startPage(_context: AppContext, data: EuroJourneySnapshot): void {
+  renderJourneyPage(data);
 }

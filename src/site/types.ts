@@ -59,8 +59,6 @@ export type ExplorerSelectionId = ExplorerId;
 // «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
 export type PlaygroundId =
   | "accounts"
-  | "drivers"
-  | "analysis"
   | "execution"
   | "regions"
   | "pensions"
