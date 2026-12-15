@@ -23,8 +23,9 @@ production on Vercel, and that step belongs to the owner alone.
 
 - `check` failed: reproduce with `npm run check` locally, fix, push once. Never re-run the
   workflow.
-- `e2e` failed: reproduce with the same group locally (`npm run e2e`, or the files of the
-  group listed in `.github/workflows/e2e.yml`); `verifica/e2e/` holds the screenshots. Never
+- `e2e` failed: reproduce the failing shard locally (`E2E_SHARD=<i>/8 npm run e2e`, the shard
+  is in the job name «e2e (<i>)»), or the failing test alone with `--test-name-pattern`;
+  `verifica/e2e/` holds the screenshots (artifact `verifica-e2e-<i>`). Never
   re-run, never skip, sleep or retry a test. If the label `e2e` is on, remove it before
   pushing the fix and leave it off: the owner puts it back for the pre-merge run.
 - A test that fails without a root cause after three rounds: stop and report what was tried.
