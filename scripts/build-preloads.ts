@@ -6,11 +6,11 @@
 // Senza, il browser scopre i dati solo dopo aver scaricato ed eseguito app.js e tutto il suo
 // grafo di moduli: sul telefono, con 400 ms di latenza, la richiesta del JSON partiva oltre tre
 // secondi dopo l'HTML. Con i <link rel="preload"> la richiesta parte mentre l'HTML arriva, e
-// fetchJson (src/site/app.ts) riusa la risposta già in viaggio, perché chiede lo stesso indirizzo
+// fetchSnapshot (src/site/fetch-snapshot.ts) riusa la risposta già in viaggio, perché chiede lo stesso indirizzo
 // con le stesse credenziali (as="fetch" crossorigin = mode cors, credentials same-origin).
 //
 // Che cosa precaricare non si scrive a mano: gli snapshot vengono da src/site/page-start.ts (gli
-// stessi selettori con cui app.ts riconosce la pagina), i moduli dagli import dei file emessi da
+// stessi selettori con cui pages.ts riconosce la pagina), i moduli dagli import dei file emessi da
 // tsc in public/. test/preloads.test.ts rigenera tutto e fallisce se una pagina non è allineata;
 // dopo un merge che tocca le testate basta rieseguire lo script invece di risolvere a mano.
 //

@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import type { Page } from "playwright";
 import { isIncomeSnapshot, isIrpefSnapshot, isStateAccountSnapshot, type IncomeSnapshot, type StateAccountSnapshot } from "../../src/site/types.ts";
-import { openAllDetails, openPage, shot, type CheckId, type CheckScope, type E2ERun } from "./harness.ts";
+import { openAllDetails, testOptions, openPage, shot, type CheckId, type CheckScope, type E2ERun } from "./harness.ts";
 import { E2EError } from "./services.ts";
 
 // ─── Testo visibile ──────────────────────────────────────────────────────────────────────────
@@ -324,7 +324,8 @@ export async function wrappedFigures(page: Page): Promise<readonly WrappedFigure
 // il divieto: il codice deve comunque esistere nel documento.
 export function checkHealthyCell(run: E2ERun, id: CheckId, title: string, body: (scope: CheckScope) => Promise<void>): void {
   if (!run.oracle.ids.has(id)) throw new E2EError(`${id} non è in docs/comportamento-atteso.md`);
-  void test(`${id}: ${title}`, { timeout: 10_000 }, async t => {
+  const name = `${id}: ${title}`;
+  void test(name, testOptions(name), async t => {
     const opened: { readonly page: Page; readonly label: string }[] = [];
     try {
       await body({

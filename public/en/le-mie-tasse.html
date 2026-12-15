@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="How much IRPEF is reported relative to declared income in Italy: net IRPEF per €100 of income, in five total-income bands, the shares of taxpayers and tax, and the average in the class of an income. MEF Dipartimento delle Finanze data.">
+    <meta name="description" content="In 2024, out of 100 euros of reported income, 18.7 are income tax (IRPEF). MEF Dipartimento delle Finanze data." data-lead-content="tax-head-description">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/le-mie-tasse">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/le-mie-tasse">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/le-mie-tasse">
@@ -13,17 +13,17 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_GB">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="How much IRPEF is reported relative to declared income? IRPEF by band and class · Come siamo messi?">
-    <meta property="og:description" content="How much IRPEF is reported relative to declared income in Italy: net IRPEF per €100 of income, in five total-income bands, the shares of taxpayers and tax, and the average in the class of an income. MEF Dipartimento delle Finanze data.">
+    <meta property="og:title" content="How much IRPEF on declared income? From €6.7 to €34.2 per €100 of income · Come siamo messi?" data-lead-content="tax-head-title">
+    <meta property="og:description" content="In 2024, out of 100 euros of reported income, 18.7 are income tax (IRPEF). MEF Dipartimento delle Finanze data." data-lead-content="tax-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/le-mie-tasse">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <title>How much IRPEF is reported relative to declared income? IRPEF by band and class · Come siamo messi?</title>
+    <title data-lead="tax-head-title">How much IRPEF on declared income? From €6.7 to €34.2 per €100 of income · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=350">
-    <link rel="stylesheet" href="/styles.css?v=350">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=351">
+    <link rel="stylesheet" href="/styles.css?v=351">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/irpef.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -32,6 +32,7 @@
     <!-- precarichi:fine -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"How much IRPEF is reported relative to declared income?","description":"In 2024, out of 100 euros of reported income, 18.7 are income tax (IRPEF). MEF Dipartimento delle Finanze data.","url":"https://www.comesiamomessi.it/en/le-mie-tasse","inLanguage":"en","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Ministero dell’Economia e delle Finanze, Dipartimento delle Finanze","url":"https://www1.finanze.gov.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/irpef.json"}]}</script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Skip to content</a>
@@ -168,14 +169,18 @@
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/fetch-snapshot.js",
         "/i18n/en.js",
         "/income-classes.js",
         "/lead-writer.js",
         "/leads.js",
+        "/page-module.js",
         "/page-start.js",
+        "/pages.js",
         "/people-rows.js",
         "/reveal.js",
         "/scale-bars.js",
+        "/snapshots.js",
         "/taxes-model.js",
         "/taxes-page.js",
         "/text.js",
@@ -183,7 +188,7 @@
         "/types.js",
         "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=350" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=351" }));
     </script>
     <!-- caricatore:fine -->
   </body>

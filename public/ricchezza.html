@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=350">
-    <link rel="stylesheet" href="/styles.css?v=350">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=351">
+    <link rel="stylesheet" href="/styles.css?v=351">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -39,6 +39,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Quanto possiede una famiglia italiana?","description":"Nel primo trimestre 2026, metà delle famiglie italiane aveva un patrimonio netto fino a 178.262 euro, l’altra metà da lì in su. La quota del 10% più ricco, la mediana dal 2010 e le soglie per collocare la tua famiglia. Banca d’Italia, conti distributivi.","url":"https://www.comesiamomessi.it/ricchezza","inLanguage":"it","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Banca d’Italia","url":"https://www.bancaditalia.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/wealth.json"}]}</script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -195,11 +196,15 @@
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/fetch-snapshot.js",
         "/income-classes.js",
         "/lead-writer.js",
         "/leads.js",
+        "/page-module.js",
         "/page-start.js",
+        "/pages.js",
         "/reveal.js",
+        "/snapshots.js",
         "/text.js",
         "/theme.js",
         "/treemap.js",
@@ -207,7 +212,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=350" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=351" }));
     </script>
     <!-- caricatore:fine -->
   </body>

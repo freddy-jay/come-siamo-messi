@@ -49,6 +49,10 @@
 !/public/errors.js
 !/public/lead-writer.js
 !/public/page-start.js
+!/public/pages.js
+!/public/page-module.js
+!/public/snapshots.js
+!/public/fetch-snapshot.js
 !/public/home-page.js
 !/public/budget-flow.js
 !/public/budget-sankey.js

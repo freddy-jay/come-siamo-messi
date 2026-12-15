@@ -13,6 +13,7 @@ import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { csvDownloadMarkup } from "./csv.ts";
 import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato, con le stesse funzioni di
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
@@ -85,4 +86,14 @@ export function restoreGrowthLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (url.search || url.hash.slice(1) !== id) window.history.replaceState(window.history.state, "", `${url.pathname}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): tabelle dei dettagli e file CSV. Nessun grafico ECharts.
+export function startPage(context: AppContext, data: ComeVaSnapshot): void {
+  const page = createGrowthController(data);
+  context.playgrounds.set("growth", page);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
+  page.render();
+  restoreGrowthLocation();
 }

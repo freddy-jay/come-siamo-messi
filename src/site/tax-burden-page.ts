@@ -14,6 +14,8 @@ import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { crossingYear, historyGaps, taxBurdenClasses, taxBurdenTexts, taxBurdenWidths, taxTables } from "./tax-burden-model.ts";
 import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
+import { showDrawingUnavailable } from "./page-module.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
 function renderTexts(data: ComeVaSnapshot): void {
@@ -93,4 +95,19 @@ export function restoreTaxBurdenLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (url.search || url.hash.slice(1) !== id) window.history.replaceState(window.history.state, "", `${url.pathname}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): le colonne della storia e le tabelle. Nessun grafico ECharts.
+export function startPage(context: AppContext, data: ComeVaSnapshot): void {
+  const page = createTaxBurdenController(data);
+  context.playgrounds.set("taxBurden", page);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
+  page.render();
+  restoreTaxBurdenLocation();
+}
+
+// Se i dati non arrivano, il riquadro delle colonne dice che il disegno non c'è.
+export function showUnavailable(): void {
+  showDrawingUnavailable("tax-history-chart");
 }

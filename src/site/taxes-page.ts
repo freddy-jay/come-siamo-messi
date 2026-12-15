@@ -19,6 +19,7 @@ import { classPositionMarkup } from "./class-position.ts";
 import { taxesClasses, taxesTables, taxesTexts, taxesWidths, taxPlacementText } from "./taxes-model.ts";
 import { escapeHtml } from "./text.ts";
 import type { IrpefSnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato, con le stesse
 // funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
@@ -128,7 +129,7 @@ export function createTaxesController(data: IrpefSnapshot): PlaygroundController
 
 // Senza lo snapshot la ricerca non può rispondere: lo dice nel suo riquadro invece di restare spenta.
 // Frasi e disegni restano quelli scritti nell'HTML.
-export function showTaxesUnavailable(): void {
+export function showUnavailable(): void {
   const form = document.getElementById("tax-search");
   const output = document.getElementById("tax-search-result");
   form?.removeAttribute("aria-busy");
@@ -165,4 +166,12 @@ export function restoreTaxesLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (asked !== id) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): le tabelle dei dettagli e la ricerca della classe.
+export function startPage(_context: AppContext, data: IrpefSnapshot): void {
+  const page = createTaxesController(data);
+  page.render();
+  page.bind();
+  restoreTaxesLocation();
 }

@@ -26,7 +26,7 @@
 ## Issue: The start-up shell knows every page's private lifecycle
 
 **Integration**: `src/site/app.ts` → the seventeen page modules (`pensions-page.ts`, `debt-page.ts`, …), plus `test/preloads.test.ts` → `app.ts`
-**Severity**: Significant
+**Severity**: Significant (fixed in a follow-up PR)
 
 ### Knowledge Leakage
 
@@ -42,7 +42,7 @@ Adding a page, giving a page a second snapshot, or moving a page to ECharts each
 
 ### Recommended Improvement
 
-Reduce strength with an explicit [integration contract](https://coupling.dev/posts/dimensions-of-coupling/integration-strength/): each page module exports one `startPage(context): Promise<void>` (or a `PageModule` object) that owns its fetches, order and fallback, and `page-start.ts` maps each `MainPageId` to `() => import("./<page>.ts")`. `app.ts` then only recognises the page and calls `start`. The preload test can read the snapshot list from `page-start.ts` and assert, in a browser test or by stubbing `fetch`, that the page requests exactly those paths, instead of parsing `app.ts`. Trade-off: one more exported function per page and a one-time move of about 450 lines; worth it because it puts the knowledge that changes with a page inside that page. Done in this PR: the four identical fallbacks became `showChartsUnavailable`. The contract itself is left for its own PR, because it changes start-up order on every page and needs the e2e suite.
+Reduce strength with an explicit [integration contract](https://coupling.dev/posts/dimensions-of-coupling/integration-strength/): each page module exports one `startPage(context): Promise<void>` (or a `PageModule` object) that owns its fetches, order and fallback, and `page-start.ts` maps each `MainPageId` to `() => import("./<page>.ts")`. `app.ts` then only recognises the page and calls `start`. The preload test can read the snapshot list from `page-start.ts` and assert, in a browser test or by stubbing `fetch`, that the page requests exactly those paths, instead of parsing `app.ts`. Trade-off: one more exported function per page and a one-time move of about 450 lines; worth it because it puts the knowledge that changes with a page inside that page. Done in this PR: the four identical fallbacks became `showChartsUnavailable`. Done in the follow-up PR: every snapshot is named once, with its path and guard, in `src/site/snapshots.ts`; `page-start.ts` declares each page's snapshots as a function of a getter, which the browser calls with `fetchSnapshot` and `build-preloads` with a recorder, so the preload list and the requests cannot drift; each page module exports `startPage(context, data)` (plus optional `preparePage` and `showUnavailable`, the contract in `src/site/page-module.ts`); and `src/site/pages.ts` runs the same start-up for every page, with the data type carried from `page-start.ts` to `startPage` and checked by `tsc`. `app.ts` went from about 900 to about 260 lines, and `test/preloads.test.ts` no longer reads it.
 
 ## Issue: The details table was written ten times
 
