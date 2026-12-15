@@ -21,6 +21,7 @@ import {
   type InflationSnapshot,
   type IrpefSnapshot,
   type PensionsSnapshot,
+  type SavingsDebtSnapshot,
   type SnapshotGuard,
   type StateAccountSnapshot,
   type TerritorialAccountsSnapshot,
@@ -39,6 +40,7 @@ import {
   isInflationSnapshot,
   isIrpefSnapshot,
   isPensionsSnapshot,
+  isSavingsDebtSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
@@ -81,6 +83,7 @@ export const SNAPSHOTS = {
   inflation: snapshot<InflationSnapshot>("/data/inflation.json", isInflationSnapshot),
   irpef: snapshot<IrpefSnapshot>("/data/irpef.json", isIrpefSnapshot),
   pensions: snapshot<PensionsSnapshot>("/data/pensions.json", isPensionsSnapshot),
+  savingsDebt: snapshot<SavingsDebtSnapshot>("/data/savings-debt.json", isSavingsDebtSnapshot),
   stateAccount: snapshot<StateAccountSnapshot>("/data/state-account.json", isStateAccountSnapshot),
   territorialAccounts: snapshot<TerritorialAccountsSnapshot>("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
   wealth: snapshot<WealthSnapshot>("/data/wealth.json", isWealthSnapshot)

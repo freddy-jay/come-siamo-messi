@@ -55,6 +55,7 @@ export const PAGES: Readonly<Record<MainPageId, PageRunner>> = {
   europe: page(START.europe, () => import("./europe-page.ts")),
   wealth: page(START.wealth, () => import("./wealth-page.ts")),
   savings: page(START.savings, () => import("./savings-page.ts")),
+  savingsDebt: page(START.savingsDebt, () => import("./savings-debt-page.ts")),
   inequality: page(START.inequality, () => import("./inequality-page.ts")),
   execution: page(START.execution, () => import("./execution-page.ts")),
   regions: page(START.regions, () => import("./regioni-page.ts")),

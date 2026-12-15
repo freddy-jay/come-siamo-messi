@@ -79,6 +79,14 @@ export const NAV_LINKS = [
     blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.`
   },
   {
+    // Accanto al debito: chi presta allo Stato, e se dove il debito è alto si risparmia di più.
+    href: "/risparmio-e-debito",
+    group: "stato",
+    label: t`Risparmio e debito`,
+    question: t`Nei paesi con più debito pubblico si risparmia di più?`,
+    blurb: t`Debito e risparmio nei paesi UE, prestiti con l’estero e chi possiede il debito. Dati Eurostat.`
+  },
+  {
     href: "/pensioni",
     group: "stato",
     label: t`Pensioni`,

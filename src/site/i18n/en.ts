@@ -1764,6 +1764,109 @@ export const EN: Readonly<Record<string, string>> = {
   "Bilancio dello Stato": "State budget",
   "Diagramma di flusso: imposte, altre entrate e, a parte, quello che resta da finanziare entrano nel bilancio dello Stato; dal bilancio escono le spese correnti e in conto capitale. Non dice quale entrata paga quale spesa.":
     "Flow diagram: taxes, other revenue and, apart, the amount still to be financed go into the State budget; current and capital spending come out of it. It does not say which revenue pays for which spending.",
+  "Risparmio e debito": "Saving and debt",
+  "Nei paesi con più debito pubblico si risparmia di più?": "Do countries with more public debt save more?",
+  "Debito e risparmio nei paesi UE, prestiti con l’estero e chi possiede il debito. Dati Eurostat.":
+    "Debt and saving across EU countries, borrowing from abroad and who holds the debt. Eurostat data.",
+  Famiglie: "Households",
+  "Imprese, banche e assicurazioni": "Firms, banks and insurers",
+  "Enti pubblici": "Public bodies",
+  Estero: "Rest of the world",
+  "nel {0}": "in {0}",
+  "Banche, assicurazioni e fondi italiani": "Italian banks, insurers and funds",
+  "Famiglie e imprese italiane": "Italian households and firms",
+  "Conti, depositi e contanti": "Accounts, deposits and cash",
+  "Obbligazioni e titoli di Stato": "Bonds and government securities",
+  "Azioni e fondi": "Shares and funds",
+  "Polizze e fondi pensione": "Insurance and pension funds",
+  "In nessun anno.": "In no year.",
+  "Nell’area dell’euro: {0}.": "In the euro area: {0}.",
+  "può ancora cambiare": "may still change",
+  stima: "estimate",
+  "Paesi UE, {0}: debito pubblico e risparmio lordo di famiglie e imprese, euro ogni 100 di PIL":
+    "EU countries, {0}: public debt and gross saving of households and firms, euros per 100 of GDP",
+  "Risparmio di famiglie e imprese": "Saving of households and firms",
+  "Nota Eurostat": "Eurostat note",
+  "Attività finanziarie delle famiglie, fine {0}: euro ogni 100 di attività": "Household financial assets, end of {0}: euros per 100 of assets",
+  "Area dell’euro": "Euro area",
+  "Altro (prestiti, crediti commerciali, altre voci)": "Other (loans, trade credit, other items)",
+  "Totale, miliardi di euro": "Total, billions of euros",
+  "Debito pubblico: {0}\u00a0€": "Public debt: €{0}",
+  "Risparmio di famiglie e imprese: {0}\u00a0€": "Saving of households and firms: €{0}",
+  "Debito pubblico, € ogni 100 di PIL": "Public debt, € per 100 of GDP",
+  "Debito pubblico, euro ogni 100 euro di PIL": "Public debt, euros per 100 euros of GDP",
+  "Risparmio, €": "Saving, €",
+  "Quanto ogni settore presta o prende in prestito in un anno, Italia e area dell’euro, e il PIL":
+    "How much each sector lends or borrows in a year, Italy and the euro area, and GDP",
+  "Risparmio lordo e debito pubblico dei paesi UE": "Gross saving and public debt of EU countries",
+  "Attività finanziarie delle famiglie per voce, Italia e area dell’euro": "Household financial assets by item, Italy and the euro area",
+  "Chi detiene il debito italiano": "Who holds Italy's debt",
+  "nei {0}": "in the {0}",
+  "in {0}": "in {0}",
+  "{0}\u00a0mln\u00a0€": "€{0}\u00a0mn",
+  "debito {0}": "debt {0}",
+  "Nel {0} non emerge un legame chiaro nei {1} paesi UE con dati disponibili.": "In {0}, the {1} EU countries with available data showed no clear pattern.",
+  "Nel {0}, nei {1} paesi UE con dati disponibili, dove il debito è più alto si tende a risparmiare di più.":
+    "In {0}, across the {1} EU countries with available data, countries with higher debt tended to save more.",
+  "Nel {0}, nei {1} paesi UE con dati disponibili, dove il debito è più alto si tende a risparmiare di meno.":
+    "In {0}, across the {1} EU countries with available data, countries with higher debt tended to save less.",
+  "Ogni 100\u00a0€ di PIL, famiglie e imprese hanno risparmiato {0} {1} e {2} {3}.": "Households and firms saved {0} per €100 of GDP {1} and {2} {3}.",
+  "{0} negli {1} paesi con più debito e {2} negli {3} con meno": "{0} in the {1} countries with the most debt and {2} in the {3} with the least",
+  "{0} nei {1} paesi con più debito e {2} nei {3} con meno": "{0} in the {1} countries with the most debt and {2} in the {3} with the least",
+  "Risparmio lordo di famiglie e imprese ogni 100\u00a0€ di PIL, {0}. Accanto al nome, il debito pubblico ogni 100\u00a0€ di PIL.":
+    "Gross saving of households and firms per €100 of GDP, {0}. Next to the name, public debt per €100 of GDP.",
+  "Tutti i {0} paesi, un punto per paese. Tocca un punto o scegli un paese per metterlo accanto all’Italia.":
+    "All {0} countries, one dot per country. Tap a dot or pick a country to set it beside Italy.",
+  "Media semplice del risparmio, ogni paese conta uno: {0}; dividendo i paesi a metà, {1}.":
+    "Simple average of saving, each country counting once: {0}; splitting the countries in half, {1}.",
+  "L’ordine delle due medie cambia con i gruppi: anche per questo la pagina non ne trae una regola.":
+    "The order of the two averages changes with the groups: that is another reason the page draws no rule from them.",
+  "L’ordine delle due medie non cambia con i gruppi.": "The order of the two averages does not change with the groups.",
+  "La correlazione fra debito e risparmio è {0}: vicino a zero vuol dire nessun legame lineare. Medie e correlazione sono calcoli del portale sui valori pieni.":
+    "The correlation between debt and saving is {0}: close to zero means no linear link. Averages and correlation are portal calculations on unrounded values.",
+  "Nel {0} tutti i paesi UE hanno le quattro cifre.": "In {0} every EU country has the four figures.",
+  "Quali settori hanno chiuso il {0} in avanzo?": "Which sectors ended {0} in surplus?",
+  "Famiglie e imprese insieme, avanzo nel {0}": "Households and firms together, surplus in {0}",
+  "Famiglie e imprese insieme, disavanzo nel {0}": "Households and firms together, deficit in {0}",
+  "È un saldo netto: quello che hanno risparmiato meno gli investimenti e le altre operazioni in conto capitale. Il loro risparmio lordo è stato di {0}.":
+    "It is a net balance: what they saved minus investment and other capital operations. Their gross saving was {0}.",
+  "È un saldo netto: quello che hanno risparmiato meno gli investimenti e le altre operazioni in conto capitale.":
+    "It is a net balance: what they saved minus investment and other capital operations.",
+  "In quanti anni l’Italia ha preso in prestito dall’estero?": "In how many years did Italy borrow from abroad?",
+  "Italia prende in prestito: 1 anno": "Italy borrows: 1 year",
+  "Italia prende in prestito: {0} anni": "Italy borrows: {0} years",
+  "Italia presta: 1 anno": "Italy lends: 1 year",
+  "Italia presta: {0} anni": "Italy lends: {0} years",
+  "Nel {0} l’estero ha prestato all’Italia {1}: troppo poco perché la colonna si veda, ma l’anno conta.":
+    "In {0} other countries lent Italy {1}: too little for the column to show, but the year counts.",
+  "Nel {0} l’Italia ha prestato all’estero {1}: troppo poco perché la colonna si veda, ma l’anno conta.":
+    "In {0} Italy lent abroad {1}: too little for the column to show, but the year counts.",
+  "In pari: {0}.": "Balanced: {0}.",
+  "Senza dato: {0}.": "No data: {0}.",
+  "Ogni colonna è alta quanto il suo saldo.": "Each column is as tall as its balance.",
+  "preso in prestito {0}": "borrowed {0}",
+  "Prestato al resto del mondo ogni 100\u00a0€ di PIL, {0}: area dell’euro": "Lent to the rest of the world per €100 of GDP, {0}: euro area",
+  "Italia: {0}.": "Italy: {0}.",
+  "In miliardi, nel {0}: {1} prestati dall’area dell’euro al resto del mondo, {2} dall’Italia (negativo vuol dire preso in prestito).":
+    "In billions, in {0}: {1} lent by the euro area to the rest of the world, {2} by Italy (negative means borrowed).",
+  "{0}, fine {1}": "{0}, end of {1}",
+  "ogni 100\u00a0€ di debito pubblico a fine {0}. Dati che possono ancora cambiare.":
+    "per €100 of public debt at the end of {0}. Figures that may still change.",
+  "ogni 100\u00a0€ di debito pubblico a fine {0}.": "per €100 of public debt at the end of {0}.",
+  "Ogni cifra è arrotondata da sola.": "Each figure is rounded on its own.",
+  "Ogni cifra è arrotondata da sola: per questo sommano a {0} e non a 100\u00a0€.":
+    "Each figure is rounded on its own: that is why they add up to {0} and not €100.",
+  "Estero e Banca d’Italia insieme: {0}.": "Abroad and Banca d’Italia together: {0}.",
+  "{0}, ogni 100\u00a0€ di attività finanziarie delle famiglie italiane a fine {1}": "{0}, per €100 of Italian households’ financial assets at the end of {1}",
+  "Ogni 100\u00a0€ di attività finanziarie delle famiglie a fine {0}": "Per €100 of household financial assets at the end of {0}",
+  "area euro {0}": "euro area {0}",
+  "Italia, saldo netto di ogni settore (+ avanzo, − disavanzo) e PIL, miliardi di euro correnti":
+    "Italy, net balance of each sector (+ surplus, − deficit) and GDP, billions of current euros",
+  "Area dell’euro ({0}), saldo netto di ogni settore (+ avanzo, − disavanzo) e PIL, miliardi di euro correnti":
+    "Euro area ({0}), net balance of each sector (+ surplus, − deficit) and GDP, billions of current euros",
+  "Senza dati nel {0}: {1}. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.":
+    "No data for {0}: {1}. Eurostat does not yet have all four figures for that year.",
+  "Dal {0} al {1}": "From {0} to {1}",
   "Bilancio dello Stato: {0} di spese autorizzate, {1} da finanziare": "Italian State budget: {0} of authorised spending, {1} left to finance",
   "Quanto pesa l’IRPEF sui redditi dichiarati? Da {0} a {1} ogni 100\u00a0€ di reddito":
     "How much IRPEF on declared income? From {0} to {1} per €100 of income",

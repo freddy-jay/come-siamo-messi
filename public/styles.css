@@ -3099,6 +3099,22 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-bar-gap > span { position: relative; padding-top: 10px; }
 .ref-bar-gap i { position: absolute; top: 0; right: 0; height: 8px; border: 2px solid var(--primary); border-top: 0; }
 .ref-bar-gap b { color: var(--primary); font-weight: 700; }
+/* Variante con il nome del riferimento nella riga del titolo (/risparmio-e-debito): la linea resta sulla barra. */
+.ref-bars.is-inline-ref .ref-bar-line { top: -4px; }
+/* La legenda delle due misure di .ref-bars, scritta una volta sopra le righe (/risparmio-e-debito):
+   il pieno è il primo paese, la linea tratteggiata il riferimento. */
+.ref-key { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ref-key-fill { width: 16px; height: 12px; background: var(--primary); }
+.ref-key-line { width: 0; height: 16px; margin-left: 8px; border-right: 2px dashed var(--ink); }
+/* Un menu dentro il pannello del disegno, dopo la risposta (il paese accanto all'Italia). */
+.chart-panel > .field-box { margin: 16px 0 0; max-width: 360px; }
+/* Le caselle uguali, una per anno (.rank-strip.is-tiles): contano gli anni, non la loro misura, quindi
+   bastano due file basse; la scritta di ogni lato sta accanto alla sua fila. */
+.rank-strip.is-tiles .rank-columns { height: 96px; }
+.rank-strip.is-tiles .rank-strip-ends b { font-weight: 700; }
+/* Una tabella dei dettagli con la prima colonna ferma quando scorre di lato (l'anno, il paese). */
+.card-table.has-sticky-first th[scope="row"] { position: sticky; left: 0; background: var(--card); }
+.card-table.has-sticky-first thead th:first-child { left: 0; z-index: 2; }
 
 /* Gruppo C: dove sta una classe fra 100 contribuenti (.class-place; src/site/class-position.ts; il risultato
    della ricerca di /redditi e /le-mie-tasse). Una barra in ordine di reddito: classi più basse, la classe

@@ -30,6 +30,7 @@ import type {
   InflationSnapshot,
   IrpefSnapshot,
   PensionsSnapshot,
+  SavingsDebtSnapshot,
   StateAccountSnapshot,
   TerritorialAccountsSnapshot,
   Translate,
@@ -52,6 +53,7 @@ export interface SourceSnapshots {
   readonly "income.json": IncomeSnapshot;
   readonly "wealth.json": WealthSnapshot;
   readonly "inequality.json": InequalitySnapshot;
+  readonly "savings-debt.json": SavingsDebtSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
@@ -219,6 +221,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
     case "debt.json":
     case "pensions.json":
     case "inequality.json":
+    case "savings-debt.json":
     case "europe.json":
     case "europe-debt.json":
       return eurostat(data[file].source.datasets);
@@ -509,6 +512,20 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     ]
   },
   {
+    href: "/risparmio-e-debito",
+    page: "savingsDebt",
+    uses: [
+      {
+        file: "savings-debt.json",
+        keys: ["balances", "gdp"],
+        about: t => t`Quanto ogni settore presta o prende in prestito in un anno, Italia e area dell’euro, e il PIL`
+      },
+      { file: "savings-debt.json", keys: ["saving", "debt"], about: t => t`Risparmio lordo e debito pubblico dei paesi UE` },
+      { file: "savings-debt.json", keys: ["households"], about: t => t`Attività finanziarie delle famiglie per voce, Italia e area dell’euro` },
+      { file: "debt.json", keys: DEBT_HOLDERS, about: t => t`Chi detiene il debito italiano` }
+    ]
+  },
+  {
     href: "/disuguaglianza",
     page: "inequality",
     uses: [
@@ -727,6 +744,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "euro-journey.json":
     case "wealth.json":
     case "inequality.json":
+    case "savings-debt.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");

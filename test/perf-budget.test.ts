@@ -51,7 +51,10 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // da 81,0 a 54,6 KB. I moduli che prima venivano con loro (budget.js, budget-path.js, glossary.js,
 // chart-notes.js, pensions-model.js) ora li porta il modulo della pagina che li usa, quindi i margini
 // dei moduli di pagina salgono: ognuno è la sua parte fuori dal grafo condiviso, misurata, più il 3%.
-const SHARED_JS_CEILING = 57 * KB;
+// /risparmio-e-debito (14 dicembre 2026) aggiunge al grafo condiviso la sua voce di NAV_LINKS, il suo
+// ramo in app.js, la sua riga in page-start.js e la guardia del suo snapshot in types.js: 337 byte
+// brotli misurati su /risparmi, che stava a 57,0 KB meno 291 byte. Il tetto sale di mezzo KB.
+const SHARED_JS_CEILING = 57.5 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
   // /debito-pubblico sul modello A2 (29 ottobre 2026): debt-page.js con debt-model.js, chart-notes.js e
@@ -105,7 +108,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // (la lettura dell'importo scritto), chart-frame.js e answer-bars.js, 7,8 KB (prima la pagina caricava
   // app/wealth.js, tetto 16 KB).
   "/wealth-page.js": 8 * KB,
-  "/vocabolario.js": 10 * KB
+  "/vocabolario.js": 10 * KB,
+  // /risparmio-e-debito (14 dicembre 2026): savings-debt-page.js con savings-debt-model.js, gap-columns.js
+  // e rank-columns.js, 7,1 KB.
+  "/savings-debt-page.js": 8 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 

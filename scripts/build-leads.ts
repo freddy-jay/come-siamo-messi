@@ -54,6 +54,7 @@ import {
   type WealthSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
+  isSavingsDebtSnapshot,
   isEuroJourneySnapshot,
   isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
@@ -78,6 +79,7 @@ import { europePageClasses, europePageTexts, europePageWidths } from "../src/sit
 import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
 import { TEXT_HEAD_PAGES, textHead } from "../src/site/search-heads.ts";
 import { savingsClasses, savingsHead, savingsHeights, savingsTexts, savingsWidths } from "../src/site/savings-model.ts";
+import { savingsDebtClasses, savingsDebtHeights, savingsDebtTexts, savingsDebtWidths, type SavingsDebtData } from "../src/site/savings-debt-model.ts";
 import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
@@ -231,6 +233,16 @@ function journeyLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /risparmio-e-debito, come /ricchezza: frasi, cifre, larghezze, altezze e classi da savings-debt.json e,
+// per chi possiede il debito, da debt.json, con le funzioni di src/site/savings-debt-model.ts.
+function savingsDebtLeads(
+  read: (t: Translate, locale: string, data: SavingsDebtData) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): SavingsDebtData => ({ sectors: snapshot("savings-debt.json", isSavingsDebtSnapshot), debt: snapshot("debt.json", isDebtSnapshot) });
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 // Il risultato di ricerca delle pagine che lo scrivono dai dati: per ogni pagina il titolo e la
 // descrizione, con i nomi <pagina>-head-title e <pagina>-head-description.
 function headTexts(page: string, head: SearchHead | null): Readonly<Record<string, string>> | null {
@@ -283,6 +295,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...wealthLeads((t, locale, data) => savingsTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
   // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
   ...europeLeads(europePageTexts),
+  // /risparmio-e-debito: frasi, cifre e righe da src/site/savings-debt-model.ts.
+  ...savingsDebtLeads(savingsDebtTexts),
   // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.
   ...executionLeads(executionTexts),
   ...executionLeads(assessedTexts),
@@ -325,7 +339,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...executionLeads((_t, _locale, data) => assessedWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
-  ...wealthLeads((_t, _locale, data) => savingsWidths(data))
+  ...wealthLeads((_t, _locale, data) => savingsWidths(data)),
+  ...savingsDebtLeads((_t, _locale, data) => savingsDebtWidths(data))
 };
 
 // Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni e di
@@ -337,7 +352,8 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
   ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
   ...journeyLeads((_t, _locale, data) => journeyHeights(data)),
-  ...wealthLeads((_t, _locale, data) => savingsHeights(data))
+  ...wealthLeads((_t, _locale, data) => savingsHeights(data)),
+  ...savingsDebtLeads((_t, _locale, data) => savingsDebtHeights(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -347,6 +363,7 @@ export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeClasses),
   ...regionsLeads((_t, _locale, data) => regionsClasses(data)),
   ...wealthLeads((_t, _locale, data) => savingsClasses(data)),
+  ...savingsDebtLeads((_t, _locale, data) => savingsDebtClasses(data)),
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),

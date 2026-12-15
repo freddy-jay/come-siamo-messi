@@ -29,6 +29,7 @@ export type MainPageId =
   | "europe"
   | "wealth"
   | "savings"
+  | "savingsDebt"
   | "inequality"
   | "execution"
   | "regions"
@@ -116,6 +117,15 @@ export const START = {
     charts: true,
     modules: ["/savings-page.js"]
   },
+  // /risparmio-e-debito: frasi, barre e pile sono nell'HTML (scripts/build-leads.ts, da
+  // src/site/savings-debt-model.ts); il modulo scrive le colonne degli anni, disegna i paesi e le tabelle.
+  savingsDebt: {
+    selector: "#sd-countries-chart",
+    snapshots: get => Promise.all([get(SNAPSHOTS.savingsDebt), get(SNAPSHOTS.debt)]),
+    later: [],
+    charts: true,
+    modules: ["/savings-debt-page.js"]
+  },
   // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.
   inequality: { selector: "#quinti", snapshots: get => get(SNAPSHOTS.inequality), later: [], charts: true, modules: ["/inequality-page.js"] },
   // /previsto-e-speso sul modello A2, come /debito-pubblico: il modulo disegna il grafico della seconda
@@ -170,6 +180,7 @@ const MAIN_PAGE_ORDER: readonly MainPageId[] = [
   "europe",
   "wealth",
   "savings",
+  "savingsDebt",
   "inequality",
   "execution",
   "regions",
