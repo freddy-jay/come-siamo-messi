@@ -36,6 +36,7 @@ import { EN } from "../src/site/i18n/en.ts";
 import { compactMoney, moneyFormatters, translator } from "../src/site/leads.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { escapeRegExp } from "./regexp-helpers.ts";
 
 function closeEnough(left: number, right: number): boolean {
   // Eurostat pubblica i valori arrotondati al milione di euro (MIO_EUR): dopo la
@@ -444,7 +445,7 @@ void test("la pagina del debito: stesso anno per Italia e UE-27, quote dei deten
   });
   assert.doesNotMatch(
     [holders.label, holders.value, holders.note].join(" "),
-    new RegExp(formatters.decimal.format(holders.total / 1e9).replace(".", "\\.")),
+    new RegExp(escapeRegExp(formatters.decimal.format(holders.total / 1e9))),
     "il totale della composizione non è in vista accanto al debito della prima frase"
   );
 

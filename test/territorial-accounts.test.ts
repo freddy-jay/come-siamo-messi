@@ -46,6 +46,7 @@ import {
 import { translator } from "../src/site/leads.ts";
 import { rankBarClass, rankBars } from "../src/site/rank-bars.ts";
 import { isRecord, isUnknownArray } from "../scripts/guards.ts";
+import { escapeRegExp } from "./regexp-helpers.ts";
 
 const REVENUE = SOURCE_FILES[0];
 
@@ -287,7 +288,7 @@ void test("/regioni apre con la domanda del menu e la risposta, e il menu ha i 2
       "guida-ai-conti-pubblici-territoriali-cpt.pdf#page=91",
       "sistan_aggiornamenti-metodologici-rispetto-alla-guida-cpt_anno-2022.pdf#page=3"
     ]) {
-      const link = must(new RegExp(`href="([^"]+/${file.replace(/[.#]/g, "\\$&")})"`).exec(html)?.[1], `${page}: ${file}`);
+      const link = must(new RegExp(`href="([^"]+/${escapeRegExp(file)})"`).exec(html)?.[1], `${page}: ${file}`);
       assert.match(new URL(link).hostname, /(^|\.)politichecoesione\.governo\.it$/, `${page}: ${file} sul dominio ufficiale`);
     }
   }

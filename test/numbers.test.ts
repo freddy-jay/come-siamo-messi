@@ -8,6 +8,13 @@ import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
 // posto solo. Intl.NumberFormat scrive il trattino ("-1,1 mld €"), e /lavoro scriveva già
 // "−804 mila" a mano: sulla stessa pagina convivevano due segni per la stessa cosa.
 
+// Il testo che resta togliendo commenti, script e tag. Ognuno diventa uno spazio, non una stringa
+// vuota: così due pezzi tolti non si saldano in un tag nuovo («<scr<script>…»). Qui si cercano
+// cifre e unità, e uno spazio in più fra due tag non le tocca.
+function visibleText(html: string): string {
+  return html.replace(/<!--[\s\S]*?--!?>|<script\b[\s\S]*?<\/script\b[^>]*>|<[^>]+>/gi, " ");
+}
+
 void test("numberFormat scrive il meno vero e lascia il resto alla lingua", () => {
   assert.equal(MINUS, "−");
   const italian = numberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -95,10 +102,7 @@ void test("le cifre scritte a mano si attaccano all'unità con lo spazio che non
   ];
   assert.ok(pages.length >= 30, `pagine lette: ${pages.length}`);
   const inPages = pages.flatMap(page => {
-    const text = readFileSync(page, "utf8")
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<script[\s\S]*?<\/script>/g, "")
-      .replace(/<[^>]+>/g, " ");
+    const text = visibleText(readFileSync(page, "utf8"));
     return [...text.matchAll(DIGIT_UNIT_AFTER_PLAIN_SPACE)].map(match => `${page}: …${match[0]}`);
   });
   assert.deepEqual([...inModules, ...inPages], [], "cifra e unità staccate da uno spazio normale: nei moduli \\u00a0, nelle pagine &nbsp;");
