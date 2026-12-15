@@ -28,6 +28,7 @@ import {
 } from "./regioni-model.ts";
 import { bindReveals } from "./reveal.ts";
 import type { PlaygroundController, TerritorialAccountsSnapshot } from "./types.ts";
+import { echartsReady } from "./echarts.ts";
 
 // Il parametro dell'indirizzo: lo stesso della pagina di prima, con gli stessi codici CPT, così i link
 // vecchi con ?regione= riaprono il territorio giusto.
@@ -205,4 +206,17 @@ export function restoreRegionsLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (legacyParams || asked !== id) window.history.replaceState(window.history.state, "", `${address}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): frasi e barre per il territorio chiesto, la storia, tabelle e file.
+export function startPage(context: AppContext, data: TerritorialAccountsSnapshot): void {
+  const page = createRegionsController(context, data);
+  context.playgrounds.set("regions", page);
+  page.render();
+  page.bind();
+  restoreRegionsLocation();
+  // La storia arriva con ECharts: allora la pagina si ridisegna.
+  void echartsReady().then(() => {
+    page.render();
+  });
 }

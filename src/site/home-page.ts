@@ -16,7 +16,9 @@ import { writeLeads } from "./lead-writer.ts";
 import { moneyFormatters } from "./leads.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
-import type { PlaygroundController } from "./types.ts";
+import type { InflationSnapshot, PlaygroundController, StateAccountSnapshot } from "./types.ts";
+import { renderInflationNote } from "./app/inflation-note.ts";
+import { scrollToHash } from "./page-module.ts";
 
 const SOURCE_ROLES = ["actual", "budget", "spending-detail", "revenue-detail", "spending-deep", "revenue-deep"] as const;
 
@@ -217,4 +219,21 @@ export function createHomeController(ctx: AppContext): PlaygroundController {
       bindReveals(document);
     }
   };
+}
+
+// A dati arrivati (src/site/pages.ts): il conto e l'inflazione. Frase, cifre e barre sono già nell'HTML
+// (scripts/build-leads.ts); qui si disegnano la scheda scura e le fonti.
+export function startPage(context: AppContext, [accounts, inflation]: readonly [StateAccountSnapshot, InflationSnapshot]): void {
+  const { state } = context;
+  state.accounts = accounts;
+  state.inflation = inflation;
+  state.inflationIndex = inflation.index;
+  state.inflationBaseYear = accounts.coverage.latestActualYear;
+  const home = createHomeController(context);
+  context.playgrounds.set("accounts", home);
+  home.render();
+  // «Come pubblicato / Rivalutato a oggi» nella scheda scura segue la scelta arrivata con ?euro=oggi.
+  renderInflationNote(context);
+  home.bind();
+  scrollToHash();
 }
