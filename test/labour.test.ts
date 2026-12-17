@@ -51,7 +51,15 @@ void test("lo snapshot ha i tassi Eurostat in percentuale della popolazione 15-6
   );
   assert.match(employment.apiUrl, /lfsi_emp_q\/Q\.EMP_LFS\.SA\.T\+F\+M\.Y15-64\.PC_POP\.IT\+EU27_2020/);
   assert.match(activity.apiUrl, /lfsi_emp_q\/Q\.ACT\.SA\.T\+F\+M\.Y15-64\.PC_POP\.IT\+EU27_2020/);
-  assert.ok(!data.source.datasets.some(item => item.apiUrl.includes("THS_PER")), "nessuna serie in migliaia di persone");
+  // I tassi restano in percentuale; l'unica serie in migliaia di persone è il conteggio degli occupati
+  // italiani della frase d'apertura (employedCount), totale 15-64, destagionalizzato.
+  const counts = data.source.datasets.filter(item => item.apiUrl.includes("THS_PER"));
+  assert.deepEqual(
+    counts.map(item => item.id),
+    ["employedCount"],
+    "una sola serie in migliaia di persone"
+  );
+  assert.match(must(counts[0], "serie degli occupati").apiUrl, /lfsi_emp_q\/Q\.EMP_LFS\.SA\.T\.Y15-64\.THS_PER\.IT/);
   assert.equal(data.labour.quarters[0], "2009-Q1");
   // Il T1 2018 italiano è segnalato da Eurostat come rottura di serie (b) in tutte e sei le serie
   // italiane, e il valore resta: non diventa un buco.
@@ -83,7 +91,16 @@ void test("Domanda 1: Italia e UE-27 nell'ultimo trimestre comune, come due barr
   const one = (value: number): string => value.toFixed(1).replace(".", ",");
   assert.equal(texts["labour-level-it-value"], `${one(figures.italy)}%`);
   assert.equal(texts["labour-level-eu-value"], `UE ${one(figures.eu)}%`);
-  assert.match(must(texts["labour-lead"], "frase"), /^Nel trimestre \S+ \d{4} in Italia lavorava .*Nell’Unione europea \(UE\) /);
+  // La frase dice prima quante persone lavorano (il conteggio pubblicato, in milioni con un decimale),
+  // poi il tasso dell'Italia e dell'UE.
+  const count = must(data.labour.employedItaly.values[last], "occupati italiani nell'ultimo trimestre comune");
+  const millions = (count / 1000).toFixed(1).replace(".", ",");
+  assert.match(
+    must(texts["labour-lead"], "frase"),
+    new RegExp(
+      `^Nel trimestre \\S+ \\d{4} in Italia lavoravano ${millions}\u00a0milioni di persone fra 15 e 64 anni, .*${one(figures.italy)}%.*Nell’Unione europea \\(UE\\) `
+    )
+  );
   // Una barra dell'Italia sulla scala da 0 a 100, la linea dell'UE sulla stessa scala e la parentesi fra
   // le due, larga la distanza in % del tratto fino al valore più lontano. La distanza è detta a parole.
   const widths = must(labourWidths(data), "larghezze");

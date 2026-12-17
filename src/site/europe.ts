@@ -758,7 +758,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
 
   function renderMethod(): void {
     const codes = [...sourceCodes()];
-    if (state.unit === "perCapita") codes.push(state.metric === "debt" ? "demo_pjan" : "demo_gind");
+    if (state.unit === "perCapita") codes.push("demo_gind");
     const selected = selectedSourceIds();
     const date = (value: string): string => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(value));
     el("[data-method]").innerHTML =

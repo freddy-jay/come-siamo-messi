@@ -21,6 +21,7 @@ import {
   DEBT_HOLDER_KEYS,
   debtHolderShort,
   debtLead,
+  lastDebtRow,
   type DebtHolderKey,
   type LeadLanguage,
   type MoneyFormatters,
@@ -34,6 +35,41 @@ export interface DebtPageData {
   readonly debt: DebtSnapshot;
   readonly europe: EuropeDebtSnapshot;
   readonly account: StateAccountSnapshot;
+}
+
+// Il debito per abitante, calcolo del portale: il debito di fine anno della frase d'apertura (debt.json)
+// diviso per i residenti in Italia al 1° gennaio dell'anno dopo (Eurostat demo_gind JAN, in
+// europe-debt.json), arrotondato all'euro, come il debito pro capite di /europa. Null se Eurostat non ha
+// ancora la popolazione di quell'anno: la frase resta senza, non si prende un anno diverso.
+export interface DebtPerResident {
+  readonly year: number;
+  readonly populationYear: number;
+  readonly population: number;
+  readonly perResident: number;
+  // La popolazione è una stima provvisoria (flag p di Eurostat).
+  readonly provisional: boolean;
+}
+
+export function debtPerResident(data: DebtPageData): DebtPerResident | null {
+  const row = lastDebtRow(data.debt);
+  if (row === undefined) return null;
+  const populationYear = row.year + 1;
+  const residents = decodeEuropeSnapshot(data.europe).series.populationJanuary?.NR?.["IT"]?.[String(populationYear)];
+  if (residents?.value == null || !(residents.value > 0)) return null;
+  return {
+    year: row.year,
+    populationYear,
+    population: residents.value,
+    perResident: Math.round(row.euro / residents.value),
+    provisional: residents.flag.includes("p")
+  };
+}
+
+// Il metodo nei dettagli della prima domanda: i due ingressi, la fonte della popolazione e che cosa la
+// cifra non è.
+function perResidentMethod(t: Translate, formatters: MoneyFormatters, figure: DebtPerResident): string {
+  const method = t`Il debito per abitante è un calcolo di questo sito: il debito di fine ${figure.year} diviso per ${formatters.integer.format(figure.population)} residenti in Italia al 1° gennaio ${figure.populationYear} (Eurostat, demo_gind), arrotondato all’euro. Non è un debito che ciascuno deve pagare.`;
+  return figure.provisional ? `${method} ${t`La popolazione del ${figure.populationYear} è una stima provvisoria: può ancora cambiare.`}` : method;
 }
 
 export interface DebtBar {
@@ -435,7 +471,7 @@ function writeBars(texts: Record<string, string>, prefix: string, bars: readonly
 // la frase d'apertura, il primo detentore e gli interessi nella descrizione. Sono le tre domande che le
 // ricerche fanno di più: quanto è, chi lo detiene, quanto costa.
 export function debtHead(t: Translate, formatters: MoneyFormatters, _lang: LeadLanguage, data: DebtPageData): SearchHead | null {
-  const lead = debtLead(t, formatters, data.debt);
+  const lead = debtLead(t, formatters, data.debt, debtPerResident(data)?.perResident ?? null);
   const holders = debtHolders(t, formatters, data.debt);
   const interest = debtInterest(t, formatters, data);
   const last = data.debt.stock.at(-1);
@@ -450,7 +486,8 @@ export function debtHead(t: Translate, formatters: MoneyFormatters, _lang: LeadL
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e
 // le riscrive il browser all'arrivo dei dati (src/site/debt-page.ts), con la stessa funzione.
 export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: LeadLanguage, data: DebtPageData): Readonly<Record<string, string>> | null {
-  const lead = debtLead(t, formatters, data.debt);
+  const perResident = debtPerResident(data);
+  const lead = debtLead(t, formatters, data.debt, perResident?.perResident ?? null);
   const stock = debtStock(t, formatters, data);
   const history = debtHistory(t, formatters, data.debt);
   const holders = debtHolders(t, formatters, data.debt);
@@ -464,6 +501,10 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
     // Il confronto con l'UE entra nella frase solo se è dello stesso anno del debito in euro.
     debt: stock.year === data.debt.stock.at(-1)?.year ? `${lead} ${stock.union}` : lead,
     "debt-stock-key": stock.key,
+    "debt-per-resident-method":
+      perResident === null
+        ? t`Il debito per abitante non è calcolato: Eurostat non ha ancora pubblicato i residenti al 1° gennaio dell’anno dopo.`
+        : perResidentMethod(t, formatters, perResident),
     "debt-ratio-it-value": euros(t, formatters, stock.italy),
     "debt-ratio-eu-value": euros(t, formatters, stock.eu),
     "debt-ratio-gap-value": stock.gap,

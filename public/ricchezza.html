@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=353">
+    <link rel="stylesheet" href="/styles.css?v=353">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -75,7 +75,7 @@
           <p class="eyebrow"><span></span> Banca d’Italia · Ricchezza delle famiglie</p>
           <h1 id="ricchezza-title">Quanto possiede una famiglia italiana?</h1>
           <p class="home-lead"><b id="ricchezza-intro-answer" data-lead="wealth-lead">Nel primo trimestre 2026, metà delle famiglie italiane aveva un patrimonio netto fino a 178.262 euro, l’altra metà da lì in su.</b></p>
-          <p class="home-source">Il <a class="term-link" href="/vocabolario#ricchezza-netta">patrimonio netto</a> è quello che una famiglia possiede (case, conti, risparmi) meno i debiti. Non è il reddito. Sono stime della Banca d’Italia: possono essere riviste.</p>
+          <p class="home-source">Il <a class="term-link" href="/vocabolario#ricchezza-netta">patrimonio netto</a> è quello che una famiglia possiede (case, conti, risparmi) meno i debiti. Non è il <a href="/redditi">reddito</a>. Sono stime della Banca d’Italia: possono essere riviste.</p>
         </div>
         <article class="analysis-card thread-card" id="mediana" aria-labelledby="ricchezza-title">
           <p class="thread-question">Domanda 1 di 4</p>
@@ -213,7 +213,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=353" }));
     </script>
     <!-- caricatore:fine -->
   </body>

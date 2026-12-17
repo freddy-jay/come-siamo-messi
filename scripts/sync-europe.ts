@@ -80,7 +80,10 @@ export const SOURCE_DATASETS: readonly EurostatSpec[] = [
     filters: { freq: "A", unit, sector: "S13", na_item: "TE" }
   })),
   { id: "populationAverage", code: "demo_gind", filters: { freq: "A", indic_de: "AVG" } },
-  { id: "populationJanuary", code: "demo_pjan", filters: { freq: "A", unit: "NR", age: "TOTAL", sex: "T" } }
+  // La popolazione al 1° gennaio da demo_gind (JAN), non da demo_pjan: stesse cifre negli anni che hanno
+  // tutti e due, ma demo_gind pubblica prima la stima del nuovo anno (provvisoria, flag p). Serve al
+  // debito per abitante: il debito di fine anno si divide per i residenti del 1° gennaio dopo.
+  { id: "populationJanuary", code: "demo_gind", filters: { freq: "A", indic_de: "JAN" } }
 ];
 
 // --- porte sul JSON non fidato ------------------------------------------------------------

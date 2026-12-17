@@ -18,6 +18,7 @@ import { widthStyle } from "./answer-bars.ts";
 import { comeVaWords, quarterMonths, quarterName, quarterPeriod, type Period } from "./come-va-model.ts";
 import type { SearchHead } from "./leads.ts";
 import { apportion, gridOffset, gridWidths } from "./people-rows.ts";
+import { numberFormat } from "./text.ts";
 import type { ComeVaLabour, ComeVaRateSeries, ComeVaSnapshot, LabourGeo, LabourSex, Translate } from "./types.ts";
 
 export const ITALY: LabourGeo = "IT";
@@ -158,13 +159,37 @@ function period(snapshot: ComeVaSnapshot, index: number): Period | null {
   return key === undefined ? null : quarterPeriod(key);
 }
 
-// La frase d'apertura: il tasso di occupazione dell'Italia e dell'UE-27 nello stesso trimestre.
+// Gli occupati italiani pubblicati da Eurostat nel trimestre della pagina, in migliaia di persone; null se
+// il conteggio di quel trimestre manca (la frase torna allora al solo tasso).
+export function employedCount(snapshot: ComeVaSnapshot, index: number): number | null {
+  return snapshot.labour.employedItaly.values[index] ?? null;
+}
+
+// Le migliaia di persone dette in milioni con un decimale: 23.418 → «23,4 milioni».
+function millionsOfPeople(t: Translate, locale: string, thousands: number): string {
+  return t`${numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(thousands / 1000)}\u00a0milioni`;
+}
+
+// La frase d'apertura: quante persone lavorano (il conteggio pubblicato) e il tasso di occupazione
+// dell'Italia e dell'UE-27 nello stesso trimestre. Si cerca «quante persone lavorano in Italia»: la
+// risposta è un numero di persone, il tasso viene dopo.
 export function labourLead(t: Translate, locale: string, snapshot: ComeVaSnapshot): string | null {
   const figures = labourFigures(snapshot);
   const last = figures && period(snapshot, figures.last);
   if (figures === null || last === null) return null;
   const words = comeVaWords(t, locale);
+  const count = employedCount(snapshot, figures.last);
+  if (count !== null)
+    return t`Nel trimestre ${quarterMonths(t, last)} in Italia lavoravano ${millionsOfPeople(t, locale, count)} di persone fra 15 e 64 anni, ${words.thePercent(figures.italy)} di quell’età. Nell’Unione europea (UE) ${words.thePercent(figures.eu)}.`;
   return t`Nel trimestre ${quarterMonths(t, last)} in Italia lavorava ${words.thePercent(figures.italy)} delle persone fra 15 e 64 anni. Nell’Unione europea (UE) ${words.thePercent(figures.eu)}.`;
+}
+
+// Nei dettagli della prima domanda: da dove viene il conteggio e chi non contiene.
+function employedNote(t: Translate, locale: string, snapshot: ComeVaSnapshot, index: number): string {
+  const count = employedCount(snapshot, index);
+  const quarter = period(snapshot, index);
+  if (count === null || quarter === null) return t`Il numero degli occupati di questo trimestre non è ancora pubblicato da Eurostat.`;
+  return t`Gli occupati sono il conteggio pubblicato dalla stessa indagine (lfsi_emp_q, migliaia di persone, THS_PER): ${numberFormat(locale).format(count)}\u00a0migliaia fra 15 e 64 anni nel trimestre ${quarterMonths(t, quarter)}, corretti per gli effetti stagionali. Chi lavora dopo i 64 anni non è contato.`;
 }
 
 // Dove sta l'UE-27 rispetto all'Italia in tutti i trimestri che hanno tutti e due i tassi, dal primo
@@ -227,8 +252,12 @@ export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapsho
   const first = figures && period(snapshot, figures.first);
   if (figures === null || lead === null || first === null) return null;
   const words = comeVaWords(t, locale);
+  const count = employedCount(snapshot, figures.last);
   return {
-    title: t`Quante persone lavorano in Italia? Tasso di occupazione ${words.percent(figures.italy)}, UE-27 ${words.percent(figures.eu)} · Come siamo messi?`,
+    title:
+      count === null
+        ? t`Quante persone lavorano in Italia? Tasso di occupazione ${words.percent(figures.italy)}, UE-27 ${words.percent(figures.eu)} · Come siamo messi?`
+        : t`Quante persone lavorano in Italia? ${millionsOfPeople(t, locale, count)} fra 15 e 64 anni, tasso di occupazione ${words.percent(figures.italy)} · Come siamo messi?`,
     description: `${lead} ${t`Com’è cambiato dal ${quarterName(t, first)}, la distanza per donne e uomini e chi non lavora su 100 persone. Dati Eurostat.`}`
   };
 }
@@ -261,6 +290,7 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
   const menGap = Math.abs(round1(figures.menItaly - figures.menEu));
   return {
     "labour-lead": lead,
+    "labour-count-note": employedNote(t, locale, snapshot, figures.last),
     "labour-rate-scale-mid": "50",
     "labour-rate-scale-high": "100%",
     "labour-level-it-value": words.percent(figures.italy),

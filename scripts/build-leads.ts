@@ -377,7 +377,7 @@ export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
 };
 
 // Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso
-// anno (europe.json, Eurostat demo_pjan).
+// anno (europe.json, Eurostat demo_gind).
 function perResidentFor(): SpendingPerResident | null {
   const europe = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
   return spendingPerResident(snapshot("state-account.json", isStateAccountSnapshot), year => europe.series.populationJanuary?.NR?.["IT"]?.[String(year)]);

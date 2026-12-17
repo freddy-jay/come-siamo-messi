@@ -830,8 +830,8 @@ export const EN: Readonly<Record<string, string>> = {
   // Le note sui salti delle serie (src/site/chart-notes.ts) e la spesa per abitante della home.
   "Nota sul grafico: calcolo del portale.": "Note on the chart: a portal calculation.",
   "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
-  "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, versione del {3}, letta il {4}), arrotondate alle decine di euro. La cifra è come pubblicata.":
-    "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, version of {3}, read on {4}), rounded to the nearest ten euros. The figure is as published.",
+  "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_gind, versione del {3}, letta il {4}), arrotondate alle decine di euro. La cifra è come pubblicata.":
+    "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_gind, version of {3}, read on {4}), rounded to the nearest ten euros. The figure is as published.",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
   // /disuguaglianza: indice di Gini, rischio di povertà e classifica dei 27 Stati (Eurostat, EU-SILC).
   "L’indice passa da {0} a {1}: la differenza è in punti dell’indice, calcolo del portale.":
@@ -1893,5 +1893,20 @@ export const EN: Readonly<Record<string, string>> = {
   "Dati Eurostat, indagine EU-SILC.": "Eurostat data, EU-SILC survey.",
   "Conti Pubblici Territoriali e abitanti Eurostat.": "Territorial Public Accounts and Eurostat population.",
   "Quanto resta nel carrello da 100 euro di costo del lavoro? {0}": "How much of €100 in labour cost ends up in the basket? {0}",
-  "Dati Eurostat e Commissione europea.": "Eurostat and European Commission data."
+  "Dati Eurostat e Commissione europea.": "Eurostat and European Commission data.",
+  "Il debito per abitante è un calcolo di questo sito: il debito di fine {0} diviso per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_gind), arrotondato all’euro. Non è un debito che ciascuno deve pagare.":
+    "Debt per resident is a calculation by this site: debt at the end of {0} divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_gind), rounded to the euro. It is not a debt that each person has to pay.",
+  "La popolazione del {0} è una stima provvisoria: può ancora cambiare.": "The {0} population is a provisional estimate: it may still change.",
+  "Il debito per abitante non è calcolato: Eurostat non ha ancora pubblicato i residenti al 1° gennaio dell’anno dopo.":
+    "Debt per resident is not calculated: Eurostat has not yet published the number of residents on 1 January of the following year.",
+  "Nel trimestre {0} in Italia lavoravano {1} di persone fra 15 e 64 anni, {2} di quell’età. Nell’Unione europea (UE) {3}.":
+    "In the quarter {0}, {1} people aged 15 to 64 were in work in Italy, {2} of that age group. In the European Union (EU), {3}.",
+  "Il numero degli occupati di questo trimestre non è ancora pubblicato da Eurostat.":
+    "Eurostat has not yet published the number of people in work for this quarter.",
+  "Gli occupati sono il conteggio pubblicato dalla stessa indagine (lfsi_emp_q, migliaia di persone, THS_PER): {0} migliaia fra 15 e 64 anni nel trimestre {1}, corretti per gli effetti stagionali. Chi lavora dopo i 64 anni non è contato.":
+    "The number of people in work is the count published by the same survey (lfsi_emp_q, thousands of people, THS_PER): {0} thousand aged 15 to 64 in the quarter {1}, seasonally adjusted. People working after age 64 are not counted.",
+  "Quante persone lavorano in Italia? {0} fra 15 e 64 anni, tasso di occupazione {1} · Come siamo messi?":
+    "How many people work in Italy? {0} aged 15 to 64, employment rate {1} · Come siamo messi?",
+  "A fine {0} il debito pubblico italiano è {1}, {2} euro per abitante: {3} euro ogni 100 euro che il paese produce in un anno (il PIL).":
+    "At the end of {0} Italy’s public debt is {1}, {2} euros per resident: {3} euros per 100 euros the country produces in a year (its GDP)."
 };

@@ -34,6 +34,10 @@ export const SOURCE_DATASETS = [
   // ricavati da conteggi: occupati, in cerca e inattivi su 100 persone stanno sulla stessa base.
   { id: "employmentRate", code: "lfsi_emp_q", key: "Q.EMP_LFS.SA.T+F+M.Y15-64.PC_POP.IT+EU27_2020", since: "2009" },
   { id: "activityRate", code: "lfsi_emp_q", key: "Q.ACT.SA.T+F+M.Y15-64.PC_POP.IT+EU27_2020", since: "2009" },
+  // Gli occupati in Italia, stessa serie del tasso ma in migliaia di persone (THS_PER), totale, 15-64
+  // anni, destagionalizzati: la risposta a «quante persone lavorano», accanto al tasso. Chiave
+  // verificata sull'API il 17 dicembre 2026 (2026-Q2: 23.418 migliaia).
+  { id: "employedCount", code: "lfsi_emp_q", key: "Q.EMP_LFS.SA.T.Y15-64.THS_PER.IT", since: "2009" },
   // PIL a prezzi costanti, destagionalizzato, indice 2015 = 100: tutti i paesi.
   { id: "gdp", code: "namq_10_gdp", key: "Q.CLV_I15.SCA.B1GQ.", since: "2000" },
   // Pressione fiscale: imposte e contributi sociali in % del PIL, tutti i paesi, annuale.
@@ -274,18 +278,26 @@ export function corporateTaxBlock(rows: readonly SdmxObservation[]): ComeVaCorpo
 }
 
 // I trimestri del blocco del lavoro: tutti quelli che compaiono in una delle due serie, in ordine.
-function labourBlock(employment: Observations, activity: Observations): ComeVaLabour {
+// Gli occupati italiani si allineano agli stessi trimestri: un trimestre che c'è solo nel conteggio non
+// entra, uno che manca nel conteggio resta null.
+function labourBlock(employment: Observations, activity: Observations, employed: Observations): ComeVaLabour {
   const quarters = [...new Set([...employment, ...activity].map(row => row.period))].filter(isQuarter).sort();
-  return { quarters, employment: rateTable(employment, quarters), activity: rateTable(activity, quarters) };
+  return {
+    quarters,
+    employment: rateTable(employment, quarters),
+    activity: rateTable(activity, quarters),
+    employedItaly: rateTable(employed, quarters).IT.T
+  };
 }
 
 export function buildSnapshot(csvByDataset: CsvByDataset, retrievedAt: string = new Date().toISOString()): ComeVaSnapshot {
   const parsed: ParsedDatasets = {
     employmentRate: datasetRows(SOURCE_DATASETS[0], csvByDataset),
     activityRate: datasetRows(SOURCE_DATASETS[1], csvByDataset),
-    gdp: datasetRows(SOURCE_DATASETS[2], csvByDataset),
-    taxes: datasetRows(SOURCE_DATASETS[3], csvByDataset),
-    corporateTaxes: datasetRows(SOURCE_DATASETS[4], csvByDataset)
+    employedCount: datasetRows(SOURCE_DATASETS[2], csvByDataset),
+    gdp: datasetRows(SOURCE_DATASETS[3], csvByDataset),
+    taxes: datasetRows(SOURCE_DATASETS[4], csvByDataset),
+    corporateTaxes: datasetRows(SOURCE_DATASETS[5], csvByDataset)
   };
   const gdpQuarters = [...new Set(parsed.gdp.filter(row => row.geo === "IT").map(row => row.period))].filter(isQuarter).sort();
   const taxYears = [...new Set(parsed.taxes.filter(row => row.geo === "IT").map(row => row.period))].filter(isYear).sort();
@@ -298,7 +310,7 @@ export function buildSnapshot(csvByDataset: CsvByDataset, retrievedAt: string = 
     },
     governments: GOVERNMENTS,
     geographies: GEOS,
-    labour: labourBlock(parsed.employmentRate, parsed.activityRate),
+    labour: labourBlock(parsed.employmentRate, parsed.activityRate, parsed.employedCount),
     gdp: { quarters: gdpQuarters, series: table(parsed.gdp, GEOS, gdpQuarters) },
     taxes: { years: taxYears, series: table(parsed.taxes, GEOS, taxYears) },
     corporateTaxes: corporateTaxBlock(parsed.corporateTaxes)
@@ -335,6 +347,20 @@ function validateLabour(labour: ComeVaLabour): void {
         const active = labour.activity[geo][sex].values[index];
         if (employed != null && active != null && employed > active) throw new SnapshotShapeError(OUTPUT, `Occupati sopra le forze di lavoro: ${geo} ${sex}`);
       });
+  // Gli occupati: migliaia di persone, positivi, lunghi quanto i trimestri, senza buchi dove c'è il tasso
+  // italiano. Diviso per il tasso danno la popolazione di 15-64 anni, che in Italia sta fra 30 e 45
+  // milioni: fuori, l'unità o la voce sono cambiate.
+  const counts = labour.employedItaly.values;
+  if (counts.length !== labour.quarters.length || !counts.every(value => value === null || (Number.isFinite(value) && value > 0)))
+    throw new SnapshotShapeError(OUTPUT, "Occupati italiani incompleti");
+  labour.quarters.forEach((quarter, index) => {
+    const count = counts[index];
+    const rate = labour.employment.IT.T.values[index];
+    if (rate == null) return;
+    if (count == null) throw new SnapshotShapeError(OUTPUT, `Occupati italiani mancanti nel ${quarter}`);
+    const population = count / (rate / 100);
+    if (population < 30_000 || population > 45_000) throw new SnapshotShapeError(OUTPUT, `Occupati e tasso non coerenti nel ${quarter}`);
+  });
 }
 
 // Le imposte societarie: anni in ordine dal 1995, una serie per paese lunga quanto gli anni, valori

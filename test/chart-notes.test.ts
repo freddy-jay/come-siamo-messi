@@ -96,7 +96,7 @@ void test("la spesa per abitante della home: spese autorizzate e residenti al 1Â
   assert.equal(figure.perResident % 10, 0);
   const line = perResidentLine(IT, money, figure);
   assert.match(line, /spese autorizzate per abitante Â· calcolo del portale$/);
-  assert.match(perResidentMethod(IT, money, figure, "14 agosto 2026", "5 settembre 2026"), /demo_pjan/);
+  assert.match(perResidentMethod(IT, money, figure, "14 agosto 2026", "5 settembre 2026"), /demo_gind/);
   // Una popolazione segnalata (provvisoria, interruzione di serie) o mancante: niente riga.
   assert.equal(
     spendingPerResident(account, () => ({ value: 59_000_000, flag: "p" })),

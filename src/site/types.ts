@@ -1455,6 +1455,9 @@ export interface ComeVaLabour {
   readonly quarters: readonly string[];
   readonly employment: ComeVaRatesByGeo;
   readonly activity: ComeVaRatesByGeo;
+  // Gli occupati in Italia, totale, 15-64 anni, destagionalizzati, in migliaia di persone (THS_PER): un
+  // conteggio pubblicato, non ricavato dal tasso. Solo l'Italia: la pagina confronta l'UE sui tassi.
+  readonly employedItaly: ComeVaRateSeries;
 }
 
 // Le serie per paese hanno un buco (null) dove Eurostat non pubblica il trimestre.
@@ -1536,6 +1539,7 @@ export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
   if (!hasStringArrays(source, ["governments"])) return false;
   const labour = recordAt(value, "labour");
   if (labour === undefined || !hasStringArrays(labour, ["quarters"]) || !isRatesByGeo(labour["employment"]) || !isRatesByGeo(labour["activity"])) return false;
+  if (!isRateSeries(labour["employedItaly"])) return false;
   const gdp = recordAt(value, "gdp");
   if (gdp === undefined || !hasStringArrays(gdp, ["quarters"]) || !hasRecords(gdp, ["series"])) return false;
   const taxes = recordAt(value, "taxes");

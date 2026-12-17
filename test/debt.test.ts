@@ -23,6 +23,7 @@ import {
   debtInterest,
   debtMaturity,
   type DebtPageData,
+  debtPerResident,
   debtStock,
   debtStockTable,
   debtTexts,
@@ -543,4 +544,29 @@ void test("interessi e istruzione: solo autorizzazioni dello stesso anno e bilan
     "si cerca l'ultimo anno completo per entrambi"
   );
   assert.equal(debtEducationComparison(t, formatters, { ...account, series: [incomplete] }), null, "la mancanza non diventa zero");
+});
+
+void test("il debito per abitante: debito di fine anno diviso per i residenti del 1° gennaio dopo, nella frase e nel metodo", async () => {
+  const data = await debtPageData();
+  const latest = must(data.debt.stock.at(-1), "ultimo anno dello stock");
+  const figure = must(debtPerResident(data), "debito per abitante");
+  // Stesso anno della cifra in euro della frase, residenti del 1° gennaio dell'anno dopo, all'euro.
+  assert.equal(figure.year, latest.year);
+  assert.equal(figure.populationYear, latest.year + 1);
+  assert.equal(figure.perResident, Math.round(latest.euro / figure.population));
+  assert.ok(figure.population > 50_000_000 && figure.population < 70_000_000, "i residenti in Italia sono fra 50 e 70 milioni");
+  const formatters = moneyFormatters("it-IT");
+  const texts = must(debtTexts(translator({}), formatters, "it", data), "scritte");
+  assert.ok(
+    must(texts["debt"], "frase").includes(`${formatters.integer.format(figure.perResident)}\u00a0euro per abitante`),
+    "la frase dice il debito per abitante"
+  );
+  const method = must(texts["debt-per-resident-method"], "metodo");
+  assert.match(method, /calcolo di questo sito/);
+  assert.match(method, /demo_gind/);
+  assert.equal(method.includes("può ancora cambiare"), figure.provisional, "la stima provvisoria è detta solo quando lo è");
+  // Senza la popolazione dell'anno dopo, nessuna cifra per abitante: non si prende un anno diverso.
+  const lastYear = data.debt.stock.map(row => row.year).at(-1) ?? 0;
+  const later = { ...data, debt: { ...data.debt, stock: data.debt.stock.map(row => (row.year === lastYear ? { ...row, year: lastYear + 5 } : row)) } };
+  assert.equal(debtPerResident(later), null);
 });

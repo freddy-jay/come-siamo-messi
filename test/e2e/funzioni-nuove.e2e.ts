@@ -516,7 +516,7 @@ for (const lang of ["it", "en"] as const) {
         `il metodo dà i residenti, ${perResident.population}: «${method}»`
       );
       assert.ok(method.includes(String(perResident.year)), `il metodo dice l'anno ${perResident.year}`);
-      assert.ok(method.includes("demo_pjan"), "il metodo nomina la fonte della popolazione");
+      assert.ok(method.includes("demo_gind"), "il metodo nomina la fonte della popolazione");
     }
   );
 }

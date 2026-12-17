@@ -80,10 +80,22 @@ export function percentArticle(lang: string, value: number | null | undefined): 
 // /debito-pubblico: l'ultimo anno con lo stock sia in euro sia in quota del PIL, come Eurostat lo
 // pubblica. Come su /pensioni non segue «Rivalutato a oggi», che vale per le schede. null se
 // nessun anno ha le due misure.
-export function debtLead(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): string | null {
-  const row = [...data.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
+// L'ultimo anno del debito con l'importo e il rapporto al PIL: la frase d'apertura e il debito per
+// abitante (debt-model.ts) leggono la stessa riga.
+export function lastDebtRow(data: DebtSnapshot): DebtSnapshot["stock"][number] | undefined {
+  return [...data.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
+}
+
+// perResident: il debito per abitante dello stesso anno, già arrotondato all'euro, o null se manca la
+// popolazione; allora la frase resta senza.
+export function debtLead(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot, perResident: number | null = null): string | null {
+  const row = lastDebtRow(data);
   if (row === undefined) return null;
-  return t`A fine ${row.year} il debito pubblico italiano è ${longBillions(t, formatters, row.euro)}: ${formatters.decimal.format(row.gdpShare)}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL).`;
+  const amount = longBillions(t, formatters, row.euro);
+  const share = formatters.decimal.format(row.gdpShare);
+  if (perResident !== null)
+    return t`A fine ${row.year} il debito pubblico italiano è ${amount}, ${formatters.integer.format(perResident)}\u00a0euro per abitante: ${share}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL).`;
+  return t`A fine ${row.year} il debito pubblico italiano è ${amount}: ${share}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL).`;
 }
 
 // Un importo in miliardi con l'unità per esteso: «3.097,1 miliardi di euro». La frase d'apertura lo
@@ -191,7 +203,7 @@ export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, lan
 }
 
 // La home, sotto la risposta del conto: le spese autorizzate dell'ultimo anno divise per chi risiede
-// in Italia al 1° gennaio dello stesso anno (Eurostat, demo_pjan, in europe.json). È un calcolo del
+// in Italia al 1° gennaio dello stesso anno (Eurostat, demo_gind, in europe.json). È un calcolo del
 // portale su due fonti dichiarate: la riga lo dice accanto alla cifra, e i dettagli danno i due
 // ingressi. Stesso anno o niente: se Eurostat non ha la popolazione di quell'anno, o la segnala
 // (provvisoria, stimata, interruzione di serie), la riga non si scrive. Arrotondata alle decine di
@@ -222,5 +234,5 @@ export function perResidentLine(t: Translate, formatters: MoneyFormatters, figur
 // e il giorno in cui il portale l'ha letta (read).
 // La spesa si nomina senza ripetere la cifra, che sta già in cima alla scheda (D27: al più due volte).
 export function perResidentMethod(t: Translate, formatters: MoneyFormatters, figure: SpendingPerResident, updated: string, read: string): string {
-  return t`Spesa per abitante, calcolo del portale: le spese autorizzate del ${figure.year} (la cifra in cima, previsione definitiva) divise per ${formatters.integer.format(figure.population)} residenti in Italia al 1° gennaio ${figure.year} (Eurostat, demo_pjan, versione del ${updated}, letta il ${read}), arrotondate alle decine di euro. La cifra è come pubblicata.`;
+  return t`Spesa per abitante, calcolo del portale: le spese autorizzate del ${figure.year} (la cifra in cima, previsione definitiva) divise per ${formatters.integer.format(figure.population)} residenti in Italia al 1° gennaio ${figure.year} (Eurostat, demo_gind, versione del ${updated}, letta il ${read}), arrotondate alle decine di euro. La cifra è come pubblicata.`;
 }
