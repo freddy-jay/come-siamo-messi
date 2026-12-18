@@ -2,7 +2,7 @@
 
 Review-only rules for "Come siamo messi?". Read by Claude Code Review and PR Steward on GitHub
 (from the default branch, never from the PR under review) and by the local
-`reviewing-a-pr` skill. Conventions for writing code live in `CLAUDE.md`, `AGENTS.md` and
+`reviewing-a-pr` skill. Conventions for writing code live in `CLAUDE.md` and
 `.claude/skills/writing-site-typescript/`; this file says only what a reviewer must look for.
 
 A rule enters this file when the same miss shows up on at least two PRs and can be seen in a
@@ -42,7 +42,7 @@ problem is on `main` already: say so, do not blame the PR).
 - **CI minutes.** A workflow change does not make `e2e` run on its own, and does not run
   `check` twice per push.
 
-- **The data speaks, the text is short** (`AGENTS.md`, principle 11; skill `telling-with-data`).
+- **The data speaks, the text is short** (`CLAUDE.md`, principle 11; skill `telling-with-data`).
   **Important** when a PR adds a sentence that describes a chart, repeats in words a figure the
   card already shows, or puts source, method or counting rules in visible prose instead of
   «Dettagli, metodo e fonte»; when a card gains a second callout; when a data page goes above
@@ -52,7 +52,7 @@ problem is on `main` already: say so, do not blame the PR).
   `telling-with-data` (two values on one zero scale, a part of 100 with the rest hatched, parts
   of a total as coins, people or a receipt, ranked columns, a line from zero). **Important**: a
   new or changed drawing with no blind reading by seven readers who did not get `CLAUDE.md` or
-  `AGENTS.md`, or a reading that failed and was answered with more text instead of a new form;
+  the skills, or a reading that failed and was answered with more text instead of a new form;
   a callout or caption added under a drawing.
 - **Motion never hides data** (skill `animating-the-site`). **Important**: a drawing clipped,
   transparent or shortened until it scrolls in or until a script runs, an animation without its

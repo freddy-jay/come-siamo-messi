@@ -1,4 +1,4 @@
-// Le regole di casa come lint. Ogni regola scritta in AGENTS.md ("tipi stretti, niente
+// Le regole di casa come lint. Ogni regola scritta in CLAUDE.md ("tipi stretti, niente
 // any, insiemi chiusi come unioni, niente stato mutabile a livello di modulo, export con
 // nome, errori tipizzati") ha qui la riga che la fa rispettare: una regola senza lint
 // e' una frase che decade, un lint rosso no.

@@ -18,7 +18,7 @@ description: Use when a PR of "Come siamo messi?" adds a page or changes a page'
    ```sh
    git diff origin/<base>...HEAD -U0 -- public src/site | grep -nE '^\+.*—'
    ```
-4. Read each changed page once, at 390 px, as someone who is not an expert (`AGENTS.md`,
+4. Read each changed page once, at 390 px, as someone who is not an expert (`CLAUDE.md`,
    principles 1 and 4).
 
 `scripts/misura-pagina.ts` opens each page at 390×844 and prints the `h1`; the page's

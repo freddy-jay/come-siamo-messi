@@ -1,6 +1,6 @@
 # Global chart semantics and axes inventory
 
-Read-only source audit, 30 Oct 2026. Covers every public user page, including legacy `/analisi`; all modern rows apply to their EN clone. Read AGENTS.md, CLAUDE.md A2/theme rules, developer-handoff acceptance/pages. No build, tests, browser review or repository edits performed. Line references are the inspected working tree, before concurrent implementation. CSS observations below are source-based risk sites, not claims of fresh visual verification.
+Read-only source audit, 30 Oct 2026. Covers every public user page, including legacy `/analisi`; all modern rows apply to their EN clone. Read CLAUDE.md principles, A2/theme rules, developer-handoff acceptance/pages. No build, tests, browser review or repository edits performed. Line references are the inspected working tree, before concurrent implementation. CSS observations below are source-based risk sites, not claims of fresh visual verification.
 
 ## Shared implementation contract
 

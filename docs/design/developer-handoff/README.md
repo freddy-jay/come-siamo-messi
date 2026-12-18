@@ -26,7 +26,7 @@ I valori numerici dei JSON del mockup sono esempi verificati sulla fotografia de
 ## Ordine delle autorità
 
 1. Commenti e indicazioni più recenti del proprietario, compreso il chiarimento Crescita «8 paesi su 27» con confronto completo apribile.
-2. Regole correnti del repository: `AGENTS.md`, `CLAUDE.md` e `.claude/skills/` pertinenti.
+2. Regole correnti del repository: `CLAUDE.md` e `.claude/skills/` pertinenti.
 3. Sequenze e contenuti correnti in `mockups/arena-a2/content/` e `review-decisions.json`.
 4. Comportamenti e geometria dei mockup; le misure isolate del prototipo si adattano ai token di produzione.
 5. Decisioni delle due Arena sulle rappresentazioni condivise, non sulla scelta di tutte le domande.

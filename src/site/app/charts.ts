@@ -134,7 +134,7 @@ export interface TimeLineOptions {
 export interface TimeLineReference {
   readonly name: string;
   readonly points: readonly TimeLinePoint[];
-  // Perché un anno della serie di contesto manca (AGENTS: un dato che manca si dice con il suo
+  // Perché un anno della serie di contesto manca (CLAUDE.md p.3: un dato che manca si dice con il suo
   // motivo): scritto accanto a «n.d.» nella tabella e nel tooltip.
   readonly missingNote?: ((year: number) => string) | undefined;
 }

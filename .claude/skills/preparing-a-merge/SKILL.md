@@ -6,7 +6,7 @@ description: Use when a pull request of "Come siamo messi?" is about to be opene
 # Preparing a merge
 
 Steps run in order. Each one passes, or the PR body says it failed or was skipped: a partial
-pass is not a pass. Why the rules exist: `AGENTS.md`. Commands are POSIX shell (Git Bash on
+pass is not a pass. Why the rules exist: `CLAUDE.md`, «Principles». Commands are POSIX shell (Git Bash on
 Windows). `<base>` is the PR's base branch (`main`, or the head branch of the PR it is
 stacked on), `<n>` the PR number, `<branch>` its head branch.
 
@@ -63,7 +63,7 @@ the rules stay because they keep CI short and the queue free. The numbers are in
    git show origin/main:public/index.html | grep -oE '\?v=[0-9]+' | sort -u
    grep -rhoE '\?v=[0-9]+' public --include=*.html | sort | uniq -c
    ```
-   A new page follows the whole list in `AGENTS.md`, "Aggiungere una pagina". `npm test`
+   A new page follows the whole list in `CLAUDE.md`, «Adding a page». `npm test`
    checks `site-assets.json`, `.vercelignore`, the sitemap, the static menu and the EN ids;
    nothing checks `public/llms.txt`: `grep -c "<slug>" public/llms.txt`.
 10. **Conflicts.** Update with a merge, no force-push, then read every resolved hunk:
@@ -115,8 +115,8 @@ the rules stay because they keep CI short and the queue free. The numbers are in
   the same way; after any change under `src/site/` or to `public/styles.css`, `uniq -c`
   prints one `?v=` line, higher than main's, raised again before merging if another PR merged
   first with the same value; `docs/metodo.md` (source, method, limits) covers every new claim,
-  `analyses.md` every shipped analysis, `CLAUDE.md` every added, removed or renamed module,
-  snapshot or npm script.
+  `docs/analyses.md` every shipped analysis, `CLAUDE.md` every added, removed or renamed
+  sync script, snapshot, npm script, shared module or house rule.
 - **Step 10**: check green again, every resolved hunk read, steps 4 to 7 green on the pages the
   conflict touched.
 - **Step 11**: for a PR that changes pages, charts or shared modules, the CI e2e run is green

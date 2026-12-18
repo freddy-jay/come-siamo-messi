@@ -1,6 +1,6 @@
 ---
 name: reviewing-design
-description: Use when a PR of "Come siamo messi?" touches a page, its HTML, a module that renders it or public/styles.css, and on every combined preview, before merging (step 5 of preparing-a-merge, right after verifying-visuals). The design review against the design system, AGENTS.md and current web-UI practice; blockers and majors block the merge.
+description: Use when a PR of "Come siamo messi?" touches a page, its HTML, a module that renders it or public/styles.css, and on every combined preview, before merging (step 5 of preparing-a-merge, right after verifying-visuals). The design review against the design system, the principles in CLAUDE.md and current web-UI practice; blockers and majors block the merge.
 ---
 
 # Reviewing design
@@ -8,7 +8,7 @@ description: Use when a PR of "Come siamo messi?" touches a page, its HTML, a mo
 A first-time visitor gives the site one look. This review asks whether that look holds.
 Sources, in order: the README of the «Come siamo messi?» design system on claude.ai (mirrored
 in the repo by the colour roles of `public/styles.css` and by `docs/design-system-italia.md`),
-the principles of `AGENTS.md`, then current web-UI practice. Every finding cites the rule it
+the principles of `CLAUDE.md`, then current web-UI practice. Every finding cites the rule it
 breaks.
 
 Severity: **blocker** (a visitor would leave, misread a number or think the site is broken),
