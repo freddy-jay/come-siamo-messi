@@ -819,7 +819,7 @@ check(
     );
     assert.equal(
       await textOf(card.locator('[data-lead="debt-interest-note"]')),
-      `Pagati da tutti gli enti pubblici, non solo dallo Stato. Il debito accumulato negli anni, a fine ${LATEST_INTEREST.year}: ${billions(stockAtYear.euro)}.`
+      `Maturati sul debito di tutti gli enti pubblici, non solo dello Stato. Il debito accumulato negli anni, a fine ${LATEST_INTEREST.year}: ${billions(stockAtYear.euro)}.`
     );
     const chart = card.locator("#debt-interest-pa");
     await chart.scrollIntoViewIfNeeded();

@@ -268,7 +268,7 @@ export interface DebtInterest {
 
 function stockNote(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot, year: number): string {
   const stock = data.stock.find(item => item.year === year);
-  const scope = t`Pagati da tutti gli enti pubblici, non solo dallo Stato.`;
+  const scope = t`Maturati sul debito di tutti gli enti pubblici, non solo dello Stato.`;
   return stock === undefined ? scope : `${scope} ${t`Il debito accumulato negli anni, a fine ${year}: ${compactMoney(t, formatters, stock.euro)}.`}`;
 }
 

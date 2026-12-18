@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=370">
-    <link rel="stylesheet" href="/styles.css?v=370">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=371">
+    <link rel="stylesheet" href="/styles.css?v=371">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -162,7 +162,7 @@
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="interessi-title">How much does the interest cost?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="interessi-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="debt-interest-label">Interest for one year, 2025</span><b data-lead="debt-interest-value">€87.2bn</b><small data-lead="debt-interest-note">Paid by all public bodies, not only the State. The debt built up over the years, at the end of 2025: €3,097.1bn.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="debt-interest-label">Interest for one year, 2025</span><b data-lead="debt-interest-value">€87.2bn</b><small data-lead="debt-interest-note">Accrued on the debt of all public bodies, not only the State. The debt built up over the years, at the end of 2025: €3,097.1bn.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
               <h3>Annual interest accrued on general government debt, billions of euros</h3>
               <div class="stage-echart chart-panel-chart" id="debt-interest-pa" data-reveal role="img" aria-label="Interest payable by all general government, in billions of euros, year by year. The values are in the table below the chart."></div>
@@ -303,7 +303,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=370" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=371" }));
     </script>
     <!-- caricatore:fine -->
   </body>

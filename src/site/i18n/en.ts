@@ -1396,7 +1396,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Ogni 100 € di PIL": "Per €100 of GDP",
   "{0}: la parte più grande del debito, fine {1}": "{0}: the largest part of the debt, end of {1}",
   "Altri detentori": "Other holders",
-  "Pagati da tutti gli enti pubblici, non solo dallo Stato.": "Paid by all public bodies, not only the State.",
+  "Maturati sul debito di tutti gli enti pubblici, non solo dello Stato.": "Accrued on the debt of all public bodies, not only the State.",
   "Il debito accumulato negli anni, a fine {0}: {1}.": "The debt built up over the years, at the end of {0}: {1}.",
   "Interessi di un anno, {0}": "Interest for one year, {0}",
   "Un altro perimetro: il solo Stato centrale autorizza {0} per interessi e altri oneri finanziari nel {1}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.":
