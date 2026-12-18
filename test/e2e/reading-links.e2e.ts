@@ -78,6 +78,14 @@ for (const lang of LANGS) {
         assert.ok(action.y + action.height < 844);
         assert.equal(await page.locator(".rank-strip-mid").isVisible(), false);
       }
+      if (slug === "index" || slug === "previsto-e-speso" || comparison) {
+        const amounts = chart.locator(".scale-bars.is-cover .scale-bar-amount:visible");
+        assert.equal(await amounts.count(), 2);
+        for (const width of [820, 1280]) {
+          await page.setViewportSize({ width, height: 900 });
+          assert.equal(await amounts.count(), slug === "index" ? 0 : 2, `${path} a ${width} px`);
+        }
+      }
       await page.setViewportSize({ width: 1280, height: 900 });
       assert.equal(await long.isVisible(), true);
       assert.equal(await answer.isVisible(), false);

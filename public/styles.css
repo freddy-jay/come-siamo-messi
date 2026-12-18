@@ -1565,7 +1565,7 @@ a.term-link { padding-block: 12px; }
    dati nell'HTML. Sul telefono la prima azione segue il disegno. */
 @media (min-width: 768px) {
   /* Su schermi larghi gli importi in miliardi si leggono già nella frase accanto alle barre. */
-  .home-hero .scale-bars.is-cover .scale-bar-amount { display: none; }
+  #conti .scale-bars.is-cover .scale-bar-amount { display: none; }
 }
 .phone-answer { display: none; }
 .debt-share { max-width: 27em; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
