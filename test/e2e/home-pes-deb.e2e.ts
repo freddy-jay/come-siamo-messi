@@ -202,6 +202,7 @@ check(run, "PES-03", "subito dopo la frase: «autorizzato» spiegato come previs
   assert.equal(await source.locator('a[href="/vocabolario#previsione-definitiva"]').count(), 1);
   // Che il non pagato non sia per forza un risparmio lo dice la riga accanto al tratteggio della prima domanda.
   assert.match(await textOf(page.locator("#pagato .scale-bar-aside")), /^Non per forza un risparmio/);
+  assert.equal(await page.locator('#pagato a[href="#categorie"]').count(), 1);
 });
 
 for (const lang of ["it", "en"] as const) {

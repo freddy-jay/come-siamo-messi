@@ -52,7 +52,7 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
     },
     "previsto-e-speso": {
       source: t`Dati MEF`,
-      step: { href: "#categorie", label: t`Quali spese restano da pagare?` },
+      step: { href: "#categorie", label: t`Quanto non è stato pagato entro l’anno per categoria?` },
       related: { href: "/le-mie-tasse", label: t`Quanto pesa l’IRPEF sul reddito?` }
     },
     redditi: {

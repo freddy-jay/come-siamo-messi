@@ -32,7 +32,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto resta di 100\u00a0€ di costo del lavoro?": "What can €100 of labour costs buy?",
   "Scegli il tuo territorio": "Choose your area",
   "Quanto spende l’Italia rispetto all’UE?": "How does Italy’s spending compare with the EU?",
-  "Quali spese restano da pagare?": "Which expenses remain unpaid?",
+  "Quanto non è stato pagato entro l’anno per categoria?": "How much was unpaid at year-end by category?",
   "Quanto pesa l’IRPEF sul reddito?": "How much of income goes to tax?",
   "Confronta il tuo reddito": "Compare your income",
   "Dove si colloca il tuo reddito?": "How does your income compare?",
