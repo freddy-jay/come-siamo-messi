@@ -1987,7 +1987,7 @@ check(
   "VIA-02",
   "la prima frase: quanti euro restano nel carrello su 100 spesi dall'azienda per lo stipendio medio, con il caso calcolato detto sotto",
   async ({ open }) => {
-    const page = await open(JOURNEY);
+    const page = await open(JOURNEY, { width: 1280 });
     const sentence = await textOf(page, "#viaggio-intro-answer");
     const found = must(
       /^Nel (\d{4}), di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, (\d+) arrivano in busta paga e circa (\d+) restano nel carrello in beni e servizi\.$/.exec(
@@ -2013,14 +2013,16 @@ check(
   }
 );
 
-check(run, "VIA-03", "il lettore non scrive nulla: un'unità sola, il solo comando è «Rivedi il viaggio», l'ultimo anno pubblicato", async ({ open }) => {
+check(run, "VIA-03", "il lettore non scrive nulla, sceglie una tappa o rivede il viaggio nell’ultimo anno pubblicato", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
     const page = await open(JOURNEY, { lang });
     await openAllDetails(page);
     assert.equal(await page.locator("main input, main textarea, main select, main form").count(), 0, `${lang}: campi o moduli`);
     const controls = await page
       .locator("main :is(button, select, [role='tab'], [role='radio'])")
-      .evaluateAll(nodes => nodes.filter(node => node.closest("details") === null).map(node => node.textContent));
+      .evaluateAll(nodes =>
+        nodes.filter(node => node.closest("details") === null).map(node => node.querySelector("[data-pick] > span")?.textContent ?? node.textContent)
+      );
     // I quattro bottoni della prima domanda scelgono una tappa; «Rivedi» rifà il movimento. Nessuno
     // cambia una cifra.
     assert.deepEqual(
@@ -2076,7 +2078,10 @@ check(
         `${id}: un disegno, che entra quando arriva in vista`
       );
       assert.equal(await one.locator(":scope > details.card-details").count(), 1, `${id}: un solo dettaglio`);
-      assert.equal(plain(await one.locator(":scope > details.card-details > summary").innerText()), "Dettagli, metodo e fonte");
+      const summary = one.locator(":scope > details.card-details > summary");
+      const label = id === "viaggio" ? summary.locator(".source-line > span:first-child") : summary;
+      assert.equal(plain(await label.innerText()), "Dettagli, metodo e fonte");
+      if (id === "viaggio") assert.match(await summary.innerText(), /Eurostat .*Commissione europea/);
     }
     await openAllDetails(page);
     for (const id of JOURNEY_STEPS) {
@@ -2251,8 +2256,12 @@ for (const lang of LANGS_BOTH) {
       assert.equal(await group.getAttribute("role"), "group");
       const buttons = group.locator("button[data-pick]");
       assert.deepEqual(
-        (await buttons.allInnerTexts()).map(plain),
+        (await buttons.locator("span").allInnerTexts()).map(plain),
         lang === "it" ? ["Azienda", "Lordo", "Netto", "Acquisti"] : ["Company", "Gross", "Net", "Shopping"]
+      );
+      assert.deepEqual(
+        (await buttons.locator("b").allInnerTexts()).map(plain),
+        expectedStages.map(value => (lang === "it" ? `${value} €` : `€${value}`))
       );
       const live = card.locator("[data-journey-pick-live]");
       assert.equal(await live.getAttribute("aria-live"), "polite");

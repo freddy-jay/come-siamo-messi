@@ -442,6 +442,8 @@ export function europePageTexts(t: Translate, locale: string, snapshot: EuropeWi
   if (lead === null || level === null || history === null || functions === null) return null;
   return {
     "eu-lead": lead,
+    "eu-phone-value": euros(t, words, level.italy.value),
+    "eu-phone-context": t`È la spesa pubblica ogni 100\u00a0€ prodotti in Italia nel ${level.year}, contro ${euros(t, words, level.eu.value)} nell’Unione europea.`,
     ...levelTexts(t, words, level),
     ...rankingTexts(t, locale, words, level),
     ...historyTexts(t, words, history),

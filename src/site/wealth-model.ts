@@ -203,7 +203,19 @@ function medianTexts(t: Translate, w: Words, data: WealthSnapshot, row: WealthSe
       : t`Nel ${quarter} trimestre ${row.year}, metà delle famiglie italiane aveva un patrimonio netto fino a ${w.euros(median)}, l’altra metà da lì in su.`;
   // La cifra della prima domanda sta sul confine fra il quinto e il sesto quadratino della fila: la frase
   // d'apertura la dice già, la scheda non la ripete sopra il disegno.
-  return { "wealth-lead": lead, "wealth-median-value": w.figure(median) };
+  const mean = row.meanWealth;
+  const answer =
+    mean === null || !Number.isFinite(mean)
+      ? t`Per lo stesso periodo la Banca d’Italia non pubblica il patrimonio medio per famiglia.`
+      : t`Ogni famiglia avrebbe ${w.figure(mean)}. È la media (il patrimonio netto totale diviso per il numero di famiglie). I patrimoni più alti la spingono verso l’alto.`;
+  const period = quarter === null ? t`a fine ${row.year}` : t`nel ${quarter} trimestre ${row.year}`;
+  return {
+    "wealth-lead": lead,
+    "wealth-phone-value": w.figure(median),
+    "wealth-phone-context": t`Tolti i debiti, metà delle famiglie possedeva fino a questa cifra ${period} (stima).`,
+    "wealth-median-value": w.figure(median),
+    "wealth-mean-answer": answer
+  };
 }
 
 // La seconda domanda: il primo anno della serie pubblicata e l'anno scelto sulla linea (di partenza
@@ -270,22 +282,23 @@ function concentrationTexts(t: Translate, w: Words, shares: Concentration): Reco
   return texts;
 }
 
-// Il risultato di ricerca della pagina (SearchHead in leads.ts): mediana e media nel titolo, perché le
-// ricerche chiedono la «ricchezza media» e il «patrimonio medio» e la pagina risponde con tutte e due;
-// nella descrizione la frase d'apertura e la nota sulla media.
+// La mediana divide in due le famiglie. La media, se pubblicata per lo stesso periodo,
+// risponde a una domanda diversa e non sostituisce mai il valore della prima scheda.
 export function wealthHead(t: Translate, locale: string, data: WealthSnapshot): SearchHead | null {
   const row = latestMedianRow(data);
   if (row === null) return null;
   const w = words(t, locale, data);
-  const texts = medianTexts(t, w, data, row);
   const mean = row.meanWealth;
+  const period = w.short(row.year);
+  const median = t`Metà delle famiglie aveva un patrimonio netto fino a ${w.figure(row.medianWealth)}.`;
+  const compare = t`Dove si colloca la tua famiglia? Stime della Banca d’Italia.`;
+  if (mean === null || !Number.isFinite(mean)) {
+    return { title: t`Patrimonio mediano delle famiglie italiane · ${period}`, description: `${median} ${compare}` };
+  }
+  const average = t`La media (totale diviso per il numero di famiglie) era ${w.figure(mean)}.`;
   return {
-    title:
-      mean === null || !(mean > 0)
-        ? t`Ricchezza delle famiglie italiane: patrimonio mediano ${w.figure(row.medianWealth)} · Come siamo messi?`
-        : t`Ricchezza delle famiglie italiane: patrimonio mediano ${w.figure(row.medianWealth)}, medio ${w.figure(mean)} · Come siamo messi?`,
-    description:
-      `${texts["wealth-lead"] ?? ""} ${t`La quota del 10% più ricco, la mediana dal 2010 e le soglie per collocare la tua famiglia. Banca d’Italia, conti distributivi.`}`.trim()
+    title: t`Patrimonio medio e mediano delle famiglie italiane · ${period}`,
+    description: `${median} ${average} ${compare}`
   };
 }
 

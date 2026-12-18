@@ -214,10 +214,14 @@ export function shortName(t: Translate, name: string): string {
 function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHeadRow[], chosen: PerHeadRow): Record<string, string> {
   const count = balance(rows);
   return {
+    "regions-phone-value": t`${count.above} su ${rows.length}`,
+    "regions-phone-context": t`Nel ${year} le entrate degli enti pubblici superano le spese in questi territori, interessi esclusi.`,
     "regions-lead":
       count.above === 1
         ? t`Nel ${year}, in un territorio su ${rows.length} le entrate pubbliche superano le spese pubbliche.`
         : t`Nel ${year}, in ${count.above} territori su ${rows.length} le entrate pubbliche superano le spese pubbliche.`,
+    "regions-rank-above": String(count.above),
+    "regions-rank-below": String(count.below),
     "regions-rank-axis": t`Entrate meno spese, euro per abitante, ${year}`,
     "regions-rank-pick": t`In blu ${chosen.name}, il territorio della domanda 2.`,
     ...Object.fromEntries(

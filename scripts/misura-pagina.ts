@@ -1,6 +1,6 @@
 // Misura una pagina come la vede chi la apre sul telefono (390×844), per il test del cittadino:
 // il titolo, la domanda che il menu dà alla pagina (NAV_LINKS, letta dal menu così com'è
-// scritto, nella lingua della pagina), la prima frase dopo il titolo, quanti comandi e quanti
+// scritto, nella lingua della pagina), la prima frase, la fonte del primo grafico, quanti comandi e quanti
 // grafici stanno nella prima schermata, quanto è lunga la pagina in schermate, se scorre di
 // lato. Non fa parte di npm run check: serve un server acceso e un browser. Si lancia sulla
 // build della PR e sulla produzione (cioè main), e si confrontano i due elenchi.
@@ -15,19 +15,16 @@
 import { parseArgs } from "node:util";
 import { chromium, type Browser } from "playwright";
 import { loadSitePage, siteOrigin, sitePages, stubAnalytics } from "./browser-pages.ts";
-import { eyebrowVerdict, h1Verdict, type EyebrowSample } from "./opener-checks.ts";
+import { h1Verdict, sourceVerdict, type HeadingSample, type SourceSample } from "./opener-checks.ts";
 
-interface PageMeasure {
-  readonly h1: string | null;
+interface PageMeasure extends HeadingSample {
   // Se la pagina non ha un h1: il primo titolo che c’è, con il suo livello («h2: …»), per dire
   // che cosa fa da titolo al posto dell’h1 mancante.
   readonly titleInstead: string | null;
   // Il bordo alto dell’h1 in px dall’inizio della pagina: deve essere lo stesso su ogni pagina.
   readonly h1Top: number | null;
-  // L’occhiello dell’apertura (reviewing-design, A5): giudicato da opener-checks.ts.
-  readonly eyebrow: EyebrowSample;
-  // L’h1 c’è e si vede (non è largo o alto un pixel, come .visually-hidden).
-  readonly h1Visible: boolean;
+  readonly isDataPage: boolean;
+  readonly source: SourceSample | null;
   readonly question: string | null;
   readonly firstSentence: string | null;
   readonly sentenceBeforeControls: boolean;
@@ -57,8 +54,13 @@ function measurePage(): PageMeasure {
   function pageTop(element: Element): number {
     return element.getBoundingClientRect().top + scrollY;
   }
+  function isReadable(element: Element): boolean {
+    const box = element.getBoundingClientRect();
+    return isShown(element) && element.checkVisibility({ opacityProperty: true }) && box.width > 1 && box.height > 1;
+  }
   const main = document.querySelector("main") ?? document.body;
-  const heading = main.querySelector("h1") ?? document.querySelector("h1");
+  const heading = main.querySelector("h1");
+  const source = main.querySelector(".thread-card")?.querySelector(":scope > details.card-details > summary .chart-source");
   const question = document.querySelector('.site-header a[aria-current="page"] span');
   const lead = [...main.querySelectorAll("p")].find(
     paragraph =>
@@ -83,37 +85,21 @@ function measurePage(): PageMeasure {
       return first === null || text === null ? null : `${first.tagName.toLowerCase()}: ${text}`;
     })(),
     h1Top: heading === null ? null : Math.round(pageTop(heading)),
-    eyebrow: (() => {
-      const eyebrows = [...main.querySelectorAll(".eyebrow")].filter(isShown);
-      const above = heading === null ? undefined : eyebrows.find(eyebrow => pageTop(eyebrow) < pageTop(heading) && pageTop(heading) - pageTop(eyebrow) < 200);
-      const cardSelector = ".analysis-playground, .analysis-card, .execution-card, .europe-panel";
-      if (above === undefined) {
-        return {
-          present: false,
-          dash: false,
-          fontSizePx: null,
-          fontWeight: null,
-          onlyInsideCard: eyebrows.some(eyebrow => eyebrow.closest(cardSelector) !== null)
-        };
-      }
-      const style = getComputedStyle(above);
-      const mark = above.firstElementChild;
-      const markBox = mark?.getBoundingClientRect();
-      const markStyle = mark ? getComputedStyle(mark) : null;
-      const dash =
-        markBox !== undefined &&
-        Math.abs(markBox.width - 22) <= 1 &&
-        Math.abs(markBox.height - 2) <= 1 &&
-        markStyle !== null &&
-        markStyle.backgroundColor !== "rgba(0, 0, 0, 0)";
-      return { present: true, dash, fontSizePx: Number.parseFloat(style.fontSize), fontWeight: Number.parseFloat(style.fontWeight), onlyInsideCard: false };
+    h1First: heading?.matches(":first-child") ?? false,
+    h1Visible: heading !== null && isReadable(heading),
+    isDataPage: main.querySelector(".phone-answer") !== null,
+    source: (() => {
+      if (!(source instanceof HTMLElement)) return null;
+      const style = getComputedStyle(source);
+      return {
+        text: clean(source.innerText) ?? "",
+        visible: isReadable(source),
+        inFirstDisclosure: source.matches(".chart-panel ~ details.card-details > summary .chart-source"),
+        fontSizePx: Number.parseFloat(style.fontSize),
+        fontWeight: Number.parseFloat(style.fontWeight),
+        textTransform: style.textTransform
+      };
     })(),
-    h1Visible:
-      heading !== null &&
-      (() => {
-        const box = heading.getBoundingClientRect();
-        return box.width > 1 && box.height > 1;
-      })(),
     question: clean(question?.textContent),
     firstSentence,
     sentenceBeforeControls: lead !== undefined && pageTop(lead) < firstControlTop,
@@ -136,8 +122,8 @@ function describeMeasure(page: string, url: string, status: number | null, measu
     `${page}  (${url}, HTTP ${status ?? "senza risposta"})`,
     `  h1: ${measure.h1 ?? `(nessun h1 nella pagina${measure.titleInstead === null ? "" : `; fa da titolo un ${measure.titleInstead}`})`}`,
     `  h1 dall’alto della pagina: ${measure.h1Top === null ? "n.d." : `${measure.h1Top} px`}`,
-    `  h1 visibile: ${h1Verdict(measure.h1 !== null, measure.h1Visible).text}`,
-    `  occhiello sopra l’h1: ${eyebrowVerdict(measure.eyebrow, page === "/" || page === "/en").text}`,
+    `  h1 visibile: ${h1Verdict(measure).text}`,
+    `  fonte del primo grafico: ${sourceVerdict(measure.source, measure.isDataPage).text}`,
     `  domanda nel menu (NAV_LINKS): ${measure.question ?? "(nessuna)"}`,
     `  h1 uguale alla domanda: ${yesNo(measure.h1 !== null && measure.h1 === measure.question)}`,
     `  prima frase dopo l'h1: ${measure.firstSentence ?? "(nessuna)"}`,

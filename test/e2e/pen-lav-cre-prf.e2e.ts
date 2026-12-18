@@ -1319,6 +1319,9 @@ check(
         `/crescita a ${String(width)} px`
       );
       assert.equal(norm(await bars.locator(".rank-bars-guide b").innerText()), `UE ${signedPercent(RANKING_EU)}`);
+      const label = await bars.locator(".rank-bars-guide b").boundingBox();
+      const zero = await bars.locator(".rank-bars-guide .is-zero").boundingBox();
+      assert.ok(label && zero && zero.y >= label.y + label.height, "la linea dello zero comincia sotto il valore UE");
       const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
       assert.match(details, /non (?:il )?migliore/, "primo vuol dire crescita più alta, non migliore");
     }

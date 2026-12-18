@@ -324,7 +324,10 @@ function knownShare(figures: DistributionFigures, row: DistributionRow): number 
 }
 
 function distributionTexts(t: Translate, words: IncomeWords, figures: DistributionFigures): Record<string, string> {
+  const first = must(figures.rows[ANSWER_RANGE], "prima fascia");
   const texts: Record<string, string> = {
+    "inc-phone-value": t`${perHundred(t, words, first.share)} su 100`,
+    "inc-phone-context": t`È la quota di contribuenti che nel ${figures.taxYear} hanno dichiarato un reddito annuo ${rangeInline(t, words, first.range)}.`,
     "inc-total-note": t`I contribuenti sono ${words.integer.format(figures.total)}. Le dichiarazioni sono quelle presentate nel ${figures.declarationYear}.`,
     "inc-unallocated-note": t`${words.integer.format(figures.unallocated)} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.`
   };

@@ -15,7 +15,7 @@
 
 import type { CardTable } from "./card-table.ts";
 import { widthStyle } from "./answer-bars.ts";
-import { comeVaWords, quarterMonths, quarterName, quarterPeriod, type Period } from "./come-va-model.ts";
+import { comeVaWords, quarterMonths, quarterPeriod, type Period } from "./come-va-model.ts";
 import type { SearchHead } from "./leads.ts";
 import { apportion, gridOffset, gridWidths } from "./people-rows.ts";
 import type { ComeVaLabour, ComeVaRateSeries, ComeVaSnapshot, LabourGeo, LabourSex, Translate } from "./types.ts";
@@ -219,17 +219,16 @@ export function refBar(answer: number, reference: number): RefBar | null {
   return { fill: widthStyle(answer), reference: widthStyle(reference), span: widthStyle(far), gap: widthStyle(gap) };
 }
 
-// Il risultato di ricerca della pagina (SearchHead in leads.ts): il tasso dell'Italia e dell'UE-27 nel
-// titolo, perché si cerca «tasso di occupazione Italia» e «quante persone lavorano in Italia».
+// Tasso e fascia d’età nel titolo. Il trimestre apre la descrizione del confronto con l’UE.
 export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapshot): SearchHead | null {
   const figures = labourFigures(snapshot);
-  const lead = labourLead(t, locale, snapshot);
+  const last = figures && period(snapshot, figures.last);
   const first = figures && period(snapshot, figures.first);
-  if (figures === null || lead === null || first === null) return null;
+  if (figures === null || last === null || first === null) return null;
   const words = comeVaWords(t, locale);
   return {
-    title: t`Quante persone lavorano in Italia? Tasso di occupazione ${words.percent(figures.italy)}, UE-27 ${words.percent(figures.eu)} · Come siamo messi?`,
-    description: `${lead} ${t`Com’è cambiato dal ${quarterName(t, first)}, la distanza per donne e uomini e chi non lavora su 100 persone. Dati Eurostat.`}`
+    title: t`Quanti lavorano in Italia? ${words.percent(figures.italy)} tra i 15 e i 64 anni`,
+    description: t`Tasso di occupazione nel trimestre ${quarterMonths(t, last)}. Il confronto con l’UE (${words.percent(figures.eu)}), i dati per donne e uomini e la serie dal ${first.year}. Fonte Eurostat.`
   };
 }
 
@@ -261,6 +260,8 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
   const menGap = Math.abs(round1(figures.menItaly - figures.menEu));
   return {
     "labour-lead": lead,
+    "labour-phone-value": words.percent(figures.italy),
+    "labour-phone-context": t`La quota di persone tra 15 e 64 anni al lavoro in Italia nel trimestre ${quarter}.`,
     "labour-rate-scale-mid": "50",
     "labour-rate-scale-high": "100%",
     "labour-level-it-value": words.percent(figures.italy),

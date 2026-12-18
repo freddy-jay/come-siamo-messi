@@ -13,17 +13,17 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Quanto pesa l’IRPEF sui redditi dichiarati? Da 6,7 € a 34,2 € ogni 100 € di reddito · Come siamo messi?" data-lead-content="tax-head-title">
+    <meta property="og:title" content="Quanto pesa l’IRPEF per fascia di reddito in Italia?" data-lead-content="tax-head-title">
     <meta property="og:description" content="Nel 2024, su 100 euro di reddito dichiarato, 18,7 sono di imposta sul reddito (IRPEF). Dati MEF, Dipartimento delle Finanze." data-lead-content="tax-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/le-mie-tasse">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="tax-head-title">Quanto pesa l’IRPEF sui redditi dichiarati? Da 6,7 € a 34,2 € ogni 100 € di reddito · Come siamo messi?</title>
+    <title data-lead="tax-head-title">Quanto pesa l’IRPEF per fascia di reddito in Italia?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=371">
+    <link rel="stylesheet" href="/styles.css?v=371">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/irpef.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -55,8 +55,8 @@
            osservati MEF, non il simulatore a scaglioni. -->
       <section class="home-hero" id="mie-tasse">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> MEF · Dipartimento delle Finanze, dichiarazioni dei redditi</p>
           <h1 id="tasse-title">Quanto pesa l’IRPEF sui redditi dichiarati?</h1>
+          <p class="phone-answer"><strong data-lead="tax-phone-value">18,7 €</strong> <span data-lead="tax-phone-context">È l’imposta ogni 100 € di reddito dichiarato nel 2024, calcolata sui totali nazionali.</span></p>
           <p class="home-lead"><b id="tasse-intro-answer" data-lead="tax-lead">Nel 2024, su 100 euro di reddito dichiarato, 18,7 sono di imposta sul reddito (IRPEF).</b></p>
         </div>
         <article class="analysis-card thread-card" id="classe" aria-labelledby="tasse-title">
@@ -68,11 +68,15 @@
             </ol>
             <p class="crowd-note">L’IRPEF è l’imposta sul reddito delle persone. Qui è il totale dell’imposta diviso per il totale dei redditi: non è quanto paga ciascuno.</p>
           </div>
+          <div class="reading-links" data-reading="le-mie-tasse"><a href="#fascia" data-tool>Confronta l’IRPEF per reddito<span aria-hidden="true">↓</span></a></div>
           <details class="card-details" id="classe-dettagli">
-            <summary>Dettagli, metodo e fonte</summary>
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="le-mie-tasse-chart-source">Dati MEF</span></span></summary>
             <div class="card-details-body"><p data-lead="tax-totals-note">Nelle dichiarazioni presentate nel 2025 l’IRPEF netta è 197,4 miliardi di euro, su 1.052,9 miliardi di reddito complessivo al netto della cedolare secca.</p><p>Calcolo del portale: «Imposta netta» divisa per «Reddito complessivo al netto della cedolare secca», per 100, sulla riga ufficiale TOTALE del MEF; gli ammontari del CSV sono in migliaia di euro. È un rapporto fra totali, non la media delle aliquote dei contribuenti e non la percentuale dovuta da ciascuno. Il denominatore toglie gli affitti con cedolare secca, che pagano un’imposta a parte; i redditi del quadro LM (regimi forfetario e di vantaggio) non ci sono. I quadratini pieni sono arrotondati all’unità.</p><p>L’<a class="term-link" href="/vocabolario#irpef">IRPEF</a> netta è quella che resta dopo detrazioni e crediti, come risulta dalle dichiarazioni: non è il gettito incassato dallo Stato. Qui seguiamo una sola imposta: la pagina non calcola le tasse di nessuno. Statistiche sulle dichiarazioni dei redditi del MEF, Dipartimento delle Finanze: contano i contribuenti, cioè chi ha dichiarato un reddito al fisco, non tutti i residenti. Fonte distinta dal catalogo BDAP.</p><p data-lead="tax-totals-rounding">La somma delle imposte nette delle 34 classi dà 197.394.108 migliaia di euro, 3 migliaia in meno del totale ufficiale: il MEF arrotonda ogni importo alle migliaia. Il portale usa il totale ufficiale e non corregge nessuna classe.</p><div data-irpef-table="totals"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">Calcolo dell’IRPEF per classi di reddito: CSV originale&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">La stessa tabella sul sito del MEF&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf" target="_blank" rel="noreferrer">Definizioni e analisi MEF (PDF)&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <div class="reading-links is-related" data-reading="le-mie-tasse"><a href="/viaggio-di-un-euro">Quanto resta di 100 € di costo del lavoro?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -129,6 +133,7 @@
           <article class="analysis-card step-card" aria-labelledby="fascia-title">
             <form id="tax-search" class="income-search" aria-busy="true">
               <label for="tax-search-amount" class="field-box"><span>Reddito dichiarato in un anno</span><div class="field-number"><input id="tax-search-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="tax-search-result" disabled><b>€</b></div></label>
+              <div class="amount-examples"><span>Esempi</span><button type="button" value="25.000" disabled>25.000 €</button><button type="button" value="50.000" disabled>50.000 €</button><button type="button" value="" disabled>Svuota</button></div>
             </form>
             <div id="tax-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.</p></div>
             <details class="card-details">
@@ -149,6 +154,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/amount-input.js",
         "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
@@ -187,7 +193,7 @@
         "/types.js",
         "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=371" }));
     </script>
     <!-- caricatore:fine -->
   </body>

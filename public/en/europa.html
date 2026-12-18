@@ -13,7 +13,7 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Is Italian public spending higher than in other EU countries? €50.4 per €100 of GDP, €48.8 in the EU-27 · Come siamo messi?" data-lead-content="eu-head-title">
+    <meta property="og:title" content="Public spending in Italy · €50.4 per €100 of GDP" data-lead-content="eu-head-title">
     <meta property="og:description" content="In 2024 public spending in Italy was 50.4 euros for every 100 euros the country produces in a year (GDP). In the European Union (EU) it was 48.8 euros. Eurostat data." data-lead-content="eu-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/europa">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
@@ -21,12 +21,12 @@
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="eu-head-title">Is Italian public spending higher than in other EU countries? €50.4 per €100 of GDP, €48.8 in the EU-27 · Come siamo messi?</title>
+    <title data-lead="eu-head-title">Public spending in Italy · €50.4 per €100 of GDP</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=371">
+    <link rel="stylesheet" href="/styles.css?v=371">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,10 +72,9 @@
            scorrimento sono di src/site/europe-page.ts. -->
       <section class="home-hero" id="europa">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat, the European statistical office</p>
           <h1 id="europa-title">Is Italian public spending higher than in other EU countries?</h1>
+          <p class="phone-answer"><strong data-lead="eu-phone-value">€50.4</strong> <span data-lead="eu-phone-context">Public spending per €100 of output in Italy in 2024, compared with €48.8 in the European Union.</span></p>
           <p class="home-lead"><b id="europa-intro-answer" data-lead="eu-lead">In 2024 public spending in Italy was 50.4 euros for every 100 euros the country produces in a year (GDP). In the European Union (EU) it was 48.8 euros.</b></p>
-          <p class="home-source">Spending by the State, regions, municipalities and social security funds together, over <a class="term-link" href="/en/vocabolario#pil">GDP</a>. It is not the State budget.</p>
         </div>
         <article class="analysis-card thread-card" id="spesa-ue" aria-labelledby="europa-title">
           <p class="thread-question">Question 1 of 4</p>
@@ -86,11 +85,16 @@
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="eu-level-scale-mid">50</span><span data-lead="eu-level-scale-high">€100</span></p><p class="chart-axis-title">Euros of public spending per 100 euros the country produces</p></div>
           </div>
+          <div class="reading-links" data-reading="europa"><a href="#funzioni">Where does Italy spend more?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
-            <summary>Details, method and source</summary>
+            <summary><span class="source-line"><span>Details, method and source</span> <span class="chart-source" data-lead="europa-chart-source">Eurostat data</span></span></summary>
             <div class="card-details-body"><p>Eurostat, gov_10a_exp: total expenditure (item TE) of general government (sector S13), as a percentage of GDP (PC_GDP), every year. The State, regions, municipalities and social security funds all count here: the State budget on the other pages follows different rules and covers only part of this spending. The portal takes the latest year that all 27 countries and the EU-27 have. The EU is the European total published by Eurostat, not the average of the countries, and it includes Italy; it means today’s 27 member states (EU-27), including years when the Union had fewer members.</p><p>The “euros per 100 euros produced” are the percentage of GDP (gross domestic product: the value of everything the country produces in a year) that Eurostat publishes, said in euros. It is a ratio between two quantities, not a part of what is produced: spending also includes pensions and other transfers to households. The figure under Italy’s bar is the difference between the two percentages: a portal calculation. Spending more does not mean having better services.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">Spending by the State, regions, municipalities and social security funds together, over <a class="term-link" href="/en/vocabolario#pil">GDP</a>. It is not the State budget.</p>
+          <div class="reading-links is-related" data-reading="europa"><a href="/en/pressione-fiscale">How do taxes compare across Europe?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -221,7 +225,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=371" }));
     </script>
     <!-- caricatore:fine -->
   </body>

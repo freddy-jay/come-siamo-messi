@@ -111,25 +111,20 @@ async function openCardDetails(page: Page, card: string): Promise<void> {
   await settle(page);
 }
 
-// L'occhiello sopra l'h1 (D9): un <p class="eyebrow"> subito prima dell'h1, nello stesso contenitore,
-// con fonte e ambito separati da «·»; prima del contenitore non c'è nulla.
-async function openerHeading(page: Page): Promise<{
-  readonly h1: string;
-  readonly children: readonly string[];
-  readonly eyebrow: string;
-  readonly previousOfBox: string | null;
-}> {
-  return page.evaluate(() => {
-    const h1 = document.querySelector("main h1");
-    const box = h1?.parentElement ?? null;
-    const previous = h1?.previousElementSibling ?? null;
-    return {
-      h1: h1 instanceof HTMLElement ? h1.innerText : "",
-      children: box === null ? [] : [...box.children].map(child => `${child.tagName.toLowerCase()}${child.classList.contains("eyebrow") ? ".eyebrow" : ""}`),
-      eyebrow: previous instanceof HTMLElement && previous.classList.contains("eyebrow") ? previous.innerText : "",
-      previousOfBox: box?.previousElementSibling?.tagName ?? null
-    };
-  });
+// La domanda apre la pagina. La fonte si legge nel riepilogo dei dettagli del primo grafico.
+async function assertOpener(page: Page, question: string, officialSource: RegExp): Promise<void> {
+  const screen = await firstScreen(page);
+  assert.equal(screen.h1, question);
+  assert.equal(screen.menuQuestion, question, "la domanda del menu");
+  assert.ok(screen.h1Visible && screen.h1InFirstScreen);
+  assert.equal(await page.locator("main h1:first-child").count(), 1, "l'h1 è il primo elemento dell'apertura");
+  const source = page.locator("main .thread-card > details.card-details > summary .chart-source");
+  assert.ok(await source.isVisible(), "la fonte è visibile");
+  assert.ok(
+    await source.evaluate(element => element.matches(".chart-panel ~ details.card-details > summary .chart-source")),
+    "la fonte è nel riepilogo dei dettagli del primo grafico"
+  );
+  assert.match(await visibleText(source), officialSource);
 }
 
 // ─── REG: /regioni ───────────────────────────────────────────────────────────────────────────
@@ -196,17 +191,14 @@ const REG_ABOVE = REG_RANKING.filter(row => row.residual > 0).length;
 // Il nome di un territorio nella classifica: le due province autonome accorciate, come nel sito.
 const regShort = (name: string): string => name.replace(/^Provincia Autonoma di /, "Prov. ");
 
-check(run, "REG-01", "l'h1 è la domanda del menu, con l'occhiello della fonte sopra, in italiano e in inglese", async ({ open }) => {
+check(run, "REG-01", "la domanda del menu apre la pagina e la fonte segue il primo grafico, in italiano e in inglese", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
     const page = await open(REG_PATH, { lang });
-    const heading = await openerHeading(page);
-    assert.equal(
-      normalizeText(heading.h1),
-      lang === "it" ? "Quali territori versano più di quanto ricevono?" : "Which territories contribute more than they receive?"
+    await assertOpener(
+      page,
+      lang === "it" ? "Quali territori versano più di quanto ricevono?" : "Which territories contribute more than they receive?",
+      /Conti Pubblici Territoriali/
     );
-    assert.equal((await firstScreen(page)).menuQuestion, normalizeText(heading.h1), `${lang}: la domanda del menu`);
-    assert.deepEqual(heading.children.slice(0, 2), ["p.eyebrow", "h1"], `${lang}: l'occhiello subito prima dell'h1`);
-    assert.match(normalizeText(heading.eyebrow), /^(Conti Pubblici Territoriali|Territorial Public Accounts) · /, `${lang}: l'occhiello dice la fonte`);
   }
 });
 
@@ -286,7 +278,10 @@ check(
       REG_RANKING.findIndex(row => row.code === REG_DEFAULT),
       "/regioni, domanda 1"
     );
-    assert.deepEqual((await bars.locator(".rank-bars-sides > span > span").allInnerTexts()).map(plain), ["← spese più alte", "entrate più alte →"]);
+    assert.deepEqual((await bars.locator(".rank-bars-sides > span > span").allInnerTexts()).map(plain), [
+      `← ${REG_RANKING.filter(row => row.residual < 0).length} · spese più alte`,
+      `entrate più alte · ${REG_RANKING.filter(row => row.residual > 0).length} →`
+    ]);
     // L'unità per abitante e il territorio scelto stanno sopra la classifica, prima delle barre (revisione
     // del 14 dicembre 2026: erano sotto, dopo 21 righe, e chi guardava le barre non sapeva che cosa misuravano).
     const unit = card.locator('[data-lead="regions-rank-axis"]');
@@ -583,17 +578,14 @@ const EUR_GAPS = COFOG.map(code => ({
 // «+1,8 punti», «−0,7 punti», «±0,0 punti»: le differenze nelle tabelle dei dettagli.
 const eurPoints = (value: number): string => `${value > 0 ? "+" : value < 0 ? MINUS : "±"}${italian(Math.abs(value), 1)} punti`;
 
-check(run, "EUR-01", "l'h1 è la domanda del menu, con l'occhiello della fonte sopra, in italiano e in inglese", async ({ open }) => {
+check(run, "EUR-01", "la domanda del menu apre la pagina e la fonte segue il primo grafico, in italiano e in inglese", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
     const page = await open(EUR_PATH, { lang });
-    const heading = await openerHeading(page);
-    assert.equal(
-      normalizeText(heading.h1),
-      lang === "it" ? "La spesa pubblica italiana è più alta che negli altri paesi UE?" : "Is Italian public spending higher than in other EU countries?"
+    await assertOpener(
+      page,
+      lang === "it" ? "La spesa pubblica italiana è più alta che negli altri paesi UE?" : "Is Italian public spending higher than in other EU countries?",
+      /Eurostat/
     );
-    assert.equal((await firstScreen(page)).menuQuestion, normalizeText(heading.h1), `${lang}: la domanda del menu`);
-    assert.deepEqual(heading.children.slice(0, 2), ["p.eyebrow", "h1"], `${lang}: l'occhiello subito prima dell'h1`);
-    assert.match(normalizeText(heading.eyebrow), /^Eurostat, /, `${lang}: l'occhiello dice la fonte`);
   }
 });
 
@@ -1062,7 +1054,7 @@ check(
   "RIC-03",
   "h1 e frase prima di ogni comando; nessun «Come pubblicato / Rivalutato a oggi»; la cifra della prima domanda sta sotto la fila delle 100 famiglie, sul confine fra le due metà",
   async ({ open }) => {
-    const page = await open(WEALTH_PATH);
+    const page = await open(WEALTH_PATH, { width: 1280 });
     assert.equal(await page.locator("#value-mode-switch, [data-value-mode]").count(), 0, "la pagina non rivaluta");
     const order = await page.evaluate(() => {
       const top = (selector: string): number => document.querySelector(selector)?.getBoundingClientRect().top ?? -1;

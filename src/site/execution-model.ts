@@ -390,6 +390,8 @@ function missing(share: number | null): number {
 
 function spendingTexts(t: Translate, w: Words, figures: SpendingFigures): Record<string, string> {
   return {
+    "exec-phone-value": perHundred(t, w, figures.share),
+    "exec-phone-context": t`Pagati entro fine ${figures.year} per ogni 100 euro che lo Stato era autorizzato a spendere quell’anno.`,
     "exec-lead": t`Nel ${figures.year}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati ${w.one.format(figures.share)} entro l’anno.`,
     // Il disegno (dicembre 2026): due barre sulla stessa scala da 0 a 100, l'autorizzato tutto pieno e
     // sotto il pagato entro l'anno, con il non pagato tratteggiato e scritto sotto in euro ogni 100 e in

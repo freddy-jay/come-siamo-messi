@@ -428,9 +428,11 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
   // Domanda 1: debito e risparmio nei paesi UE.
   const texts: Record<string, string> = {
     "sd-lead": lead,
+    "sd-phone-value": Math.abs(r) < WEAK_LINK ? t`Non è chiaro` : r > 0 ? t`In genere sì` : t`In genere no`,
+    "sd-phone-context": t`Il portale ha confrontato debito e risparmio in ${points.length} paesi UE nel ${year}, senza stabilire cause ed effetti.`,
     "sd-pair-key": t`Risparmio lordo di famiglie e imprese ogni 100\u00a0€ di PIL, ${year}. Accanto al nome, il debito pubblico ogni 100\u00a0€ di PIL.`,
     ...pair,
-    "sd-countries-key": t`Tutti i ${points.length} paesi, un punto per paese. Tocca un punto o scegli un paese per metterlo accanto all’Italia.`
+    "sd-countries-key": t`Un punto per ciascuno dei ${points.length} paesi. Debito e risparmio ogni 100\u00a0€ di PIL. Tocca un punto per confrontarlo con l’Italia.`
   };
   const flips = Math.sign(third.high - third.low) !== Math.sign(half.high - half.low);
   texts["sd-countries-groups"] = [

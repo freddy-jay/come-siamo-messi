@@ -285,6 +285,8 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
 // del portale. Una riga della mappa per ognuno.
 interface SourceUse {
   readonly file: SnapshotFile;
+  // Lo legge solo scripts/build-leads.ts per scrivere l'HTML. Non serve al browser.
+  readonly buildOnly?: true;
   readonly keys: readonly string[];
   readonly about: (t: Translate) => string;
 }
@@ -425,6 +427,12 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     page: "labour",
     uses: [
       { file: "come-va.json", keys: ["employmentRate"], about: t => t`Tasso di occupazione da 15 a 64 anni, per trimestre, Italia e UE-27, donne e uomini` },
+      {
+        file: "pensions.json",
+        buildOnly: true,
+        keys: ["employed"],
+        about: t => t`Occupati da 15 a 64 anni in Italia, media annua (somma dei quattro dati trimestrali divisa per quattro)`
+      },
       {
         file: "come-va.json",
         keys: ["activityRate"],

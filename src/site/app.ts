@@ -108,11 +108,21 @@ function bindEvents(context: AppContext): void {
   // Sotto i 992px il pannello copre la pagina: mentre è aperto la pagina sotto non scorre e non
   // prende il fuoco (inert), così Tab e il lettore di schermo restano nel menu invece di perdersi
   // dietro il foglio. L'intestazione è figlia diretta di <body> e resta viva.
+  let lastScrollY = window.scrollY;
+  let menuScrollY: number | null = null;
   const lockPage = (locked: boolean): void => {
+    if (locked) menuScrollY = window.scrollY;
     document.documentElement.classList.toggle("nav-locked", locked);
     header?.classList.toggle("menu-open", locked);
     for (const node of document.body.children) {
       if (node !== header && node instanceof HTMLElement) node.inert = locked;
+    }
+    // Il browser può scorrere per portare a fuoco il pulsante anche a pagina bloccata.
+    // Alla chiusura si torna alla riga di lettura senza far ritirare la barra.
+    if (!locked && menuScrollY !== null) {
+      window.scrollTo({ top: menuScrollY, behavior: "instant" });
+      lastScrollY = window.scrollY;
+      menuScrollY = null;
     }
   };
   const closeNav = (): void => {
@@ -189,7 +199,6 @@ function bindEvents(context: AppContext): void {
   // Su mobile l'header è sticky ma si ritira scendendo, per non coprire i contenuti;
   // riappare appena si scrolla verso l'alto, così menu e navigazione restano a un tocco.
   if (header) {
-    let lastScrollY = window.scrollY;
     window.addEventListener(
       "scroll",
       () => {

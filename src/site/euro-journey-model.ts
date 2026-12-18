@@ -448,6 +448,8 @@ function journeyStepTexts(t: Translate, w: Words, f: PageFigures): Record<string
     // La frase d'apertura mette accanto le due cifre che il lettore confonde: gli euro che arrivano in
     // busta paga e i beni che restano nel carrello, tolte le tasse dentro i prezzi.
     "journey-lead": t`Nel ${f.year}, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, ${net} arrivano in busta paga e circa ${goods} restano nel carrello in beni e servizi.`,
+    "journey-phone-value": t`Circa ${w.figure(goods)}`,
+    "journey-phone-context": t`È il valore dei beni e servizi acquistati con ${w.figure(net)} netti nell’esempio del portale per lo stipendio medio del ${f.year}.`,
     ...pickTexts(t, w, f),
     "journey-cart-exact": t`Senza arrotondare le uscite, i beni nel carrello sono ${w.tenthsFigure((f.value.goods / f.value.labourCost) * 100)} su 100.`
   };

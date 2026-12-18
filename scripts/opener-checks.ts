@@ -1,18 +1,20 @@
-// La regola A5 di reviewing-design sull'occhiello, come funzione pura: il PageOpener del design
-// system apre ogni pagina con l'occhiello (il trattino di 22×2 px in primary, poi «fonte · ambito»
-// in eyebrow-text, 14 px, 700, muted), poi l'h1 che fa la domanda, poi la frase con il numero vero.
-// La home fa eccezione dichiarata (la apre il carosello), ma il suo h1 deve vedersi. Il browser
-// misura (scripts/misura-pagina.ts), qui si decide; i test stanno in test/opener-checks.test.ts.
+// La regola A5 di reviewing-design vale anche sulla home. L'h1 apre la pagina e nelle pagine
+// di dati la fonte segue il primo grafico. Il browser misura (scripts/misura-pagina.ts),
+// qui si decide. I test stanno in test/opener-checks.test.ts.
 
-export interface EyebrowSample {
-  // Un .eyebrow visibile fino a 200 px sopra l'h1.
-  readonly present: boolean;
-  // Il primo figlio dell'occhiello è un trattino di 22×2 px (±1) colorato.
-  readonly dash: boolean;
-  readonly fontSizePx: number | null;
-  readonly fontWeight: number | null;
-  // Nessun occhiello sopra l'h1, ma uno dentro una scheda.
-  readonly onlyInsideCard: boolean;
+export interface HeadingSample {
+  readonly h1: string | null;
+  readonly h1Visible: boolean;
+  readonly h1First: boolean;
+}
+
+export interface SourceSample {
+  readonly text: string;
+  readonly visible: boolean;
+  readonly inFirstDisclosure: boolean;
+  readonly fontSizePx: number;
+  readonly fontWeight: number;
+  readonly textTransform: string;
 }
 
 export interface OpenerVerdict {
@@ -20,20 +22,20 @@ export interface OpenerVerdict {
   readonly text: string;
 }
 
-export function eyebrowVerdict(sample: EyebrowSample, isHome: boolean): OpenerVerdict {
-  if (isHome) return { ok: true, text: "eccezione dichiarata: la home la apre il carosello" };
-  if (!sample.present) {
-    return { ok: false, text: sample.onlyInsideCard ? "assente sopra l'h1, c'è solo dentro una scheda" : "assente" };
-  }
-  const problems: string[] = [];
-  if (!sample.dash) problems.push("senza il trattino di 22×2 px");
-  if (sample.fontSizePx !== 14 || sample.fontWeight !== 700)
-    problems.push(`testo ${sample.fontSizePx ?? "?"} px ${sample.fontWeight ?? "?"} invece di 14 px 700`);
-  return problems.length === 0 ? { ok: true, text: "presente, con il trattino, 14 px 700" } : { ok: false, text: `presente ma ${problems.join(" e ")}` };
+export function h1Verdict(sample: HeadingSample): OpenerVerdict {
+  if (sample.h1 === null) return { ok: false, text: "nessun h1" };
+  if (!sample.h1Visible) return { ok: false, text: "c'è ma non si vede" };
+  if (!sample.h1First) return { ok: false, text: "visibile ma preceduto da un altro elemento" };
+  return { ok: true, text: "visibile, primo elemento dell'apertura" };
 }
 
-// La home fa eccezione per l'occhiello, non per l'h1: deve esserci e vedersi.
-export function h1Verdict(h1Present: boolean, h1Visible: boolean): OpenerVerdict {
-  if (!h1Present) return { ok: false, text: "nessun h1" };
-  return h1Visible ? { ok: true, text: "visibile" } : { ok: false, text: "c'è ma non si vede (nascosto per gli schermi)" };
+export function sourceVerdict(sample: SourceSample | null, isDataPage: boolean): OpenerVerdict {
+  if (!isDataPage) return { ok: true, text: "non richiesta su questa pagina" };
+  if (sample === null || sample.text.trim() === "") return { ok: false, text: "assente" };
+  const problems: string[] = [];
+  if (!sample.visible) problems.push("nascosta");
+  if (!sample.inFirstDisclosure) problems.push("fuori posto, va nel riepilogo dei dettagli del primo grafico");
+  if (sample.textTransform !== "none" || sample.text === sample.text.toUpperCase()) problems.push("maiuscole forzate");
+  if (sample.fontSizePx !== 14 || sample.fontWeight !== 400) problems.push(`testo ${sample.fontSizePx} px ${sample.fontWeight} invece di 14 px 400`);
+  return { ok: problems.length === 0, text: problems.length === 0 ? `${sample.text} (14 px 400)` : problems.join(" e ") };
 }

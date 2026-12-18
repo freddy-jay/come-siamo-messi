@@ -13,7 +13,7 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="How far apart are high and low incomes? €5.13 to 1 in Italy, €4.62 in the EU-27 · Come siamo messi?" data-lead-content="ineq-head-title">
+    <meta property="og:title" content="Income inequality in Italy compared with the EU" data-lead-content="ineq-head-title">
     <meta property="og:description" content="In 2024 in Italy, for each euro received by the poorest 20% of people, the richest 20% received 5.13. In the European Union (EU) 4.62. Eurostat data, EU-SILC survey." data-lead-content="ineq-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/disuguaglianza">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
@@ -21,12 +21,12 @@
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="ineq-head-title">How far apart are high and low incomes? €5.13 to 1 in Italy, €4.62 in the EU-27 · Come siamo messi?</title>
+    <title data-lead="ineq-head-title">Income inequality in Italy compared with the EU</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=371">
+    <link rel="stylesheet" href="/styles.css?v=371">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -73,10 +73,9 @@
            src/site/inequality-page.ts. -->
       <section class="home-hero" id="disuguaglianza">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat, the European statistical office</p>
           <h1 id="disuguaglianza-title">How far apart are high and low incomes?</h1>
+          <p class="phone-answer"><strong data-lead="ineq-phone-value">€5.13</strong> <span data-lead="ineq-phone-context">In Italy in 2024, the richest 20% received this much for each euro received by the poorest 20%.</span></p>
           <p class="home-lead"><b id="disuguaglianza-intro-answer" data-lead="ineq-lead">In 2024 in Italy, for each euro received by the poorest 20% of people, the richest 20% received 5.13. In the European Union (EU) 4.62.</b></p>
-          <p class="home-source">Income is what households have left after taxes, cash benefits included.</p>
         </div>
         <article class="analysis-card thread-card" id="distanza" aria-labelledby="disuguaglianza-title">
           <p class="thread-question">Question 1 of 4</p>
@@ -88,11 +87,16 @@
               <li class="ratio-block is-context"><p class="ratio-name">EU</p><span class="ratio-track is-base" aria-hidden="true"><span class="ratio-fill is-base"></span></span><span class="ratio-track" aria-hidden="true"><span class="ratio-fill" data-lead-width="ineq-ratio-eu" style="width:66%"></span></span><span class="ratio-sum is-base"><span class="ratio-brace"><b class="ratio-count">€1</b></span></span><span class="ratio-sum"><span class="ratio-brace" data-lead-width="ineq-ratio-eu" style="width:66%"><b class="ratio-count" data-lead="ineq-ratio-eu-value">€4.62</b></span></span></li>
             </ol></div>
           </div>
+          <div class="reading-links" data-reading="disuguaglianza"><a href="#poverta">How many people are at risk of poverty?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
-            <summary>Details, method and source</summary>
+            <summary><span class="source-line"><span>Details, method and source</span> <span class="chart-source" data-lead="disuguaglianza-chart-source">Eurostat data</span></span></summary>
             <div class="card-details-body"><p>Eurostat, ilc_di11 (S80/S20 ratio): ratio of the total equivalised disposable income of the 20% of people with the highest incomes to that of the 20% with the lowest incomes (age TOTAL, sex T). It compares two groups of people, not two people taken at one point of the ranking. Eurostat computes it on unrounded values and publishes it with two decimals: the portal says it in euros per euro of the poorest group. The data come from the European survey on income and living conditions (EU-SILC), carried out in Italy by ISTAT: each survey measures the previous year’s income, and the page gives the income year; the survey is the one of the year after. The portal takes the latest survey available for all 27 countries and the EU-27. The EU-27, which the page calls EU, is the European value published by Eurostat, not the average of the countries.</p><p data-lead="ineq-ratio-rank">Italy ranks 6th of 27 EU countries, from the highest ratio: a ranking calculated by the portal. First means the highest ratio, not the worst.</p><p>Equivalised disposable income is what the household has left after taxes and transfers, adjusted for how many people live in it and their ages: it is neither the income declared to the tax office nor take-home pay. The last square of each row is cut at the decimal; the row has room for seven squares.</p><div data-inequality-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/sdg_10_41_esmsip2.htm" target="_blank" rel="noreferrer">Official indicator definition&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">Income is what households have left after taxes, cash benefits included.</p>
+          <div class="reading-links is-related" data-reading="disuguaglianza"><a href="/en/redditi#posizione">How does your income compare?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -236,7 +240,7 @@
         "/types.js",
         "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=371" }));
     </script>
     <!-- caricatore:fine -->
   </body>

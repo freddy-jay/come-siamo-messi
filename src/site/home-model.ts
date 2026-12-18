@@ -78,17 +78,19 @@ export function homeCoverage(row: StateAccountRow): HomeCoverage | null {
 
 // Il disegno della domanda 1 (dicembre 2026, «insegnare con il disegno»): due barre sulla stessa scala
 // da 0 a 100, le spese autorizzate tutte piene e sotto le entrate previste, con il pezzo che manca alle
-// entrate per arrivare alle spese tratteggiato e scritto sotto, in euro ogni 100 e in miliardi. La cifra
+// entrate per arrivare alle spese tratteggiato e scritto sotto in euro ogni 100. La cifra
 // della risposta sta sulla barra delle entrate: la scheda non la ripete sopra il disegno.
 function coverageTexts(t: Translate, formatters: MoneyFormatters, coverage: HomeCoverage): Record<string, string> {
   const money = (value: number): string => compactMoney(t, formatters, value);
   const rest = shareBar(coverage.share)?.rest ?? 0;
   return {
+    "home-phone-value": money(Math.max(0, coverage.gap)),
+    "home-phone-context": t`Da finanziare nel bilancio dello Stato per il ${coverage.year}.`,
     "home-gap-value": t`${formatters.decimal.format(coverage.share)}\u00a0€`,
     "home-cover-spending": money(coverage.spending),
     "home-cover-revenue": money(coverage.revenue),
-    // Quello che manca a 100, sulle cifre stampate: sotto il tratteggio, con i miliardi che vale.
-    "home-cover-rest": rest > 0 ? t`${formatters.decimal.format(rest)}\u00a0€ da finanziare: ${money(coverage.gap)}` : "",
+    // Quello che manca a 100, sulle cifre stampate: i miliardi sono già nella frase di apertura.
+    "home-cover-rest": rest > 0 ? t`${formatters.decimal.format(rest)}\u00a0€ da finanziare` : "",
     "home-cover-detail":
       coverage.gap > 0
         ? t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: restano da finanziare ${money(coverage.gap)}, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.`

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="I dati del bilancio dello Stato italiano, spiegati in modo semplice: entrate e spese, debito pubblico, tasse e ricchezza delle famiglie. Solo fonti ufficiali: MEF, ISTAT, Eurostat, Banca d’Italia.">
+    <meta name="description" content="Dove vanno i soldi dello Stato e chi detiene il debito pubblico? Confronta il patrimonio della tua famiglia con le stime della Banca d’Italia.">
     <link rel="canonical" href="https://www.comesiamomessi.it/">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en">
@@ -13,20 +13,20 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Bilancio dello Stato: 941,6 mld € di spese autorizzate, 186,9 mld € da finanziare · Come siamo messi?" data-lead-content="home-head-title">
-    <meta property="og:description" content="I dati del bilancio dello Stato italiano, spiegati in modo semplice: entrate e spese, debito pubblico, tasse e ricchezza delle famiglie. Solo fonti ufficiali: MEF, ISTAT, Eurostat, Banca d’Italia.">
+    <meta property="og:title" content="Come siamo messi? Il bilancio dello Stato italiano 2025" data-lead-content="home-head-title">
+    <meta property="og:description" content="Dove vanno i soldi dello Stato e chi detiene il debito pubblico? Confronta il patrimonio della tua famiglia con le stime della Banca d’Italia.">
     <meta property="og:url" content="https://www.comesiamomessi.it/">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="home-head-title">Bilancio dello Stato: 941,6 mld € di spese autorizzate, 186,9 mld € da finanziare · Come siamo messi?</title>
+    <title data-lead="home-head-title">Come siamo messi? Il bilancio dello Stato italiano 2025</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=371">
+    <link rel="stylesheet" href="/styles.css?v=371">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -39,7 +39,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Come siamo messi?","alternateName":"comesiamomessi.it","url":"https://www.comesiamomessi.it/","description":"I dati del bilancio dello Stato italiano, spiegati in modo semplice: entrate e spese, debito pubblico, tasse e ricchezza delle famiglie. Solo fonti ufficiali: MEF, ISTAT, Eurostat, Banca d’Italia.","inLanguage":"it"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Come siamo messi?","alternateName":"comesiamomessi.it","url":"https://www.comesiamomessi.it/","description":"Dove vanno i soldi dello Stato e chi detiene il debito pubblico? Confronta il patrimonio della tua famiglia con le stime della Banca d’Italia.","inLanguage":"it"}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/","logo":"https://www.comesiamomessi.it/logo.png"}</script>
   </head>
   <body>
@@ -72,8 +72,8 @@
       <section class="home-hero" id="conti">
         <div class="home-hero-copy">
           <h1>Come siamo messi?</h1>
+          <p class="phone-answer"><strong data-lead="home-phone-value">186,9 mld €</strong> <span data-lead="home-phone-context">Da finanziare nel bilancio dello Stato per il 2025.</span></p>
           <p class="home-lead"><b data-lead="home-lead">Nel 2025 lo Stato ha autorizzato 941,6 mld € di spese e prevede 754,6 mld € di entrate: 186,9 mld € restano da finanziare.</b></p>
-          <p class="home-source">MEF, rendiconto <span data-lead="home-year">2025</span>: <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>, non pagamenti. Non è il deficit di cui parlano i giornali.</p>
         </div>
         <article class="analysis-card thread-card" id="da-finanziare" aria-labelledby="da-finanziare-title">
           <p class="thread-question">Domanda 1 di 4</p>
@@ -81,10 +81,11 @@
           <div class="chart-panel">
             <ol class="scale-bars is-share is-cover" data-reveal aria-label="Su una scala da 0 a 100 euro: le spese autorizzate, 100 euro, e sotto le entrate previste per ogni 100 euro di spese; tratteggiato quello che manca alle entrate per arrivare alle spese, da finanziare">
               <li class="scale-bar is-base"><p class="scale-bar-head"><span class="scale-bar-name">Spese autorizzate</span> <span class="scale-bar-amount" data-lead="home-cover-spending">941,6 mld €</span> <b class="scale-bar-value">100&nbsp;€</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:100%"></span></span></li>
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Entrate previste</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">754,6 mld €</span> <b class="scale-bar-value" data-lead="home-gap-value">80,1 €</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">19,9 € da finanziare: 186,9 mld €</b></p></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Entrate previste</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">754,6 mld €</span> <b class="scale-bar-value" data-lead="home-gap-value">80,1 €</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">19,9 € da finanziare</b></p></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100&nbsp;€</span></p><p class="chart-axis-title">Euro ogni 100 euro di spese autorizzate</p></div>
           </div>
+          <div class="reading-links" data-reading="index"><a href="#dove-vanno">Dove vanno i soldi dello Stato?<span aria-hidden="true">↓</span></a></div>
           <details class="flow-more" id="entrate-e-spese">
             <summary data-lead="home-flow-question">Quali entrate si sommano e come si divide la spesa?</summary>
             <div class="flow-body" data-flow-unit="hundred">
@@ -135,7 +136,7 @@
             </div>
           </details>
           <details class="card-details">
-            <summary>Dettagli, metodo e fonte</summary>
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="index-chart-source">Dati MEF</span></span></summary>
             <div class="card-details-body">
               <p data-lead="home-cover-detail">Nel 2025 le spese autorizzate sono 941,6 mld € e le entrate previste 754,6 mld €: restano da finanziare 186,9 mld €, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.</p>
               <p>Non è il deficit di cui parlano i giornali: quello lo calcola Eurostat su tutta la pubblica amministrazione, con altre regole.</p>
@@ -147,7 +148,37 @@
             </div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">MEF, rendiconto <span data-lead="home-year">2025</span>: <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>, non pagamenti. Non è il deficit, che riguarda tutta la pubblica amministrazione.</p>
+          <div class="reading-links is-related" data-reading="index"><a href="/previsto-e-speso">Quanto è stato pagato davvero?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
+
+      <nav class="cover-stories" aria-label="Altri temi">
+        <a href="/ricchezza"><svg aria-hidden="true" viewBox="0 0 126 108" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path fill="currentColor" d="M10 86Q2 79 13 36Q25 78 16 86M22 88Q15 81 24 55Q34 82 26 88M109 83Q104 78 111 49Q119 80 113 83"/>
+  <path d="M13 91V68m11 23V73m87 18V70M4 92h116M18 96h74m-65 4h13m11 0h51"/>
+  <path class="etch-paper" d="M31 91V48l19-23 15 22 40-1v45z"/>
+  <path class="etch-tint" d="M66 47h39v43H66z"/>
+  <path fill="currentColor" d="m25 50 24-30 45 1 17 29H64L49 28 30 50z"/>
+  <path class="etch-light" d="m55 24 15 22m-9-22 14 22m-8-22 14 22m-8-22 13 22m-7-22 13 22m-7-22 13 22m-6-22 12 22"/>
+  <path class="etch-paper" d="M77 29V14h10v24l-6-9zM75 11h14v5H75z"/>
+  <path fill="currentColor" d="M43 91V74a6 6 0 0 1 12 0v17zM39 53h6v9h-6zm14 0h6v9h-6zm20 3h7v10h-7zm16 0h7v10h-7zM73 74h7v10h-7zm16 0h7v10h-7z"/>
+  <circle cx="49" cy="43" r="3"/><path d="M32 65h31m4 5h37m-4-17v35M36 90h26m-29-3h7m-7-4h4"/> </svg><span><small>Ricchezza <span aria-hidden="true">→</span></small><strong>Quanto possiede una famiglia italiana?</strong></span></a>
+        <a href="/debito-pubblico"><svg aria-hidden="true" viewBox="0 0 126 108" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path class="etch-tint" d="M16 40h94v42H16z"/>
+  <path fill="currentColor" d="M12 35 62 9l51 26v4H12z"/>
+  <path class="etch-paper" d="m24 33 38-19 39 19z"/>
+  <circle cx="62" cy="26" r="4" fill="currentColor"/>
+  <path d="M11 42h103M17 45h92M14 80h97M11 84h104M8 88h110M4 92h118M15 96h58m9 0h26M38 100h51"/>
+  <g transform="translate(18 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(35 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(52 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(69 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(86 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(103 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g>
+  <path d="M19 23h8M4 28h18m80-6h8m-5 5h15M6 68v10m-3-6h6m108-22v10m-3-6h6"/></svg><span><small>Debito pubblico <span aria-hidden="true">→</span></small><strong>Quanto debito abbiamo e chi lo possiede?</strong></span></a>
+        <a href="/le-mie-tasse"><svg aria-hidden="true" viewBox="0 0 126 108" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path class="etch-tint" d="M19 37 39 9l56 13-1 66-61 8z"/>
+  <path class="etch-paper" d="M26 16h65v75l-6-4-6 4-7-4-7 4-7-4-7 4-6-4-6 4-7-4-6 4z"/>
+  <path d="M35 25h31m-31 4h22m-22 7h47M35 44h16m7 0h7m10 0h7M35 51h20m4 0h6m10 0h7M35 58h14m9 0h7m10 0h7M35 65h47m-47 5h16m-16 7h24"/>
+  <path fill="currentColor" d="M73 24h9v7h-9zM37 72h12v3H37z"/>
+  <circle class="etch-paper" cx="92" cy="71" r="24"/><circle class="etch-tint" cx="92" cy="71" r="20"/>
+  <path stroke-width="3.5" d="M100 61a12 12 0 1 0 0 20M79 68h17m-17 6h15"/>
+  <path d="M7 94h72m-56 4h43m4 0h34m-89-51v13m-5-7h10m85-30v12m-5-6h10"/></svg><span><small>Le mie tasse <span aria-hidden="true">→</span></small><strong>Quanto pesa l’IRPEF sui redditi dichiarati?</strong></span></a>
+      </nav>
 
       <ol class="question-thread">
         <li class="thread-step" id="dove-vanno">
@@ -307,7 +338,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=371" }));
     </script>
     <!-- caricatore:fine -->
   </body>

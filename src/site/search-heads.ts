@@ -2,7 +2,7 @@
 // propria come debtHead o savingsHead: lo si compone dalle frasi e dalle cifre che la pagina già
 // scrive dallo snapshot (data-lead), così il numero nel risultato di Google è quello della pagina
 // e non c'è un secondo calcolo da tenere allineato. La descrizione è la frase d'apertura della
-// pagina più la fonte; il titolo è la domanda con la cifra della risposta.
+// pagina più la fonte. Il titolo apre con il tema o, in home, con il nome del sito.
 // Foglia senza DOM: la legge scripts/build-leads.ts, che le passa i testi già calcolati.
 import type { SearchHead } from "./leads.ts";
 import type { Translate } from "./types.ts";
@@ -10,10 +10,8 @@ import type { Translate } from "./types.ts";
 // Il testo di un data-lead già calcolato per la stessa lingua, null se manca.
 export type LeadLookup = (name: string) => string | null;
 
-const SITE = "Come siamo messi?";
-
 // Le pagine, con il prefisso dei loro data-lead: <prefisso>-head-title e <prefisso>-head-description.
-export const TEXT_HEAD_PAGES = ["home", "tax", "exec", "pens", "growth", "tax-burden", "eu", "ineq", "inc", "regions", "journey"] as const;
+export const TEXT_HEAD_PAGES = ["home", "tax", "exec", "pens", "growth", "tax-burden", "eu", "ineq", "inc", "regions", "journey", "sd"] as const;
 export type TextHeadPage = (typeof TEXT_HEAD_PAGES)[number];
 
 interface HeadParts {
@@ -26,67 +24,73 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
   switch (page) {
     case "home":
       return {
-        title: t`Bilancio dello Stato: ${read("home-cover-spending")} di spese autorizzate, ${read("home-flow-finance-billions")} da finanziare`,
+        title: t`Come siamo messi? Il bilancio dello Stato italiano ${read("home-year")}`,
         lead: read("home-lead"),
         source: t`Dati del bilancio dello Stato, MEF su BDAP.`
       };
+    case "sd":
+      return {
+        title: t`Debito pubblico e risparmio nei paesi UE · C’è un legame?`,
+        lead: read("sd-lead"),
+        source: t`Calcoli del portale su dati Eurostat.`
+      };
     case "tax":
       return {
-        title: t`Quanto pesa l’IRPEF sui redditi dichiarati? Da ${read("tax-band-1-value")} a ${read("tax-band-5-value")} ogni 100\u00a0€ di reddito`,
+        title: t`Quanto pesa l’IRPEF per fascia di reddito in Italia?`,
         lead: read("tax-lead"),
         source: t`Dati MEF, Dipartimento delle Finanze.`
       };
     case "exec":
       return {
-        title: t`Quanto è stato pagato dell’autorizzato? ${read("exec-paid-value")} ogni 100\u00a0€, su ${read("exec-paid-authorised")}`,
+        title: t`Spese dello Stato · Pagati ${read("exec-paid-value")} ogni 100\u00a0€ autorizzati`,
         lead: read("exec-lead"),
         source: t`Dati del rendiconto MEF su BDAP.`
       };
     case "pens":
       return {
-        title: t`Quanto pesano le pensioni? ${read("pens-weight-it-value")} ogni 100\u00a0€ di PIL in Italia, ${read("pens-weight-eu-value")} nell’UE-27`,
+        title: t`Pensioni in Italia · ${read("pens-weight-it-value")} ogni 100\u00a0€ di PIL`,
         lead: read("pens-lead"),
         source: t`Dati Eurostat (ESSPROS).`
       };
     case "growth":
       return {
-        title: t`Cresciamo quanto gli altri? PIL reale ${read("growth-pair-1-value")} in Italia, ${read("growth-pair-2-value")} nell’UE-27`,
+        title: t`Crescita del PIL reale in Italia e nell’Unione europea`,
         lead: read("growth-lead"),
         source: t`Dati Eurostat, variazioni calcolate dal portale.`
       };
     case "tax-burden":
       return {
-        title: t`Quanto pesano tasse e contributi sul PIL? ${read("tax-level-it-value")} ogni 100\u00a0€ in Italia, ${read("tax-level-eu-value")} nell’UE-27`,
+        title: t`Pressione fiscale in Italia · ${read("tax-level-it-value")} ogni 100\u00a0€ di PIL`,
         lead: read("tax-burden-lead"),
         source: t`Dati Eurostat.`
       };
     case "eu":
       return {
-        title: t`La spesa pubblica italiana è più alta che negli altri paesi UE? ${read("eu-level-it-value")} ogni 100\u00a0€ di PIL, ${read("eu-level-eu-value")} nell’UE-27`,
+        title: t`Spesa pubblica in Italia · ${read("eu-level-it-value")} ogni 100\u00a0€ di PIL`,
         lead: read("eu-lead"),
         source: t`Dati Eurostat.`
       };
     case "ineq":
       return {
-        title: t`Quanto distano i redditi alti da quelli bassi? ${read("ineq-ratio-it-value")} a 1 in Italia, ${read("ineq-ratio-eu-value")} nell’UE-27`,
+        title: t`Disuguaglianza dei redditi in Italia e nell’Unione europea`,
         lead: read("ineq-lead"),
         source: t`Dati Eurostat, indagine EU-SILC.`
       };
     case "inc":
       return {
-        title: t`Come si distribuiscono i redditi dichiarati? ${read("inc-band-1-value")} contribuenti su 100 fino a 20.000\u00a0€`,
+        title: t`Redditi dichiarati in Italia per fascia di reddito ed età`,
         lead: read("inc-lead"),
         source: t`Dati MEF, Dipartimento delle Finanze.`
       };
     case "regions":
       return {
-        title: t`Quali territori versano più di quanto ricevono? In testa ${read("regions-rank-name-1")}, ${read("regions-rank-value-1")} per abitante`,
+        title: t`Entrate e spese pubbliche per regione · Saldo per abitante`,
         lead: read("regions-lead"),
         source: t`Conti Pubblici Territoriali e abitanti Eurostat.`
       };
     case "journey":
       return {
-        title: t`Quanto resta nel carrello da 100 euro di costo del lavoro? ${read("journey-stage-4-value")}`,
+        title: t`Costo del lavoro · Su 100\u00a0€, circa ${read("journey-stage-4-value")} in beni e servizi`,
         lead: read("journey-lead"),
         source: t`Dati Eurostat e Commissione europea.`
       };
@@ -102,5 +106,5 @@ export function textHead(t: Translate, page: TextHeadPage, lookup: LeadLookup): 
     return value ?? "";
   };
   const head = parts(t, page, read);
-  return missing.length > 0 ? null : { title: `${head.title} · ${SITE}`, description: `${head.lead} ${head.source}` };
+  return missing.length > 0 ? null : { title: head.title, description: `${head.lead} ${head.source}` };
 }

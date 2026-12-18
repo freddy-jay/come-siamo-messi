@@ -160,7 +160,7 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
     return {
       value: [point.debt, point.saving],
       name: point.geo,
-      symbolSize: pointSize(theme, kind === "other" ? "peer" : "focus"),
+      symbolSize: pointSize(theme, kind === "other" ? "peer" : "selected"),
       itemStyle: kind === "italy" ? markedPoint(theme, theme.primary) : kind === "peer" ? markedPoint(theme, theme.ink) : { color: theme.barGrey }
     };
   });
@@ -176,11 +176,12 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
         name: point.geo,
         // Lo stesso punto della serie sotto, disegnato sopra uguale: la serie non riceve eventi, quindi il
         // tocco arriva al punto sotto.
-        symbolSize: pointSize(theme, "focus"),
+        symbolSize: pointSize(theme, "selected"),
         itemStyle: markedPoint(theme, italy ? theme.primary : theme.ink),
         label: {
           show: true,
-          position: point.debt > xScale.max * 0.75 ? "left" : "right",
+          // Sul telefono il nome a sinistra dell'Italia coprirebbe il punto di un altro paese.
+          position: narrow && italy ? "top" : point.debt > xScale.max * 0.75 ? "left" : "right",
           distance: theme.chart.labelGap,
           ...chartName(theme, true, italy ? theme.primary : theme.ink),
           formatter: name

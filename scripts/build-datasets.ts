@@ -36,20 +36,21 @@ interface DatasetPage {
 }
 
 // Le pagine di dati (senza la home, che dichiara WebSite e Organization) con le loro fonti e i
-// file che leggono (gli stessi di src/site/page-start.ts).
+// file da cui vengono i numeri, anche quando li legge solo scripts/build-leads.ts.
 export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   "previsto-e-speso": { sources: [BDAP], files: ["execution.json"] },
   "le-mie-tasse": { sources: [FINANZE], files: ["irpef.json"] },
-  "debito-pubblico": { sources: [EUROSTAT, BDAP], files: ["debt.json", "state-account.json"] },
+  "debito-pubblico": { sources: [EUROSTAT, BDAP], files: ["debt.json", "europe-debt.json", "state-account.json"] },
+  "risparmio-e-debito": { sources: [EUROSTAT], files: ["savings-debt.json", "debt.json"] },
   pensioni: { sources: [EUROSTAT], files: ["pensions.json"] },
   crescita: { sources: [EUROSTAT], files: ["come-va.json"] },
-  lavoro: { sources: [EUROSTAT], files: ["come-va.json"] },
+  lavoro: { sources: [EUROSTAT], files: ["come-va.json", "pensions.json"] },
   "pressione-fiscale": { sources: [EUROSTAT], files: ["come-va.json"] },
   europa: { sources: [EUROSTAT], files: ["europe.json"] },
   disuguaglianza: { sources: [EUROSTAT], files: ["inequality.json"] },
   redditi: { sources: [FINANZE], files: ["income.json"] },
   regioni: { sources: [CPT, EUROSTAT], files: ["territorial-accounts.json"] },
-  ricchezza: { sources: [BANCA_ITALIA], files: ["wealth.json"] },
+  ricchezza: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
   risparmi: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
   "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] }
 };

@@ -796,7 +796,8 @@ function measureFirstScreen(answerSelector: string): FirstScreen {
   const fold = window.innerHeight;
   const h1 = document.querySelector("main h1") ?? document.querySelector("h1");
   const h1Rect = h1?.getBoundingClientRect() ?? null;
-  const answer = document.querySelector(answerSelector);
+  const phone = document.querySelector(".phone-answer");
+  const answer = phone?.checkVisibility() ? phone : document.querySelector(answerSelector);
   const answerRect = answer?.getBoundingClientRect() ?? null;
   const answerBottom = answerRect?.bottom ?? Number.POSITIVE_INFINITY;
   const controls = [...document.querySelectorAll('main :is(button, select, input:not([type="hidden"]), summary, [role="slider"])')]
@@ -816,7 +817,7 @@ function measureFirstScreen(answerSelector: string): FirstScreen {
     answer: answer instanceof HTMLElement ? normalize(answer.innerText) : "",
     answerTop: Math.round(answerRect?.top ?? -1),
     answerBottom: Math.round(answerRect?.bottom ?? -1),
-    answerInFirstScreen: answerRect !== null && answerRect.bottom <= fold,
+    answerInFirstScreen: answerRect !== null && answerRect.top >= 0 && answerRect.height > 0 && answerRect.bottom <= fold,
     firstControl: controls[0] ?? null,
     controlsBeforeAnswer: controls.filter(control => control.top < answerBottom)
   };

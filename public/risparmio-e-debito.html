@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Debito pubblico e risparmio di famiglie e imprese nei paesi UE, quali settori chiudono l’anno in avanzo, i prestiti con l’estero, chi possiede il debito italiano e dove tengono i soldi le famiglie. Dati Eurostat.">
+    <meta name="description" content="Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100 € di PIL, famiglie e imprese hanno risparmiato 5,8 € in Grecia e 21,2 € in Italia. Calcoli del portale su dati Eurostat." data-lead-content="sd-head-description">
     <link rel="canonical" href="https://www.comesiamomessi.it/risparmio-e-debito">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/risparmio-e-debito">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/risparmio-e-debito">
@@ -13,20 +13,20 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Nei paesi con più debito pubblico si risparmia di più? · Come siamo messi?">
-    <meta property="og:description" content="Debito pubblico e risparmio di famiglie e imprese nei paesi UE, quali settori chiudono l’anno in avanzo, i prestiti con l’estero, chi possiede il debito italiano e dove tengono i soldi le famiglie. Dati Eurostat.">
+    <meta property="og:title" content="Debito pubblico e risparmio nei paesi UE · C’è un legame?" data-lead-content="sd-head-title">
+    <meta property="og:description" content="Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100 € di PIL, famiglie e imprese hanno risparmiato 5,8 € in Grecia e 21,2 € in Italia. Calcoli del portale su dati Eurostat." data-lead-content="sd-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/risparmio-e-debito">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Nei paesi con più debito pubblico si risparmia di più? · Come siamo messi?</title>
+    <title data-lead="sd-head-title">Debito pubblico e risparmio nei paesi UE · C’è un legame?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=371">
+    <link rel="stylesheet" href="/styles.css?v=371">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/savings-debt.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -39,6 +39,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Nei paesi con più debito pubblico si risparmia di più?","description":"Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100 € di PIL, famiglie e imprese hanno risparmiato 5,8 € in Grecia e 21,2 € in Italia. Calcoli del portale su dati Eurostat.","url":"https://www.comesiamomessi.it/risparmio-e-debito","inLanguage":"it","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/savings-debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"}]}</script>
   </head>
     <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -70,33 +71,37 @@
            tabelle. I disegni sono interi da subito: nessuna entrata allo scorrimento. -->
       <section class="home-hero" id="risparmio-e-debito">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Fonte: Eurostat</p>
           <h1 id="risparmio-debito-title">Nei paesi con più debito pubblico si risparmia di più?</h1>
+          <p class="phone-answer"><strong data-lead="sd-phone-value">Non è chiaro</strong> <span data-lead="sd-phone-context">Il portale ha confrontato debito e risparmio in 26 paesi UE nel 2025, senza stabilire cause ed effetti.</span></p>
           <p class="home-lead"><b id="risparmio-debito-answer" data-lead="sd-lead">Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100 € di PIL, famiglie e imprese hanno risparmiato 5,8 € in Grecia e 21,2 € in Italia.</b></p>
-          <p class="home-source">Debito e risparmio ogni 100&nbsp;€ di <a class="term-link" href="/vocabolario#pil">PIL</a>. Il debito si accumula in molti anni, il risparmio è di un anno: il confronto non dice una causa.</p>
         </div>
         <article class="analysis-card thread-card" id="paesi" aria-labelledby="risparmio-debito-title">
           <p class="thread-question">Domanda 1 di 6</p>
           <div class="chart-panel">
+            <p class="unit-key" data-lead="sd-countries-key">Un punto per ciascuno dei 26 paesi. Debito e risparmio ogni 100 € di PIL. Tocca un punto per confrontarlo con l’Italia.</p>
+            <div class="stage-echart chart-panel-chart" id="sd-countries-chart" role="img" aria-label="I paesi UE come punti: in orizzontale il debito pubblico, in verticale il risparmio di famiglie e imprese, tutti e due in euro ogni 100 euro di PIL. I valori sono nella tabella dei dettagli."></div>
+            <label for="sd-compare" class="field-box"><span>Confronta l’Italia con</span><select id="sd-compare" disabled><option value="EL" selected>Grecia</option></select></label>
             <p class="unit-key" data-lead="sd-pair-key">Risparmio lordo di famiglie e imprese ogni 100 € di PIL, 2025. Accanto al nome, il debito pubblico ogni 100 € di PIL.</p>
             <ol class="scale-bars is-cover is-tight" id="sd-pair" aria-live="polite" aria-label="Risparmio lordo di famiglie e imprese ogni 100 euro di PIL: il paese scelto e l’Italia, su una scala che parte da zero">
               <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="sd-pair-peer-name">Grecia</span> <span class="scale-bar-amount" data-lead="sd-pair-peer-debt">debito 145,4 €</span> <span class="scale-bar-value" data-lead="sd-pair-peer-value">5,8 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="sd-pair-peer" style="width:19.2%"></span></span></li>
               <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="sd-pair-italy-name">Italia</span> <span class="scale-bar-amount" data-lead="sd-pair-italy-debt">debito 136,7 €</span> <span class="scale-bar-value" data-lead="sd-pair-italy-value">21,2 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="sd-pair-italy" style="width:70.7%"></span></span></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="sd-pair-half">15</span><span data-lead="sd-pair-limit">30 €</span></p><p class="chart-axis-title">Risparmio di famiglie e imprese, euro ogni 100 di PIL</p></div>
-            <label for="sd-compare" class="field-box"><span>Confronta l’Italia con</span><select id="sd-compare" disabled><option value="EL" selected>Grecia</option></select></label>
-            <p class="unit-key" data-lead="sd-countries-key">Tutti i 26 paesi, un punto per paese. Tocca un punto o scegli un paese per metterlo accanto all’Italia.</p>
-            <div class="stage-echart chart-panel-chart" id="sd-countries-chart" role="img" aria-label="I paesi UE come punti: in orizzontale il debito pubblico, in verticale il risparmio di famiglie e imprese, tutti e due in euro ogni 100 euro di PIL. I valori sono nella tabella dei dettagli."></div>
           </div>
+          <div class="reading-links" data-reading="risparmio-e-debito"><a href="#chi-presta">Chi ha chiuso l’anno in avanzo in Italia?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
             <summary>I valori, paese per paese</summary>
             <div class="card-details-body" data-sd-table="countries"></div>
           </details>
           <details class="card-details">
-            <summary>Dettagli, metodo e fonte</summary>
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="risparmio-e-debito-chart-source">Dati Eurostat</span></span></summary>
             <div class="card-details-body"><p>Debito: Eurostat gov_10dd_edpt1, debito delle amministrazioni pubbliche in % del PIL, come pubblicato. Risparmio di famiglie e imprese: risparmio lordo di tutta l’economia (nasa_10_nf_tr, B8G, S1) meno quello delle amministrazioni pubbliche (S13), diviso per il PIL (nama_10_gdp): calcolo del portale sui valori pieni. «Lordo» vuol dire prima di togliere il consumo di macchinari ed edifici. L’anno è l’ultimo in cui tutti i paesi tranne al più uno hanno le quattro cifre. <span data-lead="sd-countries-missing">Senza dati nel 2025: Bulgaria. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.</span></p><p data-lead="sd-countries-groups">Media semplice del risparmio, ogni paese conta uno: 21,0 € negli 8 paesi con più debito e 23,0 € negli 8 con meno; dividendo i paesi a metà, 21,2 € nei 13 paesi con più debito e 20,7 € nei 13 con meno. L’ordine delle due medie cambia con i gruppi: anche per questo la pagina non ne trae una regola. La correlazione fra debito e risparmio è −0,15: vicino a zero vuol dire nessun legame lineare. Medie e correlazione sono calcoli del portale sui valori pieni.</p><p>Il debito è un accumulo di molti anni, il risparmio è di un anno solo: il confronto non misura una causa.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_edpt1&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/nasa_10_nf_tr/default/table" target="_blank" rel="noreferrer">Eurostat, nasa_10_nf_tr&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">Debito e risparmio ogni 100&nbsp;€ di <a class="term-link" href="/vocabolario#pil">PIL</a>. Il debito si accumula in molti anni, il risparmio è di un anno: il confronto non dice una causa.</p>
+          <div class="reading-links is-related" data-reading="risparmio-e-debito"><a href="/debito-pubblico#chi-lo-detiene">Chi detiene il debito italiano?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -274,7 +279,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=371" }));
     </script>
     <!-- caricatore:fine -->
   </body>

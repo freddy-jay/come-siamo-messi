@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="In the first quarter of 2026, half of Italian households had net wealth of up to €178,262, the other half from there up. The share of the richest 10%, the median since 2010 and the thresholds to place your household. Banca d’Italia, distributional wealth accounts." data-lead-content="wealth-head-description">
+    <meta name="description" content="Half of households had a net worth of €178,262 or less. The mean (total divided by the number of households) was €450,767. How does your household compare? Banca d’Italia estimates." data-lead-content="wealth-head-description">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/ricchezza">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/ricchezza">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/ricchezza">
@@ -13,20 +13,20 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Italian household wealth: median net wealth €178,262, mean €450,767 · Come siamo messi?" data-lead-content="wealth-head-title">
-    <meta property="og:description" content="In the first quarter of 2026, half of Italian households had net wealth of up to €178,262, the other half from there up. The share of the richest 10%, the median since 2010 and the thresholds to place your household. Banca d’Italia, distributional wealth accounts." data-lead-content="wealth-head-description">
+    <meta property="og:title" content="Average and median household net worth in Italy · Q1 2026" data-lead-content="wealth-head-title">
+    <meta property="og:description" content="Half of households had a net worth of €178,262 or less. The mean (total divided by the number of households) was €450,767. How does your household compare? Banca d’Italia estimates." data-lead-content="wealth-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/ricchezza">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="wealth-head-title">Italian household wealth: median net wealth €178,262, mean €450,767 · Come siamo messi?</title>
+    <title data-lead="wealth-head-title">Average and median household net worth in Italy · Q1 2026</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=371">
+    <link rel="stylesheet" href="/styles.css?v=371">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -39,7 +39,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"How much does an Italian household own?","description":"In the first quarter of 2026, half of Italian households had net wealth of up to €178,262, the other half from there up. The share of the richest 10%, the median since 2010 and the thresholds to place your household. Banca d’Italia, distributional wealth accounts.","url":"https://www.comesiamomessi.it/en/ricchezza","inLanguage":"en","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Banca d’Italia","url":"https://www.bancaditalia.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/wealth.json"}]}</script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"How much does an Italian household own?","description":"Half of households had a net worth of €178,262 or less. The mean (total divided by the number of households) was €450,767. How does your household compare? Banca d’Italia estimates.","url":"https://www.comesiamomessi.it/en/ricchezza","inLanguage":"en","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Banca d’Italia","url":"https://www.bancaditalia.it"},{"@type":"Organization","name":"ISTAT","url":"https://www.istat.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/wealth.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/inflation.json"}]}</script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Skip to content</a>
@@ -72,10 +72,9 @@
            ricerca dell'intervallo fra le soglie. -->
       <section class="home-hero" id="ricchezza">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Banca d’Italia · Household wealth</p>
           <h1 id="ricchezza-title">How much does an Italian household own?</h1>
+          <p class="phone-answer"><strong data-lead="wealth-phone-value">€178,262</strong> <span data-lead="wealth-phone-context">After subtracting debts, half of households owned up to this amount in the first quarter of 2026 (estimate).</span></p>
           <p class="home-lead"><b id="ricchezza-intro-answer" data-lead="wealth-lead">In the first quarter of 2026, half of Italian households had net wealth of up to €178,262, the other half from there up.</b></p>
-          <p class="home-source"><a class="term-link" href="/en/vocabolario#ricchezza-netta">Net wealth</a> is what a household owns (homes, accounts, savings) minus its debts. It is not income. These are Banca d’Italia estimates: they can be revised.</p>
         </div>
         <article class="analysis-card thread-card" id="mediana" aria-labelledby="ricchezza-title">
           <p class="thread-question">Question 1 of 4</p>
@@ -83,15 +82,24 @@
             <p class="unit-key">One house per household, lined up by wealth.</p>
             <div class="rank-strip is-short is-homes" data-reveal>
               <p class="rank-strip-ends"><span><span class="rank-swatch is-answer tone-1" aria-hidden="true"></span> The 50 with least</span><span><span class="rank-swatch" aria-hidden="true"></span> The 50 with most</span></p>
-              <ol class="rank-strip-cells" aria-label="100 households lined up by net wealth, one house per household: the 50 with least wealth are coloured; the figure under the row is the boundary between the two halves"><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
-              <p class="rank-strip-mid"><b data-lead="wealth-median-value">€178,262</b></p>
+              <ol class="rank-strip-cells" aria-label="100 households lined up by net wealth, one house per household: the 50 with least wealth are coloured"><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+              <p class="rank-strip-mid"><span>Half of households on each side</span><b data-lead="wealth-median-value">€178,262</b></p>
             </div>
           </div>
+          <div class="reading-links" data-reading="ricchezza"><a href="#soglie" data-tool>Compare your household’s wealth<span aria-hidden="true">↓</span></a></div>
+          <details class="flow-more" id="patrimonio-medio">
+            <summary>What if wealth were split equally?</summary>
+            <div class="context-answer" data-lead="wealth-mean-answer">Each household would have €450,767. This is the mean (total net wealth divided by the number of households). Large fortunes pull it up.</div>
+          </details>
           <details class="card-details" id="mediana-dettagli">
-            <summary>Details, method and source</summary>
+            <summary><span class="source-line"><span>Details, method and source</span> <span class="chart-source" data-lead="ricchezza-chart-source">Banca d’Italia estimates</span></span></summary>
             <div class="card-details-body"><p>Banca d’Italia, Distributional Wealth Accounts of Italian households (DWA): median and mean net wealth (assets minus liabilities) per household, in current euros. The <a class="term-link" href="/en/vocabolario#mediana">median</a> is the amount that splits households into two halves, lined up by wealth; the <a class="term-link" href="/en/vocabolario#media">mean</a> is the total divided by the number of households. Banca d’Italia distributes the national balance sheets across households by combining them with the European household survey (HFCS), and classifies these statistics as experimental. For each year the portal uses the latest published quarter: the fourth, except the most recent year if the series stops earlier. The mean and the ratio between mean and median, a portal calculation, are in the table.</p><div data-wealth-table="median"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source"><a class="term-link" href="/en/vocabolario#ricchezza-netta">Net wealth</a> is what a household owns (homes, accounts, savings) minus its debts. It is not income. These are Banca d’Italia estimates: they can be revised.</p>
+          <div class="reading-links is-related" data-reading="ricchezza"><a href="/en/risparmi">How much do households have in the bank?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -139,6 +147,7 @@
           <article class="analysis-card step-card" aria-labelledby="soglie-title">
             <form id="wealth-search" class="income-search" aria-busy="true">
               <label for="wealth-amount" class="field-box"><span>Household net wealth</span><div class="field-number"><input id="wealth-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="wealth-search-result" disabled><b>€</b></div></label>
+              <div class="amount-examples"><span>Examples</span><button type="button" value="100,000" disabled>€100,000</button><button type="button" value="300,000" disabled>€300,000</button><button type="button" value="" disabled>Clear</button></div>
             </form>
             <div id="wealth-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Enter your household’s net wealth, zero or negative too. It stays on this page: it is not sent or saved.</p></div>
             <div class="chart-panel">
@@ -177,6 +186,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/amount-input.js",
         "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
@@ -214,7 +224,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=371" }));
     </script>
     <!-- caricatore:fine -->
   </body>

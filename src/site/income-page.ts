@@ -13,6 +13,7 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import { cardTableMarkup } from "./card-table.ts";
 import { classPositionMarkup } from "./class-position.ts";
+import { bindAmountInput } from "./amount-input.ts";
 import { parseIncomeInput } from "./income-classes.ts";
 import { incomeClasses, incomeTables, incomeTexts, incomeWidths, placementText } from "./income-model.ts";
 import { writeLeads } from "./lead-writer.ts";
@@ -92,22 +93,7 @@ function bindSearch(data: IncomeSnapshot): void {
       }
     }
   };
-  let pending: ReturnType<typeof setTimeout> | undefined;
-  const now = (): void => {
-    clearTimeout(pending);
-    render();
-  };
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    now();
-  });
-  input.addEventListener("change", now);
-  input.addEventListener("input", () => {
-    clearTimeout(pending);
-    pending = setTimeout(render, 400);
-  });
-  input.disabled = false;
-  form.removeAttribute("aria-busy");
+  bindAmountInput(form, input, render);
   // Un importo già nel campo (il browser lo rimette tornando sulla pagina) ha subito la sua classe.
   render();
 }

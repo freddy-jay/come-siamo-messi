@@ -13,7 +13,7 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Quanto distano i redditi alti da quelli bassi? 5,13 € a 1 in Italia, 4,62 € nell’UE-27 · Come siamo messi?" data-lead-content="ineq-head-title">
+    <meta property="og:title" content="Disuguaglianza dei redditi in Italia e nell’Unione europea" data-lead-content="ineq-head-title">
     <meta property="og:description" content="Nel 2024 in Italia, per ogni euro ricevuto dal 20% più povero delle persone, il 20% più ricco ne ha ricevuti 5,13. Nell’Unione europea (UE) 4,62. Dati Eurostat, indagine EU-SILC." data-lead-content="ineq-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/disuguaglianza">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
@@ -21,12 +21,12 @@
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="ineq-head-title">Quanto distano i redditi alti da quelli bassi? 5,13 € a 1 in Italia, 4,62 € nell’UE-27 · Come siamo messi?</title>
+    <title data-lead="ineq-head-title">Disuguaglianza dei redditi in Italia e nell’Unione europea</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=371">
+    <link rel="stylesheet" href="/styles.css?v=371">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -73,10 +73,9 @@
            src/site/inequality-page.ts. -->
       <section class="home-hero" id="disuguaglianza">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat, l’ufficio statistico europeo</p>
           <h1 id="disuguaglianza-title">Quanto distano i redditi alti da quelli bassi?</h1>
+          <p class="phone-answer"><strong data-lead="ineq-phone-value">5,13 €</strong> <span data-lead="ineq-phone-context">In Italia nel 2024 il 20% più ricco ha ricevuto questa cifra per ogni euro del 20% più povero.</span></p>
           <p class="home-lead"><b id="disuguaglianza-intro-answer" data-lead="ineq-lead">Nel 2024 in Italia, per ogni euro ricevuto dal 20% più povero delle persone, il 20% più ricco ne ha ricevuti 5,13. Nell’Unione europea (UE) 4,62.</b></p>
-          <p class="home-source">Il reddito è quello che resta alle famiglie dopo le tasse, aiuti in denaro compresi.</p>
         </div>
         <article class="analysis-card thread-card" id="distanza" aria-labelledby="disuguaglianza-title">
           <p class="thread-question">Domanda 1 di 4</p>
@@ -88,11 +87,16 @@
               <li class="ratio-block is-context"><p class="ratio-name">UE</p><span class="ratio-track is-base" aria-hidden="true"><span class="ratio-fill is-base"></span></span><span class="ratio-track" aria-hidden="true"><span class="ratio-fill" data-lead-width="ineq-ratio-eu" style="width:66%"></span></span><span class="ratio-sum is-base"><span class="ratio-brace"><b class="ratio-count">1 €</b></span></span><span class="ratio-sum"><span class="ratio-brace" data-lead-width="ineq-ratio-eu" style="width:66%"><b class="ratio-count" data-lead="ineq-ratio-eu-value">4,62 €</b></span></span></li>
             </ol></div>
           </div>
+          <div class="reading-links" data-reading="disuguaglianza"><a href="#poverta">Quante persone rischiano la povertà?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
-            <summary>Dettagli, metodo e fonte</summary>
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="disuguaglianza-chart-source">Dati Eurostat</span></span></summary>
             <div class="card-details-body"><p>Eurostat, ilc_di11 (rapporto S80/S20): rapporto fra il reddito disponibile equivalente complessivo del 20% delle persone con i redditi più alti e quello del 20% con i redditi più bassi (età TOTAL, sesso T). Confronta due gruppi di persone, non due persone prese a un punto della classifica. Eurostat lo calcola sui valori non arrotondati e lo pubblica con due decimali: il portale lo dice in euro per ogni euro del gruppo più povero. I dati vengono dall’indagine europea sul reddito e le condizioni di vita (EU-SILC), che per l’Italia conduce ISTAT: ogni indagine misura i redditi dell’anno prima, e la pagina dice l’anno dei redditi; l’indagine è quella dell’anno dopo. Il portale prende l’ultima indagine che hanno tutti i 27 paesi e l’UE-27. L’UE-27, che la pagina chiama UE, è il valore europeo pubblicato da Eurostat, non la media dei paesi.</p><p data-lead="ineq-ratio-rank">L’Italia è 6ª su 27 paesi UE, dal rapporto più alto: posizione calcolata dal portale. Prima vuol dire rapporto più alto, non peggiore.</p><p>Il reddito disponibile equivalente è quello che resta alla famiglia dopo imposte e trasferimenti, corretto per quante persone ci vivono e di che età: non coincide con il reddito dichiarato al fisco né con lo stipendio netto. L’ultimo quadrato di ogni fila è tagliato al decimale; la fila ha posto per sette quadrati.</p><div data-inequality-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/sdg_10_41_esmsip2.htm" target="_blank" rel="noreferrer">Definizione ufficiale dell’indicatore&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">Il reddito è quello che resta alle famiglie dopo le tasse, aiuti in denaro compresi.</p>
+          <div class="reading-links is-related" data-reading="disuguaglianza"><a href="/redditi#posizione">Dove si colloca il tuo reddito?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -235,7 +239,7 @@
         "/types.js",
         "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=371" }));
     </script>
     <!-- caricatore:fine -->
   </body>
