@@ -13,7 +13,7 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="La spesa pubblica italiana è più alta che negli altri paesi UE? 50,4 € ogni 100 € di PIL, 48,8 € nell’UE-27 · Come siamo messi?" data-lead-content="eu-head-title">
+    <meta property="og:title" content="Spesa pubblica in Italia · 50,4 € ogni 100 € di PIL" data-lead-content="eu-head-title">
     <meta property="og:description" content="Nel 2024 in Italia la spesa pubblica era di 50,4 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) di 48,8 euro. Dati Eurostat." data-lead-content="eu-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/europa">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
@@ -21,12 +21,12 @@
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="eu-head-title">La spesa pubblica italiana è più alta che negli altri paesi UE? 50,4 € ogni 100 € di PIL, 48,8 € nell’UE-27 · Come siamo messi?</title>
+    <title data-lead="eu-head-title">Spesa pubblica in Italia · 50,4 € ogni 100 € di PIL</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=369">
+    <link rel="stylesheet" href="/styles.css?v=369">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,10 +72,9 @@
            scorrimento sono di src/site/europe-page.ts. -->
       <section class="home-hero" id="europa">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat, l’ufficio statistico europeo</p>
           <h1 id="europa-title">La spesa pubblica italiana è più alta che negli altri paesi UE?</h1>
+          <p class="phone-answer"><strong data-lead="eu-phone-value">50,4 €</strong> <span data-lead="eu-phone-context">È la spesa pubblica ogni 100 € prodotti in Italia nel 2024, contro 48,8 € nell’Unione europea.</span></p>
           <p class="home-lead"><b id="europa-intro-answer" data-lead="eu-lead">Nel 2024 in Italia la spesa pubblica era di 50,4 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) di 48,8 euro.</b></p>
-          <p class="home-source">Spesa di Stato, regioni, comuni ed enti di previdenza insieme, sul <a class="term-link" href="/vocabolario#pil">PIL</a>. Non è il bilancio dello Stato.</p>
         </div>
         <article class="analysis-card thread-card" id="spesa-ue" aria-labelledby="europa-title">
           <p class="thread-question">Domanda 1 di 4</p>
@@ -86,11 +85,16 @@
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="eu-level-scale-mid">50</span><span data-lead="eu-level-scale-high">100 €</span></p><p class="chart-axis-title">Euro di spesa pubblica ogni 100 euro prodotti dal paese</p></div>
           </div>
+          <div class="reading-links" data-reading="europa"><a href="#funzioni">In quali settori l’Italia spende di più?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
-            <summary>Dettagli, metodo e fonte</summary>
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="europa-chart-source">Dati Eurostat</span></span></summary>
             <div class="card-details-body"><p>Eurostat, gov_10a_exp: spesa totale (voce TE) delle amministrazioni pubbliche (settore S13), in percentuale del PIL (PC_GDP), ogni anno. Qui contano Stato, regioni, comuni ed enti di previdenza insieme: il bilancio dello Stato delle altre pagine segue regole diverse e copre solo una parte di questa spesa. Il portale prende l’ultimo anno che hanno tutti i 27 paesi e l’UE-27. L’UE è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia; sono i 27 Stati di oggi (UE-27), anche per gli anni in cui l’Unione ne contava meno.</p><p>Gli «euro ogni 100 euro prodotti» sono la percentuale del PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno) che Eurostat pubblica, detta in euro. È un rapporto fra due grandezze, non una parte di ciò che si produce: la spesa comprende anche pensioni e altri trasferimenti alle famiglie. La cifra sotto la barra dell’Italia è la differenza fra le due percentuali: calcolo del portale. Spendere di più non significa avere servizi migliori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">Spesa di Stato, regioni, comuni ed enti di previdenza insieme, sul <a class="term-link" href="/vocabolario#pil">PIL</a>. Non è il bilancio dello Stato.</p>
+          <div class="reading-links is-related" data-reading="europa"><a href="/pressione-fiscale">Come si confrontano le tasse in Europa?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -220,7 +224,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=369" }));
     </script>
     <!-- caricatore:fine -->
   </body>

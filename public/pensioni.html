@@ -13,7 +13,7 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Quanto pesano le pensioni? 15,85 € ogni 100 € di PIL in Italia, 12,57 € nell’UE-27 · Come siamo messi?" data-lead-content="pens-head-title">
+    <meta property="og:title" content="Pensioni in Italia · 15,85 € ogni 100 € di PIL" data-lead-content="pens-head-title">
     <meta property="og:description" content="Nel 2024 in Italia si spendono in pensioni 350,4 miliardi di euro: 15,85 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) 12,57 euro, dato che può ancora cambiare. Dati Eurostat (ESSPROS)." data-lead-content="pens-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/pensioni">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
@@ -21,12 +21,12 @@
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="pens-head-title">Quanto pesano le pensioni? 15,85 € ogni 100 € di PIL in Italia, 12,57 € nell’UE-27 · Come siamo messi?</title>
+    <title data-lead="pens-head-title">Pensioni in Italia · 15,85 € ogni 100 € di PIL</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=369">
+    <link rel="stylesheet" href="/styles.css?v=369">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -73,8 +73,8 @@
            src/site/pensions-page.ts. -->
       <section class="home-hero" id="pensioni">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat, l’ufficio statistico europeo</p>
           <h1 id="pensioni-title">Quanto pesano le pensioni?</h1>
+          <p class="phone-answer"><strong data-lead="pens-phone-value">15,85 €</strong> <span data-lead="pens-phone-context">In pensioni ogni 100 € prodotti in Italia nel 2024, per un totale di 350,4 mld €. Il dato UE può ancora cambiare.</span></p>
           <p class="home-lead"><b id="pensioni-intro-answer" data-lead="pens-lead">Nel 2024 in Italia si spendono in pensioni 350,4 miliardi di euro: 15,85 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) 12,57 euro, dato che può ancora cambiare.</b></p>
         </div>
         <article class="analysis-card thread-card" id="peso" aria-labelledby="pensioni-title">
@@ -82,16 +82,20 @@
           <p class="unit-key" data-lead="pens-weight-key">2024: euro in pensioni ogni 100 euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.</p>
           <div class="chart-panel">
             <ol data-lead-class="pens-weight-strip" class="scale-bars is-pair has-marks" data-reveal aria-label="Euro spesi in pensioni ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italia</span> <span class="scale-bar-value" data-lead="pens-weight-it-value">15,85 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><span class="scale-bar-gap" data-lead-width="pens-weight-gap" style="width:3.3%"></span></span><p class="scale-bar-note"><span data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><b data-lead="pens-weight-gap-value">3,28 € in più dell’UE</b></p></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italia</span> <span class="scale-bar-amount" data-lead="pens-weight-total">350,4 mld €</span> <span class="scale-bar-value" data-lead="pens-weight-it-value">15,85 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><span class="scale-bar-gap" data-lead-width="pens-weight-gap" style="width:3.3%"></span></span><p class="scale-bar-note"><span data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><b data-lead="pens-weight-gap-value">3,28 € in più dell’UE</b></p></li>
               <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">UE</span> <span class="scale-bar-value" data-lead="pens-weight-eu-value">12,57 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-weight-eu" style="width:12.6%"></span></span></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-weight-scale-mid">50</span><span data-lead="pens-weight-scale-high">100 €</span></p><p class="chart-axis-title">Euro in pensioni ogni 100 euro prodotti dal paese</p></div>
           </div>
+          <div class="reading-links" data-reading="pensioni"><a href="#persone">Quanti pensionati ogni 100 occupati?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
-            <summary>Dettagli, metodo e fonte</summary>
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="pensioni-chart-source">Dati Eurostat</span></span></summary>
             <div class="card-details-body"><p>Fonte: Eurostat, statistiche europee sulla protezione sociale (ESSPROS, il sistema con cui i paesi dell’Unione contano pensioni, sanità e sussidi allo stesso modo). Per l’Italia i dati li trasmette ISTAT. La voce «Politiche previdenziali» del bilancio dello Stato è un’altra misura, più piccola. L’UE è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi. Gli «euro ogni 100 euro prodotti» sono la quota del PIL (prodotto interno lordo) che Eurostat pubblica in percentuale (PC_GDP), detta in euro. La cifra sotto la barra dell’Italia è la differenza fra le due quote: calcolo del portale.</p><p>Eurostat, spr_exp_pens: spesa per pensioni, tutte le prestazioni (spdepb=TOTAL) e tutti i regimi (spdepm=TOTAL), in percentuale del PIL (PC_GDP) e in milioni di euro (MIO_NAC, per l’Italia). La stessa definizione vale per l’Italia e per l’UE-27; l’anno è l’ultimo che hanno tutte e due. Il PIL è quello dello stesso anno e dello stesso paese. Eurostat può ancora rivedere i dati provvisori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">Metodologia ESSPROS&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <div class="reading-links is-related" data-reading="pensioni"><a href="/lavoro">Quante persone lavorano in Italia?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -233,7 +237,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=369" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -36,6 +36,7 @@
      Dieci superfici verdine diventano quattro chiare più una scura. Meno superfici vuol dire
      gerarchia leggibile a 390px: la scheda è bianca, la pagina è grigia, il pannello interno
      è azzurrino, il binario è l'unico grigio più scuro. */
+  --page: var(--card);
   --white: var(--it-color-white);         /* bianco pieno: testo inverso, bandiera, bordi di selezione */
   --card: var(--white);     /* fondo delle schede: --ink 17,40:1, --primary 5,57:1 */
   --paper: var(--it-color-gray-96);         /* gray-96, color-background-muted: il fondo della pagina */
@@ -346,8 +347,7 @@
      simulerebbe); Roboto Mono 400 e 500 soltanto, quindi NESSUN numero in --font-mono va oltre
      il peso 500 o il browser sintetizza un finto grassetto sulle cifre. */
   --font-sans: "Titillium Web", "Titillium Web ripiego Segoe", "Titillium Web ripiego Roboto", "Titillium Web ripiego Arial", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; /* --it-font-sans */
-  --font-display: var(--font-sans); /* il sistema ha un carattere solo: alias, così le 56
-                                       dichiarazioni esistenti non si toccano */
+  --font-display: Georgia, "Times New Roman", serif; /* Titoli editoriali, senza altri download. */
   --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace; /* --it-font-mono, --it-data-font:
                                        solo i codici dei dataset e le scale scritte in HTML che fanno
                                        da asse. Le tacche dei grafici (da ottobre 2026), le colonne
@@ -359,9 +359,9 @@
      Il sistema definisce il tracking in pixel assoluti, non in em: in em un titolo che cresce con
      clamp() stringe le lettere sempre di più man mano che diventa grande (fino a -7,8px sul
      titolo della home). Regola: >=40px tracking-tight, 28-32px narrow, 20-24px short, sotto 0. */
+  --tracking-tight: var(--it-font-tracking-tight);
   --tracking-short: var(--it-font-tracking-short);
   --tracking-narrow: var(--it-font-tracking-narrow);
-  --tracking-tight: var(--it-font-tracking-tight);
   /* Le cifre della pagina hanno due soli ruoli, e qui c'è la misura di ognuno: la risposta
      alla domanda della scheda, e tutte le cifre di contorno. Chi aggiunge una scheda sceglie
      il ruolo, non i pixel — prima .playground-answer, .playground-readout e
@@ -371,17 +371,17 @@
   --type-answer: clamp(28px, 3vw, 40px);
   --type-figure: clamp(20px, 2.4vw, 32px);
   /* I titoli hanno cinque ruoli e la frase-risposta uno, ciascuno con una misura sola: la scala è
-     quella del design system (56, 40, 32, 24, 20) e sotto i 768px ogni ruolo scende di un gradino
+     quella del portale (48–64, 40, 32, 24, 20) e sotto i 768px ogni ruolo scende di un gradino
      (il blocco @media subito dopo il tema scuro). Chi aggiunge un titolo sceglie il ruolo nella
      tabella "titoli per ruolo", non i pixel: prima c'erano tre misure per il titolo della pagina,
      nove per gli h2 e sette per gli h3, e il titolo di una scheda (24px) stava sotto quello del suo
      esploratore (56px). test/type-scale.test.ts tiene la regola. */
-  --type-display: clamp(48px, 5vw, 56px); /* il titolo della pagina, l'unico h1 */
+  --type-display: clamp(48px, 4.6vw, 64px); /* il titolo della pagina, l'unico h1 */
   --type-title-1: 40px;                   /* i titoli di sezione dentro la pagina */
   --type-title-2: 32px;                   /* i titoli di scheda: risposta, palco, dettaglio, finestra */
   --type-title-3: 24px;                   /* le schede più piccole: carosello, atlante, fatti */
   --type-title-4: 20px;                   /* schede-collegamento, titoli di pannello, "Continua" */
-  --type-lead: 18px;                      /* la frase-risposta accanto al titolo della pagina */
+  --type-lead: 19px;                      /* la frase-risposta accanto al titolo della pagina */
   --callout-rule: var(--it-border-thick); /* il filo a sinistra di ciò che risponde all'ultimo gesto del
                           lettore: la risposta di /europa, il confronto trascinato, il dettaglio
                           della barra, la frase in evidenza */
@@ -519,6 +519,7 @@
      piu' chiare. La posizione, sinistra e destra del nodo centrale, dice la stessa cosa di prima. */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --page: var(--paper);
 
   /* ---------------------------------------------------------------- superfici
      La scala sale gray-10 -> gray-15: la scheda e' piu' chiara della pagina, cioe' la gerarchia
@@ -658,12 +659,12 @@
    (revisione del 14 dicembre 2026); a 34px le stesse pagine stanno su due righe. */
 @media (max-width: 767px) {
   :root {
-    --type-display: 34px;
+    --type-display: clamp(32px, 8.5vw, 42px);
     --type-title-1: 28px;
     --type-title-2: 24px;
     --type-title-3: 20px;
     --type-title-4: 18px;
-    --type-lead: 16px;
+    --type-lead: 17px;
     --section-pad: 64px;
   }
 }
@@ -725,7 +726,7 @@ body {
   margin: 0;
   overflow-x: hidden;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--page);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.55;
@@ -777,16 +778,16 @@ a:active { color: var(--primary-active); }
    solo finché la scheda è aria-busy (HIG Loading, «Clearly communicate that content is loading»). */
 
 .site-header {
-  width: min(1440px, calc(100% - 64px));
-  height: 82px;
+  width: min(var(--content-column), calc(100% - 64px));
+  height: 80px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--ink);
 }
-.brand { display: inline-flex; min-height: 44px; align-items: center; gap: 11px; color: var(--ink); font-size: 20px; font-family: var(--font-display); font-weight: 700; text-decoration: none; letter-spacing: var(--tracking-short); }
-.brand-mark { width: 31px; height: 27px; display: flex; align-items: flex-end; gap: 3px; padding: 4px; border-radius: var(--radius-mark); background: var(--primary); transform: rotate(-2deg); }
+.brand { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; color: var(--ink); font-size: 22px; font-family: var(--font-display); font-weight: 700; text-decoration: none; letter-spacing: var(--tracking-short); }
+.brand-mark { width: 31px; height: 27px; display: flex; align-items: flex-end; gap: 3px; padding: 4px; border-radius: var(--radius-mark); background: var(--primary); }
 .brand-mark i { width: 5px; display: block; border-radius: var(--radius) var(--radius) 1px 1px; }
 .brand-mark i:nth-child(1) { height: 8px; background: var(--mark-green); }
 .brand-mark i:nth-child(2) { height: 14px; background: var(--mark-white); }
@@ -839,7 +840,7 @@ html.nav-locked body { overflow-x: clip; }
 .nav-group-links a[aria-current="page"]::before { content: ""; }
 .header-tools { display: flex; align-items: center; gap: 10px; }
 /* Selettore lingua: due segmenti IT/EN, quello attivo pieno con i colori del marchio. */
-.lang-toggle { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); font-family: var(--font-display); font-size: 12px; font-weight: 700; }
+.lang-toggle { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); font-family: var(--font-sans); font-size: 12px; font-weight: 700; }
 .lang-toggle a, .lang-toggle span { padding: 7px 10px; border-radius: var(--radius-pill); line-height: 1; color: var(--ink); text-decoration: none; }
 /* La pastiglia disegnata resta di 26px, ma il link si tocca su 44x44px: il bersaglio è un
    riquadro trasparente che appartiene al link stesso, centrato su di lui, così né la pastiglia
@@ -904,10 +905,9 @@ html.nav-locked body { overflow-x: clip; }
 #componenti .field-box { max-width: 360px; }
 #componenti .step-visual { margin-top: 12px; }
 .field-number { display: flex; align-items: baseline; gap: 8px; }
-.field-number input { width: 100%; min-width: 0; padding: 0; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
+.field-number input { width: 100%; min-width: 0; padding: 0; border: 0; color: var(--ink); background: transparent; font-family: var(--font-sans); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
 .field-number b { color: var(--muted); white-space: nowrap; font-size: 14px; }
-.eyebrow { margin: 0 0 20px; color: var(--muted); font-size: 14px; font-weight: 700; }
-.eyebrow span { display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: var(--primary); }
+.eyebrow { margin: 0 0 16px; color: var(--muted); font-size: 14px; font-weight: 600; }
 /* ---------------------------------------------------------------- titoli per ruolo
    L'unico posto in cui un titolo prende carattere, misura, interlinea e spaziatura. Un componente
    sceglie il ruolo mettendo il suo selettore in una di queste righe, qualunque sia il tag: l'h3 di
@@ -920,79 +920,24 @@ html.nav-locked body { overflow-x: clip; }
    bilanciamento non aggiunge righe: divide le stesse righe in parti simili. Il ruolo display no:
    dove va a capo il titolo della pagina lo decide la copia, a volte con un <br>. */
 .home-hero h1, .section-heading :is(h1, h2) {
-  margin: 0; font: 700 var(--type-display)/.98 var(--font-display); letter-spacing: var(--tracking-tight);
+  margin: 0; font: 700 var(--type-display)/1.01 var(--font-display); letter-spacing: var(--tracking-tight); text-wrap: pretty;
 }
 .vocabulary-group h2, .vocabulary-method h2, .thread-step > h2, .home-questions > h2 {
-  font: 700 var(--type-title-1)/1.02 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
+  font: 700 var(--type-title-1)/1.08 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
 .analysis-card :is(h2, h3), .playground-head :is(h2, h3), .europe-history-panel > summary, .detail-copy h3, dialog h2 {
-  font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
+  font: 700 var(--type-title-2)/1.12 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
 .inflation-panel :is(h2, h3), .atlas-card h3, .vocabulary-entry h3 {
-  font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
+  font: 700 var(--type-title-3)/1.15 var(--font-sans); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3, .page-detail > summary, .chart-panel > h3, .next-chapter a {
-  font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
+  font: 700 var(--type-title-4)/1.2 var(--font-sans); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 /* La frase-risposta accanto al titolo della pagina: scritta dal codice con i numeri veri. È un
    paragrafo e non un titolo, quindi non si bilancia: evita solo la parola sola sull'ultima riga
    (text-wrap: pretty; dove il browser non lo conosce va a capo come prima). */
-.section-heading > p, .home-lead { font-size: var(--type-lead); line-height: 1.65; text-wrap: pretty; }
-
-/* Il carosello delle domande: una scheda per pagina, con la risposta in cifre. Sotto i 992px
-   scorre in orizzontale con lo scatto (scroll-snap) e le schede sono larghe 326px, così la
-   seconda si intravede e si capisce che ce n'è un'altra; da 992px diventa una griglia a tre
-   colonne e non scorre più niente. */
-
-/* Finché app.js non disegna il carosello il riquadro è vuoto: senza un'altezza riservata tutto
-   quello che sta sotto saltava giù di oltre 200px appena arrivava (CLS 0,08 a 1280px). L'altezza
-   è quella del carosello disegnato, misurata a 390 e 1280px. */
-
-/* La riga sopra al carosello, sotto il titolo del sito: quali schede si vedono e che si scorre. */
-
-/* Il contatore ha una classe sua e non riusa .eyebrow: là dentro `.eyebrow span` è il
-   trattino blu decorativo da 22x2px, e il contatore è uno span — prendeva quello stile e
-   si disegnava come una barra con il testo che debordava sotto. */
-
-/* Il trattino resta, come in ogni occhiello del sito, ma disegnato qui invece che da uno
-   span vero: così `.eyebrow span` non può più prendere anche il testo del contatore. */
-
-/* Le frecce: l'unico comando visibile su desktop, dove il dito non trascina e la rotellina
-   scorre la pagina invece della fila. Spente agli estremi, non nascoste: sparire e ricomparire
-   sposterebbe la riga del contatore a ogni scorrimento. */
-
-/* La fila si scorre anche da tastiera, quindi prende il fuoco: senza un contorno visibile
-   chi naviga con il tasto tab non saprebbe dov’è arrivato. */
-
-/* Su schermo largo le schede si dividono la fila in tre parti uguali invece di restare
-   a 326px: con una larghezza fissa la quarta scheda restava tagliata a metà sul bordo
-   destro, che si legge come un difetto e non come "ce n’è un’altra". Le schede oltre
-   la terza si raggiungono con le frecce. */
-
-/* Le sei righe di ogni scheda (fonte, domanda, cifra, frase, grafico, comando) sono le sei righe
-   della fila (subgrid): ogni riga è alta quanto la più alta fra le schede, così cifre e grafici
-   stanno alla stessa altezza anche quando la cifra dei redditi («da 20.000 a 26.000 €») va su due
-   righe. Prima ogni scheda divideva lo scarto per conto suo e i grafici scendevano a scalini. */
-
-/* La riga della cifra è alta quanto la cifra più alta (i redditi vanno su due righe): una cifra
-   su una riga sola sta in fondo alla sua riga, attaccata alla frase che la spiega. */
-
-/* Mentre la cifra arriva la scheda tiene due righe: la classe dei redditi («da 20.000 a 26.000 €»)
-   ne occupa due, e la fila, alta quanto la scheda più alta, cresceva di 45px all'arrivo dei dati. */
-
-/* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
-
-/* Il comando resta nell'ultima riga anche quando il grafico manca (snapshot non arrivato). */
-
-/* Tutta la scheda apre la pagina: il velo di «Apri la pagina» la copre per intero, così resta un
-   link solo e una sola tappa del fuoco per scheda. La scheda porta un grafico, quindi al passaggio
-   si solleva ma non si inclina (D8). */
-
-/* La regola generale a:hover scuriva la parola sul fondo blu fino a farla sparire. */
-
-/* Gli indicatori portano dove dicono: sono pulsanti, con l'area toccabile a 44px attorno al
-   segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. I 44px
-   valgono in larghezza e in altezza: larghi 20px, i bersagli dei punti vicini si toccavano. */
+.section-heading > p, .home-lead { font-size: var(--type-lead); line-height: 1.44; text-wrap: pretty; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 24px; padding: 12px 20px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: transparent; font-weight: 700; text-decoration: none; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
@@ -1027,7 +972,7 @@ html.nav-locked body { overflow-x: clip; }
 .detail-copy { padding-right: 12px; }
 
 .detail-copy h3 { margin: 0; }
-.detail-copy > strong { margin: 12px 0; display: block; color: var(--primary); font-family: var(--font-display); font-size: 40px; line-height: 1; letter-spacing: var(--tracking-narrow); }
+.detail-copy > strong { margin: 12px 0; display: block; color: var(--primary); font-family: var(--font-sans); font-size: 40px; line-height: 1; letter-spacing: var(--tracking-narrow); }
 
 .detail-copy a { color: var(--primary); font-size: 14px; font-weight: 700; }
 
@@ -1102,14 +1047,14 @@ a.term-link { padding-block: 12px; }
 .driver-summary div:first-child { padding-left: 0; }
 .driver-summary div:last-child { padding-right: 0; border-right: 0; }
 .driver-summary span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.driver-summary b { font-family: var(--font-display); font-size: 24px; letter-spacing: var(--tracking-short); }
+.driver-summary b { font-family: var(--font-sans); font-size: 24px; letter-spacing: var(--tracking-short); }
 .driver-summary small { color: var(--muted); font-size: 12px; }
 .driver-list { margin: 0; padding: 24px 32px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; list-style: none; counter-reset: drivers; }
 .driver-list li { min-width: 0; counter-increment: drivers; }
 
 /* Le schede occupano tutta la larghezza disponibile: su desktop niente "scatolina"
    centrata, il grafico cresce insieme allo schermo. */
-.analysis-card { width: 100%; min-width: 0; margin-inline: auto; padding: 24px 32px 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); }
+.analysis-card { width: 100%; min-width: 0; margin-inline: auto; padding: 24px 32px 0; overflow: hidden; border: 1px solid var(--line-soft); border-radius: 12px; background: var(--card); }
 /* Grafici ECharts: riempiono il contenitore, niente scroll orizzontale né sfumature ai bordi
    (la libreria ridisegna alla larghezza disponibile, anche su mobile). */
 /* L'altezza dei grafici segue lo schermo: compatta su mobile, ampia su desktop. */
@@ -1131,7 +1076,7 @@ a.term-link { padding-block: 12px; }
 }
 .timeline-compare[hidden] { display: none; }
 .timeline-compare > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
-.timeline-compare b { font-family: var(--font-display); font-size: 14px; letter-spacing: var(--tracking-short); }
+.timeline-compare b { font-family: var(--font-sans); font-size: 14px; letter-spacing: var(--tracking-short); }
 .timeline-compare span { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: var(--primary); }
 .timeline-compare small { flex-basis: 100%; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .timeline-compare button { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-round); color: var(--muted); background: var(--card); font-size: 16px; line-height: 1; cursor: pointer; }
@@ -1156,7 +1101,7 @@ a.term-link { padding-block: 12px; }
 @media (hover: hover) and (pointer: fine) {
   .question-card:hover { transform: translateY(-3px) rotate(-.4deg); border-color: var(--line-strong); }
 }
-.question-card b { font-family: var(--font-display); font-size: 14px; line-height: 1.15; }
+.question-card b { font-family: var(--font-sans); font-size: 14px; line-height: 1.15; }
 .question-card[aria-selected="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); box-shadow: none; }
 .analysis-playground { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .playground-head { padding: 24px 24px 16px; display: flex; align-items: end; justify-content: space-between; gap: 32px; border-bottom: 1px solid var(--line); }
@@ -1181,7 +1126,7 @@ a.term-link { padding-block: 12px; }
 .playground-readout { padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; border-top: 1px solid var(--line); background: var(--card); }
 .playground-readout > div { min-height: 82px; padding: 8px; display: flex; flex-direction: column; justify-content: center; background: var(--card); }
 .playground-readout span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.playground-readout b { font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); line-height: 1.05; }
+.playground-readout b { font-family: var(--font-sans); font-size: var(--type-figure); letter-spacing: var(--tracking-short); line-height: 1.05; }
 .playground-readout b.wordy { font-family: var(--font-sans); font-size: 16px; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
 /* Le note sotto le cifre sono frasi: 14px, come ogni frase del sito. */
 .playground-readout small { color: var(--muted); font-size: 14px; line-height: 1.45; }
@@ -1410,16 +1355,61 @@ a.term-link { padding-block: 12px; }
    schede (il filo occupa 32px a sinistra). */
 .home-path { margin-top: 40px; padding-left: 32px; display: grid; gap: 4px; }
 .home-path > .step-card-link { margin: 0; }
-.home-hero { padding: 40px 0 64px; display: grid; gap: 32px; align-items: start; }
+.home-hero { padding: 48px 0 56px; display: grid; gap: 32px; align-items: start; }
+.thread-card { background: var(--surface-soft); border-color: transparent; }
+.home-hero .thread-card { border-top: 3px solid var(--primary); border-radius: 0 0 12px 12px; }
+.thread-card > .thread-question { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.thread-card > .thread-question::after { content: ""; flex: 1; height: 1px; background: var(--line-soft); }
+.home-hero-copy .home-lead b { font-weight: 600; }
+/* La fonte segue il disegno. Il fondo pieno è riservato a un confronto con i propri dati. */
+.source-line {
+  display: inline-flex; width: calc(100% - 22px); gap: 4px 12px; flex-wrap: wrap; justify-content: space-between; align-items: baseline; vertical-align: top;
+}
+.chart-source { font-size: 14px; line-height: 1.4; font-weight: 400; color: var(--muted); }
+.reading-links { margin-top: 16px; }
+.reading-links a, .answer-jump {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; text-wrap: pretty;
+  min-height: 52px; padding-block: 12px; color: var(--ink); font-weight: 700; font-size: 18px;
+  line-height: 1.25; text-decoration: none; border-top: 1px solid var(--line);
+}
+.reading-links span, .answer-jump span { flex-shrink: 0; font: 400 22px/1 var(--font-sans); }
+.reading-links a[data-tool] {
+  padding: 12px 18px; background: var(--primary); color: var(--on-primary); border: 0; border-radius: var(--radius);
+}
+.reading-links.is-related a, .answer-jump { font-size: 16px; color: var(--ink-secondary); font-weight: 600; }
+.reading-links.is-related a { border-top: 0; justify-content: start; }
+.reading-links:has(a:not([data-tool])) + .flow-more { margin-top: 0; }
+.reading-links:has(a:not([data-tool])) + .card-details { margin-top: 10px; }
+.context-answer { padding: 10px 0 0; text-wrap: pretty; }
+.context-answer p { margin: 0; }
+.context-answer a { display: inline-flex; align-items: center; min-height: 44px; }
+.reading-links a:active { opacity: .8; }
+@media (hover: hover) and (pointer: fine) {
+  .reading-links a[data-tool]:hover { background: var(--primary-hover); }
+  .reading-links a:not([data-tool]):hover, .answer-jump:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+}
+.thread-step { scroll-margin-top: 24px; }
+@media (max-width: 991px) {
+  .thread-step { scroll-margin-top: 86px; }
+}
+@media (min-width: 992px) {
+  /* A due colonne Tab segue prima il testo e la fonte, poi il grafico. In una colonna
+     l'ordine di lettura è già quello dell'HTML, con la fonte dopo il grafico. */
+  .home-hero:has(.reading-notes) { grid-template-rows: auto 1fr; row-gap: 0; reading-flow: grid-columns; }
+  .home-hero-copy:has(.phone-answer) { padding-top: 12px; }
+  .home-hero:has(.reading-notes) .thread-card { grid-column: 2; grid-row: 1 / 3; }
+}
 .home-hero-copy { min-width: 0; }
-.home-lead { max-width: var(--measure); margin: 16px 0 12px; }
-.home-source { max-width: var(--measure); margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.thread-question { margin: 0 0 4px; color: var(--primary); font-size: 14px; font-weight: 700; }
+/* Il valore di ch cambia fra il carattere di ripiego e Titillium. In em
+   la colonna resta ferma anche durante il caricamento dei caratteri. */
+.home-lead { max-width: 27em; margin: 20px 0 12px; }
+.home-source { max-width: 37em; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.thread-question { margin: 0 0 10px; color: var(--muted); font: 600 14px/1.45 var(--font-sans); }
 /* Il filo: una linea a sinistra delle domande, un punto su ognuna; le schede ci passano sopra. */
 .question-thread { margin-block: 0; padding: 0 0 0 32px; position: relative; display: grid; gap: 64px; list-style: none; }
 .question-thread::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 7px; width: 2px; background: var(--line); }
 .thread-step { min-width: 0; position: relative; }
-.thread-step::before { content: ""; position: absolute; top: 4px; left: -32px; width: 16px; height: 16px; border-radius: var(--radius-round); background: var(--primary); box-shadow: 0 0 0 4px var(--paper); }
+.thread-step::before { content: ""; position: absolute; top: 3px; left: -30px; width: 12px; height: 12px; border-radius: var(--radius-round); background: var(--primary); box-shadow: 0 0 0 4px var(--page); }
 .thread-step > h2 { max-width: 28ch; margin: 0 0 20px; }
 /* Una colonna sola, che non si allarga oltre la scheda: con la colonna automatica una tabella larga nei
    dettagli (i governi di /crescita, sei colonne) allargava tutta la scheda, e il bordo la tagliava. */
@@ -1484,7 +1474,7 @@ a.term-link { padding-block: 12px; }
 .gap-row-bar.is-context { background: var(--aggregate-grey); }
 .gap-row-half:first-child .gap-row-bar { border-radius: var(--radius) 0 0 var(--radius); }
 .gap-row-half:last-child .gap-row-bar { border-radius: 0 var(--radius) var(--radius) 0; }
-.gap-scale { color: var(--muted); font-size: 12px; line-height: 16px; }
+.gap-scale { color: var(--muted); font-size: 14px; line-height: 20px; }
 .gap-scale-ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 /* I confronti di quantità su una scala che parte da zero (consegna «Regole dei grafici di
    confronto»): sotto le barre gli estremi della scala, «0» e il limite arrotondato con l'unità. */
@@ -1510,11 +1500,43 @@ a.term-link { padding-block: 12px; }
 .analysis-card .card-details { margin-top: 24px; background: transparent; }
 /* Nelle schede a griglia lo spazio fra le righe (8 px) si somma al margine. */
 .step-card > .card-details { margin-top: 16px; }
+/* La copertina collega tre domande prima delle altre voci del bilancio.
+   Il testo resta in HTML e le vignette usano gli stessi inchiostri del tema. */
+.cover-stories {
+  width: min(var(--content-column), calc(100% - 32px)); margin: 0 auto 40px;
+  display: grid; border-block: 1px solid var(--ink);
+}
+.cover-stories a {
+  display: flex; align-items: center; gap: 14px; padding: 14px 0;
+  color: var(--ink); text-decoration: none;
+}
+.cover-stories a + a { border-top: 1px solid var(--line-soft); }
+.cover-stories svg { width: 76px; flex: none; color: var(--primary); }
+.etch-paper { fill: var(--page); }
+.etch-light { stroke: var(--page); stroke-width: 1; }
+.etch-tint { fill: var(--primary); fill-opacity: .17; }
+.cover-stories small { color: var(--muted); font: 600 14px/1.3 var(--font-sans); }
+.cover-stories small span { margin-left: 5px; font-size: 16px; }
+.cover-stories strong { display: block; margin-top: 4px; font: 700 var(--type-title-4)/1.17 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: pretty; }
+@media (min-width: 768px) {
+  .cover-stories { width: min(var(--content-column), calc(100% - 64px)); grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 24px 0; margin-bottom: 56px; }
+  .cover-stories a { padding: 0 20px; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .cover-stories a + a { border-top: 0; border-left: 1px solid var(--line); }
+  .cover-stories a:first-child { padding-left: 0; }
+  .cover-stories a:last-child { padding-right: 0; }
+}
+@media (min-width: 1024px) {
+  .cover-stories a { padding-inline: clamp(16px, 2vw, 36px); flex-direction: row; gap: 18px; align-items: center; }
+  .cover-stories svg { width: clamp(84px, 8vw, 115px); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .cover-stories a:hover strong { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+}
 .home-questions { padding: 80px 0 56px; }
 .home-questions > h2 { margin: 0 0 24px; }
 .home-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 @media (min-width: 992px) {
-  .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .home-hero { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: clamp(40px, 5vw, 80px); }
   .chart-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
 }
 /* Sul telefono i disegni hanno bisogno di larghezza e di arrivare presto (revisione del 14 dicembre
@@ -1524,8 +1546,10 @@ a.term-link { padding-block: 12px; }
 @media (max-width: 767px) {
   .home-hero, .question-thread, .home-path, .home-questions { width: calc(100% - 32px); }
   .home-path { margin-top: 32px; padding-left: 0; }
-  .home-hero { padding: 20px 0 40px; gap: 20px; }
-  .home-hero .eyebrow { margin-bottom: 8px; }
+  .home-hero { padding: 24px 0 32px; gap: 16px; }
+  .home-hero { --tracking-tight: var(--tracking-narrow); }
+  .home-lead { margin: 12px 0 8px; }
+  .thread-card > .thread-question { margin-bottom: 8px; }
   .home-hero-copy > :last-child { margin-bottom: 0; }
   .question-thread { padding-left: 0; gap: 40px; }
   .question-thread::before, .thread-step::before { display: none; }
@@ -1537,6 +1561,71 @@ a.term-link { padding-block: 12px; }
   :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details { margin-inline: -16px; }
   :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details > :is(summary, .card-details-body) { padding-inline: 16px; }
 }
+/* Una domanda alla volta. La risposta breve e quella estesa sono scritte dagli stessi
+   dati nell'HTML. Sul telefono la prima azione segue il disegno. */
+@media (min-width: 768px) {
+  /* Su schermi larghi gli importi in miliardi si leggono già nella frase accanto alle barre. */
+  .home-hero .scale-bars.is-cover .scale-bar-amount { display: none; }
+}
+.phone-answer { display: none; }
+.debt-share { max-width: 27em; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.debt-share p { margin: 0; }
+.debt-share p:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 19px; line-height: 1.2; }
+.debt-share strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.debt-share p + p { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.phone-answer [data-lead="home-phone-context"] { color: var(--ink); font-weight: 600; }
+.reading-links.is-related { margin-top: 12px; }
+@media (max-width: 767px) {
+  .home-hero:has(.phone-answer) { gap: 0; }
+  .phone-answer + .home-lead { display: none; }
+  .phone-answer { display: block; margin: 16px 0 0; color: var(--ink-secondary); font-size: var(--type-lead); line-height: 1.36; text-wrap: pretty; }
+  .phone-answer strong {
+    display: block; margin-bottom: 6px; color: var(--primary); font-size: clamp(38px, 12.5vw, 48px);
+    line-height: 1.05; font-weight: 700; letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums;
+  }
+  .reading-notes .home-source { margin-top: 16px; }
+  .home-hero .thread-card:has(.reading-links) {
+    padding: 0; margin-top: 24px; background: transparent; border: 0; border-radius: 0; overflow: visible;
+  }
+  .thread-card:has(.reading-links) > .thread-question,
+  .thread-card:has(.reading-links) > .playground-answer,
+  .thread-card .rank-strip-mid { display: none; }
+  .thread-card:has(.reading-links) > .card-details { margin-inline: 0; }
+  .thread-card:has(.reading-links) > .card-details > :is(summary, .card-details-body) { padding-inline: 0; }
+  .home-hero:has([data-tool]) .phone-answer strong { color: var(--ink); }
+  .reading-links.is-related { margin-top: 6px; }
+  .reading-links.is-related a { justify-content: space-between; }
+  .reading-links:has([data-tool]) + :is(.flow-more, .card-details) { margin-top: 20px; }
+  .thread-card:has(.reading-links) > .card-details > summary { color: var(--muted); font-size: 15px; }
+  .thread-card:has(.reading-links) > .flow-more > summary { color: var(--ink); }
+  .thread-card .rank-strip.is-homes { max-width: 390px; margin-inline: auto; }
+  .home-hero .thread-card:has(.reading-links) > .chart-panel { margin-top: 0; }
+  /* Il nome e la cifra restano interi, anche nelle classifiche con molte righe. */
+  .thread-card .scale-bars.is-tight:not(.is-cover) { gap: 7px; }
+  .thread-card .scale-bars.is-tight:not(.is-cover) .scale-bar-head { margin-bottom: 2px; line-height: 20px; }
+  .thread-card .scale-bars.is-tight:not(.is-cover) .scale-bar-track { height: 12px; }
+  .thread-card .rank-bars.is-signed { --rank-name: 7.25rem; margin-top: 10px; }
+  .thread-card .rank-bar { min-height: 24px; font-size: 14px; line-height: 19px; }
+  .thread-card .rank-bars-sides { font-size: 14px; line-height: 20px; }
+  .thread-card .rank-bar:not(.is-negative) + .rank-bar.is-negative { border-top: 1px solid var(--line); }
+  .thread-card .scale-bar-head { font-size: 16px; line-height: 22px; }
+  .thread-card .scale-bar-track { height: 22px; }
+  .thread-card .scale-bar-value { margin-left: auto; font-weight: 700; font-size: 18px; }
+  .thread-card .scale-bars.is-pair .scale-bar-amount { display: none; }
+  .thread-card .ref-bar-track { height: 22px; }
+  .thread-card .scale-bars .scale-bar-note { color: var(--ink-secondary); font-weight: 600; }
+  .thread-card .scale-bar-note > b { font-weight: 600; }
+  .thread-card .scale-bars.is-pair { gap: 10px; }
+  .thread-card .scale-bars.is-cover .scale-bar.is-answer .scale-bar-value { color: var(--ink); }
+  .thread-card .scale-bars.is-cover .scale-bar-value { font-size: 19px; }
+  .thread-card .scale-bars.is-cover .scale-bar-head { flex-wrap: wrap; }
+  .thread-card .scale-bars.is-cover .scale-bar-amount { font-size: 14px; }
+  .thread-step { padding-top: 20px; border-top: 1px solid var(--line); }
+  .thread-step > .thread-question { margin-bottom: 6px; }
+  .thread-step > h2 { margin-bottom: 16px; }
+  .not-found.analysis-section { padding-block-start: 24px; }
+}
+
 /* Le tabelle delle schede hanno più colonne di cifre: le intestazioni si allineano a destra come le cifre. */
 
 /* Un piccolo vocabolario di forme riusato dalle storie. */
@@ -1547,7 +1636,7 @@ a.term-link { padding-block: 12px; }
    dove il passaggio è un aumento. */
 .flow-step:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -27px; color: var(--muted); font-size: 24px; font-weight: 700; transform: translateY(-50%); }
 .flow-step span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
-.flow-step b { display: block; margin: 8px 0 2px; font-family: var(--font-display); font-size: clamp(20px, 2.7vw, 40px); letter-spacing: var(--tracking-narrow); line-height: 1; }
+.flow-step b { display: block; margin: 8px 0 2px; font-family: var(--font-sans); font-size: clamp(20px, 2.7vw, 40px); letter-spacing: var(--tracking-narrow); line-height: 1; }
 .flow-step small { color: var(--muted); font-size: 12px; }
 /* La casella in evidenza si riconosce dal fondo pieno, non da una rotazione o da un ingrandimento:
    una casella più grande si legge come un numero più grande, e su /previsto-e-speso la casella
@@ -1632,7 +1721,7 @@ a.term-link { padding-block: 12px; }
   .theme-pill:hover { background: var(--surface-soft); }
 }
 .theme-pill span { color: var(--muted); font-size: 12px; }
-.theme-pill strong { margin: auto 0; font-family: var(--font-display); font-size: 16px; line-height: 1.25; }
+.theme-pill strong { margin: auto 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.25; }
 .theme-pill small { color: var(--primary); font-weight: 700; }
 /* La ricerca in alto e, sotto, i filtri a un tocco: temi, contenuto e copertura stanno in un
    dettaglio chiuso. Aperti, le sei tessere dei temi e i tre menu occupavano da soli il primo
@@ -1684,7 +1773,7 @@ a.term-link { padding-block: 12px; }
 .atlas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .atlas-card { padding: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .atlas-card-head { display: flex; justify-content: space-between; align-items: center; }
-.atlas-card-head span { color: var(--primary); font-family: var(--font-display); font-size: 24px; font-weight: 700; }
+.atlas-card-head span { color: var(--primary); font-family: var(--font-sans); font-size: 24px; font-weight: 700; }
 .atlas-card-head p { max-width: 60%; margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; text-align: right; }
 .atlas-card h3 { margin: 24px 0 24px; }
 .atlas-card dl { margin: 0; border-top: 1px solid var(--line); }
@@ -1808,7 +1897,7 @@ dialog h3 { margin-top: 32px; }
   .site-header {
     width: 100%; height: 70px; padding: 0 16px;
     position: sticky; top: 0; z-index: 90;
-    background: var(--paper); transition: transform .2s var(--ease-out);
+    background: var(--page); transition: transform .2s var(--ease-out);
   }
   .site-header.header-hidden { transform: translateY(-100%); }
   /* Aperto, barra e pannello sono un foglio solo, con lo stesso fondo, e la barra resta al suo posto
@@ -1824,7 +1913,7 @@ dialog h3 { margin-top: 32px; }
      prendeva tutta la riga: l'hamburger si schiacciava a 19px e poi usciva dallo schermo, cioè
      spariva l'unica navigazione. I comandi non cedono (HIG Accessibility, 44x44 pt); cede il nome. */
   .nav-toggle, .header-tools { flex-shrink: 0; }
-  .brand { min-width: 0; }
+  .brand { min-width: 0; font-size: clamp(16px, 4.65vw, 20px); }
   .site-header nav.open {
     display: flex; flex-direction: column; position: absolute; left: 0; right: 0; top: 100%; z-index: 60;
     /* 100% è l'altezza della barra senza il suo filo: il foglio arriva al fondo dello schermo
@@ -2039,10 +2128,18 @@ dialog h3 { margin-top: 32px; }
 /* /redditi: la ricerca della classe (e /ricchezza, che usa lo stesso riquadro del risultato). Le
    fasce di reddito sono .crowd-groups, le età .scale-bars. */
 .income-search { max-width: 420px; margin: 8px 0 0; }
+.amount-examples { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.amount-examples button { min-height: 44px; padding: 6px 10px; border-radius: var(--radius); border: 1px solid var(--line); color: var(--primary); background: var(--surface-soft); font-weight: 700; cursor: pointer; }
+.amount-examples button:last-child { border-color: transparent; background: transparent; color: var(--ink-secondary); }
+.amount-examples button:disabled { color: var(--muted); cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .amount-examples button:enabled:hover { border-color: var(--primary); }
+}
+.amount-examples button:enabled:active { color: var(--on-primary); background: var(--primary); }
 .income-search-result { max-width: var(--measure); min-height: 44px; }
 .income-search-label { margin: 16px 0 0; color: var(--ink-secondary); font-size: 14px; font-weight: 700; line-height: 20px; }
 .income-search-label + .income-search-title { margin-top: 2px; }
-.income-search-title { margin: 12px 0 8px; color: var(--primary); font: 700 var(--type-title-4)/1.25 var(--font-display); }
+.income-search-title { margin: 12px 0 8px; color: var(--ink); font: 700 var(--type-title-4)/1.25 var(--font-sans); }
 .income-search-lines { margin: 0; padding-left: 20px; color: var(--ink-secondary); font-size: 16px; line-height: 1.55; }
 .income-search-lines > li + li { margin-top: 4px; }
 /* /ricchezza: la riga comincia con il quadratino colorato della fila delle 100 famiglie, al posto del pallino. */
@@ -2306,7 +2403,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
 /* Supporting explanations share a quiet disclosure; essential caveats stay outside. */
 .supporting-details { margin: 8px 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-.supporting-details > summary, .catalog-filters > summary, .card-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
+.supporting-details > summary, .catalog-filters > summary, .card-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--ink-secondary); font-weight: 600; }
 /* Il titolo dentro al riepilogo resta un <h3> per l'indice dei titoli di chi usa un lettore
    di schermo, ma si veste come il riepilogo invece di portarsi dietro la scala di h3. */
 .supporting-details > summary h3 { display: inline; margin: 0; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }
@@ -2324,9 +2421,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .playground-answer > div { display: flex; flex-direction: column; gap: 4px; }
 /* L’etichetta della risposta ha lo stile delle etichette delle cifre accanto (.playground-readout
    span): 12px, grassetto, attenuata; la frase sotto la cifra resta a 14px. */
-.playground-answer span { color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.45; }
+.playground-answer span { color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.45; }
 .playground-answer small { color: var(--ink-secondary); font-size: 14px; line-height: 1.45; }
-.playground-answer b { color: var(--primary); font-family: var(--font-display); font-size: var(--type-answer); line-height: 1.1; }
+.playground-answer b { color: var(--primary); font-family: var(--font-sans); font-size: var(--type-answer); line-height: 1.1; }
 .playground-answer b.wordy { font-family: var(--font-sans); font-size: 20px; }
 .playground-answer small { max-width: var(--measure); }
 .playground-head > .playground-answer { margin-top: 0; }
@@ -2423,7 +2520,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .vocabulary-range input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .vocabulary-range input:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 .vocabulary-answer { margin: 0 0 16px; display: flex; flex-direction: column; gap: 4px; }
-.vocabulary-answer b { color: var(--primary-strong); font-family: var(--font-display); font-size: var(--type-answer); letter-spacing: var(--tracking-narrow); line-height: 1.1; }
+.vocabulary-answer b { color: var(--primary-strong); font-family: var(--font-sans); font-size: var(--type-answer); letter-spacing: var(--tracking-narrow); line-height: 1.1; }
 .vocabulary-answer span { max-width: var(--measure); color: var(--ink-secondary); font-size: 14px; }
 .vocabulary-bars { margin-bottom: 16px; display: grid; gap: 12px; }
 .vocabulary-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "track track"; gap: 4px 12px; align-items: baseline; font-size: 14px; }
@@ -2559,6 +2656,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .dot-strip-scale .bar-scale > span:nth-child(2) { text-align: center; }
 .dot-strip-scale .bar-scale > span:last-child { text-align: right; }
 .dot-strip-scale > .chart-axis-title { margin: 6px 0 0; }
+:is(.thread-card, .step-card) .dot-strip-scale > :is(.chart-axis-title, .bar-scale),
+.gap-axis > .chart-axis-title { font-size: 14px; line-height: 20px; }
 
 /* I quadrati che si contano (domanda 4 di /pensioni). Ogni paese ha un solo riquadro di 25 colonne
    per 4 righe: 100 quadrati vuoti, le 100 persone che lavorano. Sopra gli stessi quadrati si
@@ -2576,7 +2675,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .unit-name { font-weight: 700; }
 .unit-count { font-variant-numeric: tabular-nums; }
 .unit-grid { width: 150px; display: block; container-type: inline-size; }
-.unit-row { width: 100%; height: 4.8px; margin-bottom: 1.2px; display: block; background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--axis-line) 0); background-position: 0 50%, 0 0; background-size: 6px calc(100% - 3px), 6px 100%; background-repeat: repeat-x; }
+.unit-row { width: 100%; height: 4.8px; margin-bottom: 1.2px; display: block; background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--line) 0); background-position: 0 50%, 0 0; background-size: 6px calc(100% - 3px), 6px 100%; background-repeat: repeat-x; }
 .unit-fill { height: 100%; display: block; background: linear-gradient(to right, transparent 20%, var(--aggregate-grey) 0) 0 0 / 6px 100% repeat-x; }
 .unit-block.is-answer .unit-fill { background-image: linear-gradient(to right, transparent 20%, var(--primary) 0); }
 @supports (width: 1cqw) {
@@ -2648,7 +2747,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-year > span { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; }
 .rank-year.is-first > span { left: 0; translate: none; }
 .rank-year.is-last > span { right: 0; left: auto; translate: none; }
-.gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Quando sotto il nome c'è che cosa contiene la voce (/europa), la spiegazione ha la sua riga. */
 .gap-rows.has-gloss .gap-row-name small { display: block; margin-left: 0; }
 /* E la colonna delle cifre tiene anche due parole («quasi come l'UE») senza uscire dalla riga. */
@@ -2714,7 +2813,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bars-body { position: relative; }
 .rank-bars:is(.is-signed, .has-wide-values) { --rank-value: 3.75rem; }
 .rank-bars-list { margin: 0; padding: 0; list-style: none; display: grid; }
-.rank-bars.has-reference .rank-bars-list { padding-top: 20px; }
+.rank-bars.has-reference { --rank-label-height: 20px; }
+.rank-bars.has-reference .rank-bars-list { padding-top: var(--rank-label-height); }
 .rank-bar, .rank-bars-sides { display: grid; grid-template-columns: var(--rank-name) minmax(0, 1fr) var(--rank-value); align-items: center; gap: var(--rank-gap); font-size: 13px; line-height: 16px; }
 .rank-bar { min-height: 22px; }
 .rank-bar-name { min-width: 0; overflow-wrap: anywhere; }
@@ -2727,7 +2827,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bar.is-answer .rank-bar-fill { background: var(--primary); }
 .rank-bars-guide { position: absolute; top: 0; bottom: 0; left: calc(var(--rank-name) + var(--rank-gap)); right: calc(var(--rank-value) + var(--rank-gap)); pointer-events: none; }
 .rank-bars-guide > span { position: absolute; top: 0; bottom: 0; left: 0; display: block; border-right: 2px dashed var(--ink); }
-.rank-bars-guide > span.is-zero { border-right: 2px solid var(--zero-line); }
+.rank-bars-guide > span.is-zero { top: var(--rank-label-height, 0); border-right: 2px solid var(--zero-line); }
 .rank-bars-guide b { position: absolute; top: 0; right: 4px; font-size: 12px; line-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-bars-sides { margin: 0 0 4px; color: var(--ink-secondary); font-size: 12px; }
 .rank-bars-sides > span { grid-column: 2; display: flex; }
@@ -2892,9 +2992,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Dal computer la fila è larga quanto la scheda: ogni quadratino tiene le sue dieci case su due righe da
    cinque invece che su cinque righe da due, così la fila resta bassa. */
 @media (min-width: 1100px) {
-  .rank-strip.is-homes .rank-cell { aspect-ratio: 5 / 2; -webkit-mask-size: 20% 50%; mask-size: 20% 50%; }
+  .question-thread .rank-strip.is-homes .rank-cell { aspect-ratio: 5 / 2; -webkit-mask-size: 20% 50%; mask-size: 20% 50%; }
 }
-.rank-strip-mid { position: relative; margin: 0; padding-top: 12px; color: var(--primary); text-align: center; font-size: 16px; font-weight: 700; line-height: 22px; font-variant-numeric: tabular-nums; }
+/* Sul telefono dieci colonne di dieci famiglie. Il varco centrale e la tacca
+   separano le due metà anche per chi non distingue i colori. */
+@media (max-width: 520px) {
+  .thread-card .rank-strip.is-homes .rank-strip-cells { gap: 0; }
+  .thread-card .rank-strip.is-homes .rank-cell { aspect-ratio: 1 / 6; -webkit-mask-size: 100% 10%; mask-size: 100% 10%; }
+  .thread-card .rank-strip.is-homes .rank-cell:nth-child(6) { margin-left: 12px; }
+}
+.rank-strip-mid { position: relative; margin: 0; padding-top: 12px; color: var(--primary); text-align: center; font-size: 24px; font-weight: 700; line-height: 30px; font-variant-numeric: tabular-nums; }
+.rank-strip-mid > span { display: block; color: var(--muted); font: 600 14px/1.4 var(--font-sans); }
 .rank-strip-mid::before { content: ""; position: absolute; top: -8px; left: 50%; width: 2px; height: 14px; translate: -1px 0; background: var(--ink); }
 .rank-strip-split { margin: 0; display: grid; column-gap: 4px; font-size: 12px; line-height: 16px; text-align: center; }
 .rank-strip-split[hidden] { display: none; }
@@ -2927,7 +3035,15 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    100 in ogni tappa: i pezzi di un binario sommano a 100. I quattro bottoni sopra il disegno (Azienda,
    Lordo, Netto, Acquisti; .journey-picker, una variante di .view-switch) scelgono una tappa: la tappa
    scelta ha il fondo e il filo di sinistra della scelta (.is-picked), e una frase sola la spiega. */
+/* Le quattro cifre restano leggibili mentre si cambia tappa. */
 .journey-picker { margin: 16px 0 8px; }
+.journey-picker button > b { display: block; font-size: 17px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.view-switch.journey-picker, .journey-picker button[data-pick] { border-radius: 10px; }
+.journey-picker button[data-pick] { padding: 8px 2px; line-height: 1.3; }
+.thread-card .scale-bar-amount:empty { display: none; }
+.thread-card .scale-bars.is-pair .scale-bar-amount { color: var(--muted); }
+.thread-card .scale-bars.is-pair .scale-bar-amount:not(:empty)::before { content: "· "; }
+.thread-card .chart-panel-chart + .field-box { margin-block: 12px; }
 .journey-picker button { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
 .journey-pick-notes { margin: 0 0 12px; display: grid; font-size: 15px; line-height: 22px; }
 .journey-pick-notes > * { grid-area: 1 / 1; margin: 0; }
@@ -3020,9 +3136,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .coin-stacks.has-rolls { container-type: inline-size; grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding-left: 0; border-left: 2px solid var(--axis-line); }
   .coin-stacks.has-rolls > .coin-stack { --coin-w: calc(100cqw / 40); grid-row: auto; grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "name count" "roll roll"; column-gap: 8px; row-gap: 4px; justify-items: start; align-items: baseline; padding: 0; text-align: left; }
   .coin-stacks.has-rolls .coin-pile { display: none; }
-  .coin-stacks.has-rolls .coin-name { grid-area: name; margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; }
-  .coin-stacks.has-rolls .coin-count { grid-area: count; margin: 0; font-size: 14px; line-height: 20px; }
-  .coin-stacks.has-rolls .coin-roll { grid-area: roll; display: block; max-width: 100%; height: 24px; border-radius: 0 4px 4px 0 / 0 12px 12px 0; background: repeating-linear-gradient(90deg, var(--coin-fill) 0 calc(var(--coin-w) - 1px), var(--coin-line) 0 var(--coin-w)); }
+  .coin-stacks.has-rolls .coin-name { grid-area: name; margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+  .coin-stacks.has-rolls .coin-count { grid-area: count; justify-self: end; margin: 0; font-size: 16px; line-height: 22px; }
+  .coin-stacks.has-rolls .coin-roll { grid-area: roll; display: block; max-width: 100%; height: 18px; border-radius: 0 4px 4px 0 / 0 9px 9px 0; background: repeating-linear-gradient(90deg, var(--coin-fill) 0 calc(var(--coin-w) - 1px), var(--coin-line) 0 var(--coin-w)); }
 }
 
 /* Gruppo C (14 dicembre 2026, «teach through graphics»): cento persone in una griglia sola
@@ -3088,8 +3204,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-bar { min-width: 0; }
 .ref-bar-head { margin: 0 0 2px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 15px; line-height: 20px; }
 .ref-bar-name { font-weight: 700; }
-.ref-bar-value { color: var(--primary); font-weight: 700; font-variant-numeric: tabular-nums; }
-.ref-bar-ref { margin: 0; display: flex; color: var(--ink-secondary); font-size: 13px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; }
+.ref-bar-value { color: var(--ink); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ref-bar-ref { margin: 0; display: flex; color: var(--ink-secondary); font-size: 14px; font-weight: 600; line-height: 18px; font-variant-numeric: tabular-nums; }
 .ref-bar-ref > span, .ref-bar-gap > span { min-width: 0; flex: none; display: flex; justify-content: flex-end; white-space: nowrap; }
 .ref-bar-ref > span { padding-right: 6px; }
 .ref-bar-track { position: relative; height: 28px; display: flex; border-radius: 0 var(--radius) var(--radius) 0; background: var(--track-fill); }
@@ -3098,7 +3214,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-bar-gap { margin: 4px 0 0; display: flex; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .ref-bar-gap > span { position: relative; padding-top: 10px; }
 .ref-bar-gap i { position: absolute; top: 0; right: 0; height: 8px; border: 2px solid var(--primary); border-top: 0; }
-.ref-bar-gap b { color: var(--primary); font-weight: 700; }
+.ref-bar-gap b { color: var(--ink-secondary); font-weight: 600; }
 /* Variante con il nome del riferimento nella riga del titolo (/risparmio-e-debito): la linea resta sulla barra. */
 .ref-bars.is-inline-ref .ref-bar-line { top: -4px; }
 /* La legenda delle due misure di .ref-bars, scritta una volta sopra le righe (/risparmio-e-debito):
@@ -3221,9 +3337,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .receipt.has-amounts .receipt-name { grid-row: 1 / span 2; }
 .receipt.has-amounts .receipt-line > b { grid-row: 1; grid-column: 2; justify-self: end; }
 .receipt.has-amounts .receipt-bar { grid-column: 1 / -1; grid-row: 3; }
-.receipt-amount { grid-column: 2; grid-row: 2; justify-self: end; align-self: start; color: var(--muted); font: 400 11px/16px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receipt-amount { grid-column: 2; grid-row: 2; justify-self: end; align-self: start; color: var(--muted); font: 400 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .receipt-line.is-rest { margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line-strong); }
-.receipt-more li > small { grid-column: 2; grid-row: 2; justify-self: end; color: var(--muted); font: 400 11px/14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receipt-more li > small { grid-column: 2; grid-row: 2; justify-self: end; color: var(--muted); font: 400 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .receipt.has-amounts .receipt-total { flex-wrap: wrap; }
 .receipt-total > .receipt-amount { flex-basis: 100%; text-align: right; }
 /* Lo scontrino del non pagato (/previsto-e-speso, domanda 3) spiega il tratteggio della prima domanda:
@@ -3236,7 +3352,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    ogni 100, la cifra della risposta in primario. La risposta sta sulla barra, non sopra il disegno. */
 .scale-bars.is-cover .scale-bar-head { flex-wrap: nowrap; }
 .scale-bars.is-cover .scale-bar-amount { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.scale-bars.is-cover .scale-bar-value { margin-left: auto; font-size: 18px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+.scale-bars.is-cover .scale-bar-value { margin-left: auto; font-size: 22px; line-height: 28px; font-weight: 700; white-space: nowrap; }
 .scale-bars.is-cover .scale-bar.is-answer .scale-bar-value { color: var(--primary); }
 .scale-bars.is-cover .scale-bar-note > b { white-space: normal; text-align: right; }
 }
@@ -3384,7 +3500,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    arrivato da un grafico trova sotto la voce il ritorno. */
 .vocabulary-opening { margin-top: 20px; }
 .vocabulary-opening-key { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; color: var(--ink-secondary); font-size: 14px; font-weight: 700; }
-.vocabulary-opening-key b { color: var(--primary); font: 700 var(--type-title-3)/1.1 var(--font-display); }
+.vocabulary-opening-key b { color: var(--primary); font: 700 var(--type-title-3)/1.1 var(--font-sans); }
 .word-steps { margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; counter-reset: word-step; }
 .word-steps li { position: relative; padding: 28px 8px 0 0; display: grid; align-content: start; gap: 4px; font-size: 14px; line-height: 1.3; counter-increment: word-step; }
 .word-steps li::before { content: ""; position: absolute; top: 7px; left: 0; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--ink-secondary); border-radius: var(--radius-round); background: var(--card); }

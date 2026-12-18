@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { DATASET_PAGES } from "../scripts/build-datasets.ts";
 import { sourceSnapshots, sourcesPagePath, staticSources, withSources } from "../scripts/build-sources.ts";
 import { canonicalHref, navPages } from "../scripts/build-vocabulary.ts";
 import { translator } from "../src/site/leads.ts";
@@ -25,15 +26,29 @@ void test("la mappa copre ogni pagina di dati e gli snapshot che carica", () => 
   for (const page of SOURCE_PAGES) {
     const entry = MAIN_PAGES.find(([id]) => id === page.page)?.[1];
     assert.ok(entry, page.page);
-    // Una pagina tutta statica (/risparmi) non chiede snapshot nel browser: li legge solo
-    // scripts/build-leads.ts. Deve comunque dichiarare da quali file vengono i suoi numeri.
-    if (entry.data.length === 0 && entry.modules.length === 0) {
-      assert.ok(page.uses.length > 0, `${page.href}: una pagina statica dichiara lo stesso i file da cui vengono i numeri`);
-      continue;
-    }
-    assert.deepEqual(new Set(page.uses.map(use => `/data/${use.file}`)), new Set(entry.data.map(path => startPath(path, "it"))), page.href);
+    assert.ok(page.uses.length > 0, page.href);
+    const browserFiles = page.uses.filter(use => !use.buildOnly).map(use => `/data/${use.file}`);
+    assert.deepEqual(new Set(browserFiles), new Set(entry.data.map(path => startPath(path, "it"))), page.href);
   }
   assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 7 });
+});
+
+void test("ogni pagina di dati fuori dalla home dichiara nel Dataset tutti e soli i file del catalogo", () => {
+  const topics = SOURCE_PAGES.filter(page => page.page !== "home");
+  assert.deepEqual(new Set(Object.keys(DATASET_PAGES)), new Set(topics.map(page => page.href.slice(1))));
+  for (const page of topics) {
+    const dataset = DATASET_PAGES[page.href.slice(1)];
+    assert.ok(dataset, page.href);
+    assert.deepEqual(new Set(dataset.files), new Set(page.uses.map(use => use.file)), page.href);
+  }
+});
+
+void test("lavoro: il catalogo include il conteggio annuale, senza scaricarlo nel browser", () => {
+  const page = SOURCE_PAGES.find(item => item.page === "labour");
+  assert.ok(page);
+  const annual = page.uses.find(use => use.file === "pensions.json");
+  assert.ok(annual?.buildOnly);
+  assert.deepEqual(annual.keys, ["employed"]);
 });
 
 void test("la ricchezza viene da Banca d’Italia e il debito da Eurostat, con perimetri distinti", () => {

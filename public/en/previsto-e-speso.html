@@ -13,7 +13,7 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="How much of the authorised spending was paid? €89.6 per €100, out of €941.6bn · Come siamo messi?" data-lead-content="exec-head-title">
+    <meta property="og:title" content="Italy’s State budget · €89.6 paid per €100 authorised" data-lead-content="exec-head-title">
     <meta property="og:description" content="In 2025, out of every 100 euros the State was authorised to spend, it paid 89.6 within the year. MEF final accounts data on BDAP." data-lead-content="exec-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/previsto-e-speso">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
@@ -21,12 +21,12 @@
     <meta property="og:image:height" content="627">
     <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="exec-head-title">How much of the authorised spending was paid? €89.6 per €100, out of €941.6bn · Come siamo messi?</title>
+    <title data-lead="exec-head-title">Italy’s State budget · €89.6 paid per €100 authorised</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=369">
+    <link rel="stylesheet" href="/styles.css?v=369">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,10 +71,9 @@
            seconda domanda e scrive le tabelle dei dettagli. -->
       <section class="home-hero" id="previsto">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> MEF · Rendiconto dello Stato, since 2011</p>
           <h1 id="previsto-title">How much of the authorised amount was paid?</h1>
+          <p class="phone-answer"><strong data-lead="exec-phone-value">€89.6</strong> <span data-lead="exec-phone-context">Paid by the end of 2025 for every €100 the State was authorised to spend that year.</span></p>
           <p class="home-lead"><b id="execution-answer" data-lead="exec-lead">In 2025, out of every 100 euros the State was authorised to spend, it paid 89.6 within the year.</b></p>
-          <p class="home-source">“Authorised” means the <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecast</a>: the spending ceiling at year end, not money spent.</p>
         </div>
         <article class="analysis-card thread-card" id="pagato" aria-labelledby="previsto-title">
           <p class="thread-question">Question 1 of 5</p>
@@ -83,14 +82,19 @@
               <li class="scale-bar is-base"><p class="scale-bar-head"><span class="scale-bar-name">Authorised</span> <span class="scale-bar-amount" data-lead="exec-paid-authorised">€941.6bn</span> <b class="scale-bar-value">€100</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:100%"></span></span></li>
               <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Paid within the year</span> <span class="scale-bar-amount" data-lead="exec-paid-paid">€843.9bn</span> <b class="scale-bar-value" data-lead="exec-paid-value">€89.6</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="exec-paid-fill" style="width:89.6%"></span><span class="scale-bar-rest" data-lead-width="exec-paid-rest" style="width:10.4%"></span></span><p class="scale-bar-note"><b data-lead="exec-paid-rest">€10.4 not paid within the year: €97.7bn</b></p></li>
             </ol>
-            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100&nbsp;€</span></p><p class="chart-axis-title">Euros per 100 euros authorised</p></div>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>€100</span></p><p class="chart-axis-title">Euros per 100 euros authorised</p></div>
             <p class="scale-bar-aside">Not necessarily a saving: it can be paid the year after. Category by category in <a href="#categorie">question&nbsp;3</a>.</p>
           </div>
+          <div class="reading-links" data-reading="previsto-e-speso"><a href="#categorie">Which expenses remain unpaid?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details" id="pagato-dettagli">
-            <summary>Details, method and source</summary>
+            <summary><span class="source-line"><span>Details, method and source</span> <span class="chart-source" data-lead="previsto-e-speso-chart-source">MEF data</span></span></summary>
             <div class="card-details-body"><p>The gap between authorised and paid is not automatically a saving: spending can be committed and paid the following year, postponed or not carried out, and the accounts alone do not say which. The filled part of the bar is the share paid: a portal calculation.</p><p data-lead="exec-paid-initial">The initial budget, approved before the year began, authorised €915.8bn: the authorisation changes during the year, and the final one is the last.</p><p>Sums of the chapters of the spending accounts (BDAP), columns “Previsioni Iniziali CP”, “Previsioni Definitive CP” and “Pagato CP”, for every economic category except the repayment of financial liabilities (category 61), as everywhere on the site. The <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecast</a> is the budget law plus the changes decided during the year. Between authorisation and payment there is the <a class="term-link" href="/en/vocabolario#impegno">commitment</a>; amounts <a class="term-link" href="/en/vocabolario#pagato">paid</a> against current-year appropriations concern that year’s spending.</p><p data-lead="exec-paid-residuals">Besides payments against current-year appropriations, in 2025 the State paid €40.3bn of commitments made in previous years (carry-overs): they are outside this comparison, which concerns that year’s spending.</p><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Spending accounts by chapter, original CSV (BDAP)&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">“Authorised” means the <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecast</a>: the spending ceiling at year end, not money spent.</p>
+          <div class="reading-links is-related" data-reading="previsto-e-speso"><a href="/en/le-mie-tasse">How much of income goes to tax?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -148,7 +152,7 @@
                 <li class="scale-bar is-base"><p class="scale-bar-head"><span class="scale-bar-name">Forecast revenue</span> <span class="scale-bar-amount" data-lead="exec-rev-forecast">€754.6bn</span> <b class="scale-bar-value">€100</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:100%"></span></span></li>
                 <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Collected</span> <span class="scale-bar-amount" data-lead="exec-rev-collected">€728.4bn</span> <b class="scale-bar-value" data-lead="exec-rev-value">€96.5</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="exec-rev-fill" style="width:96.5%"></span><span class="scale-bar-rest" data-lead-width="exec-rev-rest" style="width:3.5%"></span></span><p class="scale-bar-note"><b data-lead="exec-rev-rest">€3.5 not collected: €26.2bn</b></p></li>
               </ol>
-              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100&nbsp;€</span></p><p class="chart-axis-title">Euros per 100 euros of forecast revenue</p></div>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>€100</span></p><p class="chart-axis-title">Euros per 100 euros of forecast revenue</p></div>
             </div>
             <details class="card-details">
               <summary>Details, method and source</summary>
@@ -164,7 +168,7 @@
             <div class="step-visual"><div class="chart-panel">
               <p class="unit-key" data-lead="exec-tax-key">The 2 taxes that bring in the most.</p>
               <ol class="scale-bars is-share" data-reveal aria-label="The two taxes that bring in the most: for each, the euros collected per 100 in the final forecast, the filled part of the bar, with the part not collected hatched"><li data-lead-class="exec-tax-1" class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="exec-tax-1-name">VAT, the tax on what you buy</span> <span class="scale-bar-value" data-lead="exec-tax-1-value">92.0 of 100 forecast</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="exec-tax-1-fill" style="width:92%"></span><span class="scale-bar-rest" data-lead-width="exec-tax-1-rest" style="width:8%"></span></span><p class="scale-bar-note" data-lead="exec-tax-1-rest">€8.0 not collected</p></li><li data-lead-class="exec-tax-2" class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="exec-tax-2-name">IRPEF, the personal income tax</span> <span class="scale-bar-value" data-lead="exec-tax-2-value">95.8 of 100 forecast</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="exec-tax-2-fill" style="width:95.8%"></span><span class="scale-bar-rest" data-lead-width="exec-tax-2-rest" style="width:4.2%"></span></span><p class="scale-bar-note" data-lead="exec-tax-2-rest">€4.2 not collected</p></li></ol>
-              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100 €</span></p><p class="chart-axis-title">Euros collected per 100 euros forecast</p></div>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>€100</span></p><p class="chart-axis-title">Euros collected per 100 euros forecast</p></div>
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
@@ -223,7 +227,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=369" }));
     </script>
     <!-- caricatore:fine -->
   </body>

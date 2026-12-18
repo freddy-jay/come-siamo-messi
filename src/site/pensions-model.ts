@@ -507,8 +507,16 @@ export function pensionsTexts(t: Translate, locale: string, data: PensionsSnapsh
   const funding = fundingFigures(data);
   const piles = mix === null ? null : mixPiles(mix);
   if (lead === null || weight === null || history === null || mix === null || piles === null || people === null || funding === null) return null;
+  const euNote = weight.euFlag.includes("p") ? t`Il dato UE può ancora cambiare.` : weight.euFlag.includes("e") ? t`Il dato UE è una stima.` : "";
+  const context =
+    weight.euros === null
+      ? t`Ogni 100\u00a0€ prodotti in Italia nel ${weight.year}.`
+      : t`In pensioni ogni 100\u00a0€ prodotti in Italia nel ${weight.year}, per un totale di ${words.money(weight.euros)}.`;
   return {
     "pens-lead": lead,
+    "pens-phone-value": words.euros(weight.italy),
+    "pens-weight-total": weight.euros === null ? "" : words.money(weight.euros),
+    "pens-phone-context": euNote ? `${context} ${euNote}` : context,
     ...weightTexts(t, words, weight),
     ...historyTexts(t, words, history),
     ...mixTexts(t, words, mix, piles),

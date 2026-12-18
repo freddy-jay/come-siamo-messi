@@ -16,6 +16,7 @@ import {
 import {
   debtClasses,
   debtEducationComparison,
+  debtHead,
   debtHeights,
   debtHistory,
   debtHolders,
@@ -349,6 +350,19 @@ void test("gli interessi della PA vengono da Eurostat D41PAY consolidato, in eur
   for (const row of debt.interest) assert.ok(row.euro > 1_000_000_000, `${row.year}: in euro, non in milioni`);
 });
 
+void test("l’anteprima distingue l’anno dei detentori quando lo stock è più recente", async () => {
+  const data = await debtPageData();
+  const newest = must(data.debt.stock.at(-1), "stock");
+  const year = newest.year + 1;
+  const later = { ...data, debt: { ...data.debt, stock: [...data.debt.stock, { ...newest, year }] } };
+  const t = translator({});
+  const formatters = moneyFormatters("it-IT");
+  const holders = must(debtHolders(t, formatters, data.debt), "detentori");
+  const head = must(debtHead(t, formatters, "it", later), "anteprima");
+  assert.ok(head.title.includes(String(year)));
+  assert.ok(head.description.includes(`${holders.topShare} a fine ${holders.year}`));
+});
+
 void test("la pagina del debito: stesso anno per Italia e UE-27, quote dei detentori che fanno 100, interessi mai sottratti", async () => {
   const data = await debtPageData();
   const t = translator({});
@@ -358,7 +372,7 @@ void test("la pagina del debito: stesso anno per Italia e UE-27, quote dei deten
   assert.equal(stock.year, latest.year, "il confronto UE è dello stesso anno dello stock");
   assert.equal(stock.italy, latest.gdpShare, "il punto dell'Italia è la quota di debt.json");
   // Sopra le due barre che cosa misurano e di chi è il debito, non una terza volta la cifra dell'Italia.
-  assert.equal(stock.key, `Fine ${stock.year}, euro di debito ogni 100\u00a0euro di PIL. Il debito di tutti gli enti pubblici, non solo dello Stato.`);
+  assert.equal(stock.key, `Debito di tutti gli enti pubblici ogni 100\u00a0€ di PIL, fine ${stock.year}.`);
   assert.ok(stock.limit >= Math.max(stock.italy, stock.eu), "i due punti stanno dentro la scala");
   // La distanza è la differenza fra le due quote pubblicate, arrotondata a un decimale, con il segno.
   const gap = Math.round((stock.italy - stock.eu) * 10) / 10;

@@ -94,7 +94,7 @@ export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtP
     // La scala arriva sempre almeno a 100: lì il debito è pari a un anno di PIL, la linea che il disegno
     // segna su tutte e due le barre.
     limit: roundedLimit([italy, eu, YEAR_OF_GDP]),
-    key: t`Fine ${choice.year}, euro di debito ogni 100\u00a0euro di PIL. Il debito di tutti gli enti pubblici, non solo dello Stato.`,
+    key: t`Debito di tutti gli enti pubblici ogni 100\u00a0€ di PIL, fine ${choice.year}.`,
     gap: gap === 0 ? "" : gap > 0 ? t`${euros(t, formatters, Math.abs(gap))} in più dell’UE` : t`${euros(t, formatters, Math.abs(gap))} in meno dell’UE`,
     // La frase d'apertura nomina l'UE per esteso e dice la sua cifra: i due punti del disegno si leggono da lì.
     union: t`Nell’Unione europea (UE) ${formatters.decimal.format(eu)}\u00a0euro${flag}.`
@@ -143,6 +143,11 @@ export function debtStockTable(t: Translate, formatters: MoneyFormatters, data: 
 export const HOLDER_PILES = 6;
 
 export interface DebtHolders {
+  readonly year: number;
+  readonly topName: string;
+  readonly topShare: string;
+  readonly shareNote: string;
+  readonly provisional: boolean;
   readonly total: number;
   readonly label: string;
   readonly value: string;
@@ -205,6 +210,13 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
   const unit = t`ogni 100\u00a0euro di debito. Calcolo di questo sito sugli importi Eurostat.`;
   return {
     total,
+    year: row.year,
+    topName: debtHolderShort(t, top),
+    topShare: share(top),
+    provisional,
+    shareNote: provisional
+      ? t`Quota più alta a fine ${row.year}, calcolata dal sito su dati provvisori Eurostat.`
+      : t`Quota più alta a fine ${row.year}, calcolata dal sito su dati Eurostat.`,
     label: t`${debtHolderShort(t, top)}: la parte più grande del debito, fine ${row.year}`,
     value: euros(t, formatters, (row[top] / total) * 100),
     note: provisional ? `${unit} ${t`Dati che possono ancora cambiare.`}` : unit,
@@ -431,25 +443,29 @@ function writeBars(texts: Record<string, string>, prefix: string, bars: readonly
   });
 }
 
-// Il risultato di ricerca della pagina (SearchHead in leads.ts): la cifra e l'anno del debito nel titolo,
-// la frase d'apertura, il primo detentore e gli interessi nella descrizione. Sono le tre domande che le
-// ricerche fanno di più: quanto è, chi lo detiene, quanto costa.
+// Lo stock ha una data, gli interessi un anno di competenza che può essere diverso.
+// Chi cerca i detentori trova subito la domanda e il confronto disponibile.
 export function debtHead(t: Translate, formatters: MoneyFormatters, _lang: LeadLanguage, data: DebtPageData): SearchHead | null {
-  const lead = debtLead(t, formatters, data.debt);
-  const holders = debtHolders(t, formatters, data.debt);
-  const interest = debtInterest(t, formatters, data);
   const last = data.debt.stock.at(-1);
-  const first = data.debt.stock[0];
-  if (lead === null || holders === null || interest === null || last === undefined || first === undefined) return null;
+  const interest = data.debt.interest.at(-1);
+  const holders = debtHolders(t, formatters, data.debt);
+  if (last === undefined || interest === undefined || holders === null || !Number.isFinite(last.euro) || !Number.isFinite(interest.euro)) return null;
+  // La quota usa il totale della composizione, mai lo stock della serie storica.
+  const source = holders.provisional ? t`calcolo su dati provvisori Eurostat` : t`calcolo su dati Eurostat`;
+  const top =
+    holders.year === last.year
+      ? t`${holders.topName} al ${holders.topShare} (${source}).`
+      : t`${holders.topName} al ${holders.topShare} a fine ${holders.year} (${source}).`;
   return {
-    title: t`Debito pubblico italiano: ${compactMoney(t, formatters, last.euro)} a fine ${last.year}, chi lo detiene · Come siamo messi?`,
-    description: `${lead} ${t`${holders.label}, ${holders.value} ogni 100 euro. ${interest.label}: ${interest.value}. La serie dal ${first.year} e il confronto con l’UE, dati Eurostat.`}`
+    title: t`Debito pubblico italiano ${last.year} · Chi lo detiene?`,
+    description: t`A fine ${last.year} il debito ammontava a ${compactMoney(t, formatters, last.euro)}. ${top} Interessi nel ${interest.year} per ${compactMoney(t, formatters, interest.euro)}.`
   };
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e
 // le riscrive il browser all'arrivo dei dati (src/site/debt-page.ts), con la stessa funzione.
 export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: LeadLanguage, data: DebtPageData): Readonly<Record<string, string>> | null {
+  const last = data.debt.stock.at(-1);
   const lead = debtLead(t, formatters, data.debt);
   const stock = debtStock(t, formatters, data);
   const history = debtHistory(t, formatters, data.debt);
@@ -458,11 +474,17 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
   const instruments = debtInstruments(t, formatters, data.debt);
   const maturity = debtMaturity(t, formatters, data.debt);
   const education = debtEducationComparison(t, formatters, data.account);
-  if (lead === null || stock === null || history === null || holders === null) return null;
+  if (last === undefined || lead === null || stock === null || history === null || holders === null) return null;
   if (interest === null || instruments === null || maturity === null) return null;
   const texts: Record<string, string> = {
     // Il confronto con l'UE entra nella frase solo se è dello stesso anno del debito in euro.
-    debt: stock.year === data.debt.stock.at(-1)?.year ? `${lead} ${stock.union}` : lead,
+    debt: stock.year === last.year ? `${lead} ${stock.union}` : lead,
+    "debt-phone-value": compactMoney(t, formatters, last.euro),
+    "debt-phone-context": t`È il debito pubblico italiano a fine ${last.year}.`,
+    "debt-owner-preview": holders.topName,
+    "debt-owner-share": holders.topShare,
+    "debt-owner-note": holders.shareNote,
+    "debt-stock-total": stock.year === last.year ? compactMoney(t, formatters, last.euro) : "",
     "debt-stock-key": stock.key,
     "debt-ratio-it-value": euros(t, formatters, stock.italy),
     "debt-ratio-eu-value": euros(t, formatters, stock.eu),

@@ -14,6 +14,7 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import { cardTableMarkup } from "./card-table.ts";
 import type { AppContext } from "./context.ts";
+import { bindAmountInput } from "./amount-input.ts";
 import { parseIncomeInput } from "./income-classes.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
@@ -185,22 +186,7 @@ function bindSearch(data: WealthSnapshot): void {
       }
     }
   };
-  let pending: ReturnType<typeof setTimeout> | undefined;
-  const now = (): void => {
-    clearTimeout(pending);
-    render();
-  };
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    now();
-  });
-  input.addEventListener("change", now);
-  input.addEventListener("input", () => {
-    clearTimeout(pending);
-    pending = setTimeout(render, 400);
-  });
-  input.disabled = false;
-  form.removeAttribute("aria-busy");
+  bindAmountInput(form, input, render);
   // Un importo già nel campo (il browser lo rimette tornando sulla pagina) ha subito la sua risposta.
   render();
 }

@@ -458,6 +458,8 @@ export function taxBurdenTexts(t: Translate, locale: string, snapshot: ComeVaSna
   if (lead === null || level === null || history === null || ranking === null || corporate === null || governments === null) return null;
   return {
     "tax-burden-lead": lead,
+    "tax-burden-phone-value": euros(t, words, level.italy),
+    "tax-burden-phone-context": t`Ogni 100\u00a0€ prodotti in Italia nel ${level.year}. È il dato dell’intero paese, non quanto paga ciascuno.`,
     ...stripTexts(t, words, "tax-level", level.italy, level.eu, gdpLimit([level.italy, level.eu]), false),
     ...historyTexts(t, words, snapshot, history),
     ...historyEnds(t, words, snapshot),

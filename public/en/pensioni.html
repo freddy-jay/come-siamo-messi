@@ -13,7 +13,7 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="How much do pensions weigh? €15.85 per €100 of GDP in Italy, €12.57 in the EU-27 · Come siamo messi?" data-lead-content="pens-head-title">
+    <meta property="og:title" content="Pension spending in Italy · €15.85 per €100 of GDP" data-lead-content="pens-head-title">
     <meta property="og:description" content="In 2024 Italy’s pension spending is €350.4 billion, that is 15.85 euros per 100 euros the country produces in a year (its GDP). In the European Union (EU), 12.57 euros, a figure that can still change. Eurostat data (ESSPROS)." data-lead-content="pens-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/pensioni">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
@@ -21,12 +21,12 @@
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="pens-head-title">How much do pensions weigh? €15.85 per €100 of GDP in Italy, €12.57 in the EU-27 · Come siamo messi?</title>
+    <title data-lead="pens-head-title">Pension spending in Italy · €15.85 per €100 of GDP</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=369">
+    <link rel="stylesheet" href="/styles.css?v=369">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -73,8 +73,8 @@
            to src/site/pensions-page.ts. -->
       <section class="home-hero" id="pensioni">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat, the EU’s statistical office</p>
           <h1 id="pensioni-title">How much of GDP goes to pensions?</h1>
+          <p class="phone-answer"><strong data-lead="pens-phone-value">€15.85</strong> <span data-lead="pens-phone-context">Spent on pensions per €100 of output in Italy in 2024, for a total of €350.4bn. The EU figure may still change.</span></p>
           <p class="home-lead"><b id="pensioni-intro-answer" data-lead="pens-lead">In 2024 Italy’s pension spending is €350.4 billion, that is 15.85 euros per 100 euros the country produces in a year (its GDP). In the European Union (EU), 12.57 euros, a figure that can still change.</b></p>
         </div>
         <article class="analysis-card thread-card" id="peso" aria-labelledby="pensioni-title">
@@ -82,16 +82,20 @@
           <p class="unit-key" data-lead="pens-weight-key">2024: euros on pensions per 100 euros of GDP. All pensions, not only those paid by the State.</p>
           <div class="chart-panel">
             <ol data-lead-class="pens-weight-strip" class="scale-bars is-pair has-marks" data-reveal aria-label="Euros spent on pensions per 100 euros of GDP: Italy and the European Union in the same year, on a scale that starts at zero">
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italy</span> <span class="scale-bar-value" data-lead="pens-weight-it-value">€15.85</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><span class="scale-bar-gap" data-lead-width="pens-weight-gap" style="width:3.3%"></span></span><p class="scale-bar-note"><span data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><b data-lead="pens-weight-gap-value">€3.28 more than the EU</b></p></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italy</span> <span class="scale-bar-amount" data-lead="pens-weight-total">€350.4bn</span> <span class="scale-bar-value" data-lead="pens-weight-it-value">€15.85</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><span class="scale-bar-gap" data-lead-width="pens-weight-gap" style="width:3.3%"></span></span><p class="scale-bar-note"><span data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><b data-lead="pens-weight-gap-value">€3.28 more than the EU</b></p></li>
               <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">EU</span> <span class="scale-bar-value" data-lead="pens-weight-eu-value">€12.57</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-weight-eu" style="width:12.6%"></span></span></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-weight-scale-mid">50</span><span data-lead="pens-weight-scale-high">€100</span></p><p class="chart-axis-title">Euros on pensions per 100 euros the country produces</p></div>
           </div>
+          <div class="reading-links" data-reading="pensioni"><a href="#persone">How many pensioners per 100 workers?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
-            <summary>Details, method and source</summary>
+            <summary><span class="source-line"><span>Details, method and source</span> <span class="chart-source" data-lead="pensioni-chart-source">Eurostat data</span></span></summary>
             <div class="card-details-body"><p>Source: Eurostat, European social protection statistics (ESSPROS, the system EU countries use to count pensions, healthcare and benefits in the same way). Italy’s data are transmitted by ISTAT. The item «Politiche previdenziali» (pension policies) in the State budget is a different, smaller measure. The EU is the value of today’s 27 countries (EU-27) published by Eurostat, not the average of the countries. The “euros per 100 euros produced” are the share of GDP (gross domestic product) that Eurostat publishes as a percentage (PC_GDP), said in euros. The figure under Italy’s bar is the difference between the two shares: a portal calculation.</p><p>Eurostat, spr_exp_pens: pension expenditure, all benefits (spdepb=TOTAL) and all schemes (spdepm=TOTAL), as a percentage of GDP (PC_GDP) and in millions of euros (MIO_NAC, for Italy). The same definition applies to Italy and the EU-27; the year is the latest both have. GDP is that of the same year and country. Eurostat may still revise provisional data.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">ESSPROS methodology&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <div class="reading-links is-related" data-reading="pensioni"><a href="/en/lavoro">How many people are employed in Italy?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -234,7 +238,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=369" }));
     </script>
     <!-- caricatore:fine -->
   </body>

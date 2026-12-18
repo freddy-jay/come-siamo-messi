@@ -1,6 +1,85 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Dati MEF": "MEF data",
+  "Chi detiene il resto del debito?": "Who holds the rest of the debt?",
+  "Quanto cambia tra donne e uomini?": "How do women and men compare?",
+  "Conti Pubblici Territoriali ed Eurostat": "Conti Pubblici Territoriali and Eurostat",
+  "Quante persone rischiano la povertà?": "How many people are at risk of poverty?",
+  "Eurostat e Commissione europea": "Eurostat and European Commission",
+  "Debito di tutti gli enti pubblici ogni 100\u00a0€ di PIL, fine {0}.": "Debt of all public bodies per €100 of GDP, end of {0}.",
+  "Quota più alta a fine {0}, calcolata dal sito su dati provvisori Eurostat.":
+    "Largest share at the end of {0}, calculated here from provisional Eurostat data.",
+  "Quota più alta a fine {0}, calcolata dal sito su dati Eurostat.": "Largest share at the end of {0}, calculated here from Eurostat data.",
+  "calcolo su dati provvisori Eurostat": "calculated from provisional Eurostat data",
+  "calcolo su dati Eurostat": "calculated from Eurostat data",
+  "{0} al {1} ({2}).": "{0} held {1} ({2}).",
+  "{0} al {1} a fine {2} ({3}).": "{0} held {1} at the end of {2} ({3}).",
+  "Debito pubblico italiano {0} · Chi lo detiene?": "Italy’s public debt in {0} · Who holds it?",
+  "A fine {0} il debito ammontava a {1}. {2} Interessi nel {3} per {4}.": "At the end of {0}, Italy’s debt stood at {1}. {2} Interest in {3} came to {4}.",
+  "È il debito pubblico italiano a fine {0}.": "Italy’s public debt at the end of {0}.",
+  "Dove vanno i soldi dello Stato?": "Where does the money go?",
+  "Quanto è stato pagato davvero?": "How much was actually paid?",
+  "Dati Eurostat": "Eurostat data",
+  "Con più debito si risparmia di più?": "Do countries with more debt save more?",
+  "Stime della Banca d’Italia": "Banca d’Italia estimates",
+  "Confronta il tuo patrimonio": "Compare your household’s wealth",
+  "Quanti soldi hanno in banca le famiglie?": "How much do households have in the bank?",
+  "Quanto resta senza casa e mutuo?": "What’s left without the home and mortgage?",
+  "Dove si colloca il tuo patrimonio?": "How does your household’s wealth compare?",
+  "Quanto dichiarano gli italiani?": "How much income do Italians report?",
+  "Trova la tua fascia IRPEF": "Find your income tax band",
+  "Quanto resta di 100\u00a0€ di costo del lavoro?": "What can €100 of labour costs buy?",
+  "Scegli il tuo territorio": "Choose your area",
+  "Quanto spende l’Italia rispetto all’UE?": "How does Italy’s spending compare with the EU?",
+  "Quali spese restano da pagare?": "Which expenses remain unpaid?",
+  "Quanto pesa l’IRPEF sul reddito?": "How much of income goes to tax?",
+  "Confronta il tuo reddito": "Compare your income",
+  "Dove si colloca il tuo reddito?": "How does your income compare?",
+  "Come cambia il PIL da un governo all’altro?": "How did GDP change under each government?",
+  "In quali settori l’Italia spende di più?": "Where does Italy spend more?",
+  "Come si confrontano le tasse in Europa?": "How do taxes compare across Europe?",
+  "Quanti pensionati ogni 100 occupati?": "How many pensioners per 100 workers?",
+  "Quanto pesano le tasse negli altri paesi?": "How high are taxes in other countries?",
+  "Chi ha chiuso l’anno in avanzo in Italia?": "Which sectors ran a surplus in Italy?",
+  "Chi detiene il debito italiano?": "Who holds Italy’s debt?",
+  "Cosa cambia con uno stipendio diverso?": "What changes with a different salary?",
+  "Da finanziare nel bilancio dello Stato per il {0}.": "Left to finance in Italy’s {0} State budget.",
+  "Pagati entro fine {0} per ogni 100 euro che lo Stato era autorizzato a spendere quell’anno.":
+    "Paid by the end of {0} for every €100 the State was authorised to spend that year.",
+  "Nel {0} le entrate degli enti pubblici superano le spese in questi territori, interessi esclusi.":
+    "In these areas, public revenue exceeded public spending excluding interest in {0}.",
+  "La quota di persone tra 15 e 64 anni al lavoro in Italia nel trimestre {0}.": "Share of people aged 15 to 64 who worked in Italy from {0}.",
+  "Così è cambiato quanto produce l’Italia dal {0} al {1}, tolti gli aumenti dei prezzi.":
+    "This is how much Italy’s total output changed from {0} to {1}, adjusted for inflation.",
+  "Ogni 100\u00a0€ prodotti in Italia nel {0}. È il dato dell’intero paese, non quanto paga ciascuno.":
+    "For every €100 of output in Italy in {0}. This figure covers the whole country, not individual tax bills.",
+  "È la spesa pubblica ogni 100\u00a0€ prodotti in Italia nel {0}, contro {1} nell’Unione europea.":
+    "Public spending per €100 of output in Italy in {0}, compared with {1} in the European Union.",
+  "Il dato UE può ancora cambiare.": "The EU figure may still change.",
+  "Il dato UE è una stima.": "The EU figure is an estimate.",
+  "Ogni 100\u00a0€ prodotti in Italia nel {0}.": "For every €100 of output in Italy in {0}.",
+  "In pensioni ogni 100\u00a0€ prodotti in Italia nel {0}, per un totale di {1}.": "Spent on pensions per €100 of output in Italy in {0}, for a total of {1}.",
+  "Non è chiaro": "No clear link",
+  "In genere sì": "Generally yes",
+  "In genere no": "Generally no",
+  "Il portale ha confrontato debito e risparmio in {0} paesi UE nel {1}, senza stabilire cause ed effetti.":
+    "We compared debt and savings across {0} EU countries in {1}. The comparison cannot establish cause and effect.",
+  "In Italia nel {0} il 20% più ricco ha ricevuto questa cifra per ogni euro del 20% più povero.":
+    "In Italy in {0}, the richest 20% received this much for each euro received by the poorest 20%.",
+  "Circa {0}": "About {0}",
+  "È il valore dei beni e servizi acquistati con {0} netti nell’esempio del portale per lo stipendio medio del {1}.":
+    "This is what {0} in take-home pay buys in goods and services in our example for the average salary in {1}.",
+  "Tolti i debiti, metà delle famiglie possedeva fino a questa cifra {0} (stima).":
+    "After subtracting debts, half of households owned up to this amount {0} (estimate).",
+  "Per famiglia, dividendo in parti uguali i depositi stimati {0}.": "Per household if all estimated deposits were shared equally {0}.",
+  "È la quota di contribuenti che nel {0} hanno dichiarato un reddito annuo {1}.": "This share of taxpayers reported annual income of {1} for {0}.",
+  "È l’imposta ogni 100\u00a0€ di reddito dichiarato nel {0}, calcolata sui totali nazionali.":
+    "This is the tax per €100 of income reported for {0}, calculated from national totals.",
+  "Ogni famiglia avrebbe {0}. È la media (il patrimonio netto totale diviso per il numero di famiglie). I patrimoni più alti la spingono verso l’alto.":
+    "Each household would have {0}. This is the mean (total net wealth divided by the number of households). Large fortunes pull it up.",
+  "Per lo stesso periodo la Banca d’Italia non pubblica il patrimonio medio per famiglia.":
+    "Banca d’Italia does not report mean household wealth for the same period.",
   "{0} su 100 in meno dell’UE": "{0} in 100 fewer than the EU",
   "{0} su 100 in più dell’UE": "{0} in 100 more than the EU",
   "Totali MEF: {0}\u00a0milioni di contribuenti · {1}\u00a0miliardi di euro di IRPEF netta dichiarata.":
@@ -1230,6 +1309,8 @@ export const EN: Readonly<Record<string, string>> = {
     "General government spending as % of GDP, in total and by function, in the 27 countries and the EU-27",
   "Tasso di occupazione da 15 a 64 anni, per trimestre, Italia e UE-27, donne e uomini":
     "Employment rate aged 15 to 64, by quarter, Italy and EU-27, women and men",
+  "Occupati da 15 a 64 anni in Italia, media annua (somma dei quattro dati trimestrali divisa per quattro)":
+    "People aged 15 to 64 in work in Italy, annual average (the four quarterly figures added together and divided by four)",
   "Tasso di attività da 15 a 64 anni (chi lavora, oppure cerca lavoro ed è disponibile), per distinguere disoccupati e inattivi":
     "Activity rate aged 15 to 64 (people working, or looking for work and available), to distinguish unemployed and inactive people",
   "PIL in volume, indice 2015 = 100, per trimestre, nei 27 paesi e nell’UE-27":
@@ -1315,8 +1396,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Ogni 100 € di PIL": "Per €100 of GDP",
   "{0}: la parte più grande del debito, fine {1}": "{0}: the largest part of the debt, end of {1}",
   "Altri detentori": "Other holders",
-  "Fine {0}, euro di debito ogni 100 euro di PIL. Il debito di tutti gli enti pubblici, non solo dello Stato.":
-    "End of {0}, euros of debt per 100 euros of GDP. The debt of all public bodies, not only the State.",
   "Pagati da tutti gli enti pubblici, non solo dallo Stato.": "Paid by all public bodies, not only the State.",
   "Il debito accumulato negli anni, a fine {0}: {1}.": "The debt built up over the years, at the end of {0}: {1}.",
   "Interessi di un anno, {0}": "Interest for one year, {0}",
@@ -1619,7 +1698,7 @@ export const EN: Readonly<Record<string, string>> = {
   "con la tua": "with yours",
   "con più": "with more",
   "fino a questa cifra": "up to this amount",
-  "{0}\u00a0€ da finanziare: {1}": "€{0} left to finance: {1}",
+  "{0}\u00a0€ da finanziare": "€{0} left to finance",
   "ogni 100 euro di spese autorizzate.": "in every 100 euros of authorised spending.",
   "Fino al {0} fra {1} e {2}\u00a0mld\u00a0€ l’anno;": "Until {0}, between €{1}bn and €{2}bn a year;",
   "nel {0} {1}.": "in {0}, €{1}bn.",
@@ -1688,17 +1767,14 @@ export const EN: Readonly<Record<string, string>> = {
     "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the {1}\u00a0\u20ac of taxes and contributions in the first question.",
   "Scala nuova, da 0 a {0}\u00a0\u20ac. Sono una parte delle tasse e dei contributi della prima domanda.":
     "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the taxes and contributions in the first question.",
-  "Debito pubblico italiano: {0} a fine {1}, chi lo detiene · Come siamo messi?":
-    "Italy’s public debt: {0} at the end of {1}, and who holds it · Come siamo messi?",
-  "Quante persone lavorano in Italia? Tasso di occupazione {0}, UE-27 {1} · Come siamo messi?":
-    "Italy’s employment rate: {0}, against {1} in the EU-27 · Come siamo messi?",
-  "Com’è cambiato dal {0}, la distanza per donne e uomini e chi non lavora su 100 persone. Dati Eurostat.":
-    "How it has changed since the {0}, the gap for women and for men, and who is not employed out of 100 people. Eurostat data.",
-  "Ricchezza delle famiglie italiane: patrimonio mediano {0} · Come siamo messi?": "Italian household wealth: median net wealth {0} · Come siamo messi?",
-  "Ricchezza delle famiglie italiane: patrimonio mediano {0}, medio {1} · Come siamo messi?":
-    "Italian household wealth: median net wealth {0}, mean {1} · Come siamo messi?",
-  "La quota del 10% più ricco, la mediana dal 2010 e le soglie per collocare la tua famiglia. Banca d’Italia, conti distributivi.":
-    "The share of the richest 10%, the median since 2010 and the thresholds to place your household. Banca d’Italia, distributional wealth accounts.",
+  "Quanti lavorano in Italia? {0} tra i 15 e i 64 anni": "Italy’s employment rate · {0} for ages 15 to 64",
+  "Tasso di occupazione nel trimestre {0}. Il confronto con l’UE ({1}), i dati per donne e uomini e la serie dal {2}. Fonte Eurostat.":
+    "Employment in {0}. Compare Italy with the EU ({1}), check rates for women and men and see the trend since {2}. Eurostat data.",
+  "Patrimonio mediano delle famiglie italiane · {0}": "Median household net worth in Italy · {0}",
+  "Patrimonio medio e mediano delle famiglie italiane · {0}": "Average and median household net worth in Italy · {0}",
+  "Metà delle famiglie aveva un patrimonio netto fino a {0}.": "Half of households had a net worth of {0} or less.",
+  "La media (totale diviso per il numero di famiglie) era {0}.": "The mean (total divided by the number of households) was {0}.",
+  "Dove si colloca la tua famiglia? Stime della Banca d’Italia.": "How does your household compare? Banca d’Italia estimates.",
   Risparmi: "Savings",
   "Quanti soldi hanno in banca le famiglie italiane?": "How much money do Italian households have in the bank?",
   "I depositi medi per famiglia, dalla metà meno ricca al 10% più ricco e dal 2010, dove sta il resto del patrimonio e quanto resta senza la casa. Dati Banca d’Italia.":
@@ -1728,18 +1804,14 @@ export const EN: Readonly<Record<string, string>> = {
   "Calcolo di questo sito: {0}\u00a0miliardi di euro su {1}.": "Calculated by this site: {0}\u00a0billion euros out of {1}.",
   "per famiglia.": "per household.",
   "per famiglia. Le 10 più ricche su 100: {0} volte la media.": "per household. The 10 wealthiest out of 100: {0} times the mean.",
-  "{0}, {1} ogni 100 euro. {2}: {3}. La serie dal {4} e il confronto con l’UE, dati Eurostat.":
-    "{0}, {1} per 100 euros. {2}: {3}. The series since {4} and the EU comparison, Eurostat data.",
   "Depositi per famiglia, dal {0} al {1}, tolta l’inflazione": "Deposits per household, {0} to {1}, after inflation",
   "Depositi per famiglia, in euro del {0}": "Deposits per household, in euros of {0}",
   "Il grafico non è disponibile in questo momento.": "The chart is not available right now.",
   "€ del {0}": "€ of {0}",
   "Depositi per famiglia": "Deposits per household",
-  "Nella metà meno ricca {0}, nel 10% più ricco {1}.": "In the less wealthy half {0}, in the richest 10% {1}.",
-  "Quanti soldi hanno in banca le famiglie italiane? In media {0} di depositi · Come siamo messi?":
-    "How much money do Italian households have in the bank? On average {0} in deposits · Come siamo messi?",
-  "E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi.":
-    "And where they keep the rest of their wealth, with and without the house. Banca d’Italia, distributional wealth accounts.",
+  "Quanti soldi in banca? In Italia {0} in media per famiglia": "How much do Italian households have in the bank? {0} on average",
+  "{0} i depositi medi erano {1} per famiglia nella metà con meno patrimonio e {2} nel 10% più ricco. Stime della Banca d’Italia.":
+    "{0}, bank deposits averaged {1} per household in the less wealthy half and {2} in the wealthiest 10%. Banca d’Italia estimates.",
   "Depositi, attività per voce e patrimonio netto per famiglia, di tutte le famiglie e per gruppo; statistiche sperimentali":
     "Deposits, assets by item and net wealth per household, for all households and by group; experimental statistics",
   Imposte: "Taxes",
@@ -1815,8 +1887,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} nei {1} paesi con più debito e {2} nei {3} con meno": "{0} in the {1} countries with the most debt and {2} in the {3} with the least",
   "Risparmio lordo di famiglie e imprese ogni 100\u00a0€ di PIL, {0}. Accanto al nome, il debito pubblico ogni 100\u00a0€ di PIL.":
     "Gross saving of households and firms per €100 of GDP, {0}. Next to the name, public debt per €100 of GDP.",
-  "Tutti i {0} paesi, un punto per paese. Tocca un punto o scegli un paese per metterlo accanto all’Italia.":
-    "All {0} countries, one dot per country. Tap a dot or pick a country to set it beside Italy.",
+  "Un punto per ciascuno dei {0} paesi. Debito e risparmio ogni 100\u00a0€ di PIL. Tocca un punto per confrontarlo con l’Italia.":
+    "One dot per country ({0} in total). Debt and savings per €100 of GDP. Tap a dot to compare it with Italy.",
   "Media semplice del risparmio, ogni paese conta uno: {0}; dividendo i paesi a metà, {1}.":
     "Simple average of saving, each country counting once: {0}; splitting the countries in half, {1}.",
   "L’ordine delle due medie cambia con i gruppi: anche per questo la pagina non ne trae una regola.":
@@ -1867,31 +1939,26 @@ export const EN: Readonly<Record<string, string>> = {
   "Senza dati nel {0}: {1}. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.":
     "No data for {0}: {1}. Eurostat does not yet have all four figures for that year.",
   "Dal {0} al {1}": "From {0} to {1}",
-  "Bilancio dello Stato: {0} di spese autorizzate, {1} da finanziare": "Italian State budget: {0} of authorised spending, {1} left to finance",
-  "Quanto pesa l’IRPEF sui redditi dichiarati? Da {0} a {1} ogni 100\u00a0€ di reddito":
-    "How much IRPEF on declared income? From {0} to {1} per €100 of income",
-  "Quanto è stato pagato dell’autorizzato? {0} ogni 100\u00a0€, su {1}": "How much of the authorised spending was paid? {0} per €100, out of {1}",
-  "Quanto pesano le pensioni? {0} ogni 100\u00a0€ di PIL in Italia, {1} nell’UE-27":
-    "How much do pensions weigh? {0} per €100 of GDP in Italy, {1} in the EU-27",
-  "Quanto pesano tasse e contributi sul PIL? {0} ogni 100\u00a0€ in Italia, {1} nell’UE-27":
-    "How much do taxes and contributions weigh on GDP? {0} per €100 in Italy, {1} in the EU-27",
-  "La spesa pubblica italiana è più alta che negli altri paesi UE? {0} ogni 100\u00a0€ di PIL, {1} nell’UE-27":
-    "Is Italian public spending higher than in other EU countries? {0} per €100 of GDP, {1} in the EU-27",
-  "Quanto distano i redditi alti da quelli bassi? {0} a 1 in Italia, {1} nell’UE-27":
-    "How far apart are high and low incomes? {0} to 1 in Italy, {1} in the EU-27",
-  "Come si distribuiscono i redditi dichiarati? {0} contribuenti su 100 fino a 20.000\u00a0€":
-    "How are declared incomes distributed? {0} taxpayers in 100 up to €20,000",
-  "Quali territori versano più di quanto ricevono? In testa {0}, {1} per abitante":
-    "Which territories pay in more than they receive? {0} leads, {1} per resident",
+  "Come siamo messi? Il bilancio dello Stato italiano {0}": "Come siamo messi? Italy’s government budget for {0}",
+  "Debito pubblico e risparmio nei paesi UE · C’è un legame?": "Are public debt and private saving linked in EU countries?",
+  "Calcoli del portale su dati Eurostat.": "Calculations by this site using Eurostat data.",
+  "Quanto pesa l’IRPEF per fascia di reddito in Italia?": "Italian income tax (IRPEF) by income group",
+  "Spese dello Stato · Pagati {0} ogni 100\u00a0€ autorizzati": "Italy’s State budget · {0} paid per €100 authorised",
+  "Pensioni in Italia · {0} ogni 100\u00a0€ di PIL": "Pension spending in Italy · {0} per €100 of GDP",
+  "Crescita del PIL reale in Italia e nell’Unione europea": "Real GDP growth in Italy compared with the EU",
+  "Pressione fiscale in Italia · {0} ogni 100\u00a0€ di PIL": "Italy’s tax burden · {0} per €100 of GDP",
+  "Spesa pubblica in Italia · {0} ogni 100\u00a0€ di PIL": "Public spending in Italy · {0} per €100 of GDP",
+  "Disuguaglianza dei redditi in Italia e nell’Unione europea": "Income inequality in Italy compared with the EU",
+  "Redditi dichiarati in Italia per fascia di reddito ed età": "Income reported in Italy by income group and age",
+  "Entrate e spese pubbliche per regione · Saldo per abitante": "Public revenue and spending per resident by Italian region",
+  "Costo del lavoro · Su 100\u00a0€, circa {0} in beni e servizi": "Labour costs in Italy · About {0} in goods and services per €100",
   "Dati del bilancio dello Stato, MEF su BDAP.": "State budget data, MEF on BDAP.",
   "Dati MEF, Dipartimento delle Finanze.": "MEF Dipartimento delle Finanze data.",
   "Dati del rendiconto MEF su BDAP.": "MEF final accounts data on BDAP.",
   "Dati Eurostat (ESSPROS).": "Eurostat data (ESSPROS).",
-  "Cresciamo quanto gli altri? PIL reale {0} in Italia, {1} nell’UE-27": "Are we growing as fast as the others? Real GDP {0} in Italy, {1} in the EU-27",
   "Dati Eurostat, variazioni calcolate dal portale.": "Eurostat data, changes calculated by the portal.",
   "Dati Eurostat.": "Eurostat data.",
   "Dati Eurostat, indagine EU-SILC.": "Eurostat data, EU-SILC survey.",
   "Conti Pubblici Territoriali e abitanti Eurostat.": "Territorial Public Accounts and Eurostat population.",
-  "Quanto resta nel carrello da 100 euro di costo del lavoro? {0}": "How much of €100 in labour cost ends up in the basket? {0}",
   "Dati Eurostat e Commissione europea.": "Eurostat and European Commission data."
 };

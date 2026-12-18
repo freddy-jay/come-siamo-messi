@@ -549,21 +549,6 @@ export function renderEchartsTimeLine(
   // Nella scheda leggera la linea non ha i suoi punti: restano il punto scelto e quelli che dicono
   // qualcosa (un anno di previsione, un'interruzione di serie).
   const pointRole = (item: TimeLinePoint): PointRole => (item.year === selectedYear ? "selected" : tools && !item.projected && !item.flag ? "quiet" : "series");
-  // La nota sul salto: sui grafici con l'asse da zero il testo scende lungo un filo fino a metà del
-  // valore, dentro l'area, perché sopra il punto c'è l'etichetta dell'anno scelto; altrimenti accanto.
-  const notePosition = noteIndex / Math.max(1, points.length - 1);
-  const notes: NoteMarks | null =
-    noteShown && isFiniteValue(noteValue)
-      ? noteMarks(
-          theme,
-          [noteIndex, noteValue],
-          palette.line,
-          annotation.text,
-          zeroBased ? { kind: "below", at: noteValue / 2, align: noteAlign(notePosition) } : { kind: "side", side: noteSide(notePosition) },
-          dark
-        )
-      : null;
-  const markLines: readonly (EChartsMarkLineItem | EChartsMarkLineSegment)[] = [...breakLines, ...(notes?.leader ? [notes.leader] : [])];
   // Il disegno stimato prima che ECharts lo disponga (la tela meno le tacche, i margini e gli anni):
   // serve a scegliere la scala senza l'unità sopra la linea, a decidere quali anni scrivere (la regola
   // degli 8px) e da che parte dei punti vanno le etichette.
@@ -584,6 +569,26 @@ export function renderEchartsTimeLine(
   const draft = seriesScale(theme, series, referenceValues, zeroBased, axis, { width: container.clientWidth, height: plotHeight });
   const scale = seriesScale(theme, series, referenceValues, zeroBased, axis, { width: widthFor(draft), height: plotHeight });
   const plotWidth = widthFor(scale);
+  const notePosition = noteIndex / Math.max(1, points.length - 1);
+  // Se il salto arriva a un picco isolato, c'è posto per la nota di fianco. A metà
+  // altezza finirebbe sul valore dell'anno scelto (in home, 2020 e 2025 sul telefono).
+  const besidePeak =
+    noteShown &&
+    isFiniteValue(noteValue) &&
+    Math.max(notePosition, 1 - notePosition) * plotWidth > tickTextWidth(theme, annotation.text) + theme.chart.labelGap &&
+    plotted.every(item => item.year === annotation.year || (noteValue - item.value) * plotHeight > (scale.max - scale.min) * 2 * theme.chart.fontSize);
+  const notes: NoteMarks | null =
+    noteShown && isFiniteValue(noteValue)
+      ? noteMarks(
+          theme,
+          [noteIndex, noteValue],
+          palette.line,
+          annotation.text,
+          zeroBased && !besidePeak ? { kind: "below", at: noteValue / 2, align: noteAlign(notePosition) } : { kind: "side", side: noteSide(notePosition) },
+          dark
+        )
+      : null;
+  const markLines: readonly (EChartsMarkLineItem | EChartsMarkLineSegment)[] = [...breakLines, ...(notes?.leader ? [notes.leader] : [])];
   // Gli anni da scrivere si decidono sulla larghezza vera della tela, letta quando ECharts dispone
   // l'asse: un grafico disegnato mentre era nascosto (il dettaglio della home) o poi ridimensionato
   // rifà il conto, invece di restare con i soli primo e ultimo anno.

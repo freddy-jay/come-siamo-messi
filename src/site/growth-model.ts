@@ -522,6 +522,8 @@ export function growthTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
   if (rankingPart === null || governmentPart === null) return null;
   return {
     "growth-lead": lead,
+    "growth-phone-value": words.percentDelta(pair.italy),
+    "growth-phone-context": t`Così è cambiato quanto produce l’Italia dal ${first.year} al ${last.year}, tolti gli aumenti dei prezzi.`,
     "growth-pair-axis": t`Crescita fra ${quarterMonths(t, first)} e ${quarterMonths(t, last)}, tolti gli aumenti dei prezzi`,
     "growth-pair-1-value": words.percentDelta(pair.italy),
     "growth-pair-2-value": words.percentDelta(pair.eu),

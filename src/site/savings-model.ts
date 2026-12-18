@@ -271,6 +271,8 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot,
   const depositsLimit = barLimit([s.deposits, ...groupDeposits]);
   const texts: Record<string, string> = {
     "savings-lead": savingsLead(t, w, data, s),
+    "savings-phone-value": w.figure(s.deposits),
+    "savings-phone-context": t`Per famiglia, dividendo in parti uguali i depositi stimati ${periodPhrase(t, data, s.row.year)}.`,
     "savings-deposits-label": t`Depositi per famiglia, ${period}: media di tutte le famiglie`,
     "savings-deposits-value": w.figure(s.deposits),
     "savings-deposits-all": w.figure(s.deposits),
@@ -357,18 +359,19 @@ export function savingsHeights(data: WealthSnapshot): Readonly<Record<string, st
   return Object.fromEntries(stack.map((pile, index) => [`savings-pile-${String(index + 1)}`, pileHeight(pile.coins)]));
 }
 
-// Il risultato di ricerca della pagina: la media dei depositi nel titolo, perché si cerca «quanti soldi
-// ha in banca una famiglia media»; nella descrizione la frase d'apertura e le due estremità.
+// Il dato per famiglia è una media. Le due estremità aiutano a non scambiarla
+// per il deposito di una famiglia tipica, senza ripetere due volte la frase d’apertura.
 export function savingsHead(t: Translate, locale: string, data: WealthSnapshot): SearchHead | null {
   const s = savingsData(data);
   if (s === null) return null;
   const w = words(t, locale);
   const bottom = s.groups.find(([key]) => key === "b50")?.[1].deposits ?? null;
   const top = s.groups.find(([key]) => key === "d10")?.[1].deposits ?? null;
-  const spread = bottom === null || top === null ? "" : ` ${t`Nella metà meno ricca ${w.euros(bottom)}, nel 10% più ricco ${w.euros(top)}.`}`;
+  if (bottom === null || top === null) return null;
+  const period = capitalize(periodPhrase(t, data, s.row.year));
   return {
-    title: t`Quanti soldi hanno in banca le famiglie italiane? In media ${w.figure(s.deposits)} di depositi · Come siamo messi?`,
-    description: `${savingsLead(t, w, data, s)}${spread} ${t`E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi.`}`
+    title: t`Quanti soldi in banca? In Italia ${w.figure(s.deposits)} in media per famiglia`,
+    description: t`${period} i depositi medi erano ${w.figure(bottom)} per famiglia nella metà con meno patrimonio e ${w.figure(top)} nel 10% più ricco. Stime della Banca d’Italia.`
   };
 }
 

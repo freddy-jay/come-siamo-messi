@@ -1091,6 +1091,27 @@ for (const width of [390, 820] as const) {
   }
 }
 
+check(run, "SITO-97", "alla chiusura del menu si recupera la riga anche se il browser ha spostato la pagina bloccata", async ({ open }) => {
+  const page = await open("/", { width: 390, height: 844, touch: true, reducedMotion: "reduce" });
+  await page.evaluate(() => {
+    window.scrollTo({ top: 800, behavior: "instant" });
+  });
+  await page.waitForSelector(".site-header.header-hidden");
+  await page.evaluate(() => {
+    window.scrollTo({ top: 650, behavior: "instant" });
+  });
+  await page.waitForSelector(".site-header:not(.header-hidden)");
+  const toggle = page.locator(".nav-toggle");
+  await toggle.tap();
+  await page.waitForSelector("html.nav-locked");
+  await page.evaluate(() => {
+    window.scrollBy({ top: 120, behavior: "instant" });
+  });
+  await toggle.tap();
+  await page.waitForSelector("html:not(.nav-locked)");
+  assert.equal(await page.evaluate(() => window.scrollY), 650);
+});
+
 // SITO-98: un disegno si vede dal primo pixel che entra nello schermo. Fino al 14 dicembre 2026 un
 // disegno sotto il primo schermo aspettava nascosto (clip-path, opacity 0) finché non si poteva leggere
 // tutto: fermandosi a metà, su /europa domanda 2 con 440 px su 614 si vedevano 19 nomi e nessuna
@@ -1415,7 +1436,7 @@ for (const lang of ALL_LANGS) {
 // il paese produce in un anno (il PIL)»), e la riga subito sotto porta la sigla al vocabolario.
 check(run, "SITO-30", "/pressione-fiscale: la frase d'apertura spiega il PIL fra parentesi e la riga sotto lo collega al vocabolario", async ({ open }) => {
   const page = await open("/pressione-fiscale");
-  const copy = page.locator(".home-hero-copy", { has: page.locator(`a[href="/vocabolario#pil"]`) });
+  const copy = page.locator(".home-hero", { has: page.locator(`a[href="/vocabolario#pil"]`) });
   const lead = (await copy.locator(".home-lead").innerText()).replace(/\s+/g, " ");
   assert.match(lead, /che il paese produce in un anno \(il PIL\)/, `la glossa fra parentesi: «${lead.slice(0, 160)}»`);
   assert.equal((await copy.locator(`.home-source a[href="/vocabolario#pil"]`).innerText()).trim(), "PIL");

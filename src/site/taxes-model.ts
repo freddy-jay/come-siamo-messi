@@ -218,6 +218,8 @@ function totalsTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
   const { total } = figures;
   return {
     "tax-lead": leadSentence(t, words, figures),
+    "tax-phone-value": words.euros100(figures.ratio),
+    "tax-phone-context": t`È l’imposta ogni 100\u00a0€ di reddito dichiarato nel ${figures.taxYear}, calcolata sui totali nazionali.`,
     "tax-totals-note": t`Nelle dichiarazioni presentate nel ${figures.declarationYear} l’IRPEF netta è ${words.billions(total.netTax)}\u00a0miliardi di euro, su ${words.billions(total.incomeNetOfFlatTax)}\u00a0miliardi di reddito complessivo al netto della cedolare secca.`,
     "tax-totals-rounding":
       figures.classTaxSum === total.netTax

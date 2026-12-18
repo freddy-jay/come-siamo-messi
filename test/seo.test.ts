@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
 import { DATASET_PAGES, withDataset } from "../scripts/build-datasets.ts";
+import { LEADS, LEAD_CONTENTS, leadContext } from "../scripts/build-leads.ts";
+import { latestMedianRow, wealthHead } from "../src/site/wealth-model.ts";
+import { isWealthSnapshot } from "../src/site/types.ts";
 
 // Quello che Google legge di ogni pagina oltre all'indicizzazione (indexing.test.ts) e al JSON-LD
 // (structured-data.test.ts): un titolo e una descrizione propri per pagina e per lingua, uguali
@@ -129,6 +132,43 @@ void test("nessun link interno porta a una pagina o a un'ancora che non esiste",
   const idsByPage = new Map([...htmlByPage].map(([page, html]) => [page, idsOf(html)] as const));
   for (const [page, html] of htmlByPage) {
     assert.deepEqual(brokenLinks(page, html, files, idsByPage), [], `${page}: link interni rotti`);
+  }
+});
+
+void test("le anteprime delle pagine più lette riprendono le cifre dei rispettivi grafici", () => {
+  for (const lang of ["it", "en"] as const) {
+    const context = leadContext(lang);
+    const lead = (name: string): string => must(LEADS[name]?.(context), name);
+    const description = (page: string): string => must(LEAD_CONTENTS[`${page}-head-description`]?.(context), page);
+    assert.ok(lead("home-head-title").includes(lead("home-year")));
+    assert.ok(lead("labour-head-title").includes(lead("labour-level-it-value")));
+    assert.ok(description("debt").includes(lead("debt-interest-value")));
+    assert.ok(description("debt").includes(lead("debt-owner-preview")));
+    assert.ok(description("debt").includes(lead("debt-owner-share")));
+    assert.equal(lead("debt-owner-share"), lead("debt-holder-1-value").split(" · ")[0]);
+    assert.ok(lead("debt-owner-preview").includes(lead("debt-holder-1-name")));
+    assert.ok(description("sd").startsWith(lead("sd-lead")));
+    assert.ok(description("wealth").includes(lead("wealth-median-value")));
+    assert.ok(lead("savings-head-title").includes(lead("savings-deposits-all")));
+    const savings = description("savings");
+    assert.ok(savings.includes(lead("savings-group-b50-deposits")));
+    assert.ok(savings.includes(lead("savings-group-d10-deposits")));
+    assert.equal(savings.match(/€/g)?.length, 2, `${lang}: i due depositi sono citati una sola volta`);
+  }
+});
+
+void test("se manca la media, il risultato di ricerca della ricchezza mantiene solo la mediana dello stesso periodo", async () => {
+  const data: unknown = JSON.parse(await readText("public/data/wealth.json"));
+  assert.ok(isWealthSnapshot(data));
+  const row = must(latestMedianRow(data), "nessuna mediana");
+  const partial = { ...data, series: [{ ...row, meanWealth: null }] };
+  for (const lang of ["it", "en"] as const) {
+    const { t, locale } = leadContext(lang);
+    const head = must(wealthHead(t, locale, partial), "anteprima assente");
+    assert.ok(head.title.includes(String(row.year)));
+    assert.match(head.title, /\bmediano?\b/i);
+    assert.doesNotMatch(`${head.title} ${head.description}`, /\b(medio|media|mean|average)\b/i);
+    assert.equal(wealthHead(t, locale, { ...data, series: [] }), null);
   }
 });
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Italian public finance data made readable: State budget revenue and spending, public debt, taxes and household wealth. Only official sources: MEF, ISTAT, Eurostat, Banca d’Italia.">
+    <meta name="description" content="How does Italy allocate its budget and who holds its public debt? Compare your household’s net wealth with Banca d’Italia estimates.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en">
@@ -13,20 +13,20 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Italian State budget: €941.6bn of authorised spending, €186.9bn left to finance · Come siamo messi?" data-lead-content="home-head-title">
-    <meta property="og:description" content="Italian public finance data made readable: State budget revenue and spending, public debt, taxes and household wealth. Only official sources: MEF, ISTAT, Eurostat, Banca d’Italia.">
+    <meta property="og:title" content="Come siamo messi? Italy’s government budget for 2025" data-lead-content="home-head-title">
+    <meta property="og:description" content="How does Italy allocate its budget and who holds its public debt? Compare your household’s net wealth with Banca d’Italia estimates.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="home-head-title">Italian State budget: €941.6bn of authorised spending, €186.9bn left to finance · Come siamo messi?</title>
+    <title data-lead="home-head-title">Come siamo messi? Italy’s government budget for 2025</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=369">
+    <link rel="stylesheet" href="/styles.css?v=369">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -39,7 +39,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Come siamo messi?","alternateName":"comesiamomessi.it","url":"https://www.comesiamomessi.it/en","description":"Italian public finance data made readable: State budget revenue and spending, public debt, taxes and household wealth. Only official sources: MEF, ISTAT, Eurostat, Banca d’Italia.","inLanguage":"en"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Come siamo messi?","alternateName":"comesiamomessi.it","url":"https://www.comesiamomessi.it/en","description":"How does Italy allocate its budget and who holds its public debt? Compare your household’s net wealth with Banca d’Italia estimates.","inLanguage":"en"}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/en","logo":"https://www.comesiamomessi.it/logo.png"}</script>
   </head>
   <body>
@@ -72,8 +72,8 @@
       <section class="home-hero" id="conti">
         <div class="home-hero-copy">
           <h1>How are we doing?</h1>
+          <p class="phone-answer"><strong data-lead="home-phone-value">€186.9bn</strong> <span data-lead="home-phone-context">Left to finance in Italy’s 2025 State budget.</span></p>
           <p class="home-lead"><b data-lead="home-lead">In 2025 the State authorised €941.6bn of spending and expects €754.6bn of revenue: €186.9bn is left to finance.</b></p>
-          <p class="home-source">MEF, <span data-lead="home-year">2025</span> final accounts: <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecasts</a>, not payments. It is not the deficit in the news.</p>
         </div>
         <article class="analysis-card thread-card" id="da-finanziare" aria-labelledby="da-finanziare-title">
           <p class="thread-question">Question 1 of 4</p>
@@ -81,10 +81,11 @@
           <div class="chart-panel">
             <ol class="scale-bars is-share is-cover" data-reveal aria-label="On a scale from 0 to 100 euros: authorised spending, 100 euros, and below it expected revenue per 100 euros of spending; hatched, what revenue lacks to reach spending, left to finance">
               <li class="scale-bar is-base"><p class="scale-bar-head"><span class="scale-bar-name">Authorised spending</span> <span class="scale-bar-amount" data-lead="home-cover-spending">€941.6bn</span> <b class="scale-bar-value">€100</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:100%"></span></span></li>
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Expected revenue</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">€754.6bn</span> <b class="scale-bar-value" data-lead="home-gap-value">€80.1</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">€19.9 left to finance: €186.9bn</b></p></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Expected revenue</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">€754.6bn</span> <b class="scale-bar-value" data-lead="home-gap-value">€80.1</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">€19.9 left to finance</b></p></li>
             </ol>
-            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100&nbsp;€</span></p><p class="chart-axis-title">Euros per 100 euros of authorised spending</p></div>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>€100</span></p><p class="chart-axis-title">Euros per 100 euros of authorised spending</p></div>
           </div>
+          <div class="reading-links" data-reading="index"><a href="#dove-vanno">Where does the money go?<span aria-hidden="true">↓</span></a></div>
           <details class="flow-more" id="entrate-e-spese">
             <summary data-lead="home-flow-question">Which revenues add up, and how is spending divided?</summary>
             <div class="flow-body" data-flow-unit="hundred">
@@ -135,7 +136,7 @@
             </div>
           </details>
           <details class="card-details">
-            <summary>Details, method and source</summary>
+            <summary><span class="source-line"><span>Details, method and source</span> <span class="chart-source" data-lead="index-chart-source">MEF data</span></span></summary>
             <div class="card-details-body">
               <p data-lead="home-cover-detail">In 2025 authorised spending is €941.6bn and expected revenue €754.6bn: €186.9bn is left to finance, the difference. The filled part of the bar is revenue divided by spending, times 100: a portal calculation.</p>
               <p>This is not the deficit in the news: Eurostat computes that one for the whole general government sector, with different rules.</p>
@@ -147,7 +148,37 @@
             </div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">MEF, <span data-lead="home-year">2025</span> final accounts: <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecasts</a>, not payments. The deficit covers the whole of general government.</p>
+          <div class="reading-links is-related" data-reading="index"><a href="/en/previsto-e-speso">How much was actually paid?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
+
+      <nav class="cover-stories" aria-label="More topics">
+        <a href="/en/ricchezza"><svg aria-hidden="true" viewBox="0 0 126 108" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path fill="currentColor" d="M10 86Q2 79 13 36Q25 78 16 86M22 88Q15 81 24 55Q34 82 26 88M109 83Q104 78 111 49Q119 80 113 83"/>
+  <path d="M13 91V68m11 23V73m87 18V70M4 92h116M18 96h74m-65 4h13m11 0h51"/>
+  <path class="etch-paper" d="M31 91V48l19-23 15 22 40-1v45z"/>
+  <path class="etch-tint" d="M66 47h39v43H66z"/>
+  <path fill="currentColor" d="m25 50 24-30 45 1 17 29H64L49 28 30 50z"/>
+  <path class="etch-light" d="m55 24 15 22m-9-22 14 22m-8-22 14 22m-8-22 13 22m-7-22 13 22m-7-22 13 22m-6-22 12 22"/>
+  <path class="etch-paper" d="M77 29V14h10v24l-6-9zM75 11h14v5H75z"/>
+  <path fill="currentColor" d="M43 91V74a6 6 0 0 1 12 0v17zM39 53h6v9h-6zm14 0h6v9h-6zm20 3h7v10h-7zm16 0h7v10h-7zM73 74h7v10h-7zm16 0h7v10h-7z"/>
+  <circle cx="49" cy="43" r="3"/><path d="M32 65h31m4 5h37m-4-17v35M36 90h26m-29-3h7m-7-4h4"/> </svg><span><small>Wealth <span aria-hidden="true">→</span></small><strong>How much does an Italian household own?</strong></span></a>
+        <a href="/en/debito-pubblico"><svg aria-hidden="true" viewBox="0 0 126 108" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path class="etch-tint" d="M16 40h94v42H16z"/>
+  <path fill="currentColor" d="M12 35 62 9l51 26v4H12z"/>
+  <path class="etch-paper" d="m24 33 38-19 39 19z"/>
+  <circle cx="62" cy="26" r="4" fill="currentColor"/>
+  <path d="M11 42h103M17 45h92M14 80h97M11 84h104M8 88h110M4 92h118M15 96h58m9 0h26M38 100h51"/>
+  <g transform="translate(18 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(35 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(52 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(69 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(86 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g><g transform="translate(103 0)"><path class="etch-paper" d="M-3 46h7l1 33H-4z"/><path d="M-5 48H5M-5 77H5M0 51v24m3-24v24"/></g>
+  <path d="M19 23h8M4 28h18m80-6h8m-5 5h15M6 68v10m-3-6h6m108-22v10m-3-6h6"/></svg><span><small>Public debt <span aria-hidden="true">→</span></small><strong>How much debt do we have, and who holds it?</strong></span></a>
+        <a href="/en/le-mie-tasse"><svg aria-hidden="true" viewBox="0 0 126 108" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65"><path class="etch-tint" d="M19 37 39 9l56 13-1 66-61 8z"/>
+  <path class="etch-paper" d="M26 16h65v75l-6-4-6 4-7-4-7 4-7-4-7 4-6-4-6 4-7-4-6 4z"/>
+  <path d="M35 25h31m-31 4h22m-22 7h47M35 44h16m7 0h7m10 0h7M35 51h20m4 0h6m10 0h7M35 58h14m9 0h7m10 0h7M35 65h47m-47 5h16m-16 7h24"/>
+  <path fill="currentColor" d="M73 24h9v7h-9zM37 72h12v3H37z"/>
+  <circle class="etch-paper" cx="92" cy="71" r="24"/><circle class="etch-tint" cx="92" cy="71" r="20"/>
+  <path stroke-width="3.5" d="M100 61a12 12 0 1 0 0 20M79 68h17m-17 6h15"/>
+  <path d="M7 94h72m-56 4h43m4 0h34m-89-51v13m-5-7h10m85-30v12m-5-6h10"/></svg><span><small>My taxes <span aria-hidden="true">→</span></small><strong>How much IRPEF is reported relative to declared income?</strong></span></a>
+      </nav>
 
       <ol class="question-thread">
         <li class="thread-step" id="dove-vanno">
@@ -308,7 +339,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=369" }));
     </script>
     <!-- caricatore:fine -->
   </body>

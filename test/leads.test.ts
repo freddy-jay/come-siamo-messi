@@ -3,12 +3,29 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { LEADS, LEAD_CONTENTS, LEAD_HEIGHTS, LEAD_WIDTHS, leadContext, withLeads } from "../scripts/build-leads.ts";
 import { debtHoldersFigure, moneyFormatters } from "../src/site/leads.ts";
+import { isPensionsSnapshot } from "../src/site/types.ts";
 import { pageLanguage, sitePages } from "../scripts/build-preloads.ts";
 
 // Le frasi d'apertura scritte nell'HTML da scripts/build-leads.ts devono dire quello che dicono gli
 // snapshot di public/data/: dopo un npm run sync che cambia i numeri, questo test resta rosso
 // finché le pagine non sono riscritte (npm run build:leads) e committate.
 const readPage = (page: string): string => readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
+
+void test("lavoro: il numero di occupati usa l’ultimo anno italiano, anche se mancano i pensionati, e rimanda al CSV della stessa serie", () => {
+  const data: unknown = JSON.parse(readPage("data/pensions.json"));
+  assert.ok(isPensionsSnapshot(data));
+  const series = data.source.datasets.find(dataset => dataset.id === "employed");
+  assert.ok(series);
+  const last = data.countries.filter(row => row.geo === "IT" && row.employed !== null).sort((a, b) => b.year - a.year)[0];
+  assert.ok(last && last.employed !== null);
+  for (const page of ["lavoro.html", "en/lavoro.html"]) {
+    const html = readPage(page);
+    const count = last.employed.toLocaleString(leadContext(pageLanguage(page)).locale);
+    assert.ok(html.includes(`data-lead="labour-annual-count">${count}<`), page);
+    assert.ok(html.includes(`data-lead="labour-annual-year">${last.year}<`), page);
+    assert.ok(html.includes(`href="${series.apiUrl}"`), page);
+  }
+});
 
 void test("ogni frase d'apertura nell'HTML è quella che si ricava dallo snapshot", () => {
   let written = 0;

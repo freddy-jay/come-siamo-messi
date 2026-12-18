@@ -19,6 +19,7 @@ import type { Locator, Page } from "playwright";
 import {
   FIRST_SCREEN,
   HEIGHTS,
+  LANGS,
   check,
   firstScreen,
   normalizeText,
@@ -561,10 +562,10 @@ check(run, "DEB-04", "a 390 px il primo schermo ha h1 e frase, e prima della fra
   const page = await open(DEB_PATH, { width: 390, height: HEIGHTS[390] });
   const screen = await firstScreen(page);
   assert.equal(screen.h1, "Quanto debito abbiamo e chi lo possiede?");
-  const sentence = must(await page.locator("#debito-intro-answer").boundingBox(), "la frase");
+  const sentence = must(await page.locator(".phone-answer").boundingBox(), "la frase");
   assert.ok(sentence.y + sentence.height <= FIRST_SCREEN.height, "la frase sta nel primo schermo");
   const controlsBefore = await page.evaluate(() => {
-    const sentenceNode = document.getElementById("debito-intro-answer");
+    const sentenceNode = document.querySelector(".phone-answer");
     if (!sentenceNode) return -1;
     return [...document.querySelectorAll("main button, main select, main input")].filter(
       control => control.compareDocumentPosition(sentenceNode) & Node.DOCUMENT_POSITION_FOLLOWING
@@ -620,7 +621,7 @@ check(
     // d'apertura e sulla sua barra, non una terza volta nella scheda (revisione del 14 dicembre 2026).
     assert.equal(
       await textOf(card.locator('[data-lead="debt-stock-key"]')),
-      `Fine ${LATEST_DEBT.year}, euro di debito ogni 100${NBSP}euro di PIL. Il debito di tutti gli enti pubblici, non solo dello Stato.`
+      `Debito di tutti gli enti pubblici ogni 100\u00a0€ di PIL, fine ${LATEST_DEBT.year}.`
     );
     assert.equal(await card.locator(".playground-answer").count(), 0, "la cifra non si ripete nella scheda");
     assert.equal(await textOf(card.locator('[data-lead="debt-ratio-it-value"]')), euros(LATEST_DEBT.gdpShare));
@@ -1037,6 +1038,8 @@ check(
     assert.ok(screen.h1InFirstScreen && screen.answerInFirstScreen, "titolo e frase nella prima schermata");
     const card = page.locator("#da-finanziare");
     assert.equal(await textOf(card.locator(".thread-question")), "Domanda 1 di 4");
+    assert.equal(await textOf(page.locator('[data-lead="home-phone-context"]')), `Da finanziare nel bilancio dello Stato per il ${HOME_ROW.year}.`);
+    assert.equal(await textOf(page.locator('[data-lead="home-phone-value"]')), normalizeText(billions(HOME_GAP)));
     const value = card.locator('[data-lead="home-gap-value"]');
     const figure = must(await value.boundingBox(), "la cifra della risposta");
     assert.ok(figure.y + figure.height <= HOME_PHONE.height, `la cifra finisce a ${Math.round(figure.y + figure.height)} px`);
@@ -1049,10 +1052,7 @@ check(
     );
     assertShareBar(bars[0], 100, "spese");
     assertShareBar(bars[1], HOME_SHARE, "entrate su spese");
-    assert.equal(
-      await textOf(card.locator('[data-lead="home-cover-rest"]')),
-      `${num(shareParts(HOME_SHARE).rest, 1)}${NBSP}€ da finanziare: ${bn(HOME_GAP)}${NBSP}mld${NBSP}€`
-    );
+    assert.equal(await textOf(card.locator('[data-lead="home-cover-rest"]')), `${num(shareParts(HOME_SHARE).rest, 1)}${NBSP}€ da finanziare`);
     assert.equal(await textOf(card.locator('[data-lead="home-cover-spending"]')), `${bn(HOME_SPENDING)}${NBSP}mld${NBSP}€`);
     assert.equal(await textOf(card.locator('[data-lead="home-cover-revenue"]')), `${bn(HOME_REVENUE)}${NBSP}mld${NBSP}€`);
     // Il rimando alle altre pagine del percorso viene dopo la quarta domanda, non dentro la prima.
@@ -1337,6 +1337,23 @@ for (const lang of ["it", "en"] as const) {
       for (const key of ["scene", "anno", "voce"]) assert.equal(url.searchParams.has(key), false);
     }
   );
+}
+
+for (const lang of LANGS) {
+  check(run, "HOME-50", `sul telefono la nota del salto e l'anno scelto si leggono separatamente (${lang})`, async ({ open }) => {
+    const page = await open("/", { ...HOME_PHONE, lang, width: 320 });
+    const labels = page.locator("#home-history-chart svg text");
+    const note = await labels
+      .filter({ hasText: /^\d{4}:/ })
+      .first()
+      .boundingBox();
+    const year = await labels
+      .filter({ hasText: /^\d{4} ·/ })
+      .first()
+      .boundingBox();
+    assert.ok(note && year);
+    assert.ok(note.x + note.width + 4 <= year.x || note.y + note.height + 4 <= year.y || year.y + year.height + 4 <= note.y);
+  });
 }
 
 check(run, "HOME-32", "sul grafico della scheda scura trascinare da un anno a un altro apre il confronto, Esc lo chiude", async ({ open }) => {

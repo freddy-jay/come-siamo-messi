@@ -13,17 +13,17 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_GB">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="How much IRPEF on declared income? From €6.7 to €34.2 per €100 of income · Come siamo messi?" data-lead-content="tax-head-title">
+    <meta property="og:title" content="Italian income tax (IRPEF) by income group" data-lead-content="tax-head-title">
     <meta property="og:description" content="In 2024, out of 100 euros of reported income, 18.7 are income tax (IRPEF). MEF Dipartimento delle Finanze data." data-lead-content="tax-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/le-mie-tasse">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="tax-head-title">How much IRPEF on declared income? From €6.7 to €34.2 per €100 of income · Come siamo messi?</title>
+    <title data-lead="tax-head-title">Italian income tax (IRPEF) by income group</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=369">
+    <link rel="stylesheet" href="/styles.css?v=369">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/irpef.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -55,8 +55,8 @@
            osservati MEF, non il simulatore a scaglioni. -->
       <section class="home-hero" id="mie-tasse">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> MEF · Dipartimento delle Finanze, income tax returns</p>
           <h1 id="tasse-title">How much IRPEF is reported relative to declared income?</h1>
+          <p class="phone-answer"><strong data-lead="tax-phone-value">€18.7</strong> <span data-lead="tax-phone-context">This is the tax per €100 of income reported for 2024, calculated from national totals.</span></p>
           <p class="home-lead"><b id="tasse-intro-answer" data-lead="tax-lead">In 2024, out of 100 euros of reported income, 18.7 are income tax (IRPEF).</b></p>
         </div>
         <article class="analysis-card thread-card" id="classe" aria-labelledby="tasse-title">
@@ -68,11 +68,15 @@
             </ol>
             <p class="crowd-note">IRPEF is the personal income tax. Here it is total tax divided by total income: it is not what each person pays.</p>
           </div>
+          <div class="reading-links" data-reading="le-mie-tasse"><a href="#fascia" data-tool>Find your income tax band<span aria-hidden="true">↓</span></a></div>
           <details class="card-details" id="classe-dettagli">
-            <summary>Details, method and source</summary>
+            <summary><span class="source-line"><span>Details, method and source</span> <span class="chart-source" data-lead="le-mie-tasse-chart-source">MEF data</span></span></summary>
             <div class="card-details-body"><p data-lead="tax-totals-note">In the returns filed in 2025 net IRPEF is 197.4 billion euros, on 1,052.9 billion of total income excluding rents taxed separately.</p><p>Portal calculation: «Imposta netta» (net tax) divided by «Reddito complessivo al netto della cedolare secca» (total income excluding rents taxed separately), times 100, on the official MEF TOTALE row; CSV amounts are in thousands of euros. It is a ratio of totals, not the average of taxpayers’ rates and not the percentage each person owes. The denominator leaves out rents under the flat tax, which are taxed separately; income from the LM form (flat-rate and simplified regimes) is not included. The filled squares are rounded to the unit.</p><p>Net <a class="term-link" href="/en/vocabolario#irpef">IRPEF</a> is what remains after tax credits and allowances, as reported in the returns: it is not the revenue collected by the State. This page follows one tax and does not calculate anyone’s taxes. Income tax return statistics from the MEF Dipartimento delle Finanze: they count taxpayers, that is people who reported an income to the tax office, not all residents. A source separate from the BDAP catalogue.</p><p data-lead="tax-totals-rounding">The net tax of the 34 classes adds up to 197,394,108 thousand euros, 3 thousand less than the official total: the MEF rounds every amount to the thousand. The portal uses the official total and does not adjust any class.</p><div data-irpef-table="totals"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">IRPEF calculation by income class: original CSV&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">The same table on the MEF website&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf" target="_blank" rel="noreferrer">MEF definitions and analysis (PDF)&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <div class="reading-links is-related" data-reading="le-mie-tasse"><a href="/en/viaggio-di-un-euro">What can €100 of labour costs buy?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -129,6 +133,7 @@
           <article class="analysis-card step-card" aria-labelledby="fascia-title">
             <form id="tax-search" class="income-search" aria-busy="true">
               <label for="tax-search-amount" class="field-box"><span>Income reported in a year</span><div class="field-number"><input id="tax-search-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="tax-search-result" disabled><b>€</b></div></label>
+              <div class="amount-examples"><span>Examples</span><button type="button" value="25,000" disabled>€25,000</button><button type="button" value="50,000" disabled>€50,000</button><button type="button" value="" disabled>Clear</button></div>
             </form>
             <div id="tax-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Type an annual income, zero or negative too. It stays on this page: it is not sent or saved.</p></div>
             <details class="card-details">
@@ -149,6 +154,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/amount-input.js",
         "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
@@ -188,7 +194,7 @@
         "/types.js",
         "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=369" }));
     </script>
     <!-- caricatore:fine -->
   </body>

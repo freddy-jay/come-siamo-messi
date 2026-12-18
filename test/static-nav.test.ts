@@ -220,3 +220,44 @@ void test("il selettore di lingua porta alla home inglese come /en, senza barra 
         `${file}: link alla home inglese con la barra finale`
       );
 });
+
+void test("dopo la risposta ogni pagina del menu collega una delle sue domande e una pagina affine nella stessa lingua", async () => {
+  const pages = discoveryLinks().map(link => (link.href.startsWith("/#") ? "index" : link.href.slice(1)));
+  for (const prefix of ["", "en/"]) {
+    for (const page of pages) {
+      const html = await readFile(new URL(`../public/${prefix}${page}.html`, import.meta.url), "utf8");
+      const links = must(/<div class="reading-links" data-reading="([^"]+)">([\s\S]*?)<\/div>/.exec(html), page);
+      assert.equal(links[1], page);
+      const more = must(/<div class="reading-links is-related" data-reading="([^"]+)">([\s\S]*?)<\/div>/.exec(html), page);
+      assert.equal(more[1], page);
+      const actions = [...(links[0] + more[0]).matchAll(/<a href="([^"]+)"( data-tool)?>([^<]+)/g)];
+      assert.equal(actions.length, 2);
+      const tool = ["ricchezza", "redditi", "le-mie-tasse", "regioni"].includes(page);
+      assert.equal(Boolean(actions[0]?.[2]), tool, page);
+      assert.ok(!actions[1]?.[2], page);
+      for (const action of actions.slice(tool ? 1 : 0)) assert.match(must(action[3], page), /\?$/, page);
+      const step = must(actions[0]?.[1], page);
+      assert.ok(step.startsWith("#") && html.includes(`class="thread-step" id="${step.slice(1)}"`), page);
+      const related = must(actions[1]?.[1], page).split("#")[0];
+      assert.ok(
+        pages.some(slug => slug !== page && related === `/${prefix}${slug}`),
+        page
+      );
+      const answer = must(
+        /<p class="phone-answer"><strong data-lead="([\w-]+)-phone-value">[^<>]+<\/strong> <span data-lead="\1-phone-context">[^<>]+<\/span><\/p>/.exec(html),
+        page
+      );
+      const chart = html.indexOf('class="chart-panel"', answer.index);
+      const source = must(/<span class="chart-source" data-lead="[\w-]+-chart-source">[^<]+<\/span>/.exec(html), page);
+      assert.ok(answer.index < chart && chart < links.index && links.index < source.index && source.index < more.index, page);
+      assert.ok(more.index < html.indexOf('class="question-thread"'), page);
+      if (page === "index") {
+        const strip = must(/<nav class="cover-stories"[\s\S]*?<\/nav>/.exec(html)?.[0], page);
+        assert.deepEqual(
+          [...strip.matchAll(/<a href="([^"]+)">/g)].map(match => match[1]),
+          ["ricchezza", "debito-pubblico", "le-mie-tasse"].map(slug => `/${prefix}${slug}`)
+        );
+      }
+    }
+  }
+});

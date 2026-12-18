@@ -26,6 +26,8 @@
 // content="…" seguito da data-lead-content="<nome>", scritto dalla voce di LEAD_CONTENTS.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { withCoverStories } from "./cover-stories.ts";
+import { readingLinks } from "../src/site/reading-links.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { journeyClasses, journeyHeights, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
 import {
@@ -38,7 +40,7 @@ import {
   spendingPerResident,
   translator
 } from "../src/site/leads.ts";
-import { escapeHtml } from "../src/site/text.ts";
+import { escapeHtml, numberFormat } from "../src/site/text.ts";
 import {
   type ComeVaSnapshot,
   type EuroJourneySnapshot,
@@ -272,12 +274,22 @@ const HEADS: Readonly<Record<string, Lead>> = {
 export const LEAD_CONTENTS: Readonly<Record<string, Lead>> = HEADS;
 
 export const LEADS: Readonly<Record<string, Lead>> = {
+  ...Object.fromEntries(
+    Object.keys(readingLinks(translator({}))).map(page => [`${page}-chart-source`, ({ t }: LeadContext) => readingLinks(t)[page]?.source ?? null])
+  ),
   // Il <title> delle pagine che scrivono il loro risultato di ricerca (la descrizione sta in LEAD_CONTENTS).
   ...Object.fromEntries(Object.entries(HEADS).filter(([name]) => name.endsWith("-head-title"))),
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
   // /lavoro sul modello A2, come /crescita: stesso snapshot, frasi e larghezze da src/site/labour-model.ts.
   ...comeVaLeads(labourTexts),
+  // Il numero di occupati è una serie annuale distinta dal tasso trimestrale. Lo scriviamo
+  // solo qui, senza scaricare le pensioni nel browser né aspettare l'anno dei pensionati.
+  ...pensionsLeads((_t, locale, data) => {
+    const row = [...data.workersAndPensioners].reverse().find(item => item.employed !== null);
+    if (!row || row.employed === null) return null;
+    return { "labour-annual-year": String(row.year), "labour-annual-count": numberFormat(locale).format(row.employed) };
+  }),
   // /pressione-fiscale sul modello A2, come /crescita: frasi, cifre e schede dei governi da
   // src/site/tax-burden-model.ts.
   ...comeVaLeads(taxBurdenTexts),
@@ -465,7 +477,18 @@ export function withLeads(html: string, lang: PageLanguage): string {
   const contentDeclared = classed.split("data-lead-content=").length - 1;
   if (contentDeclared !== contents)
     throw new ScriptError(`${contentDeclared - contents} data-lead-content senza content="…" subito prima: il contenuto non si può scrivere`);
-  return headed;
+  const paths = readingLinks(context.t);
+  return withCoverStories(headed).replace(
+    /(<div class="reading-links( is-related)?" data-reading="([\w-]+)">)[\s\S]*?<\/div>/g,
+    (_match, open: string, related: string | undefined, page: string) => {
+      const path = paths[page];
+      if (path === undefined) throw new ScriptError(`Percorso di lettura sconosciuto: ${page}`);
+      const { href, label } = related ? path.related : path.step;
+      const tool = !related && path.step.tool ? " data-tool" : "";
+      const local = lang === "en" && href.startsWith("/") ? `/en${href}` : href;
+      return `${open}<a href="${escapeHtml(local)}"${tool}>${escapeHtml(label)}<span aria-hidden="true">${related ? "→" : "↓"}</span></a></div>`;
+    }
+  );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

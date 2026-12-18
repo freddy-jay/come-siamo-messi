@@ -349,6 +349,8 @@ export function inequalityTexts(t: Translate, locale: string, data: InequalitySn
   if (lead === null || ratio === null || history === null || shares === null || poverty === null) return null;
   return {
     "ineq-lead": lead,
+    "ineq-phone-value": words.ratio(ratio.italy.value),
+    "ineq-phone-context": t`In Italia nel ${ratio.year - 1} il 20% più ricco ha ricevuto questa cifra per ogni euro del 20% più povero.`,
     ...ratioTexts(t, locale, words, ratio),
     ...historyTexts(t, words, history),
     ...sharesTexts(t, words, shares),

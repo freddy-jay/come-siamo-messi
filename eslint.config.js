@@ -8,7 +8,7 @@ import importPlugin from "eslint-plugin-import";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["public/**", "dist/**", "node_modules/**", "docs/**", "marketing/**"] },
+  { ignores: ["public/**", "dist/**", "node_modules/**", "docs/**", "marketing/**", ".arena/**"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

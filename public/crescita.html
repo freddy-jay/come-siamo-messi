@@ -13,19 +13,19 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Cresciamo quanto gli altri? PIL reale +14,6% in Italia, +44,7% nell’UE-27 · Come siamo messi?" data-lead-content="growth-head-title">
+    <meta property="og:title" content="Crescita del PIL reale in Italia e nell’Unione europea" data-lead-content="growth-head-title">
     <meta property="og:description" content="Dal 2000 al 2026 quello che l’Italia produce in un anno (il PIL) è cresciuto del 14,6%, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) del 44,7%. Dati Eurostat, variazioni calcolate dal portale." data-lead-content="growth-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/crescita">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta name="twitter:card" content="summary_large_image">
-    <title data-lead="growth-head-title">Cresciamo quanto gli altri? PIL reale +14,6% in Italia, +44,7% nell’UE-27 · Come siamo messi?</title>
+    <title data-lead="growth-head-title">Crescita del PIL reale in Italia e nell’Unione europea</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=352">
-    <link rel="stylesheet" href="/styles.css?v=352">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=369">
+    <link rel="stylesheet" href="/styles.css?v=369">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -75,10 +75,9 @@
            src/site/growth-page.ts. -->
       <section class="home-hero" id="crescita">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat, l’ufficio statistico europeo</p>
           <h1 id="crescita-title">Cresciamo quanto<br>gli altri?</h1>
+          <p class="phone-answer"><strong data-lead="growth-phone-value">+14,6%</strong> <span data-lead="growth-phone-context">Così è cambiato quanto produce l’Italia dal 2000 al 2026, tolti gli aumenti dei prezzi.</span></p>
           <p class="home-lead"><b id="crescita-intro-answer" data-lead="growth-lead">Dal 2000 al 2026 quello che l’Italia produce in un anno (il PIL) è cresciuto del 14,6%, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) del 44,7%.</b></p>
-          <p class="home-source">È la crescita di tutto il paese, non per abitante.</p>
         </div>
         <article class="analysis-card thread-card" id="italia-ue" aria-labelledby="crescita-title">
           <p class="thread-question">Domanda 1 di 4</p>
@@ -89,11 +88,16 @@
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="growth-pair-scale-mid">25</span><span data-lead="growth-pair-scale-high">50%</span></p><p class="chart-axis-title" data-lead="growth-pair-axis">Crescita fra gennaio-marzo 2000 e aprile-giugno 2026, tolti gli aumenti dei prezzi</p></div>
           </div>
+          <div class="reading-links" data-reading="crescita"><a href="#governi">Come cambia il PIL da un governo all’altro?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
-            <summary>Dettagli, metodo e fonte</summary>
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="crescita-chart-source">Dati Eurostat</span></span></summary>
             <div class="card-details-body"><p>Eurostat, namq_10_gdp: PIL in volume, detto anche PIL reale: è contato a prezzi fermi, senza gli aumenti dei prezzi (valori concatenati, indice 2015 = 100), corretto per la stagione e per i giorni lavorativi. Il portale prende il primo e l’ultimo trimestre che l’Italia e l’UE-27 hanno tutti e due e calcola la variazione: l’ultimo valore diviso per il primo, meno uno. <span data-lead="growth-pair-quarters">I trimestri confrontati sono gennaio-marzo 2000 e aprile-giugno 2026.</span></p><p>Le due barre partono da zero e sono lunghe quanto le due crescite, sulla stessa scala. <span data-lead="growth-pair-missing"></span> È la crescita totale dei due PIL, non quella per abitante. L’UE sono i 27 Stati di oggi (UE-27), anche per gli anni in cui l’Unione ne contava meno.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table" target="_blank" rel="noreferrer">Eurostat, namq_10_gdp&nbsp;↗</a></p></div>
           </details>
         </article>
+        <div class="reading-notes">
+          <p class="home-source">È la crescita di tutto il paese, non per abitante.</p>
+          <div class="reading-links is-related" data-reading="crescita"><a href="/lavoro">Quante persone lavorano in Italia?<span aria-hidden="true">→</span></a></div>
+        </div>
       </section>
 
       <ol class="question-thread">
@@ -213,7 +217,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=352" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=369" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -25,6 +25,7 @@
 !/public/i18n/
 !/public/vendor/
 !/public/404.html
+!/public/amount-input.js
 !/public/app/budget.js
 !/public/app/catalog.js
 !/public/app/chart-controls.js
