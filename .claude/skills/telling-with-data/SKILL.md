@@ -8,7 +8,7 @@ description: Use when adding or changing a page, a question card, a chart or rea
 Owner's rule, 12 December 2026, for all work on the site and not for one task: too much text,
 the data should speak for itself, the page should guide the reader, and bars are not the only
 chart. On 14 December 2026 every data page and the home were rebuilt on it («Il dato parla da
-sé», PR 90). `AGENTS.md`, principle 11, is the short form; this is the working detail. Data
+sé», PR 90). `CLAUDE.md`, principle 11, is the short form; this is the working detail. Data
 honesty (principles 2 and 3) always wins: a caveat the reader needs to avoid a wrong
 conclusion stays visible, in few words.
 
@@ -97,7 +97,7 @@ Rules that go with the table:
 
 A new or changed drawing is read blind before it ships:
 
-1. Seven readers, run as agents that do **not** receive `CLAUDE.md`, `AGENTS.md` or this skill
+1. Seven readers, run as agents that do **not** receive `CLAUDE.md` or this skill
    (readers who could read them overstated the counts before 14 December 2026).
 2. Each gets only the 390 px screenshot of the card (or of the whole page, for the story) and
    is asked what the drawing says, which figure answers the question, and whether they

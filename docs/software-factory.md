@@ -22,12 +22,12 @@ agent automations") and the docs at code.claude.com.
 
 Everything above the merge row may run without anyone watching. The merge row is the only
 human gate, because Vercel deploys `main` to www.comesiamomessi.it. Changes to the rules
-themselves (`CLAUDE.md`, `AGENTS.md`, `REVIEW.md`, `.claude/`, `.github/`, `vercel.json`) are
+themselves (`CLAUDE.md`, `REVIEW.md`, `.claude/`, `.github/`, `vercel.json`) are
 always written by a PR the owner reads, never by the watch.
 
 ## The pieces
 
-- **`CLAUDE.md` / `AGENTS.md`**: conventions and architecture, read by every session.
+- **`CLAUDE.md`**: principles, conventions and architecture, read by every session.
 - **`.claude/skills/`**: one skill per check, run in order by `preparing-a-merge`;
   `writing-site-typescript` before editing code; `steward` holds the house rules for keeping
   a PR ready to land (not user-invocable).

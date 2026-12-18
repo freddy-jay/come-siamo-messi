@@ -43,7 +43,7 @@ the newer acquisition, then `npm run build:leads` and commit the HTML it rewrite
 
 Fix Important findings in their own `fix(<area>): …` commit. A finding that does not hold
 gets a reply with the evidence. A redesign, a new data source, a change to a page's question
-or anything touching `.github/`, `vercel.json`, `CLAUDE.md`, `AGENTS.md`, `REVIEW.md` or
+or anything touching `.github/`, `vercel.json`, `CLAUDE.md`, `REVIEW.md` or
 `.claude/` is escalated to the owner, not fixed by the watch.
 
 ## Dependency PRs

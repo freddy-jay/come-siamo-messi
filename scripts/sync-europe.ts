@@ -122,7 +122,7 @@ function mustStringRecord(value: unknown, what: string): Readonly<Record<string,
   return value;
 }
 
-// L'allowlist di Eurostat per tutto il portale: la regola 2 di AGENTS.md la chiama il
+// L'allowlist di Eurostat per tutto il portale: la regola 2 di CLAUDE.md la chiama il
 // meccanismo che tiene fuori le fonti non ufficiali, quindi ne esiste una sola e ogni
 // stretta scritta qui vale anche per sync-come-va.ts, che la importa.
 export interface OfficialEurostatUrlOptions {

@@ -44,7 +44,7 @@ export interface NavSource {
 // il menu a gruppi dell'header, l'elenco delle pagine nel piè di pagina, le schede del
 // griglie di domande e i controlli dei test (menu statico, sitemap, manifest di
 // pubblicazione). Aggiungere una pagina = aggiungere una voce qui, poi allineare i file
-// elencati in AGENTS.md.
+// elencati in CLAUDE.md («Adding a page»).
 // Le pagine contengono solo <header class="site-header" data-source="…"> con il menu
 // statico per i crawler: app.js lo riscrive.
 export const NAV_GROUPS = [

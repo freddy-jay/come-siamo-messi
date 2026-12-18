@@ -42,7 +42,7 @@ miliardi). Sono previsioni definitive, non incassi né pagamenti.
   dati dei lettori nel repository: solo le risposte, anonime, nella tabella in fondo.
 - **Tempo**: si misura dal momento in cui il disegno è sullo schermo alla risposta detta, per ogni
   domanda.
-- Se i lettori sono agenti, non ricevono `CLAUDE.md`, `AGENTS.md` né questo file (vedi CLAUDE.md, «How
+- Se i lettori sono agenti, non ricevono `CLAUDE.md` né questo file (vedi CLAUDE.md, «How
   much the reading counts are worth»): ricevono la schermata e le domande, nient'altro.
 
 ## Le domande
