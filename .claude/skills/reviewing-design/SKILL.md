@@ -71,7 +71,7 @@ majors block the merge.
    series at least as much as the light one). Report the smallest distance it prints.
 10. Measure the opener on every page the PR touches and on two pages it does not touch, for
     comparison: `npm run misura:pagina -- --port 4173 --pages <pages>` prints the h1, its top
-    edge in px, whether it is visible, the eyebrow above it (with or without the dash), the first sentence and the controls on the first
+    edge in px, whether it is visible and first, the source of the first chart, the first sentence and the controls on the first
     screen (rule A5). The «avviso»
     lines of `verifica:visiva` about space above the h1 and between sections belong here too.
 11. Go through the rubric below page by page, first screen at 390×844 and 1280×800 first.
@@ -96,13 +96,14 @@ written as `/pensioni`: Git Bash rewrites them into disk paths otherwise.
 3. Nothing looks unfinished: no empty band, no placeholder text, no flash of unstyled fonts,
    no layout shift as data arrives (CLS above 0.05 is a finding).
 4. One clear next step (a question to tap), not five competing ones.
-5. Every page opens with the design system’s PageOpener: the eyebrow (the 22×2 px `primary`
-   dash, then «fonte · ambito» in eyebrow-text, 14 px, 700, `muted`), then the h1 that is the
-   question in `display`, then the lead with the real number, its answer clause in bold. A page
-   without the eyebrow, or with a non-standard one (no dash, another text style, the eyebrow inside
-   a card instead of the opener), is a finding. The home is the declared exception (its opener is
-   the carousel), but it must have a visible h1. `misura:pagina` prints «h1 visibile» and
-   «occhiello sopra l’h1» (present or absent, with or without the dash, the text size and weight).
+5. Every page opens with the h1 that is the question in `display`, as the first element of the
+   opener (no eyebrow above it since PR 110, December 2026), then the lead with the real number,
+   its answer clause in bold; under 768px a data page shows the short answer (`.phone-answer`:
+   the figure, then one sentence with its year) in place of the lead. On a data page the source
+   is named in the summary of the first card's «Dettagli, metodo e fonte» (`.chart-source`,
+   14 px 400, `muted`, no forced capitals), visible with the details closed. An h1 that is not
+   first, a source missing from that summary or set in another text style is a finding. The home
+   follows the same rule. `misura:pagina` prints «h1 visibile» and «fonte del primo grafico».
    The h1’s top edge is the same on every page («h1 dall’alto della pagina»; more than 8 px apart
    is a finding).
 
