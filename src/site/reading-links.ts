@@ -42,7 +42,7 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
     },
     "le-mie-tasse": {
       source: t`Dati MEF`,
-      step: { href: "#fascia", label: t`Trova la tua fascia IRPEF`, tool: true },
+      step: { href: "#fascia", label: t`Confronta l’IRPEF per reddito`, tool: true },
       related: { href: "/viaggio-di-un-euro", label: t`Quanto resta di 100\u00a0€ di costo del lavoro?` }
     },
     regioni: {

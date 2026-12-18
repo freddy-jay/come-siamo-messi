@@ -28,7 +28,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto resta senza casa e mutuo?": "What’s left without the home and mortgage?",
   "Dove si colloca il tuo patrimonio?": "How does your household’s wealth compare?",
   "Quanto dichiarano gli italiani?": "How much income do Italians report?",
-  "Trova la tua fascia IRPEF": "Find your income tax band",
+  "Confronta l’IRPEF per reddito": "Compare income tax by income group",
   "Quanto resta di 100\u00a0€ di costo del lavoro?": "What can €100 of labour costs buy?",
   "Scegli il tuo territorio": "Choose your area",
   "Quanto spende l’Italia rispetto all’UE?": "How does Italy’s spending compare with the EU?",
