@@ -82,11 +82,11 @@ npm run check      # build, tipi, lint, formato e test: lo stesso controllo dell
 npm run sync       # riscarica tutti i dati dalle fonti ufficiali
 ```
 
-HTML statico, TypeScript stretto compilato da `tsc` (l’unico passo di build), Apache ECharts in un solo file. Il sito non importa pacchetti npm. La mappa del codice è in [`CLAUDE.md`](CLAUDE.md), i principi in [`AGENTS.md`](AGENTS.md).
+HTML statico, TypeScript stretto compilato da `tsc` (l’unico passo di build), Apache ECharts in un solo file. Il sito non importa pacchetti npm. Principi, mappa del codice e regole di lavoro sono in [`CLAUDE.md`](CLAUDE.md).
 
 ## Contribuire
 
-Segnalazioni e pull request sono benvenute. Il progetto è curato da una sola persona: ogni proposta viene letta, con i suoi tempi, e non tutte saranno accolte. Per una pagina o un’analisi nuova conviene aprire prima una issue e leggere [`AGENTS.md`](AGENTS.md) e [`analyses.md`](analyses.md). Una falla di sicurezza si segnala in privato: [`SECURITY.md`](SECURITY.md).
+Segnalazioni e pull request sono benvenute. Il progetto è curato da una sola persona: ogni proposta viene letta, con i suoi tempi, e non tutte saranno accolte. Per una pagina o un’analisi nuova conviene aprire prima una issue e leggere i principi in [`CLAUDE.md`](CLAUDE.md) e [`docs/analyses.md`](docs/analyses.md). Una falla di sicurezza si segnala in privato: [`SECURITY.md`](.github/SECURITY.md).
 
 ## Licenza
 

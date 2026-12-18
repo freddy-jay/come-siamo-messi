@@ -37,7 +37,7 @@ function sizeFor(width: number): { readonly width: number; readonly height: numb
 type OpenFn = (path: string, options?: Parameters<typeof openPage>[2]) => Promise<Page>;
 
 // Le classi fiscali sono nomi ufficiali: «minore di -1.000» resta uguale nelle
-// due lingue (AGENTS.md p.8). Si escludono solo i nomi esatti letti dagli snapshot;
+// due lingue (CLAUDE.md p.8). Si escludono solo i nomi esatti letti dagli snapshot;
 // i numeri che il portale scrive attorno a quei nomi restano tutti sotto controllo.
 const incomeSource: unknown = JSON.parse(await readFile(new URL("../../public/data/income.json", import.meta.url), "utf8"));
 const irpefSource: unknown = JSON.parse(await readFile(new URL("../../public/data/irpef.json", import.meta.url), "utf8"));

@@ -2,7 +2,7 @@
 
 Questo documento dice che cosa vede e che cosa succede a chi legge «Come siamo messi?» dopo l'unione delle dieci pull request aperte il 30 settembre 2026: #31, #35, #36, #39, #40, #38, #37, #30, #33, #34. È l'oracolo della suite Playwright che attraversa il sito a clic: ogni controllo ha un codice (per esempio `PEN-07`) che un test può citare.
 
-Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scritte, in quest'ordine: le descrizioni delle dieci PR, il brief dei costruttori con il test del cittadino, la revisione della PR #24, `AGENTS.md` e `CLAUDE.md`, il README del design system. Il codice è stato letto solo per dare ai test un appiglio (i selettori).
+Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scritte, in quest'ordine: le descrizioni delle dieci PR, il brief dei costruttori con il test del cittadino, la revisione della PR #24, `CLAUDE.md` (i principi stavano allora in `AGENTS.md`), il README del design system. Il codice è stato letto solo per dare ai test un appiglio (i selettori).
 
 ## Come si legge
 
@@ -11,7 +11,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
   - `[#39]`: la descrizione della PR; `[#35 c.8]`: l'ottavo commit elencato nella descrizione della PR;
   - `[brief]`: il brief dei costruttori (il test del cittadino è `[brief 1]`…`[brief 5]`);
   - `[rev. #24]`: la revisione della PR #24;
-  - `[AGENTS.md p.3]`: il principio 3 di `AGENTS.md`; `[CLAUDE.md]`; `[README DS]`: il README del design system;
+  - `[CLAUDE.md p.3]`: il principio 3 di `CLAUDE.md`, «Principles»; `[CLAUDE.md]`; `[README DS]`: il README del design system;
   - `[main #23]`: comportamento già in `main`, arrivato con quella PR;
   - `[integrazione 0faf054]`: correzione fatta sul ramo d'integrazione `claude/integrazione-2026-09-30` mentre le PR vi entravano;
   - `[richiesta]`: chiesto esplicitamente per questa suite;
@@ -53,14 +53,14 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ### Apertura
 
-- **SITO-01.** Aprire ogni pagina del menu a 390×844 → nella prima schermata l'`h1` visibile è la domanda del menu, parola per parola, e sotto c'è la frase-risposta con almeno una cifra vera dello snapshot; tutte e due prima di qualunque comando [brief 1; AGENTS.md p.1; #35; #39; #40; #38; #37; richiesta]. ECCEZIONI DICHIARATE: /catalogo e /vocabolario (non sono nel menu: CAT-01, VOC-01).
+- **SITO-01.** Aprire ogni pagina del menu a 390×844 → nella prima schermata l'`h1` visibile è la domanda del menu, parola per parola, e sotto c'è la frase-risposta con almeno una cifra vera dello snapshot; tutte e due prima di qualunque comando [brief 1; CLAUDE.md p.1; #35; #39; #40; #38; #37; richiesta]. ECCEZIONI DICHIARATE: /catalogo e /vocabolario (non sono nel menu: CAT-01, VOC-01).
 - **SITO-02.** Stessa apertura su `/en/<pagina>` → l'`h1` è la traduzione inglese della domanda del menu, con lo stesso confronto [#35; #39; #40; #38; #37].
-- **SITO-03.** Cambiare nello snapshot il valore che la frase-risposta cita (vedi «Metodo suggerito») → la frase mostra il valore nuovo: la scrive il codice, non l'HTML [brief 1; AGENTS.md p.1].
-- **SITO-04.** Leggere la frase-risposta di ogni pagina → dice un fatto con la cifra, non promette: mai «Qui puoi vedere», «qui potrai esplorare», «Qui vedi come», «scopri», «esplora» [AGENTS.md p.1 e p.4; #38; #39]. Il divieto riguarda le promesse: una frase che dà i conteggi, come quella di /vocabolario («Qui trovi le 23 parole…», VOC-02), passa [#33].
-- **SITO-05.** Aprire ogni pagina a 390, 820 e 1280 px, tema chiaro e scuro, italiano e inglese → nessuno scorrimento orizzontale, al caricamento e con tutti i `details` aperti [AGENTS.md p.5; #31; #30].
+- **SITO-03.** Cambiare nello snapshot il valore che la frase-risposta cita (vedi «Metodo suggerito») → la frase mostra il valore nuovo: la scrive il codice, non l'HTML [brief 1; CLAUDE.md p.1].
+- **SITO-04.** Leggere la frase-risposta di ogni pagina → dice un fatto con la cifra, non promette: mai «Qui puoi vedere», «qui potrai esplorare», «Qui vedi come», «scopri», «esplora» [CLAUDE.md p.1 e p.4; #38; #39]. Il divieto riguarda le promesse: una frase che dà i conteggi, come quella di /vocabolario («Qui trovi le 23 parole…», VOC-02), passa [#33].
+- **SITO-05.** Aprire ogni pagina a 390, 820 e 1280 px, tema chiaro e scuro, italiano e inglese → nessuno scorrimento orizzontale, al caricamento e con tutti i `details` aperti [CLAUDE.md p.5; #31; #30].
 - **SITO-06.** Stesse viste → nessun errore in console [#31; #38; #37].
 - **SITO-07.** Stesse viste → nessun grafico vuoto: ogni grafico visibile ha segni disegnati (linee, barre, tasselli); un grafico dentro un `details` chiuso si disegna quando il `details` si apre, alla larghezza giusta e non a larghezza zero [#31; #35; #39; #40].
-- **SITO-08.** Stesse viste → nessuna etichetta tagliata nei grafici (nomi, tacche, valori) e nessun testo tagliato nelle scatole [CLAUDE.md; AGENTS.md p.5].
+- **SITO-08.** Stesse viste → nessuna etichetta tagliata nei grafici (nomi, tacche, valori) e nessun testo tagliato nelle scatole [CLAUDE.md; CLAUDE.md p.5].
 
 ### Tema
 
@@ -101,7 +101,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ### Comandi, tastiera, bersagli
 
-- **SITO-31.** Misurare ogni comando visibile (pulsanti, pillole, cerchi ×, frecce e punti del carosello, anni, menu nella loro scatola, interruttori, IT/EN, hamburger) → almeno 44×44 px, alle tre larghezze [AGENTS.md p.5; README DS; brief; richiesta]. Per le caselle di spunta si misura l’etichetta che le contiene.
+- **SITO-31.** Misurare ogni comando visibile (pulsanti, pillole, cerchi ×, frecce e punti del carosello, anni, menu nella loro scatola, interruttori, IT/EN, hamburger) → almeno 44×44 px, alle tre larghezze [CLAUDE.md p.5; README DS; brief; richiesta]. Per le caselle di spunta si misura l’etichetta che le contiene.
 - **SITO-32.** Partire dall'inizio della pagina e premere Tab fino in fondo → si raggiunge ogni comando, nell'ordine in cui si vede; ogni comando col fuoco mostra lo stesso anello: contorno pieno di 2 px nel colore `--focus`, a 2 px di distanza (sulle celle dense della tabella di `/redditi` l'anello sta dentro il comando, `focus-offset-inset` del design system, a -2 px); sui pannelli scuri `--focus-inverse`; nei campi l'anello sta sulla scatola `.field-box`, non sul menu o sul campo che contiene [README DS; #31; richiesta]. Eccezione: sotto i 992 px l'hamburger prende il fuoco prima di IT/EN, che sulla barra gli sta a sinistra, perché a pannello aperto il fuoco passa dal pulsante ai gruppi.
 - **SITO-33.** Con una finestra, una tendina o un pannello aperto → Esc lo chiude e il fuoco torna sul comando che l'ha aperto [richiesta]. Vale per il menu (SITO-21, SITO-23); per la finestra del catalogo (CAT-11); per l’elenco degli anni resta da confermare.
 
@@ -109,12 +109,12 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 - **SITO-34.** Leggere ogni cifra scritta dal portale in italiano → formato italiano: separatore delle migliaia sempre, da 1.000 in su («3.095,9 mld €», «7.100 €», «1.962 €»); virgola decimale; spazio indivisibile fra cifra e unità, quindi nessun a capo fra «324» e «mila»; meno vero U+2212 sui negativi («−3,6%»); «+» sulle variazioni. Gli anni restano senza separatore [#35 c.1; #31; #30; README DS; richiesta].
 - **SITO-35.** Stesse cifre in inglese → meno vero U+2212 [#31]; virgola delle migliaia e punto decimale. I nomi ufficiali delle classi MEF restano come nella fonte, anche in inglese.
-- **SITO-36.** Dove un dato manca → «n.d.» con il motivo, mai «0», «0 €» o una casella vuota [brief 4; AGENTS.md p.3; richiesta].
-- **SITO-37.** Dove una quota o una variazione ha una base negativa o che cambia segno → nessuna percentuale, oppure una frase che spiega perché manca [brief 4; AGENTS.md p.3; CLAUDE.md]. Dal 28 ottobre 2026 senza controllo automatico: la serie che lo esercitava, «Un dato, tanti anni» della home, è uscita con la home A2; va riportato su una pagina con una serie in euro che cambia segno.
-- **SITO-38.** Accanto a ogni numero elaborato dal portale (quote, pro capite, rapporti, stime, rivalutazioni, intervalli) → l'etichetta sul posto: «calcolo del portale», «stima del portale» o una frase equivalente [brief 4; AGENTS.md p.2; README DS].
+- **SITO-36.** Dove un dato manca → «n.d.» con il motivo, mai «0», «0 €» o una casella vuota [brief 4; CLAUDE.md p.3; richiesta].
+- **SITO-37.** Dove una quota o una variazione ha una base negativa o che cambia segno → nessuna percentuale, oppure una frase che spiega perché manca [brief 4; CLAUDE.md p.3; CLAUDE.md]. Dal 28 ottobre 2026 senza controllo automatico: la serie che lo esercitava, «Un dato, tanti anni» della home, è uscita con la home A2; va riportato su una pagina con una serie in euro che cambia segno.
+- **SITO-38.** Accanto a ogni numero elaborato dal portale (quote, pro capite, rapporti, stime, rivalutazioni, intervalli) → l'etichetta sul posto: «calcolo del portale», «stima del portale» o una frase equivalente [brief 4; CLAUDE.md p.2; README DS].
 - **SITO-39.** Dove le cifre sono previsioni definitive → «spese autorizzate», «entrate previste», «previsione definitiva»; per l'esecuzione «pagato», «riscosso», «accertato», «versato» [CLAUDE.md; README DS; brief 4].
-- **SITO-40.** Leggere i contatori → concordano nel numero: «1 pubblicazione», «2 pubblicazioni» [AGENTS.md p.4; README DS].
-- **SITO-41.** Leggere «qui sopra» e «qui sotto» nella colonna singola del telefono → la cosa indicata sta davvero sopra o sotto [AGENTS.md p.4].
+- **SITO-40.** Leggere i contatori → concordano nel numero: «1 pubblicazione», «2 pubblicazioni» [CLAUDE.md p.4; README DS].
+- **SITO-41.** Leggere «qui sopra» e «qui sotto» nella colonna singola del telefono → la cosa indicata sta davvero sopra o sotto [CLAUDE.md p.4].
 
 ### Grafici nel tempo
 
@@ -169,7 +169,7 @@ Dal 2 ottobre 2026 (PR #51) le pagine delle entrate, delle spese, di «Da finanz
 - **SITO-82.** Aprire `/previsto-e-speso` e `/debito-pubblico`, in italiano e in inglese → c'è la striscia «Il bilancio in 4 domande» («The budget in 4 questions»), con «Capitolo <n> di 4 · <domanda>», le quattro tappe nell'ordine (1 Entrate → `/#da-dove-arrivano`, 2 Spese, 3 Da finanziare → `/#da-finanziare`, 4 Debito) e la tappa della pagina con `aria-current=step`. Dal modello A2 (28 ottobre 2026) la home non porta la striscia: le tappe 1 e 3 puntano alle sue domande [#51; A2].
 - **SITO-83.** Toccare «Continua: <domanda della tappa dopo> →» o un'altra tappa → si arriva sulla tappa: sulle due pagine con la striscia, la striscia è su quella tappa; sulla home, la risposta della tappa (`#da-dove-arrivano`, `#da-finanziare`) è in vista sotto la testata fissa. Da `/previsto-e-speso` «Continua» porta a `/#da-finanziare`; i link «Percorso sul bilancio. Continua» sulla home portano dalle entrate a `/previsto-e-speso` e da «Da finanziare» a `/debito-pubblico`, senza sostituire la sequenza delle quattro domande della home [#51; A2].
 - **SITO-84.** Aprire la home → niente striscia e niente rimando «Il bilancio in 4 domande →»: la home è lei stessa il racconto in quattro domande; `#conti`, `#da-dove-arrivano` e `#da-finanziare` ci sono; due link compatti e dichiarati come percorso sul bilancio danno la prosecuzione dalle entrate e dal fabbisogno, senza aggiungere la striscia [A2; revisione Arena]. (selettore: `.budget-path`, `.budget-path-entry`)
-- **SITO-85.** Su `/previsto-e-speso` e `/debito-pubblico`, a 390, 820 e 1280 px → le quattro tappe e il «Continua» sono bersagli alti almeno 44 px; a 1280 px, dove la domanda sta su una riga, il «Continua» è alto circa 45 px (fra 44 e 50). A 390 px una domanda lunga va a capo e il link cresce, mai sotto 44 px [#51; AGENTS.md p.5].
+- **SITO-85.** Su `/previsto-e-speso` e `/debito-pubblico`, a 390, 820 e 1280 px → le quattro tappe e il «Continua» sono bersagli alti almeno 44 px; a 1280 px, dove la domanda sta su una riga, il «Continua» è alto circa 45 px (fra 44 e 50). A 390 px una domanda lunga va a capo e il link cresce, mai sotto 44 px [#51; CLAUDE.md p.5].
 - **SITO-86.** Ritirato con la home A2: la home non porta più la striscia (SITO-84).
 - **SITO-87.** Con JavaScript spento → `/previsto-e-speso` e `/debito-pubblico` hanno già la striscia nell'HTML, con le quattro tappe, la tappa giusta e il «Continua» giusto; anche i due link del percorso sulla home sono già nell’HTML, così non si sposta niente quando il codice parte [#51; A2].
 
@@ -178,7 +178,7 @@ Dal 2 ottobre 2026 (PR #51) le pagine delle entrate, delle spese, di «Da finanz
 Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico porta l'unità una volta sola, sopra la tacca più alta, e numeri nudi sulle altre tacche; le tacche sono in Titillium, 3 o 4 righe, senza linea d'asse. I controlli leggono le tacche dal grafico stesso: la scala calcolata da ECharts passata al formatter che la pagina gli ha dato.
 
 - **SITO-88.** A 390 e 1280 px gli assi numerici mostrano l’unità una sola volta, nel nome dell’asse o sulla tacca più alta; le altre tacche sono numeri nudi. Le scale HTML hanno nome della misura, linea e tacche. Gli assi del tempo distinguono anno, trimestre e anno d’indagine o del reddito.
-- **SITO-89.** In italiano e in inglese, guardare le tacche negative degli assi dei valori → il meno è quello vero (U+2212), mai il trattino [AGENTS.md p.4; D39; #56].
+- **SITO-89.** In italiano e in inglese, guardare le tacche negative degli assi dei valori → il meno è quello vero (U+2212), mai il trattino [CLAUDE.md p.4; D39; #56].
 - **SITO-90.** A 390 px, con i dati della pagina che non arrivano (richiesta fallita) → compare il riquadro d'errore e il menu si apre lo stesso, così il lettore può lasciare la pagina [cacciatore di difetti, 22 ottobre 2026].
 - **SITO-91.** Aprire la home o il catalogo con un'ancora che non è un id valido come selettore (`/#2024`, `/catalogo#2024`) → la pagina si disegna come senza ancora: nessun riquadro d'errore, il catalogo non dice «non disponibile» [cacciatore di difetti, 22 ottobre 2026].
 - **SITO-92.** Con la memoria del browser bloccata (navigazione privata) premere tre volte il bottone del tema → la pagina passa a scuro, chiaro, scuro: il bottone non si blocca su un tema [cacciatore di difetti, 22 ottobre 2026].
@@ -189,15 +189,15 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 
 ### Da non vedere mai
 
-- **SITO-63.** «NaN», «undefined», «null», «Infinity» o «[object Object]», come parole intere, in un testo visibile o in un suggerimento dei grafici [AGENTS.md p.3].
+- **SITO-63.** «NaN», «undefined», «null», «Infinity» o «[object Object]», come parole intere, in un testo visibile o in un suggerimento dei grafici [CLAUDE.md p.3].
 - **SITO-64.** Un importo da 1.000 in su senza separatore («3095,9 mld €», «8859 €») o il trattino al posto del meno («-8,2») [#35 c.1; rev. #24; #31].
 - **SITO-65.** Una cifra separata dalla sua unità su due righe («324 / mila», «3.095,9 / mld €») [#35 c.1; #31].
-- **SITO-66.** Il trattino lungo (U+2014) nel testo scritto dal portale; le formule da pubblicità come «scopri …» o «esplora l'incredibile» [AGENTS.md p.4; README DS]. Non è una formula da pubblicità l'invito a un comando sopra il riquadro europeo di /debito-pubblico («… poi esplora la classifica completa»), lasciato com'era dalla #40 [#40].
+- **SITO-66.** Il trattino lungo (U+2014) nel testo scritto dal portale; le formule da pubblicità come «scopri …» o «esplora l'incredibile» [CLAUDE.md p.4; README DS]. Non è una formula da pubblicità l'invito a un comando sopra il riquadro europeo di /debito-pubblico («… poi esplora la classifica completa»), lasciato com'era dalla #40 [#40].
 - **SITO-67.** Nel menu pastiglie, strisce di schede o un campo di ricerca; il selettore della lingua dentro il pannello dell'hamburger [brief 3; CLAUDE.md].
 - **SITO-68.** L'indicazione «↔ … trascina da un anno all'altro …» accanto a un grafico dove il trascinamento non c'è [README DS: ↔ vuol dire trascinare; #40; #30].
 - **SITO-69.** Barre o linee che si animano quando cambiano anno, misura o voce [README DS; #31].
 - **SITO-70.** «ha speso» o «ha incassato» detti di previsioni definitive [CLAUDE.md; brief 4].
-- **SITO-71.** Un comando fra l'`h1` e la frase-risposta, fuori dalle eccezioni dichiarate di SITO-01 [brief 1; AGENTS.md p.1].
+- **SITO-71.** Un comando fra l'`h1` e la frase-risposta, fuori dalle eccezioni dichiarate di SITO-01 [brief 1; CLAUDE.md p.1].
 
 ### Difetti noti
 
@@ -284,7 +284,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 - **DEB-19.** Su una pagina appena aperta premere EN → nessun parametro nell'indirizzo e la pagina inglese resta in cima [integrazione 0faf054].
 - **DEB-20.** Nel riquadro europeo → una scheda leggera di classifica, senza il menu «Che cosa confrontiamo» e senza riquadro della risposta: anno e misura (quota sul PIL, euro per abitante) stanno in «Dettagli, metodo e fonte», dove la tabella è la classifica completa dei 27 Stati e la fonte è solo Eurostat; la didascalia segue anno e misura e dice «dal valore più alto al più basso, non dal migliore al peggiore»; la classifica breve tiene Italia, Francia e Germania con la riga di buco «… altri N paesi …»; la serie storica, chiusa dietro «Com'è cambiato dal <primo anno>?», ha i suoi paesi e «Aggiungi paesi» fino a quattro oltre all'Italia. Erano EUR-06…EUR-14, ritirati da /europa con il modello A2 e rimasti qui, dove il riquadro vive ancora (`src/site/europe.ts`) [#40; D38; integrazione aaf06e26]. (selettore: `[data-europe="debt"]`)
 - **DEB-21.** Nel riquadro europeo guardare le pillole della misura → la pillola della quota sulla spesa non c'è, perché al debito non si applica [#40; D38].
-- **DEB-26.** Grafico del debito ogni 100 euro prodotti → una sola nota sul salto più ampio fra due anni consecutivi: «<anno>: <+n,n> € in un anno», la differenza delle due quote pubblicate in `debt.json` arrotondata a un decimale; nessun'altra nota su un salto nella pagina; nei dettagli della scheda la didascalia dice «Nota sul grafico: calcolo del portale.»; la nota non dice una causa [#53; AGENTS.md p.3].
+- **DEB-26.** Grafico del debito ogni 100 euro prodotti → una sola nota sul salto più ampio fra due anni consecutivi: «<anno>: <+n,n> € in un anno», la differenza delle due quote pubblicate in `debt.json` arrotondata a un decimale; nessun'altra nota su un salto nella pagina; nei dettagli della scheda la didascalia dice «Nota sul grafico: calcolo del portale.»; la nota non dice una causa [#53; CLAUDE.md p.3].
 
 ### Da non vedere mai
 
@@ -314,7 +314,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 ### Da non vedere mai
 
 - **PEN-26.** Il mazzo di schede, la fila di ancore sotto la prima scheda, l'occhiello «Analisi interattiva» [#35; rev. #24].
-- **PEN-42.** Una causa del peso o dei suoi salti; il rapporto fra beneficiari e occupati detto come un rapporto di finanziamento («occupati per pensionato», «pagano le pensioni»); il totale UE dei beneficiari usato come riferimento; un nome dato al resto della spesa [consegna, Pensioni; AGENTS.md p.3].
+- **PEN-42.** Una causa del peso o dei suoi salti; il rapporto fra beneficiari e occupati detto come un rapporto di finanziamento («occupati per pensionato», «pagano le pensioni»); il totale UE dei beneficiari usato come riferimento; un nome dato al resto della spesa [consegna, Pensioni; CLAUDE.md p.3].
 
 ## Lavoro (`/lavoro`)
 
@@ -337,7 +337,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ### Da non vedere mai
 
-- **LAV-23.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid»), un conteggio di persone in migliaia o milioni, un governo, o il tasso di disoccupazione detto come quota su 100 persone: si nomina solo nella frase che lo distingue, con il suo denominatore [AGENTS.md p.3; consegna, Lavoro].
+- **LAV-23.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid»), un conteggio di persone in migliaia o milioni, un governo, o il tasso di disoccupazione detto come quota su 100 persone: si nomina solo nella frase che lo distingue, con il suo denominatore [CLAUDE.md p.3; consegna, Lavoro].
 
 ## Regioni (`/regioni`)
 
@@ -396,8 +396,8 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 - **EUR-17.** Schede di argomento o comandi fra l'`h1` e la risposta [rev. #24; #40].
 - **EUR-18.** Il nome dell'Italia con un peso diverso da quello dell'UE sulle due barre della prima domanda, o i nomi degli altri 26 paesi della classifica con pesi diversi fra loro. Nella classifica il nome dell'Italia è la risposta della scheda e sta in primario come la sua barra, come su /pressione-fiscale e /crescita [gruppo D, 14 dicembre 2026: la classifica con i nomi].
-- **EUR-21.** «primo» usato per dire «migliore», una causa («perché», «per colpa», «grazie a», «crisi», «covid») o, a 390 px, uno scorrimento di lato: la tabella dei paesi dice «la prima è la più alta, non la migliore» [AGENTS.md p.3; README DS].
-- **EUR-33.** Nelle schede chiuse, in italiano e in inglese, «% del PIL», «punti», «UE-27», una sigla di qualità («(p)», «(b)») o «n.d.»: stanno solo nei dettagli e nelle tabelle [AGENTS.md p.4; «Il dato parla da sé»].
+- **EUR-21.** «primo» usato per dire «migliore», una causa («perché», «per colpa», «grazie a», «crisi», «covid») o, a 390 px, uno scorrimento di lato: la tabella dei paesi dice «la prima è la più alta, non la migliore» [CLAUDE.md p.3; README DS].
+- **EUR-33.** Nelle schede chiuse, in italiano e in inglese, «% del PIL», «punti», «UE-27», una sigla di qualità («(p)», «(b)») o «n.d.»: stanno solo nei dettagli e nelle tabelle [CLAUDE.md p.4; «Il dato parla da sé»].
 
 ## Crescita (`/crescita`)
 
@@ -406,7 +406,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 ### All'apertura
 
 - **CRE-01.** Aprire la pagina → l'`h1` è «Cresciamo quanto gli altri?» [#37].
-- **CRE-16.** Leggere la prima frase → «Dal <anno> al <anno> quello che l’Italia produce in un anno (il PIL) è cresciuto del <p>%, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) del <q>%.»: gli anni sono quelli del primo e dell'ultimo trimestre che l'Italia e l'UE hanno tutti e due (i trimestri, con i loro mesi, stanno nei dettagli della prima domanda); il PIL è detto con parole di tutti i giorni e la sigla sta fra parentesi alla prima volta [consegna, Crescita; AGENTS.md p.4]. (selettore: `#crescita-intro-answer`)
+- **CRE-16.** Leggere la prima frase → «Dal <anno> al <anno> quello che l’Italia produce in un anno (il PIL) è cresciuto del <p>%, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) del <q>%.»: gli anni sono quelli del primo e dell'ultimo trimestre che l'Italia e l'UE hanno tutti e due (i trimestri, con i loro mesi, stanno nei dettagli della prima domanda); il PIL è detto con parole di tutti i giorni e la sigla sta fra parentesi alla prima volta [consegna, Crescita; CLAUDE.md p.4]. (selettore: `#crescita-intro-answer`)
 - **CRE-17.** Prima schermata a 390×844 → `h1` e frase; prima della frase nessun comando [consegna, condizioni comuni].
 - **CRE-18.** Scorrere la pagina → «Domanda 1 di 4» … «Domanda 4 di 4»: la prima risponde alla domanda dell'`h1` accanto alla frase, poi «Quando siamo tornati a produrre quanto nel 2008?», «E gli altri paesi?», «E nei periodi dei governi?»; un disegno per domanda (`data-reveal`), nessun grafico ECharts, nessuna riga a barre, nessun callout e nessuna didascalia sotto un disegno; nessuna scheda scura; in fondo «Continua» e le altre domande del gruppo [modello A2; «Il dato parla da sé»].
 
@@ -422,7 +422,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ### Da non vedere mai
 
-- **CRE-26.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid») o una classifica dei governi: la pagina descrive variazioni osservate [AGENTS.md p.3; consegna, «Governi»].
+- **CRE-26.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid») o una classifica dei governi: la pagina descrive variazioni osservate [CLAUDE.md p.3; consegna, «Governi»].
 
 ## Pressione fiscale (`/pressione-fiscale`)
 
@@ -449,7 +449,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 ### Da non vedere mai
 
 - **PRF-07.** Italia e UE-27 confrontate su anni diversi: la frase d'apertura e la domanda 1 si fermano all'ultimo anno che hanno tutte e due; l'anno con il solo dato italiano resta nella storia, detto [D38].
-- **PRF-18.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid») o una classifica dei governi; a 390 px uno scorrimento di lato [AGENTS.md p.3; consegna, «Governi»].
+- **PRF-18.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid») o una classifica dei governi; a 390 px uno scorrimento di lato [CLAUDE.md p.3; consegna, «Governi»].
 
 ## Le mie tasse (`/le-mie-tasse`)
 
@@ -472,7 +472,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ### Da non vedere mai
 
-- **TAS-33.** Lo scontrino, una stima dell'IRPEF del lettore («paghi», «la tua IRPEF stimata») o l'imposta detta incassata: l'imposta netta è quella dichiarata; le classi statistiche MEF chiamate scaglioni; il rapporto calcolato sul reddito complessivo che comprende la cedolare secca [consegna; data-plan; AGENTS.md p.3].
+- **TAS-33.** Lo scontrino, una stima dell'IRPEF del lettore («paghi», «la tua IRPEF stimata») o l'imposta detta incassata: l'imposta netta è quella dichiarata; le classi statistiche MEF chiamate scaglioni; il rapporto calcolato sul reddito complessivo che comprende la cedolare secca [consegna; data-plan; CLAUDE.md p.3].
 - **TAS-34.** Domanda 4, la ricerca, sistemata insieme a RED-29: −1.500, 0, 40.000, 43.000 e 400.000 € a 390 px nel tema chiaro e a 320 px in quello scuro, in italiano e in inglese → ogni segno della chiave ha lo stesso colore calcolato del suo tratto nella barra; ogni tratto è largo quanto i suoi contribuenti (nessuna larghezza minima: −1.500 € e 400.000 € stanno sotto il pixel); una freccia sotto la barra, fuori dai dati, sta al centro della classe (entro 1,5 px) e resta sulla barra anche al bordo; la fascia più ampia («Fascia più ampia: …», «Wider band: …») e la classe («Classe ufficiale «…»», «Official class “…”») hanno due nomi; una parte con contribuenti non si scrive mai «0,0»: −1.500 € dà «meno di 0,1» («under 0.1») in questa classe; nessuno scorrimento di lato. «40000,001» e «40,000» in italiano, «40.000» e «40000.001» in inglese → «Si arriva al massimo ai centesimi… per esempio 40000.», `aria-invalid="true"` e nessun disegno; un testo che non è un importo dà l'esempio «40000 oppure −1500», senza separatori [revisione dell'anteprima, 14 dicembre 2026, «Income and tax tools»]. (selettore: `#tax-search-amount`, `#tax-search-result .class-place`)
 
 ## Redditi (`/redditi`)
@@ -495,7 +495,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 ### Da non vedere mai
 
 - **RED-21.** I nomi ufficiali delle classi MEF sostituiti o nascosti: restano nella tabella delle fasce, nella tabella delle 34 classi (anche in inglese) e nel risultato della ricerca [#38; CLAUDE.md].
-- **RED-28.** La vecchia tabella a calore, il confronto «dichiarano meno di te» (il limite è dichiarato solo nei dettagli della ricerca) o un percentile stimato dentro una classe; una cella nascosta scritta come zero; un massimo inventato per la classe aperta [consegna, Redditi; AGENTS.md p.3].
+- **RED-28.** La vecchia tabella a calore, il confronto «dichiarano meno di te» (il limite è dichiarato solo nei dettagli della ricerca) o un percentile stimato dentro una classe; una cella nascosta scritta come zero; un massimo inventato per la classe aperta [consegna, Redditi; CLAUDE.md p.3].
 - **RED-29.** Domanda 3, la ricerca: −1.500, 0, 40.000, 43.000 e 400.000 € a 390 px nel tema chiaro e a 320 px in quello scuro, in italiano e in inglese → ogni segno della chiave ha lo stesso colore calcolato del suo tratto nella barra; ogni tratto è largo quanto i suoi contribuenti (nessuna larghezza minima: −1.500 € e 400.000 € stanno sotto il pixel); una freccia sotto la barra, fuori dai dati, sta al centro della classe (entro 1,5 px) e resta sulla barra anche al bordo; la fascia più ampia («Fascia più ampia: …», «Wider band: …») e la classe («Classe ufficiale «…»», «Official class “…”») hanno due nomi; una parte con contribuenti non si scrive mai «0,0»: −1.500 € dà «meno di 0,1» («under 0.1») in questa classe; nessuno scorrimento di lato. «40000,001» e «40,000» in italiano, «40.000» e «40000.001» in inglese → «Si arriva al massimo ai centesimi… per esempio 40000.», `aria-invalid="true"` e nessun disegno; un testo che non è un importo dà l'esempio «40000 oppure −1500», senza separatori [revisione dell'anteprima, 14 dicembre 2026, «Income and tax tools»]. (selettore: `#income-amount`, `#income-search-result .class-place`)
 
 ## Ricchezza (`/ricchezza`)
@@ -511,11 +511,11 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ### Le quattro domande
 
-- **RIC-26.** «Patrimonio netto» è spiegato nell'apertura (quello che una famiglia possiede meno i debiti, non il reddito) e porta al vocabolario; la stessa riga dice «Sono stime della Banca d’Italia: possono essere riviste.». «Mediana» e «media» hanno la spiegazione e il collegamento al vocabolario nei dettagli della prima domanda, insieme a «statistiche sperimentali»: nelle schede chiuse queste parole non compaiono [AGENTS.md p.4; letture alla cieca del 14 dicembre 2026].
+- **RIC-26.** «Patrimonio netto» è spiegato nell'apertura (quello che una famiglia possiede meno i debiti, non il reddito) e porta al vocabolario; la stessa riga dice «Sono stime della Banca d’Italia: possono essere riviste.». «Mediana» e «media» hanno la spiegazione e il collegamento al vocabolario nei dettagli della prima domanda, insieme a «statistiche sperimentali»: nelle schede chiuse queste parole non compaiono [CLAUDE.md p.4; letture alla cieca del 14 dicembre 2026].
 - **RIC-06.** Domanda 3 → su 100 euro di patrimonio di tutte le famiglie, la parte delle 10 famiglie più ricche su 100 è la stessa nella risposta e sulla sua pila; tre pile di monete (`.coin-stacks.is-tall.has-who`, «Una moneta: 1 euro ogni 100 di patrimonio.»), da sinistra nello stesso verso della fila delle 100 famiglie: le 50 meno ricche, le 40 in mezzo e le 10 più ricche, 100 monete in tutto, ognuna alta quante monete ha; sotto ogni pila le sue famiglie, una casa per famiglia in righe da dieci (50, 40 e 10 case); una sola pila, l'ultima, è nel colore della risposta. Che le 40 in mezzo sono 100 meno le due quote pubblicate, calcolo del portale, lo dicono i dettagli. Fino al 14 dicembre 2026 una casa valeva dieci famiglie: nelle letture alla cieca una casa sotto la pila più alta sembrava una famiglia sola [acceptance.md: «quote che sommano 100»; data-plan: il complemento è un calcolo del portale].
 - **RIC-28.** Domanda 2 → una sola linea, la mediana dal 2010 in euro come pubblicati, da zero, con «Tutti gli anni» e il confronto nei dettagli del grafico. Scegliere un anno sulla linea (anche con le frecce) cambia la risposta: «Metà delle famiglie aveva fino a: dal 2010 al <anno>» e «Da <primo valore> a <valore dell'anno> €» (con il primo anno, la sua sola cifra); l'anno va nell'indirizzo come `?anno=`, l'ultimo anno (quello di partenza) no [SITO-19].
 - **RIC-27.** Domanda 4 → scrivere un patrimonio fra due soglie → «X famiglie su 100 hanno meno. Y hanno di più.» e, con il quadratino colorato davanti, «In mezzo ce ne sono N, con la tua: hanno da … a … euro.», senza «circa» e senza un percentile stimato; nella fila delle 100 famiglie si accendono le case di quell'intervallo, e sotto la fila tre tratti larghi quanto le loro famiglie dicono «20 con meno», «20 con la tua» (nel colore della risposta) e «60 con più»; svuotando il campo i tratti spariscono. Un patrimonio uguale a una soglia è «X famiglie su 100 hanno fino a questa cifra. Le altre Y hanno di più.» e non accende quadratini; fra p20 e p40 non c'è una soglia pubblicata e l'intervallo è di 20 famiglie [acceptance.md: «soglie p20…p90 senza percentile interpolato; input 0, 178.262 e 800.000 euro»].
-- **RIC-10.** Scrivere un patrimonio sotto la prima soglia pubblicata (0, o uno negativo) o sopra l'ultima (800.000 €) → la ricerca dice solo «80 famiglie su 100 hanno di più. La tua è fra le altre 20: hanno fino a … euro.» oppure «90 famiglie su 100 hanno meno. La tua è fra le altre 10: hanno oltre … euro.», e accende i primi due quadratini o l'ultimo: nessuna posizione più fine [AGENTS.md p.3].
+- **RIC-10.** Scrivere un patrimonio sotto la prima soglia pubblicata (0, o uno negativo) o sopra l'ultima (800.000 €) → la ricerca dice solo «80 famiglie su 100 hanno di più. La tua è fra le altre 20: hanno fino a … euro.» oppure «90 famiglie su 100 hanno meno. La tua è fra le altre 10: hanno oltre … euro.», e accende i primi due quadratini o l'ultimo: nessuna posizione più fine [CLAUDE.md p.3].
 - **RIC-11.** Svuotare il campo → nessuna risposta e nessun quadratino acceso; la ricerca chiede di scrivere un importo.
 - **RIC-30.** Scrivere un testo che non è un importo → la ricerca lo dice e il campo è `aria-invalid="true"`; il patrimonio scritto non entra mai nell'indirizzo, non si salva e non parte [consegna: «non inviare o persistere»].
 - **RIC-29.** Aprire un link della pagina di prima → `?scene=distribuzione` (e `#wealth-distribuzione`, `#wealth-distanza`) porta alla domanda 3, `#wealth-locator` alla 4, `?scene=quanto&anno=2015` alla 2 con il 2015 scelto; `scene`, `voce` e l'anno di un'altra scheda escono dall'indirizzo; le schede che non ci sono più (composizione, scenario, costi della casa, depositi) portano in cima.
@@ -542,7 +542,7 @@ Note, senza verifiche numerate. La 404 serve a ripartire, senza disegni di dati:
 
 ### Controlli
 
-- **CAT-04.** Scrivere nella ricerca → le schede si filtrano e la riga dei risultati dice quante sono, con il contatore concordato ; alla prima resa e dopo ogni filtro si vedono cinque schede [pagina; AGENTS.md p.4; D38]. (selettore: `#search`, `#result-count`, `#result-label`)
+- **CAT-04.** Scrivere nella ricerca → le schede si filtrano e la riga dei risultati dice quante sono, con il contatore concordato ; alla prima resa e dopo ogni filtro si vedono cinque schede [pagina; CLAUDE.md p.4; D38]. (selettore: `#search`, `#result-count`, `#result-label`)
 - **CAT-05.** Cercare una parola che non c'è → «Nessuna pubblicazione trovata» con il suggerimento di allargare la ricerca [pagina]. (selettore: `#empty-state`)
 - **CAT-06.** Premere «/» fuori da un campo → il fuoco va nella ricerca; dentro un campo «/» si scrive come un carattere qualsiasi. ⌘K e Ctrl+K restano al browser [HIG Accessibility: «Avoid overriding system-defined keyboard shortcuts»].
 - **CAT-07.** Aprire «Filtra per tema, contenuto e copertura» e toccare un tema o scegliere un contenuto, un tema MEF o una copertura → i risultati si filtrano [#38 c.4]. (selettore: `details.catalog-filters`, `#theme-strip`, `#content-filter`, `#theme-filter`, `#cadence-filter`)
@@ -550,13 +550,13 @@ Note, senza verifiche numerate. La 404 serve a ripartire, senza disegni di dati:
 - **CAT-09.** Premere «Pubblicazioni» o «Famiglie» → il catalogo passa da un livello all'altro; conteggi ed etichette seguono; la pillola scelta ha `aria-pressed="true"` [pagina]. (selettore: `[data-mode]`) Se il lettore torna alle famiglie mentre arrivano le pubblicazioni, un eventuale errore tardivo non cancella le famiglie già disponibili [regressione PR #70].
 - **CAT-10.** Aprire «Famiglie e pubblicazioni: cosa cambia» → la spiegazione dei due livelli [pagina].
 - **CAT-11.** Premere una scheda di famiglia o «Apri la scheda ↗» → si apre una finestra con il dettaglio (titolo e descrizione del MEF, i file); dentro, una pubblicazione apre la sua scheda; la finestra si chiude con la × o con Esc e il fuoco torna alla scheda che l’ha aperta. (selettore: `#dataset-dialog`)
-- **CAT-12.** Premere «Mostra altre …» → arrivano altre schede (12 sotto i 1050 px, 24 da lì, dopo le cinque della prima resa); con una sola rimasta il pulsante lo dice al singolare [pagina; AGENTS.md p.4]. (selettore: `#load-more`)
+- **CAT-12.** Premere «Mostra altre …» → arrivano altre schede (12 sotto i 1050 px, 24 da lì, dopo le cinque della prima resa); con una sola rimasta il pulsante lo dice al singolare [pagina; CLAUDE.md p.4]. (selettore: `#load-more`)
 - **CAT-13.** Arrivare con `/catalogo#atlante`, anche dal piè di pagina della stessa pagina → si aprono il catalogo BDAP e il dettaglio «Dentro i file: dieci sistemi di dati, campo per campo», e la pagina ci arriva [consegna A2; PR #70].
 - **CAT-14.** Arrivare con `/catalogo#copertura` («Che cosa misurano i dati» nel piè di pagina) → la pagina arriva a «Che cosa misurano, e che cosa resta fuori?» [consegna A2; PR #70].
 
 ### Da non vedere mai
 
-- **CAT-15.** Contatori non concordati («1 pubblicazioni», «1 famiglie») [AGENTS.md p.4].
+- **CAT-15.** Contatori non concordati («1 pubblicazioni», «1 famiglie») [CLAUDE.md p.4].
 - **CAT-16.** I filtri aperti nella prima schermata del telefono [#38 c.4].
 
 ### Difetti noti
@@ -657,8 +657,8 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ### Da non vedere mai
 
-- **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [AGENTS.md p.3; #54].
-- **DIS-27.** Il rapporto S80/S20 detto come il reddito di una persona o di un percentile, le medie stimate dei quinti presentate come importi pubblicati da Eurostat o come il reddito più basso o più alto di qualcuno, un aumento in euro correnti presentato come potere d'acquisto [consegna, Disuguaglianza; AGENTS.md p.3].
+- **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [CLAUDE.md p.3; #54].
+- **DIS-27.** Il rapporto S80/S20 detto come il reddito di una persona o di un percentile, le medie stimate dei quinti presentate come importi pubblicati da Eurostat o come il reddito più basso o più alto di qualcuno, un aumento in euro correnti presentato come potere d'acquisto [consegna, Disuguaglianza; CLAUDE.md p.3].
 
 ## Pagina ritirata (`/in-un-grafico`)
 
