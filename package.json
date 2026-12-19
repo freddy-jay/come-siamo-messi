@@ -46,7 +46,8 @@
     "verifica:visiva": "node scripts/verifica-visiva.ts",
     "misura:pagina": "node scripts/misura-pagina.ts",
     "misura:cls": "node scripts/misura-cls.ts",
-    "misura:seo": "node scripts/misura-seo.ts"
+    "misura:seo": "node scripts/misura-seo.ts",
+    "domanda:ricerca": "node scripts/search-demand.ts"
   },
   "engines": {
     "node": "24.x"
