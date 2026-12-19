@@ -15,8 +15,6 @@ export const EN: Readonly<Record<string, string>> = {
   "calcolo su dati Eurostat": "calculated from Eurostat data",
   "{0} al {1} ({2}).": "{0} held {1} ({2}).",
   "{0} al {1} a fine {2} ({3}).": "{0} held {1} at the end of {2} ({3}).",
-  "Debito pubblico italiano {0} · Chi lo detiene?": "Italy’s public debt in {0} · Who holds it?",
-  "A fine {0} il debito ammontava a {1}. {2} Interessi nel {3} per {4}.": "At the end of {0}, Italy’s debt stood at {1}. {2} Interest in {3} came to {4}.",
   "È il debito pubblico italiano a fine {0}.": "Italy’s public debt at the end of {0}.",
   "Dove vanno i soldi dello Stato?": "Where does the money go?",
   "Quanto è stato pagato davvero?": "How much was actually paid?",
@@ -1771,9 +1769,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Tasso di occupazione nel trimestre {0}. Il confronto con l’UE ({1}), i dati per donne e uomini e la serie dal {2}. Fonte Eurostat.":
     "Employment in {0}. Compare Italy with the EU ({1}), check rates for women and men and see the trend since {2}. Eurostat data.",
   "Patrimonio mediano delle famiglie italiane · {0}": "Median household net worth in Italy · {0}",
-  "Patrimonio medio e mediano delle famiglie italiane · {0}": "Average and median household net worth in Italy · {0}",
   "Metà delle famiglie aveva un patrimonio netto fino a {0}.": "Half of households had a net worth of {0} or less.",
-  "La media (totale diviso per il numero di famiglie) era {0}.": "The mean (total divided by the number of households) was {0}.",
   "Dove si colloca la tua famiglia? Stime della Banca d’Italia.": "How does your household compare? Banca d’Italia estimates.",
   Risparmi: "Savings",
   "Quanti soldi hanno in banca le famiglie italiane?": "How much money do Italian households have in the bank?",
@@ -1939,7 +1935,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Senza dati nel {0}: {1}. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.":
     "No data for {0}: {1}. Eurostat does not yet have all four figures for that year.",
   "Dal {0} al {1}": "From {0} to {1}",
-  "Come siamo messi? Il bilancio dello Stato italiano {0}": "Come siamo messi? Italy’s government budget for {0}",
   "Debito pubblico e risparmio nei paesi UE · C’è un legame?": "Are public debt and private saving linked in EU countries?",
   "Calcoli del portale su dati Eurostat.": "Calculations by this site using Eurostat data.",
   "Quanto pesa l’IRPEF per fascia di reddito in Italia?": "Italian income tax (IRPEF) by income group",
@@ -1960,5 +1955,14 @@ export const EN: Readonly<Record<string, string>> = {
   "Dati Eurostat.": "Eurostat data.",
   "Dati Eurostat, indagine EU-SILC.": "Eurostat data, EU-SILC survey.",
   "Conti Pubblici Territoriali e abitanti Eurostat.": "Territorial Public Accounts and Eurostat population.",
-  "Dati Eurostat e Commissione europea.": "Eurostat and European Commission data."
+  "Dati Eurostat e Commissione europea.": "Eurostat and European Commission data.",
+  "Debito pubblico italiano: {0} a fine {1}. Chi lo detiene?": "Italian public debt: {0} at the end of {1}. Who holds it?",
+  "Chi detiene il debito pubblico italiano? {0} A fine {1} il debito ammontava a {2}. Interessi nel {3} per {4}.":
+    "Who holds Italy’s public debt? {0} At the end of {1} the debt stood at {2}. Interest in {3}: {4}.",
+  "Nel {0} in Italia lavoravano {1}\u00a0milioni di persone fra 15 e 64 anni. Il tasso di occupazione nel trimestre {2} è {3}, nell’UE {4}. Donne, uomini e la serie dal {5}. Fonte Eurostat.":
+    "In {0}, {1}\u00a0million people aged 15 to 64 were working in Italy. The employment rate in {2} is {3}, in the EU {4}. Women, men and the series since {5}. Source: Eurostat.",
+  "Come siamo messi? I conti dell’Italia spiegati con i dati ufficiali": "How are we doing? Italy’s public accounts explained with official data",
+  "Quanto possiede una famiglia italiana? Media {0}, mediana {1}": "How much does an Italian household own? Mean {0}, median {1}",
+  "Patrimonio netto delle famiglie italiane, {0}: in media {1} (il totale diviso per il numero di famiglie), ma metà delle famiglie ha fino a {2} (la mediana). Dove si colloca la tua famiglia? Stime della Banca d’Italia.":
+    "Net wealth of Italian households, {0}: {1} on average (the total divided by the number of households), but half of households own up to {2} (the median). Where does your household stand? Banca d’Italia estimates."
 };

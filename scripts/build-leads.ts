@@ -86,7 +86,7 @@ import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts } from "../src/
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
-import { labourHead, labourTexts, labourWidths } from "../src/site/labour-model.ts";
+import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
@@ -245,6 +245,13 @@ function savingsDebtLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// Gli occupati dell'ultimo anno pubblicato, gli stessi che /lavoro scrive nei dettagli
+// (labour-annual-count): aprono la descrizione di ricerca della pagina.
+function employedCount(): EmployedCount | null {
+  const row = [...snapshot("pensions.json", isPensionsSnapshot).workersAndPensioners].reverse().find(item => item.employed !== null);
+  return row === undefined || row.employed === null ? null : { year: row.year, count: row.employed };
+}
+
 // Il risultato di ricerca delle pagine che lo scrivono dai dati: per ogni pagina il titolo e la
 // descrizione, con i nomi <pagina>-head-title e <pagina>-head-description.
 function headTexts(page: string, head: SearchHead | null): Readonly<Record<string, string>> | null {
@@ -255,7 +262,7 @@ const HEADS: Readonly<Record<string, Lead>> = {
   ...debtLeads((t, formatters, lang, data) => headTexts("debt", debtHead(t, formatters, lang, data))),
   ...wealthLeads((t, locale, data) => headTexts("wealth", wealthHead(t, locale, data))),
   ...wealthLeads((t, locale, data) => headTexts("savings", savingsHead(t, locale, data))),
-  ...comeVaLeads((t, locale, data) => headTexts("labour", labourHead(t, locale, data))),
+  ...comeVaLeads((t, locale, data) => headTexts("labour", labourHead(t, locale, data, employedCount()))),
   // Le altre pagine di dati compongono il loro risultato di ricerca dalle frasi che già scrivono
   // (src/site/search-heads.ts): la stessa lingua, gli stessi numeri, nessun secondo calcolo.
   ...Object.fromEntries(
