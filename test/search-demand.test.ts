@@ -56,5 +56,7 @@ void test("search-demand: righe, totali pesati e resoconto", () => {
   const span = periods(new Date("2026-12-21T06:00:00Z"), 28);
   const text = report("sc-domain:comesiamomessi.it", span, rows, []);
   assert.match(text, /## Quasi in prima pagina/);
+  const odd = report("sc-domain:comesiamomessi.it", span, [{ query: "a|b\\c", page: "/", clicks: 0, impressions: 20, position: 1 }], []);
+  assert.ok(odd.includes("| a\\|b\\\\c |"));
   assert.match(text, /\| debito pubblico italia \| \/debito-pubblico \| 120 \| 3 \| 2,5% \| 10,0 \|/);
 });

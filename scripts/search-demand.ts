@@ -216,7 +216,7 @@ function ctr(line: Totals): string {
 }
 
 function cell(text: string): string {
-  return text.replace(/\|/g, "\\|");
+  return text.replace(/[\\|]/g, match => `\\${match}`);
 }
 
 function table(headers: readonly string[], rows: readonly (readonly string[])[]): string {
