@@ -95,7 +95,9 @@ Under `public/` edit only `.html`, `.css` and `data/*.json`: every `.js` there i
    `scripts/build-leads.ts` (`data-lead`); containers filled later keep their place while
    `aria-busy="true"`.
 4. The `<h1>` is the `NAV_LINKS` question word for word (in `public/en/`, its translation).
-5. `public/sitemap.xml` (IT and EN) and `public/llms.txt`.
+5. `public/sitemap.xml` (IT and EN, with today's `lastmod`) and `public/llms.txt`. `lastmod` is then
+   kept by `scripts/build-sitemap.ts` (end of `build:leads`): it moves only when a page's title,
+   description or `<main>` changes, never for `?v=`; `test/sitemap-lastmod.test.ts` is the drift check.
 6. `site-assets.json` (alphabetical) and `.vercelignore`: the page, every emitted `.js` it
    loads, every `data/*.json` it reads. Missing means 404 in production.
 7. Copy in ``t`…` ``, English in `src/site/i18n/en.ts` (`node scripts/i18n-keys.ts --missing`).
@@ -150,7 +152,7 @@ node --test test/x.test.ts  # one file, skips pretest: reads whatever public/ ho
 npm run build             # build:site + scripts/build-site.ts: dist/ from the site-assets.json allowlist
 SITE_ROOT=dist node server.ts   # serve dist/, the tree Vercel publishes
 npm run build:preloads    # rewrite preloads and the module loader in every page head
-npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML; run after every sync, commit the HTML
+npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmod of pages whose content changed; run after every sync, commit the HTML
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
 npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, regions
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
