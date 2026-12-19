@@ -295,10 +295,9 @@ export function wealthHead(t: Translate, locale: string, data: WealthSnapshot): 
   if (mean === null || !Number.isFinite(mean)) {
     return { title: t`Patrimonio mediano delle famiglie italiane · ${period}`, description: `${median} ${compare}` };
   }
-  const average = t`La media (totale diviso per il numero di famiglie) era ${w.figure(mean)}.`;
   return {
-    title: t`Patrimonio medio e mediano delle famiglie italiane · ${period}`,
-    description: `${median} ${average} ${compare}`
+    title: t`Quanto possiede una famiglia italiana? Media ${w.figure(mean)}, mediana ${w.figure(row.medianWealth)}`,
+    description: t`Patrimonio netto delle famiglie italiane, ${period}: in media ${w.figure(mean)} (il totale diviso per il numero di famiglie), ma metà delle famiglie ha fino a ${w.figure(row.medianWealth)} (la mediana). Dove si colloca la tua famiglia? Stime della Banca d’Italia.`
   };
 }
 

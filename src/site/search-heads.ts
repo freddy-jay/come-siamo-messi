@@ -24,7 +24,7 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
   switch (page) {
     case "home":
       return {
-        title: t`Come siamo messi? Il bilancio dello Stato italiano ${read("home-year")}`,
+        title: t`Come siamo messi? I conti dell’Italia spiegati con i dati ufficiali`,
         lead: read("home-lead"),
         source: t`Dati del bilancio dello Stato, MEF su BDAP.`
       };

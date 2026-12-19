@@ -140,7 +140,10 @@ void test("le anteprime delle pagine più lette riprendono le cifre dei rispetti
     const context = leadContext(lang);
     const lead = (name: string): string => must(LEADS[name]?.(context), name);
     const description = (page: string): string => must(LEAD_CONTENTS[`${page}-head-description`]?.(context), page);
-    assert.ok(lead("home-head-title").includes(lead("home-year")));
+    // La home risponde a chi cerca il nome del sito: il titolo apre con il nome, poi dice che cosa c'è.
+    assert.ok(lead("home-head-title").startsWith(lang === "it" ? "Come siamo messi?" : "How are we doing?"));
+    assert.ok(description("labour").includes(lead("labour-annual-year")));
+    assert.ok(description("wealth").includes(lead("wealth-median-value")));
     assert.ok(lead("labour-head-title").includes(lead("labour-level-it-value")));
     assert.ok(description("debt").includes(lead("debt-interest-value")));
     assert.ok(description("debt").includes(lead("debt-owner-preview")));

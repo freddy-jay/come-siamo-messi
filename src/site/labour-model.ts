@@ -17,6 +17,7 @@ import type { CardTable } from "./card-table.ts";
 import { widthStyle } from "./answer-bars.ts";
 import { comeVaWords, quarterMonths, quarterPeriod, type Period } from "./come-va-model.ts";
 import type { SearchHead } from "./leads.ts";
+import { numberFormat } from "./text.ts";
 import { apportion, gridOffset, gridWidths } from "./people-rows.ts";
 import type { ComeVaLabour, ComeVaRateSeries, ComeVaSnapshot, LabourGeo, LabourSex, Translate } from "./types.ts";
 
@@ -219,8 +220,20 @@ export function refBar(answer: number, reference: number): RefBar | null {
   return { fill: widthStyle(answer), reference: widthStyle(reference), span: widthStyle(far), gap: widthStyle(gap) };
 }
 
-// Tasso e fascia d’età nel titolo. Il trimestre apre la descrizione del confronto con l’UE.
-export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapshot): SearchHead | null {
+// Tasso e fascia d’età nel titolo. La descrizione apre con quante persone lavorano, se il numero
+// annuale degli occupati è noto (pensions.json, lo stesso della pagina), poi il tasso del trimestre
+// e il confronto con l’UE. Il numero ha il suo anno, il tasso il suo trimestre: mai confusi.
+export interface EmployedCount {
+  readonly year: number;
+  readonly count: number;
+}
+
+// Milioni con un decimale: 23.251.000 diventa «23,3».
+function millions(count: number, locale: string): string {
+  return numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(count / 1_000_000);
+}
+
+export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapshot, employed: EmployedCount | null = null): SearchHead | null {
   const figures = labourFigures(snapshot);
   const last = figures && period(snapshot, figures.last);
   const first = figures && period(snapshot, figures.first);
@@ -228,7 +241,10 @@ export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapsho
   const words = comeVaWords(t, locale);
   return {
     title: t`Quanti lavorano in Italia? ${words.percent(figures.italy)} tra i 15 e i 64 anni`,
-    description: t`Tasso di occupazione nel trimestre ${quarterMonths(t, last)}. Il confronto con l’UE (${words.percent(figures.eu)}), i dati per donne e uomini e la serie dal ${first.year}. Fonte Eurostat.`
+    description:
+      employed === null
+        ? t`Tasso di occupazione nel trimestre ${quarterMonths(t, last)}. Il confronto con l’UE (${words.percent(figures.eu)}), i dati per donne e uomini e la serie dal ${first.year}. Fonte Eurostat.`
+        : t`Nel ${employed.year} in Italia lavoravano ${millions(employed.count, locale)}\u00a0milioni di persone fra 15 e 64 anni. Il tasso di occupazione nel trimestre ${quarterMonths(t, last)} è ${words.percent(figures.italy)}, nell’UE ${words.percent(figures.eu)}. Donne, uomini e la serie dal ${first.year}. Fonte Eurostat.`
   };
 }
 
