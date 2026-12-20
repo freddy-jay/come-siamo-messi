@@ -133,27 +133,41 @@ export function periods(today: Date, days: number): { readonly current: Period; 
   };
 }
 
-export function parseRows(json: Record<string, unknown>): SearchRow[] {
+// Le righe per ricerca e pagina lasciano fuori le ricerche rare che Google anonimizza, e con loro
+// i loro clic: su un sito piccolo sono la maggior parte. Le righe per sola pagina li contano tutti,
+// per questo totali e pagine si leggono da quelle (query vuota), le ricerche dalle altre.
+export function parseRows(json: Record<string, unknown>, byQuery = true): SearchRow[] {
   const rows = json["rows"];
   if (!Array.isArray(rows)) return [];
   return rows.flatMap(row => {
     if (!isRecord(row)) return [];
     const keys = row["keys"];
     const { clicks, impressions, position } = row;
-    if (!Array.isArray(keys) || typeof keys[0] !== "string" || typeof keys[1] !== "string") return [];
+    if (!Array.isArray(keys) || keys.some(key => typeof key !== "string")) return [];
     if (typeof clicks !== "number" || typeof impressions !== "number" || typeof position !== "number") return [];
-    return [{ query: keys[0], page: keys[1], clicks, impressions, position }];
+    const first: unknown = keys[0];
+    const second: unknown = keys[1];
+    if (typeof first !== "string") return [];
+    if (!byQuery) return [{ query: "", page: first, clicks, impressions, position }];
+    if (typeof second !== "string") return [];
+    return [{ query: first, page: second, clicks, impressions, position }];
   });
 }
 
-async function queryRows(token: string, site: string, period: Period, fetchImpl: Fetch): Promise<SearchRow[]> {
+async function queryRows(token: string, site: string, period: Period, fetchImpl: Fetch, byQuery: boolean): Promise<SearchRow[]> {
   const url = `${API}/sites/${encodeURIComponent(site)}/searchAnalytics/query`;
-  const body = JSON.stringify({ startDate: period.start, endDate: period.end, dimensions: ["query", "page"], rowLimit: ROW_LIMIT, dataState: "final" });
+  const body = JSON.stringify({
+    startDate: period.start,
+    endDate: period.end,
+    dimensions: byQuery ? ["query", "page"] : ["page"],
+    rowLimit: ROW_LIMIT,
+    dataState: "final"
+  });
   const json = await readJson(
     await fetchImpl(url, { method: "POST", body, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" } }),
     `Search Analytics ${period.start}…${period.end}`
   );
-  return parseRows(json);
+  return parseRows(json, byQuery);
 }
 
 interface Totals {
@@ -241,13 +255,16 @@ export function report(
   site: string,
   span: { readonly current: Period; readonly previous: Period },
   current: readonly SearchRow[],
-  previous: readonly SearchRow[]
+  previous: readonly SearchRow[],
+  pagesNow: readonly SearchRow[] = current,
+  pagesBefore: readonly SearchRow[] = previous
 ): string {
-  const now = totals(current);
-  const before = totals(previous);
+  const now = totals(pagesNow);
+  const before = totals(pagesBefore);
+  const named = totals(current);
   const lines = queryLines(current, previous);
-  const pages = [...groupBy(current, row => pagePath(row.page))]
-    .map(([page, rows]) => ({ page, ...totals(rows), previousClicks: totals(previous.filter(row => pagePath(row.page) === page)).clicks }))
+  const pages = [...groupBy(pagesNow, row => pagePath(row.page))]
+    .map(([page, rows]) => ({ page, ...totals(rows), previousClicks: totals(pagesBefore.filter(row => pagePath(row.page) === page)).clicks }))
     .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions)
     .slice(0, 25);
   const nearFirst = lines
@@ -273,7 +290,7 @@ export function report(
   const queryHeaders = ["Ricerca", "Pagina", "Impressioni", "Clic", "CTR", "Posizione"];
   return [
     `# Che cosa si cerca: ${span.current.start} – ${span.current.end}\n`,
-    `Proprietà ${site}, confronto con ${span.previous.start} – ${span.previous.end}. Le ricerche rare che Google anonimizza non compaiono nelle righe.\n`,
+    `Proprietà ${site}, confronto con ${span.previous.start} – ${span.previous.end}. Totali e pagine contano tutti i clic; le tabelle per ricerca solo quelli delle ricerche che Google mostra: ${number.format(named.clicks)} clic su ${number.format(now.clicks)}, ${number.format(named.impressions)} impressioni su ${number.format(now.impressions)}.\n`,
     "## Totali\n",
     table(
       ["", "Ora", "Prima", "Differenza"],
@@ -328,8 +345,13 @@ async function main(): Promise<void> {
   const token = await accessToken(account, fetch, Math.floor(Date.now() / 1000));
   const site = values.site ?? pickSite(await listSites(token, fetch));
   const span = periods(new Date(), days);
-  const [current, previous] = await Promise.all([queryRows(token, site, span.current, fetch), queryRows(token, site, span.previous, fetch)]);
-  const text = report(site, span, current, previous);
+  const [current, previous, pagesNow, pagesBefore] = await Promise.all([
+    queryRows(token, site, span.current, fetch, true),
+    queryRows(token, site, span.previous, fetch, true),
+    queryRows(token, site, span.current, fetch, false),
+    queryRows(token, site, span.previous, fetch, false)
+  ]);
+  const text = report(site, span, current, previous, pagesNow, pagesBefore);
   if (out === undefined) process.stdout.write(text);
   else await writeFile(out, text);
 }

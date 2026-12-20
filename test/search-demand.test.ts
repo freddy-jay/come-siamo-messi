@@ -58,5 +58,11 @@ void test("search-demand: righe, totali pesati e resoconto", () => {
   assert.match(text, /## Quasi in prima pagina/);
   const odd = report("sc-domain:comesiamomessi.it", span, [{ query: "a|b\\c", page: "/", clicks: 0, impressions: 20, position: 1 }], []);
   assert.ok(odd.includes("| a\\|b\\\\c |"));
+  // Le righe per pagina contano anche i clic delle ricerche anonimizzate: i totali vengono da lì.
+  const byPage = parseRows({ rows: [{ keys: ["https://www.comesiamomessi.it/ricchezza"], clicks: 40, impressions: 900, position: 6 }] }, false);
+  assert.deepEqual(byPage, [{ query: "", page: "https://www.comesiamomessi.it/ricchezza", clicks: 40, impressions: 900, position: 6 }]);
+  const full = report("sc-domain:comesiamomessi.it", span, rows, [], byPage, []);
+  assert.match(full, /\| Clic \| 40 \| 0 \| nuova \|/);
+  assert.match(full, /3 clic su 40/);
   assert.match(text, /\| debito pubblico italia \| \/debito-pubblico \| 120 \| 3 \| 2,5% \| 10,0 \|/);
 });
