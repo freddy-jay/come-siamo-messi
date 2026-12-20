@@ -86,7 +86,7 @@ HTML statico, TypeScript stretto compilato da `tsc` (l’unico passo di build), 
 
 ## Contribuire
 
-Segnalazioni e pull request sono benvenute. Il progetto è curato da una sola persona: ogni proposta viene letta, con i suoi tempi, e non tutte saranno accolte. Per una pagina o un’analisi nuova conviene aprire prima una issue e leggere i principi in [`CLAUDE.md`](CLAUDE.md) e [`docs/analyses.md`](docs/analyses.md). Una falla di sicurezza si segnala in privato: [`SECURITY.md`](.github/SECURITY.md).
+Segnalazioni e pull request sono benvenute. Il progetto è curato da una sola persona: ogni proposta viene letta, con i suoi tempi, e non tutte saranno accolte. Per una pagina o un’analisi nuova conviene aprire prima una issue e leggere i principi in [`CLAUDE.md`](CLAUDE.md) e [`docs/analyses.md`](docs/analyses.md). Come segnalare un dato o proporre una modifica: [`CONTRIBUTING.md`](.github/CONTRIBUTING.md). Una falla di sicurezza si segnala in privato: [`SECURITY.md`](.github/SECURITY.md). Valgono il [codice di condotta](.github/CODE_OF_CONDUCT.md) e la [nota sull’accessibilità](.github/ACCESSIBILITY.md).
 
 ## Licenza
 
