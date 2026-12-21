@@ -115,6 +115,13 @@ export const NAV_LINKS = [
     blurb: t`La mappa 3D dell’Italia: gli abitanti chilometro per chilometro, il reddito e lo stipendio medio di ogni comune. Dati ISTAT, Eurostat e MEF.`
   },
   {
+    href: "/italiani-nel-mondo",
+    group: "confronti",
+    label: t`Nel mondo`,
+    question: t`Quanti italiani vivono all’estero?`,
+    blurb: t`Gli italiani all’estero paese per paese, anche per la tua regione: quanti sono nati in Italia, quanti partono e quanti tornano. Dati ISTAT.`
+  },
+  {
     href: "/europa",
     group: "confronti",
     label: t`Europa`,
@@ -194,6 +201,7 @@ const NAV_SOURCES = {
   mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
   bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" },
+  istat: { href: "https://www.istat.it/dati/", label: "ISTAT" },
   // Conti Pubblici Territoriali: Presidenza del Consiglio, Dipartimento per le politiche di coesione.
   cpt: {
     href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
@@ -408,11 +416,13 @@ export function renderSiteFooter(): void {
       ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
       : sourceKey === "eurostat"
         ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
-        : sourceKey === "bancaditalia"
-          ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
-          : sourceKey === "cpt"
-            ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
-            : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+        : sourceKey === "istat"
+          ? `<a href="${NAV_SOURCES.istat.href}" target="_blank" rel="noreferrer">${t`Banche dati ISTAT`} ↗</a>`
+          : sourceKey === "bancaditalia"
+            ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
+            : sourceKey === "cpt"
+              ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
+              : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
   // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
   const path = pagePath();
   const pages = NAV_GROUPS.map(

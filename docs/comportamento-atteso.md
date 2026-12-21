@@ -6,7 +6,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ## Come si legge
 
-- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`), `DIS` (`/disuguaglianza`), `MAP` (`/mappa-italia`).
+- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`), `DIS` (`/disuguaglianza`), `MAP` (`/mappa-italia`), `MON` (`/italiani-nel-mondo`).
 - **Forma.** `azione → risultato atteso`, poi la fonte fra parentesi quadre:
   - `[#39]`: la descrizione della PR; `[#35 c.8]`: l'ottavo commit elencato nella descrizione della PR;
   - `[brief]`: il brief dei costruttori (il test del cittadino è `[brief 1]`…`[brief 5]`);
@@ -669,6 +669,14 @@ Il rilievo degli abitanti sulla griglia di 1 km del censimento 2021 (21 dicembre
 - **MAP-03.** Toccare un quadrato di terra → la riga sotto la mappa ne dice gli abitanti; toccare il mare non dice una cifra. Il cursore «Gira la mappa» funziona con le frecce. [pagina] (selettori: `[data-relief-readout]`, `[data-relief-turn]`)
 - **MAP-04.** Scegliere «Redditi» o «Stipendi» → titolo, risposta, legenda e misura cambiano, le parti degli abitanti spariscono e la scelta sta in `?mappa=`; toccare la terra dice comune, media in euro e quante persone conta; «Abitanti» riporta tutto com'era; aprire un link con il parametro riparte da quella vista. I dati in euro si chiedono solo alla prima scelta. [pagina] (selettore: `[data-map-view]`)
 - **MAP-05.** Se i redditi non arrivano → la mappa resta sugli abitanti e la riga sotto lo dice; si può riprovare. [pagina] (selettori: `[data-map-view]`, `[data-relief-readout]`)
+
+## Italiani nel mondo (`/italiani-nel-mondo`)
+
+Un cerchio per paese, grande quanto i cittadini italiani che ci abitano (21 dicembre 2026). Cerchi, cifre e classifica sono HTML statico; il modulo serve a scegliere una regione e a leggere un paese.
+
+- **MON-01.** Aprire la pagina, in italiano e in inglese → risposta e cerchi sono già nell'HTML servito, uno per ogni paese dove abita almeno un italiano; nessun cerchio esce dal riquadro. [pagina] (selettore: `[data-bubble-world]`)
+- **MON-02.** Scegliere una regione → i cerchi cambiano grandezza, la frase e la tabella dicono la regione e la scelta sta in `?regione=`; «Tutta Italia» riporta tutto com'era; un link con il parametro riapre la regione. [pagina] (selettore: `#abroad-region`)
+- **MON-03.** Toccare un cerchio → la riga sotto ne dice paese e persone; toccarlo di nuovo la svuota. [pagina] (selettore: `[data-bubble-readout]`)
 
 ## Pagina ritirata (`/in-un-grafico`)
 

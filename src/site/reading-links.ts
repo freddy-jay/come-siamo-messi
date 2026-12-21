@@ -53,7 +53,12 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
     "mappa-italia": {
       source: t`Censimento 2021, ISTAT ed Eurostat; redditi 2024, MEF`,
       step: { href: "#citta", label: t`Quali sono le città più dense?` },
-      related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
+      related: { href: "/italiani-nel-mondo", label: t`Quanti italiani vivono all’estero?` }
+    },
+    "italiani-nel-mondo": {
+      source: t`ISTAT, dati 2025`,
+      step: { href: "#nati", label: t`E sono tutti nati in Italia?` },
+      related: { href: "/mappa-italia", label: t`E dove vivono gli italiani in Italia?` }
     },
     regioni: {
       source: t`Conti Pubblici Territoriali ed Eurostat`,

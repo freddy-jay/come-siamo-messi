@@ -70,6 +70,7 @@ export type PlaygroundId =
   | "wealth"
   | "inequality"
   | "savings"
+  | "abroad"
   | "savingsDebt"
   | "map";
 
@@ -2347,5 +2348,64 @@ export function isIncomeMapSnapshot(value: unknown): value is IncomeMapSnapshot 
     ) &&
     Array.isArray(rows) &&
     rows.every(row => Array.isArray(row) && row.length % 2 === 0 && row.every(cell => typeof cell === "number"))
+  );
+}
+
+// --- Italiani all'estero (/italiani-nel-mondo, scripts/sync-italians-abroad.ts) ---
+
+// Codice ISO del paese, 1 se è in Europa, il punto sulla carta, i residenti a fine anno e, regione per
+// regione, gli iscritti al 1° gennaio.
+export type AbroadCountry = readonly [iso: string, europe: number, longitude: number, latitude: number, residents: number, byRegion: readonly number[]];
+
+export interface ItaliansAbroadSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly url: string;
+    readonly balanceUrl: string;
+    readonly regionsUrl: string;
+    readonly bornUrl: string;
+    readonly placesUrl: string;
+    readonly retrievedAt: string;
+  };
+  readonly year: number;
+  // Al 31 dicembre e al 1° gennaio dell'anno.
+  readonly total: number;
+  readonly start: number;
+  // Chi nell'anno si è trasferito dall'Italia all'estero e chi è tornato.
+  readonly left: number;
+  readonly returned: number;
+  readonly born: { readonly year: number; readonly italy: number; readonly abroad: number };
+  readonly regions: readonly string[];
+  // Dal paese con più italiani.
+  readonly countries: readonly AbroadCountry[];
+}
+
+export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroadSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["year", "total", "start", "left", "returned"])) return false;
+  const source = recordAt(value, "source");
+  const born = recordAt(value, "born");
+  const { regions, countries } = value;
+  return (
+    source !== undefined &&
+    hasStrings(source, ["label", "url", "balanceUrl", "regionsUrl", "bornUrl", "placesUrl", "retrievedAt"]) &&
+    born !== undefined &&
+    hasNumbers(born, ["year", "italy", "abroad"]) &&
+    Array.isArray(regions) &&
+    regions.every(region => typeof region === "string") &&
+    Array.isArray(countries) &&
+    countries.length > 0 &&
+    countries.every((item: unknown) => {
+      if (!Array.isArray(item) || item.length !== 6) return false;
+      const iso: unknown = item[0];
+      const numbers: readonly unknown[] = item.slice(1, 5);
+      const parts: unknown = item[5];
+      return (
+        typeof iso === "string" &&
+        numbers.every(cell => typeof cell === "number") &&
+        Array.isArray(parts) &&
+        parts.length === regions.length &&
+        parts.every(cell => typeof cell === "number")
+      );
+    })
   );
 }

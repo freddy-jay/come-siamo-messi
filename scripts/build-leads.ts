@@ -49,6 +49,7 @@ import {
   type ExecutionSnapshot,
   type IncomeSnapshot,
   type IrpefSnapshot,
+  type ItaliansAbroadSnapshot,
   type InequalitySnapshot,
   type PensionsSnapshot,
   type SnapshotGuard,
@@ -65,6 +66,7 @@ import {
   isIncomeMapSnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
+  isItaliansAbroadSnapshot,
   isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -93,6 +95,7 @@ import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../sr
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { italyTexts, italyWidths, type ItalyData } from "../src/site/italy-model.ts";
+import { abroadTexts, abroadWidths } from "../src/site/abroad-model.ts";
 import { cityTexts, mapTexts } from "../src/site/map-model.ts";
 import { decodeGrid } from "../src/site/population-relief.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
@@ -264,6 +267,13 @@ function mapLeads(): Readonly<Record<string, Lead>> {
   return Object.fromEntries(Object.keys(read(translator({}), "it-IT")).map(key => [key, ({ t, locale }: LeadContext) => read(t, locale)[key] ?? null]));
 }
 
+function abroadLeads(read: (t: Translate, locale: string, data: ItaliansAbroadSnapshot) => Readonly<Record<string, string>>): Readonly<Record<string, Lead>> {
+  const data = snapshot("italians-abroad.json", isItaliansAbroadSnapshot);
+  return Object.fromEntries(
+    Object.keys(read(translator({}), "it-IT", data)).map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data)[key] ?? null])
+  );
+}
+
 // /italia-in-numeri: le cifre delle pagine dei temi, dagli stessi snapshot e con le funzioni dei loro
 // modelli (src/site/italy-model.ts). La pagina non ha un modulo: quello che scrive è tutto qui.
 function italyData(): ItalyData {
@@ -379,7 +389,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /italia-in-numeri: le cifre delle pagine dei temi accanto a quelle dell'UE (src/site/italy-model.ts).
   ...italyLeads(italyTexts),
   // /mappa-italia: la frase e la cifra della prima vista e la città più fitta (src/site/map-model.ts).
-  ...mapLeads()
+  ...mapLeads(),
+  // /italiani-nel-mondo: le frasi delle quattro domande (src/site/abroad-model.ts).
+  ...abroadLeads(abroadTexts)
 };
 
 // Le larghezze scritte nello stile, una per nome: le barre del modello A2 di ogni pagina.
@@ -392,6 +404,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data)),
   ...europeLeads((_t, _locale, data) => europePageWidths(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityWidths(data)),
+  ...abroadLeads((_t, _locale, data) => abroadWidths(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsWidths(data)),
   ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),

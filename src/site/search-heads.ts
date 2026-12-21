@@ -25,7 +25,8 @@ export const TEXT_HEAD_PAGES = [
   "journey",
   "sd",
   "italy",
-  "map"
+  "map",
+  "abroad"
 ] as const;
 export type TextHeadPage = (typeof TEXT_HEAD_PAGES)[number];
 
@@ -108,6 +109,12 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
         title: t`L’Italia in numeri: crescita, lavoro, debito, tasse e pensioni accanto all’UE`,
         lead: read("italy-lead"),
         source: t`Dati Eurostat.`
+      };
+    case "abroad":
+      return {
+        title: t`Italiani all’estero: quanti sono, in quali paesi e di quali regioni`,
+        lead: read("abroad-lead"),
+        source: t`Dati ISTAT.`
       };
     case "map":
       return {

@@ -34,6 +34,7 @@ export type MainPageId =
   | "execution"
   | "regions"
   | "map"
+  | "abroad"
   | "taxes"
   | "catalog"
   | "vocabulary"
@@ -151,6 +152,8 @@ export const START = {
     charts: false,
     modules: ["/map-page.js"]
   },
+  // /italiani-nel-mondo: cerchi e barre sono HTML (scripts/build-abroad.ts); il modulo li muove per la regione.
+  abroad: { selector: "[data-bubble-world]", snapshots: get => get(SNAPSHOTS.italiansAbroad), later: [], charts: false, modules: ["/abroad-page.js"] },
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
   taxes: { selector: "#tax-search", snapshots: get => get(SNAPSHOTS.irpef), later: [], charts: false, modules: ["/taxes-page.js"] },
@@ -196,6 +199,7 @@ const MAIN_PAGE_ORDER: readonly MainPageId[] = [
   "execution",
   "regions",
   "map",
+  "abroad",
   "taxes",
   "catalog",
   "vocabulary",

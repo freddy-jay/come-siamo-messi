@@ -181,6 +181,12 @@
 !/public/mappa-italia.html
 !/public/en/mappa-italia.html
 !/public/map-page.js
+!/public/abroad-model.js
+!/public/abroad-page.js
+!/public/bubble-map.js
+!/public/data/italians-abroad.json
+!/public/italiani-nel-mondo.html
+!/public/en/italiani-nel-mondo.html
 !/public/map-model.js
 !/public/data/population-grid.json
 !/public/population-relief.js

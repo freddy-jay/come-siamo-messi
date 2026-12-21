@@ -30,6 +30,7 @@ import type {
   InequalitySnapshot,
   InflationSnapshot,
   IrpefSnapshot,
+  ItaliansAbroadSnapshot,
   PensionsSnapshot,
   PopulationGridSnapshot,
   SavingsDebtSnapshot,
@@ -51,6 +52,7 @@ export interface SourceSnapshots {
   readonly "pensions.json": PensionsSnapshot;
   readonly "population-grid.json": PopulationGridSnapshot;
   readonly "income-map.json": IncomeMapSnapshot;
+  readonly "italians-abroad.json": ItaliansAbroadSnapshot;
   readonly "territorial-accounts.json": TerritorialAccountsSnapshot;
   readonly "irpef.json": IrpefSnapshot;
   readonly "euro-journey.json": EuroJourneySnapshot;
@@ -280,6 +282,13 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       const { source, year } = data[file];
       return [{ key: "grid", family: "eurostat", code: "ESTAT_Census_2021_V3", url: source.url, year }];
     }
+    case "italians-abroad.json": {
+      const { source, year } = data[file];
+      return [
+        { key: "abroad", family: "istat", code: t`Popolazione italiana residente all’estero, ${year}`, url: source.url, year: null },
+        { key: "places", family: "eurostat", code: "CNTR_LB_2024", url: source.placesUrl, year: null }
+      ];
+    }
     case "income-map.json": {
       const { source, taxYear } = data[file];
       return [
@@ -449,6 +458,18 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       { file: "population-grid.json", keys: ["grid"], about: t => t`Residenti al censimento 2021 in quadrati di un chilometro di lato` },
       { file: "income-map.json", keys: ["income"], about: t => t`Redditi e stipendi dichiarati in ogni comune` },
       { file: "income-map.json", keys: ["borders"], about: t => t`Confini dei comuni, per disegnare i redditi sulla mappa` }
+    ]
+  },
+  {
+    href: "/italiani-nel-mondo",
+    page: "abroad",
+    uses: [
+      {
+        file: "italians-abroad.json",
+        keys: ["abroad"],
+        about: t => t`Cittadini italiani all’estero per paese e per regione italiana, nati in Italia e all’estero, partiti e tornati`
+      },
+      { file: "italians-abroad.json", keys: ["places"], about: t => t`Il punto di ogni paese sulla carta, per disporre i cerchi` }
     ]
   },
   {
@@ -789,6 +810,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "come-va.json":
     case "pensions.json":
     case "population-grid.json":
+    case "italians-abroad.json":
     case "income-map.json":
     case "territorial-accounts.json":
     case "euro-journey.json":

@@ -27,6 +27,7 @@ import {
   isIncomeMapSnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
+  isItaliansAbroadSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
   isPopulationGridSnapshot,
@@ -63,6 +64,7 @@ export const SNAPSHOT_FILES = [
   "euro-journey.json",
   "population-grid.json",
   "income-map.json",
+  "italians-abroad.json",
   "territorial-accounts.json",
   "state-spending-regions.json",
   "inequality.json",
@@ -233,6 +235,10 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "income-map.json": {
       if (!isIncomeMapSnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `anno d'imposta ${String(value.taxYear)}, ${String(value.comuni.length)} comuni` };
+    }
+    case "italians-abroad.json": {
+      if (!isItaliansAbroadSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `residenti all'estero a fine ${String(value.year)}, dato provvisorio` };
     }
     case "territorial-accounts.json": {
       if (!isTerritorialAccountsSnapshot(value)) throw shapeError(file);

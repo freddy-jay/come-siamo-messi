@@ -1,0 +1,50 @@
+// Scrive in /italiani-nel-mondo, in italiano e in inglese, le parti che non sono frasi: i cerchi dei
+// paesi, il menu delle regioni e la classifica delle regioni, da italians-abroad.json con le funzioni di
+// src/site/abroad-model.ts. Gira con npm run build:leads.
+//
+//   node scripts/build-abroad.ts [--check]
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { bubblesMarkup, regionOptions, regionRows } from "../src/site/abroad-model.ts";
+import { isItaliansAbroadSnapshot, type ItaliansAbroadSnapshot } from "../src/site/types.ts";
+import { leadContext } from "./build-leads.ts";
+import type { PageLanguage } from "./build-preloads.ts";
+import { ScriptError, SnapshotShapeError } from "./errors.ts";
+
+const PUBLIC = new URL("../public/", import.meta.url);
+export const ABROAD_PAGES = ["italiani-nel-mondo.html", "en/italiani-nel-mondo.html"] as const;
+
+export function readItaliansAbroad(): ItaliansAbroadSnapshot {
+  const path = new URL("data/italians-abroad.json", PUBLIC);
+  const payload: unknown = JSON.parse(readFileSync(path, "utf8"));
+  if (!isItaliansAbroadSnapshot(payload)) throw new SnapshotShapeError(path.pathname, "snapshot italians-abroad.json fuori forma");
+  return payload;
+}
+
+export function withAbroad(html: string, lang: PageLanguage, data: ItaliansAbroadSnapshot): string {
+  const { t, locale } = leadContext(lang);
+  const blocks = { cerchi: bubblesMarkup(locale, data), menu: regionOptions(t, data), regioni: regionRows(locale, data) };
+  return Object.entries(blocks).reduce((page, [name, content]) => {
+    const pattern = new RegExp(`(<!-- mondo:${name}:inizio[^>]*-->)[\\s\\S]*?(<!-- mondo:${name}:fine -->)`);
+    if (!pattern.test(page)) throw new ScriptError(`manca il segnaposto mondo:${name} in /italiani-nel-mondo`);
+    return page.replace(pattern, (_match, open: string, close: string) => `${open}${content}${close}`);
+  }, html);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const check = process.argv.includes("--check");
+  const data = readItaliansAbroad();
+  let stale = 0;
+  for (const page of ABROAD_PAGES) {
+    const url = new URL(page, PUBLIC);
+    const html = readFileSync(url, "utf8");
+    const next = withAbroad(html, page.startsWith("en/") ? "en" : "it", data);
+    if (next === html) continue;
+    stale += 1;
+    if (check) console.log(`${page}: cerchi da aggiornare`);
+    else writeFileSync(url, next);
+  }
+  if (check && stale > 0) process.exitCode = 1;
+  else if (!check) console.log(`Italiani nel mondo: ${String(stale)} pagine riscritte`);
+}

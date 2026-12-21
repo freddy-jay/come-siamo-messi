@@ -25,7 +25,8 @@ const PAGES = [
   "vocabolario",
   "disuguaglianza",
   "italia-in-numeri",
-  "mappa-italia"
+  "mappa-italia",
+  "italiani-nel-mondo"
 ] as const;
 
 function navTargets(): string[] {
