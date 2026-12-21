@@ -66,6 +66,7 @@ import {
   isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPopulationGridSnapshot,
   isStateAccountSnapshot,
   type StateAccountSnapshot,
   isTerritorialAccountsSnapshot,
@@ -90,7 +91,8 @@ import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../sr
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { italyTexts, italyWidths, type ItalyData } from "../src/site/italy-model.ts";
-import { mapTexts } from "../src/site/map-model.ts";
+import { cityTexts, mapTexts } from "../src/site/map-model.ts";
+import { decodeGrid } from "../src/site/population-relief.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -247,6 +249,14 @@ function savingsDebtLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /mappa-italia: la griglia si legge e si decodifica una volta, poi le frasi escono per ogni lingua.
+function mapLeads(): Readonly<Record<string, Lead>> {
+  const data = snapshot("population-grid.json", isPopulationGridSnapshot);
+  const grid = decodeGrid(data);
+  const read = (t: Translate, locale: string): Readonly<Record<string, string>> => ({ ...mapTexts(t, locale, data), ...cityTexts(t, locale, data, grid) });
+  return Object.fromEntries(Object.keys(read(translator({}), "it-IT")).map(key => [key, ({ t, locale }: LeadContext) => read(t, locale)[key] ?? null]));
+}
+
 // /italia-in-numeri: le cifre delle pagine dei temi, dagli stessi snapshot e con le funzioni dei loro
 // modelli (src/site/italy-model.ts). La pagina non ha un modulo: quello che scrive è tutto qui.
 function italyData(): ItalyData {
@@ -361,8 +371,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...inequalityLeads(inequalityTexts),
   // /italia-in-numeri: le cifre delle pagine dei temi accanto a quelle dell'UE (src/site/italy-model.ts).
   ...italyLeads(italyTexts),
-  // /mappa-italia: la frase e la cifra della prima vista, gli abitanti (src/site/map-model.ts).
-  ...regionsLeads((t, locale, data) => mapTexts(t, locale, data))
+  // /mappa-italia: la frase e la cifra della prima vista e la città più fitta (src/site/map-model.ts).
+  ...mapLeads()
 };
 
 // Le larghezze scritte nello stile, una per nome: le barre del modello A2 di ogni pagina.

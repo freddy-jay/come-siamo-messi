@@ -1,109 +1,225 @@
-// /mappa-italia: la mappa, le colonne, la frase e la tabella della prima vista sono già nell'HTML
-// (scripts/build-map.ts e scripts/build-leads.ts, da src/site/map-model.ts). Qui resta quello che ha
-// bisogno del browser: cambiare argomento con i pulsanti sopra la mappa, e toccare un territorio per
-// leggerne il valore. Le colonne cambiano altezza con una transizione breve, che sotto
-// prefers-reduced-motion il foglio di stile toglie. L'argomento scelto sta nell'indirizzo (?vista=).
+// /mappa-italia: il rilievo della prima vista è un'immagine già nell'HTML, con i nomi delle città e le
+// frasi (scripts/build-map.ts, scripts/build-leads.ts). Qui, arrivata la griglia del censimento, l'immagine
+// lascia il posto a un canvas uguale che si può girare (trascinando o con il cursore), accendere per parte
+// degli abitanti e toccare per leggere un quadrato. Niente si muove da solo.
+//
+// Mentre il lettore gira la carta il disegno si fa alla grandezza dello schermo o meno; da fermo si
+// ridisegna al doppio e si rimpicciolisce, così le colonne sottili hanno i bordi morbidi.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import type { AppContext } from "./context.ts";
-import { mustBe } from "./errors.ts";
+import { must, mustBe } from "./errors.ts";
+import { fetchSnapshot } from "./fetch-snapshot.ts";
 import { writeLeads } from "./lead-writer.ts";
-import { isMapView, mapTableRows, mapTexts, mapView, type MapView, type MapViewModel, spikeStyles } from "./map-model.ts";
-import { shortName } from "./regioni-model.ts";
-import type { TerritorialAccountsSnapshot } from "./types.ts";
+import { focusThreshold, isMapFocus, keyHeight, labelPlaces, type MapFocus, mapTexts, touchedText } from "./map-model.ts";
+import { decodeGrid, fitView, paintRelief, type ReliefGrid, reliefPalette } from "./population-relief.ts";
+import { SNAPSHOTS } from "./snapshots.ts";
+import { siteTheme } from "./theme.ts";
+import type { PopulationGridSnapshot } from "./types.ts";
 
-const VIEW_PARAM = "vista";
+const FOCUS_PARAM = "abitanti";
+// Il lato del disegno mentre la carta gira e da ferma, in pixel.
+const MOVING_SIDE = 640;
+const STILL_SIDE = 2200;
+// Dopo quanto dall'ultimo giro la carta è ferma.
+const SETTLE_MS = 160;
+// Sotto questi pixel un trascinamento è un tocco.
+const TAP_SLACK = 6;
+// Mezzo giro di carta per una larghezza di riquadro.
+const TURN_PER_WIDTH = 180;
 
-function viewFromUrl(): MapView {
-  const asked = new URLSearchParams(window.location.search).get(VIEW_PARAM);
-  return isMapView(asked) ? asked : "people";
+interface ReliefNodes {
+  readonly root: HTMLElement;
+  readonly canvas: HTMLCanvasElement;
+  readonly turn: HTMLInputElement;
+  readonly key: HTMLElement;
+  readonly readout: HTMLElement;
+  readonly buttons: readonly HTMLButtonElement[];
 }
 
-function storeView(view: MapView): void {
+function reliefNodes(): ReliefNodes {
+  const root = mustBe(document.querySelector("[data-relief]"), HTMLElement, "il rilievo");
+  return {
+    root,
+    canvas: mustBe(root.querySelector("canvas"), HTMLCanvasElement, "il canvas del rilievo"),
+    turn: mustBe(document.querySelector("[data-relief-turn]"), HTMLInputElement, "il cursore che gira la carta"),
+    key: mustBe(document.querySelector("[data-relief-key]"), HTMLElement, "la colonna di riferimento"),
+    readout: mustBe(document.querySelector("[data-relief-readout]"), HTMLElement, "la lettura del quadrato"),
+    buttons: [...document.querySelectorAll("[data-map-focus]")].map(button => mustBe(button, HTMLButtonElement, "una parte degli abitanti"))
+  };
+}
+
+function focusFromUrl(): MapFocus {
+  const asked = new URLSearchParams(window.location.search).get(FOCUS_PARAM);
+  return isMapFocus(asked) ? asked : "half";
+}
+
+function storeFocus(focus: MapFocus): void {
   const url = new URL(window.location.href);
-  if (view === "people") url.searchParams.delete(VIEW_PARAM);
-  else url.searchParams.set(VIEW_PARAM, view);
+  if (focus === "half") url.searchParams.delete(FOCUS_PARAM);
+  else url.searchParams.set(FOCUS_PARAM, focus);
   window.history.replaceState(window.history.state, "", url);
 }
 
-interface MapNodes {
-  readonly root: HTMLElement;
-  readonly svg: SVGSVGElement;
-  readonly buttons: readonly HTMLButtonElement[];
-  readonly table: HTMLTableSectionElement;
-  readonly readout: HTMLElement;
+// L'angolo fra −180 e 180, come il cursore.
+function wrapTurn(turn: number): number {
+  return ((((turn + 180) % 360) + 360) % 360) - 180;
 }
 
-function nodes(): MapNodes {
-  const root = mustBe(document.querySelector("[data-map]"), HTMLElement, "la mappa");
-  return {
-    root,
-    svg: mustBe(root.querySelector("[data-map-svg]"), SVGSVGElement, "il disegno della mappa"),
-    buttons: [...document.querySelectorAll("[data-map-view]")].map(button => mustBe(button, HTMLButtonElement, "un argomento della mappa")),
-    table: mustBe(document.querySelector("[data-map-table]"), HTMLTableSectionElement, "la tabella della mappa"),
-    readout: mustBe(document.querySelector("[data-map-readout]"), HTMLElement, "la lettura del territorio")
-  };
-}
+class Relief {
+  private readonly nodes: ReliefNodes;
+  private readonly data: PopulationGridSnapshot;
+  private readonly grid: ReliefGrid;
+  private readonly buffer = document.createElement("canvas");
+  private focus = focusFromUrl();
+  private turn = 0;
+  private touched: number | null = null;
+  private frame = 0;
+  private settle = 0;
 
-// Il valore del territorio scelto, o l'invito a toccarne uno.
-function readoutText(model: MapViewModel, code: string | null): string {
-  const item = code === null ? undefined : model.data.find(datum => datum.code === code);
-  return item === undefined ? t`Tocca un territorio per leggerne il valore.` : t`${shortName(t, item.name)}: ${item.label}`;
-}
-
-function draw(map: MapNodes, accounts: TerritorialAccountsSnapshot, view: MapView, selected: string | null): MapViewModel | null {
-  const model = mapView(t, LOCALE_TAG, accounts, view);
-  if (model === null) return null;
-  writeLeads({ texts: mapTexts(t, LOCALE_TAG, accounts, view) });
-  const shares = new Map(model.data.map(item => [item.code, item.share]));
-  for (const spike of map.svg.querySelectorAll<SVGGElement>(".map-spike")) {
-    const code = spike.dataset["code"] ?? "";
-    const style = spikeStyles(shares.get(code) ?? 0);
-    spike.querySelector<SVGRectElement>(".map-spike-up")?.setAttribute("style", style.up);
-    spike.querySelector<SVGRectElement>(".map-spike-down")?.setAttribute("style", style.down);
-    spike.classList.toggle("is-selected", code === selected);
+  constructor(nodes: ReliefNodes, data: PopulationGridSnapshot) {
+    this.nodes = nodes;
+    this.data = data;
+    this.grid = decodeGrid(data);
   }
-  for (const land of map.svg.querySelectorAll<SVGPathElement>(".map-land")) {
-    const picked = land.dataset["code"] === selected;
-    land.classList.toggle("is-selected", picked);
-    // Il bordo del territorio scelto va disegnato sopra quelli dei vicini: ultimo nel suo gruppo.
-    if (picked) land.parentNode?.appendChild(land);
-  }
-  map.svg.setAttribute("aria-label", model.aria);
-  map.root.dataset["view"] = view;
-  map.table.innerHTML = mapTableRows(t, model);
-  map.readout.textContent = readoutText(model, selected);
-  for (const button of map.buttons) {
-    const active = button.dataset["mapView"] === view;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  }
-  return model;
-}
 
-export function startPage(_context: AppContext, accounts: TerritorialAccountsSnapshot): void {
-  const map = nodes();
-  let view = viewFromUrl();
-  let selected: string | null = null;
-  const redraw = (): void => {
-    draw(map, accounts, view, selected);
-  };
-  redraw();
-  for (const button of map.buttons) {
-    button.addEventListener("click", () => {
-      const asked = button.dataset["mapView"];
-      if (!isMapView(asked) || asked === view) return;
-      view = asked;
-      storeView(view);
-      redraw();
+  // Tutto da capo: la prima volta e al cambio di tema.
+  render(): void {
+    writeLeads({ texts: mapTexts(t, LOCALE_TAG, this.data, this.focus) });
+    for (const button of this.nodes.buttons) {
+      const active = button.dataset["mapFocus"] === this.focus;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+    this.nodes.readout.textContent =
+      this.touched === null ? t`Tocca la mappa per leggere un chilometro quadrato.` : touchedText(t, LOCALE_TAG, this.grid, this.touched);
+    this.draw(STILL_SIDE);
+  }
+
+  bind(): void {
+    const { root, canvas, turn, buttons } = this.nodes;
+    for (const button of buttons)
+      button.addEventListener("click", () => {
+        const asked = button.dataset["mapFocus"];
+        if (!isMapFocus(asked) || asked === this.focus) return;
+        this.focus = asked;
+        storeFocus(asked);
+        this.render();
+      });
+    turn.addEventListener("input", () => {
+      this.turnTo(Number(turn.value));
+    });
+    let start: { readonly x: number; readonly y: number; readonly turn: number; readonly id: number } | null = null;
+    canvas.addEventListener("pointerdown", event => {
+      start = { x: event.clientX, y: event.clientY, turn: this.turn, id: event.pointerId };
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (start?.id !== event.pointerId || Math.abs(event.clientX - start.x) < TAP_SLACK) return;
+      this.turnTo(wrapTurn(start.turn + ((event.clientX - start.x) / canvas.clientWidth) * TURN_PER_WIDTH));
+    });
+    canvas.addEventListener("pointerup", event => {
+      if (start?.id === event.pointerId && Math.hypot(event.clientX - start.x, event.clientY - start.y) < TAP_SLACK) this.touch(event);
+      start = null;
+    });
+    // Il dito che scorre la pagina annulla il trascinamento: la carta resta dov'è.
+    canvas.addEventListener("pointercancel", () => {
+      start = null;
+    });
+    turn.disabled = false;
+    root.dataset["relief"] = "ready";
+  }
+
+  private turnTo(turn: number): void {
+    this.turn = turn;
+    this.nodes.turn.value = String(Math.round(turn));
+    window.clearTimeout(this.settle);
+    this.settle = window.setTimeout(() => {
+      this.draw(STILL_SIDE);
+    }, SETTLE_MS);
+    if (this.frame !== 0) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.draw(MOVING_SIDE);
     });
   }
-  // Toccare un territorio o la sua colonna: il valore si legge sotto la mappa. Con la tastiera si
-  // sceglie dalla tabella dei dettagli, che ha tutti i valori.
-  map.svg.addEventListener("click", event => {
-    const target = event.target instanceof Element ? event.target.closest("[data-code]") : null;
-    const code = target instanceof SVGElement ? (target.dataset["code"] ?? null) : null;
-    selected = code === selected ? null : code;
-    redraw();
-  });
+
+  private touch(event: PointerEvent): void {
+    const box = this.nodes.canvas.getBoundingClientRect();
+    // Il quadrato sotto il dito, o il più vicino entro 12 pixel: le colonne sono sottili.
+    const side = Math.round(box.width);
+    const owners = new Int32Array(side * side);
+    paintRelief(this.grid, fitView(this.grid, this.turn, side, side), this.paint(), new Uint32Array(side * side), owners);
+    const x = Math.round(event.clientX - box.left);
+    const y = Math.round(event.clientY - box.top);
+    let best: number | null = null;
+    let nearest = 13;
+    for (let row = Math.max(0, y - 12); row <= Math.min(side - 1, y + 12); row += 1)
+      for (let column = Math.max(0, x - 12); column <= Math.min(side - 1, x + 12); column += 1) {
+        const owner = owners[row * side + column] ?? -1;
+        const distance = Math.hypot(column - x, row - y);
+        if (owner < 0 || distance >= nearest) continue;
+        nearest = distance;
+        best = owner;
+      }
+    this.touched = best === this.touched ? null : best;
+    this.render();
+  }
+
+  private paint(): Parameters<typeof paintRelief>[2] {
+    const theme = siteTheme();
+    return {
+      palette: reliefPalette({ card: theme.card, line: theme.line, rest: theme.aggregateGrey, pick: theme.primary, touched: theme.selected }),
+      threshold: focusThreshold(this.data, this.focus),
+      touched: this.touched
+    };
+  }
+
+  private draw(side: number): void {
+    const { root, canvas, key } = this.nodes;
+    const view = fitView(this.grid, this.turn, side, side);
+    this.buffer.width = side;
+    this.buffer.height = side;
+    const image = new ImageData(side, side);
+    paintRelief(this.grid, view, this.paint(), new Uint32Array(image.data.buffer));
+    must(this.buffer.getContext("2d"), "il canvas di lavoro").putImageData(image, 0, 0);
+    const shown = Math.min(STILL_SIDE, Math.round(canvas.clientWidth * Math.min(3, window.devicePixelRatio)));
+    if (canvas.width !== shown) {
+      canvas.width = shown;
+      canvas.height = shown;
+    }
+    const context = must(canvas.getContext("2d"), "il canvas del rilievo");
+    context.clearRect(0, 0, shown, shown);
+    context.imageSmoothingQuality = "high";
+    context.drawImage(this.buffer, 0, 0, shown, shown);
+    key.style.height = keyHeight(view);
+    for (const place of labelPlaces(this.grid, view)) {
+      const label = root.querySelector(`[data-city="${place.name}"]`);
+      if (!(label instanceof HTMLElement)) continue;
+      label.style.left = place.left;
+      label.style.top = place.top;
+      label.style.setProperty("--stem", place.stem);
+    }
+  }
+}
+
+export function startPage(context: AppContext): void {
+  // La griglia arriva dopo l'immagine. Se non arriva resta l'immagine, e i comandi spenti lo dicono.
+  void fetchSnapshot(SNAPSHOTS.populationGrid).then(
+    data => {
+      const relief = new Relief(reliefNodes(), data);
+      relief.render();
+      relief.bind();
+      context.playgrounds.set("map", relief);
+    },
+    () => {
+      showUnavailable();
+    }
+  );
+}
+
+export function showUnavailable(): void {
+  const { readout, buttons } = reliefNodes();
+  for (const button of buttons) button.disabled = true;
+  readout.textContent = t`La mappa non si può girare in questo momento: i dati non sono arrivati. Riprova ricaricando la pagina.`;
 }

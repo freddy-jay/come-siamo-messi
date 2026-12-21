@@ -28,6 +28,7 @@ import {
   isInflationSnapshot,
   isIrpefSnapshot,
   isPensionsSnapshot,
+  isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
@@ -54,6 +55,7 @@ export function sourceSnapshots(): SourceSnapshots {
     "europe.json": read("europe.json", isEuropeWireSnapshot),
     "come-va.json": read("come-va.json", isComeVaSnapshot),
     "pensions.json": read("pensions.json", isPensionsSnapshot),
+    "population-grid.json": read("population-grid.json", isPopulationGridSnapshot),
     "territorial-accounts.json": read("territorial-accounts.json", isTerritorialAccountsSnapshot),
     "irpef.json": read("irpef.json", isIrpefSnapshot),
     "euro-journey.json": read("euro-journey.json", isEuroJourneySnapshot),

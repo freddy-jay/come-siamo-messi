@@ -70,7 +70,8 @@ export type PlaygroundId =
   | "wealth"
   | "inequality"
   | "savings"
-  | "savingsDebt";
+  | "savingsDebt"
+  | "map";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -2235,47 +2236,63 @@ export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnaps
 }
 
 // ---------------------------------------------------------------------------
-// public/data/italy-map.json — i confini dei 21 territori, da ISTAT (scripts/sync-italy-map.ts)
+// public/data/population-grid.json: gli abitanti d'Italia in quadrati di 1 km (scripts/sync-population-grid.ts)
 // ---------------------------------------------------------------------------
 
-export interface ItalyMapSource {
+export interface PopulationGridSource {
   readonly label: string;
   readonly note: string;
-  // L'archivio ISTAT scaricato (confini generalizzati).
+  // L'archivio Eurostat (GISCO) e il file letto dentro l'archivio.
   readonly url: string;
+  readonly file: string;
   readonly retrievedAt: string;
   readonly license: string;
   readonly licenseUrl: string;
 }
 
-// Un territorio dei Conti Pubblici Territoriali: le 19 regioni e le due province autonome, con il
-// codice CPT di territorial-accounts.json. Il contorno è un attributo d del tracciato SVG, nelle
-// coordinate di viewBox (nord in alto); anchor è il punto dove sta la colonna del territorio.
-export interface ItalyMapTerritory {
-  readonly code: string;
-  readonly name: string;
-  readonly path: string;
-  readonly anchor: readonly [number, number];
-}
-
-export interface ItalyMapSnapshot {
-  readonly source: ItalyMapSource;
+export interface PopulationGridSnapshot {
+  readonly source: PopulationGridSource;
+  // L'anno del censimento.
+  readonly year: number;
+  // L'angolo a nord-ovest della griglia, in chilometri della proiezione EPSG:3035: east è il bordo
+  // sinistro della prima colonna, north il bordo inferiore della prima riga.
+  readonly origin: { readonly east: number; readonly north: number };
   readonly width: number;
   readonly height: number;
-  readonly territories: readonly ItalyMapTerritory[];
+  // Una riga per chilometro da nord a sud. Un numero da zero in su sono gli abitanti di un quadrato, da
+  // ovest a est; un numero negativo -n salta n quadrati che non sono in Italia.
+  readonly rows: readonly (readonly number[])[];
+  readonly totals: {
+    readonly squares: number;
+    // La terra emersa dei quadrati, in km² (un quadrato sulla costa ne ha meno di uno).
+    readonly land: number;
+    readonly residents: number;
+    // Gli abitanti che la fonte non colloca in un quadrato e quelli dei quadrati di confine, che contano
+    // anche chi abita oltre: non sono disegnati.
+    readonly unallocated: number;
+    readonly border: { readonly squares: number; readonly residents: number };
+  };
+  // Quanti quadrati e quanta terra bastano per arrivare a questa parte degli abitanti, dai più abitati.
+  readonly shares: readonly { readonly share: number; readonly squares: number; readonly land: number; readonly threshold: number }[];
+  // I quadrati senza residenti.
+  readonly empty: { readonly squares: number; readonly land: number };
 }
 
-export function isItalyMapSnapshot(value: unknown): value is ItalyMapSnapshot {
-  if (!isRecord(value) || !hasNumbers(value, ["width", "height"]) || !hasRecordArrays(value, ["territories"])) return false;
+export function isPopulationGridSnapshot(value: unknown): value is PopulationGridSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["year", "width", "height"]) || !hasRecordArrays(value, ["shares"])) return false;
   const source = recordAt(value, "source");
-  if (source === undefined || !hasStrings(source, ["label", "note", "url", "retrievedAt", "license", "licenseUrl"])) return false;
-  const territories = value["territories"];
+  const origin = recordAt(value, "origin");
+  const totals = recordAt(value, "totals");
+  const empty = recordAt(value, "empty");
+  if (source === undefined || !hasStrings(source, ["label", "note", "url", "file", "retrievedAt", "license", "licenseUrl"])) return false;
+  if (origin === undefined || !hasNumbers(origin, ["east", "north"]) || empty === undefined || !hasNumbers(empty, ["squares", "land"])) return false;
+  if (totals === undefined || !hasNumbers(totals, ["squares", "land", "residents", "unallocated"])) return false;
+  const border = recordAt(totals, "border");
+  const rows = value["rows"];
   return (
-    Array.isArray(territories) &&
-    territories.every(item => {
-      if (!isRecord(item) || !hasStrings(item, ["code", "name", "path"])) return false;
-      const anchor = item["anchor"];
-      return Array.isArray(anchor) && anchor.length === 2 && anchor.every(point => typeof point === "number");
-    })
+    border !== undefined &&
+    hasNumbers(border, ["squares", "residents"]) &&
+    Array.isArray(rows) &&
+    rows.every(row => Array.isArray(row) && row.every(cell => typeof cell === "number"))
   );
 }

@@ -111,8 +111,8 @@ export const NAV_LINKS = [
     href: "/mappa-italia",
     group: "confronti",
     label: t`La mappa`,
-    question: t`Come cambia l’Italia da un territorio all’altro?`,
-    blurb: t`Lo stivale con i confini ISTAT e una colonna per territorio: abitanti, spesa pubblica ed entrate meno spese per abitante. Dati dei Conti Pubblici Territoriali ed Eurostat.`
+    question: t`In quanta Italia vive metà di noi?`,
+    blurb: t`Il rilievo degli abitanti, un chilometro quadrato alla volta: dove vive metà del paese e dove non risiede nessuno. Censimento 2021, dati ISTAT ed Eurostat.`
   },
   {
     href: "/europa",

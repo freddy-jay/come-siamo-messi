@@ -28,9 +28,9 @@ import {
   isIrpefSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isStateSpendingRegionsSnapshot,
-  isItalyMapSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot,
   type EuropeMetric,
@@ -60,7 +60,7 @@ export const SNAPSHOT_FILES = [
   "irpef.json",
   "come-va.json",
   "euro-journey.json",
-  "italy-map.json",
+  "population-grid.json",
   "territorial-accounts.json",
   "state-spending-regions.json",
   "inequality.json",
@@ -224,9 +224,9 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         period: `redditi ${value.coverage.startYear}-${value.coverage.latestYear}, benzina fino alla settimana del ${value.fuel.latest.date}`
       };
     }
-    case "italy-map.json": {
-      if (!isItalyMapSnapshot(value)) throw shapeError(file);
-      return { file, acquiredAt: value.source.retrievedAt, period: `confini al 1° gennaio ${/Limiti0101(\d{4})/.exec(value.source.url)?.[1] ?? "n.d."}` };
+    case "population-grid.json": {
+      if (!isPopulationGridSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `censimento ${String(value.year)}` };
     }
     case "territorial-accounts.json": {
       if (!isTerritorialAccountsSnapshot(value)) throw shapeError(file);

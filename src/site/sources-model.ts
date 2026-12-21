@@ -30,6 +30,7 @@ import type {
   InflationSnapshot,
   IrpefSnapshot,
   PensionsSnapshot,
+  PopulationGridSnapshot,
   SavingsDebtSnapshot,
   StateAccountSnapshot,
   TerritorialAccountsSnapshot,
@@ -47,6 +48,7 @@ export interface SourceSnapshots {
   readonly "europe.json": EuropeWireSnapshot;
   readonly "come-va.json": ComeVaSnapshot;
   readonly "pensions.json": PensionsSnapshot;
+  readonly "population-grid.json": PopulationGridSnapshot;
   readonly "territorial-accounts.json": TerritorialAccountsSnapshot;
   readonly "irpef.json": IrpefSnapshot;
   readonly "euro-journey.json": EuroJourneySnapshot;
@@ -272,6 +274,10 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         { key: "ageTotals", family: "finanze", code, url: snapshot.sources.ageTotals, year: null }
       ];
     }
+    case "population-grid.json": {
+      const { source, year } = data[file];
+      return [{ key: "grid", family: "eurostat", code: "ESTAT_Census_2021_V3", url: source.url, year }];
+    }
     case "wealth.json": {
       const source = data[file].source;
       return [{ key: "file", family: "bancaditalia", code: afterDot(source.label), url: source.fileUrl, year: null }];
@@ -430,28 +436,7 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
   {
     href: "/mappa-italia",
     page: "map",
-    uses: [
-      {
-        file: "territorial-accounts.json",
-        keys: ["revenue"],
-        about: t => t`Entrate di tutta la pubblica amministrazione per territorio, per le colonne di «Entrate meno spese»`
-      },
-      {
-        file: "territorial-accounts.json",
-        keys: ["spending"],
-        about: t => t`Spese di tutta la pubblica amministrazione per territorio, per le colonne della spesa pubblica`
-      },
-      {
-        file: "territorial-accounts.json",
-        keys: ["interest"],
-        about: t => t`Interessi sul debito, tolti dalla spesa nei valori per abitante calcolati dal portale`
-      },
-      {
-        file: "territorial-accounts.json",
-        keys: ["population"],
-        about: t => t`Abitanti di ogni territorio al 1° gennaio, per le colonne degli abitanti e i valori per abitante`
-      }
-    ]
+    uses: [{ file: "population-grid.json", keys: ["grid"], about: t => t`Residenti al censimento 2021 in quadrati di un chilometro di lato` }]
   },
   {
     href: "/europa",
@@ -790,6 +775,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "europe.json":
     case "come-va.json":
     case "pensions.json":
+    case "population-grid.json":
     case "territorial-accounts.json":
     case "euro-journey.json":
     case "wealth.json":

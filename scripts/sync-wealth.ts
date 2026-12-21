@@ -142,8 +142,6 @@ interface ZipEntry {
 
 export interface ZipArchive {
   read(name: string): string;
-  // La voce come byte: i file binari dentro l'archivio (gli shapefile ISTAT di scripts/sync-italy-map.ts).
-  bytes(name: string): Buffer;
 }
 
 // Un file .xlsx è un archivio ZIP di file XML: leggiamo la central directory
@@ -172,11 +170,8 @@ export function readZipEntries(buffer: Buffer): ZipArchive {
     entries.set(name, { method, compressedSize, localOffset });
     offset += 46 + nameLength + extraLength + commentLength;
   }
-  const archive: ZipArchive = {
+  return {
     read(name: string): string {
-      return archive.bytes(name).toString("utf8");
-    },
-    bytes(name: string): Buffer {
       const entry = entries.get(name);
       if (!entry) throw new ScriptError(`Voce mancante nell'archivio: ${name}`);
       if (buffer.readUInt32LE(entry.localOffset) !== 0x04034b50) throw new ScriptError(`Intestazione locale non valida per ${name}`);
@@ -184,12 +179,11 @@ export function readZipEntries(buffer: Buffer): ZipArchive {
       const extraLength = buffer.readUInt16LE(entry.localOffset + 28);
       const start = entry.localOffset + 30 + nameLength + extraLength;
       const raw = buffer.subarray(start, start + entry.compressedSize);
-      if (entry.method === 0) return Buffer.from(raw);
-      if (entry.method === 8) return inflateRawSync(raw);
+      if (entry.method === 0) return raw.toString("utf8");
+      if (entry.method === 8) return inflateRawSync(raw).toString("utf8");
       throw new ScriptError(`Metodo di compressione non gestito (${entry.method}) per ${name}`);
     }
   };
-  return archive;
 }
 
 function parseSharedStrings(xml: string): string[] {

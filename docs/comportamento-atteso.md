@@ -6,7 +6,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ## Come si legge
 
-- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`).
+- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`), `DIS` (`/disuguaglianza`), `MAP` (`/mappa-italia`).
 - **Forma.** `azione → risultato atteso`, poi la fonte fra parentesi quadre:
   - `[#39]`: la descrizione della PR; `[#35 c.8]`: l'ottavo commit elencato nella descrizione della PR;
   - `[brief]`: il brief dei costruttori (il test del cittadino è `[brief 1]`…`[brief 5]`);
@@ -659,6 +659,14 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 - **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [CLAUDE.md p.3; #54].
 - **DIS-27.** Il rapporto S80/S20 detto come il reddito di una persona o di un percentile, le medie stimate dei quinti presentate come importi pubblicati da Eurostat o come il reddito più basso o più alto di qualcuno, un aumento in euro correnti presentato come potere d'acquisto [consegna, Disuguaglianza; CLAUDE.md p.3].
+
+## Mappa (`/mappa-italia`)
+
+Il rilievo degli abitanti sulla griglia di 1 km del censimento 2021 (21 dicembre 2026). La prima vista è un'immagine nell'HTML; la griglia arriva dopo e serve a girare, accendere e toccare.
+
+- **MAP-01.** Aprire la pagina, in italiano e in inglese → risposta, nomi delle città e immagine sono già nell'HTML servito; quando arriva la griglia il disegno prende il posto dell'immagine. [pagina] (selettori: `[data-relief="ready"]`, `.relief-canvas`)
+- **MAP-02.** Scegliere una parte degli abitanti → il pulsante risulta premuto, la risposta cambia e la scelta sta in `?abitanti=`; con «metà di noi» il parametro sparisce; aprire un link con il parametro riparte da quella scelta. [pagina] (selettore: `[data-map-focus]`)
+- **MAP-03.** Toccare un quadrato di terra → la riga sotto la mappa ne dice gli abitanti; toccare il mare non dice una cifra. Il cursore «Gira la mappa» funziona con le frecce. [pagina] (selettori: `[data-relief-readout]`, `[data-relief-turn]`)
 
 ## Pagina ritirata (`/in-un-grafico`)
 

@@ -34,6 +34,8 @@ export interface OfficialFetchOptions {
   readonly timeoutMs: number;
   // Quante richieste al massimo, contando la prima. Tre se non si dice altro.
   readonly attempts?: number;
+  // Intestazioni in più: serve a chi chiede solo un tratto di un file grande (Range).
+  readonly headers?: Readonly<Record<string, string>>;
   // I punti in cui i test sostituiscono rete e attesa.
   readonly fetchImpl?: typeof fetch;
   readonly sleep?: (milliseconds: number) => Promise<void>;
@@ -64,11 +66,11 @@ function isRetryable(error: unknown): boolean {
 }
 
 // Una richiesta, con i reindirizzamenti seguiti a mano: la risposta finale, già controllata.
-async function fetchFollowingOfficialRedirects(start: URL, { host, timeoutMs, fetchImpl = fetch }: OfficialFetchOptions): Promise<Response> {
+async function fetchFollowingOfficialRedirects(start: URL, { host, timeoutMs, headers = {}, fetchImpl = fetch }: OfficialFetchOptions): Promise<Response> {
   let url = start;
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
     const response = await fetchImpl(url, {
-      headers: { Accept: "*/*", "User-Agent": USER_AGENT },
+      headers: { Accept: "*/*", "User-Agent": USER_AGENT, ...headers },
       redirect: "manual",
       signal: AbortSignal.timeout(timeoutMs)
     });

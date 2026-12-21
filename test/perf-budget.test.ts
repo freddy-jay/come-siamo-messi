@@ -23,7 +23,12 @@ const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "
 // per eccesso) e il perché. Il tetto impedisce che crescano ancora; chi le alleggerisce abbassa il
 // tetto o toglie la riga. Una pagina nuova non entra qui: o sta nel limite, o la riga la scrive chi
 // la aggiunge, con la ragione.
-const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {};
+const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
+  // 231,0 KB il 21 dicembre 2026. La prima vista è un'immagine già nell'HTML e la griglia non è nei
+  // precarichi: arriva dopo, per girare la mappa e leggere un chilometro quadrato.
+  "mappa-italia.html": { ceilingKb: 232, reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine" },
+  "en/mappa-italia.html": { ceilingKb: 232, reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine" }
+};
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
 // una crescita si vede subito invece che a ridosso del limite. Il conto parte dal grafo di app.js,

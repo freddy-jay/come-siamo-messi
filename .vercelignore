@@ -180,7 +180,10 @@
 !/public/en/mappa-italia.html
 !/public/map-page.js
 !/public/map-model.js
-!/public/data/italy-map.json
+!/public/data/population-grid.json
+!/public/population-relief.js
+!/public/mappa-italia.webp
+!/public/mappa-italia-scuro.webp
 
 !/public/card-table.js
 !/public/chart-frame.js

@@ -1,235 +1,254 @@
-// /mappa-italia, «Come cambia l'Italia da un territorio all'altro?»: lo stivale con i confini ISTAT e, su
-// ogni territorio, una colonna. Il lettore sceglie l'argomento e le colonne cambiano: quanti abitanti,
-// quanta spesa pubblica per abitante, entrate meno spese per abitante. Le regioni non si colorano: una
-// regione grande peserebbe più di una piccola solo per la sua superficie (proposta del panel, 21 dicembre
-// 2026); l'altezza della colonna è il valore, da una base comune, su una scala lineare scritta accanto.
+// /mappa-italia, «In quanta Italia vive metà di noi?»: il rilievo degli abitanti in quadrati di 1 km
+// (src/site/population-relief.ts) e le frasi che lo accompagnano. Il lettore sceglie quale parte degli
+// abitanti accendere (metà, tre quarti, nove su dieci) o i quadrati dove non risiede nessuno; la prima
+// vista, la metà, è già nell'HTML.
 //
-// Una fonte per i valori, la stessa di /regioni: i Conti Pubblici Territoriali con gli abitanti Eurostat
-// (territorial-accounts.json), nell'ultimo anno in cui ci sono tutti i 21 territori. Le cifre per
-// abitante sono quelle di src/site/regioni-model.ts (perHeadRow): calcoli del portale, detti come tali.
-// Il disegno (confini, punti delle colonne) viene da italy-map.json (scripts/sync-italy-map.ts).
-// Foglia senza DOM: la leggono scripts/build-map.ts, che scrive la mappa nell'HTML, e
-// src/site/map-page.ts, che la riscrive a ogni scelta.
+// Una fonte sola: la griglia del censimento 2021 (population-grid.json). Le quote di territorio sono
+// calcoli del portale: si sommano i quadrati dal più abitato, e il territorio è la terra emersa dei
+// quadrati italiani. Foglia senza DOM: la leggono scripts/build-map.ts e src/site/map-page.ts.
 
-import { latestYear, rankPerHead, shortName, type PerHeadRow } from "./regioni-model.ts";
-import { escapeHtml, MINUS, numberFormat } from "./text.ts";
-import type { ItalyMapSnapshot, TerritorialAccountsSnapshot, Translate } from "./types.ts";
+import { assertNever, must } from "./errors.ts";
+import { FRAME, fitView, projectColumn, type ReliefGrid, type ReliefView } from "./population-relief.ts";
+import { rankBars } from "./rank-bars.ts";
+import { widthStyle } from "./answer-bars.ts";
+import { escapeHtml, numberFormat } from "./text.ts";
+import type { PopulationGridSnapshot, Translate } from "./types.ts";
 
-export const MAP_VIEWS = ["people", "spending", "residual"] as const;
-export type MapView = (typeof MAP_VIEWS)[number];
+export const MAP_FOCUSES = ["half", "threeQuarters", "nineTenths", "empty"] as const;
+export type MapFocus = (typeof MAP_FOCUSES)[number];
 
-export function isMapView(value: string | null | undefined): value is MapView {
-  return MAP_VIEWS.some(view => view === value);
+export function isMapFocus(value: string | null | undefined): value is MapFocus {
+  return MAP_FOCUSES.some(focus => focus === value);
 }
 
-// L'altezza della colonna più alta, in unità della mappa (circa chilometri): abbastanza per leggersi
-// sopra le Alpi senza coprire mezzo stivale.
-export const SPIKE_HEIGHT = 240;
-// Lo spazio sopra la mappa per le colonne del Nord e sotto per quelle che scendono.
-export const MAP_TOP = SPIKE_HEIGHT + 20;
-export const MAP_BOTTOM = 40;
-// La larghezza della colonna, in unità della mappa.
-export const SPIKE_WIDTH = 14;
+type Numbers = Pick<PopulationGridSnapshot, "year" | "totals" | "shares" | "empty">;
 
-export interface MapDatum {
-  readonly code: string;
-  readonly name: string;
-  readonly value: number;
-  // La cifra come la legge il lettore: «10,0 milioni», «19.202 €», «+1.168 €».
-  readonly label: string;
-  // L'altezza della colonna: la parte della colonna più alta, da −1 a 1 (sotto zero scende).
-  readonly share: number;
+// La parte degli abitanti di una vista, null per i quadrati vuoti.
+function residentShare(focus: MapFocus): number | null {
+  switch (focus) {
+    case "half":
+      return 0.5;
+    case "threeQuarters":
+      return 0.75;
+    case "nineTenths":
+      return 0.9;
+    case "empty":
+      return null;
+    default:
+      return assertNever(focus, "vista della mappa");
+  }
 }
 
-export interface MapViewModel {
-  readonly view: MapView;
-  readonly year: number;
-  // I territori dal valore più alto al più basso.
-  readonly data: readonly MapDatum[];
-  // La risposta, una frase, e la sua cifra grande.
-  readonly figure: string;
-  // Sul telefono, la riga accanto alla cifra grande.
-  readonly context: string;
-  readonly answer: string;
-  // Che cosa misura la colonna, in poche parole, con l'anno.
-  readonly key: string;
-  // La fine della scala: quanto vale la colonna più alta.
-  readonly scale: string;
-  readonly aria: string;
+function shareRow(data: Numbers, focus: MapFocus): Numbers["shares"][number] | null {
+  const share = residentShare(focus);
+  return share === null
+    ? null
+    : must(
+        data.shares.find(item => item.share === share),
+        `la parte ${String(share)} degli abitanti`
+      );
 }
 
-interface Words {
-  readonly integer: ReturnType<typeof numberFormat>;
-  readonly one: ReturnType<typeof numberFormat>;
-  readonly euro: (value: number) => string;
-  readonly signedEuro: (value: number) => string;
-  readonly people: (value: number) => string;
+// Da quanti abitanti in su un quadrato si accende; null accende i quadrati vuoti.
+export function focusThreshold(data: Numbers, focus: MapFocus): number | null {
+  return shareRow(data, focus)?.threshold ?? null;
 }
 
-function words(t: Translate, locale: string): Words {
+export function mapTexts(t: Translate, locale: string, data: Numbers, focus: MapFocus = "half"): Readonly<Record<string, string>> {
   const integer = numberFormat(locale, { maximumFractionDigits: 0 });
-  const one = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const euro = (value: number): string => t`${integer.format(Math.abs(value))}\u00a0€`;
+  const percent = numberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const land = shareRow(data, focus)?.land ?? data.empty.land;
+  const share = percent.format(land / data.totals.land);
+  const area = integer.format(land);
+  const total = integer.format(data.totals.land);
+  const year = String(data.year);
+  const [context, answer, legend] = ((): readonly [string, string, string] => {
+    switch (focus) {
+      case "half":
+        return [
+          t`del territorio, in blu: ci vive metà degli abitanti (censimento ${year}).`,
+          t`Metà degli abitanti vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
+          t`In blu metà degli abitanti, in grigio l’altra metà.`
+        ];
+      case "threeQuarters":
+        return [
+          t`del territorio, in blu: ci vivono tre abitanti su quattro (censimento ${year}).`,
+          t`Tre abitanti su quattro vivono in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
+          t`In blu tre abitanti su quattro, in grigio gli altri.`
+        ];
+      case "nineTenths":
+        return [
+          t`del territorio, in blu: ci vivono nove abitanti su dieci (censimento ${year}).`,
+          t`Nove abitanti su dieci vivono in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
+          t`In blu nove abitanti su dieci, in grigio gli altri.`
+        ];
+      case "empty":
+        return [
+          t`del territorio, in blu: non ci risiede nessuno (censimento ${year}).`,
+          t`In ${area} chilometri quadrati su ${total} non risiede nessuno: ${share} del territorio (censimento ${year}).`,
+          t`In blu dove non vive nessuno, in grigio il resto.`
+        ];
+      default:
+        return assertNever(focus, "vista della mappa");
+    }
+  })();
+  return { "map-phone-value": share, "map-phone-context": context, "map-lead": answer, "map-legend": legend };
+}
+
+// --- Le città ------------------------------------------------------------------------------------------
+
+// Il municipio, in chilometri della griglia (EPSG:3035): serve solo a dire quale quadrato è vicino a quale
+// città. `label` sono i nomi scritti sulla mappa, scelti lontani fra loro perché non si coprano.
+export const CITIES = [
+  { name: "Roma", east: 4528, north: 2091, label: true },
+  { name: "Milano", east: 4258, north: 2484, label: true },
+  { name: "Napoli", east: 4682, north: 1983, label: true },
+  { name: "Torino", east: 4139, north: 2443, label: true },
+  { name: "Palermo", east: 4618, north: 1677, label: true },
+  { name: "Genova", east: 4237, north: 2367, label: false },
+  { name: "Bologna", east: 4428, north: 2377, label: false },
+  { name: "Firenze", east: 4422, north: 2296, label: false },
+  { name: "Bari", east: 4900, north: 2028, label: true },
+  { name: "Catania", east: 4774, north: 1619, label: false },
+  { name: "Venezia", east: 4502, north: 2484, label: false },
+  { name: "Cagliari", east: 4245, north: 1793, label: true },
+  { name: "Trieste", east: 4616, north: 2512, label: true },
+  { name: "Bolzano", east: 4425, north: 2599, label: true }
+] as const;
+type City = (typeof CITIES)[number];
+export type CityName = City["name"];
+
+// I nomi scritti per intero, così l'inglese ha i suoi.
+export function cityName(t: Translate, name: CityName): string {
+  switch (name) {
+    case "Roma":
+      return t`Roma`;
+    case "Milano":
+      return t`Milano`;
+    case "Napoli":
+      return t`Napoli`;
+    case "Torino":
+      return t`Torino`;
+    case "Palermo":
+      return t`Palermo`;
+    case "Genova":
+      return t`Genova`;
+    case "Bologna":
+      return t`Bologna`;
+    case "Firenze":
+      return t`Firenze`;
+    case "Bari":
+      return t`Bari`;
+    case "Catania":
+      return t`Catania`;
+    case "Venezia":
+      return t`Venezia`;
+    case "Cagliari":
+      return t`Cagliari`;
+    case "Trieste":
+      return t`Trieste`;
+    case "Bolzano":
+      return t`Bolzano`;
+    default:
+      return assertNever(name, "città della mappa");
+  }
+}
+
+// Entro quanti chilometri dal municipio un quadrato si dice della città.
+export const CITY_RADIUS = 8;
+
+export interface CityPeak {
+  readonly city: City;
+  readonly column: number;
+  readonly line: number;
+  readonly residents: number;
+}
+
+// Il quadrato più abitato entro CITY_RADIUS dal centro di ogni città, dalla città con il più alto.
+export function cityPeaks(grid: ReliefGrid): readonly CityPeak[] {
+  return CITIES.map((city): CityPeak => {
+    let best = { column: 0, line: 0, residents: -1 };
+    for (let line = grid.north - city.north - CITY_RADIUS; line <= grid.north - city.north + CITY_RADIUS; line += 1)
+      for (let column = city.east - grid.east - CITY_RADIUS; column <= city.east - grid.east + CITY_RADIUS; column += 1) {
+        const distance = Math.hypot(column + grid.east - city.east, grid.north - line - city.north);
+        const residents = grid.cells[line * grid.width + column] ?? -1;
+        if (distance <= CITY_RADIUS && residents > best.residents) best = { column, line, residents };
+      }
+    return { city, ...best };
+  }).sort((a, b) => b.residents - a.residents);
+}
+
+// Il quadrato toccato, in parole: quanti ci risiedono e, se c'è, la città vicina.
+export function touchedText(t: Translate, locale: string, grid: ReliefGrid, index: number): string {
+  const column = index % grid.width;
+  const line = (index - column) / grid.width;
+  const residents = grid.cells[index] ?? 0;
+  const [near] = CITIES.map(city => ({ city, distance: Math.hypot(column + grid.east - city.east, grid.north - line - city.north) })).sort(
+    (a, b) => a.distance - b.distance
+  );
+  const people = residents === 1 ? t`1 abitante` : t`${numberFormat(locale, { maximumFractionDigits: 0 }).format(residents)} abitanti`;
+  return near !== undefined && near.distance <= CITY_RADIUS
+    ? t`In questo chilometro quadrato vicino a ${cityName(t, near.city.name)}: ${people}.`
+    : t`In questo chilometro quadrato: ${people}.`;
+}
+
+// --- Sopra e sotto il disegno --------------------------------------------------------------------------
+
+// Quanti abitanti vale la colonna di riferimento accanto al disegno.
+export const KEY_RESIDENTS = 10_000;
+
+const percentOf = (value: number, whole: number): string => `${String(Math.round((value / whole) * 1000) / 10)}%`;
+
+// L'altezza della colonna di tanti abitanti, in centesimi della larghezza del riquadro (cqw).
+const columnHeight = (view: ReliefView, residents: number): string => `${String(Math.round((residents * view.lift * 10_000) / view.width) / 100)}cqw`;
+
+// La posizione dei nomi, in % del riquadro: sopra la cima del quadrato più abitato della città. `stem` è il
+// filo che dal nome scende lungo la colonna fino a terra, e dice di chi è il nome.
+export function labelPlaces(
+  grid: ReliefGrid,
+  view: ReliefView
+): readonly { readonly name: CityName; readonly left: string; readonly top: string; readonly stem: string }[] {
+  return cityPeaks(grid)
+    .filter(peak => peak.city.label)
+    .map(peak => {
+      const { x, y } = projectColumn(view, peak.column, peak.line, peak.residents);
+      return { name: peak.city.name, left: percentOf(x, view.width), top: percentOf(y, view.height), stem: columnHeight(view, peak.residents) };
+    });
+}
+
+export function keyHeight(view: ReliefView): string {
+  return columnHeight(view, KEY_RESIDENTS);
+}
+
+export function mapLabels(t: Translate, grid: ReliefGrid): string {
+  return labelPlaces(grid, fitView(grid, 0, FRAME, FRAME))
+    .map(
+      place => `<span data-city="${place.name}" style="left:${place.left};top:${place.top};--stem:${place.stem}">${escapeHtml(cityName(t, place.name))}</span>`
+    )
+    .join("");
+}
+
+// La seconda domanda: il chilometro quadrato più abitato di ogni città, su una scala da zero.
+export function cityTexts(t: Translate, locale: string, data: Numbers, grid: ReliefGrid): Readonly<Record<string, string>> {
+  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
+  const top = must(cityPeaks(grid)[0], "la città con il quadrato più abitato");
+  // La frase dice «d'Italia»: vale solo se nessun quadrato lontano dalle città elencate è più abitato.
+  if (top.residents !== grid.highest) throw new RangeError("il quadrato più abitato d'Italia non è vicino a una città elencata");
   return {
-    integer,
-    one,
-    euro,
-    signedEuro: value => `${value > 0 ? "+" : value < 0 ? MINUS : ""}${euro(value)}`,
-    // Sopra il milione «10,0 milioni», sotto «124 mila»: chi legge conta in milioni e in migliaia.
-    people: value => (value >= 1_000_000 ? t`${one.format(value / 1_000_000)}\u00a0milioni` : t`${integer.format(Math.round(value / 1000))}\u00a0mila`)
+    "map-city-label": t`Il chilometro quadrato più abitato d’Italia è a ${cityName(t, top.city.name)}. Residenti:`,
+    "map-city-value": integer.format(top.residents),
+    "map-city-context": t`La media del territorio è ${integer.format(data.totals.residents / data.totals.land)}.`
   };
 }
 
-function list(t: Translate, items: readonly string[]): string {
-  if (items.length <= 1) return items.join("");
-  return t`${items.slice(0, -1).join(", ")} e ${items.at(-1) ?? ""}`;
-}
-
-// Quanti territori, dal più popoloso, servono per arrivare a metà degli abitanti.
-export function halfPeople(rows: readonly { readonly population: number }[]): number {
-  const total = rows.reduce((sum, row) => sum + row.population, 0);
-  const sorted = rows.map(row => row.population).sort((a, b) => b - a);
-  let sum = 0;
-  for (let index = 0; index < sorted.length; index += 1) {
-    sum += sorted[index] ?? 0;
-    if (sum * 2 >= total) return index + 1;
-  }
-  return sorted.length;
-}
-
-function datum(row: PerHeadRow, value: number, label: string, limit: number): MapDatum {
-  return { code: row.code, name: row.name, value, label, share: limit > 0 ? value / limit : 0 };
-}
-
-// La vista scelta, nell'ultimo anno con tutti i 21 territori. null se lo snapshot non basta.
-export function mapView(t: Translate, locale: string, accounts: TerritorialAccountsSnapshot, view: MapView): MapViewModel | null {
-  const year = latestYear(accounts);
-  if (year === null) return null;
-  const rows = rankPerHead(accounts, year);
-  if (rows.length === 0) return null;
-  const w = words(t, locale);
-  const names = (items: readonly PerHeadRow[]): string =>
-    list(
-      t,
-      items.map(row => shortName(t, row.name))
-    );
-  switch (view) {
-    case "people": {
-      const sorted = [...rows].sort((a, b) => b.population - a.population || a.code.localeCompare(b.code));
-      const limit = Math.max(...sorted.map(row => row.population));
-      const half = halfPeople(sorted);
-      return {
-        view,
-        year,
-        data: sorted.map(row => datum(row, row.population, w.people(row.population), limit)),
-        figure: t`${String(half)} su ${String(rows.length)}`,
-        context: t`territori dove viveva metà degli abitanti al 1° gennaio ${String(year)}: ${names(sorted.slice(0, half))}.`,
-        answer: t`Al 1° gennaio ${String(year)} metà degli abitanti viveva in ${String(half)} territori su ${String(rows.length)}: ${names(sorted.slice(0, half))}.`,
-        key: t`Abitanti al 1° gennaio ${String(year)}`,
-        scale: w.people(limit),
-        aria: t`Mappa dell’Italia con una colonna per territorio, alta quanto i suoi abitanti al 1° gennaio ${String(year)}. I valori sono nella tabella dei dettagli.`
-      };
-    }
-    case "spending": {
-      const sorted = [...rows].sort((a, b) => b.spending - a.spending || a.code.localeCompare(b.code));
-      const limit = Math.max(...sorted.map(row => row.spending));
-      const high = sorted[0];
-      const low = sorted.at(-1);
-      if (high === undefined || low === undefined) return null;
-      return {
-        view,
-        year,
-        data: sorted.map(row => datum(row, row.spending, w.euro(row.spending), limit)),
-        figure: w.euro(high.spending),
-        context: t`di spesa pubblica per abitante nel ${String(year)} in ${shortName(t, high.name)}, interessi esclusi; ${w.euro(low.spending)} in ${shortName(t, low.name)}.`,
-        answer: t`Nel ${String(year)} la spesa pubblica per abitante, interessi esclusi, andava da ${w.euro(low.spending)} (${shortName(t, low.name)}) a ${w.euro(high.spending)} (${shortName(t, high.name)}).`,
-        key: t`Spesa pubblica per abitante, interessi esclusi, ${String(year)}`,
-        scale: w.euro(limit),
-        aria: t`Mappa dell’Italia con una colonna per territorio, alta quanto la spesa pubblica per abitante senza interessi nel ${String(year)}. I valori sono nella tabella dei dettagli.`
-      };
-    }
-    case "residual": {
-      const sorted = [...rows].sort((a, b) => b.residual - a.residual || a.code.localeCompare(b.code));
-      const limit = Math.max(...sorted.map(row => Math.abs(row.residual)));
-      const above = sorted.filter(row => row.residual > 0).length;
-      return {
-        view,
-        year,
-        data: sorted.map(row => datum(row, row.residual, w.signedEuro(row.residual), limit)),
-        figure: t`${String(above)} su ${String(rows.length)}`,
-        context: t`territori dove nel ${String(year)} le entrate pubbliche per abitante superavano le spese, interessi esclusi.`,
-        answer: t`Nel ${String(year)}, in ${String(above)} territori su ${String(rows.length)} le entrate pubbliche per abitante superavano le spese, interessi esclusi.`,
-        key: t`Entrate meno spese pubbliche per abitante, interessi esclusi, ${String(year)}: sopra la base più entrate, sotto più spese`,
-        scale: w.euro(limit),
-        aria: t`Mappa dell’Italia con una colonna per territorio: verso l’alto dove le entrate pubbliche per abitante superano le spese, verso il basso dove le spese superano le entrate, nel ${String(year)}. I valori sono nella tabella dei dettagli.`
-      };
-    }
-  }
-}
-
-// Il nome di un argomento sul suo pulsante.
-export function viewLabel(t: Translate, view: MapView): string {
-  switch (view) {
-    case "people":
-      return t`Abitanti`;
-    case "spending":
-      return t`Spesa pubblica`;
-    case "residual":
-      return t`Entrate meno spese`;
-  }
-}
-
-// --- Il disegno ---------------------------------------------------------------------------------------
-
-// La trasformazione di una colonna: scaleY della sua parte. Le colonne verso l'alto e verso il basso sono
-// due rettangoli separati, ognuno con l'origine sulla base; quello che non serve ha scala 0.
-export function spikeStyles(share: number): { readonly up: string; readonly down: string } {
-  const scale = (value: number): string => `transform:scaleY(${String(Math.round(Math.max(0, value) * 1000) / 1000)})`;
-  return { up: scale(share), down: scale(-share) };
-}
-
-// La mappa come SVG: i territori, poi le colonne in ordine da nord a sud (quelle più in basso sopra),
-// con data-code per legare il territorio alla sua colonna e alla riga della tabella.
-export function mapSvg(t: Translate, map: ItalyMapSnapshot, model: MapViewModel): string {
-  const byCode = new Map(model.data.map(item => [item.code, item]));
-  const shapes = map.territories
-    .map(item => `<path class="map-land" data-code="${item.code}" d="${item.path}"><title>${escapeHtml(shortName(t, item.name))}</title></path>`)
-    .join("");
-  const spikes = [...map.territories]
-    .sort((a, b) => a.anchor[1] - b.anchor[1])
-    .map(item => {
-      const [x, y] = item.anchor;
-      const share = byCode.get(item.code)?.share ?? 0;
-      const style = spikeStyles(share);
-      const left = String(x - SPIKE_WIDTH / 2);
-      return `<g class="map-spike" data-code="${item.code}"><rect class="map-spike-up" x="${left}" y="${String(y - SPIKE_HEIGHT)}" width="${String(SPIKE_WIDTH)}" height="${String(SPIKE_HEIGHT)}" style="${style.up}"/><rect class="map-spike-down" x="${left}" y="${String(y)}" width="${String(SPIKE_WIDTH)}" height="${String(SPIKE_HEIGHT)}" style="${style.down}"/><ellipse class="map-spike-base" cx="${String(x)}" cy="${String(y)}" rx="${String(SPIKE_WIDTH / 2 + 2)}" ry="4"/></g>`;
+export function cityRows(t: Translate, locale: string, grid: ReliefGrid): string {
+  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
+  const peaks = cityPeaks(grid);
+  const bars = must(rankBars(peaks.map(peak => peak.residents)), "le barre delle città");
+  return peaks
+    .map((peak, index) => {
+      const bar = must(bars.rows[index], "la barra della città");
+      return `<li class="rank-bar${index === 0 ? " is-answer" : ""}"><span class="rank-bar-name">${escapeHtml(cityName(t, peak.city.name))}</span><span class="rank-bar-track" aria-hidden="true"><span style="width:${widthStyle(bar.offset)}"></span><span class="rank-bar-fill" style="width:${widthStyle(bar.width)}"></span></span><span class="rank-bar-value">${integer.format(peak.residents)}</span></li>`;
     })
     .join("");
-  const viewBox = `0 ${String(-MAP_TOP)} ${String(map.width)} ${String(map.height + MAP_TOP + MAP_BOTTOM)}`;
-  return `<svg class="italy-map-svg" viewBox="${viewBox}" role="img" aria-label="${escapeHtml(model.aria)}" data-map-svg><g class="map-lands">${shapes}</g><g class="map-spikes">${spikes}</g></svg>`;
-}
-
-// La tabella dei dettagli: i 21 territori dal valore più alto.
-export function mapTableRows(t: Translate, model: MapViewModel): string {
-  return model.data
-    .map(item => `<tr data-code="${item.code}"><th scope="row">${escapeHtml(shortName(t, item.name))}</th><td>${escapeHtml(item.label)}</td></tr>`)
-    .join("");
-}
-
-// Le frasi della vista, per nome di data-lead.
-export function mapTexts(
-  t: Translate,
-  locale: string,
-  accounts: TerritorialAccountsSnapshot,
-  view: MapView = "people"
-): Readonly<Record<string, string>> | null {
-  const model = mapView(t, locale, accounts, view);
-  if (model === null) return null;
-  return {
-    "map-phone-value": model.figure,
-    "map-phone-context": model.context,
-    "map-lead": model.answer,
-    "map-key": model.key,
-    "map-scale": model.scale
-  };
 }

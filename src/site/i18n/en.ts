@@ -29,6 +29,8 @@ export const EN: Readonly<Record<string, string>> = {
   "misure più alte che nell’Unione europea (UE): {0}.": "measures higher than in the European Union (EU): {0}.",
   "misure più alte che nell’Unione europea (UE).": "measures higher than in the European Union (EU).",
   "{0} Più basse: {1}.": "{0} Lower: {1}.",
+  "{0} Dati del {1}.": "{0} Data for {1}.",
+  "{0} Dati dal {1} al {2}.": "{0} Data from {1} to {2}.",
   "E quanti siamo?": "And how many are we?",
   "PIL in volume, per la crescita dell’Italia e dell’UE-27 sugli stessi trimestri": "GDP in volume, for Italy’s and the EU-27’s growth over the same quarters",
   "Tasso di occupazione da 15 a 64 anni, Italia e UE-27": "Employment rate, ages 15 to 64, Italy and EU-27",
@@ -2003,44 +2005,51 @@ export const EN: Readonly<Record<string, string>> = {
   "Patrimonio netto delle famiglie italiane, {0}: in media {1} (il totale diviso per il numero di famiglie), ma metà delle famiglie ha fino a {2} (la mediana). Dove si colloca la tua famiglia? Stime della Banca d’Italia.":
     "Net wealth of Italian households, {0}: {1} on average (the total divided by the number of households), but half of households own up to {2} (the median). Where does your household stand? Banca d’Italia estimates.",
   "La mappa": "The map",
-  "Come cambia l’Italia da un territorio all’altro?": "How does Italy change from one territory to another?",
-  "Lo stivale con i confini ISTAT e una colonna per territorio: abitanti, spesa pubblica ed entrate meno spese per abitante. Dati dei Conti Pubblici Territoriali ed Eurostat.":
-    "The boot with ISTAT boundaries and one column per territory: residents, public spending and revenue minus spending per resident. Data from the Conti Pubblici Territoriali and Eurostat.",
-  "territori dove viveva metà degli abitanti al 1° gennaio {0}: {1}.": "territories where half of the residents lived on 1 January {0}: {1}.",
-  "Al 1° gennaio {0} metà degli abitanti viveva in {1} territori su {2}: {3}.":
-    "On 1 January {0}, half of the residents lived in {1} territories out of {2}: {3}.",
-  "Abitanti al 1° gennaio {0}": "Residents on 1 January {0}",
-  "Mappa dell’Italia con una colonna per territorio, alta quanto i suoi abitanti al 1° gennaio {0}. I valori sono nella tabella dei dettagli.":
-    "Map of Italy with one column per territory, as tall as its residents on 1 January {0}. The values are in the table below.",
-  "di spesa pubblica per abitante nel {0} in {1}, interessi esclusi; {2} in {3}.":
-    "of public spending per resident in {0} in {1}, excluding interest; {2} in {3}.",
-  "Nel {0} la spesa pubblica per abitante, interessi esclusi, andava da {1} ({2}) a {3} ({4}).":
-    "In {0}, public spending per resident, excluding interest, ranged from {1} ({2}) to {3} ({4}).",
-  "Spesa pubblica per abitante, interessi esclusi, {0}": "Public spending per resident, excluding interest, {0}",
-  "Mappa dell’Italia con una colonna per territorio, alta quanto la spesa pubblica per abitante senza interessi nel {0}. I valori sono nella tabella dei dettagli.":
-    "Map of Italy with one column per territory, as tall as public spending per resident excluding interest in {0}. The values are in the table below.",
-  "territori dove nel {0} le entrate pubbliche per abitante superavano le spese, interessi esclusi.":
-    "territories where in {0} public revenue per resident exceeded spending, excluding interest.",
-  "Nel {0}, in {1} territori su {2} le entrate pubbliche per abitante superavano le spese, interessi esclusi.":
-    "In {0}, public revenue per resident exceeded spending, excluding interest, in {1} territories out of {2}.",
-  "Entrate meno spese pubbliche per abitante, interessi esclusi, {0}: sopra la base più entrate, sotto più spese":
-    "Public revenue minus spending per resident, excluding interest, {0}: above the base more revenue, below more spending",
-  "Mappa dell’Italia con una colonna per territorio: verso l’alto dove le entrate pubbliche per abitante superano le spese, verso il basso dove le spese superano le entrate, nel {0}. I valori sono nella tabella dei dettagli.":
-    "Map of Italy with one column per territory: upwards where public revenue per resident exceeds spending, downwards where spending exceeds revenue, in {0}. The values are in the table below.",
-  Abitanti: "Residents",
-  "Spesa pubblica": "Public spending",
-  "Entrate meno spese": "Revenue minus spending",
-  "Tocca un territorio per leggerne il valore.": "Tap a territory to read its value.",
-  "Conti Pubblici Territoriali, Eurostat e ISTAT": "Conti Pubblici Territoriali, Eurostat and ISTAT",
-  "E territorio per territorio?": "And territory by territory?",
-  "Mappa dell’Italia per regione: abitanti, spesa pubblica, entrate e spese": "Map of Italy by region: residents, public spending, revenue and spending",
-  "Conti Pubblici Territoriali, abitanti Eurostat, confini ISTAT.": "Conti Pubblici Territoriali, Eurostat residents, ISTAT boundaries.",
-  "Entrate di tutta la pubblica amministrazione per territorio, per le colonne di «Entrate meno spese»":
-    "Revenue of the whole public administration by territory, for the «Revenue minus spending» columns",
-  "Spese di tutta la pubblica amministrazione per territorio, per le colonne della spesa pubblica":
-    "Spending of the whole public administration by territory, for the public spending columns",
-  "Interessi sul debito, tolti dalla spesa nei valori per abitante calcolati dal portale":
-    "Interest on the debt, removed from spending in the per-resident values calculated by the portal",
-  "Abitanti di ogni territorio al 1° gennaio, per le colonne degli abitanti e i valori per abitante":
-    "Residents of each territory on 1 January, for the residents columns and the per-resident values"
+  "In quanta Italia vive metà di noi?": "How much of Italy is home to half of us?",
+  "Il rilievo degli abitanti, un chilometro quadrato alla volta: dove vive metà del paese e dove non risiede nessuno. Censimento 2021, dati ISTAT ed Eurostat.":
+    "Italy’s residents in relief, one square kilometre at a time: where half of them live and where nobody does. 2021 census, ISTAT and Eurostat data.",
+  "del territorio, in blu: ci vive metà degli abitanti (censimento {0}).": "of the territory, in blue, is home to half of the residents ({0} census).",
+  "Metà degli abitanti vive in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
+    "Half of the residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
+  "del territorio, in blu: ci vivono tre abitanti su quattro (censimento {0}).": "of the territory, in blue, is home to three in four residents ({0} census).",
+  "Tre abitanti su quattro vivono in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
+    "Three in four residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
+  "del territorio, in blu: ci vivono nove abitanti su dieci (censimento {0}).": "of the territory, in blue, is home to nine in ten residents ({0} census).",
+  "Nove abitanti su dieci vivono in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
+    "Nine in ten residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
+  "del territorio, in blu: non ci risiede nessuno (censimento {0}).": "of the territory, in blue, has no residents at all ({0} census).",
+  "In blu metà degli abitanti, in grigio l’altra metà.": "In blue half of the residents, in grey the other half.",
+  "In blu tre abitanti su quattro, in grigio gli altri.": "In blue three in four residents, in grey the others.",
+  "In blu nove abitanti su dieci, in grigio gli altri.": "In blue nine in ten residents, in grey the others.",
+  "In blu dove non vive nessuno, in grigio il resto.": "In blue where nobody lives, in grey the rest.",
+  "In {0} chilometri quadrati su {1} non risiede nessuno: {2} del territorio (censimento {3}).":
+    "Nobody lives in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
+  Roma: "Rome",
+  Milano: "Milan",
+  Napoli: "Naples",
+  Torino: "Turin",
+  Palermo: "Palermo",
+  Genova: "Genoa",
+  Bologna: "Bologna",
+  Firenze: "Florence",
+  Bari: "Bari",
+  Catania: "Catania",
+  Venezia: "Venice",
+  Cagliari: "Cagliari",
+  Trieste: "Trieste",
+  Bolzano: "Bolzano",
+  "1 abitante": "1 resident",
+  "{0} abitanti": "{0} residents",
+  "In questo chilometro quadrato vicino a {0}: {1}.": "In this square kilometre near {0}: {1}.",
+  "In questo chilometro quadrato: {0}.": "In this square kilometre: {0}.",
+  "Il chilometro quadrato più abitato d’Italia è a {0}. Residenti:": "The most populated square kilometre in Italy is in {0}. Residents:",
+  "La media del territorio è {0}.": "The average for the territory is {0}.",
+  "Tocca la mappa per leggere un chilometro quadrato.": "Tap the map to read a square kilometre.",
+  "La mappa non si può girare in questo momento: i dati non sono arrivati. Riprova ricaricando la pagina.":
+    "The map cannot be turned right now: the data did not arrive. Try reloading the page.",
+  "Censimento 2021, ISTAT ed Eurostat": "2021 census, ISTAT and Eurostat",
+  "E dove si sta più stretti?": "And where is it most packed?",
+  "Densità di popolazione in Italia: la mappa in 3D, un chilometro alla volta": "Population density in Italy: the 3D map, one kilometre at a time",
+  "Dati ISTAT ed Eurostat.": "ISTAT and Eurostat data.",
+  "Residenti al censimento 2021 in quadrati di un chilometro di lato": "Residents in the 2021 census in squares one kilometre wide"
 };

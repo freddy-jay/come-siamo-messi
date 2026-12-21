@@ -1,15 +1,16 @@
-// Scrive la mappa di /mappa-italia nell'HTML, in italiano e in inglese: i confini da italy-map.json, le
-// colonne della prima vista (gli abitanti) da territorial-accounts.json e la tabella dei dettagli, con le
-// funzioni di src/site/map-model.ts che usa anche il browser. Così la pagina si legge intera senza
-// JavaScript e non salta quando i dati arrivano. Gira con npm run build:leads, dopo build-leads.ts.
+// Scrive in /mappa-italia, in italiano e in inglese, le due parti che non sono frasi: i nomi delle città
+// sopra il rilievo e la classifica dei chilometri quadrati più abitati, da population-grid.json con le
+// funzioni di src/site/map-model.ts che usa anche il browser. Gira con npm run build:leads. Le due immagini
+// del rilievo le fa scripts/build-relief-images.ts.
 //
 //   node scripts/build-map.ts          riscrive i blocchi
 //   node scripts/build-map.ts --check  esce con 1 se una pagina non è aggiornata
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { mapSvg, mapTableRows, mapView } from "../src/site/map-model.ts";
-import { isItalyMapSnapshot, isTerritorialAccountsSnapshot, type ItalyMapSnapshot, type TerritorialAccountsSnapshot } from "../src/site/types.ts";
+import { cityRows, keyHeight, mapLabels } from "../src/site/map-model.ts";
+import { decodeGrid, fitView, FRAME, type ReliefGrid } from "../src/site/population-relief.ts";
+import { isPopulationGridSnapshot, type PopulationGridSnapshot } from "../src/site/types.ts";
 import { leadContext } from "./build-leads.ts";
 import type { PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -17,20 +18,11 @@ import { ScriptError, SnapshotShapeError } from "./errors.ts";
 const PUBLIC = new URL("../public/", import.meta.url);
 export const MAP_PAGES = ["mappa-italia.html", "en/mappa-italia.html"] as const;
 
-function read<T>(file: string, guard: (value: unknown) => value is T): T {
-  const path = new URL(`data/${file}`, PUBLIC);
+export function readPopulationGrid(): PopulationGridSnapshot {
+  const path = new URL("data/population-grid.json", PUBLIC);
   const payload: unknown = JSON.parse(readFileSync(path, "utf8"));
-  if (!guard(payload)) throw new SnapshotShapeError(path.pathname, `snapshot ${file} fuori forma`);
+  if (!isPopulationGridSnapshot(payload)) throw new SnapshotShapeError(path.pathname, "snapshot population-grid.json fuori forma");
   return payload;
-}
-
-export interface MapInputs {
-  readonly map: ItalyMapSnapshot;
-  readonly accounts: TerritorialAccountsSnapshot;
-}
-
-export function mapInputs(): MapInputs {
-  return { map: read("italy-map.json", isItalyMapSnapshot), accounts: read("territorial-accounts.json", isTerritorialAccountsSnapshot) };
 }
 
 function block(html: string, name: string, content: string): string {
@@ -39,21 +31,20 @@ function block(html: string, name: string, content: string): string {
   return html.replace(pattern, (_match, open: string, close: string) => `${open}${content}${close}`);
 }
 
-export function withMap(html: string, lang: PageLanguage, inputs: MapInputs = mapInputs()): string {
+export function withMap(html: string, lang: PageLanguage, grid: ReliefGrid): string {
   const { t, locale } = leadContext(lang);
-  const model = mapView(t, locale, inputs.accounts, "people");
-  if (model === null) throw new ScriptError("la mappa non si può scrivere: lo snapshot dei territori non basta");
-  return block(block(html, "svg", mapSvg(t, inputs.map, model)), "tabella", mapTableRows(t, model));
+  const key = `<span class="relief-key-bar" data-relief-key style="height:${keyHeight(fitView(grid, 0, FRAME, FRAME))}"></span>`;
+  return block(block(block(html, "nomi", mapLabels(t, grid)), "misura", key), "citta", cityRows(t, locale, grid));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const check = process.argv.includes("--check");
-  const inputs = mapInputs();
+  const grid = decodeGrid(readPopulationGrid());
   let stale = 0;
   for (const page of MAP_PAGES) {
     const url = new URL(page, PUBLIC);
     const html = readFileSync(url, "utf8");
-    const next = withMap(html, page.startsWith("en/") ? "en" : "it", inputs);
+    const next = withMap(html, page.startsWith("en/") ? "en" : "it", grid);
     if (next === html) continue;
     stale += 1;
     if (check) console.log(`${page}: mappa da aggiornare`);

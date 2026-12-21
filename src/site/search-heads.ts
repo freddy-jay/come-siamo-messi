@@ -111,9 +111,9 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
       };
     case "map":
       return {
-        title: t`Mappa dell’Italia per regione: abitanti, spesa pubblica, entrate e spese`,
+        title: t`Densità di popolazione in Italia: la mappa in 3D, un chilometro alla volta`,
         lead: read("map-lead"),
-        source: t`Conti Pubblici Territoriali, abitanti Eurostat, confini ISTAT.`
+        source: t`Dati ISTAT ed Eurostat.`
       };
     case "journey":
       return {
