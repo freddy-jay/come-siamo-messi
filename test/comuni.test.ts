@@ -17,6 +17,7 @@ import {
 } from "../scripts/sync-comuni.ts";
 import {
   comuniHeights,
+  bySize,
   comuniOf,
   comuniTexts,
   comuniWidths,
@@ -97,21 +98,19 @@ void test("i residenti dei comuni tornano con quelli dell'Italia, e la mediana �
   assert.ok(Math.abs(median(perResident) - national.median) < 0.01);
 });
 
-void test("la serie finisce con l'anno della pagina; un anno senza regioni resta vuoto e le nomina", async () => {
-  const { data: national } = await data();
+void test("la serie conta in ogni anno gli stessi comuni: le regioni che un anno manca sono tolte da tutti", async () => {
+  const { data: national, list } = await data();
   const last = must(national.series.at(-1), "ultimo anno");
   assert.equal(last.year, national.year);
-  assert.equal(last.core, national.core);
-  assert.deepEqual(last.missingRegions, []);
-  for (const row of national.series) {
-    if (row.core === null) assert.ok(row.missingRegions.length > 0, `${row.year} vuoto senza regioni mancanti`);
-    else assert.deepEqual(row.missingRegions, [], String(row.year));
-  }
-  const y2023 = national.series.find(row => row.year === 2023);
-  if (y2023 !== undefined) {
-    assert.equal(y2023.core, null);
-    assert.ok(y2023.missingRegions.includes("Sardegna"));
-  }
+  const left = new Set(national.seriesWithout.map(item => item.region));
+  for (const row of national.series) assert.ok(row.core > 0 && row.residents > 0 && row.residents < 61e6, String(row.year));
+  // L'ultimo anno è il totale meno i comuni delle regioni tolte, al centesimo.
+  const regionNames = new Map([["20", "Sardegna"]]);
+  const leftCents = list.rows.reduce((total, row) => total + (left.has(regionNames.get(row[3]) ?? "") ? Math.round(row[5] * 100) : 0), 0);
+  assert.equal(Math.round(last.core * 100), Math.round(national.core * 100) - leftCents);
+  const sardegna = national.seriesWithout.find(item => item.region === "Sardegna");
+  assert.ok(sardegna?.missingIn.includes(2023), "il 2023 non ha la Sardegna");
+  assert.ok(last.residents < national.residents - 1e6, "i residenti della serie non contano la Sardegna");
 });
 
 void test("in ogni regione le voci di un comune più il resto fanno il suo totale", async () => {
@@ -152,17 +151,21 @@ void test("la pagina si scrive tutta, in italiano e in inglese, e le pile stampa
   }
   assert.ok(comuniWidths(input) !== null);
   assert.ok(comuniHeights(input) !== null);
-  assert.match(must(comuniTexts(it, "it-IT", input), "testi")["comuni-history-note"] ?? "", /Il 2023 manca/);
+  assert.match(
+    must(comuniTexts(it, "it-IT", input), "testi")["comuni-history-note"] ?? "",
+    /mancano i comuni di una regione \(Sardegna\): il file SIOPE del 2023/
+  );
 });
 
-void test("la linea degli anni salta l'anno incompleto invece di stimarlo", async () => {
+void test("la linea degli anni ha tutti gli anni, nessuno stimato, e il titolo nomina le regioni tolte", async () => {
   const input = await data();
   const history = must(realHistory(input.data, input.inflation), "serie");
-  assert.ok(!history.points.some(point => point.year === 2023));
   assert.deepEqual(
-    history.gaps.map(gap => gap.year),
-    input.data.series.filter(row => row.core === null).map(row => row.year)
+    history.points.map(point => point.year),
+    input.data.series.map(row => row.year)
   );
+  const texts = must(comuniTexts(it, "it-IT", input), "testi");
+  assert.match(texts["comuni-history-title"] ?? "", /Sardegna esclusa$/);
 });
 
 void test("lo scontrino del comune d'esempio torna: righe stampate più il resto fanno il totale", async () => {
@@ -258,4 +261,12 @@ void test("sync: le voci di un comune sono le dodici più alte, il resto sommato
   assert.equal(top.items.length, 12);
   assert.equal(top.items[0]?.[1], 15);
   assert.equal(top.rest, 1 + 2 + 3);
+});
+
+void test("i suggerimenti della ricerca partono dai comuni con più residenti", async () => {
+  const { list } = await data();
+  const ordered = bySize(comuniOf(list));
+  assert.equal(ordered[0]?.name, "Roma");
+  const san = ordered.filter(comune => comune.name.startsWith("San"));
+  for (let index = 1; index < san.length; index += 1) assert.ok((san[index - 1]?.residents ?? 0) >= (san[index]?.residents ?? 0));
 });

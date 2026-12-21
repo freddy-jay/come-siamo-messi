@@ -77,11 +77,37 @@ export const ITEMS_PER_COMUNE = 12;
 // Quanti macroaggregati hanno un nome nelle monete della prima domanda; gli altri si sommano.
 export const NAMED_GROUPS = 4;
 
+// La popolazione al 1° gennaio per regione NUTS 2 (e per l'Italia, IT): l'Italia per gli euro per
+// residente, le regioni per togliere dalla serie quelle che un anno non ha nel file.
 export const NATIONAL_POPULATION_SPEC = {
-  id: "populationItaly",
-  code: "demo_pjan",
+  id: "populationRegions",
+  code: "demo_r_d2jan",
   filters: { freq: "A", unit: "NR", age: "TOTAL", sex: "T" }
 } as const satisfies EurostatSpec;
+// Le regioni ISTAT (codice a due cifre) e le loro regioni NUTS 2: il Trentino-Alto Adige sono due
+// province autonome, ITH1 e ITH2.
+export const REGION_NUTS: Readonly<Record<string, readonly string[]>> = {
+  "01": ["ITC1"],
+  "02": ["ITC2"],
+  "03": ["ITC4"],
+  "04": ["ITH1", "ITH2"],
+  "05": ["ITH3"],
+  "06": ["ITH4"],
+  "07": ["ITC3"],
+  "08": ["ITH5"],
+  "09": ["ITI1"],
+  "10": ["ITI2"],
+  "11": ["ITI3"],
+  "12": ["ITI4"],
+  "13": ["ITF1"],
+  "14": ["ITF2"],
+  "15": ["ITF3"],
+  "16": ["ITF4"],
+  "17": ["ITF5"],
+  "18": ["ITF6"],
+  "19": ["ITG1"],
+  "20": ["ITG2"]
+};
 const EUROSTAT_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/";
 
 // I nomi dei titoli e dei macroaggregati dal piano dei conti finanziario (allegato 6 del decreto
@@ -341,8 +367,9 @@ export interface YearPayments {
   readonly allByMonth: number[];
   // Per ente SIOPE e codice gestionale, titoli 1 e 2 (solo se richiesto).
   readonly byEnte: Map<string, Map<string, number>> | null;
-  // Gli enti con almeno un pagamento dei titoli 1 e 2: dicono se in un anno manca una regione intera.
-  readonly paying: Set<string>;
+  // I centesimi dei titoli 1 e 2 per ente: dicono se in un anno manca una regione intera, e quanto
+  // pagano i comuni di una regione che la serie lascia fuori.
+  readonly coreByEnte: Map<string, number>;
 }
 
 export function emptyYear(year: number, detail: boolean): YearPayments {
@@ -354,7 +381,7 @@ export function emptyYear(year: number, detail: boolean): YearPayments {
     coreByMonth: Array.from({ length: 12 }, () => 0),
     allByMonth: Array.from({ length: 12 }, () => 0),
     byEnte: detail ? new Map() : null,
-    paying: new Set()
+    coreByEnte: new Map()
   };
 }
 
@@ -384,7 +411,7 @@ export function addPaymentLine(payments: YearPayments, comuni: ReadonlySet<strin
   payments.core += cents;
   add(payments.byGroup, code.slice(0, 4), cents);
   payments.coreByMonth[index] = must(payments.coreByMonth[index], "mese") + cents;
-  payments.paying.add(ente);
+  add(payments.coreByEnte, ente, cents);
   if (payments.byEnte === null) return;
   const items = payments.byEnte.get(ente) ?? new Map<string, number>();
   add(items, code, cents);
@@ -426,6 +453,8 @@ export interface BuildInput {
   readonly registry: readonly RegistryComune[];
   readonly residents: ReadonlyMap<string, number>;
   readonly nationalResidents: ReadonlyMap<number, number>;
+  // Residenti al 1° gennaio per regione ISTAT e anno (Eurostat, NUTS 2).
+  readonly regionResidents: ReadonlyMap<string, ReadonlyMap<number, number>>;
   readonly codeNames: ReadonlyMap<string, string>;
   readonly files: readonly ComuniSourceFile[];
   readonly residentsFile: ComuniSourceFile;
@@ -515,23 +544,37 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     all: euros(must(latest.allByMonth[index], "mese"))
   }));
 
-  // Un anno in cui una regione che nell'ultimo anno ha comuni con pagamenti non ne ha nessuno: il file
-  // è incompleto (nel 2023 mancano i comuni della Sardegna), e l'anno resta fuori dalla serie, con le
-  // regioni mancanti per nome. Mai un totale più basso spacciato per un calo.
+  // Una regione che nell'ultimo anno ha comuni con pagamenti e in un altro anno non ne ha nessuno: il
+  // file di quell'anno è incompleto (nel 2023 mancano i comuni della Sardegna). La serie la toglie da
+  // tutti gli anni, pagamenti e residenti, così ogni anno conta gli stessi comuni: mai un totale più
+  // basso spacciato per un calo.
   const regionNames = new Map(input.registry.map(comune => [comune.region, comune.regionName]));
   const enteRegion = new Map(input.enti.map(ente => [ente.code, input.regionByProvince.get(ente.province) ?? ""]));
-  const regionsOf = (paying: ReadonlySet<string>): ReadonlySet<string> => new Set([...paying].map(ente => enteRegion.get(ente) ?? ""));
-  const latestRegions = regionsOf(latest.paying);
+  const regionsOf = (paying: ReadonlyMap<string, number>): ReadonlySet<string> => new Set([...paying.keys()].map(ente => enteRegion.get(ente) ?? ""));
+  const latestRegions = regionsOf(latest.coreByEnte);
+  const missingIn = new Map<string, number[]>();
+  for (const payments of input.years) {
+    const present = regionsOf(payments.coreByEnte);
+    for (const region of latestRegions) if (region !== "" && !present.has(region)) missingIn.set(region, [...(missingIn.get(region) ?? []), payments.year]);
+  }
+  const leftOut = [...missingIn.keys()].sort();
+  const left = new Set(leftOut);
   const series: ComuniYear[] = input.years.map(payments => {
-    const present = regionsOf(payments.paying);
-    const missing = [...latestRegions].filter(region => region !== "" && !present.has(region)).sort();
+    const leftCents = sum([...payments.coreByEnte].flatMap(([ente, paid]) => (left.has(enteRegion.get(ente) ?? "") ? [paid] : [])));
+    const leftResidents = sum(
+      leftOut.map(region => must(input.regionResidents.get(region)?.get(payments.year), `residenti della regione ${region} nel ${payments.year}`))
+    );
     return {
       year: payments.year,
-      core: missing.length ? null : euros(payments.core),
-      residents: must(input.nationalResidents.get(payments.year), `residenti in Italia nel ${payments.year}`),
-      missingRegions: missing.map(region => must(regionNames.get(region), `nome della regione ${region}`))
+      core: euros(payments.core - leftCents),
+      residents: must(input.nationalResidents.get(payments.year), `residenti in Italia nel ${payments.year}`) - leftResidents
     };
   });
+  // L'ultimo anno della serie è il totale della pagina meno i comuni delle regioni tolte, al centesimo.
+  const lastSeries = must(series.at(-1), "ultimo anno della serie");
+  const leftLatest = sum(rows.flatMap(row => (left.has(row[3]) ? [cents(row[5])] : [])));
+  if (cents(lastSeries.core) !== cents(euros(latest.core)) - leftLatest)
+    throw new SnapshotShapeError(SNAPSHOT_PATH, "La serie senza le regioni tolte non torna con i comuni dell'elenco");
 
   const exampleItems = must(byComune.get(EXAMPLE_COMUNE), "pagamenti del comune d'esempio");
   const exampleRow = must(
@@ -570,6 +613,10 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     excluded,
     months,
     series,
+    seriesWithout: leftOut.map(region => ({
+      region: must(regionNames.get(region), `nome della regione ${region}`),
+      missingIn: missingIn.get(region) ?? []
+    })),
     example: {
       istat: EXAMPLE_COMUNE,
       name: exampleRow[1],
@@ -620,7 +667,9 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
   const withoutResidents = list.rows.filter(row => row[4] === null);
   if (withoutResidents.length) fail(`Comuni con pagamenti senza residenti POSAS: ${withoutResidents.map(row => `${row[0]} ${row[1]}`).join(", ")}`);
   const last = must(national.series.at(-1), "ultimo anno della serie");
-  if (last.year !== national.year || last.core === null || cents(last.core) !== core) fail("La serie non finisce con l'anno della pagina");
+  if (last.year !== national.year || cents(last.core) > core) fail("La serie non finisce con l'anno della pagina");
+  if (national.seriesWithout.length === 0 && cents(last.core) !== core) fail("La serie senza regioni tolte non finisce con il totale della pagina");
+  if (national.series.some(row => !(row.core > 0) || !(row.residents > 0))) fail("Un anno della serie senza pagamenti o senza residenti");
   const listed = new Map(list.rows.map(row => [row[0], row]));
   let comuni = 0;
   for (const region of items) {
@@ -730,16 +779,33 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
   for (const [key, value] of Object.entries({
     lang: "EN",
     ...NATIONAL_POPULATION_SPEC.filters,
-    geo: "IT",
     sinceTimePeriod: String(FIRST_YEAR),
     untilTimePeriod: String(latestYear)
   }))
     populationUrl.searchParams.set(key, value);
+  for (const geo of ["IT", ...Object.values(REGION_NUTS).flat()]) populationUrl.searchParams.append("geo", geo);
   const populationJson: unknown = JSON.parse(await fetchFrom(populationUrl.href, /^ec\.europa\.eu$/i, response => response.text(), fetchImpl));
   const nationalResidents = new Map<number, number>();
+  const nutsResidents = new Map<string, number>();
   for (const observation of decodeDataset(populationJson, NATIONAL_POPULATION_SPEC)) {
-    if (observation.geo === "IT" && observation.value !== null) nationalResidents.set(observation.year, observation.value);
+    if (observation.value === null) continue;
+    if (observation.geo === "IT") nationalResidents.set(observation.year, observation.value);
+    else nutsResidents.set(`${observation.geo}|${observation.year}`, observation.value);
   }
+  // Una regione ha i residenti di un anno solo se tutte le sue regioni NUTS 2 li hanno.
+  const regionResidents = new Map(
+    Object.entries(REGION_NUTS).map(([region, nuts]): [string, Map<number, number>] => {
+      const byYear = new Map<number, number>();
+      for (let year = FIRST_YEAR; year <= latestYear; year += 1) {
+        const values = nuts.flatMap(code => {
+          const value = nutsResidents.get(`${code}|${year}`);
+          return value === undefined ? [] : [value];
+        });
+        if (values.length === nuts.length) byYear.set(year, sum(values));
+      }
+      return [region, byYear];
+    })
+  );
 
   const years: YearPayments[] = [];
   const files: ComuniSourceFile[] = [{ label: "SIOPE, anagrafiche", url: REGISTRY_FILE_URL, lastModified: registryZip.lastModified }];
@@ -765,6 +831,7 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
     registry,
     residents,
     nationalResidents,
+    regionResidents,
     codeNames,
     files,
     residentsFile: {

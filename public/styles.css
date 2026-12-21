@@ -2788,7 +2788,28 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 }
 /* Il disegno della sesta domanda di /comuni arriva con l'elenco dei comuni: tiene il suo posto. */
 .comuni-rank[aria-busy="true"] { min-height: 520px; }
-.comuni-rank .class-place { max-width: none; }
+/* L'istogramma dei comuni (.comuni-histogram, /comuni domanda 6): quanti comuni in ogni fascia, dalla più
+   bassa alla più alta; la fascia del comune scelto in primo piano, le altre in un tono solo. Sopra, il
+   nome del comune con la punta verso la sua colonna; sotto, le soglie e chi ha pagato meno o di più. */
+.comuni-histogram { margin-bottom: 28px; }
+.comuni-histogram-top { margin: 0 0 4px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; color: var(--ink-secondary); font-size: 12px; line-height: 18px; }
+.comuni-histogram-top > small { font-size: 12px; }
+.comuni-histogram-mark { position: absolute; left: 50%; translate: -50% 0; padding-bottom: 10px; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; white-space: nowrap; }
+.comuni-histogram-mark::after { content: ""; position: absolute; bottom: 0; left: 50%; translate: -50% 0; border-top: 8px solid var(--primary); border-right: 6px solid transparent; border-left: 6px solid transparent; }
+.comuni-histogram-mark.is-start { left: 0; translate: none; }
+.comuni-histogram-mark.is-start::after { left: 0; translate: none; }
+.comuni-histogram-mark.is-end { right: 0; left: auto; translate: none; }
+.comuni-histogram-mark.is-end::after { right: 0; left: auto; translate: none; }
+.comuni-histogram-columns { height: clamp(150px, 26vw, 240px); margin: 32px 0 0; padding: 0; display: flex; align-items: flex-end; gap: 2px; list-style: none; border-top: 1px dashed var(--grid); border-bottom: 1px solid var(--axis-line); }
+.comuni-histogram-columns > li { height: 100%; flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; }
+.comuni-histogram-columns > li > i { width: 100%; display: block; border-radius: 3px 3px 0 0; background: var(--axis-line); }
+.comuni-histogram-columns > li.is-answer > i { background: var(--primary); }
+.comuni-histogram-columns > li > span { position: absolute; top: calc(100% + 6px); left: 0; color: var(--ink-secondary); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 16px; white-space: nowrap; }
+.comuni-histogram-columns > li:last-child > span { right: 0; left: auto; }
+.comuni-histogram-unit { margin: 30px 0 0; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
+.comuni-histogram-split { margin: 14px 0 0; display: flex; justify-content: space-between; gap: 16px; font-size: 14px; line-height: 20px; }
+.comuni-histogram-split > span:last-child { text-align: right; }
+.comuni-histogram-split b { font-variant-numeric: tabular-nums; }
 /* Un campo di testo dentro la scatola con l'etichetta (.field-box): la ricerca di /comuni. */
 .field-box input { width: 100%; min-width: 0; min-height: 32px; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: 16px; font-weight: 700; }
 .field-box input::placeholder { color: var(--muted); font-weight: 400; }

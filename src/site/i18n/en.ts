@@ -2069,15 +2069,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} residenti": "{0} residents",
   "per residente": "per resident",
   "in totale": "in total",
-  "I {0} comuni in fila, dal pagamento {1} più alto al più basso": "The {0} municipalities in order, from the highest payment {1} to the lowest",
-  "I {0} comuni in fila per pagamento {1}, {2}: {3} ha pagato più di {4} comuni e meno di {5}.":
-    "The {0} municipalities in order of payment {1}, {2}: {3} paid more than {4} municipalities and less than {5}.",
-  "I {0} comuni più alti, euro per residente, {1}": "The {0} highest municipalities, euros per resident, {1}",
-  "I {0} comuni più alti, euro pagati, {1}": "The {0} highest municipalities, euros paid, {1}",
-  "I {0} comuni con il pagamento {1} più alto nel {2}, poi {3} al posto {4}, su una scala che parte da zero":
-    "The {0} municipalities with the highest payment {1} in {2}, then {3} in place {4}, on a scale starting at zero",
-  "I {0} comuni con il pagamento {1} più alto nel {2}, su una scala che parte da zero":
-    "The {0} municipalities with the highest payment {1} in {2}, on a scale starting at zero",
   "Per residente: quello che i comuni hanno pagato nel {0} per funzionare e investire.": "Per resident: what municipalities paid in {0} to run and to invest.",
   "Nel {0} i comuni italiani hanno pagato {1} per funzionare e investire: {2}\u00a0euro per residente.":
     "In {0} Italian municipalities paid {1} to run and to invest: €{2} per resident.",
@@ -2106,7 +2097,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Residenti al 1° gennaio": "Residents on 1 January",
   "Prezzi dell’anno": "Prices of the year",
   "Prezzi del {0}": "{0} prices",
-  incompleto: "incomplete",
   "codice ISTAT": "ISTAT code",
   comune: "municipality",
   provincia: "province",
@@ -2121,9 +2111,6 @@ export const EN: Readonly<Record<string, string>> = {
   "1 comune trovato, in ordine di pagamento {0}": "1 municipality found, in order of payment {0}",
   "{0} comuni trovati, i primi {1} in ordine di pagamento {2}": "{0} municipalities found, the first {1} in order of payment {2}",
   "{0} comuni trovati, in ordine di pagamento {1}": "{0} municipalities found, in order of payment {1}",
-  "comuni su 100 hanno pagato di più": "out of 100 municipalities paid more",
-  "comuni su 100 hanno pagato di meno": "out of 100 municipalities paid less",
-  "file incompleto": "incomplete file",
   "Pagamenti dei comuni per residente": "Municipal payments per resident",
   Posto: "Place",
   Comune: "Municipality",
@@ -2143,8 +2130,33 @@ export const EN: Readonly<Record<string, string>> = {
   "Residenti in Italia al 1° gennaio, per la serie per residente": "Residents in Italy on 1 January, for the per-resident series",
   "Indice dei prezzi per confrontare gli anni al netto dell’inflazione: calcolo del portale":
     "Price index to compare years net of inflation: portal calculation",
-  "Il {0} manca per tutta l’Italia: il file SIOPE di quell’anno non ha i comuni di una regione ({1}), e senza di loro il totale non si confronta con gli altri anni.":
-    "{0} is missing for all of Italy: that year’s SIOPE file lacks the municipalities of one region ({1}), and without them the total cannot be compared with other years.",
-  "Il {0} manca per tutta l’Italia: il file SIOPE di quell’anno non ha i comuni di {1} regioni ({2}), e senza di loro il totale non si confronta con gli altri anni.":
-    "{0} is missing for all of Italy: that year’s SIOPE file lacks the municipalities of {1} regions ({2}), and without them the total cannot be compared with other years."
+  "In ogni anno mancano i comuni di una regione ({0}): il file SIOPE del {1} non li ha, e così tutti gli anni contano gli stessi comuni.":
+    "Every year leaves out the municipalities of one region ({0}): the SIOPE file for {1} does not have them, so every year counts the same municipalities.",
+  "In ogni anno mancano i comuni di {0} regioni ({1}): il file SIOPE del {2} non li ha, e così tutti gli anni contano gli stessi comuni.":
+    "Every year leaves out the municipalities of {0} regions ({1}): the SIOPE file for {2} does not have them, so every year counts the same municipalities.",
+  "Pagamenti dei comuni per residente, in euro del {0}, {1} esclusa": "Municipal payments per resident, in euros at {0} prices, excluding {1}",
+  "Pagamenti dei comuni per residente, in euro del {0}, {1} escluse": "Municipal payments per resident, in euros at {0} prices, excluding {1}",
+  "{0}\u00a0mld": "{0}\u00a0bn",
+  "{0}\u00a0mln": "{0}\u00a0m",
+  "{0} e più": "{0} and over",
+  "1 comune": "1 municipality",
+  "{0} comuni": "{0} municipalities",
+  "I {0} comuni per euro pagati per residente nel {1}": "The {0} municipalities by euros paid per resident in {1}",
+  "I {0} comuni per euro pagati in tutto nel {1}": "The {0} municipalities by total euros paid in {1}",
+  "Quanti comuni in ogni fascia di pagamento, dalla più bassa alla più alta: {0} è nella fascia evidenziata, ha pagato più di {1} comuni e meno di {2}.":
+    "How many municipalities in each payment band, from lowest to highest: {0} is in the highlighted band, it paid more than {1} municipalities and less than {2}.",
+  "euro per residente": "euros per resident",
+  "euro in tutto, soglie che crescono per 1, 2, 5": "total euros, thresholds growing by 1, 2, 5",
+  "il più alto: {0}, {1}": "highest: {0}, {1}",
+  "su 100 hanno pagato meno": "in 100 paid less",
+  "su 100 hanno pagato di più": "in 100 paid more",
+  "euro pagati": "euros paid",
+  "Fra i {0} comuni con {1} residenti o più": "Among the {0} municipalities with {1} residents or more",
+  "Fra i {0} comuni con meno di {1} residenti": "Among the {0} municipalities with fewer than {1} residents",
+  "Fra i {0} comuni da {1} a {2} residenti": "Among the {0} municipalities with {1} to {2} residents",
+  "{0}, {1}, {2}": "{0}, {1}, {2}",
+  "{0}: il posto del comune scelto fra quelli della sua grandezza, su una scala che parte da zero":
+    "{0}: the chosen municipality's place among those of its size, on a scale starting from zero",
+  "Comuni italiani (escluse le regioni: {0}), titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del {1}. Calcoli del portale.":
+    "Italian municipalities (excluding the regions: {0}), titles 1 and 2: euros per resident on 1 January, at each year's prices and at {1} prices. Portal calculations."
 };

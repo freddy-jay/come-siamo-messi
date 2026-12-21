@@ -2073,14 +2073,17 @@ export interface ComuniMonth {
   readonly all: number;
 }
 
-// Un anno chiuso: pagamenti dei titoli 1 e 2 di tutti i comuni, in euro, e residenti in Italia al
-// 1° gennaio (Eurostat). core è null quando nel file dell'anno mancano i comuni di regioni intere,
-// nominate in missingRegions: un totale più basso non si legge come un calo.
+// Un anno chiuso: pagamenti dei titoli 1 e 2 dei comuni, in euro, e residenti al 1° gennaio
+// (Eurostat), senza le regioni di seriesWithout in nessun anno: ogni anno conta gli stessi comuni.
 export interface ComuniYear {
   readonly year: number;
-  readonly core: number | null;
+  readonly core: number;
   readonly residents: number;
-  readonly missingRegions: readonly string[];
+}
+
+export interface ComuniLeftOut {
+  readonly region: string;
+  readonly missingIn: readonly number[];
 }
 
 // Una voce SIOPE di un comune: il codice gestionale e gli euro pagati.
@@ -2122,13 +2125,26 @@ export interface ComuniSnapshot {
   readonly excluded: readonly ComuniExcludedTitle[];
   readonly months: readonly ComuniMonth[];
   readonly series: readonly ComuniYear[];
+  // Le regioni tolte da tutti gli anni della serie: quelle che il file SIOPE di qualche anno non ha
+  // (nel 2023 la Sardegna), con quegli anni. Vuoto se ogni anno ha tutte le regioni.
+  readonly seriesWithout: readonly ComuniLeftOut[];
   readonly example: ComuniExample;
 }
 
 export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
   if (!isRecord(value) || !hasNumbers(value, ["year", "core", "all", "residents", "count", "median"])) return false;
   if (value["partialYear"] !== null && typeof value["partialYear"] !== "number") return false;
-  if (!hasRecordArrays(value, ["groups", "excluded", "months", "series"])) return false;
+  if (!hasRecordArrays(value, ["groups", "excluded", "months", "series"]) || !hasRecordArrays(value, ["seriesWithout"])) return false;
+  const without = value["seriesWithout"];
+  if (
+    !Array.isArray(without) ||
+    !without.every(
+      row => isRecord(row) && hasStrings(row, ["region"]) && Array.isArray(row["missingIn"]) && row["missingIn"].every(year => typeof year === "number")
+    )
+  )
+    return false;
+  const series = value["series"];
+  if (!Array.isArray(series) || !series.every(row => isRecord(row) && hasNumbers(row, ["year", "core", "residents"]))) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "note", "url", "retrievedAt"]) || !hasRecordArrays(source, ["files"])) return false;
   if (!hasRecords(source, ["license", "residents", "registry", "nationalResidents"])) return false;

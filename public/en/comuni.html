@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=373">
-    <link rel="stylesheet" href="/styles.css?v=373">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=374">
+    <link rel="stylesheet" href="/styles.css?v=374">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -196,9 +196,9 @@
           <p class="thread-question">Question 5 of 6</p>
           <h2 id="storia-title">Has it always been like this?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">From 2017 to 2025, after inflation, municipal payments per resident rose by</span><b data-lead="comuni-history-value">€245</b><small data-lead="comuni-history-note">In 2017 they were €1,047 at the time, equal to €1,270 of 2025. 2023 is missing for all of Italy: that year’s SIOPE file lacks the municipalities of one region (Sardegna), and without them the total cannot be compared with other years.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">From 2017 to 2025, after inflation, municipal payments per resident rose by</span><b data-lead="comuni-history-value">€235</b><small data-lead="comuni-history-note">In 2017 they were €1,041 at the time, equal to €1,263 of 2025. Every year leaves out the municipalities of one region (Sardegna): the SIOPE file for 2023 does not have them, so every year counts the same municipalities.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <h3 data-lead="comuni-history-title">Municipal payments per resident, in euros at 2025 prices</h3>
+              <h3 data-lead="comuni-history-title">Municipal payments per resident, in euros at 2025 prices, excluding Sardegna</h3>
               <div class="stage-echart chart-panel-chart" id="comuni-history-chart" data-reveal role="img" aria-label="Municipal payments per resident year by year, in today’s euros, with the first and last year marked. Values at each year’s prices are in the details table."></div>
             </div></div>
             <details class="card-details">
@@ -220,7 +220,7 @@
             </div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Every municipality with its title 1 and 2 payments for the year. “Per resident” divides them by ISTAT residents on 1 January: a portal calculation. The place counts from the highest value. In municipalities with few residents, one large public work in a year is enough for a very high value per resident.</p><label class="field-box" for="comuni-filter"><span>Search the table</span><input id="comuni-filter" type="search" autocomplete="off" placeholder="Municipality name or province code" disabled></label><div data-comuni-table="all"></div><p><a data-comuni-csv="all" download hidden>Download all municipalities (CSV)&nbsp;↓</a> · <a href="/data/comuni-elenco.json" download>Download the list (JSON)&nbsp;↓</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/" target="_blank" rel="noreferrer">ISTAT, municipality codes&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Every municipality with its title 1 and 2 payments for the year. “Per resident” divides them by ISTAT residents on 1 January: a portal calculation. The place counts from the highest value. In municipalities with few residents, one large public work in a year is enough for a very high value per resident: that is why the histogram’s last band is open, and the ranking compares the municipality with those of its size (fewer than 1,000 residents, 1,000 to 5,000, 5,000 to 20,000, 20,000 to 100,000, 100,000 to 500,000, 500,000 or more). Bands, classes and places are portal calculations.</p><label class="field-box" for="comuni-filter"><span>Search the table</span><input id="comuni-filter" type="search" autocomplete="off" placeholder="Municipality name or province code" disabled></label><div data-comuni-table="all"></div><p><a data-comuni-csv="all" download hidden>Download all municipalities (CSV)&nbsp;↓</a> · <a href="/data/comuni-elenco.json" download>Download the list (JSON)&nbsp;↓</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/" target="_blank" rel="noreferrer">ISTAT, municipality codes&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -286,7 +286,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=373" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=374" }));
     </script>
     <!-- caricatore:fine -->
   </body>

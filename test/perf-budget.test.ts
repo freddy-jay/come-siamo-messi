@@ -119,8 +119,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // e rank-columns.js, 7,1 KB.
   "/savings-debt-page.js": 8 * KB,
   // /comuni (21 dicembre 2026): comuni-page.js con comuni-model.js, coin-piles.js, scale-bars.js,
-  // rank-bars.js, card-table.js e csv.js, 4,8 KB oltre il tetto condiviso.
-  "/comuni-page.js": 5 * KB
+  // rank-bars.js, card-table.js e csv.js, 4,8 KB oltre il tetto condiviso; 6,3 KB con l'istogramma e il
+  // confronto fra comuni della stessa grandezza della sesta domanda (revisione del proprietario).
+  "/comuni-page.js": 7 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 

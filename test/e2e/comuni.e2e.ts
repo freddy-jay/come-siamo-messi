@@ -69,15 +69,37 @@ for (const lang of LANGS) {
     assert.notEqual(text(await rank.textContent()), perResident);
   });
 
-  check(run, "COM-05", `${path} (${lang}): l'anno senza tutte le regioni resta un vuoto, detto nella nota e nella tabella`, async ({ open }) => {
+  check(run, "COM-05", `${path} (${lang}): la serie ha tutti gli anni con gli stessi comuni, e il titolo nomina la regione tolta`, async ({ open }) => {
     const page = await open(path, { lang, width: 1280 });
+    const title = text(await page.locator('[data-lead="comuni-history-title"]').textContent());
+    assert.match(title, lang === "it" ? /Sardegna esclusa$/ : /excluding Sardegna$/);
     const note = text(await page.locator('[data-lead="comuni-history-note"]').textContent());
-    assert.match(note, lang === "it" ? /Il 2023 manca per tutta l’Italia/ : /2023 is missing for all of Italy/);
+    assert.match(note, lang === "it" ? /il file SIOPE del 2023 non li ha/ : /the SIOPE file for 2023 does not have them/);
     await page.locator("#storia details").evaluate(node => {
       if (node instanceof HTMLDetailsElement) node.open = true;
     });
     const row = page.locator('[data-comuni-table="history"] tr', { hasText: "2023" });
-    assert.match(text(await row.textContent()), lang === "it" ? /incompleto/ : /incomplete/);
+    assert.doesNotMatch(text(await row.textContent()), /n\.d\.|n\/a|incomplet/);
+  });
+
+  check(run, "COM-07", `${path} (${lang}): l'istogramma di tutti i comuni segna la fascia del comune, poi i comuni della sua grandezza`, async ({ open }) => {
+    const page = await open(path, { lang, width: 390 });
+    await page.locator('[data-comuni-table="all"] table').waitFor({ state: "attached" });
+    const chosen = page.locator(".comuni-histogram-columns > li.is-answer");
+    assert.equal(await chosen.count(), 1);
+    assert.match(text(await chosen.locator(".comuni-histogram-mark").textContent()), /Roma/);
+    assert.match(text(await page.locator(".comuni-histogram-columns > li:last-child span").textContent()), lang === "it" ? /e più$/ : /and over$/);
+    assert.match(text(await page.locator("#comuni-rank-unit").textContent()), lang === "it" ? /500\.000 residenti o più/ : /500,000 residents or more/);
+    assert.equal(await page.locator("#comuni-rank-list .rank-bar.is-answer").count(), 1);
+    await page.locator('[data-comuni-measure="abs"]').click();
+    assert.doesNotMatch(text(await page.locator(".comuni-histogram-columns").innerText()), /e più|and over/, "in totale nessuna fascia aperta");
+  });
+
+  check(run, "COM-08", `${path} (${lang}): i suggerimenti della ricerca partono dai comuni più grandi`, async ({ open }) => {
+    const page = await open(path, { lang, width: 390 });
+    await page.locator('[data-comuni-table="all"] table').waitFor({ state: "attached" });
+    const options = await page.locator("#comuni-search-list option").evaluateAll(nodes => nodes.slice(0, 3).map(node => node.getAttribute("value") ?? ""));
+    assert.deepEqual(options, ["Roma (RM)", "Milano (MI)", "Napoli (NA)"]);
   });
 
   check(run, "COM-06", `${path} (${lang}): mai «ha speso», mai un comune detto migliore o peggiore`, async ({ open }) => {

@@ -39,19 +39,22 @@ import {
   type ComuniView,
   DEFAULT_VIEW,
   exampleChoice,
+  histogram,
+  histogramMarkup,
+  histogramTexts,
+  peerBarTexts,
+  peers,
+  peersTitle,
+  bySize,
   findComune,
   hasPartialMatch,
   type MonthScope,
   place,
-  placeMarkup,
-  placeTexts,
   type RankMeasure,
-  rankBarTexts,
   ranking,
   rankListMarkup,
   type RealHistory,
   realHistory,
-  historyLine,
   receiptCsv,
   RECEIPT_LINES,
   tableRows
@@ -91,21 +94,17 @@ function drawHistory(node: HTMLElement, real: RealHistory, redraw: () => void): 
   const integer = numberFormat(LOCALE_TAG, { maximumFractionDigits: 0 });
   const euros = (value: number): string => t`${integer.format(Math.round(value))}\u00a0€`;
   const axis: ValueAxisFormat = { unit: t`€ del ${real.baseYear}`, tick: value => integer.format(value), value: euros };
-  const line = historyLine(real);
-  const years = line.map(point => point.year);
-  const values = line.map(point => point.value);
-  const known = real.points.map(point => point.value);
+  const years = real.points.map(point => point.year);
+  const values = real.points.map(point => point.value);
   const last = Math.max(1, years.length - 1);
-  // Due punti segnati: il primo anno con un valore e l'ultimo, con anno e valore. Un anno vuoto non
-  // si segna mai: non è uno zero.
-  const knownIndices = values.flatMap((value, index) => (value === null ? [] : [index]));
-  const marks = [knownIndices[0], knownIndices.at(-1)].filter((index, at, all): index is number => index !== undefined && all.indexOf(index) === at);
+  // Due punti segnati: il primo anno e l'ultimo, con anno e valore.
+  const marks = [0, last];
   const plot = {
     width: Math.max(0, instance.getWidth() - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
     height: Math.max(0, instance.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
   };
   // Da zero: qualche centinaio di euro su un asse che parte da mille sembrerebbe un raddoppio.
-  const scale = seriesScale(theme, known, [], true, axis, plot, false);
+  const scale = seriesScale(theme, values, [], true, axis, plot, false);
   const shownYears = yearLabels(
     theme,
     years.map((year, index) => ({ year, at: index / last })),
@@ -120,7 +119,7 @@ function drawHistory(node: HTMLElement, real: RealHistory, redraw: () => void): 
         formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
           const index = params[0]?.dataIndex ?? 0;
           const value = values[index];
-          return `<b>${escapeHtml(String(years[index] ?? ""))}</b><br>${escapeHtml(value === undefined ? "" : value === null ? t`file incompleto` : euros(value))}`;
+          return `<b>${escapeHtml(String(years[index] ?? ""))}</b><br>${escapeHtml(value === undefined ? "" : euros(value))}`;
         }
       },
       xAxis: {
@@ -210,11 +209,15 @@ function renderPlace(data: ComuniSnapshot, state: ComuniState): void {
     host.innerHTML = "";
     list.innerHTML = "";
   } else {
-    const texts = placeTexts(t, LOCALE_TAG, data, where, state.view.measure);
-    host.innerHTML = placeMarkup(texts, t);
-    list.innerHTML = rankListMarkup(rankBarTexts(t, LOCALE_TAG, rank, istat));
-    list.setAttribute("aria-label", texts.listLabel);
-    if (unit) unit.textContent = texts.unit;
+    const shape = histogram(rank, istat);
+    host.innerHTML = shape === null ? "" : histogramMarkup(histogramTexts(t, LOCALE_TAG, data, shape, where), t);
+    const group = peers(rank, istat);
+    list.innerHTML = group === null ? "" : rankListMarkup(peerBarTexts(t, LOCALE_TAG, state.view.measure, group, istat));
+    if (group !== null) {
+      const title = peersTitle(t, LOCALE_TAG, data, group, state.view.measure);
+      list.setAttribute("aria-label", title.label);
+      if (unit) unit.textContent = title.unit;
+    }
   }
   drawing?.removeAttribute("aria-busy");
   renderAllTable(state);
@@ -317,7 +320,9 @@ export function createComuniController(context: AppContext, data: ComuniSnapshot
     const options = document.getElementById("comuni-search-list");
     if (!(input instanceof HTMLInputElement)) return;
     if (options instanceof HTMLDataListElement)
-      options.innerHTML = state.comuni.map(comune => `<option value="${escapeHtml(comuneLabel(comune))}"></option>`).join("");
+      options.innerHTML = bySize(state.comuni)
+        .map(comune => `<option value="${escapeHtml(comuneLabel(comune))}"></option>`)
+        .join("");
     input.disabled = false;
     const search = (): void => {
       const query = input.value;

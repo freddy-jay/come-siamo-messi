@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=373">
-    <link rel="stylesheet" href="/styles.css?v=373">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=374">
+    <link rel="stylesheet" href="/styles.css?v=374">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -199,9 +199,9 @@
           <p class="thread-question">Domanda 5 di 6</p>
           <h2 id="storia-title">È sempre stato così?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">Dal 2017 al 2025, tolta l’inflazione, i pagamenti dei comuni per residente sono aumentati di</span><b data-lead="comuni-history-value">245 €</b><small data-lead="comuni-history-note">Nel 2017 erano 1.047 € di allora, pari a 1.270 € del 2025. Il 2023 manca per tutta l’Italia: il file SIOPE di quell’anno non ha i comuni di una regione (Sardegna), e senza di loro il totale non si confronta con gli altri anni.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">Dal 2017 al 2025, tolta l’inflazione, i pagamenti dei comuni per residente sono aumentati di</span><b data-lead="comuni-history-value">235 €</b><small data-lead="comuni-history-note">Nel 2017 erano 1.041 € di allora, pari a 1.263 € del 2025. In ogni anno mancano i comuni di una regione (Sardegna): il file SIOPE del 2023 non li ha, e così tutti gli anni contano gli stessi comuni.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <h3 data-lead="comuni-history-title">Pagamenti dei comuni per residente, in euro del 2025</h3>
+              <h3 data-lead="comuni-history-title">Pagamenti dei comuni per residente, in euro del 2025, Sardegna esclusa</h3>
               <div class="stage-echart chart-panel-chart" id="comuni-history-chart" data-reveal role="img" aria-label="Pagamenti dei comuni per residente anno per anno, in euro di oggi, con il primo e l’ultimo anno segnati. I valori ai prezzi di ogni anno sono nella tabella dei dettagli."></div>
             </div></div>
             <details class="card-details">
@@ -223,7 +223,7 @@
             </div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Ogni comune con i pagamenti dei titoli 1 e 2 dell’anno. «Per residente» li divide per i residenti ISTAT al 1° gennaio: calcolo del portale. Il posto conta dal valore più alto. Nei comuni con pochi residenti basta un’opera grande in un anno per un valore per residente molto alto.</p><label class="field-box" for="comuni-filter"><span>Cerca nella tabella</span><input id="comuni-filter" type="search" autocomplete="off" placeholder="Nome del comune o sigla" disabled></label><div data-comuni-table="all"></div><p><a data-comuni-csv="all" download hidden>Scarica tutti i comuni (CSV)&nbsp;↓</a> · <a href="/data/comuni-elenco.json" download>Scarica l’elenco (JSON)&nbsp;↓</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/" target="_blank" rel="noreferrer">ISTAT, codici dei comuni&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Ogni comune con i pagamenti dei titoli 1 e 2 dell’anno. «Per residente» li divide per i residenti ISTAT al 1° gennaio: calcolo del portale. Il posto conta dal valore più alto. Nei comuni con pochi residenti basta un’opera grande in un anno per un valore per residente molto alto: per questo l’ultima fascia dell’istogramma è aperta, e la classifica confronta il comune con quelli della sua grandezza (meno di 1.000 residenti, da 1.000 a 5.000, da 5.000 a 20.000, da 20.000 a 100.000, da 100.000 a 500.000, 500.000 o più). Fasce, classi e posti sono calcoli del portale.</p><label class="field-box" for="comuni-filter"><span>Cerca nella tabella</span><input id="comuni-filter" type="search" autocomplete="off" placeholder="Nome del comune o sigla" disabled></label><div data-comuni-table="all"></div><p><a data-comuni-csv="all" download hidden>Scarica tutti i comuni (CSV)&nbsp;↓</a> · <a href="/data/comuni-elenco.json" download>Scarica l’elenco (JSON)&nbsp;↓</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/" target="_blank" rel="noreferrer">ISTAT, codici dei comuni&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -288,7 +288,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=373" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=374" }));
     </script>
     <!-- caricatore:fine -->
   </body>

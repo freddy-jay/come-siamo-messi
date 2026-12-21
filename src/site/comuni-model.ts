@@ -22,14 +22,13 @@ import { pileHeight } from "./coin-piles.ts";
 import { translator } from "./leads.ts";
 import type { CsvFile } from "./csv.ts";
 import { must } from "./errors.ts";
-import { rankBars, type RankBars } from "./rank-bars.ts";
+import { rankBars } from "./rank-bars.ts";
 import { pairBarsClass } from "./scale-bars.ts";
 import { escapeHtml, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
-import type { ComuneRow, ComuniItems, ComuniListSnapshot, ComuniSnapshot, InflationSnapshot, Translate } from "./types.ts";
+import type { ComuneRow, ComuniItems, ComuniLeftOut, ComuniListSnapshot, ComuniSnapshot, InflationSnapshot, Translate } from "./types.ts";
 
 // Quante righe ha lo scontrino della terza domanda, e quante righe la classifica della sesta.
 export const RECEIPT_LINES = 12;
-export const TOP_COMUNI = 10;
 // Quante pile ha la prima domanda (le quattro voci più alte e tutto il resto).
 export const COIN_PILES = 5;
 
@@ -237,6 +236,12 @@ export function findComune(comuni: readonly Comune[], query: string): Comune | n
   if (exact.length === 1) return exact[0] ?? null;
   const byName = comuni.filter(comune => searchKey(comune.name) === key || comune.name.split("/").some(part => searchKey(part) === key));
   return byName.length === 1 ? (byName[0] ?? null) : null;
+}
+
+// L'ordine dei suggerimenti della ricerca: dal comune con più residenti, così «San» propone prima i
+// comuni grandi; a parità, per nome. Il browser filtra i suggerimenti tenendo quest'ordine.
+export function bySize(comuni: readonly Comune[]): readonly Comune[] {
+  return [...comuni].sort((a, b) => (b.residents ?? 0) - (a.residents ?? 0) || a.name.localeCompare(b.name, "it"));
 }
 
 // Quanti comuni cominciano o contengono il testo scritto: serve a dire «nessun comune» senza aspettare
@@ -506,23 +511,11 @@ export interface RealYear {
   readonly value: number;
 }
 
-// Un anno della serie che il file SIOPE pubblica senza alcune regioni: resta un vuoto, mai un valore.
-export interface HistoryGap {
-  readonly year: number;
-  readonly regions: readonly string[];
-}
-
 export interface RealHistory {
   readonly baseYear: number;
   readonly points: readonly RealYear[];
-  readonly gaps: readonly HistoryGap[];
-}
-
-// Gli anni della linea, in ordine, con null dove il file è incompleto.
-export function historyLine(history: RealHistory): readonly { readonly year: number; readonly value: number | null }[] {
-  return [...history.points.map(point => ({ year: point.year, value: point.value })), ...history.gaps.map(gap => ({ year: gap.year, value: null }))].sort(
-    (a, b) => a.year - b.year
-  );
+  // Le regioni tolte da tutti gli anni, con gli anni in cui il file SIOPE non le ha.
+  readonly without: readonly ComuniLeftOut[];
 }
 
 // Gli euro per residente di ogni anno, a prezzi dell'ultimo anno della serie: solo gli anni che l'indice
@@ -533,12 +526,18 @@ export function realHistory(data: ComuniSnapshot, inflation: InflationSnapshot |
   if (base === undefined || !(base > 0)) return null;
   const points = data.series.flatMap(row => {
     const index = inflation.index[String(row.year)];
-    if (row.core === null || index === undefined || !(index > 0) || !(row.residents > 0)) return [];
+    if (index === undefined || !(index > 0) || !(row.residents > 0)) return [];
     const nominal = row.core / row.residents;
     return [{ year: row.year, nominal, value: (nominal * base) / index }];
   });
-  const gaps = data.series.flatMap(row => (row.core === null ? [{ year: row.year, regions: row.missingRegions }] : []));
-  return points.length >= 2 ? { baseYear: data.year, points, gaps } : null;
+  return points.length >= 2 ? { baseYear: data.year, points, without: data.seriesWithout } : null;
+}
+
+// «Sardegna», «Sardegna e Molise»: i nomi delle regioni tolte, per il titolo del grafico.
+function regionList(t: Translate, without: readonly ComuniLeftOut[]): string {
+  const names = without.map(item => item.region);
+  const last = names.at(-1) ?? "";
+  return names.length > 1 ? t`${names.slice(0, -1).join(", ")} e ${last}` : last;
 }
 
 function historyTexts(t: Translate, w: Words, history: RealHistory | null): Record<string, string> {
@@ -546,6 +545,9 @@ function historyTexts(t: Translate, w: Words, history: RealHistory | null): Reco
   const first = must(history.points[0], "primo anno");
   const last = must(history.points.at(-1), "ultimo anno");
   const change = Math.round(last.value) - Math.round(first.value);
+  const without = history.without;
+  const regions = regionList(t, without);
+  const years = [...new Set(without.flatMap(item => item.missingIn))].sort((a, b) => a - b).map(String);
   return {
     "comuni-history-label":
       change >= 0
@@ -554,13 +556,20 @@ function historyTexts(t: Translate, w: Words, history: RealHistory | null): Reco
     "comuni-history-value": w.euro(Math.abs(change)),
     "comuni-history-note": [
       t`Nel ${first.year} erano ${w.euro(first.nominal)} di allora, pari a ${w.euro(first.value)} del ${last.year}.`,
-      ...history.gaps.map(gap =>
-        gap.regions.length === 1
-          ? t`Il ${gap.year} manca per tutta l’Italia: il file SIOPE di quell’anno non ha i comuni di una regione (${gap.regions.join("")}), e senza di loro il totale non si confronta con gli altri anni.`
-          : t`Il ${gap.year} manca per tutta l’Italia: il file SIOPE di quell’anno non ha i comuni di ${gap.regions.length} regioni (${gap.regions.join(", ")}), e senza di loro il totale non si confronta con gli altri anni.`
-      )
+      ...(without.length === 0
+        ? []
+        : [
+            without.length === 1
+              ? t`In ogni anno mancano i comuni di una regione (${regions}): il file SIOPE del ${years.join(", ")} non li ha, e così tutti gli anni contano gli stessi comuni.`
+              : t`In ogni anno mancano i comuni di ${without.length} regioni (${regions}): il file SIOPE del ${years.join(", ")} non li ha, e così tutti gli anni contano gli stessi comuni.`
+          ])
     ].join(" "),
-    "comuni-history-title": t`Pagamenti dei comuni per residente, in euro del ${history.baseYear}`
+    "comuni-history-title":
+      without.length === 0
+        ? t`Pagamenti dei comuni per residente, in euro del ${history.baseYear}`
+        : without.length === 1
+          ? t`Pagamenti dei comuni per residente, in euro del ${history.baseYear}, ${regions} esclusa`
+          : t`Pagamenti dei comuni per residente, in euro del ${history.baseYear}, ${regions} escluse`
   };
 }
 
@@ -647,20 +656,237 @@ function rankTexts(t: Translate, w: Words, data: ComuniSnapshot, where: Place | 
   return { "comuni-rank-label": label, "comuni-rank-value": t`${w.integer.format(where.row.rank)}º su ${w.integer.format(where.count)}` };
 }
 
-// Le righe della classifica disegnata: i dieci più alti e, se non è fra loro, il comune scelto dopo
-// una riga vuota.
-export interface RankBarsRows {
-  readonly rows: readonly (RankRow | null)[];
-  readonly bars: RankBars | null;
+// --- Domanda 6, il disegno: tutti i comuni per fascia --------------------------------------------------
+
+// Una fascia dell'istogramma: da from (compreso) a to (escluso); to null è l'ultima fascia, aperta.
+export interface HistogramBin {
+  readonly from: number;
+  readonly to: number | null;
+  readonly count: number;
 }
 
-export function rankBarsRows(rank: Ranking, istat: string): RankBarsRows {
-  const top = rank.rows.slice(0, TOP_COMUNI);
+export interface Histogram {
+  readonly measure: RankMeasure;
+  readonly bins: readonly HistogramBin[];
+  readonly most: number;
+  // La fascia del comune scelto.
+  readonly chosen: number;
+  // Il comune più alto: nell'ultima fascia aperta finiscono valori molto lontani.
+  readonly top: RankRow;
+}
+
+const NICE_STEPS = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000] as const;
+const HISTOGRAM_BINS = 20;
+
+// Le fasce. Per residente: larghe uguali da zero fino a coprire 98 comuni su 100, e l'ultima aperta per i
+// pochi comuni piccolissimi molto più in alto (un'opera grande divisa per cento residenti). In totale i
+// pagamenti vanno da migliaia a miliardi di euro, e le soglie crescono 1, 2, 5, 10.
+export function histogramEdges(values: readonly number[], measure: RankMeasure): { readonly edges: readonly number[]; readonly open: boolean } {
+  const sorted = [...values].sort((a, b) => a - b);
+  const max = sorted.at(-1) ?? 0;
+  if (measure === "abs") {
+    const min = Math.max(1, sorted[0] ?? 1);
+    const edges: number[] = [];
+    for (let power = Math.floor(Math.log10(min)); (edges.at(-1) ?? 0) <= max; power += 1) {
+      for (const mantissa of [1, 2, 5]) edges.push(mantissa * 10 ** power);
+    }
+    while (edges.length > 2 && (edges[1] ?? 0) <= min) edges.shift();
+    while (edges.length > 2 && (edges.at(-2) ?? 0) > max) edges.pop();
+    return { edges, open: false };
+  }
+  const high = sorted[Math.floor(0.98 * (sorted.length - 1))] ?? max;
+  const step = NICE_STEPS.find(candidate => candidate * HISTOGRAM_BINS >= high) ?? 10000;
+  const bins = Math.max(1, Math.min(HISTOGRAM_BINS, Math.ceil(max / step)));
+  const edges = Array.from({ length: bins + 1 }, (_, index) => index * step);
+  return { edges, open: max >= (edges.at(-1) ?? 0) };
+}
+
+export function histogram(rank: Ranking, istat: string): Histogram | null {
+  const top = rank.rows[0];
+  const chosenRow = rank.rows.find(row => row.comune.istat === istat);
+  if (top === undefined || chosenRow === undefined) return null;
+  const { edges, open } = histogramEdges(
+    rank.rows.map(row => row.value),
+    rank.measure
+  );
+  const ranges = edges.flatMap((from, index) => {
+    const to = edges[index + 1] ?? null;
+    return to === null && !open ? [] : [{ from, to }];
+  });
+  const binOf = (value: number): number => {
+    const index = ranges.findIndex(bin => value >= bin.from && (bin.to === null || value < bin.to));
+    return index < 0 ? ranges.length - 1 : index;
+  };
+  const counts = ranges.map(() => 0);
+  for (const row of rank.rows) {
+    const index = binOf(row.value);
+    counts[index] = (counts[index] ?? 0) + 1;
+  }
+  return {
+    measure: rank.measure,
+    bins: ranges.map((bin, index) => ({ ...bin, count: counts[index] ?? 0 })),
+    most: Math.max(...counts),
+    chosen: binOf(chosenRow.value),
+    top
+  };
+}
+
+// «1 mln», «200 mila», «5 mld»: le soglie delle fasce in totale, sull'asse.
+function shortMoney(t: Translate, w: Words, value: number): string {
+  if (value >= 1e9) return t`${w.integer.format(value / 1e9)}\u00a0mld`;
+  if (value >= 1e6) return t`${w.integer.format(value / 1e6)}\u00a0mln`;
+  if (value >= 1e3) return t`${w.integer.format(value / 1e3)}\u00a0mila`;
+  return w.integer.format(value);
+}
+
+export interface HistogramColumn {
+  readonly height: string;
+  // L'altezza in percento, non scritta: il nome del comune sta sopra la sua colonna e le due vicine.
+  readonly level: number;
+  // L'etichetta sotto la colonna, vuota dove non c'è posto.
+  readonly label: string;
+  readonly chosen: boolean;
+}
+
+export interface HistogramTexts {
+  readonly title: string;
+  readonly aria: string;
+  readonly unit: string;
+  readonly most: string;
+  readonly name: string;
+  readonly less: string;
+  readonly more: string;
+  readonly top: string;
+  readonly columns: readonly HistogramColumn[];
+  // Il centro della colonna del comune, in percento della larghezza.
+  readonly at: number;
+}
+
+export function histogramTexts(t: Translate, locale: string, data: ComuniSnapshot, shape: Histogram, where: Place): HistogramTexts {
+  const w = words(t, locale);
+  const per = shape.measure === "per";
+  const count = shape.bins.length;
+  const every = Math.max(1, Math.round(count / 5));
+  const columns = shape.bins.map((bin, index): HistogramColumn => {
+    const edge = per ? w.integer.format(bin.from) : shortMoney(t, w, bin.from);
+    // Un'etichetta ogni tanto, e nessuna troppo vicina a quella dell'ultima fascia aperta.
+    const crowded = shape.bins.at(-1)?.to === null && index < count - 1 && index >= count - 1 - every;
+    const shown =
+      bin.to === null
+        ? t`${edge} e più`
+        : crowded
+          ? ""
+          : per
+            ? index % every === 0
+              ? edge
+              : ""
+            : String(bin.from).startsWith("1") && index % 3 === 0
+              ? edge
+              : "";
+    const level = Math.round((bin.count / shape.most) * 100000) / 1000;
+    return { height: widthStyle(level), level, label: shown, chosen: index === shape.chosen };
+  });
+  const name = where.row.comune.name;
+  const many = (value: number): string => (value === 1 ? t`1 comune` : t`${w.integer.format(value)} comuni`);
+  return {
+    title: per
+      ? t`I ${w.integer.format(where.count)} comuni per euro pagati per residente nel ${data.year}`
+      : t`I ${w.integer.format(where.count)} comuni per euro pagati in tutto nel ${data.year}`,
+    aria: t`Quanti comuni in ogni fascia di pagamento, dalla più bassa alla più alta: ${name} è nella fascia evidenziata, ha pagato più di ${w.integer.format(where.lower)} comuni e meno di ${w.integer.format(where.higher)}.`,
+    unit: per ? t`euro per residente` : t`euro in tutto, soglie che crescono per 1, 2, 5`,
+    most: many(shape.most),
+    name,
+    less: perHundred(w, t, where.lower, where.count),
+    more: perHundred(w, t, where.higher, where.count),
+    top: per ? t`il più alto: ${comuneLabel(shape.top.comune)}, ${rankMoney(w, shape.measure, shape.top.value)}` : "",
+    columns,
+    at: Math.round(((shape.chosen + 0.5) / count) * 100000) / 1000
+  };
+}
+
+// L'istogramma come HTML (.comuni-histogram): le colonne dalla fascia più bassa alla più alta, la fascia
+// del comune in primo piano, chi ha pagato meno a sinistra e chi ha pagato di più a destra.
+export function histogramMarkup(texts: HistogramTexts, t: Translate): string {
+  // Il nome sta sopra la sua colonna; vicino ai bordi si allinea al bordo invece di uscire dal disegno.
+  const side = texts.at < 20 ? " is-start" : texts.at > 80 ? " is-end" : "";
+  const chosen = texts.columns.findIndex(column => column.chosen);
+  const above = widthStyle(Math.max(...texts.columns.slice(Math.max(0, chosen - 1), chosen + 2).map(column => column.level)));
+  const columns = texts.columns
+    .map(column => {
+      const mark = column.chosen ? `<b class="comuni-histogram-mark${side}" style="bottom:calc(${above} + 4px)">${escapeHtml(texts.name)}</b>` : "";
+      const label = column.label === "" ? "" : `<span>${escapeHtml(column.label)}</span>`;
+      return `<li${column.chosen ? ` class="is-answer"` : ""}><i style="height:${column.height}"></i>${mark}${label}</li>`;
+    })
+    .join("");
+  return `<p class="class-place-title">${escapeHtml(texts.title)}</p>
+<div class="comuni-histogram" role="img" aria-label="${escapeHtml(texts.aria)}">
+<p class="comuni-histogram-top" aria-hidden="true"><span>${escapeHtml(texts.most)}</span>${texts.top === "" ? "" : `<small>${escapeHtml(texts.top)}</small>`}</p>
+<ol class="comuni-histogram-columns" aria-hidden="true">${columns}</ol>
+<p class="comuni-histogram-unit" aria-hidden="true">${escapeHtml(texts.unit)}</p>
+<p class="comuni-histogram-split" aria-hidden="true"><span>← <b>${escapeHtml(texts.less)}</b> ${escapeHtml(t`su 100 hanno pagato meno`)}</span><span><b>${escapeHtml(texts.more)}</b> ${escapeHtml(t`su 100 hanno pagato di più`)} →</span></p>
+</div>`;
+}
+
+// --- Domanda 6, il confronto con i comuni della stessa grandezza ---------------------------------------
+
+// Le soglie delle classi di residenti: un comune si confronta con quelli della sua grandezza.
+export const SIZE_LIMITS = [1000, 5000, 20000, 100000, 500000] as const;
+
+export interface SizeClass {
+  readonly from: number;
+  readonly to: number | null;
+}
+
+export function sizeClass(residents: number): SizeClass {
+  let from = 0;
+  for (const limit of SIZE_LIMITS) {
+    if (residents < limit) return { from, to: limit };
+    from = limit;
+  }
+  return { from, to: null };
+}
+
+export interface PeerRow {
+  readonly row: RankRow;
+  // Il posto fra i comuni della stessa classe.
+  readonly rank: number;
+}
+
+export interface Peers {
+  readonly size: SizeClass;
+  readonly count: number;
+  // Le righe disegnate: le tre più alte, il comune con chi gli sta sopra e sotto, la più bassa; null dove
+  // la fila salta dei comuni.
+  readonly rows: readonly (PeerRow | null)[];
+}
+
+const PEERS_ALL = 9;
+
+export function peers(rank: Ranking, istat: string): Peers | null {
   const chosen = rank.rows.find(row => row.comune.istat === istat);
-  const rows: (RankRow | null)[] = [...top];
-  if (chosen !== undefined && !top.includes(chosen)) rows.push(null, chosen);
-  const shown = rows.flatMap(row => (row === null ? [] : [row.value]));
-  return { rows, bars: rankBars(shown) };
+  const residents = chosen?.comune.residents ?? null;
+  if (chosen === undefined || residents === null) return null;
+  const size = sizeClass(residents);
+  const ranked: PeerRow[] = [];
+  for (const row of rank.rows) {
+    const people = row.comune.residents;
+    if (people === null || people < size.from || (size.to !== null && people >= size.to)) continue;
+    const previous = ranked.at(-1);
+    ranked.push({ row, rank: previous?.row.value === row.value ? previous.rank : ranked.length + 1 });
+  }
+  const at = ranked.findIndex(peer => peer.row === chosen);
+  const keep =
+    ranked.length <= PEERS_ALL
+      ? ranked.map((_, index) => index)
+      : [...new Set([0, 1, 2, at - 1, at, at + 1, ranked.length - 1])].filter(index => index >= 0 && index < ranked.length).sort((a, b) => a - b);
+  const rows: (PeerRow | null)[] = [];
+  keep.forEach((index, position) => {
+    const before = keep[position - 1];
+    if (before !== undefined && index > before + 1) rows.push(null);
+    const peer = ranked[index];
+    if (peer !== undefined) rows.push(peer);
+  });
+  return { size, count: ranked.length, rows };
 }
 
 // I testi della classifica disegnata, riga per riga: «1º Bema (SO)», «115 residenti», «119.050 €».
@@ -673,63 +899,48 @@ export interface RankBarText {
   readonly width: string;
 }
 
-export function rankBarTexts(t: Translate, locale: string, rank: Ranking, istat: string): readonly (RankBarText | null)[] {
+export function peerBarTexts(t: Translate, locale: string, measure: RankMeasure, group: Peers, istat: string): readonly (RankBarText | null)[] {
   const w = words(t, locale);
-  const { rows, bars } = rankBarsRows(rank, istat);
+  const bars = rankBars(group.rows.flatMap(peer => (peer === null ? [] : [peer.row.value])));
   let index = 0;
-  return rows.map(row => {
-    if (row === null) return null;
+  return group.rows.map(peer => {
+    if (peer === null) return null;
     const bar = bars?.rows[index];
     index += 1;
-    const residents = row.comune.residents;
+    const residents = peer.row.comune.residents;
     return {
-      name: t`${w.integer.format(row.rank)}º ${comuneLabel(row.comune)}`,
+      name: t`${w.integer.format(peer.rank)}º ${comuneLabel(peer.row.comune)}`,
       people: residents === null ? "" : residents === 1 ? t`1 residente` : t`${w.integer.format(residents)} residenti`,
-      value: rankMoney(w, rank.measure, row.value),
-      answer: row.comune.istat === istat,
+      value: rankMoney(w, measure, peer.row.value),
+      answer: peer.row.comune.istat === istat,
       offset: widthStyle(bar?.offset ?? 0),
       width: widthStyle(bar?.width ?? 0)
     };
   });
 }
 
-export interface PlaceTexts {
-  readonly title: string;
-  readonly aria: string;
-  readonly name: string;
-  readonly above: number;
-  readonly inside: number;
-  readonly below: number;
-  readonly higher: string;
-  readonly lower: string;
-  readonly unit: string;
-  readonly listLabel: string;
-}
-
-// La barra di tutti i comuni in fila, dal valore più alto al più basso, nello stesso verso del posto: la
-// parte di chi ha pagato di più, il comune, la parte di chi ha pagato di meno.
-export function placeTexts(t: Translate, locale: string, data: ComuniSnapshot, where: Place, measure: RankMeasure): PlaceTexts {
+// Il titolo della classifica fra pari: «Fra i 26 comuni da 100.000 a 500.000 residenti, euro per
+// residente, 2025».
+export function peersTitle(
+  t: Translate,
+  locale: string,
+  data: ComuniSnapshot,
+  group: Peers,
+  measure: RankMeasure
+): { readonly unit: string; readonly label: string } {
   const w = words(t, locale);
-  const count = where.count;
-  const inside = count - where.higher - where.lower;
-  const percent = (value: number): number => Math.round(((100 * value) / count) * 1000) / 1000;
-  const name = where.row.comune.name;
-  const what = measure === "per" ? t`per residente` : t`in totale`;
+  const n = w.integer.format(group.count);
+  const from = w.integer.format(group.size.from);
+  const what = measure === "per" ? t`euro per residente` : t`euro pagati`;
+  const who =
+    group.size.to === null
+      ? t`Fra i ${n} comuni con ${from} residenti o più`
+      : group.size.from === 0
+        ? t`Fra i ${n} comuni con meno di ${w.integer.format(group.size.to)} residenti`
+        : t`Fra i ${n} comuni da ${from} a ${w.integer.format(group.size.to)} residenti`;
   return {
-    title: t`I ${w.integer.format(count)} comuni in fila, dal pagamento ${what} più alto al più basso`,
-    aria: t`I ${w.integer.format(count)} comuni in fila per pagamento ${what}, ${data.year}: ${name} ha pagato più di ${w.integer.format(where.lower)} comuni e meno di ${w.integer.format(where.higher)}.`,
-    name,
-    above: percent(where.higher),
-    inside: percent(inside),
-    below: percent(where.lower),
-    higher: perHundred(w, t, where.higher, count),
-    lower: perHundred(w, t, where.lower, count),
-    unit:
-      measure === "per" ? t`I ${TOP_COMUNI} comuni più alti, euro per residente, ${data.year}` : t`I ${TOP_COMUNI} comuni più alti, euro pagati, ${data.year}`,
-    listLabel:
-      where.row.rank > TOP_COMUNI
-        ? t`I ${TOP_COMUNI} comuni con il pagamento ${what} più alto nel ${data.year}, poi ${name} al posto ${w.integer.format(where.row.rank)}, su una scala che parte da zero`
-        : t`I ${TOP_COMUNI} comuni con il pagamento ${what} più alto nel ${data.year}, su una scala che parte da zero`
+    unit: t`${who}, ${what}, ${data.year}`,
+    label: t`${who}: il posto del comune scelto fra quelli della sua grandezza, su una scala che parte da zero`
   };
 }
 
@@ -896,11 +1107,13 @@ export function comuniTables(t: Translate, locale: string, input: ComuniData, vi
       history === null
         ? null
         : {
-            caption: t`Comuni italiani, titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del ${history.baseYear}. Calcoli del portale.`,
+            caption:
+              history.without.length === 0
+                ? t`Comuni italiani, titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del ${history.baseYear}. Calcoli del portale.`
+                : t`Comuni italiani (escluse le regioni: ${regionList(t, history.without)}), titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del ${history.baseYear}. Calcoli del portale.`,
             head: [t`Anno`, t`Euro pagati (miliardi)`, t`Residenti al 1° gennaio`, t`Prezzi dell’anno`, t`Prezzi del ${history.baseYear}`],
             rows: [...data.series].reverse().flatMap(row => {
               const point = history.points.find(item => item.year === row.year);
-              if (row.core === null) return [[String(row.year), t`incompleto`, w.integer.format(row.residents), t`n.d.`, t`n.d.`]];
               if (point === undefined) return [];
               return [
                 [String(row.year), w.two.format(row.core / 1e9), w.integer.format(row.residents), three.format(point.nominal), three.format(point.value)]
@@ -982,26 +1195,6 @@ export function tableRows(
 }
 
 // --- Il markup della sesta domanda (arriva con l'elenco dei comuni) ------------------------------
-
-// La barra di tutti i comuni in fila e la sua chiave, come HTML, con le stesse classi di /redditi
-// (.class-place, .crowd-key.is-place).
-export function placeMarkup(texts: PlaceTexts, t: Translate): string {
-  const at = texts.above + texts.inside / 2;
-  const left = at < 50;
-  const pct = (value: number): string => widthStyle(Math.round(value * 1000) / 1000);
-  const mark = left
-    ? `<span style="width:${pct(at)}"></span><b>${escapeHtml(texts.name)}</b>`
-    : `<b>${escapeHtml(texts.name)}</b><span style="width:${pct(100 - at)}"></span>`;
-  return `<p class="class-place-title">${escapeHtml(texts.title)}</p>
-<div class="class-place" role="img" aria-label="${escapeHtml(texts.aria)}">
-<span class="class-place-bar" aria-hidden="true"><span class="class-place-above" style="width:${pct(texts.above)}"></span><span class="class-place-in" style="width:${pct(texts.inside)}"></span><span class="class-place-below" style="width:${pct(texts.below)}"></span></span>
-<p class="class-place-mark${left ? " is-start" : " is-end"}" aria-hidden="true">${mark}</p>
-</div>
-<ul class="crowd-key is-place">
-<li class="class-place-above"><i></i><b>${escapeHtml(texts.higher)}</b><span>${escapeHtml(t`comuni su 100 hanno pagato di più`)}</span></li>
-<li class="class-place-below"><i></i><b>${escapeHtml(texts.lower)}</b><span>${escapeHtml(t`comuni su 100 hanno pagato di meno`)}</span></li>
-</ul>`;
-}
 
 // Le righe della classifica disegnata, come HTML (.rank-bars.is-places).
 export function rankListMarkup(rows: readonly (RankBarText | null)[]): string {

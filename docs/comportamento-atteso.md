@@ -672,8 +672,10 @@ Costruita il 21 dicembre 2026 dal prototipo di `docs/design/comuni/` (PR 123), s
 ### Le domande
 
 - **COM-03.** Cercare un comune («Cilavegna (PV)») e confermare → aggiornano insieme le barre della domanda 2 (il comune contro la mediana), lo scontrino della domanda 3 (dodici voci, la riga delle altre e il totale per residente) e il posto della domanda 6; un nome che non esiste dice «Nessun comune con questo nome.» e non cambia nulla [prototipo, PR 123].
-- **COM-04.** Domanda 4, «Tutti i pagamenti» → la risposta passa al totale di tutti i titoli e le colonne restano sulla stessa scala; Domanda 6, «In totale» → posto e classifica passano agli euro pagati [prototipo, PR 123].
-- **COM-05.** Domanda 5 → la linea parte dal primo anno della serie e non disegna l'anno il cui file SIOPE non ha tutte le regioni (oggi il 2023, senza la Sardegna): un vuoto, mai un valore stimato; la nota sotto la risposta lo dice, e la tabella scrive «incompleto» [CLAUDE.md p.3].
+- **COM-04.** Domanda 4, «Tutti i pagamenti» → la risposta passa al totale di tutti i titoli e le colonne restano sulla stessa scala; Domanda 6, «In totale» → posto, istogramma e classifica passano agli euro pagati, l'istogramma con soglie che crescono per 1, 2, 5 [prototipo, PR 123].
+- **COM-07.** Domanda 6 → un istogramma di tutti i comuni per fascia, dalla più bassa alla più alta, con la fascia del comune scelto in primario e il suo nome sopra; l'ultima fascia per residente è aperta («… e più») e il comune più alto è nominato; sotto, i comuni su 100 che hanno pagato meno e di più; poi la classifica fra i comuni della stessa grandezza (classi di residenti), con il comune scelto e i suoi vicini [richiesta del proprietario, 21 dicembre 2026].
+- **COM-08.** Ricerca → i suggerimenti partono dai comuni con più residenti («San» propone prima i comuni grandi) [richiesta del proprietario, 21 dicembre 2026].
+- **COM-05.** Domanda 5 → la linea ha tutti gli anni dal primo della serie, ognuno con gli stessi comuni: la regione che il file SIOPE di un anno non ha (oggi la Sardegna, assente nel 2023) è tolta da tutti gli anni, pagamenti e residenti; il titolo del grafico la nomina («Sardegna esclusa»), la nota dice perché, la tabella lo ripete nella didascalia; nessun anno stimato [CLAUDE.md p.3; richiesta del proprietario, 21 dicembre 2026].
 
 ### Da non vedere mai
 
