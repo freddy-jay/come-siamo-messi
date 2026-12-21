@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
-import { DATASET_PAGES, withDataset } from "../scripts/build-datasets.ts";
+import { DATASET_PAGES, withBreadcrumb, withDataset } from "../scripts/build-datasets.ts";
 import { SITE_ORIGIN } from "../scripts/site.ts";
 import { LEADS, LEAD_CONTENTS, leadContext } from "../scripts/build-leads.ts";
 import { latestMedianRow, wealthHead } from "../src/site/wealth-model.ts";
@@ -182,6 +182,7 @@ void test("ogni pagina di dati dichiara un Dataset aggiornato, con fonti e file 
     for (const page of [`${stem}.html`, `en/${stem}.html`]) {
       const html = await readText(`public/${page}`);
       assert.equal(withDataset(page, html, entry), html, `${page}: il Dataset non è aggiornato, esegui npm run build:leads`);
+      assert.equal(withBreadcrumb(page, html), html, `${page}: il percorso non è aggiornato, esegui npm run build:leads`);
       const block = must(/<script type="application\/ld\+json" data-dataset>([^<]*)<\/script>/.exec(html)?.[1], `${page}: manca il Dataset`);
       const parsed: unknown = JSON.parse(block);
       assert.ok(typeof parsed === "object" && parsed !== null, `${page}: il Dataset non è un oggetto`);

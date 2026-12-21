@@ -1,4 +1,4 @@
-// Il blocco JSON-LD «Dataset» di ogni pagina di dati, in italiano e in inglese, per Google Dataset
+// I blocchi JSON-LD «Dataset» e «BreadcrumbList» di ogni pagina di dati, in italiano e in inglese, per Google Dataset
 // Search (https://developers.google.com/search/docs/appearance/structured-data/dataset).
 // Nome = la domanda della pagina (h1), descrizione = la meta description (che build-leads.ts scrive
 // dallo snapshot), url = il canonical, chi ha prodotto i dati = le fonti ufficiali della pagina,
@@ -75,6 +75,15 @@ function required(html: string, pattern: RegExp, page: string, what: string): st
   return found;
 }
 
+// Il testo dell'h1 senza markup: tolti i tag, decodificate le entità, poi via ogni < e > rimasto,
+// così nel nome non può restare un pezzo di tag (e il JSON scritto dopo li escapa comunque).
+function pageName(page: string, html: string): string {
+  return decodeEntities(required(html, /<h1[^>]*>([\s\S]*?)<\/h1>/, page, "l'h1").replace(/<[^>]*>/g, " "))
+    .replace(/[<>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // Le condizioni di riuso nella lingua della pagina: /note-legali#licenze o /en/note-legali#licenze.
 export function licenseUrl(lang: string): string {
   return `${ORIGIN}${lang === "en" ? "/en" : ""}/note-legali#licenze`;
@@ -82,12 +91,7 @@ export function licenseUrl(lang: string): string {
 
 // Il blocco per una pagina, come lo legge Google: un oggetto JSON su una riga.
 export function datasetBlock(page: string, html: string, entry: DatasetPage): string {
-  // Il testo dell'h1 senza markup: tolti i tag, decodificate le entità, poi via ogni < e > rimasto,
-  // così nel nome non può restare un pezzo di tag (e il JSON scritto sotto li escapa comunque).
-  const name = decodeEntities(required(html, /<h1[^>]*>([\s\S]*?)<\/h1>/, page, "l'h1").replace(/<[^>]*>/g, " "))
-    .replace(/[<>]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  const name = pageName(page, html);
   const description = decodeEntities(required(html, /<meta name="description" content="([^"]+)"/, page, "la meta description"));
   const url = required(html, /<link rel="canonical" href="([^"]+)">/, page, "il canonical");
   const lang = required(html, /<html lang="([^"]+)"/, page, "l'attributo lang");
@@ -115,6 +119,33 @@ export function withDataset(page: string, html: string, entry: DatasetPage): str
   return html.replace("  </head>", `    ${block}\n  </head>`);
 }
 
+// Il blocco «BreadcrumbList»: home della stessa lingua, poi la pagina con la sua domanda. Google lo
+// usa per mostrare il percorso al posto dell'URL nei risultati
+// (https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
+export function breadcrumbBlock(page: string, html: string): string {
+  const name = pageName(page, html);
+  const url = required(html, /<link rel="canonical" href="([^"]+)">/, page, "il canonical");
+  const lang = required(html, /<html lang="([^"]+)"/, page, "l'attributo lang");
+  const home = lang === "en" ? `${ORIGIN}/en` : `${ORIGIN}/`;
+  const trail = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: SITE, item: home },
+      { "@type": "ListItem", position: 2, name, item: url }
+    ]
+  };
+  return `<script type="application/ld+json" data-breadcrumb>${JSON.stringify(trail).replaceAll("<", "\\u003c")}</script>`;
+}
+
+// La pagina con il percorso al suo posto: sostituito se c'è, altrimenti prima di </head>.
+export function withBreadcrumb(page: string, html: string): string {
+  const block = breadcrumbBlock(page, html);
+  const existing = /<script type="application\/ld\+json" data-breadcrumb>[^<]*<\/script>/;
+  if (existing.test(html)) return html.replace(existing, block);
+  return html.replace("  </head>", `    ${block}\n  </head>`);
+}
+
 async function buildDatasets(check: boolean): Promise<void> {
   const root = new URL("../", import.meta.url);
   let stale = 0;
@@ -122,10 +153,10 @@ async function buildDatasets(check: boolean): Promise<void> {
     for (const page of [`${stem}.html`, `en/${stem}.html`]) {
       const target = new URL(`public/${page}`, root);
       const html = await readFile(target, "utf8");
-      const next = withDataset(page, html, entry);
+      const next = withBreadcrumb(page, withDataset(page, html, entry));
       if (next === html) continue;
       stale += 1;
-      if (check) console.log(`${page}: Dataset da aggiornare`);
+      if (check) console.log(`${page}: Dataset o percorso da aggiornare`);
       else await writeFile(target, next);
     }
   }
