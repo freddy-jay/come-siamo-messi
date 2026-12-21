@@ -17,13 +17,18 @@ export interface ReliefGrid {
   readonly height: number;
   readonly east: number;
   readonly north: number;
-  // Gli abitanti riga per riga da nord, OUTSIDE dove non è Italia.
+  // Il valore di ogni quadrato, riga per riga da nord, OUTSIDE dove non è Italia: gli abitanti o, nelle
+  // viste dei redditi, gli euro del suo comune.
   readonly cells: Int32Array;
   // 1 per i quadrati sul bordo dell'Italia: solo loro mostrano lo spessore della lastra.
   readonly shore: Uint8Array;
   readonly highest: number;
   // I punti che decidono quanto spazio serve al disegno: i bordi di ogni riga e le colonne più alte.
   readonly edges: readonly number[];
+  // L'altezza della colonna più alta, in chilometri della carta.
+  readonly peak: number;
+  // Il comune di ogni quadrato, quando un comune è un blocco solo: toccandone un quadrato si accende tutto.
+  readonly blocks: Int32Array | null;
 }
 
 export function decodeGrid(snapshot: Pick<PopulationGridSnapshot, "width" | "height" | "origin" | "rows">): ReliefGrid {
@@ -61,14 +66,14 @@ export function decodeGrid(snapshot: Pick<PopulationGridSnapshot, "width" | "hei
     ];
     if (around.some(near => near === undefined || near < 0)) shore[index] = 1;
   });
-  return { width, height, east: origin.east, north: origin.north, cells, shore, highest, edges };
+  return { width, height, east: origin.east, north: origin.north, cells, shore, highest, edges, peak: PEAK, blocks: null };
 }
 
 // --- La vista ------------------------------------------------------------------------------------------
 
 // Quanto la vista è inclinata: 90° sarebbe una carta vista da sopra, 0° di profilo.
 const TILT = (50 * Math.PI) / 180;
-// L'altezza della colonna più alta, in chilometri della carta.
+// L'altezza della colonna degli abitanti più alta, in chilometri della carta.
 const PEAK = 330;
 // Lo spessore della lastra sotto la costa, in chilometri: fa leggere l'Italia come un oggetto.
 const SLAB = 14;
@@ -100,7 +105,7 @@ export function fitView(grid: ReliefGrid, turn: number, width: number, height: n
   let maxX = -Infinity;
   let minY = Infinity;
   let maxY = -Infinity;
-  const perHead = (PEAK * RISE) / Math.max(1, grid.highest);
+  const perHead = (grid.peak * RISE) / Math.max(1, grid.highest);
   for (const index of grid.edges) {
     const column = index % grid.width;
     const line = (index - column) / grid.width;
@@ -204,6 +209,8 @@ export function paintRelief(grid: ReliefGrid, view: ReliefView, paint: ReliefPai
   const { cells, width: columns, height: lines } = grid;
   const { width, height, scale, lift, cos, sin, left, top } = view;
   const { palette, threshold, touched } = paint;
+  const { blocks } = grid;
+  const block = touched === null || blocks === null ? undefined : blocks[touched];
   pixels.fill(0);
   owners?.fill(-1);
   // Quanto occupa un quadrato sullo schermo: un pixel in più copre le fessure quando la carta è girata.
@@ -251,7 +258,7 @@ export function paintRelief(grid: ReliefGrid, view: ReliefView, paint: ReliefPai
     const residents = cells[index] ?? 0;
     const picked = threshold === null ? residents === 0 : residents >= threshold;
     const tall = Math.round(residents * lift);
-    if (index === touched) {
+    if (index === touched || (block !== undefined && blocks?.[index] === block)) {
       box(x, y - tall, wide, tall + deep, palette.touched, index);
       return;
     }

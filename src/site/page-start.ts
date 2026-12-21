@@ -144,7 +144,13 @@ export const START = {
   // /mappa-italia: il rilievo della prima vista è un'immagine nell'HTML, con frasi, nomi e città
   // (scripts/build-map.ts). La griglia pesa 280 KB compressi e serve solo a girare, accendere e toccare la
   // carta: il modulo la chiede da sé (later), dopo che l'immagine è già sullo schermo.
-  map: { selector: "[data-relief]", snapshots: none, later: [SNAPSHOTS.populationGrid.path], charts: false, modules: ["/map-page.js"] },
+  map: {
+    selector: "[data-relief]",
+    snapshots: none,
+    later: [SNAPSHOTS.populationGrid.path, SNAPSHOTS.incomeMap.path],
+    charts: false,
+    modules: ["/map-page.js"]
+  },
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
   taxes: { selector: "#tax-search", snapshots: get => get(SNAPSHOTS.irpef), later: [], charts: false, modules: ["/taxes-page.js"] },

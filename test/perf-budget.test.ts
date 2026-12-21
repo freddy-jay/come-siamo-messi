@@ -26,8 +26,14 @@ const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "
 const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
   // 231,0 KB il 21 dicembre 2026. La prima vista è un'immagine già nell'HTML e la griglia non è nei
   // precarichi: arriva dopo, per girare la mappa e leggere un chilometro quadrato.
-  "mappa-italia.html": { ceilingKb: 232, reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine" },
-  "en/mappa-italia.html": { ceilingKb: 232, reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine" }
+  "mappa-italia.html": {
+    ceilingKb: 435,
+    reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine, e i redditi dei comuni, chiesti solo da chi li sceglie"
+  },
+  "en/mappa-italia.html": {
+    ceilingKb: 435,
+    reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine, e i redditi dei comuni, chiesti solo da chi li sceglie"
+  }
 };
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
@@ -116,7 +122,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/vocabolario.js": 10 * KB,
   // /risparmio-e-debito (14 dicembre 2026): savings-debt-page.js con savings-debt-model.js, gap-columns.js
   // e rank-columns.js, 7,1 KB.
-  "/savings-debt-page.js": 8 * KB
+  "/savings-debt-page.js": 8 * KB,
+  // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
+  // pagina intera pesa 58,5 KB, uno più del grafo condiviso.
+  "/map-page.js": 2 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 

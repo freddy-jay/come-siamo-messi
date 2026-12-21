@@ -9,8 +9,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { cityRows, keyHeight, mapLabels } from "../src/site/map-model.ts";
+import { incomeRows } from "../src/site/income-map.ts";
 import { decodeGrid, fitView, FRAME, type ReliefGrid } from "../src/site/population-relief.ts";
-import { isPopulationGridSnapshot, type PopulationGridSnapshot } from "../src/site/types.ts";
+import { type IncomeMapSnapshot, isIncomeMapSnapshot, isPopulationGridSnapshot, type PopulationGridSnapshot } from "../src/site/types.ts";
 import { leadContext } from "./build-leads.ts";
 import type { PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -25,26 +26,35 @@ export function readPopulationGrid(): PopulationGridSnapshot {
   return payload;
 }
 
+export function readIncomeMap(): IncomeMapSnapshot {
+  const path = new URL("data/income-map.json", PUBLIC);
+  const payload: unknown = JSON.parse(readFileSync(path, "utf8"));
+  if (!isIncomeMapSnapshot(payload)) throw new SnapshotShapeError(path.pathname, "snapshot income-map.json fuori forma");
+  return payload;
+}
+
 function block(html: string, name: string, content: string): string {
   const pattern = new RegExp(`(<!-- mappa:${name}:inizio[^>]*-->)[\\s\\S]*?(<!-- mappa:${name}:fine -->)`);
   if (!pattern.test(html)) throw new ScriptError(`manca il segnaposto mappa:${name} in /mappa-italia`);
   return html.replace(pattern, (_match, open: string, close: string) => `${open}${content}${close}`);
 }
 
-export function withMap(html: string, lang: PageLanguage, grid: ReliefGrid): string {
+export function withMap(html: string, lang: PageLanguage, grid: ReliefGrid, income: IncomeMapSnapshot): string {
   const { t, locale } = leadContext(lang);
   const key = `<span class="relief-key-bar" data-relief-key style="height:${keyHeight(fitView(grid, 0, FRAME, FRAME))}"></span>`;
-  return block(block(block(html, "nomi", mapLabels(t, grid)), "misura", key), "citta", cityRows(t, locale, grid));
+  const opening = block(block(html, "nomi", mapLabels(t, grid)), "misura", key);
+  return block(block(opening, "citta", cityRows(t, locale, grid)), "redditi", incomeRows(t, locale, income));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const check = process.argv.includes("--check");
   const grid = decodeGrid(readPopulationGrid());
+  const income = readIncomeMap();
   let stale = 0;
   for (const page of MAP_PAGES) {
     const url = new URL(page, PUBLIC);
     const html = readFileSync(url, "utf8");
-    const next = withMap(html, page.startsWith("en/") ? "en" : "it", grid);
+    const next = withMap(html, page.startsWith("en/") ? "en" : "it", grid, income);
     if (next === html) continue;
     stale += 1;
     if (check) console.log(`${page}: mappa da aggiornare`);

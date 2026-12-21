@@ -111,9 +111,9 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
       };
     case "map":
       return {
-        title: t`Densità di popolazione in Italia: la mappa in 3D, un chilometro alla volta`,
+        title: t`Densità di popolazione e reddito medio per comune: la mappa 3D`,
         lead: read("map-lead"),
-        source: t`Dati ISTAT ed Eurostat.`
+        source: t`Dati ISTAT, Eurostat e MEF.`
       };
     case "journey":
       return {

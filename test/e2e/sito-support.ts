@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import type { Page } from "playwright";
 import {
+  isIncomeMapSnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isPopulationGridSnapshot,
@@ -449,7 +450,10 @@ export async function perturbAllSnapshots(page: Page): Promise<void> {
               : pathname === "/data/population-grid.json" && isPopulationGridSnapshot(original)
                 ? // Le righe della griglia sono compresse: cambiarne i numeri la romperebbe. Cambiano le quote.
                   { ...original, shares: original.shares.map(row => ({ ...row, land: row.land * 1.2 })) }
-                : perturbNumbers(original);
+                : pathname === "/data/income-map.json" && isIncomeMapSnapshot(original)
+                  ? // Anche qui le righe sono compresse: cambia la media italiana.
+                    { ...original, italy: { ...original.italy, income: original.italy.income * 1.2, salary: original.italy.salary * 1.2 } }
+                  : perturbNumbers(original);
       await route.fulfill({ response, json: changed });
     }
   );

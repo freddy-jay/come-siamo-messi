@@ -67,3 +67,43 @@ check(run, "MAP-03", "/mappa-italia: un tocco sulla terra dice gli abitanti, sul
   await page.keyboard.press("ArrowRight");
   assert.equal(await turn.inputValue(), "5");
 });
+
+check(run, "MAP-04", "/mappa-italia: redditi e stipendi cambiano titolo, risposta e lettura, e stanno nell'indirizzo", async ({ open }) => {
+  const page = await open("/mappa-italia", { width: 1280, height: 900 });
+  await page.locator('[data-relief="ready"]').waitFor();
+  const title = page.locator("h1");
+  const answer = page.locator("#mappa-answer");
+  const before = [await title.textContent(), await answer.textContent()];
+  const income = page.locator('[data-map-view="income"][aria-pressed="true"]');
+  await page.locator('[data-map-view="income"]').click();
+  await income.waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("mappa"), "income");
+  assert.match((await answer.textContent()) ?? "", /25\.816/);
+  assert.notEqual(await title.textContent(), before[0]);
+  assert.equal(await page.locator("[data-map-focus-group]").isVisible(), false);
+  const canvas = page.locator(".relief-canvas");
+  const box = must(await canvas.boundingBox(), "il riquadro della mappa");
+  await canvas.click({ position: { x: box.width * 0.4, y: box.height * 0.3 } });
+  const readout = page.locator("[data-relief-readout]");
+  assert.match((await readout.textContent()) ?? "", /\([A-Z]{2}\): .*€.*contribuenti/);
+  await page.locator('[data-map-view="salary"]').click();
+  await page.locator('[data-map-view="salary"][aria-pressed="true"]').waitFor();
+  assert.match((await readout.textContent()) ?? "", /dipendenti/, "il comune toccato resta acceso");
+  await page.locator('[data-map-view="residents"]').click();
+  assert.equal(new URL(page.url()).searchParams.get("mappa"), null);
+  assert.deepEqual([await title.textContent(), await answer.textContent()], before);
+  const linked = await open("/mappa-italia?mappa=salary");
+  await linked.locator('[data-map-view="salary"][aria-pressed="true"]').waitFor();
+});
+
+check(run, "MAP-05", "/mappa-italia: senza i redditi la mappa resta sugli abitanti e lo dice", async ({ open }) => {
+  const page = await open("/mappa-italia");
+  await page.route("**/data/income-map.json", route => route.abort());
+  await page.locator('[data-relief="ready"]').waitFor();
+  await page.locator('[data-map-view="income"]').click();
+  await page.getByText("I redditi dei comuni non sono arrivati").waitFor();
+  assert.equal(await page.locator('[data-map-view="residents"]').getAttribute("aria-pressed"), "true");
+  await page.unroute("**/data/income-map.json");
+  await page.locator('[data-map-view="income"]').click();
+  await page.locator('[data-map-view="income"][aria-pressed="true"]').waitFor();
+});

@@ -94,6 +94,7 @@
 !/public/data/europe.json
 !/public/data/execution.json
 !/public/data/households.json
+!/public/data/income-map.json
 !/public/data/income.json
 !/public/data/irpef.json
 !/public/data/inflation.json
@@ -141,6 +142,7 @@
 !/public/i18n/en.js
 !/public/income-classes.js
 !/public/income-counts.js
+!/public/income-map.js
 !/public/income-model.js
 !/public/income-page.js
 !/public/index.html

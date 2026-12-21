@@ -111,8 +111,8 @@ export const NAV_LINKS = [
     href: "/mappa-italia",
     group: "confronti",
     label: t`La mappa`,
-    question: t`In quanta Italia vive metà di noi?`,
-    blurb: t`Il rilievo degli abitanti, un chilometro quadrato alla volta: dove vive metà del paese e dove non risiede nessuno. Censimento 2021, dati ISTAT ed Eurostat.`
+    question: t`Dove vivono gli italiani?`,
+    blurb: t`La mappa 3D dell’Italia: gli abitanti chilometro per chilometro, il reddito e lo stipendio medio di ogni comune. Dati ISTAT, Eurostat e MEF.`
   },
   {
     href: "/europa",

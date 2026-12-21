@@ -51,8 +51,8 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
     },
     "mappa-italia": {
-      source: t`Censimento 2021, ISTAT ed Eurostat`,
-      step: { href: "#citta", label: t`E dove si sta più stretti?` },
+      source: t`Censimento 2021, ISTAT ed Eurostat; redditi 2024, MEF`,
+      step: { href: "#citta", label: t`Quali sono le città più dense?` },
       related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
     },
     regioni: {

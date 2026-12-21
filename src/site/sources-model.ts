@@ -25,6 +25,7 @@ import type {
   EuropeDebtSnapshot,
   EuropeWireSnapshot,
   ExecutionSnapshot,
+  IncomeMapSnapshot,
   IncomeSnapshot,
   InequalitySnapshot,
   InflationSnapshot,
@@ -49,6 +50,7 @@ export interface SourceSnapshots {
   readonly "come-va.json": ComeVaSnapshot;
   readonly "pensions.json": PensionsSnapshot;
   readonly "population-grid.json": PopulationGridSnapshot;
+  readonly "income-map.json": IncomeMapSnapshot;
   readonly "territorial-accounts.json": TerritorialAccountsSnapshot;
   readonly "irpef.json": IrpefSnapshot;
   readonly "euro-journey.json": EuroJourneySnapshot;
@@ -278,6 +280,13 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       const { source, year } = data[file];
       return [{ key: "grid", family: "eurostat", code: "ESTAT_Census_2021_V3", url: source.url, year }];
     }
+    case "income-map.json": {
+      const { source, taxYear } = data[file];
+      return [
+        { key: "income", family: "finanze", code: t`Dichiarazioni ${taxYear + 1}, anno d’imposta ${taxYear}`, url: source.url, year: null },
+        { key: "borders", family: "istat", code: t`Confini dei comuni ${taxYear + 1}`, url: source.bordersUrl, year: null }
+      ];
+    }
     case "wealth.json": {
       const source = data[file].source;
       return [{ key: "file", family: "bancaditalia", code: afterDot(source.label), url: source.fileUrl, year: null }];
@@ -436,7 +445,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
   {
     href: "/mappa-italia",
     page: "map",
-    uses: [{ file: "population-grid.json", keys: ["grid"], about: t => t`Residenti al censimento 2021 in quadrati di un chilometro di lato` }]
+    uses: [
+      { file: "population-grid.json", keys: ["grid"], about: t => t`Residenti al censimento 2021 in quadrati di un chilometro di lato` },
+      { file: "income-map.json", keys: ["income"], about: t => t`Redditi e stipendi dichiarati in ogni comune` },
+      { file: "income-map.json", keys: ["borders"], about: t => t`Confini dei comuni, per disegnare i redditi sulla mappa` }
+    ]
   },
   {
     href: "/europa",
@@ -776,6 +789,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "come-va.json":
     case "pensions.json":
     case "population-grid.json":
+    case "income-map.json":
     case "territorial-accounts.json":
     case "euro-journey.json":
     case "wealth.json":

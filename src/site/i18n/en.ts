@@ -2004,13 +2004,41 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto possiede una famiglia italiana? Media {0}, mediana {1}": "How much does an Italian household own? Mean {0}, median {1}",
   "Patrimonio netto delle famiglie italiane, {0}: in media {1} (il totale diviso per il numero di famiglie), ma metà delle famiglie ha fino a {2} (la mediana). Dove si colloca la tua famiglia? Stime della Banca d’Italia.":
     "Net wealth of Italian households, {0}: {1} on average (the total divided by the number of households), but half of households own up to {2} (the median). Where does your household stand? Banca d’Italia estimates.",
+  "La mappa 3D dell’Italia: gli abitanti chilometro per chilometro, il reddito e lo stipendio medio di ogni comune. Dati ISTAT, Eurostat e MEF.":
+    "The 3D map of Italy: residents kilometre by kilometre, average income and salary in every municipality. ISTAT, Eurostat and MEF data.",
+  "Densità di popolazione e reddito medio per comune: la mappa 3D": "Italy in 3D: population density and average income by municipality",
+  "Dati ISTAT, Eurostat e MEF.": "ISTAT, Eurostat and MEF data.",
+  "Censimento 2021, ISTAT ed Eurostat; redditi 2024, MEF": "2021 census, ISTAT and Eurostat; 2024 income, MEF",
+  "Alta così: {0} abitanti in un chilometro quadrato": "This tall: {0} residents in one square kilometre",
+  "Dove sono più alti i redditi in Italia?": "Where are incomes highest in Italy?",
+  "Dove sono più alti gli stipendi in Italia?": "Where are salaries highest in Italy?",
+  "Alta così: {0}": "This tall: {0}",
+  "In blu i comuni sopra la media italiana, in grigio gli altri.": "In blue the municipalities above the Italian average, in grey the others.",
+  "il reddito medio dichiarato in Italia nel {0}. Lo superano i comuni in blu: {1} su {2}.":
+    "is the average declared income in Italy in {0}. The municipalities in blue are above it: {1} out of {2}.",
+  "In Italia il reddito medio dichiarato è di {0} lordi ({1}). Lo superano {2} comuni su {3}.":
+    "Average declared income in Italy is {0} gross ({1}). {2} municipalities out of {3} are above it.",
+  "lo stipendio medio lordo in Italia nel {0}, anche part-time o per pochi mesi. Lo superano i comuni in blu: {1} su {2}.":
+    "is the average gross salary in Italy in {0}, part-time and short jobs included. The municipalities in blue are above it: {1} out of {2}.",
+  "In Italia lo stipendio medio è di {0} lordi all’anno ({1}), contando anche chi lavora part-time o per pochi mesi. Lo superano {2} comuni su {3}.":
+    "The average salary in Italy is {0} gross a year ({1}), counting people who work part-time or for a few months. {2} municipalities out of {3} are above it.",
+  "{0}: {1} di reddito medio, su {2} contribuenti.": "{0}: average income {1}, from {2} taxpayers.",
+  "{0}: {1} di stipendio medio, su {2} dipendenti.": "{0}: average salary {1}, from {2} employees.",
+  "Fra le 14 città il reddito medio dichiarato più alto è a {0}, nel {1}:": "Among the 14 cities, average declared income is highest in {0}, in {1}:",
+  "La media italiana è di {0}.": "The Italian average is {0}.",
+  "Fra tutti i comuni il primo è {0}, con {1}: sono solo {2} contribuenti, e in un comune piccolo pochi redditi alti spostano la media.":
+    "Of all municipalities the highest is {0}, at {1}: it has only {2} taxpayers, and in a small place a few high incomes move the average.",
+  "Tocca la mappa per leggere un comune.": "Tap the map to read a municipality.",
+  "I redditi dei comuni non sono arrivati. Riprova fra poco.": "The income data did not arrive. Try again shortly.",
+  "Confini dei comuni {0}": "Municipal borders {0}",
+  "Redditi e stipendi dichiarati in ogni comune": "Income and salaries declared in every municipality",
+  "Confini dei comuni, per disegnare i redditi sulla mappa": "Municipal borders, to draw income on the map",
   "La mappa": "The map",
-  "In quanta Italia vive metà di noi?": "How much of Italy is home to half of us?",
-  "Il rilievo degli abitanti, un chilometro quadrato alla volta: dove vive metà del paese e dove non risiede nessuno. Censimento 2021, dati ISTAT ed Eurostat.":
-    "Italy’s residents in relief, one square kilometre at a time: where half of them live and where nobody does. 2021 census, ISTAT and Eurostat data.",
-  "del territorio, in blu: ci vive metà degli abitanti (censimento {0}).": "of the territory, in blue, is home to half of the residents ({0} census).",
-  "Metà degli abitanti vive in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
-    "Half of the residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
+  "Dove vivono gli italiani?": "Where do people live in Italy?",
+  "del territorio italiano: qui, in blu, vive metà della popolazione (censimento {0}).":
+    "of Italy’s territory: half the population lives here, in blue ({0} census).",
+  "Metà della popolazione italiana vive in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
+    "Half of Italy’s population lives in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
   "del territorio, in blu: ci vivono tre abitanti su quattro (censimento {0}).": "of the territory, in blue, is home to three in four residents ({0} census).",
   "Tre abitanti su quattro vivono in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
     "Three in four residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
@@ -2043,13 +2071,10 @@ export const EN: Readonly<Record<string, string>> = {
   "In questo chilometro quadrato vicino a {0}: {1}.": "In this square kilometre near {0}: {1}.",
   "In questo chilometro quadrato: {0}.": "In this square kilometre: {0}.",
   "Il chilometro quadrato più abitato d’Italia è a {0}. Residenti:": "The most populated square kilometre in Italy is in {0}. Residents:",
-  "La media del territorio è {0}.": "The average for the territory is {0}.",
+  "La densità media in Italia è di {0} abitanti per km².": "The average density in Italy is {0} residents per km².",
   "Tocca la mappa per leggere un chilometro quadrato.": "Tap the map to read a square kilometre.",
   "La mappa non si può girare in questo momento: i dati non sono arrivati. Riprova ricaricando la pagina.":
     "The map cannot be turned right now: the data did not arrive. Try reloading the page.",
-  "Censimento 2021, ISTAT ed Eurostat": "2021 census, ISTAT and Eurostat",
-  "E dove si sta più stretti?": "And where is it most packed?",
-  "Densità di popolazione in Italia: la mappa in 3D, un chilometro alla volta": "Population density in Italy: the 3D map, one kilometre at a time",
-  "Dati ISTAT ed Eurostat.": "ISTAT and Eurostat data.",
+  "Quali sono le città più dense?": "Which cities are the most crowded?",
   "Residenti al censimento 2021 in quadrati di un chilometro di lato": "Residents in the 2021 census in squares one kilometre wide"
 };

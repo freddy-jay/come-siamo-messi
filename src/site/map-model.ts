@@ -1,4 +1,4 @@
-// /mappa-italia, «In quanta Italia vive metà di noi?»: il rilievo degli abitanti in quadrati di 1 km
+// /mappa-italia, «Dove vivono gli italiani?»: il rilievo degli abitanti in quadrati di 1 km
 // (src/site/population-relief.ts) e le frasi che lo accompagnano. Il lettore sceglie quale parte degli
 // abitanti accendere (metà, tre quarti, nove su dieci) o i quadrati dove non risiede nessuno; la prima
 // vista, la metà, è già nell'HTML.
@@ -20,6 +20,9 @@ export type MapFocus = (typeof MAP_FOCUSES)[number];
 export function isMapFocus(value: string | null | undefined): value is MapFocus {
   return MAP_FOCUSES.some(focus => focus === value);
 }
+
+// Quanti abitanti vale la colonna di riferimento accanto al disegno.
+export const KEY_RESIDENTS = 10_000;
 
 type Numbers = Pick<PopulationGridSnapshot, "year" | "totals" | "shares" | "empty">;
 
@@ -66,8 +69,8 @@ export function mapTexts(t: Translate, locale: string, data: Numbers, focus: Map
     switch (focus) {
       case "half":
         return [
-          t`del territorio, in blu: ci vive metà degli abitanti (censimento ${year}).`,
-          t`Metà degli abitanti vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
+          t`del territorio italiano: qui, in blu, vive metà della popolazione (censimento ${year}).`,
+          t`Metà della popolazione italiana vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
           t`In blu metà degli abitanti, in grigio l’altra metà.`
         ];
       case "threeQuarters":
@@ -92,7 +95,14 @@ export function mapTexts(t: Translate, locale: string, data: Numbers, focus: Map
         return assertNever(focus, "vista della mappa");
     }
   })();
-  return { "map-phone-value": share, "map-phone-context": context, "map-lead": answer, "map-legend": legend };
+  return {
+    "map-title": t`Dove vivono gli italiani?`,
+    "map-phone-value": share,
+    "map-phone-context": context,
+    "map-lead": answer,
+    "map-legend": legend,
+    "map-key": t`Alta così: ${integer.format(KEY_RESIDENTS)} abitanti in un chilometro quadrato`
+  };
 }
 
 // --- Le città ------------------------------------------------------------------------------------------
@@ -194,30 +204,36 @@ export function touchedText(t: Translate, locale: string, grid: ReliefGrid, inde
 
 // --- Sopra e sotto il disegno --------------------------------------------------------------------------
 
-// Quanti abitanti vale la colonna di riferimento accanto al disegno.
-export const KEY_RESIDENTS = 10_000;
-
 const percentOf = (value: number, whole: number): string => `${String(Math.round((value / whole) * 1000) / 10)}%`;
 
 // L'altezza della colonna di tanti abitanti, in centesimi della larghezza del riquadro (cqw).
 const columnHeight = (view: ReliefView, residents: number): string => `${String(Math.round((residents * view.lift * 10_000) / view.width) / 100)}cqw`;
 
+// Quanto sale il nome sopra il suo comune nelle viste in euro, in parti della larghezza del riquadro.
+const MONEY_LABEL_RAISE = 0.04;
+
 // La posizione dei nomi, in % del riquadro: sopra la cima del quadrato più abitato della città. `stem` è il
-// filo che dal nome scende lungo la colonna fino a terra, e dice di chi è il nome.
+// filo che dal nome scende lungo la colonna fino a terra, e dice di chi è il nome. Nelle viste in euro
+// (`drawn`) la cima è quella del comune, e il nome sta un poco più su: lì le colonne vicine sono alte
+// quasi uguali e ne coprirebbero la base.
 export function labelPlaces(
   grid: ReliefGrid,
-  view: ReliefView
+  view: ReliefView,
+  drawn: ReliefGrid = grid
 ): readonly { readonly name: CityName; readonly left: string; readonly top: string; readonly stem: string }[] {
   return cityPeaks(grid)
     .filter(peak => peak.city.label)
     .map(peak => {
-      const { x, y } = projectColumn(view, peak.column, peak.line, peak.residents);
-      return { name: peak.city.name, left: percentOf(x, view.width), top: percentOf(y, view.height), stem: columnHeight(view, peak.residents) };
+      const tall = Math.max(0, drawn.cells[peak.line * grid.width + peak.column] ?? 0);
+      const raised = drawn === grid ? 0 : view.width * MONEY_LABEL_RAISE;
+      const { x, y } = projectColumn(view, peak.column, peak.line, tall);
+      const stem = raised === 0 ? columnHeight(view, tall) : `${String(MONEY_LABEL_RAISE * 100)}cqw`;
+      return { name: peak.city.name, left: percentOf(x, view.width), top: percentOf(y - raised, view.height), stem };
     });
 }
 
-export function keyHeight(view: ReliefView): string {
-  return columnHeight(view, KEY_RESIDENTS);
+export function keyHeight(view: ReliefView, value = KEY_RESIDENTS): string {
+  return columnHeight(view, value);
 }
 
 export function mapLabels(t: Translate, grid: ReliefGrid): string {
@@ -237,7 +253,7 @@ export function cityTexts(t: Translate, locale: string, data: Numbers, grid: Rel
   return {
     "map-city-label": t`Il chilometro quadrato più abitato d’Italia è a ${cityName(t, top.city.name)}. Residenti:`,
     "map-city-value": integer.format(top.residents),
-    "map-city-context": t`La media del territorio è ${integer.format(data.totals.residents / data.totals.land)}.`
+    "map-city-context": t`La densità media in Italia è di ${integer.format(data.totals.residents / data.totals.land)} abitanti per km².`
   };
 }
 

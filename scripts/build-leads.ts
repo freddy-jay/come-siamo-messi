@@ -30,6 +30,7 @@ import { withCoverStories } from "./cover-stories.ts";
 import { readingLinks } from "../src/site/reading-links.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { journeyClasses, journeyHeights, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
+import { incomeCityTexts } from "../src/site/income-map.ts";
 import {
   type MoneyFormatters,
   moneyFormatters,
@@ -61,6 +62,7 @@ import {
   isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
+  isIncomeMapSnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isInequalitySnapshot,
@@ -253,7 +255,12 @@ function savingsDebtLeads(
 function mapLeads(): Readonly<Record<string, Lead>> {
   const data = snapshot("population-grid.json", isPopulationGridSnapshot);
   const grid = decodeGrid(data);
-  const read = (t: Translate, locale: string): Readonly<Record<string, string>> => ({ ...mapTexts(t, locale, data), ...cityTexts(t, locale, data, grid) });
+  const income = snapshot("income-map.json", isIncomeMapSnapshot);
+  const read = (t: Translate, locale: string): Readonly<Record<string, string>> => ({
+    ...mapTexts(t, locale, data),
+    ...cityTexts(t, locale, data, grid),
+    ...incomeCityTexts(t, locale, income)
+  });
   return Object.fromEntries(Object.keys(read(translator({}), "it-IT")).map(key => [key, ({ t, locale }: LeadContext) => read(t, locale)[key] ?? null]));
 }
 

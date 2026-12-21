@@ -5,7 +5,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateRawSync } from "node:zlib";
-import { MAP_PAGES, readPopulationGrid, withMap } from "../scripts/build-map.ts";
+import { MAP_PAGES, readIncomeMap, readPopulationGrid, withMap } from "../scripts/build-map.ts";
 import { ARCHIVE_URL, buildGrid, CSV_FILE, OFFICIAL_HOST, parseItalianSquares, syncPopulationGrid, validateGrid } from "../scripts/sync-population-grid.ts";
 import { translator } from "../src/site/leads.ts";
 import { cityPeaks, focusThreshold, MAP_FOCUSES, mapTexts, touchedText } from "../src/site/map-model.ts";
@@ -148,6 +148,6 @@ void test("mappa: il quadrato più abitato d'Italia è di una città elencata, e
 void test("mappa-italia.html: nomi, misura e città sono quelli dello snapshot (npm run build:leads)", () => {
   for (const page of MAP_PAGES) {
     const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
-    assert.equal(withMap(html, page.startsWith("en/") ? "en" : "it", grid), html, page);
+    assert.equal(withMap(html, page.startsWith("en/") ? "en" : "it", grid, readIncomeMap()), html, page);
   }
 });

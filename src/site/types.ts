@@ -2296,3 +2296,56 @@ export function isPopulationGridSnapshot(value: unknown): value is PopulationGri
     rows.every(row => Array.isArray(row) && row.every(cell => typeof cell === "number"))
   );
 }
+
+// public/data/income-map.json: reddito e stipendio medio dichiarati in ogni comune e a quale comune
+// appartiene ogni quadrato della griglia (scripts/sync-income-map.ts)
+
+// Nome, sigla della provincia, chi dichiara un reddito, reddito complessivo medio, chi ha un reddito da
+// lavoro dipendente e assimilati, il suo importo medio. Gli importi sono in euro, lordi, arrotondati.
+export type IncomeMapComune = readonly [name: string, province: string, taxpayers: number, income: number, employees: number, salary: number];
+
+export interface IncomeMapSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly url: string;
+    readonly catalog: string;
+    readonly bordersLabel: string;
+    readonly bordersUrl: string;
+    readonly retrievedAt: string;
+  };
+  readonly taxYear: number;
+  // La griglia è quella di population-grid.json: stesso angolo, stesse misure.
+  readonly origin: { readonly east: number; readonly north: number };
+  readonly width: number;
+  readonly height: number;
+  readonly comuni: readonly IncomeMapComune[];
+  // Una riga per chilometro da nord a sud: coppie «comune, quanti quadrati» sui soli quadrati italiani, da
+  // ovest a est. Il comune è l'indice in `comuni`, -1 per un isolotto che non ne ha.
+  readonly rows: readonly (readonly number[])[];
+  // Le medie nazionali, su tutto il file, anche i contribuenti senza un comune.
+  readonly italy: { readonly taxpayers: number; readonly income: number; readonly employees: number; readonly salary: number };
+  // I comuni troppo piccoli per avere il centro di un quadrato: non si vedono sulla mappa.
+  readonly hidden: number;
+}
+
+export function isIncomeMapSnapshot(value: unknown): value is IncomeMapSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["taxYear", "width", "height", "hidden"])) return false;
+  const source = recordAt(value, "source");
+  const origin = recordAt(value, "origin");
+  const italy = recordAt(value, "italy");
+  const { comuni, rows } = value;
+  return (
+    source !== undefined &&
+    hasStrings(source, ["label", "url", "catalog", "bordersLabel", "bordersUrl", "retrievedAt"]) &&
+    origin !== undefined &&
+    hasNumbers(origin, ["east", "north"]) &&
+    italy !== undefined &&
+    hasNumbers(italy, ["taxpayers", "income", "employees", "salary"]) &&
+    Array.isArray(comuni) &&
+    comuni.every(
+      item => Array.isArray(item) && item.length === 6 && item.every((cell, index) => (index < 2 ? typeof cell === "string" : typeof cell === "number"))
+    ) &&
+    Array.isArray(rows) &&
+    rows.every(row => Array.isArray(row) && row.length % 2 === 0 && row.every(cell => typeof cell === "number"))
+  );
+}
