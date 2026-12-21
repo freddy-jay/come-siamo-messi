@@ -14,15 +14,16 @@
 // invia tutta la sitemap (sono poche decine di URL, il limite è 10.000).
 //
 // La chiave non è un segreto: IndexNow la vuole pubblica, nel file /<chiave>.txt, e la usa per
-// controllare che chi segnala gli URL controlli il sito.
+// controllare che chi segnala gli URL controlli il sito. Il file in public/ è l'unico posto in cui
+// sta: lo script la legge dal nome del file. Per cambiarla basta rinominare il file e riscriverne
+// il contenuto (più site-assets.json e .vercelignore).
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { ScriptError } from "./errors.ts";
 
-export const INDEXNOW_KEY = "761e9b857d5e803fa76c530d5995c0fb";
 export const ORIGIN = "https://www.comesiamomessi.it";
 const ENDPOINT = "https://api.indexnow.org/indexnow";
 const GITHUB_API = "https://api.github.com";
@@ -54,8 +55,27 @@ export function changedUrls(files: readonly string[], sitemap: readonly string[]
   return sitemap.filter(url => changed.has(url));
 }
 
-export function payload(urls: readonly string[]): { host: string; key: string; keyLocation: string; urlList: readonly string[] } {
-  return { host: new URL(ORIGIN).host, key: INDEXNOW_KEY, keyLocation: `${ORIGIN}/${INDEXNOW_KEY}.txt`, urlList: urls };
+// La chiave è il nome dell'unico file public/<32 cifre esadecimali>.txt, e il file la contiene.
+export function keyFrom(names: readonly string[], read: (name: string) => string): string {
+  const keys = names.flatMap(name => /^([0-9a-f]{32})\.txt$/.exec(name)?.[1] ?? []);
+  const [key] = keys;
+  if (key === undefined || keys.length > 1) throw new ScriptError(`IndexNow: serve un solo file public/<chiave>.txt, trovati ${keys.length}`);
+  if (read(`${key}.txt`).trim() !== key) throw new ScriptError(`IndexNow: public/${key}.txt non contiene la sua chiave`);
+  return key;
+}
+
+export async function indexNowKey(): Promise<string> {
+  const names = await readdir(resolve(REPO_ROOT, "public"));
+  const contents = new Map(
+    await Promise.all(
+      names.filter(name => name.endsWith(".txt")).map(async name => [name, await readFile(resolve(REPO_ROOT, "public", name), "utf8")] as const)
+    )
+  );
+  return keyFrom(names, name => contents.get(name) ?? "");
+}
+
+export function payload(key: string, urls: readonly string[]): { host: string; key: string; keyLocation: string; urlList: readonly string[] } {
+  return { host: new URL(ORIGIN).host, key, keyLocation: `${ORIGIN}/${key}.txt`, urlList: urls };
 }
 
 async function githubJson(path: string, token: string, fetchImpl: Fetch): Promise<unknown> {
@@ -96,11 +116,11 @@ function changedFiles(from: string, to: string): string[] | null {
   }
 }
 
-export async function submit(urls: readonly string[], fetchImpl: Fetch): Promise<number> {
+export async function submit(key: string, urls: readonly string[], fetchImpl: Fetch): Promise<number> {
   const response = await fetchImpl(ENDPOINT, {
     method: "POST",
     headers: { "content-type": "application/json; charset=utf-8" },
-    body: JSON.stringify(payload(urls))
+    body: JSON.stringify(payload(key, urls))
   });
   // 200 e 202 sono entrambi un sì: 202 vuol dire che la chiave è ancora da verificare.
   if (response.status !== 200 && response.status !== 202) {
@@ -134,7 +154,7 @@ async function main(): Promise<void> {
   );
   for (const url of urls) console.log(`  ${url}`);
   if (urls.length === 0 || values["dry-run"]) return;
-  console.log(`IndexNow: HTTP ${await submit(urls, fetch)}`);
+  console.log(`IndexNow: HTTP ${await submit(await indexNowKey(), urls, fetch)}`);
 }
 
 const entry = process.argv[1];
