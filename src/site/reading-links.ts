@@ -45,6 +45,11 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       step: { href: "#fascia", label: t`Confronta l’IRPEF per reddito`, tool: true },
       related: { href: "/viaggio-di-un-euro", label: t`Quanto resta di 100\u00a0€ di costo del lavoro?` }
     },
+    "italia-in-numeri": {
+      source: t`Dati Eurostat`,
+      step: { href: "#quanti", label: t`E quanti siamo?` },
+      related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
+    },
     regioni: {
       source: t`Conti Pubblici Territoriali ed Eurostat`,
       step: { href: "#componenti", label: t`Scegli il tuo territorio`, tool: true },

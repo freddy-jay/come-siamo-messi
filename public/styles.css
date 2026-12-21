@@ -3217,6 +3217,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-bar-gap b { color: var(--ink-secondary); font-weight: 600; }
 /* Variante con il nome del riferimento nella riga del titolo (/risparmio-e-debito): la linea resta sulla barra. */
 .ref-bars.is-inline-ref .ref-bar-line { top: -4px; }
+/* /italia-in-numeri: sei misure, una riga ciascuna con la sua scala da zero. Il nome della misura porta
+   alla sua pagina (alto 44px, si tocca col pollice); sotto la barra, periodo, fonte e fine della scala. */
+.ref-bars.is-overview { gap: 24px; }
+.ref-bars.is-overview .ref-bar-name { min-height: 44px; display: inline-flex; align-items: center; }
+.ref-bar-meta { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.ref-bar-scale { white-space: nowrap; }
+/* Le due cifre senza confronto di /italia-in-numeri: una sotto l'altra, affiancate da 768px. */
+.italy-figures { display: grid; gap: 16px; }
+@media (min-width: 768px) {
+  .italy-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* La legenda delle due misure di .ref-bars, scritta una volta sopra le righe (/risparmio-e-debito):
    il pieno è il primo paese, la linea tratteggiata il riferimento. */
 .ref-key { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }

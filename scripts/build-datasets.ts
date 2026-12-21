@@ -56,7 +56,11 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   regioni: { sources: [CPT, EUROSTAT], files: ["territorial-accounts.json"] },
   ricchezza: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
   risparmi: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
-  "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] }
+  "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] },
+  "italia-in-numeri": {
+    sources: [EUROSTAT, BANCA_ITALIA],
+    files: ["come-va.json", "debt.json", "europe-debt.json", "europe.json", "pensions.json", "wealth.json"]
+  }
 };
 
 function decodeEntities(text: string): string {

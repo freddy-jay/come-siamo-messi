@@ -168,6 +168,8 @@
 !/public/theme.js
 !/public/vendor/echarts.min.js
 !/public/vendor/tokens-italia.css
+!/public/italia-in-numeri.html
+!/public/en/italia-in-numeri.html
 !/public/regioni.html
 !/public/en/regioni.html
 !/public/regioni-page.js

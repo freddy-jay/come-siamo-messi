@@ -94,6 +94,13 @@ export const NAV_LINKS = [
     blurb: t`La spesa pensionistica in % del PIL contro l’UE-27, le pensioni che formano il totale e i beneficiari per 100 occupati in quattro paesi. Dati Eurostat.`
   },
   {
+    href: "/italia-in-numeri",
+    group: "confronti",
+    label: t`L’Italia in numeri`,
+    question: t`Come sta andando l’Italia?`,
+    blurb: t`Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, con abitanti e patrimonio delle famiglie. Dati Eurostat e Banca d’Italia.`
+  },
+  {
     href: "/regioni",
     group: "confronti",
     label: t`Regioni`,

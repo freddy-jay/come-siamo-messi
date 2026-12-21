@@ -89,6 +89,7 @@ import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-mod
 import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
+import { italyTexts, italyWidths, type ItalyData } from "../src/site/italy-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -245,6 +246,23 @@ function savingsDebtLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /italia-in-numeri: le cifre delle pagine dei temi, dagli stessi snapshot e con le funzioni dei loro
+// modelli (src/site/italy-model.ts). La pagina non ha un modulo: quello che scrive è tutto qui.
+function italyData(): ItalyData {
+  return {
+    comeVa: snapshot("come-va.json", isComeVaSnapshot),
+    pensions: snapshot("pensions.json", isPensionsSnapshot),
+    debt: debtData(),
+    europe: snapshot("europe.json", isEuropeWireSnapshot),
+    wealth: snapshot("wealth.json", isWealthSnapshot)
+  };
+}
+
+function italyLeads(read: (t: Translate, locale: string, data: ItalyData) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
+  const keys = Object.keys(read(translator({}), "it-IT", italyData()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, italyData())?.[key] ?? null]));
+}
+
 // Gli occupati dell'ultimo anno pubblicato, gli stessi che /lavoro scrive nei dettagli
 // (labour-annual-count): aprono la descrizione di ricerca della pagina.
 function employedCount(): EmployedCount | null {
@@ -339,7 +357,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   },
   // /disuguaglianza: la frase d'apertura, le risposte delle tre schede leggere e la didascalia della classifica.
   // /disuguaglianza sul modello A2, come /europa: frasi, cifre e righe da src/site/inequality-model.ts.
-  ...inequalityLeads(inequalityTexts)
+  ...inequalityLeads(inequalityTexts),
+  // /italia-in-numeri: le cifre delle pagine dei temi accanto a quelle dell'UE (src/site/italy-model.ts).
+  ...italyLeads(italyTexts)
 };
 
 // Le larghezze scritte nello stile, una per nome: le barre del modello A2 di ogni pagina.
@@ -359,7 +379,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...executionLeads((_t, _locale, data) => assessedWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
   ...wealthLeads((_t, _locale, data) => savingsWidths(data)),
-  ...savingsDebtLeads((_t, _locale, data) => savingsDebtWidths(data))
+  ...savingsDebtLeads((_t, _locale, data) => savingsDebtWidths(data)),
+  ...italyLeads(italyWidths)
 };
 
 // Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni e di

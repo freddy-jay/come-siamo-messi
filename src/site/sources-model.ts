@@ -398,6 +398,22 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     ]
   },
   {
+    href: "/italia-in-numeri",
+    page: "static",
+    // La pagina riassunto non chiede dati nel browser: ogni cifra la scrive scripts/build-leads.ts.
+    uses: [
+      { file: "come-va.json", buildOnly: true, keys: ["gdp"], about: t => t`PIL in volume, per la crescita dell’Italia e dell’UE-27 sugli stessi trimestri` },
+      { file: "come-va.json", buildOnly: true, keys: ["employmentRate"], about: t => t`Tasso di occupazione da 15 a 64 anni, Italia e UE-27` },
+      { file: "come-va.json", buildOnly: true, keys: ["taxes"], about: t => t`Tasse e contributi sociali in % del PIL, Italia e UE-27` },
+      { file: "debt.json", buildOnly: true, keys: ["stockGdpShare"], about: t => t`Debito delle amministrazioni pubbliche in % del PIL` },
+      { file: "europe-debt.json", buildOnly: true, keys: ["debt_PC_GDP"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` },
+      { file: "europe.json", buildOnly: true, keys: ["spending_PC_GDP"], about: t => t`Spesa pubblica in % del PIL, Italia e UE-27` },
+      { file: "europe.json", buildOnly: true, keys: ["populationJanuary"], about: t => t`Abitanti dell’Italia al 1° gennaio` },
+      { file: "pensions.json", buildOnly: true, keys: ["gdpShareItaly", "gdpShareEu27"], about: t => t`Spesa per pensioni in % del PIL, Italia e UE-27` },
+      { file: "wealth.json", buildOnly: true, keys: ["file"], about: t => t`Patrimonio netto mediano delle famiglie; statistiche sperimentali` }
+    ]
+  },
+  {
     href: "/regioni",
     page: "regions",
     uses: [
