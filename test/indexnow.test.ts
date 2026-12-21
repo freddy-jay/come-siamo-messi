@@ -57,7 +57,7 @@ void test("indexnow: la chiave si legge dal nome del suo file, uno solo e con la
 void test("indexnow: il corpo della segnalazione dichiara host, chiave e dove leggerla", () => {
   const key = "0123456789abcdef0123456789abcdef";
   assert.deepEqual(payload(key, [`${ORIGIN}/`]), {
-    host: "www.comesiamomessi.it",
+    host: new URL(ORIGIN).host,
     key,
     keyLocation: `${ORIGIN}/${key}.txt`,
     urlList: [`${ORIGIN}/`]

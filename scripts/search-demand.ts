@@ -22,6 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { type BingStats, fetchBing, within } from "./bing-webmaster.ts";
 import { ScriptError } from "./errors.ts";
+import { SITE_DOMAIN } from "./site.ts";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const API = "https://searchconsole.googleapis.com/webmasters/v3";
@@ -108,7 +109,7 @@ export async function accessToken(account: ServiceAccount, fetchImpl: Fetch, now
 // La proprietà del sito: un dominio (sc-domain:) vince su un prefisso URL, perché copre www e
 // http insieme. Fra le proprietà visibili all’account si sceglie quella di comesiamomessi.
 export function pickSite(siteUrls: readonly string[]): string {
-  const ours = siteUrls.filter(url => url.includes("comesiamomessi"));
+  const ours = siteUrls.filter(url => url.includes(SITE_DOMAIN));
   const domain = ours.find(url => url.startsWith("sc-domain:"));
   const chosen = domain ?? ours[0];
   if (chosen === undefined) {

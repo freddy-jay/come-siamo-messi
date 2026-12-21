@@ -12,6 +12,7 @@
 // - la posizione è AvgImpressionPosition, la posizione media in cui il sito è stato mostrato.
 // La chiave viaggia nell'indirizzo (?apikey=): nessun messaggio d'errore riporta l'indirizzo.
 import { ScriptError } from "./errors.ts";
+import { SITE_DOMAIN } from "./site.ts";
 import type { Period, SearchRow } from "./search-demand.ts";
 
 const API = "https://ssl.bing.com/webmaster/api.svc/json";
@@ -83,9 +84,9 @@ export function parseTraffic(json: unknown): BingDayRow[] {
 // della chiave, quello di comesiamomessi, verificato.
 export function pickBingSite(json: unknown): string {
   const sites = entries(json, "GetUserSites");
-  const ours = sites.find(site => typeof site["Url"] === "string" && site["Url"].includes("comesiamomessi") && site["IsVerified"] === true);
+  const ours = sites.find(site => typeof site["Url"] === "string" && site["Url"].includes(SITE_DOMAIN) && site["IsVerified"] === true);
   const url = ours?.["Url"];
-  if (typeof url !== "string") throw new ScriptError("Bing: la chiave non vede un sito di comesiamomessi verificato");
+  if (typeof url !== "string") throw new ScriptError(`Bing: la chiave non vede un sito di ${SITE_DOMAIN} verificato`);
   return url;
 }
 

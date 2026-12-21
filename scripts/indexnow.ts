@@ -23,8 +23,10 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { ScriptError } from "./errors.ts";
+import { SITE_ORIGIN as ORIGIN } from "./site.ts";
 
-export const ORIGIN = "https://www.comesiamomessi.it";
+export { ORIGIN };
+
 const ENDPOINT = "https://api.indexnow.org/indexnow";
 const GITHUB_API = "https://api.github.com";
 const REPO_ROOT = resolve(fileURLToPath(new URL("../", import.meta.url)));
