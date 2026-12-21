@@ -41,8 +41,15 @@ always written by a PR the owner reads, never by the watch.
     TypeScript file, so a format slip never costs a CI run.
   - No `PreToolUse` or `PermissionRequest` hook on Bash: they stop `/ship` and `/steward`
     from starting.
-- **CI** (`.github/workflows/`): `check` once per change; `e2e` only on demand. The rules on
-  minutes are in `CLAUDE.md`, «Minuti di GitHub Actions».
+- **CI** (`.github/workflows/`): `check` once per change; `e2e` only on demand; `indexnow`
+  once per successful Vercel production deploy (`deployment_status`), a few seconds with no
+  `npm ci`: `scripts/indexnow.ts` sends IndexNow (Bing, Yandex) the pages whose HTML changed
+  since the previous production deploy. The rules on minutes are in `CLAUDE.md`, «Minuti di
+  GitHub Actions».
+- **Search reporting**: `npm run domanda:ricerca` (`scripts/search-demand.ts`) prints the weekly
+  report from Search Console (`GSC_SERVICE_ACCOUNT_JSON`) and Bing Webmaster Tools
+  (`BING_WEBMASTER_KEY`, `scripts/bing-webmaster.ts`); either source may be missing, the
+  report says why. Its figures never enter the repository.
 - **Commit stamp**: every commit made by Claude ends with a `Verified:` trailer saying what
   ran (`npm run check (1,234 tests)`, `npm run e2e`, `none`), so unverified commits can be
   found with `git log --grep 'Verified: none'`.
