@@ -126,6 +126,40 @@ void test("ogni pagina indicizzabile ha titolo e descrizione propri per lingua, 
   assert.ok(indexable >= 30, `solo ${String(indexable)} pagine indicizzabili: l'elenco delle pagine non è stato letto tutto`);
 });
 
+// X (Twitter) e gli altri social leggono l'anteprima da qui: l'immagine dichiarata deve esistere,
+// pesare meno di 5 MB (sopra X non la mostra) e avere le dimensioni che il file ha davvero.
+const SOCIAL_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+function pngSize(bytes: Buffer): { readonly width: number; readonly height: number } {
+  assert.equal(bytes.subarray(1, 4).toString("latin1"), "PNG", "l'immagine di anteprima deve essere un PNG");
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+void test("ogni pagina indicizzabile ha la stessa anteprima social per X e per og, con le dimensioni vere", async () => {
+  const files = await publishedFiles();
+  let checked = 0;
+  for (const page of [...files].filter(file => file.endsWith(".html"))) {
+    const html = await readText(`public/${page}`);
+    if (!isIndexable(html)) continue;
+    checked += 1;
+    const meta = (pattern: RegExp, name: string): string => must(first(html, pattern), `${page}: manca ${name}`);
+    assert.equal(meta(/<meta name="twitter:card" content="([^"]*)"/, "twitter:card"), "summary_large_image", `${page}: twitter:card`);
+    const ogImage = meta(/<meta property="og:image" content="([^"]*)"/, "og:image");
+    assert.equal(meta(/<meta name="twitter:image" content="([^"]*)"/, "twitter:image"), ogImage, `${page}: twitter:image deve essere og:image`);
+    const alt = meta(/<meta property="og:image:alt" content="([^"]*)"/, "og:image:alt");
+    assert.equal(meta(/<meta name="twitter:image:alt" content="([^"]*)"/, "twitter:image:alt"), alt, `${page}: twitter:image:alt deve essere og:image:alt`);
+    assert.ok(ogImage.startsWith(`${SITE_ORIGIN}/`), `${page}: og:image deve stare su ${SITE_ORIGIN}`);
+    const file = ogImage.slice(SITE_ORIGIN.length + 1);
+    assert.ok(files.has(file), `${page}: ${file} non è in site-assets.json`);
+    const bytes = await readFile(new URL(`public/${file}`, root));
+    assert.ok(bytes.length < SOCIAL_IMAGE_MAX_BYTES, `${file}: ${String(bytes.length)} byte, X non mostra immagini sopra i 5 MB`);
+    const size = pngSize(bytes);
+    assert.equal(meta(/<meta property="og:image:width" content="([^"]*)"/, "og:image:width"), String(size.width), `${page}: og:image:width`);
+    assert.equal(meta(/<meta property="og:image:height" content="([^"]*)"/, "og:image:height"), String(size.height), `${page}: og:image:height`);
+  }
+  assert.ok(checked >= 30, `solo ${String(checked)} pagine controllate: l'elenco delle pagine non è stato letto tutto`);
+});
+
 void test("nessun link interno porta a una pagina o a un'ancora che non esiste", async () => {
   const files = await publishedFiles();
   const pages = [...files].filter(file => file.endsWith(".html"));
