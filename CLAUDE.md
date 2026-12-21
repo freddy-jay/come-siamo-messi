@@ -150,7 +150,8 @@ node --test test/x.test.ts  # one file, skips pretest: reads whatever public/ ho
 npm run build             # build:site + scripts/build-site.ts: dist/ from the site-assets.json allowlist
 SITE_ROOT=dist node server.ts   # serve dist/, the tree Vercel publishes
 npm run build:preloads    # rewrite preloads and the module loader in every page head
-npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML; run after every sync, commit the HTML
+npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmods; run after every sync, commit the HTML
+npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
 npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, regions
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
