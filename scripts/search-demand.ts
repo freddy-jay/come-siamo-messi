@@ -22,11 +22,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { type BingStats, fetchBing, within } from "./bing-webmaster.ts";
 import { ScriptError } from "./errors.ts";
-import { SITE_DOMAIN } from "./site.ts";
+import { GOOGLE_TOKEN_URL as TOKEN_URL, SEARCH_CONSOLE_API as API, SEARCH_CONSOLE_SCOPE as SCOPE, SITE_DOMAIN } from "./site.ts";
 
-const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const API = "https://searchconsole.googleapis.com/webmasters/v3";
-const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const DATA_LAG_DAYS = 3;
 const ROW_LIMIT = 5000;
 const REPO_ROOT = resolve(fileURLToPath(new URL("../", import.meta.url)));

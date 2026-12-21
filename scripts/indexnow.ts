@@ -23,12 +23,10 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { ScriptError } from "./errors.ts";
-import { SITE_ORIGIN as ORIGIN } from "./site.ts";
+import { GITHUB_API, INDEXNOW_ENDPOINT as ENDPOINT, SITE_ORIGIN as ORIGIN } from "./site.ts";
 
 export { ORIGIN };
 
-const ENDPOINT = "https://api.indexnow.org/indexnow";
-const GITHUB_API = "https://api.github.com";
 const REPO_ROOT = resolve(fileURLToPath(new URL("../", import.meta.url)));
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;

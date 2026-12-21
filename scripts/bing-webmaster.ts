@@ -12,10 +12,8 @@
 // - la posizione è AvgImpressionPosition, la posizione media in cui il sito è stato mostrato.
 // La chiave viaggia nell'indirizzo (?apikey=): nessun messaggio d'errore riporta l'indirizzo.
 import { ScriptError } from "./errors.ts";
-import { SITE_DOMAIN } from "./site.ts";
+import { BING_WEBMASTER_API as API, SITE_DOMAIN } from "./site.ts";
 import type { Period, SearchRow } from "./search-demand.ts";
-
-const API = "https://ssl.bing.com/webmaster/api.svc/json";
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
