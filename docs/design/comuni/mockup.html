@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Quanto spende il mio comune? · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=372">
+    <link rel="stylesheet" href="/styles.css?v=372">
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <style>
+      /* Solo per questa prova. Il testo, i controlli e i disegni ereditano i ruoli del sito. */
+      .home-hero h1 { text-wrap: balance; }
+      .thread-card:has(.reading-links) > .thread-question { display: flex; }
+      .related-questions { margin-top: 40px; }
+      .next-chapter a { display: inline-block; min-height: 44px; }
+      .home-lead strong { display: block; margin-top: 6px; color: var(--primary); font-size: var(--type-answer); line-height: 1.15; }
+      .thread-card h2 { margin-bottom: 8px; }
+      .coin-stack { padding-bottom: 0; }
+      .home-hero-copy .reading-links { max-width: 24rem; margin-top: 24px; }
+      .home-hero-copy .home-source { text-wrap: pretty; }
+      .field-box .search-field { outline: 0; padding: 0; border: 0; height: auto; gap: 8px; }
+      .field-box .search-field input { padding: 0; min-height: 44px; font-size: 18px; font-weight: 600; }
+      .field-box .search-field input::placeholder { color: var(--muted); font-weight: 400; }
+      .field-box [role="status"]:empty { display: none; }
+      .scale-bar-head { justify-content: space-between; font-size: 16px; }
+      .scale-bar-name { flex: 1; }
+      .scale-bar-value { font-weight: 600; }
+      .scale-bar-note, .receipt-line.is-answer > b { color: var(--ink); }
+      /* Per scarti minimi il tratteggio sulla barra corta coprirebbe la differenza. */
+      .is-pair.is-below[data-median] .scale-bar-gap { background: transparent; box-shadow: none; }
+      .playground-answer span { text-wrap: pretty; }
+      .playground-answer + .step-visual .receipt { margin-top: 12px; }
+      .receipt-head { text-wrap: balance; }
+      .receipt .bar-row-more > summary { min-height: 46px; }
+      .receipt .bar-row-more .receipt-name { display: flex; align-items: baseline; gap: 8px; }
+      .receipt .bar-row-more .receipt-name::before { content: "▸"; color: var(--muted); }
+      .receipt .bar-row-more[open] .receipt-name::before { content: "▾"; }
+      .receipt .bar-row-more > p { padding: 4px 0 12px; overflow-wrap: anywhere; }
+      .receipt .receipt-bar { align-self: end; }
+      .card-details-body p { margin: 0; }
+      .card-details-body a[download]:not([hidden]) { display: inline-flex; min-height: 44px; align-items: center; }
+      .card-table :is(th, td) { padding-inline: 8px; }
+      .card-table thead th { white-space: normal; }
+      .view-switch { width: fit-content; max-width: 100%; }
+      .view-switch button { line-height: 1.25; }
+      .step-card > .view-switch { margin-block: 8px; }
+      /* Variante delle colonne del sito. Tutti i mesi hanno un nome, la scala è fissa. */
+      .rank-strip.is-monthly { margin: 20px 0 30px 28px; }
+      .is-monthly .rank-columns { height: clamp(180px, 23vw, 284px); }
+      .is-monthly .rank-strip-cells { gap: clamp(4px, 1vw, 16px); }
+      .is-monthly li { flex: 1 1 0; position: relative; min-width: 0; }
+      .is-monthly .rank-cell { display: block; height: 100%; }
+      .is-monthly li :is(span, b), .is-monthly .chart-axis-title {
+        position: absolute; color: var(--ink-secondary); font-size: var(--chart-font-size);
+        font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.4;
+      }
+      .is-monthly li :is(span, b) { left: 50%; translate: -50% 0; }
+      .is-monthly li span { top: calc(100% + 6px); }
+      .is-monthly li b { bottom: calc(100% + 4px); font-weight: 600; }
+      .is-monthly .chart-axis-title { right: 0; left: -28px; margin: 0; display: flex; align-items: center; translate: 0 50%; }
+      .is-monthly .chart-axis-title span { width: 20px; margin-right: 8px; text-align: right; }
+      .is-monthly .chart-axis-title::after { content: ""; flex: 1; height: 1px; background: var(--grid); }
+      .is-monthly .chart-axis-title:last-of-type::after { background: var(--axis-line); }
+      .is-monthly .rank-cell.is-answer + span { color: var(--ink); font-weight: 700; }
+      @media (max-width: 767px) {
+        .home-hero-copy .reading-links { display: none; }
+        .coin-name { hyphens: manual; }
+        .is-monthly .rank-cell:not(.is-answer) ~ b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .is-monthly .rank-cell.is-answer ~ b { left: auto; right: 0; translate: none; }
+        .view-switch button { padding-inline: 12px; }
+      }
+      @media (min-width: 768px) {
+        .thread-card .reading-links { display: none; }
+        .is-monthly li :is(span, b) { font-size: 14px; }
+      }
+      .line-preview { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: 8px; height: 100%; padding: 16px 16px 24px 0; }
+      .line-preview div { display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+      .line-preview svg { height: 100%; width: 100%; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 25%; border-bottom: 1px solid var(--axis-line); }
+      .line-preview p { grid-column: 2; margin: 0; }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header" data-source="siope">
+      <a class="brand" href="/" aria-label="Come siamo messi, torna alla home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Come siamo messi?</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+      <nav aria-label="Navigazione principale" id="primary-nav">
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle" aria-expanded="false" aria-controls="nav-group-stato"><span class="nav-group-label">Lo Stato</span> <span class="nav-group-count">6 pagine</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
+          <div class="nav-group-links" id="nav-group-stato" hidden>
+            <a href="/#conti"><strong>I conti</strong><span>Le entrate bastano per le spese?</span></a>
+            <a href="/previsto-e-speso"><strong>Previsto e speso</strong><span>Quanto è stato pagato dell’autorizzato?</span></a>
+            <a href="/debito-pubblico"><strong>Debito pubblico</strong><span>Quanto debito abbiamo e chi lo possiede?</span></a>
+            <a href="/risparmio-e-debito"><strong>Risparmio e debito</strong><span>Nei paesi con più debito pubblico si risparmia di più?</span></a>
+            <a href="/pensioni"><strong>Pensioni</strong><span>Quanto pesano le pensioni?</span></a>
+            <a href="/lavoro"><strong>Lavoro</strong><span>Quante persone lavorano in Italia?</span></a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle is-current" aria-expanded="false" aria-controls="nav-group-tu"><span class="nav-group-label">Dove ti collochi?</span><span class="visually-hidden"> (sezione attuale)</span> <span class="nav-group-count">7 pagine</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
+          <div class="nav-group-links" id="nav-group-tu" hidden>
+            <a href="/le-mie-tasse"><strong>Le mie tasse</strong><span>Quanto pesa l’IRPEF sui redditi dichiarati?</span></a>
+            <a href="/viaggio-di-un-euro"><strong>Il viaggio di un euro</strong><span>Quanto resta nel carrello da 100 euro di costo del lavoro?</span></a>
+            <a href="/redditi"><strong>Redditi</strong><span>Come si distribuiscono i redditi dichiarati?</span></a>
+            <a href="/ricchezza"><strong>Ricchezza</strong><span>Quanto possiede una famiglia italiana?</span></a>
+            <a href="/risparmi"><strong>Risparmi</strong><span>Quanti soldi hanno in banca le famiglie italiane?</span></a>
+            <a href="/comuni" aria-current="page"><strong>Comuni</strong><span>Quanto spende il mio comune?</span></a>
+            <a href="/disuguaglianza"><strong>Disuguaglianza</strong><span>Quanto distano i redditi alti da quelli bassi?</span></a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle" aria-expanded="false" aria-controls="nav-group-confronti"><span class="nav-group-label">E rispetto agli altri?</span> <span class="nav-group-count">4 pagine</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
+          <div class="nav-group-links" id="nav-group-confronti" hidden>
+            <a href="/regioni"><strong>Regioni</strong><span>Quali territori versano più di quanto ricevono?</span></a>
+            <a href="/europa"><strong>Europa</strong><span>La spesa pubblica italiana è più alta che negli altri paesi UE?</span></a>
+            <a href="/crescita"><strong>Crescita</strong><span>Cresciamo quanto gli altri?</span></a>
+            <a href="/pressione-fiscale"><strong>Pressione fiscale</strong><span>Quanto pesano tasse e contributi sul PIL?</span></a>
+          </div>
+        </div>
+        <div class="nav-panel-tools">
+          <button type="button" class="theme-switch theme-switch-panel" data-theme-toggle="" aria-label="Passa alla pagina scura" title="Passa alla pagina scura"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.3 14.7A8.6 8.6 0 0 1 9.3 3.7a8.6 8.6 0 1 0 11 11Z"></path></svg><span class="theme-switch-label">Passa alla pagina scura</span></button>
+          <a class="nav-panel-link nav-panel-catalog" href="/catalogo">Fonti dei dati</a>
+        </div>
+      </nav>
+      <div class="header-tools">
+        <button type="button" class="theme-switch theme-switch-header" data-theme-toggle="" aria-label="Passa alla pagina scura" title="Passa alla pagina scura"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.3 14.7A8.6 8.6 0 0 1 9.3 3.7a8.6 8.6 0 1 0 11 11Z"></path></svg><span class="theme-switch-label">Passa alla pagina scura</span></button><span class="visually-hidden" data-theme-status="" role="status"></span>
+        <div class="lang-toggle" role="group" aria-label="Lingua / Language">
+          <span aria-current="true" lang="it">IT</span><a href="/en" hreflang="en" lang="en" title="Home in English">EN</a>
+        </div>
+        <a class="source-link" href="https://www.siope.it/" target="_blank" rel="noreferrer">Fonte: SIOPE <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="contenuto">
+      <section class="home-hero" id="comuni">
+        <div class="home-hero-copy">
+          <h1>Quanto spende il mio comune?</h1>
+          <p class="home-lead"><b>Nel 2025 i comuni italiani hanno pagato 89,3 miliardi di euro per funzionare e investire: <strong>1.514 euro per residente.</strong></b></p>
+          <p class="home-source">Calcolo del portale sui residenti al 1° gennaio 2025 (ISTAT).</p>
+          <div class="reading-links"><a data-tool href="#confronto">Cerca il tuo comune<span aria-hidden="true">↓</span></a></div>
+        </div>
+        <article class="analysis-card thread-card" aria-labelledby="destinazioni">
+          <p class="thread-question">Domanda 1 di 5</p>
+          <h2 id="destinazioni">Per che cosa pagano i comuni?</h2>
+          <div class="chart-panel">
+            <p class="unit-key">Ogni 100 euro pagati in Italia nel 2025</p>
+            <ol class="coin-stacks is-five" data-reveal aria-label="Come si dividono 100 euro pagati dai comuni italiani nel 2025. La quota più alta va a beni e servizi.">
+                <li class="coin-stack is-answer">
+                  <b class="coin-count">41,6 €</b>
+                  <span class="coin-pile" aria-hidden="true" style="height:calc(41.58 * var(--coin))"></span>
+                  <span class="coin-name">Beni e servizi</span>
+                </li>
+                <li class="coin-stack tone-1">
+                  <b class="coin-count">24,5 €</b>
+                  <span class="coin-pile" aria-hidden="true" style="height:calc(24.51 * var(--coin))"></span>
+                  <span class="coin-name">Investi&shy;menti</span>
+                </li>
+                <li class="coin-stack tone-2">
+                  <b class="coin-count">15,9 €</b>
+                  <span class="coin-pile" aria-hidden="true" style="height:calc(15.90 * var(--coin))"></span>
+                  <span class="coin-name">Personale</span>
+                </li>
+                <li class="coin-stack tone-3">
+                  <b class="coin-count">9,3 €</b>
+                  <span class="coin-pile" aria-hidden="true" style="height:calc(9.34 * var(--coin))"></span>
+                  <span class="coin-name">Trasferi&shy;menti</span>
+                </li>
+                <li class="coin-stack tone-rest">
+                  <b class="coin-count">8,7 €</b>
+                  <span class="coin-pile" aria-hidden="true" style="height:calc(8.67 * var(--coin))"></span>
+                  <span class="coin-name">Tutto il resto</span>
+                </li>
+            </ol>
+          </div>
+          <div class="reading-links"><a data-tool href="#confronto">Cerca il tuo comune<span aria-hidden="true">↓</span></a></div>
+          <details class="card-details">
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span><span class="chart-source">SIOPE · ISTAT</span></span></summary>
+            <div class="card-details-body">
+              <p>SIOPE registra i pagamenti effettivi. Qui contano le spese correnti (titolo 1) e quelle in conto capitale (titolo 2). I 2,8 miliardi di rimborsi di prestiti (titolo 4) restano fuori.</p>
+              <p>Il portale divide ogni importo per il totale e lo moltiplica per 100. Le cinque quote arrotondate all’euro darebbero 101 euro. Con un decimale danno 100. Anche i miliardi in tabella sono arrotondati separatamente.</p>
+              <div class="card-table">
+                <table id="mix">
+                  <caption>Comuni italiani, 2025 · nomi SIOPE</caption>
+                  <thead><tr><th scope="col">Voce</th><th scope="col">Miliardi di €</th><th scope="col">€ su 100, all’unità</th></tr></thead>
+                  <tbody>
+                      <tr data-euros="37128558856.47"><th scope="row">Acquisto di beni e servizi</th><td>37,1</td><td>42</td></tr>
+                      <tr data-euros="21889258213.52"><th scope="row">Investimenti fissi lordi e acquisto di terreni</th><td>21,9</td><td>25</td></tr>
+                      <tr data-euros="14196883064.47"><th scope="row">Redditi da lavoro dipendente</th><td>14,2</td><td>16</td></tr>
+                      <tr data-euros="8343690657.31"><th scope="row">Trasferimenti correnti</th><td>8,3</td><td>9</td></tr>
+                      <tr data-euros="7740841322.16"><th scope="row">Altre voci dei titoli 1 e 2</th><td>7,7</td><td>9</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Il portale divide i pagamenti per i residenti al 1° gennaio dello stesso anno. Nel 2025 il risultato è 1.514,998 euro. In apertura, nel confronto nazionale e sulle etichette della serie mostriamo solo la parte intera. È una ripartizione del totale, non una somma versata da ciascuno.</p>
+              <p><a href="https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2025.zip">SIOPE, uscite 2025 (ZIP)</a> · <a href="https://demo.istat.it/app/?i=POS&amp;a=2025&amp;l=it">Popolazione residente ISTAT</a></p>
+              <p><a download="comuni-voci-2025.csv" hidden>Scarica le cinque voci (CSV)</a></p>
+            </div>
+          </details>
+        </article>
+      </section>
+
+      <ol class="question-thread" start="2">
+        <li class="thread-step" id="confronto">
+          <p class="thread-question">Domanda 2 di 5</p>
+          <h2 id="confronto-title">E il tuo comune?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="confronto-title">
+            <div class="step-intro has-field">
+              <label class="field-box" for="cerca">
+                <span id="cerca-label">Cerca un comune</span>
+                <span class="search-field">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                  <input id="cerca" type="search" list="elenco" autocomplete="off" placeholder="Roma o Cilavegna" aria-labelledby="cerca-label" aria-describedby="esito">
+                </span>
+                <span role="status" id="esito"></span>
+              </label>
+              <datalist id="elenco"><option value="Roma (RM)"></option><option value="Cilavegna (PV)"></option></datalist>
+              <div class="playground-answer" aria-live="polite">
+                <div><span id="soggetto">Il comune mediano (quello di mezzo) nel 2025 ha pagato per residente</span><b id="importo">1.452 €</b></div>
+              </div>
+            </div>
+            <div class="step-visual">
+              <div class="chart-panel">
+                <ol class="scale-bars is-pair is-below" data-median data-reveal aria-label="Euro per residente nel 2025. Comune mediano e Italia a confronto.">
+                  <li class="scale-bar is-answer">
+                    <p class="scale-bar-head"><span class="scale-bar-name">Comune mediano</span><span class="scale-bar-value">1.452 €</span></p>
+                    <span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:58.1%"></span><span class="scale-bar-gap" style="width:2.5%"></span></span>
+                    <p class="scale-bar-note"><span style="width:58.1%"></span><b>62 € in meno del dato italiano</b></p>
+                  </li>
+                  <li class="scale-bar">
+                    <p class="scale-bar-head"><span class="scale-bar-name">Italia · tutti i residenti</span><span class="scale-bar-value">1.514 €</span></p>
+                    <span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:60.6%"></span></span>
+                  </li>
+                </ol>
+                <div class="chart-scale dot-strip-scale">
+                  <p class="bar-scale" aria-hidden="true"><span>0</span><span>1.250</span><span>2.500 €</span></p>
+                  <p class="chart-axis-title">Euro per residente · 2025</p>
+                </div>
+              </div>
+            </div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <p>Per ogni comune il portale divide i pagamenti dei titoli 1 e 2 per i residenti ISTAT al 1° gennaio 2025. Ordinando i comuni per questo valore, la mediana è il punto che li divide a metà. Ogni comune conta una volta. Per l’Italia, invece, il portale divide tutto il pagato per tutti i residenti.</p>
+                <p>Il confronto riguarda gli importi. La quantità e la qualità dei servizi offerti possono essere diverse. Lo scarto si riferisce ai valori mostrati in euro interi.</p>
+                <div class="card-table">
+                  <table id="pair">
+                    <caption>Confronto 2025 · calcolo del portale</caption>
+                    <thead><tr><th scope="col">Riferimento</th><th scope="col">€ per residente</th></tr></thead>
+                    <tbody><tr><th scope="row">Comune mediano</th><td>1.452</td></tr><tr><th scope="row">Italia</th><td>1.514</td></tr></tbody>
+                  </table>
+                </div>
+                <p><a href="https://www.siope.it/">Pagamenti SIOPE</a> · <a href="https://demo.istat.it/app/?i=POS&amp;a=2025&amp;l=it">Residenti ISTAT</a></p>
+                <p><a download="comuni-confronto-2025.csv" hidden>Scarica il confronto (CSV)</a></p>
+              </div>
+            </details>
+          </article>
+        </li>
+
+        <li class="thread-step" id="voci">
+          <p class="thread-question">Domanda 3 di 5</p>
+          <h2 id="voci-title">Dove vanno i soldi del tuo comune?</h2>
+          <article class="analysis-card step-card" aria-labelledby="voci-title">
+            <div class="playground-answer" aria-live="polite">
+              <div><span id="voce">A Roma, per esempio, la voce più alta nel 2025 è la raccolta dei rifiuti</span><b id="prima">344,75 € per residente</b></div>
+            </div>
+            <div class="step-visual" id="scontrino">
+              <div class="receipt" data-reveal data-town="Roma" data-residents="2747290" data-total="6487573684.55">
+                <p class="receipt-head">Roma · 2025 · euro per residente</p>
+                <ol class="receipt-lines" aria-label="Roma, le dodici voci più alte per residente nel 2025 e la somma delle altre. Apri una voce per il nome SIOPE e l’importo totale.">
+                  <li data-euros="947118482.15">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line is-answer">
+                        <span class="receipt-name">Raccolta dei rifiuti</span><b>344,75 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:100.00%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.15.004</span> · <span>Contratti di servizio per la raccolta rifiuti</span> · 947.118.482,15 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="767275591.22">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Trasporto pubblico</span><b>279,28 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:81.01%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.15.001</span> · <span>Contratti di servizio di trasporto pubblico</span> · 767.275.591,22 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="592296027.98">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Stipendi del personale di ruolo</span><b>215,59 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:62.54%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.01.01.01.002</span> · <span>Voci stipendiali corrisposte al personale a tempo indeterminato</span> · 592.296.027,98 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="336679717.89">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Altri contratti di servizio pubblico</span><b>122,55 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:35.55%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.15.999</span> · <span>Altre spese per contratti di servizio pubblico</span> · 336.679.717,89 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="286618380.24">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Altri servizi non classificati</span><b>104,33 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:30.26%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.99.999</span> · <span>Altri servizi diversi n.a.c.</span> · 286.618.380,24 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="278177131.12">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Strade</span><b>101,26 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:29.37%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>2.02.01.09.012</span> · <span>Infrastrutture stradali</span> · 278.177.131,12 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="232989149.70">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Trasferimenti ai ministeri</span><b>84,81 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:24.60%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.04.01.01.001</span> · <span>Trasferimenti correnti a Ministeri</span> · 232.989.149,70 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="232477450.72">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Contributi per il personale</span><b>84,62 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:24.55%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.01.02.01.001</span> · <span>Contributi obbligatori per il personale</span> · 232.477.450,72 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="188278467.60">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Indennità e altri compensi al personale di ruolo</span><b>68,53 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:19.88%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.01.01.01.004</span> · <span>Indennita' ed altri compensi, esclusi i rimborsi spesa per missione, corrisposti al personale a tempo indeterminato</span> · 188.278.467,60 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="160120346.61">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Edifici per abitazioni</span><b>58,28 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:16.91%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>2.02.01.09.001</span> · <span>Fabbricati ad uso abitativo</span> · 160.120.346,61 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="140874011.04">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Mense scolastiche</span><b>51,28 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:14.87%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.15.006</span> · <span>Contratti di servizio per le mense scolastiche</span> · 140.874.011,04 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="119326392.52">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Illuminazione pubblica</span><b>43,43 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:12.60%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.15.015</span> · <span>Contratti di servizio per l'illuminazione pubblica</span> · 119.326.392,52 €</p>
+                    </details>
+                  </li>
+                  <li class="receipt-line is-rest" data-euros="2205342535.76"><span class="receipt-name">Tutte le altre voci insieme</span><b>802,73 €</b></li>
+                </ol>
+                <p class="receipt-total"><span>Totale</span><b>2.361,44 €</b></p>
+              </div>
+            </div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <p id="riparto">Per la raccolta dei rifiuti Roma ha pagato 947 milioni di euro su un totale di 6.487.573.684,55 euro. Il portale divide ogni voce per i 2.747.290 residenti al 1° gennaio 2025 (ISTAT).</p>
+                <p>Le dodici voci più alte dei titoli 1 e 2 sono in ordine di importo. La riga separata somma le altre. Aprendo una voce trovi il nome e il codice ufficiali e l’importo pagato dal comune.</p>
+                <p><a href="https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2025.zip">Uscite SIOPE (ZIP)</a> · <a href="https://demo.istat.it/app/?i=POS&amp;a=2025&amp;l=it">Residenti ISTAT</a></p>
+                <p><a download="roma-2025.csv" hidden>Scarica le voci e il totale (CSV)</a></p>
+              </div>
+            </details>
+          </article>
+          <template id="cilavegna">
+              <div class="receipt" data-reveal data-town="Cilavegna" data-residents="5391" data-total="4774575.12">
+                <p class="receipt-head">Cilavegna · 2025 · euro per residente</p>
+                <ol class="receipt-lines" aria-label="Cilavegna, le dodici voci più alte per residente nel 2025 e la somma delle altre. Apri una voce per il nome SIOPE e l’importo totale.">
+                  <li data-euros="645320.78">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line is-answer">
+                        <span class="receipt-name">Stipendi del personale di ruolo</span><b>119,70 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:100.00%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.01.01.01.002</span> · <span>Voci stipendiali corrisposte al personale a tempo indeterminato</span> · 645.320,78 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="566032.40">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Raccolta dei rifiuti</span><b>105,00 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:87.71%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.15.004</span> · <span>Contratti di servizio per la raccolta rifiuti</span> · 566.032,40 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="355751.83">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Assistenza in strutture sociali</span><b>65,99 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:55.13%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.15.008</span> · <span>Contratti di servizio di assistenza sociale residenziale e semiresidenziale</span> · 355.751,83 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="306474.49">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Altri servizi di supporto</span><b>56,85 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:47.49%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.13.999</span> · <span>Altri servizi ausiliari n.a.c.</span> · 306.474,49 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="293971.76">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Elettricità</span><b>54,53 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:45.55%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.05.004</span> · <span>Energia elettrica</span> · 293.971,76 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="248914.02">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Gas</span><b>46,17 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:38.57%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.05.006</span> · <span>Gas</span> · 248.914,02 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="185134.25">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Mense scolastiche</span><b>34,34 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:28.69%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.15.006</span> · <span>Contratti di servizio per le mense scolastiche</span> · 185.134,25 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="172987.15">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Contributi per il personale</span><b>32,09 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:26.81%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.01.02.01.001</span> · <span>Contributi obbligatori per il personale</span> · 172.987,15 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="158601.24">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Edifici scolastici</span><b>29,42 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:24.58%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>2.02.01.09.003</span> · <span>Fabbricati ad uso scolastico</span> · 158.601,24 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="147788.84">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Trasferimenti ad altri comuni</span><b>27,41 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:22.90%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.04.01.02.003</span> · <span>Trasferimenti correnti a Comuni</span> · 147.788,84 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="128505.97">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Indennità agli amministratori</span><b>23,84 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:19.91%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>1.03.02.01.001</span> · <span>Organi istituzionali dell'amministrazione - Indennita'</span> · 128.505,97 €</p>
+                    </details>
+                  </li>
+                  <li data-euros="119940.10">
+                    <details class="bar-row-more">
+                      <summary class="receipt-line">
+                        <span class="receipt-name">Strade</span><b>22,25 €</b>
+                        <span class="receipt-bar" aria-hidden="true" style="width:18.59%"></span>
+                      </summary>
+                      <p class="unit-key">SIOPE <span>2.02.01.09.012</span> · <span>Infrastrutture stradali</span> · 119.940,10 €</p>
+                    </details>
+                  </li>
+                  <li class="receipt-line is-rest" data-euros="1445152.29"><span class="receipt-name">Tutte le altre voci insieme</span><b>268,07 €</b></li>
+                </ol>
+                <p class="receipt-total"><span>Totale</span><b>885,66 €</b></p>
+              </div>
+          </template>
+        </li>
+
+        <li class="thread-step" id="mesi">
+          <p class="thread-question">Domanda 4 di 5</p>
+          <h2 id="mesi-title">Quando paga?</h2>
+          <article class="analysis-card step-card" aria-labelledby="mesi-title">
+            <div class="playground-answer" aria-live="polite">
+              <div><span>Nel 2025 il totale dei pagamenti dei comuni italiani è più alto a dicembre</span><b id="picco">16,84 miliardi di euro</b></div>
+            </div>
+            <div class="view-switch" role="group" aria-label="Quali pagamenti confrontare">
+              <button type="button" class="active" data-scope="all" aria-pressed="true">Tutti i pagamenti</button>
+              <button type="button" data-scope="core" aria-pressed="false">Gestione e investimenti</button>
+            </div>
+            <div class="step-visual">
+              <p class="unit-key" id="perimetro">Italia · miliardi di euro, inclusi i rimborsi dei prestiti</p>
+              <div class="rank-strip is-columns is-monthly" data-reveal>
+                <div class="rank-columns">
+                  <p class="chart-axis-title" aria-hidden="true" style="bottom:100%"><span>20</span></p>
+                  <p class="chart-axis-title" aria-hidden="true" style="bottom:75%"><span>15</span></p>
+                  <p class="chart-axis-title" aria-hidden="true" style="bottom:50%"><span>10</span></p>
+                  <p class="chart-axis-title" aria-hidden="true" style="bottom:25%"><span>5</span></p>
+                  <p class="chart-axis-title" aria-hidden="true" style="bottom:0"><span>0</span></p>
+                  <ol class="rank-strip-cells" aria-label="Pagamenti mensili dei comuni italiani nel 2025, in miliardi di euro" aria-describedby="perimetro">
+                    <li style="height:36.111%"><i class="rank-cell" aria-hidden="true"></i><span>gen</span><b>7,22</b></li>
+                    <li style="height:42.418%"><i class="rank-cell" aria-hidden="true"></i><span>feb</span><b>8,48</b></li>
+                    <li style="height:43.784%"><i class="rank-cell" aria-hidden="true"></i><span>mar</span><b>8,76</b></li>
+                    <li style="height:43.255%"><i class="rank-cell" aria-hidden="true"></i><span>apr</span><b>8,65</b></li>
+                    <li style="height:44.699%"><i class="rank-cell" aria-hidden="true"></i><span>mag</span><b>8,94</b></li>
+                    <li style="height:53.418%"><i class="rank-cell" aria-hidden="true"></i><span>giu</span><b>10,68</b></li>
+                    <li style="height:50.946%"><i class="rank-cell" aria-hidden="true"></i><span>lug</span><b>10,19</b></li>
+                    <li style="height:39.352%"><i class="rank-cell" aria-hidden="true"></i><span>ago</span><b>7,87</b></li>
+                    <li style="height:40.680%"><i class="rank-cell" aria-hidden="true"></i><span>set</span><b>8,14</b></li>
+                    <li style="height:46.122%"><i class="rank-cell" aria-hidden="true"></i><span>ott</span><b>9,22</b></li>
+                    <li style="height:45.990%"><i class="rank-cell" aria-hidden="true"></i><span>nov</span><b>9,20</b></li>
+                    <li style="height:84.214%"><i class="rank-cell is-answer" aria-hidden="true"></i><span>dic</span><b>16,84</b></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <p>I pagamenti di tutti i titoli SIOPE includono anche i rimborsi dei prestiti e i movimenti per conto di terzi. Solo «Gestione e investimenti» somma gli stessi titoli 1 e 2 delle altre domande. Il mese indica quando è uscito il denaro.</p>
+                <div class="card-table is-whole">
+                  <table id="monthly">
+                    <caption>Italia, 2025 · miliardi di euro pagati nel mese</caption>
+                    <thead><tr><th scope="col">Mese</th><th scope="col">Tutti i titoli</th><th scope="col">Titoli 1 e 2</th></tr></thead>
+                    <tbody>
+                      <tr data-all="7222133584.14" data-core="5846495591.41"><th scope="row">Gennaio</th><td>7,22</td><td>5,85</td></tr>
+                      <tr data-all="8483554150.25" data-core="6934379454.49"><th scope="row">Febbraio</th><td>8,48</td><td>6,93</td></tr>
+                      <tr data-all="8756808972.23" data-core="6928033104.68"><th scope="row">Marzo</th><td>8,76</td><td>6,93</td></tr>
+                      <tr data-all="8650937306.88" data-core="6995768249.87"><th scope="row">Aprile</th><td>8,65</td><td>7,00</td></tr>
+                      <tr data-all="8939892854.00" data-core="7060899895.64"><th scope="row">Maggio</th><td>8,94</td><td>7,06</td></tr>
+                      <tr data-all="10683675781.04" data-core="7386673580.13"><th scope="row">Giugno</th><td>10,68</td><td>7,39</td></tr>
+                      <tr data-all="10189266002.22" data-core="8340620689.22"><th scope="row">Luglio</th><td>10,19</td><td>8,34</td></tr>
+                      <tr data-all="7870416976.63" data-core="6481985643.77"><th scope="row">Agosto</th><td>7,87</td><td>6,48</td></tr>
+                      <tr data-all="8135964824.25" data-core="6556981859.01"><th scope="row">Settembre</th><td>8,14</td><td>6,56</td></tr>
+                      <tr data-all="9224422761.05" data-core="7396241988.73"><th scope="row">Ottobre</th><td>9,22</td><td>7,40</td></tr>
+                      <tr data-all="9198046991.77" data-core="7219483244.44"><th scope="row">Novembre</th><td>9,20</td><td>7,22</td></tr>
+                      <tr data-all="16842702658.69" data-core="12151668812.54"><th scope="row">Dicembre</th><td>16,84</td><td>12,15</td></tr>
+                    </tbody>
+                    <tfoot><tr><th scope="row">Anno</th><td>114,20</td><td>89,30</td></tr></tfoot>
+                  </table>
+                </div>
+                <p><a href="https://www.siope.it/">SIOPE, pagamenti mensili dei comuni</a>. Il portale arrotonda dopo la somma.</p>
+                <p><a download="comuni-mesi-2025.csv" hidden>Scarica i dodici mesi (CSV)</a></p>
+              </div>
+            </details>
+          </article>
+        </li>
+
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Domanda 5 di 5</p>
+          <h2 id="storia-title">È sempre stato così?</h2>
+          <article class="analysis-card step-card" aria-labelledby="storia-title">
+            <div class="playground-answer" aria-live="polite">
+              <div><span id="variazione">Dal 2017 al 2025, senza correggere per l’inflazione, i pagamenti dei comuni italiani per residente sono aumentati di</span><b id="differenza">468 €</b></div>
+            </div>
+            <div id="valori"></div>
+            <div class="step-visual">
+              <div class="chart-panel">
+                <p class="unit-key" id="unita">Gestione e investimenti · euro per residente</p>
+                <div id="serie" class="stage-echart chart-panel-chart" role="img" aria-label="Gestione e investimenti dei comuni per residente. Da 1.046,897 euro nel 2017 a 1.514,998 nel 2025.">
+                  <div class="line-preview chart-axis-title" aria-hidden="true">
+                    <div><span>2.000 €</span><span>1.500</span><span>1.000</span><span>500</span><span>0</span></div>
+                    <svg viewBox="0 0 800 200" preserveAspectRatio="none">
+                      <polyline points="0,95.310 100,95.816 200,92.603 300,92.406 400,84.744 500,79.731 600,66.342 700,57.506 800,48.500" fill="none" stroke="var(--primary)" stroke-width="var(--chart-line)" vector-effect="non-scaling-stroke"/>
+                    </svg>
+                    <p class="bar-scale"><span>2017</span><span>2019</span><span>2021</span><span>2023</span><span>2025</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <p>Per ogni anno completo il portale divide i pagamenti dei titoli 1 e 2 per i residenti al 1° gennaio (ISTAT). La linea mostra gli euro interi, senza la parte decimale. La differenza fra i due anni è calcolata prima di arrotondare. La tabella riporta tre decimali per rendere visibile il calcolo.</p>
+                <p>«Come pubblicato» mantiene i prezzi di ciascun anno. Con «Rivalutato a oggi» il portale moltiplica il valore per l’indice ISTAT dei prezzi al consumo (NIC) del 2025 e lo divide per quello dell’anno di partenza. Il 2025 è l’ultimo anno completo disponibile, quindi i suoi valori restano uguali.</p>
+                <div class="card-table is-whole">
+                  <table id="annual">
+                    <caption>Comuni italiani · euro per residente</caption>
+                    <thead><tr><th scope="col">Anno</th><th scope="col">Prezzi dell’anno</th><th scope="col">Prezzi del 2025</th></tr></thead>
+                    <tbody>
+                      <tr data-euros="62883693466.19" data-residents="60066734"><th scope="row">2017</th><td>1.046,897</td><td>1.269,641</td></tr>
+                      <tr data-euros="62445829440.98" data-residents="59937769"><th scope="row">2018</th><td>1.041,844</td><td>1.249,766</td></tr>
+                      <tr data-euros="64241370905.37" data-residents="59816673"><th scope="row">2019</th><td>1.073,971</td><td>1.280,620</td></tr>
+                      <tr data-euros="64170434166.25" data-residents="59641488"><th scope="row">2020</th><td>1.075,936</td><td>1.284,248</td></tr>
+                      <tr data-euros="68273515861.03" data-residents="59236213"><th scope="row">2021</th><td>1.152,564</td><td>1.350,060</td></tr>
+                      <tr data-euros="70995216631.98" data-residents="59030133"><th scope="row">2022</th><td>1.202,695</td><td>1.303,220</td></tr>
+                      <tr data-euros="78854722653.08" data-residents="58997201"><th scope="row">2023</th><td>1.336,584</td><td>1.370,199</td></tr>
+                      <tr data-euros="84030740973.13" data-residents="58971230"><th scope="row">2024</th><td>1.424,945</td><td>1.446,319</td></tr>
+                      <tr data-euros="89299232113.93" data-residents="58943464"><th scope="row">2025</th><td>1.514,998</td><td>1.514,998</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p><a href="https://www.siope.it/">SIOPE, pagamenti annuali</a> · ISTAT, <a href="https://demo.istat.it/app/?i=RIC&amp;l=it">residenti 2017 e 2018</a>, <a href="https://demo.istat.it/app/?i=POS&amp;l=it">residenti dal 2019</a> e <a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/">prezzi al consumo</a></p>
+                <p><a download="comuni-2017-2025.csv" hidden>Scarica la serie storica (CSV)</a></p>
+              </div>
+            </details>
+          </article>
+        </li>
+      </ol>
+      <section class="related-questions" aria-labelledby="related-title">
+        <h2 class="eyebrow" id="related-title"><span></span> Dove andare adesso</h2>
+        <p class="next-chapter"><a href="/regioni">E nelle regioni? Quali territori versano più di quanto ricevono? →</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <details class="footer-fold"><summary>Tutte le pagine</summary><nav class="footer-pages" aria-label="Tutte le pagine">
+        <div class="footer-group"><p>Lo Stato</p>
+          <a href="/#conti">I conti<span>Le entrate bastano per le spese?</span></a>
+          <a href="/previsto-e-speso">Previsto e speso<span>Quanto è stato pagato dell’autorizzato?</span></a>
+          <a href="/debito-pubblico">Debito pubblico<span>Quanto debito abbiamo e chi lo possiede?</span></a>
+          <a href="/risparmio-e-debito">Risparmio e debito<span>Nei paesi con più debito pubblico si risparmia di più?</span></a>
+          <a href="/pensioni">Pensioni<span>Quanto pesano le pensioni?</span></a>
+          <a href="/lavoro">Lavoro<span>Quante persone lavorano in Italia?</span></a></div>
+        <div class="footer-group"><p>Dove ti collochi?</p>
+          <a href="/le-mie-tasse">Le mie tasse<span>Quanto pesa l’IRPEF sui redditi dichiarati?</span></a>
+          <a href="/viaggio-di-un-euro">Il viaggio di un euro<span>Quanto resta nel carrello da 100 euro di costo del lavoro?</span></a>
+          <a href="/redditi">Redditi<span>Come si distribuiscono i redditi dichiarati?</span></a>
+          <a href="/ricchezza">Ricchezza<span>Quanto possiede una famiglia italiana?</span></a>
+          <a href="/risparmi">Risparmi<span>Quanti soldi hanno in banca le famiglie italiane?</span></a>
+          <a href="/comuni" aria-current="page">Comuni<span>Quanto spende il mio comune?</span></a>
+          <a href="/disuguaglianza">Disuguaglianza<span>Quanto distano i redditi alti da quelli bassi?</span></a></div>
+        <div class="footer-group"><p>E rispetto agli altri?</p>
+          <a href="/regioni">Regioni<span>Quali territori versano più di quanto ricevono?</span></a>
+          <a href="/europa">Europa<span>La spesa pubblica italiana è più alta che negli altri paesi UE?</span></a>
+          <a href="/crescita">Crescita<span>Cresciamo quanto gli altri?</span></a>
+          <a href="/pressione-fiscale">Pressione fiscale<span>Quanto pesano tasse e contributi sul PIL?</span></a></div>
+      </nav></details>
+      <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <p>Pagamenti dei comuni da SIOPE, MEF-RGS e Banca d’Italia. File del 19 dicembre 2026, licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>. Residenti al 1° gennaio e prezzi al consumo da ISTAT. Quote, importi per residente, mediana e rivalutazioni sono calcoli del portale.</p>
+      <a href="/vocabolario">Vocabolario</a>
+      <a href="/catalogo">Fonti dei dati</a>
+      <a href="/catalogo#atlante">Atlante dei sistemi</a>
+      <a href="/catalogo#copertura">Che cosa misurano i dati</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/note-legali">Note legali</a>
+      <a class="footer-repo" href="https://github.com/freddy-jay/come-siamo-messi" target="_blank" rel="noreferrer">Codice su GitHub ↗</a>
+      <a href="https://www.siope.it/" target="_blank" rel="noreferrer">Dati aperti SIOPE ↗</a>
+    </footer>
+
+    <!-- Prova locale. Nessun avvio di app.js, nessuna richiesta di dati comunali. -->
+    <script type="module">
+      import { bindThemeSwitch, onThemeChange, renderThemeSwitch } from "/app/theme-switch.js";
+      import { setNavGroup } from "/app/nav.js";
+      import { bindReveals } from "/reveal.js";
+      import { dotStrip } from "/answer-bars.js";
+      import { pairBarsClass } from "/scale-bars.js";
+      import { moneyAxis, normalizeSearch, numberFormatter } from "/app/format.js";
+      import { numberFormat } from "/text.js";
+      import { serializeCsv } from "/csv.js";
+      import { createAppContext } from "/context.js";
+      import { echartsReady } from "/echarts.js";
+      import { renderEchartsTimeLine, mountEuroSwitch } from "/app/charts.js";
+      import { inflationFactor } from "/app/inflation.js";
+
+      const one = selector => document.querySelector(selector);
+      const all = selector => [...document.querySelectorAll(selector)];
+      const euros = value => numberFormatter.format(Math.round(value)) + " €";
+      const cents = numberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Intestazione già scritta come nel sito. La voce Comuni esiste solo nella prova.
+      one("[data-theme-status]").remove();
+      for (const place of ["header", "panel"]) one(".theme-switch-" + place).outerHTML = renderThemeSwitch(place);
+      bindThemeSwitch();
+      bindReveals(document);
+      one(".footer-fold").open = matchMedia("(min-width: 768px)").matches;
+      const menu = one("#primary-nav");
+      const toggle = one(".nav-toggle");
+      const groups = all(".nav-group-toggle");
+      function showMenu(open) {
+        menu.classList.toggle("open", open);
+        document.documentElement.classList.toggle("nav-locked", open);
+        one(".site-header").classList.toggle("menu-open", open);
+        one("main").inert = one("footer").inert = open;
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Chiudi il menu" : "Apri il menu");
+        for (const group of groups) setNavGroup(group, open && group.classList.contains("is-current"));
+      }
+      toggle.onclick = () => showMenu(!menu.classList.contains("open"));
+      for (const group of groups) group.onclick = () => {
+        const open = group.getAttribute("aria-expanded") !== "true";
+        if (!menu.classList.contains("open")) groups.forEach(button => setNavGroup(button, false));
+        setNavGroup(group, open);
+      };
+      document.addEventListener("click", event => {
+        if (!event.target.closest("#primary-nav, .nav-toggle") || event.target.closest("#primary-nav a")) showMenu(false);
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        const open = one('.nav-group-toggle[aria-expanded="true"]');
+        if (menu.classList.contains("open")) toggle.focus();
+        else if (open) open.focus();
+        showMenu(false);
+      });
+      matchMedia("(min-width: 992px)").addEventListener("change", () => showMenu(false));
+
+      function download(section, head, rows) {
+        const link = one(section + " a[download]");
+        const csv = serializeCsv({ filename: link.download, head, rows });
+        link.href = "data:text/csv;charset=utf-8," + encodeURIComponent("\ufeff" + csv);
+        link.hidden = false;
+      }
+      const mix = all("#mix tbody tr");
+      const total = mix.reduce((sum, row) => sum + Number(row.dataset.euros), 0);
+      download("#comuni", ["Voce", "Euro 2025", "Euro ogni 100"], mix.map(row => {
+        const amount = Number(row.dataset.euros);
+        return [row.cells[0].textContent, amount, 100 * amount / total];
+      }));
+
+      // Due scontrini statici. La mediana è un riferimento statistico e non ha voci proprie.
+      const places = [one("#scontrino .receipt"), one("#cilavegna").content.querySelector(".receipt")];
+      const search = one("#cerca");
+      const median = 1452;
+      function choose(place) {
+        const receipt = place ?? places[0];
+        const { town, residents, total } = receipt.dataset;
+        const subject = place ? town : "Comune mediano";
+        const peer = place ? "Comune mediano (quello di mezzo)" : "Italia · tutti i residenti";
+        const amount = place ? Number(total) / Number(residents) : median;
+        const reference = place ? median : 1514;
+        const bars = one("#confronto .scale-bars");
+        const widths = dotStrip(amount, reference, 2500);
+        bars.className = pairBarsClass(amount, reference);
+        bars.toggleAttribute("data-median", !place);
+        bars.setAttribute("aria-label", subject + " e " + peer + ", euro per residente nel 2025");
+        one("#soggetto").textContent = (place ? town : "Il comune mediano (quello di mezzo)") + " nel 2025 ha pagato per residente";
+        one("#importo").textContent = euros(amount);
+        const names = [subject, peer];
+        const amounts = [amount, reference];
+        for (const [i, bar] of all("#confronto .scale-bar").entries()) {
+          bar.querySelector(".scale-bar-name").textContent = names[i];
+          bar.querySelector(".scale-bar-value").textContent = euros(amounts[i]);
+          bar.querySelector(".scale-bar-fill").style.width = (i ? widths.reference : widths.gapStart) + "%";
+          const row = one("#pair tbody").rows[i];
+          row.cells[0].textContent = names[i];
+          row.cells[1].textContent = numberFormatter.format(Math.round(amounts[i]));
+        }
+        one(".scale-bar-gap").style.width = widths.gap + "%";
+        one(".scale-bar-note span").style.width = widths.gapStart + "%";
+        one(".scale-bar-note b").textContent = euros(Math.abs(amount - reference)) +
+          (amount < reference ? " in meno " : " in più ") + (place ? "della mediana" : "del dato italiano");
+        download("#confronto", ["Riferimento", "Euro per residente 2025"], names.map((name, i) => [name, amounts[i]]));
+
+        if (one("#scontrino .receipt") !== receipt) {
+          receipt.querySelectorAll("details").forEach(row => row.open = false);
+          one("#scontrino").replaceChildren(receipt);
+        }
+        const rome = town === "Roma";
+        one("#voce").textContent = "A " + town + (place ? "" : ", per esempio,") +
+          " la voce più alta nel 2025 " + (rome ? "è la raccolta dei rifiuti" : "riguarda gli stipendi del personale di ruolo");
+        one("#prima").textContent = receipt.querySelector(".is-answer b").textContent + " per residente";
+        const top = rome ? "Per la raccolta dei rifiuti Roma ha pagato 947 milioni di euro" :
+          "Per gli stipendi del personale di ruolo Cilavegna ha pagato 645.320,78 euro";
+        one("#riparto").textContent = top + " su un totale di " + cents.format(Number(total)) +
+          " euro. Il portale divide ogni voce per i " + numberFormatter.format(Number(residents)) + " residenti al 1° gennaio 2025 (ISTAT).";
+        one("#voci a[download]").download = town.toLowerCase() + "-2025.csv";
+        const rows = all("#scontrino li").map(row => {
+          const [code, label] = row.querySelectorAll(".unit-key span");
+          const value = Number(row.dataset.euros);
+          return [town, code?.textContent ?? null, label?.textContent ?? "Tutte le altre voci insieme", value, value / Number(residents)];
+        });
+        rows.push([town, null, "Totale", Number(total), Number(total) / Number(residents)]);
+        download("#voci", ["Comune", "Codice", "Voce", "Euro 2025", "Euro per residente"], rows);
+      }
+      function findPlace() {
+        const query = normalizeSearch(search.value.trim());
+        const match = places.find(place => {
+          const name = normalizeSearch(place.dataset.town);
+          const option = all("#elenco option").find(item => item.value.startsWith(place.dataset.town));
+          return query === name || query === normalizeSearch(option.value);
+        });
+        const partial = all("#elenco option").some(item => normalizeSearch(item.value).includes(query));
+        one("#esito").textContent = match || partial ? "" : "Comune non disponibile nella prova. Scegli Roma o Cilavegna.";
+        if (!query || match) choose(match);
+      }
+      search.addEventListener("input", findPlace);
+      search.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          search.value = "";
+          findPlace();
+        }
+      });
+      findPlace();
+
+      // Una sola scala per i due perimetri. Il disegno iniziale usa la serie indicata nella consegna.
+      const months = all("#monthly tbody tr");
+      download("#mesi", ["Mese 2025", "Tutti i titoli (euro)", "Titoli 1 e 2 (euro)"],
+        months.map(row => [row.cells[0].textContent, Number(row.dataset.all), Number(row.dataset.core)]));
+      for (const button of all("[data-scope]")) button.onclick = () => {
+        for (const other of all("[data-scope]")) {
+          other.classList.toggle("active", other === button);
+          other.setAttribute("aria-pressed", String(other === button));
+        }
+        const scope = button.dataset.scope;
+        const amounts = months.map(row => Number(row.dataset[scope]) / 1e9);
+        one("#picco").textContent = cents.format(Math.max(...amounts)) + " miliardi di euro";
+        one("#perimetro").textContent = scope === "all" ? "Italia · miliardi di euro, inclusi i rimborsi dei prestiti"
+          : "Italia · miliardi di euro per gestione e investimenti";
+        for (const [i, cell] of all(".is-monthly li").entries()) {
+          cell.style.height = (amounts[i] / 20) * 100 + "%";
+          cell.querySelector("b").textContent = cents.format(amounts[i]);
+        }
+      };
+
+      // L'indice NIC è quello già presente nel sito. L'SVG statico resta leggibile anche senza JS.
+      const ctx = createAppContext(document);
+      const chart = one("#serie");
+      const [library, prices] = await Promise.all([echartsReady(), fetch("/data/inflation.json").then(response => response.json())]);
+      ctx.state.inflationIndex = prices.index;
+      ctx.state.inflationBaseYear = 2025;
+      const ratio = numberFormat("it-IT", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+      const history = all("#annual tbody tr").map(row => ({
+        year: Number(row.cells[0].textContent), paid: Number(row.dataset.euros), residents: Number(row.dataset.residents)
+      }));
+      download("#storia", ["Anno", "Euro", "Residenti al 1 gennaio", "Euro per residente", "Euro 2025 per residente"],
+        history.map(({ year, paid, residents }) => [year, paid, residents, paid / residents, paid / residents * prices.index[2025] / prices.index[year]]));
+      if (library) {
+        chart.replaceChildren();
+        const selection = { year: 2025 };
+        function draw() {
+          const real = ctx.state.valueMode === "real";
+          const points = history.map(({ year, paid, residents }) => ({ year, value: paid / residents * inflationFactor(ctx, year) }));
+          const basis = real ? "prezzi del 2025" : "prezzi di ciascun anno";
+          one("#unita").textContent = real ? "Gestione e investimenti · euro del 2025 per residente" : "Gestione e investimenti · euro per residente";
+          one("#variazione").textContent = "Dal 2017 al 2025, " + (real ? "al netto dell’inflazione" : "senza correggere per l’inflazione") +
+            ", i pagamenti dei comuni italiani per residente sono aumentati di";
+          one("#differenza").textContent = euros(points.at(-1).value - points[0].value);
+          mountEuroSwitch(one("#valori"), { kind: "euro", checked: real, onChange: checked => {
+            ctx.state.valueMode = checked ? "real" : "nominal";
+            draw();
+          } });
+          const axis = moneyAxis(points.map(point => point.value));
+          renderEchartsTimeLine(ctx, chart, points, selection.year, {
+            ariaTitle: "Pagamenti dei comuni italiani per residente, " + basis,
+            zeroBased: true, money: true,
+            axis: { ...axis, value: value => numberFormatter.format(Math.trunc(value)) },
+            formatValue: value => ratio.format(value) + " €",
+            onSelectYear: year => { selection.year = year; draw(); }
+          });
+        }
+        draw();
+        onThemeChange(draw);
+        new ResizeObserver(() => library.getInstanceByDom(chart)?.resize()).observe(chart);
+      }
+    </script>
+  </body>
+</html>
