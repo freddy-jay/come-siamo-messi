@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1200">
+    <title>Come siamo messi?</title>
+    <link rel="stylesheet" href="../../../public/vendor/tokens-italia.css">
+    <link rel="stylesheet" href="../../../public/styles.css">
+    <style>
+      /* The site's /fonts URLs start at the web root. These also work over file://. */
+      @font-face {
+        font-family: "Titillium Web";
+        font-weight: 600;
+        src: url("../../../public/fonts/titillium-web-latin-600.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Titillium Web";
+        font-weight: 700;
+        src: url("../../../public/fonts/titillium-web-latin-700.woff2") format("woff2");
+      }
+
+      body {
+        --inset: 76px;
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        background: var(--surface-dark);
+        color: var(--on-dark);
+        font: 600 38px/1 var(--font-sans);
+        font-synthesis: none;
+        letter-spacing: var(--tracking-short);
+      }
+
+      /* Extend the tricolour already painted by styles.css. */
+      body::before { height: 12px; }
+
+      header {
+        height: 370px;
+        padding: 62px var(--inset) 8px;
+        display: flex;
+        flex-direction: column;
+      }
+      .masthead {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      img { border-radius: 12px; }
+      #period {
+        margin-left: auto;
+        font-size: 34px;
+        font-weight: 600;
+        color: var(--on-dark-soft);
+      }
+
+      h1, #amount, #unit, .label { text-box: trim-both cap alphabetic; }
+      h1 {
+        margin: auto 0;
+        font: 700 90px/1.03 var(--font-sans);
+        letter-spacing: var(--tracking-tight);
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+
+      main {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        height: 260px;
+        padding: 0 var(--inset) 44px;
+        background: var(--card);
+        color: var(--ink);
+        line-height: 1.05;
+        letter-spacing: var(--tracking-tight);
+        font-variant-numeric: tabular-nums;
+      }
+      #amount {
+        font-weight: 700;
+        font-size: 150px;
+        color: var(--primary);
+        white-space: nowrap;
+      }
+      #unit { font-size: 64px; text-wrap: balance; }
+      #amount:empty, #unit:empty { display: none; }
+
+      /* Solid length is the share. Keep the rest distinct at 300 px wide. */
+      main.share { padding-bottom: 108px; }
+      .share #amount { font-size: 128px; }
+      .share::after {
+        content: "";
+        position: absolute;
+        inset: auto var(--inset) 80px;
+        height: 22px;
+        background:
+          linear-gradient(to right, var(--primary) var(--share), transparent var(--share)),
+          repeating-linear-gradient(135deg, var(--line) 0 4px, var(--paper) 4px 11px);
+      }
+
+      /* A named comparison precedes the answer, both on the same baseline. */
+      main.pair { gap: 94px; padding-bottom: 60px; }
+      .pair #amount, .pair #unit { font-size: 100px; font-weight: 700; }
+      .pair #unit { order: -1; }
+      .label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--ink-secondary);
+        font-size: 42px;
+        font-weight: 600;
+        letter-spacing: var(--tracking-short);
+      }
+
+      [data-variant="text"] h1 { font-size: 110px; }
+      [data-variant="text"] #unit {
+        color: var(--primary);
+        font-weight: 700;
+      }
+      [data-variant="text"]:has(#unit:empty) header { height: 100%; }
+      [data-variant="text"] main:has(#unit:empty) { display: none; }
+      [data-variant="brand"] header {
+        flex-direction: row;
+        align-items: center;
+        gap: 50px;
+        padding-top: 96px;
+      }
+      [data-variant="brand"] .masthead { display: contents; }
+      [data-variant="brand"] img { flex: none; width: 218px; height: 218px; border-radius: 42px; }
+      [data-variant="brand"] #domain { position: absolute; bottom: 76px; left: var(--inset); }
+      [data-variant="brand"] #period { display: none; }
+      [data-variant="brand"] h1 { font-size: 126px; line-height: 1; }
+      [data-variant="brand"] main {
+        height: 138px;
+        padding-bottom: 22px;
+        background: var(--surface-dark);
+        color: var(--on-dark-accent);
+      }
+      [data-variant="brand"] #unit { font-size: 56px; }
+
+      /* One smaller setting for longer copy, with no truncation of figures or units. */
+      h1.compact { font-size: 68px; }
+      [data-variant="figure"] main.compact #amount { font-size: 100px; }
+      main.compact #unit { font-size: 48px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="masthead">
+        <img src="../../../public/logo.png" alt="" width="62" height="62">
+        <span id="domain">comesiamomessi.it</span>
+        <span id="period"></span>
+      </div>
+      <h1></h1>
+    </header>
+    <main>
+      <div id="amount"></div>
+      <div id="unit"></div>
+    </main>
+    <script type="module">
+      const params = new URLSearchParams(location.search);
+      const lang = params.get("lang") === "en" ? "en" : "it";
+      const requested = params.get("variant");
+      const variant = requested === "brand" || requested === "text" || requested === "figure"
+        ? requested
+        : params.has("figure") ? "figure" : "brand";
+      const question = document.querySelector("h1");
+      const answer = document.querySelector("main");
+      const amount = document.getElementById("amount");
+      const unit = document.getElementById("unit");
+
+      document.documentElement.lang = lang;
+      document.body.dataset.variant = variant;
+      question.textContent = params.get("q") || (lang === "it" ? document.title : "How are we doing?");
+
+      // Only a percentage or an explicit euro amount per €100 has a scale here.
+      function shareOfHundred(value, basis) {
+        const percent = lang === "it" ? /^(\d+(?:,\d+)?)%$/ : /^(\d+(?:\.\d+)?)%$/;
+        const euros = lang === "it" ? /^(\d+(?:,\d+)?)\s*€$/ : /^€(\d+(?:\.\d+)?)$/;
+        const perHundred = lang === "it" ? /^ogni\s+100\s*€(?=\s|$)/ : /^per\s+€100(?=\s|$)/;
+        const match = percent.exec(value) || (perHundred.test(basis) && euros.exec(value));
+        if (!match) return;
+        const number = Number(match[1].replace(",", "."));
+        if (number <= 100) return number;
+      }
+
+      function labelledValue(element, label, value) {
+        const caption = document.createElement("span");
+        caption.className = "label";
+        caption.textContent = label;
+        element.append(caption, value);
+      }
+
+      if (variant === "figure") {
+        const figure = (params.get("figure") || "").split("\n");
+        const lines = (params.get("unit") || "").split("\n");
+        if (lines.length > 1) document.getElementById("period").textContent = lines.pop();
+        if (figure.length === 2 && lines.length === 2) {
+          answer.classList.add("pair");
+          labelledValue(amount, ...figure);
+          labelledValue(unit, ...lines);
+        } else {
+          amount.textContent = figure.join(" ");
+          unit.textContent = lines.join(" ");
+          const share = shareOfHundred(amount.textContent, unit.textContent);
+          if (share !== undefined) {
+            answer.style.setProperty("--share", share + "%");
+            answer.classList.add("share");
+          }
+        }
+      } else {
+        const subtitle = lang === "it"
+          ? "I conti dell’Italia spiegati con i dati ufficiali"
+          : "Italy’s public accounts explained with official data";
+        unit.textContent = params.get("unit") || (variant === "brand" ? subtitle : "");
+      }
+
+      await document.fonts.ready;
+      if (question.offsetHeight > 220) question.classList.add("compact");
+      if (answer.scrollWidth > answer.clientWidth || unit.offsetHeight > (variant === "brand" ? 80 : 130)) {
+        answer.classList.add("compact");
+      }
+    </script>
+  </body>
+</html>
