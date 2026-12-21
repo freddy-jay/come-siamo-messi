@@ -81,6 +81,15 @@
       .line-preview div { display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
       .line-preview svg { height: 100%; width: 100%; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 25%; border-bottom: 1px solid var(--axis-line); }
       .line-preview p { grid-column: 2; margin: 0; }
+      /* Domanda 6: la classifica di tutti i comuni. Cifre lunghe e una mediana vicina allo zero. */
+      #tutti .rank-bars { --rank-name: 8rem; --rank-value: 5.25rem; }
+      @media (min-width: 768px) { #tutti .rank-bars { --rank-name: 13rem; } }
+      #tutti .rank-bar-name small { display: block; color: var(--ink-secondary); font-size: 12px; font-weight: 400; }
+      #tutti .rank-bars-guide.is-start b { right: auto; left: calc(100% + 4px); }
+      #tutti .rank-bar.is-gap { min-height: 16px; color: var(--ink-secondary); }
+      #tutti .class-place { max-width: none; }
+      #tutti .field-box { margin: 4px 0 8px; }
+      #tutti td, #tutti th { font-variant-numeric: tabular-nums; }
     </style>
   </head>
   <body>
@@ -147,7 +156,7 @@
           <div class="reading-links"><a data-tool href="#confronto">Cerca il tuo comune<span aria-hidden="true">↓</span></a></div>
         </div>
         <article class="analysis-card thread-card" aria-labelledby="destinazioni">
-          <p class="thread-question">Domanda 1 di 5</p>
+          <p class="thread-question">Domanda 1 di 6</p>
           <h2 id="destinazioni">Per che cosa pagano i comuni?</h2>
           <div class="chart-panel">
             <p class="unit-key">Ogni 100 euro pagati in Italia nel 2025</p>
@@ -208,7 +217,7 @@
 
       <ol class="question-thread" start="2">
         <li class="thread-step" id="confronto">
-          <p class="thread-question">Domanda 2 di 5</p>
+          <p class="thread-question">Domanda 2 di 6</p>
           <h2 id="confronto-title">E il tuo comune?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="confronto-title">
             <div class="step-intro has-field">
@@ -222,16 +231,16 @@
               </label>
               <datalist id="elenco"><option value="Roma (RM)"></option><option value="Cilavegna (PV)"></option></datalist>
               <div class="playground-answer" aria-live="polite">
-                <div><span id="soggetto">Il comune mediano (quello di mezzo) nel 2025 ha pagato per residente</span><b id="importo">1.452 €</b></div>
+                <div><span id="soggetto">Il comune mediano (quello di mezzo) nel 2025 ha pagato per residente</span><b id="importo">1.449 €</b></div>
               </div>
             </div>
             <div class="step-visual">
               <div class="chart-panel">
                 <ol class="scale-bars is-pair is-below" data-median data-reveal aria-label="Euro per residente nel 2025. Comune mediano e Italia a confronto.">
                   <li class="scale-bar is-answer">
-                    <p class="scale-bar-head"><span class="scale-bar-name">Comune mediano</span><span class="scale-bar-value">1.452 €</span></p>
-                    <span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:58.1%"></span><span class="scale-bar-gap" style="width:2.5%"></span></span>
-                    <p class="scale-bar-note"><span style="width:58.1%"></span><b>63 € in meno del dato italiano</b></p>
+                    <p class="scale-bar-head"><span class="scale-bar-name">Comune mediano</span><span class="scale-bar-value">1.449 €</span></p>
+                    <span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:58%"></span><span class="scale-bar-gap" style="width:2.6%"></span></span>
+                    <p class="scale-bar-note"><span style="width:58%"></span><b>66 € in meno del dato italiano</b></p>
                   </li>
                   <li class="scale-bar">
                     <p class="scale-bar-head"><span class="scale-bar-name">Italia · tutti i residenti</span><span class="scale-bar-value">1.515 €</span></p>
@@ -253,7 +262,7 @@
                   <table id="pair">
                     <caption>Confronto 2025 · calcolo del portale</caption>
                     <thead><tr><th scope="col">Riferimento</th><th scope="col">€ per residente</th></tr></thead>
-                    <tbody><tr><th scope="row">Comune mediano</th><td>1.452</td></tr><tr><th scope="row">Italia</th><td>1.515</td></tr></tbody>
+                    <tbody><tr><th scope="row">Comune mediano</th><td>1.449</td></tr><tr><th scope="row">Italia</th><td>1.515</td></tr></tbody>
                   </table>
                 </div>
                 <p><a href="https://www.siope.it/">Pagamenti SIOPE</a> · <a href="https://demo.istat.it/app/?i=POS&amp;a=2025&amp;l=it">Residenti ISTAT</a></p>
@@ -264,7 +273,7 @@
         </li>
 
         <li class="thread-step" id="voci">
-          <p class="thread-question">Domanda 3 di 5</p>
+          <p class="thread-question">Domanda 3 di 6</p>
           <h2 id="voci-title">Dove vanno i soldi del tuo comune?</h2>
           <article class="analysis-card step-card" aria-labelledby="voci-title">
             <div class="playground-answer" aria-live="polite">
@@ -517,7 +526,7 @@
         </li>
 
         <li class="thread-step" id="mesi">
-          <p class="thread-question">Domanda 4 di 5</p>
+          <p class="thread-question">Domanda 4 di 6</p>
           <h2 id="mesi-title">Quando pagano i comuni italiani?</h2>
           <article class="analysis-card step-card" aria-labelledby="mesi-title">
             <div class="playground-answer" aria-live="polite">
@@ -586,7 +595,7 @@
         </li>
 
         <li class="thread-step" id="storia">
-          <p class="thread-question">Domanda 5 di 5</p>
+          <p class="thread-question">Domanda 5 di 6</p>
           <h2 id="storia-title">È sempre stato così?</h2>
           <article class="analysis-card step-card" aria-labelledby="storia-title">
             <div class="playground-answer" aria-live="polite">
@@ -631,6 +640,47 @@
                 </div>
                 <p><a href="https://www.siope.it/">SIOPE, pagamenti annuali</a> · ISTAT, <a href="https://demo.istat.it/app/?i=RIC&amp;l=it">residenti 2017 e 2018</a>, <a href="https://demo.istat.it/app/?i=POS&amp;l=it">residenti dal 2019</a> e <a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/">prezzi al consumo</a></p>
                 <p><a download="comuni-2017-2025.csv" hidden>Scarica la serie storica (CSV)</a></p>
+              </div>
+            </details>
+          </article>
+        <li class="thread-step" id="tutti">
+          <p class="thread-question">Domanda 6 di 6</p>
+          <h2 id="tutti-title">E rispetto a tutti gli altri comuni?</h2>
+          <article class="analysis-card step-card" aria-labelledby="tutti-title">
+            <div class="playground-answer" aria-live="polite">
+              <div><span id="posto-testo"></span><b id="posto"></b></div>
+            </div>
+            <div class="view-switch" role="group" aria-label="Come confrontare i comuni">
+              <button type="button" class="active" data-measure="per" aria-pressed="true">Per residente</button>
+              <button type="button" data-measure="abs" aria-pressed="false">In totale</button>
+            </div>
+            <div class="step-visual" id="tutti-disegno" aria-busy="true">
+              <div id="posizione"></div>
+              <p class="unit-key" id="classifica-unita"></p>
+              <div class="rank-bars has-reference" data-reveal>
+                <div class="rank-bars-body">
+                  <div class="rank-bars-guide" aria-hidden="true"><span id="mediana-linea"><b id="mediana-etichetta"></b></span></div>
+                  <ol class="rank-bars-list" id="classifica"></ol>
+                </div>
+              </div>
+            </div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <p>Ogni comune ha pagato nel 2025 la somma dei titoli 1 e 2 di SIOPE (gestione e investimenti). «Per residente» divide quella somma per i residenti ISTAT al 1° gennaio 2025: è un calcolo del portale. Il posto conta dal valore più alto. Nei comuni con pochi residenti basta una spesa grande in un anno per un valore per residente molto alto.</p>
+                <label class="field-box" for="filtro">
+                  <span id="filtro-label">Cerca nella tabella</span>
+                  <input id="filtro" type="search" autocomplete="off" placeholder="Nome del comune o sigla della provincia" aria-labelledby="filtro-label">
+                </label>
+                <div class="card-table">
+                  <table id="tabella-comuni">
+                    <caption id="tabella-titolo"></caption>
+                    <thead><tr><th scope="col">Posto</th><th scope="col">Comune</th><th scope="col">Residenti</th><th scope="col">€ per residente</th><th scope="col">€ pagati</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p><a href="https://www.siope.it/documenti/siope2/open/last/SIOPE_USCITE.2025.zip">SIOPE, uscite 2025</a> · <a href="https://demo.istat.it/app/?i=POS&amp;a=2025&amp;l=it">Residenti ISTAT al 1° gennaio 2025</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/">Codici dei comuni ISTAT</a></p>
+                <p><a download="comuni-2025-tutti.csv" hidden>Scarica tutti i 7.896 comuni (CSV)</a></p>
               </div>
             </details>
           </article>
@@ -749,7 +799,7 @@
       // Due scontrini statici. La mediana è un riferimento statistico e non ha voci proprie.
       const places = [one("#scontrino .receipt"), one("#cilavegna").content.querySelector(".receipt")];
       const search = one("#cerca");
-      const median = 1452;
+      const median = 1449;
       function choose(place) {
         const receipt = place ?? places[0];
         const { town, residents, total } = receipt.dataset;
@@ -764,6 +814,8 @@
         bars.setAttribute("aria-label", subject + " e " + peer + ", euro per residente nel 2025");
         one("#soggetto").textContent = (place ? town : "Il comune mediano (quello di mezzo)") + " nel 2025 ha pagato per residente";
         one("#importo").textContent = euros(amount);
+        document.documentElement.dataset.comune = town;
+        document.dispatchEvent(new CustomEvent("comune"));
         const names = [subject, peer];
         const amounts = [amount, reference];
         for (const [i, bar] of all("#confronto .scale-bar").entries()) {
@@ -881,6 +933,128 @@
         onThemeChange(draw);
         new ResizeObserver(() => library.getInstanceByDom(chart)?.resize()).observe(chart);
       }
+    </script>
+
+    <script type="module">
+      // Domanda 6: tutti i comuni, per residente o in totale. Segue il comune scelto nella domanda 2;
+      // senza scelta mostra Roma come esempio, come lo scontrino.
+      import { numberFormatter } from "/app/format.js";
+      import { numberFormat, escapeHtml } from "/text.js";
+      import { serializeCsv } from "/csv.js";
+      import { rankBars } from "/rank-bars.js";
+      const one = selector => document.querySelector(selector);
+      const all = selector => [...document.querySelectorAll(selector)];
+      const two = numberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const tenth = numberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const data = await fetch("/comuni-2025.json").then(response => response.json());
+      const places = data.rows.map(([istat, name, code, residents, paid]) => ({ istat, name, code, residents, paid, per: paid / residents }));
+      const count = places.length;
+      const sorted = { per: [...places].sort((a, b) => b.per - a.per), abs: [...places].sort((a, b) => b.paid - a.paid) };
+      const value = (place, measure) => measure === "per" ? place.per : place.paid;
+      const median = measure => {
+        const values = sorted[measure].map(place => value(place, measure)).sort((a, b) => a - b);
+        return (values[(count - 1) >> 1] + values[count >> 1]) / 2;
+      };
+      const medians = { per: median("per"), abs: median("abs") };
+      function money(amount, measure) {
+        if (measure === "per") return numberFormatter.format(Math.round(amount)) + "\u00a0€";
+        if (amount >= 1e9) return two.format(amount / 1e9) + "\u00a0mld\u00a0€";
+        if (amount >= 1e6) return tenth.format(amount / 1e6) + "\u00a0mln\u00a0€";
+        return numberFormatter.format(Math.round(amount)) + "\u00a0€";
+      }
+      const people = n => numberFormatter.format(n) + (n === 1 ? " residente" : " residenti");
+      const share = n => {
+        // Mai «0,0» né «100,0» quando non è vero: zero vuol dire nessuno, cento vuol dire tutti.
+        const part = 100 * n / count;
+        if (n === 0) return "0";
+        if (n === count) return "100";
+        if (part < 0.05) return "meno di 0,1";
+        if (part > 99.95) return "più di 99,9";
+        return tenth.format(part);
+      };
+      let measure = "per";
+
+      function draw() {
+        const town = document.documentElement.dataset.comune ?? "Roma";
+        const example = !document.querySelector("#cerca").value.trim();
+        const subject = places.find(place => place.name === town) ?? places.find(place => place.name === "Roma");
+        const list = sorted[measure];
+        const v = value(subject, measure);
+        const higher = list.filter(place => value(place, measure) > v).length;
+        const lower = list.filter(place => value(place, measure) < v).length;
+        const rank = higher + 1;
+        const what = measure === "per" ? "per residente" : "in totale";
+        one("#posto-testo").textContent = subject.name + (example ? ", per esempio," : "") + " nel 2025 ha pagato " + what +
+          " " + money(v, measure) + ". Posto fra i " + numberFormatter.format(count) + " comuni, dal più alto:";
+        one("#posto").textContent = numberFormatter.format(rank) + "º su " + numberFormatter.format(count);
+
+        // La posizione: tutti i comuni in ordine, dal valore più basso al più alto.
+        const below = 100 * lower / count, inside = 100 * (count - lower - higher) / count, above = 100 * higher / count;
+        const at = below + inside / 2, left = at < 50;
+        const mark = left ? `<span style="width:${at}%"></span><b>${escapeHtml(subject.name)}</b>` : `<b>${escapeHtml(subject.name)}</b><span style="width:${100 - at}%"></span>`;
+        one("#posizione").innerHTML = `<p class="class-place-title">I ${numberFormatter.format(count)} comuni in ordine, dal pagamento ${what} più basso al più alto</p>
+<div class="class-place" role="img" aria-label="${escapeHtml(`I ${count} comuni in ordine di pagamento ${what}: ${subject.name} ha pagato più di ${lower} comuni e meno di ${higher}.`)}">
+<span class="class-place-bar" aria-hidden="true"><span class="class-place-below" style="width:${below}%"></span><span class="class-place-in" style="width:${inside}%"></span><span class="class-place-above" style="width:${above}%"></span></span>
+<p class="class-place-mark${left ? " is-start" : " is-end"}" aria-hidden="true">${mark}</p>
+</div>
+<ul class="crowd-key is-place">
+<li class="class-place-below"><i></i><b>${share(lower)}</b><span>comuni su 100 hanno pagato meno</span></li>
+<li class="class-place-in is-answer"><i></i><b>${share(count - lower - higher)}</b><span>${escapeHtml(subject.name)}</span></li>
+<li class="class-place-above"><i></i><b>${share(higher)}</b><span>comuni su 100 hanno pagato di più</span></li>
+</ul>`;
+
+        // I dieci più alti, e il comune scelto se non è fra loro.
+        const top = list.slice(0, 10);
+        const rows = top.map((place, i) => ({ place, rank: i + 1 }));
+        if (rank > 10) rows.push(null, { place: subject, rank });
+        const shown = rows.filter(Boolean);
+        const bars = rankBars(shown.map(row => value(row.place, measure)), medians[measure]);
+        let k = 0;
+        one("#classifica").innerHTML = rows.map(row => {
+          if (!row) return `<li class="rank-bar is-gap" aria-hidden="true"><span class="rank-bar-name">…</span></li>`;
+          const bar = bars.rows[k++];
+          const answer = row.place === subject;
+          return `<li class="rank-bar${answer ? " is-answer" : ""}"><span class="rank-bar-name">${numberFormatter.format(row.rank)}º ${escapeHtml(row.place.name)} (${row.place.code})<small>${people(row.place.residents)}</small></span><span class="rank-bar-track" aria-hidden="true"><span style="width:${bar.offset}%"></span><span class="rank-bar-fill" style="width:${bar.width}%"></span></span><span class="rank-bar-value">${money(value(row.place, measure), measure)}</span></li>`;
+        }).join("");
+        one("#classifica").setAttribute("aria-label", "I 10 comuni con il pagamento " + what + " più alto nel 2025" + (rank > 10 ? ", poi " + subject.name + " al posto " + rank : "") + ", su una scala che parte da zero; la linea tratteggiata è il comune mediano");
+        const line = one("#mediana-linea");
+        line.style.width = bars.reference + "%";
+        one(".rank-bars-guide").classList.toggle("is-start", bars.reference < 50);
+        one("#mediana-etichetta").textContent = "Comune mediano " + money(medians[measure], measure);
+        one("#classifica-unita").textContent = "I 10 comuni più alti · " + (measure === "per" ? "euro per residente" : "euro pagati") + ", 2025";
+        one("#tutti-disegno").removeAttribute("aria-busy");
+        table();
+      }
+
+      function table() {
+        const query = one("#filtro").value.trim().toLowerCase();
+        const list = sorted[measure].map((place, i) => ({ place, rank: i + 1 }));
+        const found = query ? list.filter(({ place }) => place.name.toLowerCase().includes(query) || place.code.toLowerCase() === query) : list;
+        const rows = found.slice(0, 50);
+        one("#tabella-titolo").textContent = (query ? found.length + " comuni trovati" : "I primi 50 di " + numberFormatter.format(count)) +
+          ", in ordine di pagamento " + (measure === "per" ? "per residente" : "in totale") + (found.length > 50 ? " (i primi 50)" : "");
+        one("#tabella-comuni tbody").innerHTML = rows.map(({ place, rank }) =>
+          `<tr><td>${numberFormatter.format(rank)}</td><th scope="row">${escapeHtml(place.name)} (${place.code})</th><td>${numberFormatter.format(place.residents)}</td><td>${numberFormatter.format(Math.round(place.per))}</td><td>${numberFormatter.format(Math.round(place.paid))}</td></tr>`).join("");
+      }
+
+      const link = one("#tutti a[download]");
+      const csv = serializeCsv({ filename: link.download,
+        head: ["Codice ISTAT", "Comune", "Provincia", "Residenti 1 gennaio 2025", "Euro pagati 2025 (titoli 1 e 2)", "Euro per residente (calcolo del portale)"],
+        rows: sorted.per.map(place => [place.istat, place.name, place.code, place.residents, place.paid, place.per]) });
+      link.href = "data:text/csv;charset=utf-8," + encodeURIComponent("\ufeff" + csv);
+      link.hidden = false;
+
+      for (const button of all("[data-measure]")) button.addEventListener("click", () => {
+        for (const other of all("[data-measure]")) {
+          other.classList.toggle("active", other === button);
+          other.setAttribute("aria-pressed", String(other === button));
+        }
+        measure = button.dataset.measure;
+        draw();
+      });
+      one("#filtro").addEventListener("input", table);
+      document.addEventListener("comune", draw);
+      draw();
     </script>
   </body>
 </html>
