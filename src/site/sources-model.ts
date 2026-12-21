@@ -428,6 +428,32 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     ]
   },
   {
+    href: "/mappa-italia",
+    page: "map",
+    uses: [
+      {
+        file: "territorial-accounts.json",
+        keys: ["revenue"],
+        about: t => t`Entrate di tutta la pubblica amministrazione per territorio, per le colonne di «Entrate meno spese»`
+      },
+      {
+        file: "territorial-accounts.json",
+        keys: ["spending"],
+        about: t => t`Spese di tutta la pubblica amministrazione per territorio, per le colonne della spesa pubblica`
+      },
+      {
+        file: "territorial-accounts.json",
+        keys: ["interest"],
+        about: t => t`Interessi sul debito, tolti dalla spesa nei valori per abitante calcolati dal portale`
+      },
+      {
+        file: "territorial-accounts.json",
+        keys: ["population"],
+        about: t => t`Abitanti di ogni territorio al 1° gennaio, per le colonne degli abitanti e i valori per abitante`
+      }
+    ]
+  },
+  {
     href: "/europa",
     page: "europe",
     uses: [

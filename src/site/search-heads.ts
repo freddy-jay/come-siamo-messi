@@ -11,7 +11,22 @@ import type { Translate } from "./types.ts";
 export type LeadLookup = (name: string) => string | null;
 
 // Le pagine, con il prefisso dei loro data-lead: <prefisso>-head-title e <prefisso>-head-description.
-export const TEXT_HEAD_PAGES = ["home", "tax", "exec", "pens", "growth", "tax-burden", "eu", "ineq", "inc", "regions", "journey", "sd", "italy"] as const;
+export const TEXT_HEAD_PAGES = [
+  "home",
+  "tax",
+  "exec",
+  "pens",
+  "growth",
+  "tax-burden",
+  "eu",
+  "ineq",
+  "inc",
+  "regions",
+  "journey",
+  "sd",
+  "italy",
+  "map"
+] as const;
 export type TextHeadPage = (typeof TEXT_HEAD_PAGES)[number];
 
 interface HeadParts {
@@ -93,6 +108,12 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
         title: t`L’Italia in numeri: crescita, lavoro, debito, tasse e pensioni accanto all’UE`,
         lead: read("italy-lead"),
         source: t`Dati Eurostat.`
+      };
+    case "map":
+      return {
+        title: t`Mappa dell’Italia per regione: abitanti, spesa pubblica, entrate e spese`,
+        lead: read("map-lead"),
+        source: t`Conti Pubblici Territoriali, abitanti Eurostat, confini ISTAT.`
       };
     case "journey":
       return {

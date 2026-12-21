@@ -30,6 +30,7 @@ import {
   isPensionsSnapshot,
   isStateAccountSnapshot,
   isStateSpendingRegionsSnapshot,
+  isItalyMapSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot,
   type EuropeMetric,
@@ -41,7 +42,7 @@ import { isRecord } from "./guards.ts";
 const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const DATA_DIR = `${REPO_ROOT}public/data/`;
 
-// I diciassette snapshot che `npm run sync` riscrive, nell'ordine della catena.
+// Gli snapshot che `npm run sync` riscrive, nell'ordine della catena.
 export const SNAPSHOT_FILES = [
   "catalog.json",
   "catalog-families.json",
@@ -59,6 +60,7 @@ export const SNAPSHOT_FILES = [
   "irpef.json",
   "come-va.json",
   "euro-journey.json",
+  "italy-map.json",
   "territorial-accounts.json",
   "state-spending-regions.json",
   "inequality.json",
@@ -221,6 +223,10 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         acquiredAt: value.source.retrievedAt,
         period: `redditi ${value.coverage.startYear}-${value.coverage.latestYear}, benzina fino alla settimana del ${value.fuel.latest.date}`
       };
+    }
+    case "italy-map.json": {
+      if (!isItalyMapSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `confini al 1° gennaio ${/Limiti0101(\d{4})/.exec(value.source.url)?.[1] ?? "n.d."}` };
     }
     case "territorial-accounts.json": {
       if (!isTerritorialAccountsSnapshot(value)) throw shapeError(file);

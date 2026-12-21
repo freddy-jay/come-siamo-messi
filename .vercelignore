@@ -176,6 +176,11 @@
 !/public/regioni-model.js
 !/public/data/territorial-accounts.json
 !/public/data/state-spending-regions.json
+!/public/mappa-italia.html
+!/public/en/mappa-italia.html
+!/public/map-page.js
+!/public/map-model.js
+!/public/data/italy-map.json
 
 !/public/card-table.js
 !/public/chart-frame.js

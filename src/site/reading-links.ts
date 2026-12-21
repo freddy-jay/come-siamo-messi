@@ -50,6 +50,11 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       step: { href: "#quanti", label: t`E quanti siamo?` },
       related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
     },
+    "mappa-italia": {
+      source: t`Conti Pubblici Territoriali, Eurostat e ISTAT`,
+      step: { href: "#territori", label: t`E territorio per territorio?` },
+      related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
+    },
     regioni: {
       source: t`Conti Pubblici Territoriali ed Eurostat`,
       step: { href: "#componenti", label: t`Scegli il tuo territorio`, tool: true },

@@ -33,6 +33,7 @@ export type MainPageId =
   | "inequality"
   | "execution"
   | "regions"
+  | "map"
   | "taxes"
   | "catalog"
   | "vocabulary"
@@ -140,6 +141,9 @@ export const START = {
     charts: true,
     modules: ["/regioni-page.js"]
   },
+  // /mappa-italia: la mappa e le colonne della prima vista sono nell'HTML (scripts/build-map.ts); il
+  // modulo cambia argomento e legge il territorio toccato. Gli stessi dati di /regioni.
+  map: { selector: "[data-map]", snapshots: get => get(SNAPSHOTS.territorialAccounts), later: [], charts: false, modules: ["/map-page.js"] },
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
   taxes: { selector: "#tax-search", snapshots: get => get(SNAPSHOTS.irpef), later: [], charts: false, modules: ["/taxes-page.js"] },
@@ -184,6 +188,7 @@ const MAIN_PAGE_ORDER: readonly MainPageId[] = [
   "inequality",
   "execution",
   "regions",
+  "map",
   "taxes",
   "catalog",
   "vocabulary",

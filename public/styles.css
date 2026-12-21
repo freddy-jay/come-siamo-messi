@@ -3228,6 +3228,25 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media (min-width: 768px) {
   .italy-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* /mappa-italia: lo stivale con i confini ISTAT e una colonna per territorio (src/site/map-model.ts).
+   I territori sono un fondo neutro con il bordo del colore della scheda; conta solo la colonna, che
+   sale in --primary e, in «Entrate meno spese», scende in --negative. Cambiando argomento le colonne
+   cambiano altezza in 320 ms; sotto prefers-reduced-motion la regola generale azzera la transizione.
+   L'altezza del disegno resta entro lo schermo: lo SVG è largo quanto la scheda e il disegno sta al
+   centro (preserveAspectRatio). */
+.map-view-switch { margin: 8px 0 0; justify-self: start; max-width: 100%; width: fit-content; }
+.map-key { margin-top: 16px; }
+.map-scale { white-space: nowrap; }
+.italy-map-svg { display: block; width: 100%; height: auto; max-height: min(86vh, 880px); margin-top: 8px; touch-action: manipulation; }
+.map-land { fill: var(--line-soft); stroke: var(--card); stroke-width: 2; stroke-linejoin: round; cursor: pointer; }
+.map-land.is-selected { stroke: var(--selected); stroke-width: 4; }
+.map-spike { cursor: pointer; }
+.map-spike rect { transform-box: fill-box; transition: transform 320ms var(--ease-out); }
+.map-spike-up { fill: var(--primary); transform-origin: 50% 100%; }
+.map-spike-down { fill: var(--negative); transform-origin: 50% 0; }
+.map-spike-base { fill: var(--ink); opacity: .35; }
+.map-spike.is-selected .map-spike-up, .map-spike.is-selected .map-spike-down { fill: var(--selected); }
+.map-readout { min-height: 1.5em; margin: 8px 0 0; color: var(--ink-secondary); font-weight: 600; }
 /* La legenda delle due misure di .ref-bars, scritta una volta sopra le righe (/risparmio-e-debito):
    il pieno è il primo paese, la linea tratteggiata il riferimento. */
 .ref-key { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }

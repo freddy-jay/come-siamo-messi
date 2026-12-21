@@ -54,6 +54,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   disuguaglianza: { sources: [EUROSTAT], files: ["inequality.json"] },
   redditi: { sources: [FINANZE], files: ["income.json"] },
   regioni: { sources: [CPT, EUROSTAT], files: ["territorial-accounts.json"] },
+  "mappa-italia": { sources: [CPT, EUROSTAT, ISTAT], files: ["territorial-accounts.json"] },
   ricchezza: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
   risparmi: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
   "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] },

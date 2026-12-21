@@ -2233,3 +2233,49 @@ export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnaps
     hasNumbers(area, assets)
   );
 }
+
+// ---------------------------------------------------------------------------
+// public/data/italy-map.json — i confini dei 21 territori, da ISTAT (scripts/sync-italy-map.ts)
+// ---------------------------------------------------------------------------
+
+export interface ItalyMapSource {
+  readonly label: string;
+  readonly note: string;
+  // L'archivio ISTAT scaricato (confini generalizzati).
+  readonly url: string;
+  readonly retrievedAt: string;
+  readonly license: string;
+  readonly licenseUrl: string;
+}
+
+// Un territorio dei Conti Pubblici Territoriali: le 19 regioni e le due province autonome, con il
+// codice CPT di territorial-accounts.json. Il contorno è un attributo d del tracciato SVG, nelle
+// coordinate di viewBox (nord in alto); anchor è il punto dove sta la colonna del territorio.
+export interface ItalyMapTerritory {
+  readonly code: string;
+  readonly name: string;
+  readonly path: string;
+  readonly anchor: readonly [number, number];
+}
+
+export interface ItalyMapSnapshot {
+  readonly source: ItalyMapSource;
+  readonly width: number;
+  readonly height: number;
+  readonly territories: readonly ItalyMapTerritory[];
+}
+
+export function isItalyMapSnapshot(value: unknown): value is ItalyMapSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["width", "height"]) || !hasRecordArrays(value, ["territories"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "url", "retrievedAt", "license", "licenseUrl"])) return false;
+  const territories = value["territories"];
+  return (
+    Array.isArray(territories) &&
+    territories.every(item => {
+      if (!isRecord(item) || !hasStrings(item, ["code", "name", "path"])) return false;
+      const anchor = item["anchor"];
+      return Array.isArray(anchor) && anchor.length === 2 && anchor.every(point => typeof point === "number");
+    })
+  );
+}

@@ -108,6 +108,13 @@ export const NAV_LINKS = [
     blurb: t`Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.`
   },
   {
+    href: "/mappa-italia",
+    group: "confronti",
+    label: t`La mappa`,
+    question: t`Come cambia l’Italia da un territorio all’altro?`,
+    blurb: t`Lo stivale con i confini ISTAT e una colonna per territorio: abitanti, spesa pubblica ed entrate meno spese per abitante. Dati dei Conti Pubblici Territoriali ed Eurostat.`
+  },
+  {
     href: "/europa",
     group: "confronti",
     label: t`Europa`,

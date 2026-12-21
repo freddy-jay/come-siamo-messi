@@ -2001,5 +2001,46 @@ export const EN: Readonly<Record<string, string>> = {
   "Come siamo messi? I conti dell’Italia spiegati con i dati ufficiali": "How are we doing? Italy’s public accounts explained with official data",
   "Quanto possiede una famiglia italiana? Media {0}, mediana {1}": "How much does an Italian household own? Mean {0}, median {1}",
   "Patrimonio netto delle famiglie italiane, {0}: in media {1} (il totale diviso per il numero di famiglie), ma metà delle famiglie ha fino a {2} (la mediana). Dove si colloca la tua famiglia? Stime della Banca d’Italia.":
-    "Net wealth of Italian households, {0}: {1} on average (the total divided by the number of households), but half of households own up to {2} (the median). Where does your household stand? Banca d’Italia estimates."
+    "Net wealth of Italian households, {0}: {1} on average (the total divided by the number of households), but half of households own up to {2} (the median). Where does your household stand? Banca d’Italia estimates.",
+  "La mappa": "The map",
+  "Come cambia l’Italia da un territorio all’altro?": "How does Italy change from one territory to another?",
+  "Lo stivale con i confini ISTAT e una colonna per territorio: abitanti, spesa pubblica ed entrate meno spese per abitante. Dati dei Conti Pubblici Territoriali ed Eurostat.":
+    "The boot with ISTAT boundaries and one column per territory: residents, public spending and revenue minus spending per resident. Data from the Conti Pubblici Territoriali and Eurostat.",
+  "territori dove viveva metà degli abitanti al 1° gennaio {0}: {1}.": "territories where half of the residents lived on 1 January {0}: {1}.",
+  "Al 1° gennaio {0} metà degli abitanti viveva in {1} territori su {2}: {3}.":
+    "On 1 January {0}, half of the residents lived in {1} territories out of {2}: {3}.",
+  "Abitanti al 1° gennaio {0}": "Residents on 1 January {0}",
+  "Mappa dell’Italia con una colonna per territorio, alta quanto i suoi abitanti al 1° gennaio {0}. I valori sono nella tabella dei dettagli.":
+    "Map of Italy with one column per territory, as tall as its residents on 1 January {0}. The values are in the table below.",
+  "di spesa pubblica per abitante nel {0} in {1}, interessi esclusi; {2} in {3}.":
+    "of public spending per resident in {0} in {1}, excluding interest; {2} in {3}.",
+  "Nel {0} la spesa pubblica per abitante, interessi esclusi, andava da {1} ({2}) a {3} ({4}).":
+    "In {0}, public spending per resident, excluding interest, ranged from {1} ({2}) to {3} ({4}).",
+  "Spesa pubblica per abitante, interessi esclusi, {0}": "Public spending per resident, excluding interest, {0}",
+  "Mappa dell’Italia con una colonna per territorio, alta quanto la spesa pubblica per abitante senza interessi nel {0}. I valori sono nella tabella dei dettagli.":
+    "Map of Italy with one column per territory, as tall as public spending per resident excluding interest in {0}. The values are in the table below.",
+  "territori dove nel {0} le entrate pubbliche per abitante superavano le spese, interessi esclusi.":
+    "territories where in {0} public revenue per resident exceeded spending, excluding interest.",
+  "Nel {0}, in {1} territori su {2} le entrate pubbliche per abitante superavano le spese, interessi esclusi.":
+    "In {0}, public revenue per resident exceeded spending, excluding interest, in {1} territories out of {2}.",
+  "Entrate meno spese pubbliche per abitante, interessi esclusi, {0}: sopra la base più entrate, sotto più spese":
+    "Public revenue minus spending per resident, excluding interest, {0}: above the base more revenue, below more spending",
+  "Mappa dell’Italia con una colonna per territorio: verso l’alto dove le entrate pubbliche per abitante superano le spese, verso il basso dove le spese superano le entrate, nel {0}. I valori sono nella tabella dei dettagli.":
+    "Map of Italy with one column per territory: upwards where public revenue per resident exceeds spending, downwards where spending exceeds revenue, in {0}. The values are in the table below.",
+  Abitanti: "Residents",
+  "Spesa pubblica": "Public spending",
+  "Entrate meno spese": "Revenue minus spending",
+  "Tocca un territorio per leggerne il valore.": "Tap a territory to read its value.",
+  "Conti Pubblici Territoriali, Eurostat e ISTAT": "Conti Pubblici Territoriali, Eurostat and ISTAT",
+  "E territorio per territorio?": "And territory by territory?",
+  "Mappa dell’Italia per regione: abitanti, spesa pubblica, entrate e spese": "Map of Italy by region: residents, public spending, revenue and spending",
+  "Conti Pubblici Territoriali, abitanti Eurostat, confini ISTAT.": "Conti Pubblici Territoriali, Eurostat residents, ISTAT boundaries.",
+  "Entrate di tutta la pubblica amministrazione per territorio, per le colonne di «Entrate meno spese»":
+    "Revenue of the whole public administration by territory, for the «Revenue minus spending» columns",
+  "Spese di tutta la pubblica amministrazione per territorio, per le colonne della spesa pubblica":
+    "Spending of the whole public administration by territory, for the public spending columns",
+  "Interessi sul debito, tolti dalla spesa nei valori per abitante calcolati dal portale":
+    "Interest on the debt, removed from spending in the per-resident values calculated by the portal",
+  "Abitanti di ogni territorio al 1° gennaio, per le colonne degli abitanti e i valori per abitante":
+    "Residents of each territory on 1 January, for the residents columns and the per-resident values"
 };
