@@ -38,6 +38,7 @@ import { compactMoney, moneyFormatters, translator } from "../src/site/leads.ts"
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 import { escapeRegExp } from "./regexp-helpers.ts";
+import { SITE_DOMAIN, SITE_ORIGIN } from "../scripts/site.ts";
 
 function closeEnough(left: number, right: number): boolean {
   // Eurostat pubblica i valori arrotondati al milione di euro (MIO_EUR): dopo la
@@ -303,7 +304,7 @@ void test("il client non carica asset da servizi esterni sulla pagina del debito
   const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
   const loaded = [...html.matchAll(/<(?:link|script|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)].map(match => must(match[1], "gruppo src/href"));
   for (const value of loaded) {
-    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith("https://www.comesiamomessi.it/");
+    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith(`${SITE_ORIGIN}/`);
     assert.ok(local, `asset non locale: ${value}`);
   }
 });
@@ -315,7 +316,7 @@ void test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async ()
     value => new URL(value).hostname
   );
   for (const hostname of externalUrls) {
-    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
+    assert.match(hostname, new RegExp(`(^|\\.)(rgs\\.mef\\.gov\\.it|ec\\.europa\\.eu|${escapeRegExp(SITE_DOMAIN)})$`), `fonte non dichiarata: ${hostname}`);
   }
   // Il collegamento alla fonte arriva dal componente header/footer condiviso,
   // pilotato dal placeholder: la pagina deve dichiararsi "eurostat".

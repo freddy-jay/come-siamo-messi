@@ -35,7 +35,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// public/pensioni.html -> https://www.comesiamomessi.it/pensioni; public/en/index.html -> …/en.
+// public/pensioni.html -> ${SITE_ORIGIN}/pensioni; public/en/index.html -> …/en.
 // null per ciò che non è una pagina.
 export function pageUrl(file: string): string | null {
   const match = /^public\/(.+)\.html$/.exec(file);

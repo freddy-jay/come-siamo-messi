@@ -78,8 +78,8 @@ export function parseTraffic(json: unknown): BingDayRow[] {
   });
 }
 
-// Il sito come Bing lo ha registrato (https://comesiamomessi.it/, senza www): fra quelli
-// della chiave, quello di comesiamomessi, verificato.
+// Il sito come Bing lo ha registrato (https://${SITE_DOMAIN}/, senza www): fra quelli
+// della chiave, quello di SITE_DOMAIN, verificato.
 export function pickBingSite(json: unknown): string {
   const sites = entries(json, "GetUserSites");
   const ours = sites.find(site => typeof site["Url"] === "string" && site["Url"].includes(SITE_DOMAIN) && site["IsVerified"] === true);

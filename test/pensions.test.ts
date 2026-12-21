@@ -42,6 +42,8 @@ import { translator } from "../src/site/leads.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { SITE_DOMAIN, SITE_ORIGIN } from "../scripts/site.ts";
+import { escapeRegExp } from "./regexp-helpers.ts";
 
 // Lo snapshot su disco ha colonne (entrate, spesa) che possono mancare per un anno:
 // mergeYearRows aggiunge una colonna solo quando la serie Eurostat ha quell'anno. Il tipo
@@ -620,7 +622,7 @@ void test("il client non carica asset da servizi esterni sulla pagina delle pens
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
   const loaded = [...html.matchAll(/<(?:link|script|img|iframe)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(match => must(match[1], "gruppo src/href"));
   for (const value of loaded) {
-    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith("https://www.comesiamomessi.it/");
+    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith(`${SITE_ORIGIN}/`);
     assert.ok(local, `asset non locale: ${value}`);
   }
 });
@@ -632,7 +634,7 @@ void test("la pagina delle pensioni cita Eurostat", async () => {
     value => new URL(value).hostname
   );
   for (const hostname of externalUrls) {
-    assert.match(hostname, /(^|\.)(ec\.europa\.eu|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
+    assert.match(hostname, new RegExp(`(^|\\.)(ec\\.europa\\.eu|${escapeRegExp(SITE_DOMAIN)})$`), `fonte non dichiarata: ${hostname}`);
   }
   // Il collegamento alla fonte arriva dal componente header/footer condiviso, pilotato dal
   // placeholder: la pagina deve dichiararsi "eurostat".

@@ -9,6 +9,7 @@ import { siteSource } from "../scripts/site-modules.ts";
 import { isCatalogIndexSnapshot, isCatalogSnapshot, isAtlasSnapshot, type CatalogSnapshot, type AtlasSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError, SourceUnavailableError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { SITE_ORIGIN } from "../scripts/site.ts";
 
 const fixture: CkanDataset = {
   id: "dataset-1",
@@ -127,7 +128,7 @@ void test("il client non carica dati o asset da servizi esterni", async () => {
     for (const resource of resources) {
       const value = must(resource[1], "URL della risorsa");
       if (!value.startsWith("http")) continue;
-      assert.equal(new URL(value).hostname, "www.comesiamomessi.it", `${page}: ${value}`);
+      assert.equal(new URL(value).hostname, new URL(SITE_ORIGIN).hostname, `${page}: ${value}`);
     }
     // Il collegamento alla fonte ufficiale arriva dal componente condiviso (data-source).
     assert.match(html, /class="site-header" data-source="mef"/, `${page} deve dichiarare la fonte MEF`);

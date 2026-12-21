@@ -14,6 +14,8 @@ import {
 import { isInflationSnapshot, isWealthSnapshot, type WealthSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { SITE_DOMAIN, SITE_ORIGIN } from "../scripts/site.ts";
+import { escapeRegExp } from "./regexp-helpers.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import { escapeHtml, numberFormat } from "../src/site/text.ts";
@@ -391,7 +393,7 @@ void test("il client non carica asset da servizi esterni sulla pagina della ricc
   const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
   const loaded = [...html.matchAll(/<(?:link|script|img|iframe)[^>]*?(?:src|href)="([^"]+)"/g)].map(match => must(match[1], "gruppo src/href"));
   for (const value of loaded) {
-    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith("https://www.comesiamomessi.it/");
+    const local = value.startsWith("/") || value.startsWith("data:") || value.startsWith(`${SITE_ORIGIN}/`);
     assert.ok(local, `asset non locale: ${value}`);
   }
 });
@@ -403,7 +405,11 @@ void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", asy
     value => new URL(value).hostname
   );
   for (const hostname of externalUrls) {
-    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|bancaditalia\.it|istat\.it|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
+    assert.match(
+      hostname,
+      new RegExp(`(^|\\.)(rgs\\.mef\\.gov\\.it|ec\\.europa\\.eu|bancaditalia\\.it|istat\\.it|${escapeRegExp(SITE_DOMAIN)})$`),
+      `fonte non dichiarata: ${hostname}`
+    );
   }
   assert.match(html, /class="site-header" data-source="bancaditalia"/);
   assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");
