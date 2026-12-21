@@ -59,6 +59,7 @@ export const PAGES: Readonly<Record<MainPageId, PageRunner>> = {
   inequality: page(START.inequality, () => import("./inequality-page.ts")),
   execution: page(START.execution, () => import("./execution-page.ts")),
   regions: page(START.regions, () => import("./regioni-page.ts")),
+  comuni: page(START.comuni, () => import("./comuni-page.ts")),
   taxes: page(START.taxes, () => import("./taxes-page.ts")),
   catalog: page(START.catalog, () => import("./app/catalog.ts")),
   // Il vocabolario riceve t, la località e fetchSnapshot come parametri (vocabolario.ts resta caricabile

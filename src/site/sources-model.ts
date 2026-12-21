@@ -20,6 +20,7 @@ import type { MainPageId } from "./page-start.ts";
 import { escapeHtml } from "./text.ts";
 import type {
   ComeVaSnapshot,
+  ComuniSnapshot,
   DebtSnapshot,
   EuroJourneySnapshot,
   EuropeDebtSnapshot,
@@ -54,13 +55,14 @@ export interface SourceSnapshots {
   readonly "wealth.json": WealthSnapshot;
   readonly "inequality.json": InequalitySnapshot;
   readonly "savings-debt.json": SavingsDebtSnapshot;
+  readonly "comuni.json": ComuniSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
 
-// Le fonti, in famiglie. Le prime sette danno dati; le ultime due sono riferimenti che alcune pagine
+// Le fonti, in famiglie. Le prime otto danno dati; le ultime due sono riferimenti che alcune pagine
 // citano (le norme dell'IVA, le date dei governi), non numeri.
-export type SourceFamily = "bdap" | "eurostat" | "bancaditalia" | "finanze" | "cpt" | "oilBulletin" | "istat" | "governments" | "laws";
+export type SourceFamily = "bdap" | "eurostat" | "bancaditalia" | "finanze" | "cpt" | "siope" | "oilBulletin" | "istat" | "governments" | "laws";
 
 export const SOURCE_FAMILIES = [
   "bdap",
@@ -68,6 +70,7 @@ export const SOURCE_FAMILIES = [
   "bancaditalia",
   "finanze",
   "cpt",
+  "siope",
   "oilBulletin",
   "istat",
   "governments",
@@ -125,6 +128,14 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         short: t`CPT`,
         covers: t`Entrate e spese pubbliche attribuite alle regioni`,
         url: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
+        data: true
+      };
+    case "siope":
+      return {
+        name: t`SIOPE · Ragioneria Generale dello Stato e Banca d’Italia`,
+        short: t`SIOPE`,
+        covers: t`I pagamenti dei comuni, voce per voce e mese per mese`,
+        url: "https://www.siope.it/",
         data: true
       };
     case "oilBulletin":
@@ -275,6 +286,15 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
     case "wealth.json": {
       const source = data[file].source;
       return [{ key: "file", family: "bancaditalia", code: afterDot(source.label), url: source.fileUrl, year: null }];
+    }
+    case "comuni.json": {
+      const source = data[file].source;
+      return [
+        ...source.files.map(item => ({ key: "payments", family: "siope" as const, code: item.label, url: item.url, year: null })),
+        { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null },
+        { key: "registry", family: "istat", code: source.registry.label, url: source.registry.url, year: null },
+        { key: "population", family: "eurostat", code: source.nationalResidents.code, url: eurostatPage(source.nationalResidents.code), year: null }
+      ];
     }
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
@@ -534,6 +554,20 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     ]
   },
   {
+    href: "/comuni",
+    page: "comuni",
+    uses: [
+      { file: "comuni.json", keys: ["payments"], about: t => t`Pagamenti dei comuni, titoli 1 e 2, per voce, macroaggregato e mese; dal 2017 per anno` },
+      {
+        file: "comuni.json",
+        keys: ["residents", "registry"],
+        about: t => t`Elenco dei comuni e residenti al 1° gennaio, per gli euro per residente calcolati dal portale`
+      },
+      { file: "comuni.json", keys: ["population"], about: t => t`Residenti in Italia al 1° gennaio, per la serie per residente` },
+      { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per confrontare gli anni al netto dell’inflazione: calcolo del portale` }
+    ]
+  },
+  {
     href: "/disuguaglianza",
     page: "inequality",
     uses: [
@@ -753,6 +787,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "wealth.json":
     case "inequality.json":
     case "savings-debt.json":
+    case "comuni.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");

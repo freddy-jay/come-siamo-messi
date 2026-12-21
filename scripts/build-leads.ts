@@ -69,6 +69,8 @@ import {
   isStateAccountSnapshot,
   type StateAccountSnapshot,
   isTerritorialAccountsSnapshot,
+  isComuniSnapshot,
+  isComuniListSnapshot,
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
@@ -79,6 +81,7 @@ import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
+import { comuniClasses, comuniHead, comuniHeights, comuniTexts, comuniWidths, type ComuniData } from "../src/site/comuni-model.ts";
 import { TEXT_HEAD_PAGES, textHead } from "../src/site/search-heads.ts";
 import { savingsClasses, savingsHead, savingsHeights, savingsTexts, savingsWidths } from "../src/site/savings-model.ts";
 import { savingsDebtClasses, savingsDebtHeights, savingsDebtTexts, savingsDebtWidths, type SavingsDebtData } from "../src/site/savings-debt-model.ts";
@@ -216,6 +219,19 @@ function regionsLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /comuni, come /regioni: frasi, cifre, larghezze, altezze e classi da comuni.json (con l'indice dei prezzi
+// e l'elenco dei comuni per il posto dell'esempio), con le funzioni di src/site/comuni-model.ts, che usa
+// anche il browser, senza un comune scelto. Le chiavi si leggono in italiano.
+function comuniLeads(read: (t: Translate, locale: string, data: ComuniData) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
+  const data = (): ComuniData => ({
+    data: snapshot("comuni.json", isComuniSnapshot),
+    inflation: snapshot("inflation.json", isInflationSnapshot),
+    list: snapshot("comuni-elenco.json", isComuniListSnapshot)
+  });
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 // /ricchezza sul modello A2, come /regioni: frasi, cifre e larghezze delle barre da wealth.json, con le
 // funzioni di src/site/wealth-model.ts, che usa anche il browser. Le chiavi si leggono in italiano.
 function wealthLeads(read: (t: Translate, locale: string, data: WealthSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
@@ -262,6 +278,7 @@ const HEADS: Readonly<Record<string, Lead>> = {
   ...debtLeads((t, formatters, lang, data) => headTexts("debt", debtHead(t, formatters, lang, data))),
   ...wealthLeads((t, locale, data) => headTexts("wealth", wealthHead(t, locale, data))),
   ...wealthLeads((t, locale, data) => headTexts("savings", savingsHead(t, locale, data))),
+  ...comuniLeads((t, locale, data) => comuniHead(t, locale, data.data)),
   ...comeVaLeads((t, locale, data) => headTexts("labour", labourHead(t, locale, data, employedCount()))),
   // Le altre pagine di dati compongono il loro risultato di ricerca dalle frasi che già scrivono
   // (src/site/search-heads.ts): la stessa lingua, gli stessi numeri, nessun secondo calcolo.
@@ -306,6 +323,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /regioni sul modello A2, come /previsto-e-speso: frasi, cifre e righe da src/site/regioni-model.ts,
   // per il territorio di partenza.
   ...regionsLeads(regionsTexts),
+  // /comuni, come /regioni: frasi, cifre e righe da src/site/comuni-model.ts, senza un comune scelto.
+  ...comuniLeads(comuniTexts),
   // /ricchezza sul modello A2, come /regioni: frasi, cifre e righe da src/site/wealth-model.ts, all'ultimo
   // anno della mediana.
   ...wealthLeads(wealthTexts),
@@ -358,6 +377,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...executionLeads((_t, _locale, data) => assessedWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
+  ...comuniLeads((_t, _locale, data) => comuniWidths(data)),
   ...wealthLeads((_t, _locale, data) => savingsWidths(data)),
   ...savingsDebtLeads((_t, _locale, data) => savingsDebtWidths(data))
 };
@@ -367,6 +387,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 // data-lead-height="<nome>" seguito da style="height:…".
 export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeHeights),
+  ...comuniLeads((_t, _locale, data) => comuniHeights(data)),
   ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
   ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
   ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
@@ -381,6 +402,7 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeClasses),
   ...regionsLeads((_t, _locale, data) => regionsClasses(data)),
+  ...comuniLeads((_t, _locale, data) => comuniClasses(data)),
   ...wealthLeads((_t, _locale, data) => savingsClasses(data)),
   ...savingsDebtLeads((_t, _locale, data) => savingsDebtClasses(data)),
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),

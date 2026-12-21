@@ -165,6 +165,14 @@ export const NAV_LINKS = [
     blurb: t`I depositi medi per famiglia, dalla metà meno ricca al 10% più ricco e dal 2010, dove sta il resto del patrimonio e quanto resta senza la casa. Dati Banca d’Italia.`
   },
   {
+    // Accanto ai risparmi: dopo i soldi della famiglia, quelli del comune dove vive.
+    href: "/comuni",
+    group: "tu",
+    label: t`Comuni`,
+    question: t`Quanto spende il mio comune?`,
+    blurb: t`I pagamenti dei comuni per residente, per che cosa e in che mese, il tuo comune voce per voce e il suo posto fra tutti gli altri. Dati SIOPE e ISTAT.`
+  },
+  {
     // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani
     // gli altri. Il confronto europeo c'è, ma la domanda della pagina è sulla distanza in Italia.
     href: "/disuguaglianza",
@@ -184,7 +192,9 @@ const NAV_SOURCES = {
   cpt: {
     href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
     label: "Palazzo Chigi"
-  }
+  },
+  // SIOPE, i pagamenti degli enti pubblici: MEF-RGS e Banca d'Italia.
+  siope: { href: "https://www.siope.it/", label: "SIOPE" }
 } as const satisfies Record<string, NavSource>;
 
 // Il repository del sito: codice MIT, testi e grafici CC BY 4.0 (LICENSE, LICENSE-CONTENT.md).
@@ -398,7 +408,9 @@ export function renderSiteFooter(): void {
           ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
           : sourceKey === "cpt"
             ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
-            : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+            : sourceKey === "siope"
+              ? `<a href="${NAV_SOURCES.siope.href}" target="_blank" rel="noreferrer">${t`Dati aperti SIOPE`} ↗</a>`
+              : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
   // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
   const path = pagePath();
   const pages = NAV_GROUPS.map(

@@ -33,6 +33,7 @@ const FINANZE: Readonly<Source> = { name: "Ministero dell’Economia e delle Fin
 const CPT: Readonly<Source> = { name: "Conti Pubblici Territoriali", url: "https://politichecoesione.governo.it" };
 const ISTAT: Readonly<Source> = { name: "ISTAT", url: "https://www.istat.it" };
 const COMMISSION: Readonly<Source> = { name: "Commissione europea, Weekly Oil Bulletin", url: "https://energy.ec.europa.eu" };
+const SIOPE: Readonly<Source> = { name: "SIOPE, Ragioneria Generale dello Stato e Banca d’Italia", url: "https://www.siope.it" };
 
 interface DatasetPage {
   readonly sources: readonly Source[];
@@ -43,6 +44,7 @@ interface DatasetPage {
 // file da cui vengono i numeri, anche quando li legge solo scripts/build-leads.ts.
 export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   "previsto-e-speso": { sources: [BDAP], files: ["execution.json"] },
+  comuni: { sources: [SIOPE, ISTAT, EUROSTAT], files: ["comuni.json", "inflation.json"] },
   "le-mie-tasse": { sources: [FINANZE], files: ["irpef.json"] },
   "debito-pubblico": { sources: [EUROSTAT, BDAP], files: ["debt.json", "europe-debt.json", "state-account.json"] },
   "risparmio-e-debito": { sources: [EUROSTAT], files: ["savings-debt.json", "debt.json"] },

@@ -33,6 +33,7 @@ export type MainPageId =
   | "inequality"
   | "execution"
   | "regions"
+  | "comuni"
   | "taxes"
   | "catalog"
   | "vocabulary"
@@ -140,6 +141,16 @@ export const START = {
     charts: true,
     modules: ["/regioni-page.js"]
   },
+  // /comuni sul modello A2, come /regioni: il modulo riscrive frasi e disegni per il comune scelto e
+  // disegna la linea degli anni tolta l'inflazione. L'elenco dei 7.896 comuni (ricerca e classifica)
+  // arriva dopo il primo disegno, le voci di un comune quando lo si sceglie (comuniItems).
+  comuni: {
+    selector: "#comuni-history-chart",
+    snapshots: get => Promise.all([get(SNAPSHOTS.comuni), get(SNAPSHOTS.inflation)]),
+    later: [SNAPSHOTS.comuniList.path],
+    charts: true,
+    modules: ["/comuni-page.js"]
+  },
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
   taxes: { selector: "#tax-search", snapshots: get => get(SNAPSHOTS.irpef), later: [], charts: false, modules: ["/taxes-page.js"] },
@@ -184,6 +195,7 @@ const MAIN_PAGE_ORDER: readonly MainPageId[] = [
   "inequality",
   "execution",
   "regions",
+  "comuni",
   "taxes",
   "catalog",
   "vocabulary",

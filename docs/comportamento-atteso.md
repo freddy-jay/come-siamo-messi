@@ -660,6 +660,25 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 - **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [CLAUDE.md p.3; #54].
 - **DIS-27.** Il rapporto S80/S20 detto come il reddito di una persona o di un percentile, le medie stimate dei quinti presentate come importi pubblicati da Eurostat o come il reddito più basso o più alto di qualcuno, un aumento in euro correnti presentato come potere d'acquisto [consegna, Disuguaglianza; CLAUDE.md p.3].
 
+## Comuni (`/comuni`)
+
+Costruita il 21 dicembre 2026 dal prototipo di `docs/design/comuni/` (PR 123), su «Il dato parla da sé»: l'apertura con la risposta e cinque pile di monete, poi cinque domande che si seguono (due barre sulla stessa scala, uno scontrino, dodici colonne, una linea da zero, una classifica). Frasi, cifre, larghezze, altezze e classi le scrive `scripts/build-leads.ts` da `src/site/comuni-model.ts`; ricerca, linea degli anni, classifica e tabelle sono di `src/site/comuni-page.ts`. Fonti: `comuni.json` all'apertura, `comuni-elenco.json` dopo il primo disegno, `comuni-voci-RR.json` quando si sceglie un comune (SIOPE, ISTAT, Eurostat; `docs/metodo.md`).
+
+### All'apertura
+
+- **COM-01.** Aprire la pagina, in italiano e in inglese → l'`h1` è «Quanto spende il mio comune?» («How much does my municipality spend?»), la frase d'apertura dice l'anno, i miliardi pagati per funzionare e investire e gli euro per residente, già nell'HTML servito [NAV_LINKS; CLAUDE.md p.1]. (selettore: `#comuni-intro-answer`)
+- **COM-02.** Domanda 1 → cinque pile di monete che fanno 100 con le cifre stampate (l'ultima, «Tutto il resto», è 100 meno le altre); la più alta in primario; a 390 px nessun nome spezzato senza trattino [«Il dato parla da sé»].
+
+### Le domande
+
+- **COM-03.** Cercare un comune («Cilavegna (PV)») e confermare → aggiornano insieme le barre della domanda 2 (il comune contro la mediana), lo scontrino della domanda 3 (dodici voci, la riga delle altre e il totale per residente) e il posto della domanda 6; un nome che non esiste dice «Nessun comune con questo nome.» e non cambia nulla [prototipo, PR 123].
+- **COM-04.** Domanda 4, «Tutti i pagamenti» → la risposta passa al totale di tutti i titoli e le colonne restano sulla stessa scala; Domanda 6, «In totale» → posto e classifica passano agli euro pagati [prototipo, PR 123].
+- **COM-05.** Domanda 5 → la linea parte dal primo anno della serie e non disegna l'anno il cui file SIOPE non ha tutte le regioni (oggi il 2023, senza la Sardegna): un vuoto, mai un valore stimato; la nota sotto la risposta lo dice, e la tabella scrive «incompleto» [CLAUDE.md p.3].
+
+### Da non vedere mai
+
+- **COM-06.** «Ha speso» o «spesa» detti dei pagamenti SIOPE come se fossero il bilancio; un comune che paga di più detto migliore o peggiore; un vuoto della serie riempito o detto zero [CLAUDE.md p.3].
+
 ## Pagina ritirata (`/in-un-grafico`)
 
 - **GRA-01.** Aprire `/in-un-grafico` o la vecchia estensione `.html` → redirect permanente a `/catalogo`; la versione inglese rimanda a `/en/catalogo`. Il vecchio nome non compare più nel menu né nella sitemap. Il PIL resta in Crescita; il confronto omogeneo fra interessi e istruzione è nei dettagli del Debito pubblico.

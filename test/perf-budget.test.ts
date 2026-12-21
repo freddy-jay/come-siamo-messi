@@ -23,7 +23,13 @@ const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "
 // per eccesso) e il perché. Il tetto impedisce che crescano ancora; chi le alleggerisce abbassa il
 // tetto o toglie la riga. Una pagina nuova non entra qui: o sta nel limite, o la riga la scrive chi
 // la aggiunge, con la ragione.
-const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {};
+const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
+  // /comuni (21 dicembre 2026): comuni-elenco.json, i 7.896 comuni con nome, sigla, residenti e pagato al
+  // centesimo, 116,4 KB brotli. Arriva dopo il primo disegno (later) e serve alla ricerca e al posto di
+  // ogni comune fra tutti; le cifre al centesimo comprimono poco. All'avvio la pagina chiede 2,5 KB.
+  "comuni.html": { ceilingKb: 120, reason: "l'elenco dei 7.896 comuni per la ricerca e la classifica, chiesto dopo il primo disegno" },
+  "en/comuni.html": { ceilingKb: 120, reason: "l'elenco dei 7.896 comuni per la ricerca e la classifica, chiesto dopo il primo disegno" }
+};
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
 // una crescita si vede subito invece che a ridosso del limite. Il conto parte dal grafo di app.js,
@@ -111,7 +117,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/vocabolario.js": 10 * KB,
   // /risparmio-e-debito (14 dicembre 2026): savings-debt-page.js con savings-debt-model.js, gap-columns.js
   // e rank-columns.js, 7,1 KB.
-  "/savings-debt-page.js": 8 * KB
+  "/savings-debt-page.js": 8 * KB,
+  // /comuni (21 dicembre 2026): comuni-page.js con comuni-model.js, coin-piles.js, scale-bars.js,
+  // rank-bars.js, card-table.js e csv.js, 4,8 KB oltre il tetto condiviso.
+  "/comuni-page.js": 5 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 

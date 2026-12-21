@@ -1,0 +1,393 @@
+// /comuni: quasi tutto è già nell'HTML (frasi, cifre, pile, barre, scontrino e colonne le scrive
+// scripts/build-leads.ts da src/site/comuni-model.ts), e a dati arrivati la pagina lo riscrive con le
+// stesse funzioni, così segue lo snapshot anche quando l'HTML è indietro (SITO-03). Qui resta quello
+// che ha bisogno del browser: la ricerca del comune, che riscrive insieme confronto, scontrino e posto;
+// i due interruttori (i mesi, la misura della classifica); la linea degli anni tolta l'inflazione; la
+// classifica di tutti i comuni, che arriva con l'elenco dopo il primo disegno; tabelle e file dei
+// dettagli. Il comune scelto resta nella pagina: niente invii, niente salvataggi, niente indirizzo.
+
+import { LOCALE_TAG, t } from "./app/i18n.ts";
+import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
+import { cardTableMarkup, type CardTable } from "./card-table.ts";
+import {
+  axisLine,
+  chartLine,
+  chartTooltip,
+  labelAlign,
+  markedPoint,
+  pickedLabel,
+  pointSize,
+  seriesScale,
+  timeAxisName,
+  timeChartGrid,
+  valueAxis,
+  type ValueAxisFormat,
+  yearAxisLabel,
+  yearLabels
+} from "./chart-theme.ts";
+import {
+  comuneLabel,
+  type Comune,
+  type ComuneChoice,
+  comuniClasses,
+  comuniCsv,
+  comuniHeights,
+  comuniOf,
+  comuniTables,
+  comuniTexts,
+  comuniWidths,
+  type ComuniView,
+  DEFAULT_VIEW,
+  exampleChoice,
+  findComune,
+  hasPartialMatch,
+  type MonthScope,
+  place,
+  placeMarkup,
+  placeTexts,
+  type RankMeasure,
+  rankBarTexts,
+  ranking,
+  rankListMarkup,
+  type RealHistory,
+  realHistory,
+  historyLine,
+  receiptCsv,
+  RECEIPT_LINES,
+  tableRows
+} from "./comuni-model.ts";
+import type { AppContext } from "./context.ts";
+import { serializeCsv, type CsvFile } from "./csv.ts";
+import { echartsFailed, echartsReady, type EChartsAxisTooltipParams } from "./echarts.ts";
+import { fetchSnapshot } from "./fetch-snapshot.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
+import { comuniItems, isComuniRegion, SNAPSHOTS } from "./snapshots.ts";
+import { escapeHtml, numberFormat } from "./text.ts";
+import { siteTheme } from "./theme.ts";
+import type { ComuniListSnapshot, ComuniSnapshot, InflationSnapshot, PlaygroundController } from "./types.ts";
+
+interface ComuniState {
+  view: ComuniView;
+  list: ComuniListSnapshot | null;
+  comuni: readonly Comune[];
+  // L'ultima ricerca partita: una risposta arrivata tardi per un comune non più scelto si ignora.
+  asked: string | null;
+  filter: string;
+}
+
+// --- La linea degli anni ------------------------------------------------------------------------------
+
+function drawHistory(node: HTMLElement, real: RealHistory, redraw: () => void): void {
+  const instance = fittedChart(node, redraw);
+  if (instance === null) {
+    if (echartsFailed()) {
+      node.innerHTML = `<p class="playground-empty">${t`Il grafico non è disponibile in questo momento.`}</p>`;
+      node.classList.add("is-empty");
+    }
+    return;
+  }
+  const theme = siteTheme();
+  const integer = numberFormat(LOCALE_TAG, { maximumFractionDigits: 0 });
+  const euros = (value: number): string => t`${integer.format(Math.round(value))}\u00a0€`;
+  const axis: ValueAxisFormat = { unit: t`€ del ${real.baseYear}`, tick: value => integer.format(value), value: euros };
+  const line = historyLine(real);
+  const years = line.map(point => point.year);
+  const values = line.map(point => point.value);
+  const known = real.points.map(point => point.value);
+  const last = Math.max(1, years.length - 1);
+  // Due punti segnati: il primo anno con un valore e l'ultimo, con anno e valore. Un anno vuoto non
+  // si segna mai: non è uno zero.
+  const knownIndices = values.flatMap((value, index) => (value === null ? [] : [index]));
+  const marks = [knownIndices[0], knownIndices.at(-1)].filter((index, at, all): index is number => index !== undefined && all.indexOf(index) === at);
+  const plot = {
+    width: Math.max(0, instance.getWidth() - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
+    height: Math.max(0, instance.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
+  };
+  // Da zero: qualche centinaio di euro su un asse che parte da mille sembrerebbe un raddoppio.
+  const scale = seriesScale(theme, known, [], true, axis, plot, false);
+  const shownYears = yearLabels(
+    theme,
+    years.map((year, index) => ({ year, at: index / last })),
+    plot.width
+  );
+  instance.setOption(
+    {
+      animation: false,
+      grid: timeChartGrid(theme, { right: theme.chart.labelGap * 2 }),
+      tooltip: {
+        ...chartTooltip(theme, "axis"),
+        formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
+          const index = params[0]?.dataIndex ?? 0;
+          const value = values[index];
+          return `<b>${escapeHtml(String(years[index] ?? ""))}</b><br>${escapeHtml(value === undefined ? "" : value === null ? t`file incompleto` : euros(value))}`;
+        }
+      },
+      xAxis: {
+        ...timeAxisName(theme, t`Anno`),
+        type: "category",
+        data: years.map(String),
+        boundaryGap: false,
+        axisLine: axisLine(theme),
+        axisTick: { show: false },
+        axisLabel: {
+          ...yearAxisLabel(theme),
+          interval: (index: number) => shownYears.has(index),
+          formatter: (value: string) => value
+        }
+      },
+      yAxis: valueAxis(theme, scale, { unit: axis.unit, tick: axis.tick }),
+      series: [
+        {
+          id: "comuni",
+          name: t`Pagamenti dei comuni per residente`,
+          type: "line",
+          showSymbol: false,
+          symbol: "circle",
+          data: [...values],
+          lineStyle: chartLine(theme, theme.primary, "focus"),
+          itemStyle: { color: theme.primary },
+          markPoint: {
+            data: marks.map(index => ({
+              coord: [index, values[index] ?? 0] as const,
+              symbol: "circle",
+              symbolSize: pointSize(theme, "focus"),
+              itemStyle: markedPoint(theme, theme.primary),
+              label: pickedLabel(theme, `${String(years[index] ?? "")} · ${euros(values[index] ?? 0)}`, labelAlign(index / last), true)
+            }))
+          }
+        }
+      ]
+    },
+    { notMerge: true }
+  );
+}
+
+function renderChart(real: RealHistory): void {
+  const node = document.getElementById("comuni-history-chart");
+  if (!(node instanceof HTMLElement)) return;
+  drawHistory(node, real, () => {
+    renderChart(real);
+  });
+  const panel = node.closest(".chart-panel");
+  if (panel instanceof HTMLElement && (node.querySelector("svg, canvas") !== null || node.classList.contains("is-empty"))) panel.removeAttribute("aria-busy");
+}
+
+// --- Tabelle e file -----------------------------------------------------------------------------------
+
+function writeTable(kind: string, table: CardTable | null): void {
+  for (const node of document.querySelectorAll(`[data-comuni-table="${kind}"]`)) {
+    if (!(node instanceof HTMLElement)) continue;
+    node.hidden = table === null;
+    node.innerHTML = table === null ? "" : cardTableMarkup(table);
+    const box = node.querySelector(".card-table");
+    if (box instanceof HTMLElement) bindScrollEdge(box);
+  }
+}
+
+function writeFile(kind: string, file: CsvFile | null): void {
+  for (const link of document.querySelectorAll(`a[data-comuni-csv="${kind}"]`)) {
+    if (!(link instanceof HTMLAnchorElement)) continue;
+    link.hidden = file === null;
+    if (file === null) continue;
+    link.href = `data:text/csv;charset=utf-8,${encodeURIComponent(`\ufeff${serializeCsv(file)}`)}`;
+    link.download = file.filename;
+  }
+}
+
+// --- La sesta domanda ----------------------------------------------------------------------------------
+
+function renderPlace(data: ComuniSnapshot, state: ComuniState): void {
+  const host = document.getElementById("comuni-place");
+  const list = document.getElementById("comuni-rank-list");
+  const unit = document.getElementById("comuni-rank-unit");
+  const drawing = document.getElementById("comuni-rank-drawing");
+  if (state.list === null || !host || !list) return;
+  const rank = ranking(state.comuni, state.view.measure);
+  const istat = state.view.chosen?.istat ?? data.example.istat;
+  const where = place(rank, istat);
+  if (where === null) {
+    host.innerHTML = "";
+    list.innerHTML = "";
+  } else {
+    const texts = placeTexts(t, LOCALE_TAG, data, where, state.view.measure);
+    host.innerHTML = placeMarkup(texts, t);
+    list.innerHTML = rankListMarkup(rankBarTexts(t, LOCALE_TAG, rank, istat));
+    list.setAttribute("aria-label", texts.listLabel);
+    if (unit) unit.textContent = texts.unit;
+  }
+  drawing?.removeAttribute("aria-busy");
+  renderAllTable(state);
+}
+
+function renderAllTable(state: ComuniState): void {
+  const table = document.querySelector('[data-comuni-table="all"]');
+  if (!(table instanceof HTMLElement) || state.list === null) return;
+  const found = tableRows(t, LOCALE_TAG, ranking(state.comuni, state.view.measure), state.filter);
+  table.innerHTML = cardTableMarkup({
+    caption: found.caption,
+    head: [t`Posto`, t`Comune`, t`Residenti`, t`Euro per residente`, t`Euro pagati`],
+    rows: found.rows
+  });
+  const box = table.querySelector(".card-table");
+  if (box instanceof HTMLElement) bindScrollEdge(box);
+}
+
+// --- Tutto insieme -------------------------------------------------------------------------------------
+
+function setPressed(attribute: string, value: string): void {
+  for (const button of document.querySelectorAll(`[${attribute}]`)) {
+    if (!(button instanceof HTMLButtonElement)) continue;
+    const on = button.getAttribute(attribute) === value;
+    button.classList.toggle("active", on);
+    button.setAttribute("aria-pressed", String(on));
+  }
+}
+
+function render(data: ComuniSnapshot, inflation: InflationSnapshot, state: ComuniState): void {
+  const input = { data, inflation, list: state.list };
+  writeLeads({
+    texts: comuniTexts(t, LOCALE_TAG, input, state.view),
+    widths: comuniWidths(input, state.view),
+    heights: comuniHeights(input, state.view),
+    classes: comuniClasses(input, state.view)
+  });
+  // Lo scontrino ha dodici righe nell'HTML: un comune con meno voci nasconde quelle vuote, e la riga
+  // delle altre voci se non ce ne sono.
+  const choice: ComuneChoice = state.view.items ?? exampleChoice(data);
+  for (const line of document.querySelectorAll("[data-comuni-line]")) {
+    if (!(line instanceof HTMLElement)) continue;
+    const index = line.dataset["comuniLine"];
+    line.hidden = index === "rest" ? choice.items.items.length < RECEIPT_LINES : Number(index) > choice.items.items.length;
+  }
+  setPressed("data-comuni-scope", state.view.scope);
+  setPressed("data-comuni-measure", state.view.measure);
+  const tables = comuniTables(t, LOCALE_TAG, input, state.view);
+  writeTable("mix", tables.mix);
+  writeTable("pair", tables.pair);
+  writeTable("receipt", tables.receipt);
+  writeTable("months", tables.months);
+  writeTable("history", tables.history);
+  writeFile("receipt", receiptCsv(t, data, choice));
+  writeFile("all", state.list === null ? null : comuniCsv(t, data, state.list));
+  const real = realHistory(data, inflation);
+  if (real !== null) renderChart(real);
+  renderPlace(data, state);
+}
+
+export function createComuniController(context: AppContext, data: ComuniSnapshot, inflation: InflationSnapshot): PlaygroundController {
+  const state: ComuniState = { view: DEFAULT_VIEW, list: null, comuni: [], asked: null, filter: "" };
+  let bound = false;
+  const draw = (): void => {
+    render(data, inflation, state);
+  };
+
+  // Un comune scelto: le sue voci arrivano dal file della sua regione. Fino ad allora la pagina resta
+  // sul comune di prima; se il file non arriva, la ricerca lo dice.
+  const choose = async (comune: Comune | null, status: HTMLElement | null): Promise<void> => {
+    if (comune === null) {
+      state.asked = null;
+      state.view = { ...state.view, chosen: null, items: null };
+      draw();
+      return;
+    }
+    // Prima di tutto: una risposta lenta di un comune chiesto prima non deve più valere.
+    state.asked = comune.istat;
+    if (state.view.chosen?.istat === comune.istat) return;
+    if (!isComuniRegion(comune.region)) return;
+    try {
+      const file = await fetchSnapshot(comuniItems(comune.region));
+      const items = file.comuni[comune.istat];
+      if (state.asked !== comune.istat || items === undefined) return;
+      state.view = {
+        ...state.view,
+        chosen: comune,
+        items: { istat: comune.istat, name: comune.name, province: comune.province, residents: comune.residents, euros: comune.euros, items, names: file.names }
+      };
+      if (status) status.textContent = "";
+      draw();
+    } catch {
+      if (status) status.textContent = t`Le voci di questo comune non sono arrivate. Riprova fra poco.`;
+    }
+  };
+
+  const bindSearch = (): void => {
+    const input = document.getElementById("comuni-search");
+    const status = document.getElementById("comuni-search-status");
+    const options = document.getElementById("comuni-search-list");
+    if (!(input instanceof HTMLInputElement)) return;
+    if (options instanceof HTMLDataListElement)
+      options.innerHTML = state.comuni.map(comune => `<option value="${escapeHtml(comuneLabel(comune))}"></option>`).join("");
+    input.disabled = false;
+    const search = (): void => {
+      const query = input.value;
+      const found = findComune(state.comuni, query);
+      if (status) status.textContent = found === null && !hasPartialMatch(state.comuni, query) ? t`Nessun comune con questo nome.` : "";
+      if (query.trim() === "") void choose(null, status);
+      else if (found !== null) void choose(found, status);
+      // Il testo non nomina più un comune solo: un file chiesto prima non va più applicato.
+      else state.asked = null;
+    };
+    input.addEventListener("input", search);
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      input.value = "";
+      search();
+    });
+  };
+
+  return {
+    render: draw,
+    bind() {
+      if (bound) return;
+      bound = true;
+      bindReveals(document);
+      for (const button of document.querySelectorAll("[data-comuni-scope]")) {
+        button.addEventListener("click", () => {
+          const scope: MonthScope = button.getAttribute("data-comuni-scope") === "all" ? "all" : "core";
+          state.view = { ...state.view, scope };
+          draw();
+        });
+      }
+      for (const button of document.querySelectorAll("[data-comuni-measure]")) {
+        button.addEventListener("click", () => {
+          const measure: RankMeasure = button.getAttribute("data-comuni-measure") === "abs" ? "abs" : "per";
+          state.view = { ...state.view, measure };
+          draw();
+        });
+      }
+      const filter = document.getElementById("comuni-filter");
+      if (filter instanceof HTMLInputElement)
+        filter.addEventListener("input", () => {
+          state.filter = filter.value;
+          renderAllTable(state);
+        });
+      // L'elenco dei comuni arriva dopo il primo disegno: poi si accendono la ricerca e la classifica.
+      fetchSnapshot(SNAPSHOTS.comuniList).then(
+        list => {
+          state.list = list;
+          state.comuni = comuniOf(list);
+          if (filter instanceof HTMLInputElement) filter.disabled = false;
+          bindSearch();
+          draw();
+        },
+        () => {
+          const status = document.getElementById("comuni-search-status");
+          if (status) status.textContent = t`L’elenco dei comuni non è arrivato. Ricarica la pagina per riprovare.`;
+          document.getElementById("comuni-rank-drawing")?.removeAttribute("aria-busy");
+        }
+      );
+      context.playgrounds.set("comuni", this);
+    }
+  };
+}
+
+// A dati arrivati (src/site/pages.ts): frasi e disegni, poi la linea quando arriva ECharts.
+export function startPage(context: AppContext, [data, inflation]: readonly [ComuniSnapshot, InflationSnapshot]): void {
+  const page = createComuniController(context, data, inflation);
+  page.render();
+  page.bind();
+  void echartsReady().then(() => {
+    page.render();
+  });
+}

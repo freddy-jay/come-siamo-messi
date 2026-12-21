@@ -2747,6 +2747,54 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-year > span { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; }
 .rank-year.is-first > span { left: 0; translate: none; }
 .rank-year.is-last > span { right: 0; left: auto; translate: none; }
+/* I dodici mesi di /comuni (.rank-strip.is-monthly): le colonne restano nell'ordine dell'anno, ognuna
+   con il nome del mese sotto e la cifra sopra, su una scala fissa da zero con quattro righe di guida; la
+   stessa scala per i due perimetri della domanda. Sul telefono resta scritta solo la cifra del mese più
+   alto (le altre sono nella tabella dei dettagli). */
+.rank-strip.is-monthly { margin: 22px 0 30px 28px; }
+.rank-strip.is-monthly .rank-columns { height: clamp(180px, 23vw, 284px); border-bottom: 0; }
+.rank-strip.is-monthly .rank-strip-cells { gap: clamp(4px, 1vw, 16px); }
+.rank-strip.is-monthly .rank-strip-cells > li { position: relative; flex: 1 1 0; min-width: 0; }
+.rank-strip.is-monthly .rank-cell { display: block; height: 100%; }
+.rank-strip.is-monthly .rank-strip-cells > li > :is(span, b), .rank-strip.is-monthly .chart-axis-title { position: absolute; margin: 0; color: var(--ink-secondary); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.4; }
+.rank-strip.is-monthly .rank-strip-cells > li > :is(span, b) { left: 50%; translate: -50% 0; }
+.rank-strip.is-monthly .rank-strip-cells > li > span { top: calc(100% + 6px); }
+.rank-strip.is-monthly .rank-strip-cells > li > b { bottom: calc(100% + 4px); font-weight: 600; }
+.rank-strip.is-monthly .rank-cell.is-answer ~ :is(span, b) { color: var(--ink); font-weight: 700; }
+.rank-strip.is-monthly .chart-axis-title { right: 0; left: -28px; display: flex; align-items: center; translate: 0 50%; font-weight: 400; }
+.rank-strip.is-monthly .chart-axis-title > span { width: 20px; margin-right: 8px; text-align: right; }
+.rank-strip.is-monthly .chart-axis-title::after { content: ""; flex: 1; height: 1px; background: var(--grid); }
+.rank-strip.is-monthly .chart-axis-title.is-zero::after { background: var(--axis-line); }
+.rank-strip.is-monthly .chart-axis-title.is-top { bottom: 100%; }
+.rank-strip.is-monthly .chart-axis-title.is-three-quarters { bottom: 75%; }
+.rank-strip.is-monthly .chart-axis-title.is-half { bottom: 50%; }
+.rank-strip.is-monthly .chart-axis-title.is-quarter { bottom: 25%; }
+.rank-strip.is-monthly .chart-axis-title.is-zero { bottom: 0; }
+@media (max-width: 767px) {
+  .rank-strip.is-monthly .rank-cell:not(.is-answer) ~ b { display: none; }
+  .rank-strip.is-monthly .rank-cell.is-answer ~ b { right: 0; left: auto; translate: none; }
+}
+@media (min-width: 768px) {
+  .rank-strip.is-monthly .rank-strip-cells > li > :is(span, b) { font-size: 14px; }
+}
+/* La classifica dei comuni (.rank-bars.is-places, /comuni): nomi lunghi con la sigla e, sotto, i
+   residenti; cifre fino ai miliardi. Una riga vuota (.is-gap) separa i primi dieci dal comune scelto. */
+.rank-bars.is-places { --rank-name: 8rem; --rank-value: 5.25rem; }
+.rank-bars.is-places .rank-bar { min-height: 40px; }
+.rank-bars.is-places .rank-bar-name small { display: block; color: var(--ink-secondary); font-size: 12px; font-weight: 400; }
+.rank-bar.is-gap { min-height: 16px; color: var(--ink-secondary); }
+@media (min-width: 768px) {
+  .rank-bars.is-places { --rank-name: 13rem; }
+}
+/* Il disegno della sesta domanda di /comuni arriva con l'elenco dei comuni: tiene il suo posto. */
+.comuni-rank[aria-busy="true"] { min-height: 520px; }
+.comuni-rank .class-place { max-width: none; }
+/* Un campo di testo dentro la scatola con l'etichetta (.field-box): la ricerca di /comuni. */
+.field-box input { width: 100%; min-width: 0; min-height: 32px; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: 16px; font-weight: 700; }
+.field-box input::placeholder { color: var(--muted); font-weight: 400; }
+.field-box input:disabled { color: var(--muted); }
+.field-status { color: var(--ink-secondary); font-size: 13px; font-weight: 600; }
+.field-status:empty { display: none; }
 .gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Quando sotto il nome c'è che cosa contiene la voce (/europa), la spiegazione ha la sua riga. */
 .gap-rows.has-gloss .gap-row-name small { display: block; margin-left: 0; }
@@ -2970,6 +3018,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media (max-width: 767px) {
   .coin-stacks.is-five .coin-count { font-size: 14px; }
   .coin-stacks:is(.is-four, .is-five) .coin-name { font-size: 12px; line-height: 16px; }
+  .coin-stacks.is-five .coin-name { hyphens: auto; }
 }
 /* Chi sta sotto la pila (.has-who): fra la pila e il nome le persone o le famiglie del gruppo, una figura
    per ciascuna, sopra una linea che fa da terra: venti persone in quattro righe da cinque, le famiglie

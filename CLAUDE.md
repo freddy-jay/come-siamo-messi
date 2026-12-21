@@ -12,9 +12,9 @@ principles as «CLAUDE.md p.N» and the sections below by their titles: keep bot
 non-experts, using only official data: BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's
 open data catalogue) plus a few declared external sources (ISTAT inflation index, Eurostat,
 Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income data, the
-Conti Pubblici Territoriali, the European Commission's Weekly Oil Bulletin). Node.js static
-server plus a strict-TypeScript frontend emitted by `tsc`, no UI framework, no npm package
-imported by the site's own code. All UI copy is Italian, with an English version.
+Conti Pubblici Territoriali, the European Commission's Weekly Oil Bulletin, SIOPE municipal
+payments). Node.js static server plus a strict-TypeScript frontend emitted by `tsc`, no UI
+framework, no npm package imported by the site's own code. All UI copy is Italian, with an English version.
 
 ## Principles
 
@@ -153,7 +153,7 @@ npm run build:preloads    # rewrite preloads and the module loader in every page
 npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmods; run after every sync, commit the HTML
 npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
-npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, regions
+npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, regions, comuni
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
 npm run e2e               # Playwright click-through against docs/comportamento-atteso.md; not part of check
 npm run e2e:smoke         # short development check; does not replace e2e
@@ -217,6 +217,7 @@ URLs found in fetched data. Every sync script is reachable from `npm run sync`
 | `sync-euro-journey` | `euro-journey.json` | Eurostat earnings and taxes, Weekly Oil Bulletin (host exactly `energy.ec.europa.eu`), hand-curated legal rates each with article and official URL. |
 | `sync-inequality` | `inequality.json` | Eurostat EU-SILC from 2004. |
 | `sync-savings-debt` | `savings-debt.json` | Eurostat sector accounts; the four sector balances must add up to zero. |
+| `sync-comuni` | `comuni.json`, `comuni-elenco.json`, `comuni-voci-01…20.json` | SIOPE open data (hosts `www.siope.it`, ISTAT, Eurostat): municipal payments, titles 1 and 2, latest closed year; a year whose file lacks regions of the latest year keeps `core: null`. Every SIOPE body with payments must match an ISTAT comune. |
 | `sync:regions` | `territorial-accounts.json`, `state-spending-regions.json` | CPT plus Eurostat population (shown on `/regioni`); BDAP state spending by region (synced, not shown). |
 
 **BDAP downloads go through `scripts/bdap-fetch.ts`.** BDAP sometimes answers 200 with a JSON

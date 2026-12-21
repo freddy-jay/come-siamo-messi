@@ -61,6 +61,7 @@ export type PlaygroundId =
   | "accounts"
   | "execution"
   | "regions"
+  | "comuni"
   | "pensions"
   | "debt"
   | "growth"
@@ -2019,6 +2020,178 @@ export function isTerritorialAccountsSnapshot(value: unknown): value is Territor
   if (population === undefined || !hasStrings(population, ["label", "code", "url", "note"])) return false;
   const license = recordAt(source, "license");
   return license !== undefined && hasStrings(license, ["name", "url", "termsUrl"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/comuni.json, comuni-elenco.json e comuni-voci-<regione>.json — pagamenti dei comuni
+// (SIOPE), residenti (ISTAT, Eurostat)
+// ---------------------------------------------------------------------------
+
+// Un file della fonte, con la data che il server dichiara (Last-Modified): gli indirizzi «last» di
+// SIOPE cambiano contenuto, e la data dice quale copia è stata letta.
+export interface ComuniSourceFile {
+  readonly label: string;
+  readonly url: string;
+  readonly lastModified: string;
+}
+
+export interface ComuniSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly license: { readonly name: string; readonly url: string };
+  readonly retrievedAt: string;
+  readonly files: readonly ComuniSourceFile[];
+  // I residenti di ogni comune al 1° gennaio dell'anno (ISTAT, POSAS) e l'elenco dei comuni con
+  // nome e sigla della provincia (ISTAT).
+  readonly residents: ComuniSourceFile;
+  readonly registry: ComuniSourceFile;
+  // I residenti dell'Italia al 1° gennaio di ogni anno della serie (Eurostat, demo_pjan, che pubblica
+  // i dati ISTAT).
+  readonly nationalResidents: { readonly label: string; readonly code: string; readonly url: string };
+}
+
+// Una parte dei pagamenti per gestione e investimenti: un macroaggregato SIOPE (1.03, 2.02…) con il
+// nome del piano dei conti, o «altro», la somma di tutti gli altri. Euro con i centesimi.
+export interface ComuniGroup {
+  readonly code: string;
+  readonly name: string;
+  readonly euros: number;
+}
+
+// Un titolo fuori dal perimetro della pagina (rimborsi di prestiti, partite di giro…), in euro.
+export interface ComuniExcludedTitle {
+  readonly title: string;
+  readonly name: string;
+  readonly euros: number;
+}
+
+// Un mese dell'anno: i pagamenti dei titoli 1 e 2 (core) e di tutti i titoli (all), in euro.
+export interface ComuniMonth {
+  readonly month: number;
+  readonly core: number;
+  readonly all: number;
+}
+
+// Un anno chiuso: pagamenti dei titoli 1 e 2 di tutti i comuni, in euro, e residenti in Italia al
+// 1° gennaio (Eurostat). core è null quando nel file dell'anno mancano i comuni di regioni intere,
+// nominate in missingRegions: un totale più basso non si legge come un calo.
+export interface ComuniYear {
+  readonly year: number;
+  readonly core: number | null;
+  readonly residents: number;
+  readonly missingRegions: readonly string[];
+}
+
+// Una voce SIOPE di un comune: il codice gestionale e gli euro pagati.
+export type ComuniItemRow = readonly [code: string, euros: number];
+
+// Le voci di un comune: le dodici più alte e la somma di tutte le altre, in euro.
+export interface ComuniItems {
+  readonly items: readonly ComuniItemRow[];
+  readonly rest: number;
+}
+
+// Il comune d'esempio dello scontrino quando chi legge non ne ha scelto uno.
+export interface ComuniExample extends ComuniItems {
+  readonly istat: string;
+  readonly name: string;
+  readonly province: string;
+  readonly residents: number;
+  readonly euros: number;
+  // I nomi ufficiali SIOPE delle voci dell'esempio, per codice.
+  readonly names: Readonly<Record<string, string>>;
+}
+
+export interface ComuniSnapshot {
+  readonly source: ComuniSource;
+  // L'ultimo anno completo, quello di tutte le domande tranne la storia.
+  readonly year: number;
+  // Un anno più recente pubblicato ma ancora aperto, lasciato fuori; null se non c'è.
+  readonly partialYear: number | null;
+  // Euro pagati da tutti i comuni nell'anno: titoli 1 e 2 (core) e tutti i titoli (all).
+  readonly core: number;
+  readonly all: number;
+  // Residenti in Italia al 1° gennaio dell'anno (Eurostat; uguale alla somma dei comuni ISTAT).
+  readonly residents: number;
+  // Quanti comuni hanno pagamenti nell'anno, e la mediana dei loro euro per residente (non
+  // arrotondata): calcolo del portale.
+  readonly count: number;
+  readonly median: number;
+  readonly groups: readonly ComuniGroup[];
+  readonly excluded: readonly ComuniExcludedTitle[];
+  readonly months: readonly ComuniMonth[];
+  readonly series: readonly ComuniYear[];
+  readonly example: ComuniExample;
+}
+
+export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["year", "core", "all", "residents", "count", "median"])) return false;
+  if (value["partialYear"] !== null && typeof value["partialYear"] !== "number") return false;
+  if (!hasRecordArrays(value, ["groups", "excluded", "months", "series"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "url", "retrievedAt"]) || !hasRecordArrays(source, ["files"])) return false;
+  if (!hasRecords(source, ["license", "residents", "registry", "nationalResidents"])) return false;
+  const example = recordAt(value, "example");
+  return (
+    example !== undefined &&
+    hasStrings(example, ["istat", "name", "province"]) &&
+    hasNumbers(example, ["residents", "euros", "rest"]) &&
+    isItemRows(example["items"]) &&
+    isRecord(example["names"])
+  );
+}
+
+function isItemRows(value: unknown): value is readonly ComuniItemRow[] {
+  return Array.isArray(value) && value.every(row => Array.isArray(row) && row.length === 2 && typeof row[0] === "string" && typeof row[1] === "number");
+}
+
+// Un comune nell'elenco: codice ISTAT, nome, sigla della provincia, codice ISTAT della regione,
+// residenti al 1° gennaio (null se ISTAT non li pubblica per quel codice) ed euro pagati (titoli 1 e 2).
+export type ComuneRow = readonly [istat: string, name: string, province: string, region: string, residents: number | null, euros: number];
+
+export interface ComuniListSnapshot {
+  readonly year: number;
+  // La stessa lettura di comuni.json: quando la sync ha scritto i tre file.
+  readonly retrievedAt: string;
+  readonly rows: readonly ComuneRow[];
+}
+
+function isComuneRow(value: unknown): value is ComuneRow {
+  return (
+    Array.isArray(value) &&
+    value.length === 6 &&
+    typeof value[0] === "string" &&
+    typeof value[1] === "string" &&
+    typeof value[2] === "string" &&
+    typeof value[3] === "string" &&
+    (value[4] === null || typeof value[4] === "number") &&
+    typeof value[5] === "number"
+  );
+}
+
+export function isComuniListSnapshot(value: unknown): value is ComuniListSnapshot {
+  if (!isRecord(value) || typeof value["year"] !== "number" || typeof value["retrievedAt"] !== "string") return false;
+  const rows = value["rows"];
+  return Array.isArray(rows) && rows.every(isComuneRow);
+}
+
+// Le voci dei comuni di una regione: per codice ISTAT del comune le voci, e i nomi ufficiali SIOPE di
+// tutti i codici che compaiono.
+export interface ComuniItemsSnapshot {
+  readonly year: number;
+  readonly retrievedAt: string;
+  readonly region: string;
+  readonly names: Readonly<Record<string, string>>;
+  readonly comuni: Readonly<Record<string, ComuniItems>>;
+}
+
+export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnapshot {
+  if (!isRecord(value) || typeof value["year"] !== "number" || typeof value["retrievedAt"] !== "string" || typeof value["region"] !== "string") return false;
+  const names = recordAt(value, "names");
+  const comuni = recordAt(value, "comuni");
+  if (names === undefined || comuni === undefined) return false;
+  return Object.values(comuni).every(entry => isRecord(entry) && typeof entry["rest"] === "number" && isItemRows(entry["items"]));
 }
 
 // ---------------------------------------------------------------------------

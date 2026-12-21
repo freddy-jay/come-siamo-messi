@@ -47,6 +47,11 @@
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>  <url>
+    <loc>https://www.comesiamomessi.it/comuni</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.comesiamomessi.it/catalogo</loc>
@@ -98,6 +103,11 @@
   </url>
   <url>
     <loc>https://www.comesiamomessi.it/en/risparmi</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>  <url>
+    <loc>https://www.comesiamomessi.it/en/comuni</loc>
     <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

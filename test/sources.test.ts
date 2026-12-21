@@ -30,7 +30,7 @@ void test("la mappa copre ogni pagina di dati e gli snapshot che carica", () => 
     const browserFiles = page.uses.filter(use => !use.buildOnly).map(use => `/data/${use.file}`);
     assert.deepEqual(new Set(browserFiles), new Set(entry.data.map(path => startPath(path, "it"))), page.href);
   }
-  assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 7 });
+  assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 8 });
 });
 
 void test("ogni pagina di dati fuori dalla home dichiara nel Dataset tutti e soli i file del catalogo", () => {

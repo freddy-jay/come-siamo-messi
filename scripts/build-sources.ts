@@ -25,6 +25,7 @@ import {
   isIncomeSnapshot,
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
+  isComuniSnapshot,
   isInflationSnapshot,
   isIrpefSnapshot,
   isPensionsSnapshot,
@@ -60,7 +61,8 @@ export function sourceSnapshots(): SourceSnapshots {
     "income.json": read("income.json", isIncomeSnapshot),
     "wealth.json": read("wealth.json", isWealthSnapshot),
     "inequality.json": read("inequality.json", isInequalitySnapshot),
-    "savings-debt.json": read("savings-debt.json", isSavingsDebtSnapshot)
+    "savings-debt.json": read("savings-debt.json", isSavingsDebtSnapshot),
+    "comuni.json": read("comuni.json", isComuniSnapshot)
   };
 }
 

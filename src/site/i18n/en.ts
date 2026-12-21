@@ -116,7 +116,7 @@ export const EN: Readonly<Record<string, string>> = {
 
   "Costo del paniere (€)": "Basket cost (€)",
   "Patrimonio netto per famiglia (€)": "Net wealth per household (€)",
-  "Euro per 100 € accertati": "Euros per €100 assessed",
+  "Euro per 100\u00a0€ accertati": "Euros per €100 assessed",
   "Reddito imponibile totale": "Total taxable income",
   "Parte tassata al {0}": "Part taxed at {0}",
   "Reddito imponibile (€)": "Taxable income (€)",
@@ -132,8 +132,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Differenza dal totale (calcolo del portale)": "Difference from the total (portal calculation)",
 
   "Le imposte delle cinque fasce sommano il totale ufficiale MEF.": "Tax across the five bands adds up to the official MEF total.",
-  "Le imposte delle cinque fasce sommano {0} euro {1} del totale ufficiale: gli importi MEF sono arrotondati alle migliaia. Le quote usano il totale ufficiale, senza correzioni.":
-    "Tax across the five bands adds up to {0} euros {1} than the official total: MEF amounts are rounded to thousands. Shares use the official total, without adjustments.",
+  "Le imposte delle cinque fasce sommano {0}\u00a0euro {1} del totale ufficiale: gli importi MEF sono arrotondati alle migliaia. Le quote usano il totale ufficiale, senza correzioni.":
+    "Tax across the five bands adds up to {0}\u00a0euros {1} than the official total: MEF amounts are rounded to thousands. Shares use the official total, without adjustments.",
 
   "Altre missioni, differenza dal totale": "Other missions, difference from the total",
   "Il resto è la differenza dal totale autorizzato: calcolo del portale.":
@@ -181,7 +181,7 @@ export const EN: Readonly<Record<string, string>> = {
     "The comparison between interest and education is unavailable: the State final accounts lack figures for the same year.",
   "Dati {0} provvisori (Eurostat).": "Provisional {0} data (Eurostat).",
   "Dati {0} (Eurostat).": "{0} data (Eurostat).",
-  "E da dove arrivano i {0} miliardi?": "And where does the €{0}bn come from?",
+  "E da dove arrivano i {0}\u00a0miliardi?": "And where does the €{0}bn come from?",
   "Le somme autorizzate per gli interessi a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.":
     "The amounts authorised for interest to those who have lent money to the State by buying BTP, BOT and other government bonds.",
   "Saldo netto da finanziare, previsioni definitive del rendiconto. Grafico e frase in cima in euro dell’anno, come pubblicati.":
@@ -1382,16 +1382,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Nell’Unione europea (UE) {0}\u00a0euro{1}.": "In the European Union (EU), {0}\u00a0euros{1}.",
   "Nel {0} Eurostat segnala un’interruzione di serie (b): i valori prima e dopo non sono del tutto confrontabili.":
     "In {0} Eurostat flags a break in the series (b): the values before and after are not fully comparable.",
-  "Da {0} a {1} €": "From €{0} to €{1}",
-  "{0}: {1}{2} € in un anno": "{0}: {1}€{2} in one year",
-  "Nota sul grafico: dal {0} al {1} il debito ogni 100 euro prodotti sale di {2} euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
-    "Note on the chart: from {0} to {1} debt per 100 euros produced rises by {2} euros, the largest change between two years of the series (a portal calculation).",
-  "Nota sul grafico: dal {0} al {1} il debito ogni 100 euro prodotti scende di {2} euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
-    "Note on the chart: from {0} to {1} debt per 100 euros produced falls by {2} euros, the largest change between two years of the series (a portal calculation).",
-  "Italia, debito ogni 100 euro prodotti: dal {0} al {1}": "Italy, debt per 100 euros produced: from {0} to {1}",
-  "Debito pubblico italiano a fine anno, dal {0} al {1} (Eurostat): in miliardi di euro di ogni anno e in euro ogni 100 euro di PIL.":
-    "Italy’s public debt at year end, from {0} to {1} (Eurostat): in billions of euros of each year and in euros per 100 euros of GDP.",
-  "Ogni 100 € di PIL": "Per €100 of GDP",
+  "Da {0} a {1}\u00a0€": "From €{0} to €{1}",
+  "{0}: {1}{2}\u00a0€ in un anno": "{0}: {1}€{2} in one year",
+  "Nota sul grafico: dal {0} al {1} il debito ogni 100\u00a0euro prodotti sale di {2}\u00a0euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} debt per 100\u00a0euros produced rises by {2}\u00a0euros, the largest change between two years of the series (a portal calculation).",
+  "Nota sul grafico: dal {0} al {1} il debito ogni 100\u00a0euro prodotti scende di {2}\u00a0euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} debt per 100\u00a0euros produced falls by {2}\u00a0euros, the largest change between two years of the series (a portal calculation).",
+  "Italia, debito ogni 100\u00a0euro prodotti: dal {0} al {1}": "Italy, debt per 100\u00a0euros produced: from {0} to {1}",
+  "Debito pubblico italiano a fine anno, dal {0} al {1} (Eurostat): in miliardi di euro di ogni anno e in euro ogni 100\u00a0euro di PIL.":
+    "Italy’s public debt at year end, from {0} to {1} (Eurostat): in billions of euros of each year and in euros per 100\u00a0euros of GDP.",
+  "Ogni 100\u00a0€ di PIL": "Per €100 of GDP",
   "{0}: la parte più grande del debito, fine {1}": "{0}: the largest part of the debt, end of {1}",
   "Altri detentori": "Other holders",
   "Maturati sul debito di tutti gli enti pubblici, non solo dello Stato.": "Accrued on the debt of all public bodies, not only the State.",
@@ -1399,15 +1399,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Interessi di un anno, {0}": "Interest for one year, {0}",
   "Un altro perimetro: il solo Stato centrale autorizza {0} per interessi e altri oneri finanziari nel {1}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.":
     "A different scope: the central State alone authorises {0} for interest and other financial charges in {1}: it is a final forecast, not a payment. Eurostat instead counts all public bodies, with different rules: the two figures are not subtracted from each other.",
-  "{0}: euro in pensioni ogni 100 euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.":
-    "{0}: euros on pensions per 100 euros of GDP. All pensions, not only those paid by the State.",
+  "{0}: euro in pensioni ogni 100\u00a0euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.":
+    "{0}: euros on pensions per 100\u00a0euros of GDP. All pensions, not only those paid by the State.",
   "Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni.":
     "Number calculated by this site. Pensioners and workers are counted separately: someone who receives a pension may also work. It does not say who pays for pensions.",
   "{0}: dati dal {1}": "{0}: data from {1}",
   "Debito pubblico ogni 100 euro di PIL, anno per anno": "Public debt per 100 euros of GDP, year by year",
-  "Debito ogni 100 € prodotti": "Debt per €100 produced",
-  "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
-    "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP).",
+  "Debito ogni 100\u00a0€ prodotti": "Debt per €100 produced",
+  "A fine {0} il debito pubblico italiano è {1}: {2}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL).":
+    "At the end of {0} Italy’s public debt is {1}: {2}\u00a0euros per 100\u00a0euros the country produces in a year (its GDP).",
   "Italia, persone fra 15 e 64 anni che lavorano: dal {0} al {1}": "Italy, people aged 15 to 64 in work: from {0} to {1}",
   "L’UE è sopra l’Italia in ogni trimestre.": "The EU is above Italy in every quarter.",
   "L’Italia è sopra l’UE in ogni trimestre.": "Italy is above the EU in every quarter.",
@@ -1964,5 +1964,187 @@ export const EN: Readonly<Record<string, string>> = {
   "Come siamo messi? I conti dell’Italia spiegati con i dati ufficiali": "How are we doing? Italy’s public accounts explained with official data",
   "Quanto possiede una famiglia italiana? Media {0}, mediana {1}": "How much does an Italian household own? Mean {0}, median {1}",
   "Patrimonio netto delle famiglie italiane, {0}: in media {1} (il totale diviso per il numero di famiglie), ma metà delle famiglie ha fino a {2} (la mediana). Dove si colloca la tua famiglia? Stime della Banca d’Italia.":
-    "Net wealth of Italian households, {0}: {1} on average (the total divided by the number of households), but half of households own up to {2} (the median). Where does your household stand? Banca d’Italia estimates."
+    "Net wealth of Italian households, {0}: {1} on average (the total divided by the number of households), but half of households own up to {2} (the median). Where does your household stand? Banca d’Italia estimates.",
+  Comuni: "Municipalities",
+  "Quanto spende il mio comune?": "How much does my municipality spend?",
+  "I pagamenti dei comuni per residente, per che cosa e in che mese, il tuo comune voce per voce e il suo posto fra tutti gli altri. Dati SIOPE e ISTAT.":
+    "Municipal payments per resident, what for and in which month, your municipality item by item and its place among all the others. SIOPE and ISTAT data.",
+  "Dati aperti SIOPE": "SIOPE open data",
+  "Stipendi del personale di ruolo": "Salaries of permanent staff",
+  "Indennità e altri compensi al personale di ruolo": "Allowances and other pay for permanent staff",
+  "Stipendi del personale a tempo determinato": "Salaries of fixed-term staff",
+  "Contributi per il personale": "Staff social contributions",
+  IRAP: "IRAP (regional business tax)",
+  "Altri materiali di consumo": "Other consumables",
+  "Indennità agli amministratori": "Allowances for elected officials",
+  Elettricità: "Electricity",
+  Gas: "Gas",
+  "Altre utenze": "Other utilities",
+  "Manutenzione degli immobili": "Building maintenance",
+  "Altre prestazioni professionali": "Other professional services",
+  "Trasporto pubblico": "Public transport",
+  "Trasporto scolastico": "School transport",
+  "Raccolta dei rifiuti": "Waste collection",
+  "Rifiuti in discarica": "Landfill waste",
+  "Mense scolastiche": "School canteens",
+  "Assistenza in strutture sociali": "Care in social facilities",
+  "Asili nido": "Nurseries",
+  "Illuminazione pubblica": "Street lighting",
+  "Altri contratti di servizio pubblico": "Other public service contracts",
+  "Altri servizi non classificati": "Other unclassified services",
+  "Trasferimenti ai ministeri": "Transfers to ministries",
+  "Trasferimenti ad altri comuni": "Transfers to other municipalities",
+  "Trasferimenti alle unioni di comuni": "Transfers to unions of municipalities",
+  "Trasferimenti ai consorzi di enti locali": "Transfers to consortia of local bodies",
+  "Assegni e sussidi assistenziali": "Welfare allowances and benefits",
+  "Altri aiuti alle famiglie": "Other help for households",
+  "Trasferimenti ad altre imprese": "Transfers to other businesses",
+  "Contributi a istituzioni sociali private": "Grants to private social institutions",
+  "Interessi sui mutui della Cassa depositi e prestiti": "Interest on Cassa depositi e prestiti loans",
+  "Spese per contenziosi": "Litigation costs",
+  Impianti: "Plant and installations",
+  "Edifici per abitazioni": "Residential buildings",
+  "Edifici commerciali": "Commercial buildings",
+  "Edifici scolastici": "School buildings",
+  "Opere idrauliche": "Water works",
+  Strade: "Roads",
+  "Altre vie di comunicazione": "Other transport routes",
+  "Sistemazione del suolo": "Land works",
+  Cimiteri: "Cemeteries",
+  "Impianti sportivi": "Sports facilities",
+  "Edifici per asili nido": "Nursery buildings",
+  "Musei, teatri e biblioteche": "Museums, theatres and libraries",
+  "Edifici per uffici e servizi": "Office and service buildings",
+  "Altri immobili": "Other buildings",
+  "Incarichi professionali per le opere": "Professional assignments for public works",
+  "Altre spese in conto capitale": "Other capital spending",
+  "Beni e servizi": "Goods and services",
+  Trasferimenti: "Transfers",
+  "Tutto il resto": "Everything else",
+  "Ogni 100 euro pagati dai comuni nel {0}": "Every €100 paid by municipalities in {0}",
+  "Comune mediano": "Median municipality",
+  "Italia, tutti i residenti": "Italy, all residents",
+  "{0}: ISTAT non pubblica i residenti al 1° gennaio {1}, e senza residenti non c'è una cifra per residente":
+    "{0}: ISTAT does not publish residents on 1 January {1}, and without residents there is no per-resident figure",
+  "uguale al dato italiano": "same as the Italian figure",
+  "uguale alla mediana": "same as the median",
+  "{0} in meno del dato italiano": "{0} less than the Italian figure",
+  "{0} in meno della mediana": "{0} less than the median",
+  "{0} in più del dato italiano": "{0} more than the Italian figure",
+  "{0} in più della mediana": "{0} more than the median",
+  "Il comune mediano (quello di mezzo) nel {0} ha pagato per residente": "In {0} the median municipality (the one in the middle) paid per resident",
+  "{0} nel {1} ha pagato per residente": "In {1} {0} paid per resident",
+  "{0}: senza i residenti ISTAT lo scontrino per residente non si può fare": "{0}: without ISTAT residents there can be no per-resident receipt",
+  "A {0}, per esempio, la voce più alta nel {1} è «{2}»": "In {0}, for example, the largest item in {1} is “{2}”",
+  "A {0} la voce più alta nel {1} è «{2}»": "In {0} the largest item in {1} is “{2}”",
+  "{0} per residente": "{0} per resident",
+  "{0} · {1} · euro per residente": "{0} · {1} · euros per resident",
+  "Tutte le altre voci insieme": "All the other items together",
+  "In tutto {0}, {1} residenti": "{0} in all, {1} residents",
+  "Nel {0}, per gestione e investimenti, i comuni hanno pagato più a {1} che in ogni altro mese":
+    "In {0}, for running costs and investment, municipalities paid more in {1} than in any other month",
+  "Nel {0}, contando tutti i pagamenti, i comuni hanno pagato più a {1} che in ogni altro mese":
+    "In {0}, counting all payments, municipalities paid more in {1} than in any other month",
+  "Italia, {0}: miliardi di euro pagati nel mese per gestione e investimenti":
+    "Italy, {0}: billions of euros paid in the month for running costs and investment",
+  "Italia, {0}: miliardi di euro pagati nel mese, tutti i pagamenti": "Italy, {0}: billions of euros paid in the month, all payments",
+  "Dal {0} al {1}, tolta l’inflazione, i pagamenti dei comuni per residente sono aumentati di":
+    "From {0} to {1}, after inflation, municipal payments per resident rose by",
+  "Dal {0} al {1}, tolta l’inflazione, i pagamenti dei comuni per residente sono diminuiti di":
+    "From {0} to {1}, after inflation, municipal payments per resident fell by",
+  "Pagamenti dei comuni per residente, in euro del {0}": "Municipal payments per resident, in euros at {0} prices",
+  "più di {0}": "over {0}",
+  "Per questo comune ISTAT non pubblica i residenti: il posto per residente non si può calcolare":
+    "ISTAT publishes no residents for this municipality: its per-resident place cannot be calculated",
+  "{0}, per esempio, nel {1}: {2} per residente. Il suo posto, dal comune che ha pagato di più:":
+    "{0}, for example, in {1}: {2} per resident. Its place, counting from the municipality that paid most:",
+  "{0} nel {1}: {2} per residente. Il suo posto, dal comune che ha pagato di più:":
+    "{0} in {1}: {2} per resident. Its place, counting from the municipality that paid most:",
+  "{0}, per esempio, nel {1}: {2} in tutto. Il suo posto, dal comune che ha pagato di più:":
+    "{0}, for example, in {1}: {2} in all. Its place, counting from the municipality that paid most:",
+  "{0} nel {1}: {2} in tutto. Il suo posto, dal comune che ha pagato di più:":
+    "{0} in {1}: {2} in all. Its place, counting from the municipality that paid most:",
+  "{0}º {1}": "No.\u00a0{0} {1}",
+  "1 residente": "1 resident",
+  "{0} residenti": "{0} residents",
+  "per residente": "per resident",
+  "in totale": "in total",
+  "I {0} comuni in fila, dal pagamento {1} più alto al più basso": "The {0} municipalities in order, from the highest payment {1} to the lowest",
+  "I {0} comuni in fila per pagamento {1}, {2}: {3} ha pagato più di {4} comuni e meno di {5}.":
+    "The {0} municipalities in order of payment {1}, {2}: {3} paid more than {4} municipalities and less than {5}.",
+  "I {0} comuni più alti, euro per residente, {1}": "The {0} highest municipalities, euros per resident, {1}",
+  "I {0} comuni più alti, euro pagati, {1}": "The {0} highest municipalities, euros paid, {1}",
+  "I {0} comuni con il pagamento {1} più alto nel {2}, poi {3} al posto {4}, su una scala che parte da zero":
+    "The {0} municipalities with the highest payment {1} in {2}, then {3} in place {4}, on a scale starting at zero",
+  "I {0} comuni con il pagamento {1} più alto nel {2}, su una scala che parte da zero":
+    "The {0} municipalities with the highest payment {1} in {2}, on a scale starting at zero",
+  "Per residente: quello che i comuni hanno pagato nel {0} per funzionare e investire.": "Per resident: what municipalities paid in {0} to run and to invest.",
+  "Nel {0} i comuni italiani hanno pagato {1} per funzionare e investire: {2}\u00a0euro per residente.":
+    "In {0} Italian municipalities paid {1} to run and to invest: €{2} per resident.",
+  "Quanto spende il mio comune? {0} per residente nel {1}": "How much does my municipality spend? {0} per resident in {1}",
+  "Nel {0} i comuni italiani hanno pagato {1} per funzionare e investire. Cerca il tuo comune: pagamenti SIOPE per residente, voce per voce.":
+    "In {0} Italian municipalities paid {1} to run and to invest. Find your municipality: SIOPE payments per resident, item by item.",
+  "Comuni italiani, {0}: titoli 1 e 2, per macroaggregato del piano dei conti. Le quote su 100 sono calcoli del portale.":
+    "Italian municipalities, {0}: titles 1 and 2, by macro-aggregate of the chart of accounts. Shares of 100 are portal calculations.",
+  "Nome ufficiale": "Official name",
+  "Euro su 100": "Euros out of 100",
+  "{0}: euro per residente arrotondati all’euro. Calcoli del portale su SIOPE e ISTAT.":
+    "{0}: euros per resident rounded to the euro. Portal calculations on SIOPE and ISTAT data.",
+  Riferimento: "Reference",
+  "Euro per residente": "Euros per resident",
+  "{0}, {1}: le voci SIOPE più alte dei titoli 1 e 2, con codice e nome ufficiale. Gli euro per residente sono calcoli del portale.":
+    "{0}, {1}: the largest SIOPE items of titles 1 and 2, with code and official name. Euros per resident are portal calculations.",
+  "Codice SIOPE": "SIOPE code",
+  "Euro pagati": "Euros paid",
+  "Italia, {0}: miliardi di euro pagati nel mese, arrotondati dopo la somma.": "Italy, {0}: billions of euros paid in the month, rounded after summing.",
+  Mese: "Month",
+  "Titoli 1 e 2": "Titles 1 and 2",
+  "Tutti i titoli": "All titles",
+  "Comuni italiani, titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del {0}. Calcoli del portale.":
+    "Italian municipalities, titles 1 and 2: euros per resident on 1 January, at each year’s prices and at {0} prices. Portal calculations.",
+  "Euro pagati (miliardi)": "Euros paid (billions)",
+  "Residenti al 1° gennaio": "Residents on 1 January",
+  "Prezzi dell’anno": "Prices of the year",
+  "Prezzi del {0}": "{0} prices",
+  incompleto: "incomplete",
+  "codice ISTAT": "ISTAT code",
+  comune: "municipality",
+  provincia: "province",
+  "residenti al 1° gennaio {0}": "residents on 1 January {0}",
+  "euro pagati {0} (titoli 1 e 2)": "euros paid {0} (titles 1 and 2)",
+  "euro per residente (calcolo del portale)": "euros per resident (portal calculation)",
+  "posto per residente": "place per resident",
+  "codice SIOPE": "SIOPE code",
+  voce: "item",
+  "euro pagati {0}": "euros paid {0}",
+  "I primi {0} di {1} comuni, in ordine di pagamento {2}": "The first {0} of {1} municipalities, in order of payment {2}",
+  "1 comune trovato, in ordine di pagamento {0}": "1 municipality found, in order of payment {0}",
+  "{0} comuni trovati, i primi {1} in ordine di pagamento {2}": "{0} municipalities found, the first {1} in order of payment {2}",
+  "{0} comuni trovati, in ordine di pagamento {1}": "{0} municipalities found, in order of payment {1}",
+  "comuni su 100 hanno pagato di più": "out of 100 municipalities paid more",
+  "comuni su 100 hanno pagato di meno": "out of 100 municipalities paid less",
+  "file incompleto": "incomplete file",
+  "Pagamenti dei comuni per residente": "Municipal payments per resident",
+  Posto: "Place",
+  Comune: "Municipality",
+  Residenti: "Residents",
+  "Le voci di questo comune non sono arrivate. Riprova fra poco.": "This municipality’s items did not arrive. Try again shortly.",
+  "Nessun comune con questo nome.": "No municipality with this name.",
+  "L’elenco dei comuni non è arrivato. Ricarica la pagina per riprovare.": "The list of municipalities did not arrive. Reload the page to try again.",
+  "SIOPE e ISTAT": "SIOPE and ISTAT",
+  "Cerca il tuo comune": "Find your municipality",
+  "SIOPE · Ragioneria Generale dello Stato e Banca d’Italia": "SIOPE · Ragioneria Generale dello Stato and Banca d’Italia",
+  SIOPE: "SIOPE",
+  "I pagamenti dei comuni, voce per voce e mese per mese": "Municipal payments, item by item and month by month",
+  "Pagamenti dei comuni, titoli 1 e 2, per voce, macroaggregato e mese; dal 2017 per anno":
+    "Municipal payments, titles 1 and 2, by item, macro-aggregate and month; by year since 2017",
+  "Elenco dei comuni e residenti al 1° gennaio, per gli euro per residente calcolati dal portale":
+    "List of municipalities and residents on 1 January, for the euros per resident calculated by the portal",
+  "Residenti in Italia al 1° gennaio, per la serie per residente": "Residents in Italy on 1 January, for the per-resident series",
+  "Indice dei prezzi per confrontare gli anni al netto dell’inflazione: calcolo del portale":
+    "Price index to compare years net of inflation: portal calculation",
+  "Il {0} manca per tutta l’Italia: il file SIOPE di quell’anno non ha i comuni di una regione ({1}), e senza di loro il totale non si confronta con gli altri anni.":
+    "{0} is missing for all of Italy: that year’s SIOPE file lacks the municipalities of one region ({1}), and without them the total cannot be compared with other years.",
+  "Il {0} manca per tutta l’Italia: il file SIOPE di quell’anno non ha i comuni di {1} regioni ({2}), e senza di loro il totale non si confronta con gli altri anni.":
+    "{0} is missing for all of Italy: that year’s SIOPE file lacks the municipalities of {1} regions ({2}), and without them the total cannot be compared with other years."
 };
