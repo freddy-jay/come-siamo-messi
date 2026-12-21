@@ -2015,7 +2015,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Edifici per asili nido": "Nursery buildings",
   "Musei, teatri e biblioteche": "Museums, theatres and libraries",
   "Edifici per uffici e servizi": "Office and service buildings",
-  "Altri immobili": "Other buildings",
+  "Altre opere e edifici": "Other works and buildings",
   "Incarichi professionali per le opere": "Professional assignments for public works",
   "Altre spese in conto capitale": "Other capital spending",
   "Beni e servizi": "Goods and services",
@@ -2158,5 +2158,18 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: il posto del comune scelto fra quelli della sua grandezza, su una scala che parte da zero":
     "{0}: the chosen municipality's place among those of its size, on a scale starting from zero",
   "Comuni italiani (escluse le regioni: {0}), titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del {1}. Calcoli del portale.":
-    "Italian municipalities (excluding the regions: {0}), titles 1 and 2: euros per resident on 1 January, at each year's prices and at {1} prices. Portal calculations."
+    "Italian municipalities (excluding the regions: {0}), titles 1 and 2: euros per resident on 1 January, at each year's prices and at {1} prices. Portal calculations.",
+  "Nel {0}, per gestione e investimenti, {1} ha pagato più a {2} che in ogni altro mese":
+    "In {0}, for running costs and investment, {1} paid more in {2} than in any other month",
+  "Nel {0}, contando tutti i pagamenti, {1} ha pagato più a {2} che in ogni altro mese":
+    "In {0}, counting all payments, {1} paid more in {2} than in any other month",
+  "{0}\u00a0euro su 100 dell’anno": "{0}\u00a0euros in every 100 of the year",
+  "{0}, {1}: su 100 euro pagati nell’anno per gestione e investimenti, quanti nel mese. Il segno tratteggiato è l’Italia (calcolo del portale)":
+    "{0}, {1}: of every 100 euros paid in the year for running costs and investment, how many in the month. The dashed mark is Italy (portal calculation)",
+  "{0}, {1}: su 100 euro pagati nell’anno, tutti i pagamenti, quanti nel mese. Il segno tratteggiato è l’Italia (calcolo del portale)":
+    "{0}, {1}: of every 100 euros paid in the year, all payments, how many in the month. The dashed mark is Italy (portal calculation)",
+  "{0}, {1}: euro pagati nel mese, arrotondati all’euro, e su 100 euro dell’anno quanti nel mese, per il comune e per l’Italia (titoli 1 e 2). Le quote sono calcoli del portale.":
+    "{0}, {1}: euros paid in the month, rounded to the euro, and of every 100 euros of the year how many in the month, for the municipality and for Italy (titles 1 and 2). The shares are portal calculations.",
+  "Su 100, comune": "Per 100, municipality",
+  "Su 100, Italia": "Per 100, Italy"
 };

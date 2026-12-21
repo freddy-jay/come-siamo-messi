@@ -102,6 +102,25 @@ for (const lang of LANGS) {
     assert.deepEqual(options, ["Roma (RM)", "Milano (MI)", "Napoli (NA)"]);
   });
 
+  check(run, "COM-09", `${path} (${lang}): con un comune scelto i mesi sono i suoi, su 100 euro dell'anno, con l'Italia tratteggiata`, async ({ open }) => {
+    const page = await open(path, { lang, width: 390 });
+    assert.equal(await page.locator(".comuni-month-italy:not(.is-off)").count(), 0, "senza comune, solo l'Italia");
+    const search = page.locator("#comuni-search:enabled");
+    await search.fill("Modena (MO)");
+    await search.press("Enter");
+    await page.locator('[data-lead="comuni-months-label"]', { hasText: "Modena" }).waitFor();
+    assert.match(
+      text(await page.locator('[data-lead="comuni-months-value"]').textContent()),
+      lang === "it" ? /euro su 100 dell’anno$/ : /euros in every 100 of the year$/
+    );
+    assert.match(text(await page.locator("#comuni-months-key").textContent()), lang === "it" ? /tratteggiato è l’Italia/ : /dashed mark is Italy/);
+    assert.equal(await page.locator(".comuni-month-italy:not(.is-off)").count(), 12);
+    assert.match(
+      text(await page.locator('[data-lead="voci"], #voci').first().innerText()),
+      lang === "it" ? /Altre opere e edifici|Altri beni immobili/ : /Other works and buildings|Altri beni immobili/
+    );
+  });
+
   check(run, "COM-06", `${path} (${lang}): mai «ha speso», mai un comune detto migliore o peggiore`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });
     const body = text(await page.locator("main").innerText());

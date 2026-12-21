@@ -305,7 +305,16 @@ export function createComuniController(context: AppContext, data: ComuniSnapshot
       state.view = {
         ...state.view,
         chosen: comune,
-        items: { istat: comune.istat, name: comune.name, province: comune.province, residents: comune.residents, euros: comune.euros, items, names: file.names }
+        items: {
+          istat: comune.istat,
+          name: comune.name,
+          province: comune.province,
+          residents: comune.residents,
+          euros: comune.euros,
+          items: { items: items.items, rest: items.rest },
+          names: file.names,
+          months: items.months
+        }
       };
       if (status) status.textContent = "";
       draw();

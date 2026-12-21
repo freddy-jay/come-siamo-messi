@@ -2095,6 +2095,14 @@ export interface ComuniItems {
   readonly rest: number;
 }
 
+// Gli euro pagati da un comune in un mese, arrotondati all'euro: titoli 1 e 2, e tutti i titoli.
+export type ComuniMonthPair = readonly [core: number, all: number];
+
+// Le voci di un comune nel file della sua regione, con i dodici mesi dell'anno.
+export interface ComuniCityItems extends ComuniItems {
+  readonly months: readonly ComuniMonthPair[];
+}
+
 // Il comune d'esempio dello scontrino quando chi legge non ne ha scelto uno.
 export interface ComuniExample extends ComuniItems {
   readonly istat: string;
@@ -2199,7 +2207,7 @@ export interface ComuniItemsSnapshot {
   readonly retrievedAt: string;
   readonly region: string;
   readonly names: Readonly<Record<string, string>>;
-  readonly comuni: Readonly<Record<string, ComuniItems>>;
+  readonly comuni: Readonly<Record<string, ComuniCityItems>>;
 }
 
 export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnapshot {
@@ -2207,7 +2215,15 @@ export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnaps
   const names = recordAt(value, "names");
   const comuni = recordAt(value, "comuni");
   if (names === undefined || comuni === undefined) return false;
-  return Object.values(comuni).every(entry => isRecord(entry) && typeof entry["rest"] === "number" && isItemRows(entry["items"]));
+  return Object.values(comuni).every(
+    entry =>
+      isRecord(entry) &&
+      typeof entry["rest"] === "number" &&
+      isItemRows(entry["items"]) &&
+      Array.isArray(entry["months"]) &&
+      entry["months"].length === 12 &&
+      entry["months"].every(month => Array.isArray(month) && month.length === 2 && month.every(value => typeof value === "number"))
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -19,6 +19,7 @@ import {
   comuniHeights,
   bySize,
   comuniOf,
+  monthShares,
   comuniTexts,
   comuniWidths,
   DEFAULT_VIEW,
@@ -269,4 +270,18 @@ void test("i suggerimenti della ricerca partono dai comuni con più residenti", 
   assert.equal(ordered[0]?.name, "Roma");
   const san = ordered.filter(comune => comune.name.startsWith("San"));
   for (let index = 1; index < san.length; index += 1) assert.ok((san[index - 1]?.residents ?? 0) >= (san[index]?.residents ?? 0));
+});
+
+void test("i mesi del comune scelto sono quote del suo anno che fanno 100, accanto a quelle dell'Italia", async () => {
+  const input = await data();
+  const region = await readFile(new URL("../public/data/comuni-voci-03.json", import.meta.url), "utf8");
+  const file: unknown = JSON.parse(region);
+  assert.ok(isComuniItemsSnapshot(file));
+  const [istat, entry] = must(Object.entries(file.comuni)[0], "un comune lombardo");
+  const choice = { istat, name: "Prova", province: "MI", residents: 1000, euros: 1, items: entry, names: file.names, months: entry.months };
+  const shares = must(monthShares(input.data, choice, "core"), "quote");
+  assert.ok(Math.abs(shares.own.reduce((a, b) => a + b, 0) - 100) < 1e-6);
+  assert.ok(Math.abs(shares.italy.reduce((a, b) => a + b, 0) - 100) < 1e-6);
+  assert.ok(shares.limit >= Math.max(...shares.own, ...shares.italy));
+  assert.equal(monthShares(input.data, { ...choice, months: null }, "core"), null);
 });

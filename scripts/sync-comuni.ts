@@ -41,8 +41,10 @@ import type {
   ComuniExcludedTitle,
   ComuniGroup,
   ComuniItemRow,
+  ComuniCityItems,
   ComuniItems,
   ComuniItemsSnapshot,
+  ComuniMonthPair,
   ComuniListSnapshot,
   ComuniMonth,
   ComuniSnapshot,
@@ -367,6 +369,9 @@ export interface YearPayments {
   readonly allByMonth: number[];
   // Per ente SIOPE e codice gestionale, titoli 1 e 2 (solo se richiesto).
   readonly byEnte: Map<string, Map<string, number>> | null;
+  // Per ente, i centesimi di ogni mese: i primi dodici dei titoli 1 e 2, gli altri dodici di tutti i
+  // titoli (solo se richiesto, come byEnte).
+  readonly monthsByEnte: Map<string, number[]> | null;
   // I centesimi dei titoli 1 e 2 per ente: dicono se in un anno manca una regione intera, e quanto
   // pagano i comuni di una regione che la serie lascia fuori.
   readonly coreByEnte: Map<string, number>;
@@ -381,6 +386,7 @@ export function emptyYear(year: number, detail: boolean): YearPayments {
     coreByMonth: Array.from({ length: 12 }, () => 0),
     allByMonth: Array.from({ length: 12 }, () => 0),
     byEnte: detail ? new Map() : null,
+    monthsByEnte: detail ? new Map() : null,
     coreByEnte: new Map()
   };
 }
@@ -407,7 +413,14 @@ export function addPaymentLine(payments: YearPayments, comuni: ReadonlySet<strin
   const title = code.charAt(0);
   add(payments.byTitle, title, cents);
   payments.allByMonth[index] = must(payments.allByMonth[index], "mese") + cents;
-  if (title !== "1" && title !== "2") return;
+  const core = title === "1" || title === "2";
+  if (payments.monthsByEnte !== null) {
+    const months = payments.monthsByEnte.get(ente) ?? Array.from({ length: 24 }, () => 0);
+    months[12 + index] = must(months[12 + index], "mese") + cents;
+    if (core) months[index] = must(months[index], "mese") + cents;
+    payments.monthsByEnte.set(ente, months);
+  }
+  if (!core) return;
   payments.core += cents;
   add(payments.byGroup, code.slice(0, 4), cents);
   payments.coreByMonth[index] = must(payments.coreByMonth[index], "mese") + cents;
@@ -508,6 +521,17 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     const target = byComune.get(istat) ?? new Map<string, number>();
     for (const [code, cents] of items) add(target, code, cents);
     byComune.set(istat, target);
+  }
+  // I mesi per comune ISTAT, in centesimi: titoli 1 e 2, poi tutti i titoli.
+  const monthsByComune = new Map<string, number[]>();
+  for (const [ente, months] of latest.monthsByEnte ?? new Map<string, number[]>()) {
+    const istat = input.matched.get(ente);
+    if (istat === undefined) continue;
+    const target = monthsByComune.get(istat) ?? Array.from({ length: 24 }, () => 0);
+    months.forEach((cents, index) => {
+      target[index] = (target[index] ?? 0) + cents;
+    });
+    monthsByComune.set(istat, target);
   }
   const registry = new Map(input.registry.map(comune => [comune.istat, comune]));
   const rows: ComuneRow[] = [...byComune]
@@ -630,12 +654,16 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
 
   const regions = [...new Set(rows.map(row => row[3]))].sort();
   const items: ComuniItemsSnapshot[] = regions.map(region => {
-    const comuni: Record<string, ComuniItems> = {};
+    const comuni: Record<string, ComuniCityItems> = {};
     const names: Record<string, string> = {};
     for (const row of rows) {
       if (row[3] !== region) continue;
       const top = topItems(must(byComune.get(row[0]), `voci di ${row[0]}`));
-      comuni[row[0]] = top;
+      const months = must(monthsByComune.get(row[0]), `mesi di ${row[0]}`);
+      comuni[row[0]] = {
+        ...top,
+        months: months.slice(0, 12).map((core, index): ComuniMonthPair => [Math.round(core / 100), Math.round((months[12 + index] ?? 0) / 100)])
+      };
       Object.assign(names, namesOf(top.items));
     }
     return { year: latest.year, retrievedAt, region, names, comuni };
@@ -679,6 +707,9 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
       if (row[3] !== region.region) fail(`Comune ${istat} nella regione sbagliata`);
       if (cents(entry.rest) + sum(entry.items.map(([, euros]) => cents(euros))) !== cents(row[5])) fail(`Le voci di ${istat} non fanno il suo totale`);
       if (entry.items.some(([code, euros]) => euros <= 0 || region.names[code] === undefined)) fail(`Voce senza nome o non positiva in ${istat}`);
+      // I mesi sono arrotondati all'euro (i file delle regioni restano leggeri): la loro somma si scosta dal
+      // totale al massimo di mezzo euro per mese.
+      if (entry.months.length !== 12 || Math.abs(sum(entry.months.map(([core]) => core)) - row[5]) > 6) fail(`I mesi di ${istat} non fanno il suo totale`);
     }
   }
   if (comuni !== list.rows.length) fail("Non tutti i comuni hanno le loro voci");
