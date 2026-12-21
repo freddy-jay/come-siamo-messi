@@ -160,6 +160,8 @@
 !/public/savings-model.js
 !/public/savings-page.js
 !/public/robots.txt
+# La chiave di IndexNow (scripts/indexnow.ts): i motori la leggono per credere alle segnalazioni.
+!/public/761e9b857d5e803fa76c530d5995c0fb.txt
 !/public/sitemap.xml
 !/public/styles.css
 !/public/text.js

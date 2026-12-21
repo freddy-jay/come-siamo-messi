@@ -47,7 +47,8 @@
     "misura:pagina": "node scripts/misura-pagina.ts",
     "misura:cls": "node scripts/misura-cls.ts",
     "misura:seo": "node scripts/misura-seo.ts",
-    "domanda:ricerca": "node scripts/search-demand.ts"
+    "domanda:ricerca": "node scripts/search-demand.ts",
+    "indexnow": "node scripts/indexnow.ts"
   },
   "engines": {
     "node": "24.x"

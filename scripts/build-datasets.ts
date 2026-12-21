@@ -10,8 +10,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { ScriptError } from "./errors.ts";
+import { SITE_ORIGIN } from "./site.ts";
 
-const ORIGIN = "https://www.comesiamomessi.it";
+const ORIGIN = SITE_ORIGIN;
 const SITE = "Come siamo messi?";
 
 interface Source {

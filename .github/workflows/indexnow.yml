@@ -1,0 +1,33 @@
+# Dopo ogni deploy di produzione riuscito, segnala a IndexNow (Bing, Yandex e gli altri motori che
+# lo usano) le pagine cambiate rispetto al deploy di produzione precedente: scripts/indexnow.ts.
+# Vercel pubblica i suoi deploy come deployment di GitHub; questo lavoro parte quando uno di quelli
+# con ambiente «Production» passa a «success», quindi le pagine sono già online quando i motori
+# vengono a leggerle. Un lavoro di pochi secondi per deploy, senza npm ci: lo script usa solo Node.
+name: indexnow
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  indexnow:
+    if: github.event.deployment.environment == 'Production' && github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          # Tutta la storia: il confronto è con il commit del deploy precedente.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: node scripts/indexnow.ts --to "$DEPLOYED_SHA"
+        env:
+          DEPLOYED_SHA: ${{ github.event.deployment.sha }}
+          DEPLOYMENT_ID: ${{ github.event.deployment.id }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
