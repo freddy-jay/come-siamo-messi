@@ -104,7 +104,7 @@ export async function accessToken(account: ServiceAccount, fetchImpl: Fetch, now
 }
 
 // La proprietà del sito: un dominio (sc-domain:) vince su un prefisso URL, perché copre www e
-// http insieme. Fra le proprietà visibili all’account si sceglie quella di SITE_DOMAIN.
+// http insieme. Fra le proprietà visibili all’account si sceglie quella di comesiamomessi.
 export function pickSite(siteUrls: readonly string[]): string {
   const ours = siteUrls.filter(url => url.includes(SITE_DOMAIN));
   const domain = ours.find(url => url.startsWith("sc-domain:"));

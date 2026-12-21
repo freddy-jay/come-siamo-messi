@@ -17,7 +17,7 @@ async function publicPages(): Promise<string[]> {
   return (await readdir(new URL("public/", root), { recursive: true })).map(file => file.replaceAll("\\", "/")).filter(file => file.endsWith(".html"));
 }
 
-// public/pensioni.html -> ${SITE_ORIGIN}/pensioni; public/en/index.html -> …/en
+// public/pensioni.html -> https://www.comesiamomessi.it/pensioni; public/en/index.html -> …/en
 export function pageUrl(page: string): string {
   const path = page.replace(/\.html$/, "").replace(/(^|\/)index$/, "");
   return path === "" ? `${ORIGIN}/` : `${ORIGIN}/${path}`;

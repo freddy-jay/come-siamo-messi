@@ -6,7 +6,7 @@
 // build della PR e sulla produzione (cioè main), e si confrontano i due elenchi.
 //
 //   npm run misura:pagina -- --port 4173 --pages pensioni,en/pensioni
-//   npm run misura:pagina -- --origin <SITE_ORIGIN di scripts/site.ts> --pages pensioni,en/pensioni
+//   npm run misura:pagina -- --origin https://www.comesiamomessi.it --pages pensioni,en/pensioni
 //
 // Un comando è un button, select, input, textarea o summary visibile, o un elemento con ruolo
 // button, tab, switch o slider, dentro <main> e per almeno metà nella finestra (non più a

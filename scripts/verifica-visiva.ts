@@ -9,7 +9,7 @@
 //
 //   npm run verifica:visiva -- --port 4173 --pages pensioni,debito-pubblico
 //   npm run verifica:visiva -- --port 4173 --pages en/pensioni --widths 390 --themes light
-//   npm run verifica:visiva -- --origin <SITE_ORIGIN di scripts/site.ts> --pages pensioni --widths 390
+//   npm run verifica:visiva -- --origin https://www.comesiamomessi.it --pages pensioni --widths 390
 //
 // Valori di partenza: --widths 390,820,1280,1440, --themes light,dark, --out verifica, --port 4173.
 // Esce con 1 se una vista scorre di lato, scrive un errore in console, risponde con un codice
