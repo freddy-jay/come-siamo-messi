@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
 import { DATASET_PAGES, withDataset } from "../scripts/build-datasets.ts";
+import { SITE_ORIGIN } from "../scripts/site.ts";
 import { LEADS, LEAD_CONTENTS, leadContext } from "../scripts/build-leads.ts";
 import { latestMedianRow, wealthHead } from "../src/site/wealth-model.ts";
 import { isWealthSnapshot } from "../src/site/types.ts";
@@ -189,6 +190,12 @@ void test("ogni pagina di dati dichiara un Dataset aggiornato, con fonti e file 
         typeof description === "string" && description.length >= 50 && description.length <= 5000,
         `${page}: Google vuole una descrizione fra 50 e 5.000 caratteri`
       );
+      // Search Console segnalava «Campo mancante "license"»: il campo porta alle condizioni di
+      // riuso fonte per fonte, nella sezione delle note legali della stessa lingua.
+      const license = "license" in parsed ? parsed.license : null;
+      const notes = page.startsWith("en/") ? "en/note-legali.html" : "note-legali.html";
+      assert.equal(license, `${SITE_ORIGIN}/${notes.replace(/\.html$/, "")}#licenze`, `${page}: license deve puntare alle condizioni di riuso`);
+      assert.match(await readText(`public/${notes}`), /id="licenze"/, `${notes}: manca l'ancora #licenze`);
       assert.ok(entry.sources.length > 0, `${stem}: nessuna fonte dichiarata`);
       for (const file of entry.files) assert.ok(files.has(`data/${file}`), `${stem}: data/${file} non è pubblicato`);
     }

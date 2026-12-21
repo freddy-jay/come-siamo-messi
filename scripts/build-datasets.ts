@@ -2,8 +2,11 @@
 // Search (https://developers.google.com/search/docs/appearance/structured-data/dataset).
 // Nome = la domanda della pagina (h1), descrizione = la meta description (che build-leads.ts scrive
 // dallo snapshot), url = il canonical, chi ha prodotto i dati = le fonti ufficiali della pagina,
-// distribuzione = gli snapshot JSON che la pagina legge. Nessuna licenza: il portale non la
-// dichiara per conto delle fonti. Gira dopo build-leads.ts (npm run build:leads).
+// distribuzione = gli snapshot JSON che la pagina legge, licenza = la sezione «Con quale licenza?»
+// delle note legali, che dà le condizioni di riuso fonte per fonte: il portale non dichiara una
+// licenza sola per conto delle fonti (Banca d'Italia, per esempio, chiede di non modificare i
+// dati), ma Google vuole il campo e un URL che porti alle condizioni vere è la risposta onesta.
+// Gira dopo build-leads.ts (npm run build:leads).
 //
 //   node scripts/build-datasets.ts          riscrive i blocchi
 //   node scripts/build-datasets.ts --check  esce con 1 se una pagina non è aggiornata
@@ -72,6 +75,11 @@ function required(html: string, pattern: RegExp, page: string, what: string): st
   return found;
 }
 
+// Le condizioni di riuso nella lingua della pagina: /note-legali#licenze o /en/note-legali#licenze.
+export function licenseUrl(lang: string): string {
+  return `${ORIGIN}${lang === "en" ? "/en" : ""}/note-legali#licenze`;
+}
+
 // Il blocco per una pagina, come lo legge Google: un oggetto JSON su una riga.
 export function datasetBlock(page: string, html: string, entry: DatasetPage): string {
   // Il testo dell'h1 senza markup: tolti i tag, decodificate le entità, poi via ogni < e > rimasto,
@@ -91,6 +99,7 @@ export function datasetBlock(page: string, html: string, entry: DatasetPage): st
     url,
     inLanguage: lang,
     isAccessibleForFree: true,
+    license: licenseUrl(lang),
     creator: entry.sources.map(source => ({ "@type": "Organization", name: source.name, url: source.url })),
     publisher: { "@type": "Organization", name: SITE, url: `${ORIGIN}/` },
     distribution: entry.files.map(file => ({ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${ORIGIN}/data/${file}` }))
