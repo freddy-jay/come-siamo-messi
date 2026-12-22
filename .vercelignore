@@ -46,6 +46,7 @@
 !/public/chart-theme.js
 !/public/class-position.js
 !/public/coin-piles.js
+!/public/column-chart.js
 !/public/context.js
 !/public/errors.js
 !/public/lead-writer.js
@@ -66,6 +67,7 @@
 !/public/labour-page.js
 !/public/people-rows.js
 !/public/tax-burden-model.js
+!/public/tax-items-model.js
 !/public/tax-burden-page.js
 !/public/taxes-model.js
 !/public/taxes-page.js
@@ -241,6 +243,7 @@
 # Risparmio e debito (/risparmio-e-debito): pagine, modulo, modello e snapshot dei conti per settore.
 !/public/data/savings-debt.json
 !/public/data/wages.json
+!/public/data/tax-items.json
 !/public/en/risparmio-e-debito.html
 !/public/risparmio-e-debito.html
 !/public/savings-debt-model.js

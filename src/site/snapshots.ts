@@ -27,6 +27,7 @@ import {
   type SavingsDebtSnapshot,
   type SnapshotGuard,
   type StateAccountSnapshot,
+  type TaxItemsSnapshot,
   type TerritorialAccountsSnapshot,
   type WealthSnapshot,
   type WorldShapes,
@@ -49,6 +50,7 @@ import {
   isPopulationGridSnapshot,
   isSavingsDebtSnapshot,
   isStateAccountSnapshot,
+  isTaxItemsSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot,
   isWorldShapes
@@ -96,6 +98,7 @@ export const SNAPSHOTS = {
   populationGrid: snapshot<PopulationGridSnapshot>("/data/population-grid.json", isPopulationGridSnapshot),
   savingsDebt: snapshot<SavingsDebtSnapshot>("/data/savings-debt.json", isSavingsDebtSnapshot),
   stateAccount: snapshot<StateAccountSnapshot>("/data/state-account.json", isStateAccountSnapshot),
+  taxItems: snapshot<TaxItemsSnapshot>("/data/tax-items.json", isTaxItemsSnapshot),
   worldShapes: snapshot<WorldShapes>("/data/world-shapes.json", isWorldShapes),
   territorialAccounts: snapshot<TerritorialAccountsSnapshot>("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
   wealth: snapshot<WealthSnapshot>("/data/wealth.json", isWealthSnapshot)

@@ -49,7 +49,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   pensioni: { sources: [EUROSTAT], files: ["pensions.json"] },
   crescita: { sources: [EUROSTAT], files: ["come-va.json"] },
   lavoro: { sources: [EUROSTAT], files: ["come-va.json", "pensions.json"] },
-  "pressione-fiscale": { sources: [EUROSTAT], files: ["come-va.json"] },
+  "pressione-fiscale": { sources: [EUROSTAT], files: ["come-va.json", "tax-items.json"] },
   europa: { sources: [EUROSTAT], files: ["europe.json"] },
   disuguaglianza: { sources: [EUROSTAT], files: ["inequality.json"] },
   redditi: { sources: [FINANZE], files: ["income.json"] },
