@@ -20,7 +20,10 @@ for (const lang of LANGS) {
       lang === "it"
         ? `${new Intl.NumberFormat("it-IT", { useGrouping: "always" }).format(amount)} €`
         : `€${new Intl.NumberFormat("en-GB", { useGrouping: "always" }).format(amount)}`;
-    const hint = lang === "it" ? /^Scrivi un reddito annuo.*non viene inviato né salvato\.$/ : /^Type an annual income.*not sent or saved\.$/;
+    const hint =
+      lang === "it"
+        ? /^Vedrai l’IRPEF media di chi ha dichiarato un reddito simile.*non viene inviato né salvato\.$/
+        : /^You will see the average IRPEF.*not sent or saved\.$/;
     assert.equal(await card.locator(".playground-answer").count(), 0, "nessun esempio in grande");
     assert.match(normalized(await result.innerText()), hint);
 

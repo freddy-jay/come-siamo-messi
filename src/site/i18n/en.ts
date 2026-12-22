@@ -102,8 +102,7 @@ export const EN: Readonly<Record<string, string>> = {
     "After subtracting debts, half of households owned up to this amount {0} (estimate).",
   "Per famiglia, dividendo in parti uguali i depositi stimati {0}.": "Per household if all estimated deposits were shared equally {0}.",
   "È la quota di contribuenti che nel {0} hanno dichiarato un reddito annuo {1}.": "This share of taxpayers reported annual income of {1} for {0}.",
-  "È l’imposta ogni 100\u00a0€ di reddito dichiarato nel {0}, calcolata sui totali nazionali.":
-    "This is the tax per €100 of income reported for {0}, calculated from national totals.",
+  "È l’IRPEF ogni 100\u00a0€ di reddito dichiarato nel {0}.": "This is IRPEF, the income tax, per €100 of income reported for {0}.",
   "Ogni famiglia avrebbe {0}. È la media (il patrimonio netto totale diviso per il numero di famiglie). I patrimoni più alti la spingono verso l’alto.":
     "Each household would have {0}. This is the mean (total net wealth divided by the number of households). Large fortunes pull it up.",
   "Per lo stesso periodo la Banca d’Italia non pubblica il patrimonio medio per famiglia.":
@@ -1206,9 +1205,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Non è stato possibile caricare le classi MEF: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
     "The MEF classes could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details.",
   // /le-mie-tasse sul modello A2 (src/site/taxes-model.ts, src/site/taxes-page.ts)
-  "L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle cinque fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.":
-    "Net IRPEF reported per €100 of income, in five bands and in the class of a given income. MEF Dipartimento delle Finanze data.",
-  "Quanto pesa l’IRPEF sui redditi dichiarati?": "How much IRPEF is reported relative to declared income?",
+  "L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle quattro fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.":
+    "Net IRPEF reported per €100 of income, in four bands and in the class of a given income. MEF Dipartimento delle Finanze data.",
+  "Quanto pesa l’IRPEF sui redditi dichiarati?": "How much of declared income goes to IRPEF?",
   "fino a {0}\u00a0euro": "up to {0}\u00a0euros",
   "oltre {0}\u00a0euro": "above {0}\u00a0euros",
   "oltre {0} e fino a {1}\u00a0euro": "over {0} and up to {1}\u00a0euros",
@@ -1600,6 +1599,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0}, su 100 contribuenti, {1} hanno dichiarato fino a {2} di reddito.": "In {0}, out of 100 taxpayers, {1} reported an income of up to {2}.",
   "Nel {0}, su 100 contribuenti, fra {1} e {2} hanno dichiarato fino a {3} di reddito.":
     "In {0}, out of 100 taxpayers, between {1} and {2} reported an income of up to {3}.",
+  "Vedrai l’IRPEF media di chi ha dichiarato un reddito simile, e quanti dichiarano meno. Il reddito che scrivi non viene inviato né salvato.":
+    "You will see the average IRPEF of people who reported a similar income, and how many reported less. The income you type is not sent or saved.",
   "Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.":
     "Type an annual income, even zero or negative. It stays on this page: it is not sent or saved.",
   "Nel {0} in questa classe: {1} contribuenti, di tutte le età.": "In {0} in this class: {1} taxpayers, of all ages.",
@@ -1616,10 +1617,10 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0}, out of 100\u00a0euros of reported income, {1} are income tax (IRPEF).",
   "Nelle dichiarazioni presentate nel {0} l’IRPEF netta è {1}\u00a0miliardi di euro, su {2}\u00a0miliardi di reddito complessivo al netto della cedolare secca.":
     "In the returns filed in {0} net IRPEF is {1}\u00a0billion euros, on {2}\u00a0billion of total income excluding rents taxed separately.",
-  "Su 100\u00a0euro di reddito di chi ha dichiarato {0} nel {1}, IRPEF": "Out of 100\u00a0euros of income of those who reported {0} in {1}, IRPEF",
+  "IRPEF ogni 100\u00a0euro di reddito nel {0}, dai redditi più bassi ai più alti": "IRPEF per €100 of income in {0}, from the lowest incomes to the highest",
   "Le fasce senza un reddito totale positivo non hanno un rapporto calcolabile e non compaiono nel disegno. I valori pubblicati restano nella tabella.":
     "Bands without a positive total income have no ratio that can be calculated and do not appear in the drawing. The published values remain in the table.",
-  "Su 100\u00a0euro di IRPEF nel {0}, vengono da chi ha dichiarato {1}": "Out of 100\u00a0euros of IRPEF in {0}, come from those who reported {1}",
+  "Su 100\u00a0euro di IRPEF nel {0}, vengono da chi ha dichiarato {1}": "Of every 100\u00a0euros of IRPEF in {0}, those who reported {1} account for",
   "{0} classi": "{0} classes",
   "Nel {0} sono {1} persone.": "In {0} they are {1} people.",
   "È una media: non è il calcolo della tua imposta.": "It is an average: it is not the calculation of your tax.",
@@ -1867,8 +1868,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The official unemployment rate is a different number: it divides the {0} people seeking work by those working or seeking work ({1}), not by all 100.",
   "Sono {0} contribuenti su 100.": "They are {0} taxpayers out of 100.",
   "{0} di IRPEF": "{0} of IRPEF",
-  "{0}: {1} persone": "{0}: {1} people",
-  "{0}: {1} di IRPEF": "{0}: {1} of IRPEF",
   "Media di {0}": "Average for {0}",
   "L’IRPEF media non si può calcolare": "The average IRPEF cannot be calculated",
   "Crescita fra {0} e {1}, tolti gli aumenti dei prezzi": "Growth between {0} and {1}, with price increases removed",

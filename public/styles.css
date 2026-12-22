@@ -231,8 +231,7 @@
      gruppi, tutti in questo blu, che regge 3:1 sulla scheda in tutti e due i temi (3,27:1 su --card,
      3,03:1 su --surface-soft). Revisione dell'anteprima, 14 dicembre 2026: la scala di prima partiva da
      blue-77 e blue-67, 1,8 e 2,5:1, e i primi gruppi quasi sparivano; nessun blu più chiaro di questo
-     arriva a 3:1, quindi la scala non può avere quattro passi. Lo stesso blu è la seconda tinta di
-     /le-mie-tasse (tone-soft). */
+     arriva a 3:1, quindi la scala non può avere quattro passi. */
   --group-other: var(--it-color-blue-57);
   --aggregate-grey: var(--it-color-gray-32);    /* gray-32: UE-27, area euro e le barre "altri paesi". Su --card
                                    7,81:1, su --paper 7,17:1, su --surface-soft 7,25:1, su
@@ -2940,7 +2939,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .tone-2 { --tone: var(--part-2); }
 .tone-3 { --tone: var(--part-3); }
 .tone-4 { --tone: var(--part-4); }
-.tone-soft { --tone: var(--group-other); }
 .tone-rest { --tone: var(--aggregate-grey); }
 .tone-ink { --tone: var(--ink); }
 
