@@ -78,8 +78,9 @@ export function decodeGrid(snapshot: Pick<PopulationGridSnapshot, "width" | "hei
 
 // Quanto la vista è inclinata: 90° sarebbe una carta vista da sopra, 0° di profilo.
 const TILT = (50 * Math.PI) / 180;
-// L'altezza della colonna degli abitanti più alta, in chilometri della carta.
-const PEAK = 330;
+// L'altezza della colonna degli abitanti più alta, in chilometri della carta. Era 330: sul telefono le punte si
+// coprivano a vicenda e il blu sembrava molto più della sua quota di territorio (lettura alla cieca, 22 dicembre 2026).
+const PEAK = 160;
 // Lo spessore della lastra sotto la costa, in chilometri: fa leggere l'Italia come un oggetto.
 const SLAB = 14;
 // Il riquadro è quadrato: così la carta ci sta girata in ogni verso. Il lato delle misure scritte nell'HTML.

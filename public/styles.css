@@ -3275,6 +3275,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 :root[data-theme="dark"] .relief-image.is-light { display: none; }
 .relief[data-relief="ready"] .relief-canvas { visibility: visible; }
 .relief[data-relief="ready"] .relief-image { visibility: hidden; }
+/* La carta piatta della terza domanda: un puntino per chilometro quadrato, alta e stretta come l'Italia. Su
+   schermo largo il riquadro è quadrato e la carta sta al centro. */
+.relief.is-flat { margin-top: 12px; aspect-ratio: 994 / 1280; }
+.relief.is-flat .relief-image { object-fit: contain; }
+@media (min-width: 768px) {
+  .relief.is-flat { aspect-ratio: 5 / 4; }
+}
 .relief-names { position: absolute; inset: 0; pointer-events: none; }
 .relief-names span {
   position: absolute; color: var(--ink);
@@ -3299,6 +3306,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .relief-readout { min-height: 1.4em; margin: 12px 0 0; font-weight: 600; line-height: 1.4; }
 .relief-turn { min-height: 44px; margin: 8px 0; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; }
 .relief-ask { margin: 16px 0 0; font-size: 16px; font-weight: 600; }
+.relief-ask + .relief-views { margin-top: 8px; }
 .relief-ask + .relief-turn { margin-top: 0; font-weight: 400; }
 .relief-turn span { flex: none; }
 .relief-turn input { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--primary); cursor: pointer; }

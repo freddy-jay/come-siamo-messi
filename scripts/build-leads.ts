@@ -30,7 +30,7 @@ import { withCoverStories } from "./cover-stories.ts";
 import { readingLinks } from "../src/site/reading-links.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { journeyClasses, journeyHeights, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
-import { cityTexts, incomeCityTexts, incomeRegionTexts } from "../src/site/map-steps.ts";
+import { cityTexts, densityTexts, emptyTexts, incomeCityTexts, incomeRegionTexts } from "../src/site/map-steps.ts";
 import {
   type MoneyFormatters,
   moneyFormatters,
@@ -263,6 +263,8 @@ function mapLeads(): Readonly<Record<string, Lead>> {
   const read = (t: Translate, locale: string): Readonly<Record<string, string>> => ({
     ...mapTexts(t, locale, data),
     ...cityTexts(t, locale, data, grid),
+    ...emptyTexts(t, locale, data),
+    ...densityTexts(t, locale, grid, income),
     ...incomeCityTexts(t, locale, income),
     ...incomeRegionTexts(t, locale, income)
   });

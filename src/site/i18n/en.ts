@@ -645,8 +645,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}-{1} anni: {2}": "Ages {0}-{1}: {2}",
   "Il paese scelto da più persone nel {0}: {1}": "The country most people chose in {0}: {1}",
   "Su 100 partiti, {0} sono andati lì.": "Of 100 who left, {0} went there.",
-  "Fra le dieci città più popolose il reddito medio dichiarato più alto è a {0}, nel {1}:":
-    "Among the ten most populous cities, average declared income is highest in {0}, in {1}:",
+  "Fra le dieci città più popolose il reddito medio dichiarato più alto è a {0}, {1} nel {2}; la media italiana è di {3}.":
+    "Among the ten most populous cities, average declared income is highest in {0}, {1} in {2}; the Italian average is {3}.",
   "La regione con il reddito medio più alto: {0}, nel {1}": "The region with the highest average income: {0}, in {1}",
   "La più bassa: {0}, {1}.": "The lowest: {0}, {1}.",
   "Unione europea: {0} nel {1}": "European Union: {0} in {1}",
@@ -2040,7 +2040,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The average salary in Italy is {0} gross a year ({1}), counting people who work part-time or for a few months. {2} municipalities out of {3} are above it.",
   "{0}: {1} di reddito medio, su {2} contribuenti.": "{0}: average income {1}, from {2} taxpayers.",
   "{0}: {1} di stipendio medio, su {2} dipendenti.": "{0}: average salary {1}, from {2} employees.",
-  "La media italiana è di {0}.": "The Italian average is {0}.",
   "Fra tutti i comuni il primo è {0}, con {1}: sono solo {2} contribuenti, e in un comune piccolo pochi redditi alti spostano la media.":
     "Of all municipalities the highest is {0}, at {1}: it has only {2} taxpayers, and in a small place a few high incomes move the average.",
   "Tocca la mappa per leggere un comune.": "Tap the map to read a municipality.",
@@ -2127,6 +2126,12 @@ export const EN: Readonly<Record<string, string>> = {
   "In questo chilometro quadrato vicino a {0}: {1}.": "In this square kilometre near {0}: {1}.",
   "In questo chilometro quadrato: {0}.": "In this square kilometre: {0}.",
   "Il chilometro quadrato più abitato d’Italia è a {0}. Residenti:": "The most populated square kilometre in Italy is in {0}. Residents:",
+  "Il territorio italiano dove non abita nessuno (censimento {0})": "The part of Italy’s territory where nobody lives ({0} census)",
+  "Sì. Nei comuni con meno di {0} abitanti per chilometro quadrato ogni contribuente dichiara in media, nel {1}:":
+    "Yes. In municipalities with fewer than {0} residents per square kilometre each taxpayer declares on average, in {1}:",
+  "Nei più fitti, con almeno {0}: {1}.": "In the most crowded, with at least {0}: {1}.",
+  "Meno di {0}": "Under {0}",
+  "Da {0} in su": "{0} or more",
   "Tocca la mappa per leggere un chilometro quadrato.": "Tap the map to read a square kilometre.",
   "La mappa non si può girare in questo momento: i dati non sono arrivati. Riprova ricaricando la pagina.":
     "The map cannot be turned right now: the data did not arrive. Try reloading the page.",
