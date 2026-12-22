@@ -161,6 +161,22 @@ void test("le anteprime delle pagine più lette riprendono le cifre dei rispetti
   }
 });
 
+// Google taglia un titolo intorno ai 600 pixel, una sessantina di caratteri: la cifra che risponde deve
+// finire prima, o nel risultato resta il tema senza il fatto. La home apre con il nome del sito.
+void test("il titolo di ricerca di ogni pagina di dati dà la sua cifra prima del taglio di Google", () => {
+  for (const lang of ["it", "en"] as const) {
+    const context = leadContext(lang);
+    const titles = Object.keys(LEADS).filter(name => name.endsWith("-head-title") && name !== "home-head-title" && name !== "sd-head-title");
+    assert.ok(titles.length >= 14, `solo ${String(titles.length)} titoli trovati`);
+    for (const name of titles) {
+      const title = must(LEADS[name]?.(context), name);
+      const end = /\d[\d.,]*(?:\u00a0(?:€|mld\u00a0€|mld)|%|bn)?/.exec(title);
+      assert.ok(end !== null, `${lang} ${name}: «${title}» non dà nessuna cifra`);
+      assert.ok(end.index + end[0].length <= 58, `${lang} ${name}: in «${title}» la cifra arriva troppo tardi`);
+    }
+  }
+});
+
 void test("se manca la media, il risultato di ricerca della ricchezza mantiene solo la mediana dello stesso periodo", async () => {
   const data: unknown = JSON.parse(await readText("public/data/wealth.json"));
   assert.ok(isWealthSnapshot(data));
@@ -169,11 +185,25 @@ void test("se manca la media, il risultato di ricerca della ricchezza mantiene s
   for (const lang of ["it", "en"] as const) {
     const { t, locale } = leadContext(lang);
     const head = must(wealthHead(t, locale, partial), "anteprima assente");
-    assert.ok(head.title.includes(String(row.year)));
-    assert.match(head.title, /\bmediano?\b/i);
+    assert.ok(head.description.includes(String(row.year)));
+    assert.match(head.description, /\bmedian[ao]?\b/i);
     assert.doesNotMatch(`${head.title} ${head.description}`, /\b(medio|media|mean|average)\b/i);
     assert.equal(wealthHead(t, locale, { ...data, series: [] }), null);
   }
+});
+
+void test("la quota del 10% più ricco e la mediana stanno nello stesso risultato solo se sono dello stesso periodo", async () => {
+  const data: unknown = JSON.parse(await readText("public/data/wealth.json"));
+  assert.ok(isWealthSnapshot(data));
+  const row = must(latestMedianRow(data), "nessuna mediana");
+  const { t, locale } = leadContext("it");
+  const share = must(LEADS["wealth-top-value"]?.(leadContext("it")), "quota").replace("\u00a0€", "%");
+  const together = must(wealthHead(t, locale, data), "anteprima assente");
+  assert.ok(together.title.includes(share) && together.description.includes(share));
+  const older = { ...row, year: row.year - 1 };
+  const apart = must(wealthHead(t, locale, { ...data, series: [older, { ...row, top10Share: null }] }), "anteprima assente");
+  assert.ok(!apart.title.includes("%") && !apart.description.includes("10%"), "la quota di un altro anno resta fuori");
+  assert.ok(apart.title.includes(must(LEADS["wealth-median-value"]?.(leadContext("it")), "mediana")));
 });
 
 void test("ogni pagina di dati dichiara un Dataset aggiornato, con fonti e file che esistono", async () => {

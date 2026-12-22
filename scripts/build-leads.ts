@@ -77,7 +77,7 @@ import {
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
-import { pensionsClasses, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
+import { pensionsClasses, pensionsHeadFigures, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
 import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
@@ -90,7 +90,7 @@ import { savingsDebtClasses, savingsDebtHeights, savingsDebtTexts, savingsDebtWi
 import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
-import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
+import { growthClasses, growthHeadFigures, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
@@ -304,6 +304,12 @@ function headTexts(page: string, head: SearchHead | null): Readonly<Record<strin
   return head === null ? null : { [`${page}-head-title`]: head.title, [`${page}-head-description`]: head.description };
 }
 
+// Le poche cifre che stanno in un titolo di ricerca e in nessun punto della pagina da sole.
+const HEAD_FIGURES: Readonly<Record<string, Lead>> = {
+  ...comeVaLeads((_t, _locale, data) => growthHeadFigures(data)),
+  ...pensionsLeads((_t, _locale, data) => pensionsHeadFigures(data))
+};
+
 const HEADS: Readonly<Record<string, Lead>> = {
   ...debtLeads((t, formatters, lang, data) => headTexts("debt", debtHead(t, formatters, lang, data))),
   ...wealthLeads((t, locale, data) => headTexts("wealth", wealthHead(t, locale, data))),
@@ -313,7 +319,7 @@ const HEADS: Readonly<Record<string, Lead>> = {
   // (src/site/search-heads.ts): la stessa lingua, gli stessi numeri, nessun secondo calcolo.
   ...Object.fromEntries(
     TEXT_HEAD_PAGES.flatMap(page => {
-      const head = (context: LeadContext): SearchHead | null => textHead(context.t, page, name => LEADS[name]?.(context) ?? null);
+      const head = (context: LeadContext): SearchHead | null => textHead(context.t, page, name => (LEADS[name] ?? HEAD_FIGURES[name])?.(context) ?? null);
       const title = [`${page}-head-title`, (context: LeadContext) => head(context)?.title ?? null] as const;
       const description = [`${page}-head-description`, (context: LeadContext) => head(context)?.description ?? null] as const;
       // La home tiene la sua descrizione fissa: è anche WebSite.description nel suo JSON-LD

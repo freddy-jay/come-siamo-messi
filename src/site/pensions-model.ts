@@ -530,6 +530,12 @@ function weightLimit(weight: WeightFigures): number {
   return gdpLimit([weight.italy, weight.eu]);
 }
 
+// Le cifre che servono solo al titolo di ricerca (search-heads.ts): l'anno della spesa, da solo.
+export function pensionsHeadFigures(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
+  const weight = weightFigures(data);
+  return weight === null ? null : { "pens-weight-year": `${weight.year}` };
+}
+
 // Le larghezze dei disegni, per nome di data-lead-width.
 export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
   const weight = weightFigures(data);

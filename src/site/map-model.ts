@@ -244,10 +244,12 @@ export function cityTexts(t: Translate, locale: string, data: Numbers, grid: Rel
   const top = must(cityPeaks(grid)[0], "la città con il quadrato più abitato");
   // La frase dice «d'Italia»: vale solo se nessun quadrato lontano dalle città elencate è più abitato.
   if (top.residents !== grid.highest) throw new RangeError("il quadrato più abitato d'Italia non è vicino a una città elencata");
+  const density = integer.format(data.totals.residents / data.totals.land);
   return {
     "map-city-label": t`Il chilometro quadrato più abitato d’Italia è a ${cityName(t, top.city.name)}. Residenti:`,
     "map-city-value": integer.format(top.residents),
-    "map-city-context": t`La densità media in Italia è di ${integer.format(data.totals.residents / data.totals.land)} abitanti per km².`
+    // Anche nel titolo per i risultati di ricerca.
+    "map-density-value": density
   };
 }
 
