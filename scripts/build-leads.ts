@@ -49,6 +49,7 @@ import {
   type ExecutionSnapshot,
   type IncomeSnapshot,
   type IrpefSnapshot,
+  type GrowthRatesSnapshot,
   type ItaliansAbroadSnapshot,
   type InequalitySnapshot,
   type PensionsSnapshot,
@@ -67,6 +68,7 @@ import {
   isIncomeSnapshot,
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
+  isGrowthRatesSnapshot,
   isWagesSnapshot,
   isInequalitySnapshot,
   isInflationSnapshot,
@@ -91,6 +93,7 @@ import { savingsDebtClasses, savingsDebtHeights, savingsDebtTexts, savingsDebtWi
 import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
+import { ratesTexts, ratesWidths } from "../src/site/growth-rates-model.ts";
 import { growthClasses, growthHeadFigures, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
@@ -151,6 +154,15 @@ function debtLeads(
 // src/site/tax-burden-model.ts, che usa anche il browser. Le chiavi si leggono in italiano.
 function comeVaLeads(read: (t: Translate, locale: string, data: ComeVaSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
   const data = (): ComeVaSnapshot => snapshot("come-va.json", isComeVaSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
+// Le domande per abitante e per ora lavorata di /crescita, da growth-rates.json.
+function ratesLeads(
+  read: (t: Translate, locale: string, data: GrowthRatesSnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): GrowthRatesSnapshot => snapshot("growth-rates.json", isGrowthRatesSnapshot);
   const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
@@ -342,6 +354,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...Object.fromEntries(Object.entries(HEADS).filter(([name]) => name.endsWith("-head-title"))),
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
+  ...ratesLeads(ratesTexts),
   // /lavoro sul modello A2, come /crescita: stesso snapshot, frasi e larghezze da src/site/labour-model.ts.
   ...comeVaLeads(labourTexts),
   // Il numero di occupati è una serie annuale distinta dal tasso trimestrale. Lo scriviamo
@@ -408,6 +421,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeWidths),
   ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data)),
   ...comeVaLeads((_t, _locale, data) => growthWidths(data)),
+  ...ratesLeads((_t, _locale, data) => ratesWidths(data)),
   ...comeVaLeads((_t, _locale, data) => labourWidths(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data)),
   ...europeLeads((_t, _locale, data) => europePageWidths(data)),

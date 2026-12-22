@@ -1,4 +1,4 @@
-// Scrive in /italia-in-numeri, in italiano e in inglese, i disegni nel tempo: il debito anno per anno, la
+// Scrive in /italia-in-numeri e in /crescita, in italiano e in inglese, i disegni nel tempo: il debito anno per anno, la
 // crescita dal 2000 e gli stipendi, con le funzioni di src/site/italy-model.ts e wages-model.ts. Gira con npm run build:leads.
 //
 //   node scripts/build-italy.ts [--check]
@@ -12,14 +12,16 @@ import type { PageLanguage } from "./build-preloads.ts";
 import { ScriptError } from "./errors.ts";
 
 const PUBLIC = new URL("../public/", import.meta.url);
-export const ITALY_PAGES = ["italia-in-numeri.html", "en/italia-in-numeri.html"] as const;
+export const ITALY_PAGES = ["italia-in-numeri.html", "en/italia-in-numeri.html", "crescita.html", "en/crescita.html"] as const;
 
 export function withItaly(html: string, lang: PageLanguage, data: ItalyData): string {
   const { t, locale } = leadContext(lang);
-  const blocks = { debito: debtColumns(locale, data.debt), crescita: growthLines(t, locale, data.comeVa), stipendi: wageLines(t, locale, data.wages) };
+  // /crescita ha solo le due linee della crescita, le stesse di /italia-in-numeri, con la scala e il nome del tratto.
+  const all = { debito: debtColumns(locale, data.debt), crescita: growthLines(t, locale, data.comeVa), stipendi: wageLines(t, locale, data.wages) };
+  const blocks = html.includes("numeri:debito:inizio") ? all : { crescita: growthLines(t, locale, data.comeVa, true) };
   return Object.entries(blocks).reduce((page, [name, content]) => {
     const pattern = new RegExp(`(<!-- numeri:${name}:inizio[^>]*-->)[\\s\\S]*?(<!-- numeri:${name}:fine -->)`);
-    if (!pattern.test(page)) throw new ScriptError(`manca il segnaposto numeri:${name} in /italia-in-numeri`);
+    if (!pattern.test(page)) throw new ScriptError(`manca il segnaposto numeri:${name} nella pagina`);
     return page.replace(pattern, (_match, open: string, close: string) => `${open}${content}${close}`);
   }, html);
 }

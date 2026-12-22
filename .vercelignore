@@ -62,6 +62,8 @@
 !/public/debt-page.js
 !/public/growth-model.js
 !/public/growth-page.js
+!/public/growth-rates-model.js
+!/public/data/growth-rates.json
 !/public/labour-model.js
 !/public/labour-page.js
 !/public/people-rows.js

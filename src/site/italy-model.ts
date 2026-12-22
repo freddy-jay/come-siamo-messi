@@ -19,7 +19,7 @@ import { debtStock } from "./debt-model.ts";
 import { levelFigures as spendingLevel } from "./europe-page-model.ts";
 import { decodeEuropeSnapshot } from "./europe-wire.ts";
 import { must } from "./errors.ts";
-import { change, EU, ITALY, pairGrowth, type Recovery, recoveryFigures } from "./growth-model.ts";
+import { change, EU, ITALY, pairGrowth, recoveryAnswer, recoveryFigures } from "./growth-model.ts";
 import { labourFigures } from "./labour-model.ts";
 import { linePair } from "./line-pair.ts";
 import { moneyFormatters } from "./leads.ts";
@@ -369,7 +369,8 @@ const yearOf = (quarter: string | undefined): string => quarter?.slice(0, 4) ?? 
 
 // Le due linee: quanto è cresciuto il PIL dal primo trimestre comune, in %. Il tratto lega il trimestre
 // prima del calo del 2008 a quello in cui l'Italia è tornata sopra quel livello.
-export function growthLines(t: Translate, locale: string, comeVa: ComeVaSnapshot): string {
+// labelled: su /crescita il disegno porta anche la scala e il nome del tratto (lettura del 22 dicembre 2026).
+export function growthLines(t: Translate, locale: string, comeVa: ComeVaSnapshot, labelled = false): string {
   const pair = must(pairGrowth(comeVa), "la crescita di Italia e UE");
   const { start, end } = pair.range;
   const words = comeVaWords(t, locale);
@@ -383,23 +384,18 @@ export function growthLines(t: Translate, locale: string, comeVa: ComeVaSnapshot
     { name: t`Italia`, figure: words.percentDelta(pair.italy), values: values(ITALY) },
     { name: t`UE`, figure: words.percentDelta(pair.eu), values: values(EU) },
     span,
-    ticks
+    ticks,
+    labelled ? { levels: [0, 20, 40, 60, 80].map(value => ({ value, label: `${words.tick.format(value)}%` })), span: t`Inizio 2008` } : null
   );
 }
 
 function growthTexts(t: Translate, comeVa: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const figures = recoveryFigures(comeVa);
   if (figures === null) return null;
-  const back = (found: Recovery): string | null => (found.kind === "recovered" ? yearOf(comeVa.gdp.quarters[found.index]) : null);
-  const italy = back(figures.italy);
-  const eu = back(figures.eu);
   // Senza un ritorno la domanda ha un'altra risposta: lo script si ferma e la scheda si riscrive.
-  if (italy === null || eu === null) return null;
-  return {
-    "italy-growth-years-label": t`L’Italia è tornata a produrre più che a inizio 2008 solo nel`,
-    "italy-growth-years-value": italy,
-    "italy-growth-years-context": t`L’Unione europea ci era riuscita nel ${eu}.`
-  };
+  if (figures.italy.kind !== "recovered" || figures.eu.kind !== "recovered") return null;
+  const { label, value, context } = recoveryAnswer(t, comeVa, figures);
+  return { "italy-growth-years-label": label, "italy-growth-years-value": value, "italy-growth-years-context": context };
 }
 
 // Il giorno in cui il portale ha letto uno snapshot, all'ora di Roma.

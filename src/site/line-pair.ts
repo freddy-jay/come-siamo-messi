@@ -17,6 +17,12 @@ export interface LevelSpan {
   readonly to: number;
 }
 
+// Le scritte dentro il disegno: la scala, sopra ogni livello, e il nome del tratto.
+export interface LineWords {
+  readonly levels: readonly { readonly value: number; readonly label: string }[];
+  readonly span: string;
+}
+
 export interface LineTick {
   readonly at: number;
   readonly label: string;
@@ -40,7 +46,7 @@ function path(values: readonly (number | null)[], x: (index: number) => number, 
     .join("");
 }
 
-export function linePair(italy: PairLine, eu: PairLine, span: LevelSpan | null, ticks: readonly LineTick[]): string {
+export function linePair(italy: PairLine, eu: PairLine, span: LevelSpan | null, ticks: readonly LineTick[], words: LineWords | null = null): string {
   const known = [...italy.values, ...eu.values].filter(value => value !== null);
   const top = Math.max(0, ...known);
   const bottom = Math.min(0, ...known);
@@ -60,7 +66,17 @@ export function linePair(italy: PairLine, eu: PairLine, span: LevelSpan | null, 
     level = line("is-level", `M${round(x(span.from))} ${round(at)}L${round(x(span.to))} ${round(at)}`);
     marks = [span.from, span.to].map(index => `<i style="left:${round(x(index))}%;top:${round(at)}%"></i>`).join("");
   }
-  const lines = `${line("is-zero", `M0 ${round(y(0))}L100 ${round(y(0))}`)}${line("is-eu", path(eu.values, x, y))}${level}${line("is-answer", path(italy.values, x, y))}`;
+  const scale = (words?.levels ?? []).filter(({ value }) => value >= bottom && value <= top);
+  const grid = scale.filter(({ value }) => value !== 0).map(({ value }) => line("is-grid", `M0 ${round(y(value))}L100 ${round(y(value))}`));
+  const labels = scale
+    .map(({ value, label }) => `<em${value === 0 ? ' class="is-base"' : ""} style="top:${round(y(value))}%">${escapeHtml(label)}</em>`)
+    .join("");
+  // Il nome del tratto finisce un po' prima del secondo punto, dove le due linee gli lasciano posto.
+  const named =
+    span === null || !words
+      ? ""
+      : `<em class="is-span" style="right:${round(100 - x(span.to) + (x(span.to) - x(span.from)) * 0.13)}%;top:${round(y(must(italy.values[span.from], "il livello di partenza")))}%">${escapeHtml(words.span)}</em>`;
+  const lines = `${grid.join("")}${line("is-zero", `M0 ${round(y(0))}L100 ${round(y(0))}`)}${line("is-eu", path(eu.values, x, y))}${level}${line("is-answer", path(italy.values, x, y))}`;
   const years = ticks.map(({ at, label }) => `<small style="left:${round(x(at))}%">${escapeHtml(label)}</small>`).join("");
-  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${marks}${end(eu, "")}${end(italy, " is-answer")}${years}`;
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${marks}${labels}${named}${end(eu, "")}${end(italy, " is-answer")}${years}`;
 }
