@@ -709,7 +709,14 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       },
       { file: "savings-debt.json", keys: ["saving", "debt"], about: t => t`Risparmio lordo e debito pubblico dei paesi UE` },
       { file: "savings-debt.json", keys: ["households"], about: t => t`Attività finanziarie delle famiglie per voce, Italia e area dell’euro` },
-      { file: "debt.json", keys: DEBT_HOLDERS, about: t => t`Chi detiene il debito italiano` }
+      { file: "debt.json", keys: DEBT_HOLDERS, about: t => t`Chi detiene il debito italiano` },
+      { file: "debt.json", buildOnly: true, keys: ["interestPaid"], about: t => t`Interessi sul debito di tutte le amministrazioni pubbliche in un anno` },
+      {
+        file: "public-spending.json",
+        buildOnly: true,
+        keys: ["health", "school"],
+        about: t => t`Spesa pubblica per sanità e istruzione, accanto agli interessi`
+      }
     ]
   },
   {

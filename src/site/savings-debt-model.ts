@@ -16,7 +16,7 @@
 // cifra arrotondata a un decimale ogni 100 di PIL era zero.
 import { halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { coinPiles, pileHeight, type CoinPile } from "./coin-piles.ts";
-import type { YearGap } from "./gap-columns.ts";
+import { rankColumns } from "./rank-columns.ts";
 import { MINUS, numberFormat } from "./text.ts";
 import type { DebtHoldersRow, DebtSnapshot, HouseholdFinancialAssets, SavingCountryRow, SavingsDebtSnapshot, SectorBalanceRow, Translate } from "./types.ts";
 
@@ -44,8 +44,6 @@ interface Words {
   readonly billions: (millions: number) => string;
   // «88,6 mld €», da milioni, con il segno meno quando è negativo.
   readonly short: (millions: number) => string;
-  // «178 mln €», da milioni, senza segno.
-  readonly millions: (millions: number) => string;
   // «21,4 €», con il segno meno quando è negativo.
   readonly euros: (value: number) => string;
   // «0,83 €», due decimali, senza segno.
@@ -57,12 +55,10 @@ interface Words {
 function words(t: Translate, locale: string): Words {
   const one = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const two = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
   const minus = (value: number): string => (Math.round(value * 10) / 10 < 0 ? MINUS : "");
   return {
     billions: millions => t`${one.format(Math.abs(millions) / 1000)}\u00a0miliardi di euro`,
     short: millions => t`${minus(millions / 1000)}${one.format(Math.abs(millions) / 1000)}\u00a0mld\u00a0€`,
-    millions: millions => t`${integer.format(Math.abs(millions))}\u00a0mln\u00a0€`,
     euros: value => t`${minus(value)}${one.format(Math.abs(value))}\u00a0€`,
     cents: value => t`${two.format(Math.abs(value))}\u00a0€`,
     one: value => `${minus(value)}${one.format(Math.abs(value))}`
@@ -76,10 +72,6 @@ function signed(w: Words, millions: number): string {
 // Un numero della scala senza il «,0» finale: «100», «1.000».
 function tick(w: Words, value: number): string {
   return w.one(value).replace(/[,.]0$/, "");
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }
 
 // Una parte su 100 arrotondata a un decimale da sola, senza aggiustarne un'altra per arrivare a 100.
@@ -149,24 +141,6 @@ export function foreignYears(rows: readonly { readonly year: number; readonly re
   return { borrowed: pick("borrowed"), lent: pick("lent"), balanced: pick("balanced"), missing: pick("missing") };
 }
 
-// Una casella uguale per anno, sopra la riga quando l'Italia ha prestato, sotto quando ha preso in
-// prestito (prestare è positivo, come nella seconda domanda): il disegno dice quante volte, non quanto.
-// Lo zero esatto e il dato mancante non hanno casella e tengono il loro posto.
-export function foreignTiles(rows: readonly SectorBalanceRow[]): readonly YearGap[] {
-  return rows.map(row => {
-    const side = foreignSide(row.restOfWorld);
-    return { year: String(row.year), gap: side === "lent" ? 1 : side === "borrowed" ? -1 : side === "balanced" ? 0 : null };
-  });
-}
-
-// Quanto, ogni 100 euro di PIL, sui valori pieni: le colonne nei dettagli, alte quanto il saldo.
-export function foreignGaps(rows: readonly SectorBalanceRow[]): readonly YearGap[] {
-  return rows.map(row => ({
-    year: String(row.year),
-    gap: Number.isFinite(row.restOfWorld) && row.gdp > 0 ? lentAbroad(row) : null
-  }));
-}
-
 // Gli anni detti come intervalli: «nel 2000, dal 2002 al 2012 e nel 2022».
 function yearRuns(t: Translate, years: readonly number[]): string {
   const runs: [number, number][] = [];
@@ -179,9 +153,6 @@ function yearRuns(t: Translate, years: readonly number[]): string {
   if (parts.length <= 1) return parts.join("");
   return t`${parts.slice(0, -1).join(", ")} e ${parts.at(-1) ?? ""}`;
 }
-
-// Sotto 5 centesimi ogni 100 euro di PIL una colonna non si vede: la cifra si scrive in milioni.
-const TINY_SHARE = 0.05;
 
 // --- Debito e risparmio nei paesi UE ------------------------------------------------------------------
 
@@ -300,7 +271,7 @@ export function pairWidths(data: SavingsDebtData, peerGeo: string): Readonly<Rec
 
 // --- Chi possiede il debito ------------------------------------------------------------------------
 
-export type HolderGroup = "restOfWorld" | "centralBank" | "financial" | "householdsFirms";
+export type HolderGroup = "restOfWorld" | "centralBank" | "financial" | "households" | "firms";
 
 function holderGroupLabel(t: Translate, key: HolderGroup): string {
   switch (key) {
@@ -310,8 +281,10 @@ function holderGroupLabel(t: Translate, key: HolderGroup): string {
       return t`Banca d’Italia`;
     case "financial":
       return t`Banche, assicurazioni e fondi italiani`;
-    case "householdsFirms":
-      return t`Famiglie e imprese italiane`;
+    case "households":
+      return t`Famiglie italiane`;
+    case "firms":
+      return t`Imprese italiane`;
   }
 }
 
@@ -331,7 +304,8 @@ function holders(debt: DebtSnapshot): Holders | null {
     { key: "restOfWorld", value: row.restOfWorld },
     { key: "centralBank", value: row.centralBank },
     { key: "financial", value: row.otherBanks + row.otherFinancial },
-    { key: "householdsFirms", value: row.householdsOther + row.nonFinancialCorp }
+    { key: "households", value: row.householdsOther },
+    { key: "firms", value: row.nonFinancialCorp }
   ];
   const piles = coinPiles(groups, total, groups.length);
   if (piles?.length !== groups.length) return null;
@@ -340,6 +314,29 @@ function holders(debt: DebtSnapshot): Holders | null {
 
 function pileKey(pile: CoinPile<HolderGroup>): HolderGroup | null {
   return pile.keys.length === 1 ? (pile.keys[0] ?? null) : null;
+}
+
+// --- Quanto debito pubblico hanno le famiglie ----------------------------------------------------------
+
+// Quante colonne disegna la pagina: gli ultimi sei anni pubblicati, che oggi sono tutti.
+export const HELD_YEARS = 6;
+
+export interface HeldYear {
+  readonly year: number;
+  // Milioni di euro, come gli altri importi della pagina.
+  readonly millions: number;
+  // Euro ogni 100 di debito pubblico dello stesso anno, sul totale pubblicato con i detentori.
+  readonly share: number;
+}
+
+// null se manca un anno o il suo totale: una colonna non si salta in silenzio.
+export function householdsHolding(debt: DebtSnapshot): readonly HeldYear[] | null {
+  const rows = debt.holders.slice(-HELD_YEARS).map(row => {
+    const total = debt.compositionTotals.find(item => item.year === row.year)?.euro;
+    return total === undefined || !(total > 0) ? null : { year: row.year, millions: row.householdsOther / 1e6, share: (row.householdsOther / total) * 100 };
+  });
+  const known = rows.filter(row => row !== null);
+  return known.length === HELD_YEARS ? known : null;
 }
 
 // --- Le attività finanziarie delle famiglie -----------------------------------------------------------
@@ -423,10 +420,23 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
   const area = latest(sectors.balances.euroArea);
   const points = countryPoints(sectors);
   const owners = holders(data.debt);
+  const held = householdsHolding(data.debt);
+  const firstHeld = held?.[0];
+  const lastHeld = held?.at(-1);
   const assets = sectors.households;
   const firstItaly = sectors.balances.italy[0];
   const peer = defaultPeer(points);
-  if (italy === null || area === null || owners === null || firstItaly === undefined || peer === null) return null;
+  if (
+    italy === null ||
+    area === null ||
+    owners === null ||
+    held === null ||
+    firstHeld === undefined ||
+    lastHeld === undefined ||
+    firstItaly === undefined ||
+    peer === null
+  )
+    return null;
   const w = words(t, locale);
   const two = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const year = sectors.countries.year;
@@ -478,7 +488,42 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
   if (abroadSide === "lent") texts["sd-italy-restOfWorld-name"] = t`Estero: l’Italia gli ha prestato`;
   if (abroadSide === "borrowed") texts["sd-italy-restOfWorld-name"] = t`Estero: ha prestato all’Italia`;
 
-  // Domanda 3: chi possiede il debito italiano.
+  // Nei dettagli della domanda 2: gli anni in cui l'Italia ha prestato all'estero, e l'area dell'euro.
+  const years = foreignYears(sectors.balances.italy);
+  const counted = years.borrowed.length + years.lent.length + years.balanced.length;
+  texts["sd-history-years"] =
+    years.lent.length === 0
+      ? t`Dal ${firstItaly.year} al ${italy.year} l’Italia non ha prestato all’estero in nessun anno.`
+      : t`Dal ${firstItaly.year} al ${italy.year} l’Italia ha prestato all’estero in ${years.lent.length} anni su ${counted}: ${yearRuns(t, years.lent)}.`;
+  const abroad = (value: number): string => (value >= 0 ? t`prestato ${w.cents(value)}` : t`preso in prestito ${w.cents(value)}`);
+  texts["sd-area-amounts"] =
+    t`Con l’estero, ogni 100\u00a0€ di PIL, nel ${italy.year} l’Italia ha ${abroad(lentAbroad(italy))}; l’area dell’euro, nel ${area.year}, ha ${abroad(lentAbroad(area))}.`;
+
+  // Domanda 3: dove tengono le attività finanziarie le famiglie.
+  const ranked = rankedAssets(assets.italy);
+  const largest = ranked[0];
+  if (largest === undefined) return null;
+  texts["sd-assets-label"] = t`${assetLabel(t, largest)}, ogni 100\u00a0€ delle famiglie italiane`;
+  texts["sd-assets-value"] = w.euros(assetShare(assets.italy, largest));
+  texts["sd-assets-note"] = t`Nell’area dell’euro: ${w.euros(assetShare(assets.euroArea, largest))}.`;
+  texts["sd-assets-key"] = t`Ogni 100\u00a0€ sul conto o investiti, case escluse, a fine ${assets.year}`;
+  ranked.forEach((key, index) => {
+    const n = String(index + 1);
+    texts[`sd-asset-${n}-name`] = assetLabel(t, key);
+    texts[`sd-asset-${n}-it`] = w.euros(assetShare(assets.italy, key));
+    texts[`sd-asset-${n}-ea`] = t`area euro ${w.euros(assetShare(assets.euroArea, key))}`;
+  });
+
+  // Domanda 4: quanto debito pubblico hanno le famiglie, anno per anno.
+  texts["sd-held-label"] = t`Famiglie italiane, fine ${lastHeld.year}`;
+  texts["sd-held-value"] = w.short(lastHeld.millions);
+  texts["sd-held-note"] = t`Sono ${w.euros(lastHeld.share)} ogni 100\u00a0€ di debito pubblico. A fine ${firstHeld.year} erano ${w.euros(firstHeld.share)}.`;
+  held.forEach((item, index) => {
+    texts[`sd-held-${String(index + 1)}-year`] = String(item.year);
+    texts[`sd-held-${String(index + 1)}-value`] = w.one(item.millions / 1000);
+  });
+
+  // Domanda 5: chi possiede il debito italiano.
   const top = owners.piles[0];
   const topKey = top === undefined ? null : pileKey(top);
   if (top === undefined || topKey === null) return null;
@@ -505,66 +550,15 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
     t`Estero e Banca d’Italia insieme: ${w.euros(tenth(outside))}.`
   ].join(" ");
 
-  // Domanda 4: dove tengono le attività finanziarie le famiglie.
-  const ranked = rankedAssets(assets.italy);
-  const largest = ranked[0];
-  if (largest === undefined) return null;
-  texts["sd-assets-label"] = t`${assetLabel(t, largest)}, ogni 100\u00a0€ delle famiglie italiane`;
-  texts["sd-assets-value"] = w.euros(assetShare(assets.italy, largest));
-  texts["sd-assets-note"] = t`Nell’area dell’euro: ${w.euros(assetShare(assets.euroArea, largest))}.`;
-  texts["sd-assets-key"] = t`Ogni 100\u00a0€ sul conto o investiti, case escluse, a fine ${assets.year}`;
-  ranked.forEach((key, index) => {
-    const n = String(index + 1);
-    texts[`sd-asset-${n}-name`] = assetLabel(t, key);
-    texts[`sd-asset-${n}-it`] = w.euros(assetShare(assets.italy, key));
-    texts[`sd-asset-${n}-ea`] = t`area euro ${w.euros(assetShare(assets.euroArea, key))}`;
-  });
-
-  // Domanda 5: in quanti anni l'Italia ha prestato all'estero.
-  const years = foreignYears(sectors.balances.italy);
-  const counted = years.borrowed.length + years.lent.length + years.balanced.length;
-  texts["sd-history-question"] = t`In quanti anni l’Italia ha prestato all’estero?`;
-  texts["sd-history-label"] = t`Tutto il paese, non solo lo Stato, dal ${firstItaly.year} al ${italy.year}`;
-  texts["sd-history-value"] = t`${years.lent.length} su ${counted}`;
-  texts["sd-history-note"] = years.lent.length === 0 ? t`In nessun anno.` : `${capitalize(yearRuns(t, years.lent))}.`;
-  texts["sd-history-up"] = years.borrowed.length === 1 ? t`Italia prende in prestito: 1 anno` : t`Italia prende in prestito: ${years.borrowed.length} anni`;
-  texts["sd-history-down"] = years.lent.length === 1 ? t`Italia presta: 1 anno` : t`Italia presta: ${years.lent.length} anni`;
-  const tiny = sectors.balances.italy.filter(row => row.restOfWorld !== 0 && row.gdp > 0 && Math.abs((row.restOfWorld / row.gdp) * 100) < TINY_SHARE);
-  const notes = [
-    ...tiny.map(row =>
-      row.restOfWorld > 0
-        ? t`Nel ${row.year} l’estero ha prestato all’Italia ${w.millions(row.restOfWorld)}: troppo poco perché la colonna si veda, ma l’anno conta.`
-        : t`Nel ${row.year} l’Italia ha prestato all’estero ${w.millions(row.restOfWorld)}: troppo poco perché la colonna si veda, ma l’anno conta.`
-    ),
-    years.balanced.length > 0 ? t`In pari: ${years.balanced.join(", ")}.` : "",
-    years.missing.length > 0 ? t`Senza dato: ${years.missing.join(", ")}.` : ""
-  ].filter(Boolean);
-  texts["sd-history-tiny"] = notes.length > 0 ? notes.join(" ") : t`Ogni colonna è alta quanto il suo saldo.`;
-
-  // Domanda 6: l'area dell'euro accanto all'Italia, su una scala.
-  const italyAbroad = lentAbroad(italy);
-  const areaAbroad = lentAbroad(area);
-  const abroad = (value: number): string => (value >= 0 ? w.cents(value) : t`preso in prestito ${w.cents(value)}`);
-  texts["sd-area-label"] = t`Prestato al resto del mondo ogni 100\u00a0€ di PIL, ${area.year}: area dell’euro`;
-  texts["sd-area-value"] = abroad(areaAbroad);
-  texts["sd-area-note"] = t`Italia: ${abroad(italyAbroad)}.`;
-  texts["sd-area-bar-area"] = abroad(areaAbroad);
-  texts["sd-area-bar-italy"] = abroad(italyAbroad);
-  const abroadLimit = roundedLimit([italyAbroad, areaAbroad]);
-  texts["sd-area-limit"] = t`${two.format(abroadLimit).replace(/[,.]00$/, "")}\u00a0€`;
-  texts["sd-area-half"] = two.format(abroadLimit / 2).replace(/[,.]?0+$/, "");
-  texts["sd-area-amounts"] =
-    t`In miliardi, nel ${area.year}: ${w.short(-area.restOfWorld)} prestati dall’area dell’euro al resto del mondo, ${w.short(-italy.restOfWorld)} dall’Italia (negativo vuol dire preso in prestito).`;
   return texts;
 }
 
 // Le larghezze, per nome di data-lead-width.
 export function savingsDebtWidths(data: SavingsDebtData): Readonly<Record<string, string>> | null {
   const italy = latest(data.sectors.balances.italy);
-  const area = latest(data.sectors.balances.euroArea);
   const peer = defaultPeer(countryPoints(data.sectors));
   const pair = peer === null ? null : pairWidths(data, peer);
-  if (italy === null || area === null || pair === null) return null;
+  if (italy === null || pair === null) return null;
   const widths: Record<string, string> = { ...pair };
   const limit = sectorLimit(italy);
   for (const key of SECTOR_KEYS) {
@@ -572,9 +566,6 @@ export function savingsDebtWidths(data: SavingsDebtData): Readonly<Record<string
     widths[`sd-italy-${key}-negative`] = widthStyle(half.negative);
     widths[`sd-italy-${key}-positive`] = widthStyle(half.positive);
   }
-  const abroadLimit = roundedLimit([lentAbroad(area), lentAbroad(italy)]);
-  widths["sd-area-bar-area"] = barWidth(lentAbroad(area), abroadLimit);
-  widths["sd-area-bar-italy"] = barWidth(lentAbroad(italy), abroadLimit);
   const assets = data.sectors.households;
   for (const [index, key] of rankedAssets(assets.italy).entries()) {
     const own = assetShare(assets.italy, key);
@@ -586,11 +577,23 @@ export function savingsDebtWidths(data: SavingsDebtData): Readonly<Record<string
   return widths;
 }
 
-// Le altezze delle pile di chi possiede il debito: le monete di ognuna sono la sua parte piena.
+// Le altezze: le monete delle pile di chi possiede il debito sono la parte piena di ognuna; le colonne del
+// debito delle famiglie partono da zero, sulla scala dell'anno più alto.
 export function savingsDebtHeights(data: SavingsDebtData): Readonly<Record<string, string>> | null {
   const owners = holders(data.debt);
-  if (owners === null) return null;
-  return Object.fromEntries(owners.piles.map((pile, index) => [`sd-pile-${String(index + 1)}`, pileHeight(pile.coins)]));
+  const held = householdsHolding(data.debt);
+  const columns =
+    held === null
+      ? null
+      : rankColumns(
+          held.map(item => item.millions),
+          null
+        );
+  if (owners === null || columns === null) return null;
+  return Object.fromEntries([
+    ...owners.piles.map((pile, index) => [`sd-pile-${String(index + 1)}`, pileHeight(pile.coins)] as const),
+    ...columns.heights.map((height, index) => [`sd-held-${String(index + 1)}`, height] as const)
+  ]);
 }
 
 // Le classi: la pila più grande è la risposta, le altre sono gruppi come gli altri.
@@ -610,7 +613,6 @@ export interface SavingsDebtTable {
 
 export interface SavingsDebtTables {
   readonly italy: SavingsDebtTable;
-  readonly area: SavingsDebtTable;
   readonly countries: SavingsDebtTable;
   readonly assets: SavingsDebtTable;
 }
@@ -631,12 +633,6 @@ export function savingsDebtTables(t: Translate, locale: string, data: SavingsDeb
   const assets = sectors.households;
   return {
     italy: balanceTable(t, w, sectors.balances.italy, t`Italia, saldo netto di ogni settore (+ avanzo, − disavanzo) e PIL, miliardi di euro correnti`),
-    area: balanceTable(
-      t,
-      w,
-      sectors.balances.euroArea,
-      t`Area dell’euro (${sectors.euroArea}), saldo netto di ogni settore (+ avanzo, − disavanzo) e PIL, miliardi di euro correnti`
-    ),
     countries: {
       caption: t`Paesi UE, ${sectors.countries.year}: debito pubblico e risparmio lordo di famiglie e imprese, euro ogni 100 di PIL`,
       head: [t`Paese`, t`Debito pubblico`, t`Risparmio di famiglie e imprese`, t`Nota Eurostat`],

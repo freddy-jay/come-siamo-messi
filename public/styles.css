@@ -410,6 +410,8 @@
   --chart-point-focus: 7px;       /* i punti della linea dell'Italia */
   --chart-point-peer: 5px;        /* i punti degli altri paesi */
   --chart-point-aggregate: 9px;   /* la UE-27 nel grafico a punti di /europa: più piccola dell'Italia */
+  --chart-point-scatter: 14px;    /* un paese nel grafico a punti di /risparmio-e-debito: il punto è il dato, senza linea, e si tocca */
+  --chart-point-scatter-marked: 20px; /* lì, l'Italia e il paese scelto */
   --chart-ring: 2px;              /* il filo intorno al punto scelto o segnalato dalla fonte */
   --chart-bar: 22px;
   --chart-bar-compact: 18px;      /* sotto --chart-narrow */
@@ -3387,11 +3389,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-key-line { width: 0; height: 16px; margin-left: 8px; border-right: 2px dashed var(--ink); }
 /* Un menu dentro il pannello del disegno, dopo la risposta (il paese accanto all'Italia). */
 .chart-panel > :is(.field-box, .place-search) { margin: 16px 0 0; max-width: 360px; }
-/* Un quadratino per anno (.rank-strip.is-tiles): conta gli anni. Alte 48 px le caselle sembravano
-   barre con un importo (12 lettori su 14, 22 dicembre 2026): 16 a 1 le tiene quasi quadrate con una
-   trentina d'anni, a ogni larghezza. */
-.rank-strip.is-tiles .rank-columns { height: auto; aspect-ratio: 16 / 1; }
-.rank-strip.is-tiles .rank-strip-ends b { font-weight: 700; }
 /* Una tabella dei dettagli con la prima colonna ferma quando scorre di lato (l'anno, il paese). */
 .card-table.has-sticky-first th[scope="row"] { position: sticky; left: 0; background: var(--card); }
 .card-table.has-sticky-first thead th:first-child { left: 0; z-index: 2; }

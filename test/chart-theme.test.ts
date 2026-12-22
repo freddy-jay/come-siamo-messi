@@ -109,6 +109,8 @@ const THEME: Readonly<Theme> = {
     pointFocus: 7,
     pointPeer: 5,
     pointAggregate: 9,
+    pointScatter: 14,
+    pointScatterMarked: 20,
     ring: 2,
     bar: 22,
     barCompact: 18,
