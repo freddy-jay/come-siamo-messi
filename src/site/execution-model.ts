@@ -1,7 +1,7 @@
 // /previsto-e-speso su «Il dato parla da sé» (CLAUDE.md): «Quanto è stato pagato dell’autorizzato?»
 // risposto con gli euro pagati entro l'anno ogni 100 euro di spese finali autorizzate in via definitiva
-// nell'ultimo rendiconto, poi quattro domande che si seguono, ognuna con la sua forma: gli altri anni (una
-// linea), quello che non è stato pagato, per categoria di spesa (fasce in proporzione), le entrate
+// nell'ultimo rendiconto, poi cinque domande che si seguono, ognuna con la sua forma: quello che non è stato
+// pagato, per categoria di spesa (uno scontrino), quanto si paga dopo (due barre), gli altri anni (una linea), le entrate
 // riscosse ogni 100 previste (una barra intera con il tratto che manca) e le tipologie di imposta da cui viene lo scarto (righe con il
 // segno). Frasi, cifre, larghezze, altezze e classi escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati (src/site/execution-page.ts) e
@@ -14,7 +14,7 @@
 // pagati o incassati. Sono calcoli del portale, e la pagina lo dice dove li mostra: le somme, le quote e
 // le differenze. Quote e differenze si fanno sui valori pieni (l'IRPEF è 10,4 miliardi sotto la
 // previsione, non i 10,3 che darebbero 234,5 − 244,8): le tabelle dicono che, rifatte sulle cifre
-// arrotondate, possono scostarsi di 0,1. Solo il totale del non pagato della terza domanda è la differenza
+// arrotondate, possono scostarsi di 0,1. Solo il totale del non pagato della seconda domanda è la differenza
 // fra le due cifre stampate nella prima (941,6 − 843,9 = 97,7), come prima (budget-totals.ts,
 // executionAnswerFigures). Nessuna differenza si chiama risparmio, spreco o evasione.
 
@@ -25,7 +25,7 @@ import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendi
 import { compactMoney, moneyFormatters, type MoneyFormatters } from "./leads.ts";
 import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import { treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
-import { shareBar, shareBarWidths } from "./scale-bars.ts";
+import { scaleBarWidth, shareBar, shareBarWidths } from "./scale-bars.ts";
 import type { ChartNote } from "./chart-notes.ts";
 import type { CsvFile } from "./csv.ts";
 import type { BudgetExecutionYear, ExecutionSnapshot, RevenueCollectionYear, Translate } from "./types.ts";
@@ -34,7 +34,7 @@ import type { BudgetExecutionYear, ExecutionSnapshot, RevenueCollectionYear, Tra
 const EXCLUDED_SPENDING_CODE = "61";
 const EXCLUDED_REVENUE_CODE = "4";
 // I riquadri delle imposte: le due imposte con il riscosso più alto (oggi IRPEF e IVA), quelle che tutti
-// conoscono, ognuna con la sua barra di 100 come la quarta domanda (dal 14 dicembre 2026: i due riquadri
+// conoscono, ognuna con la sua barra di 100 come la quinta domanda (dal 14 dicembre 2026: i due riquadri
 // di 100 quadratini, a 92 e 96, sembravano uguali); la tabella le ha tutte. Le file di
 // quadratini da un miliardo con la differenza dal previsto (le più grandi, i due estremi, poi queste due)
 // restavano non capite da uno o due lettori su sette a ogni giro; la forma già letta nella pagina no.
@@ -79,7 +79,7 @@ export function spendingFigures(data: ExecutionSnapshot): SpendingFigures | null
   };
 }
 
-// --- Domanda 2: gli altri anni ------------------------------------------------------------------------
+// --- Domanda 4: gli altri anni ------------------------------------------------------------------------
 export interface HistoryRow {
   readonly year: number;
   readonly definitive: number;
@@ -124,7 +124,7 @@ export function historyFigures(data: ExecutionSnapshot): HistoryFigures | null {
   return { rows, first, latest, lowest, highest };
 }
 
-// La nota sulla linea della domanda 2: l'anno più basso scritto accanto al suo punto (nel 2025, il 2020),
+// La nota sulla linea della domanda 4: l'anno più basso scritto accanto al suo punto (nel 2025, il 2020),
 // così il lettore trova sul grafico l'anno che i dettagli nominano. Descrive il valore, non la causa.
 // Nessuna nota quando il più basso è il primo o l'ultimo anno, che la risposta dice già.
 export function historyLowNote(t: Translate, locale: string, data: ExecutionSnapshot): ChartNote | null {
@@ -139,7 +139,7 @@ export function historyLowNote(t: Translate, locale: string, data: ExecutionSnap
   };
 }
 
-// --- Domanda 3: quello che non è stato pagato, per categoria di spesa -----------------------------------
+// --- Domanda 2: quello che non è stato pagato, per categoria di spesa -----------------------------------
 export interface CategoryRow {
   readonly code: string;
   // Il nome ufficiale del rendiconto, in maiuscolo come lo pubblica BDAP.
@@ -199,7 +199,7 @@ export function categoryFigures(data: ExecutionSnapshot): CategoryFigures | null
   };
 }
 
-// --- Domanda 4: le entrate finali per titolo, riscosso meno previsto --------------------------------
+// --- Domanda 5: le entrate finali per titolo, riscosso meno previsto --------------------------------
 export interface TitleRow {
   readonly code: string;
   readonly official: string;
@@ -257,7 +257,7 @@ export function revenueFigures(data: ExecutionSnapshot): RevenueFigures | null {
   };
 }
 
-// --- Domanda 5: le tipologie di imposta del Titolo I --------------------------------------------------
+// --- Domanda 6: le tipologie di imposta del Titolo I --------------------------------------------------
 export interface TaxTypeRow {
   readonly code: string;
   readonly official: string;
@@ -283,8 +283,6 @@ export interface TaxTypeFigures {
   readonly rows: readonly TaxTypeRow[];
   // I riquadri del disegno: le SHOWN_TAXES imposte con il riscosso più alto, dalla quota più bassa.
   readonly shown: readonly ShownTaxType[];
-  // Il primo riquadro: fra le imposte disegnate, quella con meno euro riscossi ogni 100 previsti.
-  readonly headline: ShownTaxType;
   readonly articles: number;
   // I totali del Titolo I dello stesso anno, a cui le tipologie tornano (sync-analyses.ts lo controlla).
   readonly definitive: number;
@@ -314,13 +312,11 @@ export function taxTypeFigures(data: ExecutionSnapshot): TaxTypeFigures | null {
     .flatMap((item): ShownTaxType[] => (item.share === null ? [] : [{ ...item, share: item.share }]))
     .slice(0, SHOWN_TAXES)
     .sort((a, b) => a.share - b.share || byShortfall(a, b));
-  const headline = shown[0];
-  if (headline === undefined) return null;
+  if (shown.length === 0) return null;
   return {
     year: row.year,
     rows,
     shown,
-    headline,
     articles: rows.reduce((total, item) => total + item.articles, 0),
     definitive: title.definitive,
     collected: title.collected,
@@ -395,14 +391,38 @@ function spendingTexts(t: Translate, w: Words, figures: SpendingFigures): Record
     "exec-lead": t`Nel ${figures.year}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati ${w.one.format(figures.share)} entro l’anno.`,
     // Il disegno (dicembre 2026): due barre sulla stessa scala da 0 a 100, l'autorizzato tutto pieno e
     // sotto il pagato entro l'anno, con il non pagato tratteggiato e scritto sotto in euro ogni 100 e in
-    // miliardi: la stessa coppia di cifre chiude lo scontrino della terza domanda. La cifra della
+    // miliardi: la stessa coppia di cifre chiude lo scontrino della seconda domanda. La cifra della
     // risposta sta sulla barra del pagato.
     "exec-paid-value": perHundred(t, w, figures.share),
     "exec-paid-authorised": w.amount(figures.definitive),
     "exec-paid-paid": w.amount(figures.paid),
     "exec-paid-rest": missing(figures.share) > 0 ? t`${perHundred(t, w, missing(figures.share))} non pagati entro l’anno: ${w.amount(figures.unspent)}` : "",
-    "exec-paid-initial": t`Il bilancio iniziale, approvato prima dell’inizio dell’anno, autorizzava ${w.amount(figures.initial)}: durante l’anno l’autorizzazione cambia, e quella definitiva è l’ultima.`,
-    "exec-paid-residuals": t`Oltre al pagato in conto competenza, nel ${figures.year} lo Stato ha pagato ${w.amount(figures.paidResiduals)} di impegni presi negli anni precedenti (i residui): stanno fuori da questo confronto, che riguarda le spese di quell’anno.`
+    "exec-paid-initial": t`Il bilancio iniziale, approvato prima dell’inizio dell’anno, autorizzava ${w.amount(figures.initial)}: durante l’anno l’autorizzazione cambia, e quella definitiva è l’ultima.`
+  };
+}
+
+// --- Domanda 3: i pagamenti dell'anno per le spese degli anni precedenti --------------------------------
+// Il disegno: i pagamenti dell'anno per le spese di quell'anno e per quelle degli anni prima (i residui),
+// in miliardi su una scala da zero. Nessuna quota del non pagato dell'anno prima: i residui pagati possono
+// venire da più anni, e il rendiconto letto qui non li divide.
+const LATER_SCALE_STEP = 100 * BILLION;
+
+function laterScale(figures: SpendingFigures): number {
+  return Math.ceil(Math.max(figures.paid, figures.paidResiduals) / LATER_SCALE_STEP) * LATER_SCALE_STEP;
+}
+
+function laterTexts(t: Translate, w: Words, figures: SpendingFigures): Record<string, string> {
+  const limit = laterScale(figures);
+  return {
+    "exec-later-label": t`Pagati nel ${figures.year} anche per spese degli anni precedenti`,
+    "exec-later-value": w.amount(figures.paidResiduals),
+    "exec-later-own-name": t`Per spese del ${figures.year}`,
+    "exec-later-own": w.amount(figures.paid),
+    "exec-later-name": t`In più, per spese degli anni precedenti`,
+    "exec-later": w.amount(figures.paidResiduals),
+    "exec-later-scale-mid": w.euros.format(limit / 2 / BILLION),
+    "exec-later-scale-high": t`${w.euros.format(limit / BILLION)}\u00a0mld\u00a0€`,
+    "exec-later-aside": t`Sono spese vecchie, non i ${w.amount(figures.unspent)} del ${figures.year}: quanti se ne pagheranno si vedrà nei prossimi rendiconti.`
   };
 }
 
@@ -412,8 +432,10 @@ function historyTexts(t: Translate, w: Words, history: HistoryFigures): Record<s
       ? ""
       : t`Il valore più basso è del ${history.lowest.year}, ${w.one.format(history.lowest.share)}\u00a0euro pagati ogni 100 autorizzati; il più alto del ${history.highest.year}, ${w.one.format(history.highest.share)}.`;
   return {
-    "exec-history-label": t`Pagati entro l’anno ogni 100 euro autorizzati: dal ${history.first.year} al ${history.latest.year}`,
-    "exec-history-value": t`Da ${w.one.format(history.first.share)} a ${w.one.format(history.latest.share)}\u00a0€`,
+    // Il minimo e il massimo, non il primo e l'ultimo anno: sette lettori su sette leggevano «Da 87,3 a
+    // 89,6» come un intervallo, e sulla linea trovavano 81,6 (lettura alla cieca del 22 dicembre 2026).
+    "exec-history-label": t`Il minimo e il massimo dal ${history.first.year} al ${history.latest.year}, ogni 100 euro autorizzati`,
+    "exec-history-value": t`Fra ${w.one.format(history.lowest.share)} e ${w.one.format(history.highest.share)}\u00a0€`,
     "exec-history-range": `${range} ${t`È un calcolo del portale sulle somme del rendiconto.`}`.trim()
   };
 }
@@ -478,16 +500,16 @@ function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spen
   const last = side.at(-1);
   const figures = unpaidFigures(categories, spending);
   const texts: Record<string, string> = {
-    "exec-unpaid-label": t`${categoryName(t, categories.headline)}: la parte più grande del non pagato, ${categories.year}`,
+    "exec-unpaid-label": t`${categoryName(t, categories.headline)}: la parte più grande, ${categories.year}`,
     "exec-unpaid-value": perHundred(t, w, figures[0] ?? 0),
-    "exec-unpaid-note": t`del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.`,
+    "exec-unpaid-note": t`non pagati entro l’anno, ogni 100\u00a0euro autorizzati.`,
     "exec-unpaid-head": t`${categories.year} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati`,
     "exec-unpaid-total": perHundred(t, w, missing(spending.share)),
     // Sotto il totale, i miliardi che vale: la stessa coppia di cifre scritta sotto il tratteggio della
     // prima domanda.
     "exec-unpaid-total-amount": w.amount(spending.unspent),
     "exec-unpaid-line-1-amount": w.amount(lead.value),
-    "exec-unpaid-foot": t`Non pagato non vuol dire risparmiato`,
+    "exec-unpaid-foot": t`Pagati dopo, o spese mai fatte`,
     "exec-unpaid-line-1-name": unpaidTileName(t, categories, lead),
     "exec-unpaid-line-1-value": w.one.format(figures[0] ?? 0),
     "exec-unpaid-more": last === undefined || last.keys.length < 2 ? "" : t`Apri le altre ${last.keys.length} categorie`,
@@ -519,20 +541,15 @@ function revenueTexts(t: Translate, w: Words, revenue: RevenueFigures): Record<s
     "exec-rev-collected": revenue.share !== null && revenue.share > 100 ? t`${w.amount(revenue.collected)}: più del previsto` : w.amount(revenue.collected),
     "exec-rev-rest":
       missing(revenue.share) > 0
-        ? t`${perHundred(t, w, missing(revenue.share))} non riscossi: ${w.amount(asShownCompact(revenue.definitive) - asShownCompact(revenue.collected))}`
+        ? t`${perHundred(t, w, missing(revenue.share))} in meno del previsto: ${w.amount(asShownCompact(revenue.definitive) - asShownCompact(revenue.collected))}`
         : "",
     "exec-rev-assessed": t`Accertato nel ${revenue.year}: ${w.amount(revenue.assessed)}. È il diritto a incassare maturato nell’anno, né il previsto né il riscosso. Del riscosso, ${w.amount(revenue.paidToTreasury)} sono già versati in Tesoreria (il conto dello Stato presso la Banca d’Italia) e ${w.amount(revenue.awaitingTransfer)} sono riscossi e non ancora versati.`
   };
 }
 
 function taxTypeTexts(t: Translate, w: Words, taxes: TaxTypeFigures): Record<string, string> {
-  const headline = taxes.headline;
-  const name = taxTypeName(t, headline);
   const texts: Record<string, string> = {
-    // La risposta ha la forma di quella della quarta domanda, con il nome dell'imposta.
-    "exec-tax-label": t`${taxes.year}, ${name}: riscossi, ogni 100 euro previsti`,
-    "exec-tax-value": perHundred(t, w, headline.share),
-    "exec-tax-key": t`Le ${taxes.shown.length} imposte che rendono di più.`,
+    "exec-tax-key": t`${taxes.year}, le ${taxes.shown.length} imposte che rendono di più.`,
     "exec-tax-total":
       taxes.gap < 0
         ? t`Sommando tutte le ${taxes.rows.length} tipologie, le entrate tributarie restano ${w.bn(-taxes.gap)}\u00a0miliardi sotto la previsione definitiva.`
@@ -546,7 +563,8 @@ function taxTypeTexts(t: Translate, w: Words, taxes: TaxTypeFigures): Record<str
     const row = taxes.shown[index];
     texts[`exec-tax-${String(index + 1)}-name`] = row === undefined ? "" : taxTypeName(t, row);
     texts[`exec-tax-${String(index + 1)}-value`] = row === undefined ? "" : t`${w.one.format(row.share)} su 100 previsti`;
-    texts[`exec-tax-${String(index + 1)}-rest`] = row === undefined || !(missing(row.share) > 0) ? "" : t`${perHundred(t, w, missing(row.share))} non riscossi`;
+    texts[`exec-tax-${String(index + 1)}-rest`] =
+      row === undefined || !(missing(row.share) > 0) ? "" : t`${perHundred(t, w, missing(row.share))} in meno del previsto`;
   }
   return texts;
 }
@@ -563,23 +581,27 @@ export function executionTexts(t: Translate, locale: string, data: ExecutionSnap
   const w = words(t, locale);
   return {
     ...spendingTexts(t, w, spending),
-    ...historyTexts(t, w, history),
     ...categoryTexts(t, w, categories, spending),
+    ...laterTexts(t, w, spending),
+    ...historyTexts(t, w, history),
     ...revenueTexts(t, w, revenue),
     ...taxTypeTexts(t, w, taxes)
   };
 }
 
 // Le larghezze della pagina, per nome di data-lead-width: la parte piena delle barre di 100 della prima
-// e della quarta domanda (la quota con un decimale; oltre i 100 tutta piena), delle due imposte più
-// grandi e le barrette dello scontrino della terza.
+// e della quinta domanda (la quota con un decimale; oltre i 100 tutta piena), delle due imposte più
+// grandi e le barrette dello scontrino della seconda e le due barre della terza.
 export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
   const spending = spendingFigures(data);
   const revenue = revenueFigures(data);
   const taxes = taxTypeFigures(data);
   if (spending === null || revenue === null || taxes === null) return null;
+  const limit = laterScale(spending);
   const widths: Record<string, string> = {
     ...shareBarWidths("exec-paid", spending.share),
+    "exec-later-own": scaleBarWidth(spending.paid, limit) ?? widthStyle(0),
+    "exec-later": scaleBarWidth(spending.paidResiduals, limit) ?? widthStyle(0),
     ...shareBarWidths("exec-rev", revenue.share)
   };
   // La barra di ogni imposta, come quella delle entrate: la quota con un decimale, oltre i 100 tutta piena.
@@ -605,7 +627,7 @@ export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string
 
 // --- /vocabolario, seconda domanda: quanto dell'accertato è stato riscosso ----------------------------
 // La parola «accertato» detta con i numeri del rendiconto: le stesse entrate finali (titoli I, II e III)
-// e lo stesso anno della quarta domanda di /previsto-e-speso, così le cifre delle due pagine coincidono.
+// e lo stesso anno della quinta domanda di /previsto-e-speso, così le cifre delle due pagine coincidono.
 // Qui la base è l'accertato, non il previsto. Null senza un accertato positivo: una quota su zero non
 // si scrive.
 export interface AssessedFigures {
@@ -677,13 +699,14 @@ export function executionClasses(data: ExecutionSnapshot): Readonly<Record<strin
 export type ExecutionTable = CardTable;
 
 export interface ExecutionTables {
+  readonly later: ExecutionTable;
   readonly history: ExecutionTable;
   readonly categories: ExecutionTable;
   readonly titles: ExecutionTable;
   readonly taxTypes: ExecutionTable;
 }
 
-// Le quattro tabelle, con gli stessi numeri delle barre e del grafico: tutti gli anni, tutte le
+// Le cinque tabelle, con gli stessi numeri delle barre e del grafico: tutti gli anni, tutte le
 // categorie, tutti i titoli delle entrate finali, tutte le tipologie di imposta.
 export function executionTables(t: Translate, locale: string, data: ExecutionSnapshot): ExecutionTables | null {
   const history = historyFigures(data);
@@ -693,6 +716,14 @@ export function executionTables(t: Translate, locale: string, data: ExecutionSna
   if (history === null || categories === null || revenue === null || taxes === null) return null;
   const w = words(t, locale);
   return {
+    later: {
+      caption: t`Pagamenti dello Stato per anno, in miliardi di euro, dal più recente, senza il rimborso dei prestiti (categoria 61): per le spese dell’anno e per quelle degli anni precedenti (residui). Dal rendiconto.`,
+      head: [t`Anno`, t`Per spese dell’anno`, t`Per spese degli anni precedenti`],
+      rows: [...data.budgetExecution].reverse().map(row => {
+        const totals = spendingExecutionTotals(row);
+        return [String(row.year), w.bn(totals.paidCompetence), w.bn(totals.paidResiduals)];
+      })
+    },
     history: {
       caption: t`Spese finali per anno, in miliardi di euro, dal più recente: autorizzazione definitiva e pagato in conto competenza dal rendiconto; la quota pagata è un calcolo del portale.`,
       head: [t`Anno`, t`Autorizzato`, t`Pagato`, t`Pagato in % dell’autorizzato`],
@@ -729,7 +760,7 @@ export function executionTables(t: Translate, locale: string, data: ExecutionSna
   };
 }
 
-// --- Il grafico della seconda domanda --------------------------------------------------------------------
+// --- Il grafico della quarta domanda --------------------------------------------------------------------
 export interface HistoryPoint {
   readonly year: number;
   readonly value: number;
