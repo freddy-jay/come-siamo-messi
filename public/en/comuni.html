@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=388">
-    <link rel="stylesheet" href="/styles.css?v=388">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=389">
+    <link rel="stylesheet" href="/styles.css?v=389">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -108,8 +108,7 @@
           <h2 id="confronto-title">What about your municipality?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="confronto-title">
             <div class="step-intro has-field">
-              <label class="field-box" for="comuni-search"><span>Find a municipality</span><input id="comuni-search" type="search" list="comuni-search-list" autocomplete="off" placeholder="For example Cilavegna (PV)" aria-describedby="comuni-search-status" disabled><span class="field-status" role="status" id="comuni-search-status"></span></label>
-              <datalist id="comuni-search-list"></datalist>
+              <div class="place-search"><label class="field-box" for="comuni-search"><span>Find a municipality</span><input id="comuni-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="comuni-search-list" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="For example Cilavegna (PV)" aria-describedby="comuni-search-status" disabled><span class="field-status" role="status" id="comuni-search-status"></span></label><ul class="place-search-list" id="comuni-search-list" role="listbox" aria-label="Municipalities found" hidden></ul></div>
               <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-pair-label">In 2025 Roma, for example, paid per resident</span><b data-lead="comuni-pair-value">€2,361</b></div></div>
             </div>
             <div class="step-visual"><div class="chart-panel">
@@ -245,6 +244,7 @@
         "/page-module.js",
         "/page-start.js",
         "/pages.js",
+        "/place-search.js",
         "/rank-bars.js",
         "/reveal.js",
         "/scale-bars.js",
@@ -254,7 +254,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=388" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=389" }));
     </script>
     <!-- caricatore:fine -->
   </body>

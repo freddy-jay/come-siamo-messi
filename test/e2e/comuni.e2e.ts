@@ -88,11 +88,34 @@ for (const lang of LANGS) {
     assert.doesNotMatch(text(await page.locator(".comuni-histogram-columns").innerText()), /e più|and over/, "in totale nessuna fascia aperta");
   });
 
-  check(run, "COM-08", `${path} (${lang}): i suggerimenti della ricerca partono dai comuni più grandi`, async ({ open }) => {
+  check(run, "COM-08", `${path} (${lang}): i suggerimenti partono dai comuni più grandi, si toccano e portano alla risposta`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });
-    await page.locator('[data-comuni-table="all"] table').waitFor({ state: "attached" });
-    const options = await page.locator("#comuni-search-list option").evaluateAll(nodes => nodes.slice(0, 3).map(node => node.getAttribute("value") ?? ""));
-    assert.deepEqual(options, ["Roma (RM)", "Milano (MI)", "Napoli (NA)"]);
+    const search = page.locator("#comuni-search:enabled");
+    await search.click();
+    await search.pressSequentially("mil");
+    const options = page.locator("#comuni-search-list [role=option]");
+    await options.first().waitFor();
+    assert.equal(text(await options.first().textContent()), "Milano (MI)");
+    assert.ok((await options.count()) <= 5);
+    for (const option of await options.all()) assert.ok(((await option.boundingBox())?.height ?? 0) >= 44, "riga da toccare");
+    // Le righe si vedono tutte: la scheda non taglia la lista.
+    assert.equal(
+      await options.last().evaluate(node => {
+        const box = node.getBoundingClientRect();
+        return document.elementFromPoint(box.left + box.width / 2, box.bottom - 4) === node;
+      }),
+      true
+    );
+    await options.first().click();
+    await page.locator('[data-lead="comuni-pair-name-1"]', { hasText: "Milano" }).waitFor();
+    assert.equal(await search.inputValue(), "Milano (MI)");
+    assert.equal(await page.locator("#comuni-search-list").isHidden(), true);
+    await search.fill("tor");
+    await options.first().waitFor();
+    await search.press("ArrowDown");
+    assert.equal(await search.getAttribute("aria-activedescendant"), "comuni-search-option-0");
+    await search.press("Enter");
+    await page.locator('[data-lead="comuni-pair-name-1"]', { hasText: "Torino" }).waitFor();
   });
 
   check(run, "COM-09", `${path} (${lang}): cinque domande, nessuna sui mesi, e «Altri beni immobili» con un nome che si capisce`, async ({ open }) => {

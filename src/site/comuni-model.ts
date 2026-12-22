@@ -266,11 +266,21 @@ export function bySize(comuni: readonly Comune[]): readonly Comune[] {
   return [...comuni].sort((a, b) => (b.residents ?? 0) - (a.residents ?? 0) || a.name.localeCompare(b.name, "it"));
 }
 
-// Quanti comuni cominciano o contengono il testo scritto: serve a dire «nessun comune» senza aspettare
-// che il nome sia intero.
-export function hasPartialMatch(comuni: readonly Comune[], query: string): boolean {
+// I comuni che rispondono al testo scritto, dal più grande (l'elenco è già in ordine, bySize): prima
+// chi si chiama proprio così («Samo» non cede il posto a Samolaco), poi chi comincia così, poi chi lo contiene.
+export function suggestComuni(sorted: readonly Comune[], query: string, limit: number): readonly string[] {
   const key = searchKey(query);
-  return key === "" || comuni.some(comune => searchKey(comuneLabel(comune)).includes(key));
+  if (key === "") return [];
+  const same: string[] = [];
+  const starts: string[] = [];
+  const holds: string[] = [];
+  for (const comune of sorted) {
+    const at = searchKey(comuneLabel(comune)).indexOf(key);
+    if (searchKey(comune.name) === key) same.push(comuneLabel(comune));
+    else if (at === 0) starts.push(comuneLabel(comune));
+    else if (at > 0) holds.push(comuneLabel(comune));
+  }
+  return [...same, ...starts, ...holds].slice(0, limit);
 }
 
 // --- Domanda 1: per che cosa pagano ---------------------------------------------------------------

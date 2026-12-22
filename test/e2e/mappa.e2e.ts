@@ -121,7 +121,7 @@ check(run, "MAP-06", "/mappa-italia: il comune scritto entra fra le regioni, uno
   assert.equal(await rows.count(), 20);
   await field.click();
   await field.pressSequentially("monza");
-  await page.locator('#map-comuni option[value="Monza (MB)"]').waitFor({ state: "attached" });
+  await page.locator("#map-comune-list [role=option]", { hasText: "Monza (MB)" }).waitFor();
   await field.press("Enter");
   await page.locator("[data-region-rows] .is-picked").waitFor();
   assert.equal(await rows.count(), 21);

@@ -899,7 +899,6 @@ html.nav-locked body { overflow-x: clip; }
 .field-box { min-width: 0; min-height: 44px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .field-box > span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .field-box select { width: 100%; min-width: 0; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
-.field-box input[list] { width: 100%; min-width: 0; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: 16px; font-weight: 700; }
 .field-box select:disabled { color: var(--muted); cursor: default; }
 /* /regioni: il menu del territorio sta in testa alla seconda domanda, largo quanto i nomi più lunghi e
    non quanto la scheda. */
@@ -2632,7 +2631,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    dal computer, accanto a lui, così il disegno sotto prende tutta la larghezza. */
 .step-intro.has-field > .playground-answer { margin-top: 12px; }
 @media (min-width: 1100px) {
-  .step-intro.has-field > .field-box { grid-column: 1; }
+  .step-intro.has-field > :is(.field-box, .place-search) { grid-column: 1; }
   .step-intro.has-field > .playground-answer { grid-column: 2; grid-row: 1; margin-top: 0; align-self: center; }
 }
 .driver-list { grid-template-columns: minmax(0, 1fr); }
@@ -2787,6 +2786,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .field-box input:disabled { color: var(--muted); }
 .field-status { color: var(--ink-secondary); font-size: 13px; font-weight: 600; }
 .field-status:empty { display: none; }
+/* La ricerca di un comune con i suoi suggerimenti (.place-search, src/site/place-search.ts): la lista copre
+   quello che sta sotto il campo, senza spostarlo. */
+.place-search { position: relative; min-width: 0; }
+.place-search-list { position: absolute; z-index: 3; top: calc(100% + 4px); right: 0; left: 0; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--elevation-medium); }
+.place-search-list > [role="option"] { min-height: 44px; padding: 8px; display: flex; align-items: center; border-radius: var(--radius); color: var(--ink); font-size: 16px; line-height: 20px; cursor: pointer; }
+.place-search-list > [role="option"]:is(:hover, [aria-selected="true"]) { background: var(--track-fill); }
 .gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Quando sotto il nome c'è che cosa contiene la voce (/europa), la spiegazione ha la sua riga. */
 .gap-rows.has-gloss .gap-row-name small { display: block; margin-left: 0; }
@@ -3368,7 +3373,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-key-fill { width: 16px; height: 12px; background: var(--primary); }
 .ref-key-line { width: 0; height: 16px; margin-left: 8px; border-right: 2px dashed var(--ink); }
 /* Un menu dentro il pannello del disegno, dopo la risposta (il paese accanto all'Italia). */
-.chart-panel > .field-box { margin: 16px 0 0; max-width: 360px; }
+.chart-panel > :is(.field-box, .place-search) { margin: 16px 0 0; max-width: 360px; }
 /* Le caselle uguali, una per anno (.rank-strip.is-tiles): contano gli anni, non la loro misura, quindi
    bastano due file basse; la scritta di ogni lato sta accanto alla sua fila. */
 .rank-strip.is-tiles .rank-columns { height: 96px; }

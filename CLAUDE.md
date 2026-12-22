@@ -254,6 +254,8 @@ each page's snapshots and module; `snapshots.ts` names every snapshot path and g
   `class-position.ts`, `treemap.ts`, `rank-bars.ts`, `scale-bars.ts`, `gap-columns.ts`,
   `breakdown.ts`, `glossary.ts`, `budget-items.ts`, `irpef.ts`, `csv.ts`, `card-table.ts`,
   `country-name.ts`, `population-relief.ts`, `world-relief.ts`, `reveal.ts`.
+- `place-search.ts`: the comune search field with its own suggestion list, on `/comuni` and
+  `/mappa-italia`. No `<datalist>`: on phones it is clipped by the keyboard.
 - `types.ts` (snapshots and `AppState`), `errors.ts` (`PortalError`, `SnapshotError`,
   `MissingElementError`, `assertNever`, `must`), `theme.ts`, `chart-theme.ts`,
   `chart-frame.ts`, `echarts.ts` (the one declaration of the vendored ECharts API), `text.ts`

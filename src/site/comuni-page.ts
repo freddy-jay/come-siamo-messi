@@ -26,7 +26,6 @@ import {
   yearLabels
 } from "./chart-theme.ts";
 import {
-  comuneLabel,
   type Comune,
   type ComuneChoice,
   comuniClasses,
@@ -48,7 +47,6 @@ import {
   peersTitle,
   bySize,
   findComune,
-  hasPartialMatch,
   place,
   type RankMeasure,
   ranking,
@@ -57,6 +55,7 @@ import {
   realHistory,
   receiptCsv,
   RECEIPT_LINES,
+  suggestComuni,
   tableRows
 } from "./comuni-model.ts";
 import type { AppContext } from "./context.ts";
@@ -64,6 +63,7 @@ import { serializeCsv, type CsvFile } from "./csv.ts";
 import { echartsFailed, echartsReady, type EChartsAxisTooltipParams } from "./echarts.ts";
 import { fetchSnapshot } from "./fetch-snapshot.ts";
 import { writeLeads } from "./lead-writer.ts";
+import { bindPlaceSearch, SUGGESTIONS } from "./place-search.ts";
 import { bindReveals } from "./reveal.ts";
 import { comuniItems, isComuniRegion, SNAPSHOTS } from "./snapshots.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
@@ -330,27 +330,25 @@ export function createComuniController(context: AppContext, data: ComuniSnapshot
   const bindSearch = (): void => {
     const input = document.getElementById("comuni-search");
     const status = document.getElementById("comuni-search-status");
-    const options = document.getElementById("comuni-search-list");
     if (!(input instanceof HTMLInputElement)) return;
-    if (options instanceof HTMLDataListElement)
-      options.innerHTML = bySize(state.comuni)
-        .map(comune => `<option value="${escapeHtml(comuneLabel(comune))}"></option>`)
-        .join("");
+    const sorted = bySize(state.comuni);
     input.disabled = false;
     const search = (): void => {
       const query = input.value;
       const found = findComune(state.comuni, query);
-      if (status) status.textContent = found === null && !hasPartialMatch(state.comuni, query) ? t`Nessun comune con questo nome.` : "";
+      if (status)
+        status.textContent = found === null && query.trim() !== "" && suggestComuni(sorted, query, 1).length === 0 ? t`Nessun comune con questo nome.` : "";
       if (query.trim() === "") void choose(null, status);
       else if (found !== null) void choose(found, status);
       // Il testo non nomina più un comune solo: un file chiesto prima non va più applicato.
       else state.asked = null;
     };
+    bindPlaceSearch({ id: "comuni-search", suggest: query => suggestComuni(sorted, query, SUGGESTIONS), pick: search });
     input.addEventListener("input", search);
     input.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       input.value = "";
-      search();
+      input.dispatchEvent(new Event("input"));
     });
   };
 

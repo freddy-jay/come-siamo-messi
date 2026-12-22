@@ -30,6 +30,7 @@ import {
   realHistory,
   peerItems,
   receipt,
+  suggestComuni,
   type ComuniData
 } from "../src/site/comuni-model.ts";
 import { sizeIndex } from "../src/site/comuni-size.ts";
@@ -260,6 +261,10 @@ void test("i suggerimenti della ricerca partono dai comuni con più residenti", 
   assert.equal(ordered[0]?.name, "Roma");
   const san = ordered.filter(comune => comune.name.startsWith("San"));
   for (let index = 1; index < san.length; index += 1) assert.ok((san[index - 1]?.residents ?? 0) >= (san[index]?.residents ?? 0));
+  assert.deepEqual(suggestComuni(ordered, "mil", 2), ["Milano (MI)", "Milazzo (ME)"]);
+  assert.deepEqual(suggestComuni(ordered, "bozen", 5), ["Bolzano/Bozen (BZ)"], "anche il secondo nome di un comune bilingue");
+  assert.equal(suggestComuni(ordered, "samo", 5)[0], "Samo (RC)", "il nome esatto viene prima dei comuni più grandi");
+  assert.deepEqual(suggestComuni(ordered, "xyzzy", 5), []);
 });
 
 void test("le classi di grandezza contano tutti i comuni e le mediane sono quelle dell'elenco", async () => {
