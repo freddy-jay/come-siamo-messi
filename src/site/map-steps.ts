@@ -1,6 +1,7 @@
 // Le domande di /mappa-italia dopo la mappa: il chilometro quadrato più abitato delle dieci città più popolose,
-// quanta Italia è vuota, il reddito secondo quanto è fitto il comune, e la frase sulle regioni. Non cambiano nel browser: le scrivono nell'HTML
-// scripts/build-leads.ts e scripts/build-map.ts, e questo modulo non si pubblica. Foglia senza DOM.
+// quanta Italia è vuota, il reddito secondo quanto è fitto il comune, e la frase sulle regioni. Non cambiano nel
+// browser: le scrivono nell'HTML scripts/build-leads.ts e scripts/build-map.ts, e questo modulo non si pubblica.
+// Foglia senza DOM.
 
 import { widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
@@ -68,7 +69,9 @@ export interface DensityIncome {
 }
 
 // I comuni divisi per abitanti ogni chilometro quadrato, con il reddito medio di chi dichiara in ogni classe. Gli
-// abitanti di un comune sono quelli dei quadrati che gli appartengono (il centro cade nel comune).
+// abitanti di un comune sono quelli dei quadrati che gli appartengono (il centro cade nel comune). Restano fuori
+// i comuni dove i quadrati contano meno residenti dei contribuenti: sul confine, dove la griglia non ha i
+// quadrati divisi con un altro paese, e fra i più piccoli, dove il paese cade nel quadrato del vicino.
 export function incomeByDensity(grid: ReliefGrid, data: IncomeMapSnapshot): readonly DensityIncome[] {
   const owners = must(moneyGrid(grid, data, "income").blocks ?? undefined, "il comune di ogni quadrato");
   const squares = data.comuni.map(() => 0);
@@ -81,10 +84,10 @@ export function incomeByDensity(grid: ReliefGrid, data: IncomeMapSnapshot): read
   });
   return [null, ...DENSITY_LIMITS].map((from, step) => {
     const to = DENSITY_LIMITS[step] ?? null;
-    const inside = data.comuni.filter((_comune, index) => {
-      const wide = squares[index] ?? 0;
-      const density = (residents[index] ?? 0) / wide;
-      return wide > 0 && density >= (from ?? 0) && density < (to ?? Infinity);
+    const inside = data.comuni.filter((comune, index) => {
+      const people = residents[index] ?? 0;
+      const density = people / (squares[index] ?? 0);
+      return people >= comune[2] && density >= (from ?? 0) && density < (to ?? Infinity);
     });
     const taxpayers = inside.reduce((sum, comune) => sum + comune[2], 0);
     return { from, to, comuni: inside.length, income: inside.reduce((sum, comune) => sum + comune[2] * comune[3], 0) / taxpayers };
@@ -99,7 +102,9 @@ export function densityTexts(t: Translate, locale: string, grid: ReliefGrid, dat
   const integer = numberFormat(locale, { maximumFractionDigits: 0 });
   const lowest = must(classes[0], "i comuni meno fitti");
   const highest = must(classes.at(-1), "i comuni più fitti");
+  const left = data.comuni.length - classes.reduce((sum, row) => sum + row.comuni, 0);
   return {
+    "map-density-left": t`Restano fuori ${integer.format(left)} comuni su ${integer.format(data.comuni.length)}, dove i quadrati contano meno residenti dei contribuenti: per lo più quelli sul confine, perché mancano i quadrati divisi con un altro paese, e alcuni molto piccoli.`,
     "map-density-income-label": t`Sì. Nei comuni con meno di ${integer.format(must(lowest.to ?? undefined, "il primo limite"))} abitanti per chilometro quadrato ogni contribuente dichiara in media, nel ${String(data.taxYear)}:`,
     "map-density-income-value": euros(locale, lowest.income),
     "map-density-income-context": t`Nei più fitti, con almeno ${integer.format(must(highest.from ?? undefined, "l'ultimo limite"))}: ${euros(locale, highest.income)}.`

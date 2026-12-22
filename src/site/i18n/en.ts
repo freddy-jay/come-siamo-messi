@@ -2129,6 +2129,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Il territorio italiano dove non abita nessuno (censimento {0})": "The part of Italy’s territory where nobody lives ({0} census)",
   "Sì. Nei comuni con meno di {0} abitanti per chilometro quadrato ogni contribuente dichiara in media, nel {1}:":
     "Yes. In municipalities with fewer than {0} residents per square kilometre each taxpayer declares on average, in {1}:",
+  "Restano fuori {0} comuni su {1}, dove i quadrati contano meno residenti dei contribuenti: per lo più quelli sul confine, perché mancano i quadrati divisi con un altro paese, e alcuni molto piccoli.":
+    "{0} municipalities out of {1} are left out, where the squares count fewer residents than taxpayers: mostly those on the border, because squares shared with another country are missing, and some very small ones.",
   "Nei più fitti, con almeno {0}: {1}.": "In the most crowded, with at least {0}: {1}.",
   "Meno di {0}": "Under {0}",
   "Da {0} in su": "{0} or more",
