@@ -41,18 +41,22 @@ last run would end the reading at once.
   `skill descriptions` is the known leak: Claude Code lists the project's skills, one line
   each, to every `Explore` agent, and repeating does not remove it. Write the count in the report.
   Fewer than seven `finished` is not a full round either.
-- The notes written before each next section are in `notes/`. When they differ from the final
-  summary, the notes win, counts included.
+- **Count the transitions** from the notes, written before seeing what follows:
+  ```sh
+  node scripts/blind-counts.ts /tmp/lettura-xxxxxx
+  ```
+  It prints the table for the report. What each reader expected is in `notes/`, field `expects`.
 
 ## What to do with the results
 
 | Result | Action |
 |---|---|
-| 5 or more of 7 did not expect a section (`nextMatched: no` on the one before) | Move it, or add the missing question |
+| 5 or more of 7 did not expect a section (`no` in the transition to it) | Move it, or add the missing question |
 | 5 or more of 7 are confused by the same thing | Change the drawing or its label, never add explanatory text |
 | Readers ask for one more section (they always do) | Add it only if most ask for the same thing, official data exists and it fits the page's question. List the rest as ideas |
 
-`table` counts the transitions. Confusion is free text: read all seven `confusing` answers and
+The workflow's `table` counts `atOnce`. The seven readers mostly agree on it, so use it to compare
+sections, not as seven opinions. Confusion is free text: read all seven `confusing` answers and
 group them by hand. Stop after two page rounds, unless the last changes altered the order or a
 drawing. Otherwise say plainly what was not re-read.
 
