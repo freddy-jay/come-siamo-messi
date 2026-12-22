@@ -1,8 +1,8 @@
 // /le-mie-tasse sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»
 // (14 dicembre 2026): «Quanto pesa l’IRPEF sui redditi dichiarati?» risposto con il rapporto fra due
 // totali ufficiali MEF, detto come euro su 100, poi tre domande che si seguono, ognuna con la sua forma:
-// lo stesso rapporto nelle cinque fasce (100 quadratini per fascia), da chi viene l’IRPEF (due riquadri
-// affiancati, 100 contribuenti e 100 euro di IRPEF, divisi negli stessi tre gruppi di reddito) e l’IRPEF
+// lo stesso rapporto in quattro gruppi di reddito (una barra per gruppo), da chi viene l’IRPEF (due griglie,
+// 100 contribuenti e 100 euro di IRPEF, divise negli stessi quattro gruppi) e l’IRPEF
 // netta media nella classe ufficiale che comprende un reddito scritto dal lettore. Frasi, cifre,
 // larghezze, altezze e classi escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il
 // browser all'arrivo dei dati (src/site/taxes-page.ts) e test/taxes.test.ts controlla che dicano quello
@@ -28,8 +28,8 @@ import { unitRowWidths } from "./unit-grid.ts";
 import { apportion, gridOffset, gridWidths } from "./people-rows.ts";
 import { classPosition, placeLabels, type ClassPosition } from "./class-position.ts";
 
-// Il gruppo della terza domanda: le due fasce più alte riunite (oltre 50.000 euro), senza dividere
-// nessuna classe MEF.
+// Il gruppo più alto dei disegni: le due fasce più alte riunite (oltre 50.000 euro), senza dividere
+// nessuna classe MEF. Le cinque fasce restano nelle tabelle dei dettagli.
 const TOP_BANDS: readonly number[] = [3, 4];
 
 // Gli ammontari del CSV sono in migliaia di euro: tanti euro per unità.
@@ -55,10 +55,12 @@ export interface TaxBand {
   readonly taxShare: number;
 }
 
-// Il gruppo della terza domanda: fasce vicine sommate, con le quote sui totali ufficiali.
+// Un gruppo dei disegni: una fascia, o fasce vicine sommate, con le quote sui totali ufficiali.
 export interface TaxGroup {
   readonly lower: number | null;
   readonly upper: number | null;
+  // IRPEF netta ogni 100\u00a0€ di reddito del gruppo.
+  readonly ratio: number | null;
   readonly taxpayerShare: number;
   readonly taxShare: number;
 }
@@ -112,6 +114,10 @@ export function taxFigures(data: IrpefSnapshot): TaxFigures | null {
     top: {
       lower: must(top[0], "prima fascia del gruppo").range.lower,
       upper: must(top.at(-1), "ultima fascia del gruppo").range.upper,
+      ratio: per100(
+        top.reduce((total, band) => total + band.netTax, 0),
+        top.reduce((total, band) => total + band.income, 0)
+      ),
       taxpayerShare: (top.reduce((total, band) => total + band.taxpayers, 0) / data.total.taxpayers) * 100,
       taxShare: (top.reduce((total, band) => total + band.netTax, 0) / data.total.netTax) * 100
     }
@@ -168,13 +174,13 @@ function taxWords(t: Translate, locale: string): TaxWords {
 // Il nome di una fascia nella tabella («Oltre 20.000, fino a 35.000\u00a0€», come su /redditi), quello corto
 // sopra i quadratini («20.000–35.000\u00a0€»: i limiti esatti li dicono la tabella e i dettagli) e quello
 // dentro una frase («oltre 20.000 e fino a 35.000\u00a0euro»).
-function rangeName(t: Translate, words: TaxWords, range: IncomeRange): string {
+function rangeName(t: Translate, words: TaxWords, range: Limits): string {
   if (range.lower === null) return t`Fino a ${words.money(must(range.upper, "limite della prima fascia"))}`;
   if (range.upper === null) return t`Oltre ${words.money(range.lower)}`;
   return t`Oltre ${words.integer.format(range.lower)}, fino a ${words.money(range.upper)}`;
 }
 
-function rangeShort(t: Translate, words: TaxWords, range: IncomeRange): string {
+function rangeShort(t: Translate, words: TaxWords, range: Limits): string {
   if (range.lower === null || range.upper === null) return rangeName(t, words, range);
   return t`${words.integer.format(range.lower)}–${words.integer.format(range.upper)}\u00a0€`;
 }
@@ -190,19 +196,9 @@ function rangePhrase(t: Translate, words: TaxWords, range: Limits): string {
   return t`oltre ${words.integer.format(range.lower)} e fino a ${words.integer.format(range.upper)}\u00a0euro`;
 }
 
-// Il fondo scala delle barre delle fasce: il numero tondo sopra il rapporto più alto, uguale per tutte.
-function bandLimit(bands: readonly TaxBand[]): number {
-  return roundedLimit(bands.map(band => band.ratio ?? 0));
-}
-
-// La fascia con il rapporto più alto (a pari valore, la prima): la cifra della seconda domanda.
-function highest(bands: readonly TaxBand[]): number {
-  let best = 0;
-  bands.forEach((band, index) => {
-    const top = must(bands[best], "fascia").ratio;
-    if (band.ratio !== null && (top === null || band.ratio > top)) best = index;
-  });
-  return best;
+// Il fondo scala delle barre: il numero tondo sopra il rapporto più alto, uguale per tutte.
+function groupLimit(groups: readonly TaxGroup[]): number {
+  return roundedLimit(groups.map(group => group.ratio ?? 0));
 }
 
 function classCount(figures: TaxFigures): number {
@@ -219,7 +215,7 @@ function totalsTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
   return {
     "tax-lead": leadSentence(t, words, figures),
     "tax-phone-value": words.euros100(figures.ratio),
-    "tax-phone-context": t`È l’imposta ogni 100\u00a0€ di reddito dichiarato nel ${figures.taxYear}, calcolata sui totali nazionali.`,
+    "tax-phone-context": t`È l’IRPEF ogni 100\u00a0€ di reddito dichiarato nel ${figures.taxYear}.`,
     "tax-totals-note": t`Nelle dichiarazioni presentate nel ${figures.declarationYear} l’IRPEF netta è ${words.billions(total.netTax)}\u00a0miliardi di euro, su ${words.billions(total.incomeNetOfFlatTax)}\u00a0miliardi di reddito complessivo al netto della cedolare secca.`,
     "tax-totals-rounding":
       figures.classTaxSum === total.netTax
@@ -228,37 +224,40 @@ function totalsTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
   };
 }
 
+// La cifra della seconda domanda va dal gruppo con i redditi più bassi a quello con i più alti: con la sola
+// cifra del più alto, sette lettori su sette la prendevano per la risposta di tutti o si chiedevano perché
+// proprio quella (lettura alla cieca del 22 dicembre 2026).
 function bandsTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record<string, string> {
-  const top = must(figures.bands[highest(figures.bands)], "fascia del rapporto più alto");
+  const groups = pairGroups(figures);
+  const drawn = groups.filter(group => group.ratio !== null);
+  const limit = groupLimit(groups);
   const texts: Record<string, string> = {
-    "tax-bands-label": t`Su 100\u00a0euro di reddito di chi ha dichiarato ${rangePhrase(t, words, top.range)} nel ${figures.taxYear}, IRPEF`,
-    "tax-bands-value": words.euros100(top.ratio),
-    "tax-bands-scale-mid": words.integer.format(bandLimit(figures.bands) / 2),
-    "tax-bands-scale-high": t`${words.integer.format(bandLimit(figures.bands))}\u00a0€`,
+    "tax-bands-label": t`IRPEF ogni 100\u00a0euro di reddito nel ${figures.taxYear}, dai redditi più bassi ai più alti`,
+    "tax-bands-value": t`da ${words.euros100(must(drawn[0]?.ratio, "rapporto più basso"))} a ${words.euros100(must(drawn.at(-1)?.ratio, "rapporto più alto"))}`,
+    "tax-bands-scale-mid": words.integer.format(limit / 2),
+    "tax-bands-scale-high": t`${words.integer.format(limit)}\u00a0€`,
     "tax-bands-missing": figures.bands.some(band => band.ratio === null)
       ? t`Le fasce senza un reddito totale positivo non hanno un rapporto calcolabile e non compaiono nel disegno. I valori pubblicati restano nella tabella.`
       : ""
   };
-  figures.bands.forEach((band, index) => {
+  groups.forEach((group, index) => {
     const n = String(index + 1);
-    texts[`tax-band-${n}-name`] = rangeShort(t, words, band.range);
-    texts[`tax-band-${n}-value`] = band.ratio === null ? "" : words.euros100(band.ratio);
+    texts[`tax-band-${n}-name`] = rangeShort(t, words, group);
+    texts[`tax-band-${n}-value`] = group.ratio === null ? "" : words.euros100(group.ratio);
   });
   return texts;
 }
 
-// Domanda 3: le fasce in quattro gruppi, le tre più basse una per una e le due più alte insieme (TOP_BANDS):
-// le stesse quattro nelle due griglie, persone ed euro di IRPEF, nello stesso ordine e con lo stesso segno.
-export interface PairGroup {
-  readonly lower: number | null;
-  readonly upper: number | null;
-  readonly taxpayerShare: number;
-  readonly taxShare: number;
-}
-
-export function pairGroups(figures: TaxFigures): readonly PairGroup[] {
+// I quattro gruppi dei disegni: le tre fasce più basse una per una e le due più alte insieme (TOP_BANDS).
+// Gli stessi nella seconda domanda (una barra per gruppo) e nella terza (persone ed euro di IRPEF), con lo
+// stesso nome e lo stesso colore: con cinque fasce prima e quattro dopo, sette lettori su sette si fermavano
+// a chiedersi perché (lettura alla cieca del 22 dicembre 2026).
+export function pairGroups(figures: TaxFigures): readonly TaxGroup[] {
   const low = figures.bands.filter((_band, index) => !TOP_BANDS.includes(index));
-  return [...low.map(band => ({ lower: band.range.lower, upper: band.range.upper, taxpayerShare: band.taxpayerShare, taxShare: band.taxShare })), figures.top];
+  return [
+    ...low.map(band => ({ lower: band.range.lower, upper: band.range.upper, ratio: band.ratio, taxpayerShare: band.taxpayerShare, taxShare: band.taxShare })),
+    figures.top
+  ];
 }
 
 function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record<string, string> {
@@ -267,10 +266,11 @@ function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
     "tax-shares-label": t`Su 100\u00a0euro di IRPEF nel ${figures.taxYear}, vengono da chi ha dichiarato ${rangePhrase(t, words, top)}`,
     "tax-shares-value": words.euros100(top.taxShare),
     "tax-shares-note": t`Sono ${words.one.format(top.taxpayerShare)} contribuenti su 100.`,
-    // Le due parentesi dicono lo stesso gruppo, con lo stesso nome della chiave: sono le stesse persone,
-    // 7,7 su 100 contribuenti e 44,8 euro su 100 di IRPEF (revisione dell'anteprima, 14 dicembre 2026).
-    "tax-top-people-value": t`${rangeShort(t, words, top)}: ${words.one.format(top.taxpayerShare)} persone`,
-    "tax-top-tax-value": t`${rangeShort(t, words, top)}: ${words.euros100(top.taxShare)} di IRPEF`,
+    // Le due parentesi dicono lo stesso gruppo, con lo stesso nome della chiave: sono le stesse persone. Le
+    // cifre stanno nella risposta e nella chiave, non una terza volta qui (lettura alla cieca del 22
+    // dicembre 2026: «7,7 persone» sotto figure intere fermava sei lettori su sette).
+    "tax-top-people-value": rangeShort(t, words, top),
+    "tax-top-tax-value": rangeShort(t, words, top),
     "tax-shares-totals": t`Totali MEF: ${words.one.format(figures.total.taxpayers / 1_000_000)}\u00a0milioni di contribuenti · ${words.billions(figures.total.netTax)}\u00a0miliardi di euro di IRPEF netta dichiarata.`,
     "tax-shares-rounding":
       figures.classTaxSum === figures.total.netTax
@@ -301,7 +301,7 @@ export function taxesTexts(t: Translate, locale: string, data: IrpefSnapshot): R
 
 // --- Le larghezze e le classi -----------------------------------------------------------
 // L'IRPEF ogni 100 euro di reddito: i quadratini pieni, arrotondati all'unità, per tutti i contribuenti
-// insieme (prima domanda), e una barra per ogni fascia sulla stessa scala da zero (seconda). Una fascia
+// insieme (prima domanda), e una barra per ogni gruppo sulla stessa scala da zero (seconda). Un gruppo
 // senza rapporto resta vuota, e la sua classe la toglie dalla pagina.
 export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string>> | null {
   const figures = taxFigures(data);
@@ -309,16 +309,16 @@ export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string
   const all = unitRowWidths("tax-all", figures.ratio);
   if (all === null) return null;
   const widths: Record<string, string> = { ...all };
-  const limit = bandLimit(figures.bands);
-  for (const [index, band] of figures.bands.entries()) {
-    const fill = scaleBarWidth(band.ratio ?? 0, limit);
+  const groups = pairGroups(figures);
+  const limit = groupLimit(groups);
+  for (const [index, group] of groups.entries()) {
+    const fill = scaleBarWidth(group.ratio ?? 0, limit);
     if (fill === null) return null;
     widths[`tax-band-${String(index + 1)}-fill`] = fill;
   }
   // Domanda 3: le stesse quattro parti come 100 persone e come 100 euro di IRPEF, ognuna con i resti più
   // grandi (people-rows.ts), così le due griglie hanno 100 segni ciascuna; il gruppo più alto è l'ultimo,
   // a destra in tutte e due, e le parentesi sotto partono dove finiscono i gruppi prima di lui.
-  const groups = pairGroups(figures);
   const people = apportion(groups.map(group => group.taxpayerShare));
   const tax = apportion(groups.map(group => group.taxShare));
   const peopleGrid = people === null ? null : gridWidths("tax-people", people);
@@ -328,29 +328,19 @@ export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string
   return { ...widths, ...peopleGrid, ...taxGrid, "tax-people-top-start": gridOffset(before(people)), "tax-euro-top-start": gridOffset(before(tax)) };
 }
 
-// Il colore di una fascia è quello del suo gruppo nella terza domanda, così la stessa fascia ha lo stesso
-// colore nei due disegni della pagina: le fasce fuori da TOP_BANDS prendono in ordine i colori delle parti
-// (arancio, verde acqua, rosso, come le figure là); le due più alte stanno nel blu del gruppo «oltre
-// 50.000 euro», la più alta piena e l'altra più chiara.
+// Le classi delle barre, per nome di data-lead-class: ogni gruppo ha lo stesso colore nelle due griglie della
+// terza domanda (arancio, verde acqua, rosso, come le figure là) e il più alto, «oltre 50.000 euro», è in
+// primario in tutte e due. Un gruppo senza rapporto non si disegna.
 const LOW_TONES = ["tone-1", "tone-2", "tone-3", "tone-4"] as const;
 
-function bandTone(index: number): string {
-  if (TOP_BANDS.includes(index)) return index === Math.max(...TOP_BANDS) ? "tone-primary" : "tone-soft";
-  const position = Array.from({ length: index }, (_unused, before) => before).filter(before => !TOP_BANDS.includes(before)).length;
-  return LOW_TONES[position] ?? "tone-rest";
-}
-
-// Le classi delle barre delle fasce, per nome di data-lead-class: la fascia con il rapporto più alto è la
-// risposta (la sua cifra è in primario); il colore della barra è quello della fascia (bandTone). Una fascia
-// senza rapporto non si disegna.
 export function taxesClasses(data: IrpefSnapshot): Readonly<Record<string, string>> | null {
   const figures = taxFigures(data);
   if (figures === null) return null;
-  const top = highest(figures.bands);
+  const groups = pairGroups(figures);
   const classes: Record<string, string> = {};
-  figures.bands.forEach((band, index) => {
-    classes[`tax-band-${String(index + 1)}-block`] =
-      band.ratio === null ? "scale-bar is-missing-row" : `scale-bar${index === top ? " is-answer" : ""} ${bandTone(index)}`;
+  groups.forEach((group, index) => {
+    const tone = index === groups.length - 1 ? "is-answer tone-primary" : (LOW_TONES[index] ?? "tone-rest");
+    classes[`tax-band-${String(index + 1)}-block`] = group.ratio === null ? "scale-bar is-missing-row" : `scale-bar ${tone}`;
   });
   return classes;
 }

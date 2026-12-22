@@ -26,7 +26,7 @@ import {
   roundedJourney
 } from "../../src/site/euro-journey-model.ts";
 import { estimateIrpef } from "../../src/site/irpef.ts";
-import { placeTaxIncome, taxFigures, taxesTexts, taxPlacementText } from "../../src/site/taxes-model.ts";
+import { placeTaxIncome, pairGroups, taxFigures, taxesTexts, taxPlacementText } from "../../src/site/taxes-model.ts";
 import { translator } from "../../src/site/leads.ts";
 import { numberFormat } from "../../src/site/text.ts";
 import {
@@ -165,11 +165,11 @@ async function toggleSummary(details: Locator): Promise<boolean> {
 const TAX = "/le-mie-tasse";
 const TAX_QUESTION: Readonly<Record<Lang, string>> = {
   it: "Quanto pesa l’IRPEF sui redditi dichiarati?",
-  en: "How much IRPEF is reported relative to declared income?"
+  en: "How much of declared income goes to IRPEF?"
 };
 const TAX_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Cambia con il reddito?", "Da chi viene l’IRPEF?", "E chi ha un reddito come il tuo?"],
-  en: ["Does it change with income?", "Who does IRPEF come from?", "And people with an income like yours?"]
+  it: ["Cambia con il reddito?", "Da chi viene l’IRPEF?", "Quant’è l’IRPEF di chi ha un reddito come il tuo?"],
+  en: ["Does it change with income?", "Who does IRPEF come from?", "How much is IRPEF for people with an income like yours?"]
 };
 const TAX_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
 const TAX_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
@@ -260,20 +260,21 @@ check(
     const page = await open(TAX, { width: 390, height: 844 });
     const card = page.locator("#rapporto");
     const figures = must(taxFigures(irpef), "cifre");
+    const groups = pairGroups(figures);
     assert.equal(plain(await card.locator(".playground-answer b").innerText()), taxText("it", "tax-bands-value"));
     assert.equal(plain(await card.locator(".playground-answer span").innerText()), taxText("it", "tax-bands-label"));
     assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre vecchie, nessun richiamo, nessuna didascalia");
     await card.locator(".scale-bars").scrollIntoViewIfNeeded();
     await settle(page);
     const rows = await scaleBarRows(card);
-    assert.equal(rows.length, figures.bands.length);
+    assert.equal(rows.length, groups.length);
     assert.deepEqual(
       rows.map(row => plain(row.name)),
-      figures.bands.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-name`))
+      groups.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-name`))
     );
     assert.deepEqual(
       rows.map(row => plain(row.value)),
-      figures.bands.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-value`))
+      groups.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-value`))
     );
     // La scala parte da zero, dice che cosa misura e contiene tutte le fasce; ogni barra è lunga quanto il
     // rapporto della sua fascia, entro mezzo punto.
@@ -281,7 +282,7 @@ check(
     const limit = must(ticks.at(-1), "il limite della scala");
     assert.equal(ticks[0], 0, "la scala parte da zero");
     assert.ok(plain(await card.locator(".chart-axis-title").innerText()).length > 0, "la scala dice che cosa misura");
-    const ratios = figures.bands.map(band => must(band.ratio, "rapporto della fascia"));
+    const ratios = groups.map(group => must(group.ratio, "rapporto della fascia"));
     assert.ok(limit >= Math.max(...ratios), `la scala (${String(limit)}) contiene tutte le fasce`);
     rows.forEach((row, index) => {
       const expected = (must(ratios[index], "rapporto") / limit) * 100;
@@ -290,13 +291,13 @@ check(
         `fascia ${String(index + 1)}: barra al ${String(row.fill)}% della scala, attesa al ${expected.toFixed(1)}%`
       );
     });
-    // Una sola fascia in primario: quella con il rapporto più alto, ed è la cifra grande della scheda.
+    // Una sola fascia in primario: quella con il rapporto più alto. La cifra grande va dalla prima all'ultima.
     const best = ratios.indexOf(Math.max(...ratios));
     assert.deepEqual(
       rows.map(row => row.answer),
       ratios.map((_, index) => index === best)
     );
-    assert.equal(taxText("it", "tax-bands-value"), taxText("it", `tax-band-${String(best + 1)}-value`));
+    assert.equal(taxText("it", "tax-bands-value"), `da ${taxText("it", "tax-band-1-value")} a ${taxText("it", `tax-band-${String(best + 1)}-value`)}`);
     await openAllDetails(page);
     assert.match(plain(await card.locator(".card-details").innerText()), /non sono gli scaglioni di legge/);
     const tableRows = card.locator('[data-irpef-table="bands"] tbody tr');
@@ -385,7 +386,7 @@ check(run, "TAS-31", "domanda 4: la ricerca dà i limiti della classe MEF, la su
   const field = page.locator("#tax-search-amount");
   assert.equal(await field.isDisabled(), false, "a dati arrivati il campo si può usare");
   assert.equal(await page.locator("#fascia .playground-answer").count(), 0, "nessun esempio in grande: la scheda si apre con il campo");
-  assert.match(await searchTax(page, ""), /^Scrivi un reddito annuo, anche zero o negativo\. Resta in questa pagina/);
+  assert.match(await searchTax(page, ""), /^Vedrai l’IRPEF media di chi ha dichiarato un reddito simile.*non viene inviato né salvato\.$/);
   assert.match(await searchTax(page, "abc"), /^Questo non è un importo/);
   assert.equal(await field.getAttribute("aria-invalid"), "true");
   for (const text of ["−2.000", "-1.000", "0", "1.000", "20.000", "20.001", "29.000", "30.000", "35.000", "35.001", "100.000", "1.000.000"]) {
