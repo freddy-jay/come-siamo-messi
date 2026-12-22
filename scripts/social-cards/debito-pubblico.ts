@@ -2,6 +2,7 @@ import { debtStock, YEAR_OF_GDP, type DebtPageData } from "../../src/site/debt-m
 import { must } from "../../src/site/errors.ts";
 import { numberFormat } from "../../src/site/text.ts";
 import { isDebtSnapshot, isEuropeDebtSnapshot, isStateAccountSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 interface Numbers {
@@ -116,6 +117,6 @@ svg { position: absolute; inset: 0; }
 <div class="when">${pick(context, `Italia, fine ${String(year)}`, `Italy, end of ${String(year)}`)}</div>
 <div class="ask">${pick(context, "A chi li dobbiamo?", "Who do we owe it to?")}</div>
 </div>
-<div class="sign">comesiamomessi.it</div>`;
+<div class="sign">${SITE_DOMAIN}</div>`;
   }
 };

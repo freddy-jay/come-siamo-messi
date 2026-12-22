@@ -3,6 +3,7 @@
 import { abroadTexts } from "../../src/site/abroad-steps.ts";
 import { must } from "../../src/site/errors.ts";
 import { isItaliansAbroadSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { type CardContext, pick, readSnapshot, type SocialCard } from "./card.ts";
 
 const PAPER = "#f3e7cc";
@@ -97,7 +98,7 @@ export const card: Readonly<SocialCard> = {
 <p class="of">${pick(context, "Su 100 cittadini<br>italiani all’estero,", "Of 100 Italian<br>citizens abroad,")}</p>
 <p class="big">${String(abroad)}</p>
 <p class="not">${pick(context, "non sono nati in Italia", "weren’t born in Italy")}</p>
-<p class="sign">comesiamomessi.it</p>
+<p class="sign">${SITE_DOMAIN}</p>
 </div>${sheet(abroad)}${postmark(year)}`;
   }
 };

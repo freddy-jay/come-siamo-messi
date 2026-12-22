@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { siteSource } from "../scripts/site-modules.ts";
 import { must } from "../src/site/errors.ts";
+import { SITE_ORIGIN } from "../scripts/site.ts";
 import { EN } from "../src/site/i18n/en.ts";
 
 // Il menu e i link del piè di pagina esistono anche come HTML statico: il modulo del menu li
@@ -141,8 +142,8 @@ void test("ogni pagina del registro sta nella sitemap, in entrambe le lingue, e 
   const pages = navTargets().filter(target => !target.startsWith("/#"));
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   for (const page of pages) {
-    assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it${page}</loc>`), `sitemap.xml: manca ${page}`);
-    assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it/en${page}</loc>`), `sitemap.xml: manca /en${page}`);
+    assert.ok(sitemap.includes(`<loc>${SITE_ORIGIN}${page}</loc>`), `sitemap.xml: manca ${page}`);
+    assert.ok(sitemap.includes(`<loc>${SITE_ORIGIN}/en${page}</loc>`), `sitemap.xml: manca /en${page}`);
   }
   const expected = ["/previsto-e-speso", ...pages.filter(page => page !== "/previsto-e-speso")];
   for (const [file, prefix] of [

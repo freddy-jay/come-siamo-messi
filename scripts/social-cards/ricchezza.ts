@@ -3,6 +3,7 @@ import { wealthPeriodLabel } from "../../src/site/leads.ts";
 import { isWealthSnapshot } from "../../src/site/types.ts";
 import { latestConcentration } from "../../src/site/wealth-model.ts";
 import { must } from "../../src/site/errors.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { type CardContext, figure, pick, readSnapshot, type SocialCard } from "./card.ts";
 
 // Famiglie su 10 di ogni gruppo: le definizioni di top10Share, del 40% in mezzo e di bottom50Share.
@@ -201,7 +202,7 @@ export const card: Readonly<SocialCard> = {
 <div class="paper menu">
   <div class="title">${pick(context, "La ricchezza<br>a fette", "Wealth,<br>sliced")}</div>
   <div class="when">${pick(context, "Italia, ", "Italy, ")}${d.period}</div>
-  <div class="site">comesiamomessi.it</div>
+  <div class="site">${SITE_DOMAIN}</div>
 </div>
 <div class="on top"><div class="share">${d.top}</div><div class="who">${pick(context, "a 1 famiglia<br>su 10,<br>la più ricca", "to the richest<br>1 family<br>in 10")}</div>${houses(HOUSES.top)}</div>
 <div class="on mid"><div class="share">${d.middle}</div><div class="who">${pick(context, "a 4 su 10,<br>in mezzo", "to the middle<br>4 in 10")}</div>${houses(HOUSES.middle)}</div>

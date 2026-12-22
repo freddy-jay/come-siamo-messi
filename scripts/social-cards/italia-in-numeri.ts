@@ -5,6 +5,7 @@ import { must } from "../../src/site/errors.ts";
 import { type ItalyRow, type RowFigures, rowFigures } from "../../src/site/italy-model.ts";
 import { wageYears } from "../../src/site/wages-model.ts";
 import { italyData } from "../build-leads.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { type CardContext, figure, pick, type SocialCard } from "./card.ts";
 
 interface Tile {
@@ -109,5 +110,5 @@ ${tiles(context)
 </div>`
   )
   .join("\n")}
-<div class="brand">comesiamomessi.it</div>`
+<div class="brand">${SITE_DOMAIN}</div>`
 };

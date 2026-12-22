@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify } from "node:crypto";
 import { test } from "node:test";
+import { SITE_DOMAIN, SITE_ORIGIN } from "../scripts/site.ts";
 import { bingDay, parseStats, parseTraffic, pickBingSite } from "../scripts/bing-webmaster.ts";
 import {
   bingReport,
@@ -40,8 +41,8 @@ void test("search-demand: la chiave dell'account di servizio si legge e firma un
 });
 
 void test("search-demand: la proprietà di dominio vince sul prefisso URL", () => {
-  assert.equal(pickSite(["https://www.comesiamomessi.it/", "sc-domain:comesiamomessi.it"]), "sc-domain:comesiamomessi.it");
-  assert.equal(pickSite(["https://www.comesiamomessi.it/"]), "https://www.comesiamomessi.it/");
+  assert.equal(pickSite([`${SITE_ORIGIN}/`, `sc-domain:${SITE_DOMAIN}`]), `sc-domain:${SITE_DOMAIN}`);
+  assert.equal(pickSite([`${SITE_ORIGIN}/`]), `${SITE_ORIGIN}/`);
   assert.throws(() => pickSite(["https://altro.it/"]), /non vede la proprietà/);
 });
 
@@ -55,25 +56,25 @@ void test("search-demand: due periodi contigui della stessa lunghezza, tre giorn
 void test("search-demand: righe, totali pesati e resoconto", () => {
   const rows = parseRows({
     rows: [
-      { keys: ["debito pubblico italia", "https://www.comesiamomessi.it/debito-pubblico"], clicks: 3, impressions: 100, ctr: 0.03, position: 8 },
-      { keys: ["debito pubblico italia", "https://www.comesiamomessi.it/"], clicks: 0, impressions: 20, ctr: 0, position: 20 },
+      { keys: ["debito pubblico italia", `${SITE_ORIGIN}/debito-pubblico`], clicks: 3, impressions: 100, ctr: 0.03, position: 8 },
+      { keys: ["debito pubblico italia", `${SITE_ORIGIN}/`], clicks: 0, impressions: 20, ctr: 0, position: 20 },
       { keys: ["pensioni pil"], clicks: 1 }
     ]
   });
   assert.equal(rows.length, 2);
   assert.deepEqual(totals(rows), { clicks: 3, impressions: 120, position: 10 });
-  assert.equal(pagePath("https://www.comesiamomessi.it/en/pensioni#peso"), "/en/pensioni#peso");
+  assert.equal(pagePath(`${SITE_ORIGIN}/en/pensioni#peso`), "/en/pensioni#peso");
   const [line] = queryLines(rows, []);
   assert.equal(line?.page, "/debito-pubblico");
   const span = periods(new Date("2026-12-21T06:00:00Z"), 28);
-  const text = report("sc-domain:comesiamomessi.it", span, rows, []);
+  const text = report(`sc-domain:${SITE_DOMAIN}`, span, rows, []);
   assert.match(text, /## Quasi in prima pagina/);
-  const odd = report("sc-domain:comesiamomessi.it", span, [{ query: "a|b\\c", page: "/", clicks: 0, impressions: 20, position: 1 }], []);
+  const odd = report(`sc-domain:${SITE_DOMAIN}`, span, [{ query: "a|b\\c", page: "/", clicks: 0, impressions: 20, position: 1 }], []);
   assert.ok(odd.includes("| a\\|b\\\\c |"));
   // Le righe per pagina contano anche i clic delle ricerche anonimizzate: i totali vengono da lì.
-  const byPage = parseRows({ rows: [{ keys: ["https://www.comesiamomessi.it/ricchezza"], clicks: 40, impressions: 900, position: 6 }] }, false);
-  assert.deepEqual(byPage, [{ query: "", page: "https://www.comesiamomessi.it/ricchezza", clicks: 40, impressions: 900, position: 6 }]);
-  const full = report("sc-domain:comesiamomessi.it", span, rows, [], byPage, []);
+  const byPage = parseRows({ rows: [{ keys: [`${SITE_ORIGIN}/ricchezza`], clicks: 40, impressions: 900, position: 6 }] }, false);
+  assert.deepEqual(byPage, [{ query: "", page: `${SITE_ORIGIN}/ricchezza`, clicks: 40, impressions: 900, position: 6 }]);
+  const full = report(`sc-domain:${SITE_DOMAIN}`, span, rows, [], byPage, []);
   assert.match(full, /\| Clic \| 40 \| 0 \| nuova \|/);
   assert.match(full, /3 clic su 40/);
   assert.match(text, /\| debito pubblico italia \| \/debito-pubblico \| 120 \| 3 \| 2,5% \| 10,0 \|/);
@@ -100,27 +101,27 @@ void test("search-demand: Bing, date /Date(ms)/, righe per settimana e totali pe
     pickBingSite({
       d: [
         { Url: "https://altro.it/", IsVerified: true },
-        { Url: "https://comesiamomessi.it/", IsVerified: true }
+        { Url: `https://${SITE_DOMAIN}/`, IsVerified: true }
       ]
     }),
-    "https://comesiamomessi.it/"
+    `https://${SITE_DOMAIN}/`
   );
-  assert.throws(() => pickBingSite({ d: [{ Url: "https://comesiamomessi.it/", IsVerified: false }] }), /verificato/);
+  assert.throws(() => pickBingSite({ d: [{ Url: `https://${SITE_DOMAIN}/`, IsVerified: false }] }), /verificato/);
 });
 
 void test("search-demand: la sezione Bing conta solo le settimane e i giorni dentro ciascun periodo", () => {
   const span = { current: { start: "2026-12-01", end: "2026-12-28" }, previous: { start: "2026-11-03", end: "2026-11-30" } };
   const text = bingReport(
     {
-      site: "https://comesiamomessi.it/",
+      site: `https://${SITE_DOMAIN}/`,
       days: [
         { day: "2026-12-02", clicks: 2, impressions: 40 },
         { day: "2026-11-10", clicks: 0, impressions: 10 },
         { day: "2026-10-01", clicks: 9, impressions: 900 }
       ],
       pages: [
-        { query: "", page: "https://www.comesiamomessi.it/", clicks: 2, impressions: 40, position: 5, day: "2026-12-04" },
-        { query: "", page: "https://www.comesiamomessi.it/", clicks: 0, impressions: 10, position: 3, day: "2026-11-13" }
+        { query: "", page: `${SITE_ORIGIN}/`, clicks: 2, impressions: 40, position: 5, day: "2026-12-04" },
+        { query: "", page: `${SITE_ORIGIN}/`, clicks: 0, impressions: 10, position: 3, day: "2026-11-13" }
       ],
       queries: [
         { query: "bilancio dello stato", page: "", clicks: 1, impressions: 8, position: 6, day: "2026-12-04" },
