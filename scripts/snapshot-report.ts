@@ -31,6 +31,7 @@ import {
   isWorldShapes,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPublicSpendingSnapshot,
   isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isStateSpendingRegionsSnapshot,
@@ -72,7 +73,8 @@ export const SNAPSHOT_FILES = [
   "state-spending-regions.json",
   "inequality.json",
   "savings-debt.json",
-  "wages.json"
+  "wages.json",
+  "public-spending.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -275,6 +277,10 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "wages.json": {
       if (!isWagesSnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `stipendi e prezzi fino al ${String(value.wages.italy.at(-1)?.year ?? "n.d.")}` };
+    }
+    case "public-spending.json": {
+      if (!isPublicSpendingSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `spesa per funzione fino al ${String(value.series.health.italy.at(-1)?.year ?? "n.d.")}` };
     }
     default:
       return assertNever(file, "snapshot");

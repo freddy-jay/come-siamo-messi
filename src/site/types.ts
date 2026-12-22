@@ -2473,15 +2473,15 @@ export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroa
 // public/data/wages.json — stipendi medi e prezzi al consumo (Eurostat), scripts/sync-wages.ts
 // ---------------------------------------------------------------------------
 
-export interface WagePoint {
+export interface YearPoint {
   readonly year: number;
   readonly value: number;
   readonly flag: string;
 }
 
-interface WagePair {
-  readonly italy: readonly WagePoint[];
-  readonly eu27: readonly WagePoint[];
+export interface YearPair {
+  readonly italy: readonly YearPoint[];
+  readonly eu27: readonly YearPoint[];
 }
 
 export interface WagesSnapshot {
@@ -2493,9 +2493,9 @@ export interface WagesSnapshot {
     readonly datasets: readonly { readonly id: string; readonly code: string; readonly label: string; readonly apiUrl: string; readonly updated: string }[];
   };
   // Euro lordi l'anno per dipendente, equivalente a tempo pieno.
-  readonly wages: WagePair;
+  readonly wages: YearPair;
   // Indice, 2015 = 100.
-  readonly prices: WagePair;
+  readonly prices: YearPair;
 }
 
 export function isWagesSnapshot(value: unknown): value is WagesSnapshot {
@@ -2503,4 +2503,28 @@ export function isWagesSnapshot(value: unknown): value is WagesSnapshot {
   const wages = recordAt(value, "wages");
   const prices = recordAt(value, "prices");
   return wages !== undefined && prices !== undefined && hasRecordArrays(wages, ["italy", "eu27"]) && hasRecordArrays(prices, ["italy", "eu27"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/public-spending.json — la spesa pubblica per funzione (Eurostat), scripts/sync-public-spending.ts
+// ---------------------------------------------------------------------------
+
+// Il totale, poi le voci: la vecchiaia e i superstiti, insieme, sono la voce delle pensioni.
+export const SPENDING_SERIES = ["total", "oldAge", "survivors", "health", "school", "interest"] as const;
+export type SpendingSeries = (typeof SPENDING_SERIES)[number];
+
+export interface PublicSpendingSnapshot {
+  readonly source: WagesSnapshot["source"];
+  // Milioni di euro, tutte le amministrazioni pubbliche.
+  readonly series: Readonly<Record<SpendingSeries, YearPair>>;
+}
+
+export function isPublicSpendingSnapshot(value: unknown): value is PublicSpendingSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const series = recordAt(value, "series");
+  if (series === undefined) return false;
+  return SPENDING_SERIES.every(id => {
+    const pair = recordAt(series, id);
+    return pair !== undefined && hasRecordArrays(pair, ["italy", "eu27"]);
+  });
 }
