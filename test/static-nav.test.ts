@@ -23,7 +23,10 @@ const PAGES = [
   "viaggio-di-un-euro",
   "catalogo",
   "vocabolario",
-  "disuguaglianza"
+  "disuguaglianza",
+  "italia-in-numeri",
+  "mappa-italia",
+  "italiani-nel-mondo"
 ] as const;
 
 function navTargets(): string[] {

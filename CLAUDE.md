@@ -153,7 +153,7 @@ npm run build:preloads    # rewrite preloads and the module loader in every page
 npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmods; run after every sync, commit the HTML
 npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
-npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, regions
+npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, regions, population-grid, income-map, italians-abroad
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
 npm run e2e               # Playwright click-through against docs/comportamento-atteso.md; not part of check
 npm run e2e:smoke         # short development check; does not replace e2e
@@ -218,6 +218,9 @@ URLs found in fetched data. Every sync script is reachable from `npm run sync`
 | `sync-inequality` | `inequality.json` | Eurostat EU-SILC from 2004. |
 | `sync-savings-debt` | `savings-debt.json` | Eurostat sector accounts; the four sector balances must add up to zero. |
 | `sync:regions` | `territorial-accounts.json`, `state-spending-regions.json` | CPT plus Eurostat population (shown on `/regioni`); BDAP state spending by region (synced, not shown). |
+| `sync-population-grid` | `population-grid.json` | Eurostat GISCO 2021 census grid, 1 km squares (`/mappa-italia`); host exactly `gisco-services.ec.europa.eu`, read with Range requests. After a change run `npm run build:relief` for the two still images. |
+| `sync-income-map` | `income-map.json` | MEF Finanze tax returns by municipality (host exactly `www1.finanze.gov.it`) and ISTAT municipal borders (`www.istat.it`): average income and salary per comune on the squares of `population-grid.json`, so run it after that sync. |
+| `sync-italians-abroad` | `italians-abroad.json` | ISTAT (`www.istat.it`, `demo.istat.it`): Italian citizens abroad by country and Italian region, births, moves since 2022 and age of leavers (`/italiani-nel-mondo`); region residents from Eurostat; country points from GISCO only to draw the islands too small for the borders; `npm run build:world` rebuilds the country shapes (`public/data/world-shapes.json`, GISCO borders, same host) and the still images. They are registered citizens, not emigrants. |
 
 **BDAP downloads go through `scripts/bdap-fetch.ts`.** BDAP sometimes answers 200 with a JSON
 error body, or hangs until a 502. `fetchBdapCsv`/`fetchBdapJson` retry those (2, 4, 8, 16 s),
@@ -243,7 +246,7 @@ each page's snapshots and module; `snapshots.ts` names every snapshot path and g
   `chart-notes.ts`, `series-break.ts`, `unit-grid.ts`, `coin-piles.ts`, `people-rows.ts`,
   `class-position.ts`, `treemap.ts`, `rank-bars.ts`, `scale-bars.ts`, `gap-columns.ts`,
   `breakdown.ts`, `glossary.ts`, `budget-items.ts`, `irpef.ts`, `csv.ts`, `card-table.ts`,
-  `country-name.ts`, `reveal.ts`.
+  `country-name.ts`, `population-relief.ts`, `world-relief.ts`, `reveal.ts`.
 - `types.ts` (snapshots and `AppState`), `errors.ts` (`PortalError`, `SnapshotError`,
   `MissingElementError`, `assertNever`, `must`), `theme.ts`, `chart-theme.ts`,
   `chart-frame.ts`, `echarts.ts` (the one declaration of the vendored ECharts API), `text.ts`

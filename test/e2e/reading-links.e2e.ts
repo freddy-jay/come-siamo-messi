@@ -45,7 +45,8 @@ for (const lang of LANGS) {
     check(run, lang === "it" ? "SITO-01" : "SITO-02", `${path} (${lang}): domanda, risposta, disegno e un solo invito prima dei dettagli`, async ({ open }) => {
       // /risparmio-e-debito non è nel registro della suite. La sua scelta si abilita all’arrivo dei dati.
       const comparison = path === "/risparmio-e-debito";
-      const page = await open(path, { lang, width: 390, height: 844, waitForData: !comparison });
+      // /italia-in-numeri è tutta nell'HTML: non chiede dati, quindi non sta nel registro.
+      const page = await open(path, { lang, width: 390, height: 844, waitForData: !comparison && path !== "/italia-in-numeri" });
       if (comparison) await page.locator("#sd-compare:enabled").waitFor();
       const long = page.locator(".home-lead");
       const answer = page.locator(".phone-answer");

@@ -68,7 +68,8 @@ void test("snapshotPaths registra ogni snapshot che una pagina chiede all'avvio"
   assert.deepEqual(paths(must(pages.get("wealth"), "wealth")), ["/data/wealth.json", "/data/inflation.json"]);
   assert.deepEqual(paths(must(pages.get("static"), "static")), []);
   for (const [id, entry] of pages) {
-    if (id === "static" || id === "catalog" || id === "vocabulary") continue;
+    // /mappa-italia chiede la sua griglia dopo il primo disegno (later), non all'avvio.
+    if (id === "static" || id === "catalog" || id === "vocabulary" || id === "map") continue;
     assert.ok(entry.data.length > 0, `${id}: nessuno snapshot registrato`);
   }
   assert.deepEqual(

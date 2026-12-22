@@ -45,6 +45,21 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       step: { href: "#fascia", label: t`Confronta l’IRPEF per reddito`, tool: true },
       related: { href: "/viaggio-di-un-euro", label: t`Quanto resta di 100\u00a0€ di costo del lavoro?` }
     },
+    "italia-in-numeri": {
+      source: t`Dati Eurostat`,
+      step: { href: "#crescita", label: t`E la crescita, quando siamo rimasti indietro?` },
+      related: { href: "/crescita", label: t`Cresciamo quanto gli altri?` }
+    },
+    "mappa-italia": {
+      source: t`Censimento 2021, ISTAT ed Eurostat; redditi 2024, MEF`,
+      step: { href: "#citta", label: t`Qual è il chilometro quadrato più affollato?` },
+      related: { href: "/italiani-nel-mondo", label: t`Quanti italiani vivono all’estero?` }
+    },
+    "italiani-nel-mondo": {
+      source: t`ISTAT, dati 2025`,
+      step: { href: "#nati", label: t`E sono tutti nati in Italia?` },
+      related: { href: "/mappa-italia", label: t`E dove vivono gli italiani in Italia?` }
+    },
     regioni: {
       source: t`Conti Pubblici Territoriali ed Eurostat`,
       step: { href: "#componenti", label: t`Scegli il tuo territorio`, tool: true },

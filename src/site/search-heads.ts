@@ -14,7 +14,23 @@ import type { Translate } from "./types.ts";
 export type LeadLookup = (name: string) => string | null;
 
 // Le pagine, con il prefisso dei loro data-lead: <prefisso>-head-title e <prefisso>-head-description.
-export const TEXT_HEAD_PAGES = ["home", "tax", "exec", "pens", "growth", "tax-burden", "eu", "ineq", "inc", "regions", "journey", "sd"] as const;
+export const TEXT_HEAD_PAGES = [
+  "home",
+  "tax",
+  "exec",
+  "pens",
+  "growth",
+  "tax-burden",
+  "eu",
+  "ineq",
+  "inc",
+  "regions",
+  "journey",
+  "sd",
+  "italy",
+  "map",
+  "abroad"
+] as const;
 export type TextHeadPage = (typeof TEXT_HEAD_PAGES)[number];
 
 interface HeadParts {
@@ -90,6 +106,24 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
         title: t`Entrate e spese pubbliche per regione: ${read("regions-phone-value")} in attivo`,
         lead: read("regions-lead"),
         source: t`Conti Pubblici Territoriali e abitanti Eurostat.`
+      };
+    case "italy":
+      return {
+        title: t`L’Italia in numeri: debito ${read("italy-debt-it-value")} ogni 100\u00a0€ di PIL, ${read("italy-debt-eu-value")}`,
+        lead: read("italy-lead"),
+        source: t`Dati Eurostat.`
+      };
+    case "abroad":
+      return {
+        title: t`Italiani all’estero: ${read("abroad-phone-value")} nel mondo, paese per paese`,
+        lead: read("abroad-lead"),
+        source: t`Dati ISTAT.`
+      };
+    case "map":
+      return {
+        title: t`Densità di popolazione in Italia: ${read("map-density-value")} abitanti per km², la mappa 3D`,
+        lead: read("map-lead"),
+        source: t`Dati ISTAT, Eurostat e MEF.`
       };
     case "journey":
       return {

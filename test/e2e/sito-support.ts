@@ -5,7 +5,15 @@
 // autonoma (Playwright ne serializza il testo, quindi non può chiamare altro in questo modulo).
 import { test } from "node:test";
 import type { Page } from "playwright";
-import { isIncomeSnapshot, isIrpefSnapshot, isStateAccountSnapshot, type IncomeSnapshot, type StateAccountSnapshot } from "../../src/site/types.ts";
+import {
+  isIncomeMapSnapshot,
+  isIncomeSnapshot,
+  isIrpefSnapshot,
+  isPopulationGridSnapshot,
+  isStateAccountSnapshot,
+  type IncomeSnapshot,
+  type StateAccountSnapshot
+} from "../../src/site/types.ts";
 import { openAllDetails, testOptions, openPage, shot, type CheckId, type CheckScope, type E2ERun } from "./harness.ts";
 import { E2EError } from "./services.ts";
 
@@ -439,7 +447,16 @@ export async function perturbAllSnapshots(page: Page): Promise<void> {
                   total: { ...original.total, netTax: original.total.netTax * 1.2 },
                   classes: original.classes.map(row => ({ ...row, netTax: row.netTax * 1.2 }))
                 }
-              : perturbNumbers(original);
+              : pathname === "/data/population-grid.json" && isPopulationGridSnapshot(original)
+                ? // Le righe della griglia sono compresse: cambiarne i numeri la romperebbe. Cambiano le quote.
+                  { ...original, shares: original.shares.map(row => ({ ...row, land: row.land * 1.2 })) }
+                : pathname === "/data/income-map.json" && isIncomeMapSnapshot(original)
+                  ? // Anche qui le righe sono compresse: cambia la media italiana.
+                    { ...original, italy: { ...original.italy, income: original.italy.income * 1.2, salary: original.italy.salary * 1.2 } }
+                  : pathname === "/data/world-shapes.json"
+                    ? // Le forme dei paesi sono righe compresse senza misure: restano com'erano.
+                      original
+                    : perturbNumbers(original);
       await route.fulfill({ response, json: changed });
     }
   );

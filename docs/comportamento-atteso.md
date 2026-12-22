@@ -6,7 +6,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ## Come si legge
 
-- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`).
+- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`), `DIS` (`/disuguaglianza`), `MAP` (`/mappa-italia`), `MON` (`/italiani-nel-mondo`).
 - **Forma.** `azione → risultato atteso`, poi la fonte fra parentesi quadre:
   - `[#39]`: la descrizione della PR; `[#35 c.8]`: l'ottavo commit elencato nella descrizione della PR;
   - `[brief]`: il brief dei costruttori (il test del cittadino è `[brief 1]`…`[brief 5]`);
@@ -84,7 +84,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 - **SITO-20.** Sotto i 992 px premere l'hamburger → si apre il pannello; il pulsante dice «Chiudi il menu» (`aria-expanded="true"`); è aperto solo il gruppo della pagina corrente, gli altri sono righe chiuse che si aprono con un tocco [main #23; richiesta]. Ogni riga chiusa dice quante pagine contiene (da confermare). (selettore: `.nav-toggle`, `#primary-nav.open`, `.nav-group-toggle`)
 - **SITO-21.** Con il pannello aperto: toccare un gruppo → si apre o si chiude solo quello; toccare un link → si va alla pagina; premere Esc → il pannello si chiude e il fuoco torna sull'hamburger; toccare fuori dal pannello → si chiude [main #23; richiesta]. Mentre è aperto, la pagina sotto non scorre e non prende il fuoco (da confermare).
 - **SITO-22.** Allargare la finestra a 992 px o più con il pannello aperto → il pannello si chiude e la pagina torna a scorrere (da confermare).
-- **SITO-23.** Da 992 px premere un gruppo del menu («Lo Stato», «Dove ti collochi?», «E rispetto agli altri?») → si apre la sua tendina con etichetta e domanda di ogni pagina, una tendina alla volta; Esc la chiude e rimette il fuoco sul pulsante del gruppo; un clic fuori la chiude; da tastiera, Tab oltre l'ultima voce (o Maiusc+Tab prima del pulsante) la chiude, e Esc a tendina chiusa non riporta il fuoco nel menu: prima la tendina restava aperta sopra il grafico mentre il fuoco era già nella pagina [CLAUDE.md; richiesta; revisione del 14 dicembre 2026]. (selettore: `.nav-group-toggle[aria-expanded]`, `#nav-group-stato`, `#nav-group-tu`, `#nav-group-confronti`)
+- **SITO-23.** Da 992 px premere un gruppo del menu («Lo Stato», «Dove ti collochi?», «L’Italia e gli altri») → si apre la sua tendina con etichetta e domanda di ogni pagina, una tendina alla volta; Esc la chiude e rimette il fuoco sul pulsante del gruppo; un clic fuori la chiude; da tastiera, Tab oltre l'ultima voce (o Maiusc+Tab prima del pulsante) la chiude, e Esc a tendina chiusa non riporta il fuoco nel menu: prima la tendina restava aperta sopra il grafico mentre il fuoco era già nella pagina [CLAUDE.md; richiesta; revisione del 14 dicembre 2026]. (selettore: `.nav-group-toggle[aria-expanded]`, `#nav-group-stato`, `#nav-group-tu`, `#nav-group-confronti`)
 - **SITO-24.** Sotto i 992 px scorrere verso il basso → l'intestazione si ritira; scorrere verso l'alto → riappare [README DS].
 - **SITO-97.** Sotto i 992 px, al tocco, scendere a metà di una pagina, risalire quanto basta perché l'hamburger torni e premerlo → il pannello si apre sotto la barra, il pulsante «Chiudi il menu» resta nello schermo e la pagina non scorre; premerlo di nuovo → il pannello si chiude e la pagina resta dove era. Su ogni pagina, a 390 e a 820 px (dal 14 dicembre 2026: prima l'intestazione saltava in cima alla pagina, fuori dallo schermo, e chiudendo si tornava in cima).
 - **SITO-98.** Scorrere una pagina a 390 px fermandosi ogni 300 px, con il movimento attivo → ogni disegno che tocca lo schermo mostra già tutti i suoi segni: nessun ritaglio e nessun segno trasparente, anche quando se ne vede solo una parte. Il movimento è solo un accento breve sul segno della risposta (lo scarto, la riga scelta, il gruppo in primario) quando il disegno si può leggere, mai con «riduci movimento» (dal 14 dicembre 2026: prima un disegno sotto il primo schermo aspettava nascosto e chi si fermava a metà vedeva i nomi senza le barre).
@@ -659,6 +659,27 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 - **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [CLAUDE.md p.3; #54].
 - **DIS-27.** Il rapporto S80/S20 detto come il reddito di una persona o di un percentile, le medie stimate dei quinti presentate come importi pubblicati da Eurostat o come il reddito più basso o più alto di qualcuno, un aumento in euro correnti presentato come potere d'acquisto [consegna, Disuguaglianza; CLAUDE.md p.3].
+
+## Mappa (`/mappa-italia`)
+
+Il rilievo degli abitanti sulla griglia di 1 km del censimento 2021 (21 dicembre 2026). La prima vista è un'immagine nell'HTML; la griglia arriva dopo e serve a girare, accendere e toccare. Le viste «Redditi» e «Stipendi» disegnano un blocco per comune.
+
+- **MAP-01.** Aprire la pagina, in italiano e in inglese → risposta, nomi delle città e immagine sono già nell'HTML servito; quando arriva la griglia il disegno prende il posto dell'immagine. [pagina] (selettori: `[data-relief="ready"]`, `.relief-canvas`)
+- **MAP-02.** Muovere il cursore da «1 su 10» a «tutti» → il blu si allarga o si restringe e la frase sotto la mappa dice quanti abitanti su 10 ci vivono e su quanto territorio; la scelta sta in `?abitanti=` (da 1 a 10), con 5 il parametro sparisce, un link con il parametro riparte da quella scelta. La risposta della pagina segue il cursore. [pagina] (selettori: `[data-map-tenths]`, `[data-lead="map-legend"]`)
+- **MAP-03.** Toccare un quadrato di terra → la riga sotto la mappa ne dice gli abitanti; toccare il mare non dice una cifra. I due pulsanti «Gira la mappa» girano la carta di 45 gradi, anche da tastiera. [pagina] (selettori: `[data-relief-readout]`, `[data-relief-turns]`)
+- **MAP-04.** Scegliere «Redditi» o «Stipendi» → titolo, risposta, legenda e misura cambiano, il cursore degli abitanti sparisce e la scelta sta in `?mappa=`; toccare la terra dice comune, media in euro e quante persone conta; «Abitanti» riporta tutto com'era; aprire un link con il parametro riparte da quella vista. I dati in euro si chiedono solo alla prima scelta. [pagina] (selettore: `[data-map-view]`)
+- **MAP-05.** Se i redditi non arrivano → la mappa resta sugli abitanti e la riga sotto lo dice; si può riprovare. [pagina] (selettori: `[data-map-view]`, `[data-relief-readout]`)
+- **MAP-06.** Scrivere un comune nella quarta domanda → il campo suggerisce i nomi, la barra del comune entra al suo posto fra le regioni e la riga sotto dice reddito medio e contribuenti; un nome che non c’è viene detto, il campo vuoto riporta le sole regioni. Il comune non finisce nell’indirizzo. [pagina] (selettori: `#map-comune`, `[data-region-rows]`, `[data-comune-readout]`)
+
+## Italiani nel mondo (`/italiani-nel-mondo`)
+
+Il mondo in rilievo: ogni paese è alto quanto i cittadini italiani che ci abitano, e la carta si gira; «Europa» la mostra da vicino (22 dicembre 2026). Il disegno: `src/site/world-relief.ts`.
+
+- **MON-01.** Aprire la pagina, in italiano e in inglese → risposta, nomi dei paesi e immagine sono già nell'HTML servito; arrivate le forme dei paesi il disegno prende il posto dell'immagine. [pagina] (selettore: `[data-world-map]`)
+- **MON-02.** Scegliere una regione → i paesi salgono o scendono, la frase, la misura e la tabella cambiano e la scelta sta in `?regione=`; «Tutta Italia» riporta tutto com'era; un link con il parametro riapre la regione. [pagina] (selettore: `#abroad-region`)
+- **MON-03.** Toccare un paese → la riga sotto ne dice nome e persone; toccarlo di nuovo o toccare il mare la svuota. I due pulsanti «Gira la mappa» girano la carta di 45 gradi, anche da tastiera. [pagina] (selettori: `[data-relief-readout]`, `[data-relief-turns]`)
+- **MON-04.** Toccare «Europa» → restano i paesi europei, da vicino, la frase dice il primo paese d’Europa e la vista sta in `?vista=europa`; «Mondo» torna alla carta intera. [pagina] (selettore: `[data-world-view]`)
+- **MON-05.** Se le forme dei paesi non arrivano → resta l'immagine e la riga sotto lo dice. [pagina] (selettori: `[data-world-map]`, `[data-relief-readout]`)
 
 ## Pagina ritirata (`/in-un-grafico`)
 
