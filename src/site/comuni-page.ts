@@ -97,7 +97,8 @@ function drawHistory(node: HTMLElement, real: RealHistory, redraw: () => void): 
   const years = real.points.map(point => point.year);
   const values = real.points.map(point => point.value);
   const last = Math.max(1, years.length - 1);
-  // Due punti segnati: il primo anno e l'ultimo, con anno e valore.
+  // Due punti segnati: il primo anno e l'ultimo, con anno e valore; l'etichetta sta sopra la linea quando
+  // la linea arriva salendo, così non la copre.
   const marks = [0, last];
   const plot = {
     width: Math.max(0, instance.getWidth() - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
@@ -152,7 +153,12 @@ function drawHistory(node: HTMLElement, real: RealHistory, redraw: () => void): 
               symbol: "circle",
               symbolSize: pointSize(theme, "focus"),
               itemStyle: markedPoint(theme, theme.primary),
-              label: pickedLabel(theme, `${String(years[index] ?? "")} · ${euros(values[index] ?? 0)}`, labelAlign(index / last), true)
+              label: pickedLabel(
+                theme,
+                `${String(years[index] ?? "")} · ${euros(values[index] ?? 0)}`,
+                labelAlign(index / last),
+                !(index > 0 && (values[index] ?? 0) > (values[index - 1] ?? 0))
+              )
             }))
           }
         }
@@ -194,7 +200,7 @@ function writeFile(kind: string, file: CsvFile | null): void {
   }
 }
 
-// --- La sesta domanda ----------------------------------------------------------------------------------
+// --- La terza domanda ----------------------------------------------------------------------------------
 
 function renderPlace(data: ComuniSnapshot, state: ComuniState): void {
   const host = document.getElementById("comuni-place");

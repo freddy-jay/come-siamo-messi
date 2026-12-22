@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=384">
-    <link rel="stylesheet" href="/styles.css?v=384">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=385">
+    <link rel="stylesheet" href="/styles.css?v=385">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -86,10 +86,10 @@
           <div class="chart-panel">
             <p class="unit-key" data-lead="comuni-coins-key">Ogni 100 euro pagati dai comuni nel 2025</p>
             <ol class="coin-stacks is-five" data-reveal aria-label="Come si dividono 100 euro pagati dai comuni italiani: cinque pile di monete, ogni pila è alta quanto la sua parte">
-              <li data-lead-class="comuni-coin-1" class="coin-stack is-answer"><b class="coin-count" data-lead="comuni-coin-1-value">41,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-1" style="height:calc(41.58 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-1-name">Beni e servizi</span></li>
+              <li data-lead-class="comuni-coin-1" class="coin-stack is-answer"><b class="coin-count" data-lead="comuni-coin-1-value">41,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-1" style="height:calc(41.58 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-1-name">Servizi e acquisti</span></li>
               <li data-lead-class="comuni-coin-2" class="coin-stack tone-1"><b class="coin-count" data-lead="comuni-coin-2-value">24,5 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-2" style="height:calc(24.51 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-2-name">Investimenti</span></li>
               <li data-lead-class="comuni-coin-3" class="coin-stack tone-2"><b class="coin-count" data-lead="comuni-coin-3-value">15,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-3" style="height:calc(15.9 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-3-name">Personale</span></li>
-              <li data-lead-class="comuni-coin-4" class="coin-stack tone-3"><b class="coin-count" data-lead="comuni-coin-4-value">9,3 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-4" style="height:calc(9.34 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-4-name">Trasferimenti</span></li>
+              <li data-lead-class="comuni-coin-4" class="coin-stack tone-3"><b class="coin-count" data-lead="comuni-coin-4-value">9,3 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-4" style="height:calc(9.34 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-4-name">Contributi ad altri</span></li>
               <li data-lead-class="comuni-coin-5" class="coin-stack tone-rest"><b class="coin-count" data-lead="comuni-coin-5-value">8,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-5" style="height:calc(8.67 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-5-name">Tutto il resto</span></li>
             </ol>
           </div>
@@ -113,14 +113,14 @@
             <div class="step-intro has-field">
               <label class="field-box" for="comuni-search"><span>Cerca un comune</span><input id="comuni-search" type="search" list="comuni-search-list" autocomplete="off" placeholder="Per esempio Cilavegna (PV)" aria-describedby="comuni-search-status" disabled><span class="field-status" role="status" id="comuni-search-status"></span></label>
               <datalist id="comuni-search-list"></datalist>
-              <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-pair-label">Il comune mediano (quello di mezzo) nel 2025 ha pagato per residente</span><b data-lead="comuni-pair-value">1.449 €</b></div></div>
+              <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-pair-label">Roma, per esempio, nel 2025 ha pagato per residente</span><b data-lead="comuni-pair-value">2.361 €</b></div></div>
             </div>
             <div class="step-visual"><div class="chart-panel">
-              <ol data-lead-class="comuni-pair-strip" class="scale-bars is-pair is-below" data-reveal aria-label="Euro per residente: il comune scelto, o il comune mediano, e il riferimento, due barre sulla stessa scala che parte da zero">
-                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-1">Comune mediano</span> <span class="scale-bar-value" data-lead="comuni-pair-value-1">1.449 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-gap-start" style="width:72.5%"></span><span class="scale-bar-gap" data-lead-width="comuni-pair-gap" style="width:3.3%"></span></span><p class="scale-bar-note"><span data-lead-width="comuni-pair-gap-start" style="width:72.5%"></span><b data-lead="comuni-pair-note">66 € in meno del dato italiano</b></p></li>
-                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-2">Italia, tutti i residenti</span> <span class="scale-bar-value" data-lead="comuni-pair-value-2">1.515 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-reference" style="width:75.8%"></span></span></li>
+              <ol data-lead-class="comuni-pair-strip" class="scale-bars is-pair" data-reveal aria-label="Euro per residente: il comune scelto, o il comune mediano, e il riferimento, due barre sulla stessa scala che parte da zero">
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-1">Roma</span> <span class="scale-bar-value" data-lead="comuni-pair-value-1">2.361 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-gap-start" style="width:58%"></span><span class="scale-bar-gap" data-lead-width="comuni-pair-gap" style="width:36.4%"></span></span><p class="scale-bar-note"><span data-lead-width="comuni-pair-gap-start" style="width:58%"></span><b data-lead="comuni-pair-note">912 € in più della mediana</b></p></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-2">Comune mediano (quello di mezzo)</span> <span class="scale-bar-value" data-lead="comuni-pair-value-2">1.449 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-reference" style="width:58%"></span></span></li>
               </ol>
-              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="comuni-pair-scale-mid">1.000</span><span data-lead="comuni-pair-scale-high">2.000 €</span></p><p class="chart-axis-title">Euro per residente</p></div>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="comuni-pair-scale-mid">1.250</span><span data-lead="comuni-pair-scale-high">2.500 €</span></p><p class="chart-axis-title">Euro per residente</p></div>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
@@ -128,8 +128,25 @@
             </details>
           </article>
         </li>
-        <li class="thread-step" id="voci">
+        <li class="thread-step" id="tutti">
           <p class="thread-question">Domanda 3 di 6</p>
+          <h2 id="tutti-title">E rispetto a tutti gli altri comuni?</h2>
+          <article class="analysis-card step-card" aria-labelledby="tutti-title">
+            <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, per esempio, nel 2025: 2.361 € per residente. Il suo posto, dal comune che ha pagato di più:</span><b data-lead="comuni-rank-value">1.989º su 7.896</b></div></div>
+            <div class="view-switch" role="group" aria-label="Come confrontare i comuni"><button type="button" class="active" data-comuni-measure="per" aria-pressed="true">Per residente</button><button type="button" data-comuni-measure="abs" aria-pressed="false">In totale</button></div>
+            <div class="step-visual comuni-rank" id="comuni-rank-drawing" aria-busy="true">
+              <div id="comuni-place"></div>
+              <p class="unit-key" id="comuni-rank-unit"></p>
+              <div class="rank-bars is-places" data-reveal><div class="rank-bars-body"><ol class="rank-bars-list" id="comuni-rank-list"></ol></div></div>
+            </div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Ogni comune con i pagamenti dei titoli 1 e 2 dell’anno. «Per residente» li divide per i residenti ISTAT al 1° gennaio: calcolo del portale. Il posto conta dal valore più alto. Nei comuni con pochi residenti basta un’opera grande in un anno per un valore per residente molto alto: per questo l’ultima fascia dell’istogramma è aperta, e la classifica confronta il comune con quelli della sua grandezza (meno di 1.000 residenti, da 1.000 a 5.000, da 5.000 a 20.000, da 20.000 a 100.000, da 100.000 a 500.000, 500.000 o più). Fasce, classi e posti sono calcoli del portale.</p><label class="field-box" for="comuni-filter"><span>Cerca nella tabella</span><input id="comuni-filter" type="search" autocomplete="off" placeholder="Nome del comune o sigla" disabled></label><div data-comuni-table="all"></div><p><a data-comuni-csv="all" download hidden>Scarica tutti i comuni (CSV)&nbsp;↓</a> · <a href="/data/comuni-elenco.json" download>Scarica l’elenco (JSON)&nbsp;↓</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/" target="_blank" rel="noreferrer">ISTAT, codici dei comuni&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="voci">
+          <p class="thread-question">Domanda 4 di 6</p>
           <h2 id="voci-title">Dove vanno i soldi del tuo comune?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="voci-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-receipt-label">A Roma, per esempio, la voce più alta nel 2025 è «Raccolta dei rifiuti»</span><b data-lead="comuni-receipt-value">344,75 € per residente</b></div></div></div>
@@ -140,10 +157,10 @@
                   <li data-comuni-line="1" class="receipt-line is-answer"><span class="receipt-name" data-lead="comuni-line-1-name">Raccolta dei rifiuti</span><b data-lead="comuni-line-1-value">344,75 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-1" style="width:100%"></span><small class="receipt-amount" data-lead="comuni-line-1-amount">947,1 mln €</small></li>
                   <li data-comuni-line="2" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-2-name">Trasporto pubblico</span><b data-lead="comuni-line-2-value">279,28 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-2" style="width:81%"></span><small class="receipt-amount" data-lead="comuni-line-2-amount">767,3 mln €</small></li>
                   <li data-comuni-line="3" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-3-name">Stipendi del personale di ruolo</span><b data-lead="comuni-line-3-value">215,59 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-3" style="width:62.5%"></span><small class="receipt-amount" data-lead="comuni-line-3-amount">592,3 mln €</small></li>
-                  <li data-comuni-line="4" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-4-name">Altri contratti di servizio pubblico</span><b data-lead="comuni-line-4-value">122,55 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-4" style="width:35.5%"></span><small class="receipt-amount" data-lead="comuni-line-4-amount">336,7 mln €</small></li>
-                  <li data-comuni-line="5" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-5-name">Altri servizi non classificati</span><b data-lead="comuni-line-5-value">104,33 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-5" style="width:30.3%"></span><small class="receipt-amount" data-lead="comuni-line-5-amount">286,6 mln €</small></li>
+                  <li data-comuni-line="4" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-4-name">Altri servizi pubblici affidati all’esterno</span><b data-lead="comuni-line-4-value">122,55 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-4" style="width:35.5%"></span><small class="receipt-amount" data-lead="comuni-line-4-amount">336,7 mln €</small></li>
+                  <li data-comuni-line="5" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-5-name">Altri servizi, non specificati</span><b data-lead="comuni-line-5-value">104,33 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-5" style="width:30.3%"></span><small class="receipt-amount" data-lead="comuni-line-5-amount">286,6 mln €</small></li>
                   <li data-comuni-line="6" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-6-name">Strade</span><b data-lead="comuni-line-6-value">101,26 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-6" style="width:29.4%"></span><small class="receipt-amount" data-lead="comuni-line-6-amount">278,2 mln €</small></li>
-                  <li data-comuni-line="7" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-7-name">Trasferimenti ai ministeri</span><b data-lead="comuni-line-7-value">84,81 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-7" style="width:24.6%"></span><small class="receipt-amount" data-lead="comuni-line-7-amount">233,0 mln €</small></li>
+                  <li data-comuni-line="7" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-7-name">Somme versate ai ministeri</span><b data-lead="comuni-line-7-value">84,81 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-7" style="width:24.6%"></span><small class="receipt-amount" data-lead="comuni-line-7-amount">233,0 mln €</small></li>
                   <li data-comuni-line="8" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-8-name">Contributi per il personale</span><b data-lead="comuni-line-8-value">84,62 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-8" style="width:24.5%"></span><small class="receipt-amount" data-lead="comuni-line-8-amount">232,5 mln €</small></li>
                   <li data-comuni-line="9" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-9-name">Indennità e altri compensi al personale di ruolo</span><b data-lead="comuni-line-9-value">68,53 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-9" style="width:19.9%"></span><small class="receipt-amount" data-lead="comuni-line-9-amount">188,3 mln €</small></li>
                   <li data-comuni-line="10" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-10-name">Edifici per abitazioni</span><b data-lead="comuni-line-10-value">58,28 €</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-10" style="width:16.9%"></span><small class="receipt-amount" data-lead="comuni-line-10-amount">160,1 mln €</small></li>
@@ -161,12 +178,27 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Domanda 5 di 6</p>
+          <h2 id="storia-title">I comuni pagano più di prima?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">Dal 2017 al 2025, tolta l’inflazione, i pagamenti dei comuni per residente sono aumentati di</span><b data-lead="comuni-history-value">235 €</b><small data-lead="comuni-history-note">Sardegna esclusa: nel 2023 i suoi dati mancano. Per questo il 2025 segna 1.498 € e non 1.515 €.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel" aria-busy="true">
+              <h3 data-lead="comuni-history-title">Pagamenti dei comuni per residente, in euro del 2025, Sardegna esclusa</h3>
+              <div class="stage-echart chart-panel-chart" id="comuni-history-chart" data-reveal role="img" aria-label="Pagamenti dei comuni per residente anno per anno, in euro di oggi, con il primo e l’ultimo anno segnati. I valori ai prezzi di ogni anno sono nella tabella dei dettagli."></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Per ogni anno chiuso il portale divide i pagamenti dei titoli 1 e 2 dei comuni per i residenti al 1° gennaio (Eurostat, dati ISTAT), poi porta il risultato ai prezzi dell’ultimo anno con il rapporto fra i due indici ISTAT dei prezzi al consumo (NIC). La serie parte dal 2017, il primo anno con i codici SIOPE di oggi per tutti gli enti. L’anno in corso resta fuori finché i suoi pagamenti non sono chiusi. Una regione che manca nel file SIOPE di un anno è tolta da tutti gli anni, pagamenti e residenti (Eurostat, regioni NUTS 2), così ogni anno conta gli stessi comuni: nessun anno si stima.</p><div data-comuni-table="history"></div><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, prezzi al consumo (NIC)&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="mesi">
-          <p class="thread-question">Domanda 4 di 6</p>
+          <p class="thread-question">Domanda 6 di 6</p>
           <h2 id="mesi-title">Quando pagano i comuni?</h2>
           <article class="analysis-card step-card" aria-labelledby="mesi-title">
             <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-months-label">Nel 2025, per gestione e investimenti, i comuni hanno pagato più a dicembre che in ogni altro mese</span><b data-lead="comuni-months-value">12,15 miliardi di euro</b></div></div>
-            <div class="view-switch" role="group" aria-label="Quali pagamenti contare"><button type="button" class="active" data-comuni-scope="core" aria-pressed="true">Gestione e investimenti</button><button type="button" data-comuni-scope="all" aria-pressed="false">Tutti i pagamenti</button></div>
+            <div class="view-switch" role="group" aria-label="Quali pagamenti contare"><button type="button" class="active" data-comuni-scope="core" aria-pressed="true">Gestione e investimenti</button><button type="button" data-comuni-scope="all" aria-pressed="false">Prestiti inclusi</button></div>
             <div class="step-visual">
               <p class="unit-key" id="comuni-months-key" data-lead="comuni-months-key">Italia, 2025: miliardi di euro pagati nel mese per gestione e investimenti</p>
               <div class="rank-strip is-columns is-monthly" data-reveal>
@@ -195,39 +227,7 @@
             </div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Il mese è quello in cui il denaro è uscito. «Gestione e investimenti» somma i titoli 1 e 2, gli stessi delle altre domande; «Tutti i pagamenti» aggiunge rimborsi di prestiti, anticipazioni di cassa, partite di giro e pagamenti ancora da regolarizzare. Le due viste usano la stessa scala.</p><div data-comuni-table="months"></div></div>
-            </details>
-          </article>
-        </li>
-        <li class="thread-step" id="storia">
-          <p class="thread-question">Domanda 5 di 6</p>
-          <h2 id="storia-title">È sempre stato così?</h2>
-          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">Dal 2017 al 2025, tolta l’inflazione, i pagamenti dei comuni per residente sono aumentati di</span><b data-lead="comuni-history-value">235 €</b><small data-lead="comuni-history-note">Nel 2017 erano 1.041 € di allora, pari a 1.263 € del 2025. In ogni anno mancano i comuni di una regione (Sardegna): il file SIOPE del 2023 non li ha, e così tutti gli anni contano gli stessi comuni.</small></div></div></div>
-            <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <h3 data-lead="comuni-history-title">Pagamenti dei comuni per residente, in euro del 2025, Sardegna esclusa</h3>
-              <div class="stage-echart chart-panel-chart" id="comuni-history-chart" data-reveal role="img" aria-label="Pagamenti dei comuni per residente anno per anno, in euro di oggi, con il primo e l’ultimo anno segnati. I valori ai prezzi di ogni anno sono nella tabella dei dettagli."></div>
-            </div></div>
-            <details class="card-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Per ogni anno chiuso il portale divide i pagamenti dei titoli 1 e 2 dei comuni per i residenti al 1° gennaio (Eurostat, dati ISTAT), poi porta il risultato ai prezzi dell’ultimo anno con il rapporto fra i due indici ISTAT dei prezzi al consumo (NIC). La serie parte dal 2017, il primo anno con i codici SIOPE di oggi per tutti gli enti. L’anno in corso resta fuori finché i suoi pagamenti non sono chiusi. Una regione che manca nel file SIOPE di un anno è tolta da tutti gli anni, pagamenti e residenti (Eurostat, regioni NUTS 2), così ogni anno conta gli stessi comuni: nessun anno si stima.</p><div data-comuni-table="history"></div><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, prezzi al consumo (NIC)&nbsp;↗</a></p></div>
-            </details>
-          </article>
-        </li>
-        <li class="thread-step" id="tutti">
-          <p class="thread-question">Domanda 6 di 6</p>
-          <h2 id="tutti-title">E rispetto a tutti gli altri comuni?</h2>
-          <article class="analysis-card step-card" aria-labelledby="tutti-title">
-            <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, per esempio, nel 2025: 2.361 € per residente. Il suo posto, dal comune che ha pagato di più:</span><b data-lead="comuni-rank-value">1.989º su 7.896</b></div></div>
-            <div class="view-switch" role="group" aria-label="Come confrontare i comuni"><button type="button" class="active" data-comuni-measure="per" aria-pressed="true">Per residente</button><button type="button" data-comuni-measure="abs" aria-pressed="false">In totale</button></div>
-            <div class="step-visual comuni-rank" id="comuni-rank-drawing" aria-busy="true">
-              <div id="comuni-place"></div>
-              <p class="unit-key" id="comuni-rank-unit"></p>
-              <div class="rank-bars is-places" data-reveal><div class="rank-bars-body"><ol class="rank-bars-list" id="comuni-rank-list"></ol></div></div>
-            </div>
-            <details class="card-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Ogni comune con i pagamenti dei titoli 1 e 2 dell’anno. «Per residente» li divide per i residenti ISTAT al 1° gennaio: calcolo del portale. Il posto conta dal valore più alto. Nei comuni con pochi residenti basta un’opera grande in un anno per un valore per residente molto alto: per questo l’ultima fascia dell’istogramma è aperta, e la classifica confronta il comune con quelli della sua grandezza (meno di 1.000 residenti, da 1.000 a 5.000, da 5.000 a 20.000, da 20.000 a 100.000, da 100.000 a 500.000, 500.000 o più). Fasce, classi e posti sono calcoli del portale.</p><label class="field-box" for="comuni-filter"><span>Cerca nella tabella</span><input id="comuni-filter" type="search" autocomplete="off" placeholder="Nome del comune o sigla" disabled></label><div data-comuni-table="all"></div><p><a data-comuni-csv="all" download hidden>Scarica tutti i comuni (CSV)&nbsp;↓</a> · <a href="/data/comuni-elenco.json" download>Scarica l’elenco (JSON)&nbsp;↓</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/" target="_blank" rel="noreferrer">ISTAT, codici dei comuni&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Il mese è quello in cui il denaro è uscito. «Gestione e investimenti» somma i titoli 1 e 2, gli stessi delle altre domande; «Prestiti inclusi» aggiunge rimborsi di prestiti, anticipazioni di cassa, partite di giro e pagamenti ancora da regolarizzare. Le due viste usano la stessa scala.</p><div data-comuni-table="months"></div></div>
             </details>
           </article>
         </li>
@@ -292,7 +292,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=384" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=385" }));
     </script>
     <!-- caricatore:fine -->
   </body>

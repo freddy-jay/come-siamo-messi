@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=384">
-    <link rel="stylesheet" href="/styles.css?v=384">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=385">
+    <link rel="stylesheet" href="/styles.css?v=385">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -83,10 +83,10 @@
           <div class="chart-panel">
             <p class="unit-key" data-lead="comuni-coins-key">Every €100 paid by municipalities in 2025</p>
             <ol class="coin-stacks is-five" data-reveal aria-label="How €100 paid by Italian municipalities splits: five piles of coins, each as tall as its share">
-              <li data-lead-class="comuni-coin-1" class="coin-stack is-answer"><b class="coin-count" data-lead="comuni-coin-1-value">€41.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-1" style="height:calc(41.58 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-1-name">Goods and services</span></li>
+              <li data-lead-class="comuni-coin-1" class="coin-stack is-answer"><b class="coin-count" data-lead="comuni-coin-1-value">€41.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-1" style="height:calc(41.58 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-1-name">Services and purchases</span></li>
               <li data-lead-class="comuni-coin-2" class="coin-stack tone-1"><b class="coin-count" data-lead="comuni-coin-2-value">€24.5</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-2" style="height:calc(24.51 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-2-name">Investment</span></li>
               <li data-lead-class="comuni-coin-3" class="coin-stack tone-2"><b class="coin-count" data-lead="comuni-coin-3-value">€15.9</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-3" style="height:calc(15.9 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-3-name">Staff</span></li>
-              <li data-lead-class="comuni-coin-4" class="coin-stack tone-3"><b class="coin-count" data-lead="comuni-coin-4-value">€9.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-4" style="height:calc(9.34 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-4-name">Transfers</span></li>
+              <li data-lead-class="comuni-coin-4" class="coin-stack tone-3"><b class="coin-count" data-lead="comuni-coin-4-value">€9.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-4" style="height:calc(9.34 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-4-name">Grants to others</span></li>
               <li data-lead-class="comuni-coin-5" class="coin-stack tone-rest"><b class="coin-count" data-lead="comuni-coin-5-value">€8.7</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-coin-5" style="height:calc(8.67 * var(--coin))"></span><span class="coin-name" data-lead="comuni-coin-5-name">Everything else</span></li>
             </ol>
           </div>
@@ -110,14 +110,14 @@
             <div class="step-intro has-field">
               <label class="field-box" for="comuni-search"><span>Find a municipality</span><input id="comuni-search" type="search" list="comuni-search-list" autocomplete="off" placeholder="For example Cilavegna (PV)" aria-describedby="comuni-search-status" disabled><span class="field-status" role="status" id="comuni-search-status"></span></label>
               <datalist id="comuni-search-list"></datalist>
-              <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-pair-label">In 2025 the median municipality (the one in the middle) paid per resident</span><b data-lead="comuni-pair-value">€1,449</b></div></div>
+              <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-pair-label">In 2025 Roma, for example, paid per resident</span><b data-lead="comuni-pair-value">€2,361</b></div></div>
             </div>
             <div class="step-visual"><div class="chart-panel">
-              <ol data-lead-class="comuni-pair-strip" class="scale-bars is-pair is-below" data-reveal aria-label="Euros per resident: the chosen municipality, or the median one, and the reference, two bars on the same scale starting at zero">
-                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-1">Median municipality</span> <span class="scale-bar-value" data-lead="comuni-pair-value-1">€1,449</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-gap-start" style="width:72.5%"></span><span class="scale-bar-gap" data-lead-width="comuni-pair-gap" style="width:3.3%"></span></span><p class="scale-bar-note"><span data-lead-width="comuni-pair-gap-start" style="width:72.5%"></span><b data-lead="comuni-pair-note">€66 less than the Italian figure</b></p></li>
-                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-2">Italy, all residents</span> <span class="scale-bar-value" data-lead="comuni-pair-value-2">€1,515</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-reference" style="width:75.8%"></span></span></li>
+              <ol data-lead-class="comuni-pair-strip" class="scale-bars is-pair" data-reveal aria-label="Euros per resident: the chosen municipality, or the median one, and the reference, two bars on the same scale starting at zero">
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-1">Roma</span> <span class="scale-bar-value" data-lead="comuni-pair-value-1">€2,361</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-gap-start" style="width:58%"></span><span class="scale-bar-gap" data-lead-width="comuni-pair-gap" style="width:36.4%"></span></span><p class="scale-bar-note"><span data-lead-width="comuni-pair-gap-start" style="width:58%"></span><b data-lead="comuni-pair-note">€912 more than the median</b></p></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-2">Median municipality (the middle one)</span> <span class="scale-bar-value" data-lead="comuni-pair-value-2">€1,449</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-reference" style="width:58%"></span></span></li>
               </ol>
-              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="comuni-pair-scale-mid">1,000</span><span data-lead="comuni-pair-scale-high">€2,000</span></p><p class="chart-axis-title">Euros per resident</p></div>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="comuni-pair-scale-mid">1,250</span><span data-lead="comuni-pair-scale-high">€2,500</span></p><p class="chart-axis-title">Euros per resident</p></div>
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
@@ -125,8 +125,25 @@
             </details>
           </article>
         </li>
-        <li class="thread-step" id="voci">
+        <li class="thread-step" id="tutti">
           <p class="thread-question">Question 3 of 6</p>
+          <h2 id="tutti-title">And compared with all the other municipalities?</h2>
+          <article class="analysis-card step-card" aria-labelledby="tutti-title">
+            <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, for example, in 2025: €2,361 per resident. Its place, counting from the municipality that paid most:</span><b data-lead="comuni-rank-value">No. 1,989 of 7,896</b></div></div>
+            <div class="view-switch" role="group" aria-label="How to compare municipalities"><button type="button" class="active" data-comuni-measure="per" aria-pressed="true">Per resident</button><button type="button" data-comuni-measure="abs" aria-pressed="false">In total</button></div>
+            <div class="step-visual comuni-rank" id="comuni-rank-drawing" aria-busy="true">
+              <div id="comuni-place"></div>
+              <p class="unit-key" id="comuni-rank-unit"></p>
+              <div class="rank-bars is-places" data-reveal><div class="rank-bars-body"><ol class="rank-bars-list" id="comuni-rank-list"></ol></div></div>
+            </div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Every municipality with its title 1 and 2 payments for the year. “Per resident” divides them by ISTAT residents on 1 January: a portal calculation. The place counts from the highest value. In municipalities with few residents, one large public work in a year is enough for a very high value per resident: that is why the histogram’s last band is open, and the ranking compares the municipality with those of its size (fewer than 1,000 residents, 1,000 to 5,000, 5,000 to 20,000, 20,000 to 100,000, 100,000 to 500,000, 500,000 or more). Bands, classes and places are portal calculations.</p><label class="field-box" for="comuni-filter"><span>Search the table</span><input id="comuni-filter" type="search" autocomplete="off" placeholder="Municipality name or province code" disabled></label><div data-comuni-table="all"></div><p><a data-comuni-csv="all" download hidden>Download all municipalities (CSV)&nbsp;↓</a> · <a href="/data/comuni-elenco.json" download>Download the list (JSON)&nbsp;↓</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/" target="_blank" rel="noreferrer">ISTAT, municipality codes&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="voci">
+          <p class="thread-question">Question 4 of 6</p>
           <h2 id="voci-title">Where does your municipality’s money go?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="voci-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-receipt-label">In Roma, for example, the largest item in 2025 is “Waste collection”</span><b data-lead="comuni-receipt-value">€344.75 per resident</b></div></div></div>
@@ -137,10 +154,10 @@
                   <li data-comuni-line="1" class="receipt-line is-answer"><span class="receipt-name" data-lead="comuni-line-1-name">Waste collection</span><b data-lead="comuni-line-1-value">€344.75</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-1" style="width:100%"></span><small class="receipt-amount" data-lead="comuni-line-1-amount">€947.1 mn</small></li>
                   <li data-comuni-line="2" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-2-name">Public transport</span><b data-lead="comuni-line-2-value">€279.28</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-2" style="width:81%"></span><small class="receipt-amount" data-lead="comuni-line-2-amount">€767.3 mn</small></li>
                   <li data-comuni-line="3" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-3-name">Salaries of permanent staff</span><b data-lead="comuni-line-3-value">€215.59</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-3" style="width:62.5%"></span><small class="receipt-amount" data-lead="comuni-line-3-amount">€592.3 mn</small></li>
-                  <li data-comuni-line="4" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-4-name">Other public service contracts</span><b data-lead="comuni-line-4-value">€122.55</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-4" style="width:35.5%"></span><small class="receipt-amount" data-lead="comuni-line-4-amount">€336.7 mn</small></li>
-                  <li data-comuni-line="5" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-5-name">Other unclassified services</span><b data-lead="comuni-line-5-value">€104.33</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-5" style="width:30.3%"></span><small class="receipt-amount" data-lead="comuni-line-5-amount">€286.6 mn</small></li>
+                  <li data-comuni-line="4" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-4-name">Other outsourced public services</span><b data-lead="comuni-line-4-value">€122.55</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-4" style="width:35.5%"></span><small class="receipt-amount" data-lead="comuni-line-4-amount">€336.7 mn</small></li>
+                  <li data-comuni-line="5" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-5-name">Other services, not specified</span><b data-lead="comuni-line-5-value">€104.33</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-5" style="width:30.3%"></span><small class="receipt-amount" data-lead="comuni-line-5-amount">€286.6 mn</small></li>
                   <li data-comuni-line="6" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-6-name">Roads</span><b data-lead="comuni-line-6-value">€101.26</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-6" style="width:29.4%"></span><small class="receipt-amount" data-lead="comuni-line-6-amount">€278.2 mn</small></li>
-                  <li data-comuni-line="7" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-7-name">Transfers to ministries</span><b data-lead="comuni-line-7-value">€84.81</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-7" style="width:24.6%"></span><small class="receipt-amount" data-lead="comuni-line-7-amount">€233.0 mn</small></li>
+                  <li data-comuni-line="7" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-7-name">Sums paid to ministries</span><b data-lead="comuni-line-7-value">€84.81</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-7" style="width:24.6%"></span><small class="receipt-amount" data-lead="comuni-line-7-amount">€233.0 mn</small></li>
                   <li data-comuni-line="8" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-8-name">Staff social contributions</span><b data-lead="comuni-line-8-value">€84.62</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-8" style="width:24.5%"></span><small class="receipt-amount" data-lead="comuni-line-8-amount">€232.5 mn</small></li>
                   <li data-comuni-line="9" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-9-name">Allowances and other pay for permanent staff</span><b data-lead="comuni-line-9-value">€68.53</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-9" style="width:19.9%"></span><small class="receipt-amount" data-lead="comuni-line-9-amount">€188.3 mn</small></li>
                   <li data-comuni-line="10" class="receipt-line"><span class="receipt-name" data-lead="comuni-line-10-name">Residential buildings</span><b data-lead="comuni-line-10-value">€58.28</b><span class="receipt-bar" aria-hidden="true" data-lead-width="comuni-line-10" style="width:16.9%"></span><small class="receipt-amount" data-lead="comuni-line-10-amount">€160.1 mn</small></li>
@@ -158,12 +175,27 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Question 5 of 6</p>
+          <h2 id="storia-title">Do municipalities pay more than before?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">From 2017 to 2025, after inflation, municipal payments per resident rose by</span><b data-lead="comuni-history-value">€235</b><small data-lead="comuni-history-note">Sardegna left out: its data for 2023 is missing. That is why 2025 shows €1,498 and not €1,515.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel" aria-busy="true">
+              <h3 data-lead="comuni-history-title">Municipal payments per resident, in euros at 2025 prices, excluding Sardegna</h3>
+              <div class="stage-echart chart-panel-chart" id="comuni-history-chart" data-reveal role="img" aria-label="Municipal payments per resident year by year, in today’s euros, with the first and last year marked. Values at each year’s prices are in the details table."></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>For each closed year the portal divides the title 1 and 2 payments of the municipalities by residents on 1 January (Eurostat, ISTAT data), then brings the result to the latest year’s prices with the ratio between the two ISTAT consumer price indices (NIC). The series starts in 2017, the first year with today’s SIOPE codes for every body. The current year stays out until its payments are closed. A region missing from the SIOPE file of any year is left out of every year, payments and residents (Eurostat, NUTS 2 regions), so every year counts the same municipalities: no year is estimated.</p><div data-comuni-table="history"></div><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, consumer prices (NIC)&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="mesi">
-          <p class="thread-question">Question 4 of 6</p>
+          <p class="thread-question">Question 6 of 6</p>
           <h2 id="mesi-title">When do municipalities pay?</h2>
           <article class="analysis-card step-card" aria-labelledby="mesi-title">
             <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-months-label">In 2025, for running costs and investment, municipalities paid more in December than in any other month</span><b data-lead="comuni-months-value">€12.15 billion</b></div></div>
-            <div class="view-switch" role="group" aria-label="Which payments to count"><button type="button" class="active" data-comuni-scope="core" aria-pressed="true">Running costs and investment</button><button type="button" data-comuni-scope="all" aria-pressed="false">All payments</button></div>
+            <div class="view-switch" role="group" aria-label="Which payments to count"><button type="button" class="active" data-comuni-scope="core" aria-pressed="true">Running costs and investment</button><button type="button" data-comuni-scope="all" aria-pressed="false">Loans included</button></div>
             <div class="step-visual">
               <p class="unit-key" id="comuni-months-key" data-lead="comuni-months-key">Italy, 2025: billions of euros paid in the month for running costs and investment</p>
               <div class="rank-strip is-columns is-monthly" data-reveal>
@@ -192,39 +224,7 @@
             </div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>The month is the one in which the money went out. “Running costs and investment” sums titles 1 and 2, the same as in the other questions; “All payments” adds loan repayments, cash advances, clearing items and payments still to be regularised. Both views use the same scale.</p><div data-comuni-table="months"></div></div>
-            </details>
-          </article>
-        </li>
-        <li class="thread-step" id="storia">
-          <p class="thread-question">Question 5 of 6</p>
-          <h2 id="storia-title">Has it always been like this?</h2>
-          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">From 2017 to 2025, after inflation, municipal payments per resident rose by</span><b data-lead="comuni-history-value">€235</b><small data-lead="comuni-history-note">In 2017 they were €1,041 at the time, equal to €1,263 of 2025. Every year leaves out the municipalities of one region (Sardegna): the SIOPE file for 2023 does not have them, so every year counts the same municipalities.</small></div></div></div>
-            <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <h3 data-lead="comuni-history-title">Municipal payments per resident, in euros at 2025 prices, excluding Sardegna</h3>
-              <div class="stage-echart chart-panel-chart" id="comuni-history-chart" data-reveal role="img" aria-label="Municipal payments per resident year by year, in today’s euros, with the first and last year marked. Values at each year’s prices are in the details table."></div>
-            </div></div>
-            <details class="card-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>For each closed year the portal divides the title 1 and 2 payments of the municipalities by residents on 1 January (Eurostat, ISTAT data), then brings the result to the latest year’s prices with the ratio between the two ISTAT consumer price indices (NIC). The series starts in 2017, the first year with today’s SIOPE codes for every body. The current year stays out until its payments are closed. A region missing from the SIOPE file of any year is left out of every year, payments and residents (Eurostat, NUTS 2 regions), so every year counts the same municipalities: no year is estimated.</p><div data-comuni-table="history"></div><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, consumer prices (NIC)&nbsp;↗</a></p></div>
-            </details>
-          </article>
-        </li>
-        <li class="thread-step" id="tutti">
-          <p class="thread-question">Question 6 of 6</p>
-          <h2 id="tutti-title">And compared with all the other municipalities?</h2>
-          <article class="analysis-card step-card" aria-labelledby="tutti-title">
-            <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, for example, in 2025: €2,361 per resident. Its place, counting from the municipality that paid most:</span><b data-lead="comuni-rank-value">No. 1,989 of 7,896</b></div></div>
-            <div class="view-switch" role="group" aria-label="How to compare municipalities"><button type="button" class="active" data-comuni-measure="per" aria-pressed="true">Per resident</button><button type="button" data-comuni-measure="abs" aria-pressed="false">In total</button></div>
-            <div class="step-visual comuni-rank" id="comuni-rank-drawing" aria-busy="true">
-              <div id="comuni-place"></div>
-              <p class="unit-key" id="comuni-rank-unit"></p>
-              <div class="rank-bars is-places" data-reveal><div class="rank-bars-body"><ol class="rank-bars-list" id="comuni-rank-list"></ol></div></div>
-            </div>
-            <details class="card-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Every municipality with its title 1 and 2 payments for the year. “Per resident” divides them by ISTAT residents on 1 January: a portal calculation. The place counts from the highest value. In municipalities with few residents, one large public work in a year is enough for a very high value per resident: that is why the histogram’s last band is open, and the ranking compares the municipality with those of its size (fewer than 1,000 residents, 1,000 to 5,000, 5,000 to 20,000, 20,000 to 100,000, 100,000 to 500,000, 500,000 or more). Bands, classes and places are portal calculations.</p><label class="field-box" for="comuni-filter"><span>Search the table</span><input id="comuni-filter" type="search" autocomplete="off" placeholder="Municipality name or province code" disabled></label><div data-comuni-table="all"></div><p><a data-comuni-csv="all" download hidden>Download all municipalities (CSV)&nbsp;↓</a> · <a href="/data/comuni-elenco.json" download>Download the list (JSON)&nbsp;↓</a> · <a href="https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/" target="_blank" rel="noreferrer">ISTAT, municipality codes&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>The month is the one in which the money went out. “Running costs and investment” sums titles 1 and 2, the same as in the other questions; “Loans included” adds loan repayments, cash advances, clearing items and payments still to be regularised. Both views use the same scale.</p><div data-comuni-table="months"></div></div>
             </details>
           </article>
         </li>
@@ -290,7 +290,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=384" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=385" }));
     </script>
     <!-- caricatore:fine -->
   </body>

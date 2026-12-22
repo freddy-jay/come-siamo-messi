@@ -154,7 +154,7 @@ void test("la pagina si scrive tutta, in italiano e in inglese, e le pile stampa
   assert.ok(comuniHeights(input) !== null);
   assert.match(
     must(comuniTexts(it, "it-IT", input), "testi")["comuni-history-note"] ?? "",
-    /mancano i comuni di una regione \(Sardegna\): il file SIOPE del 2023/
+    /^Sardegna esclusa: nel 2023 i suoi dati mancano\. Per questo il 2025 segna/
   );
 });
 

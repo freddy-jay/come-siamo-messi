@@ -2032,9 +2032,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Assistenza in strutture sociali": "Care in social facilities",
   "Asili nido": "Nurseries",
   "Illuminazione pubblica": "Street lighting",
-  "Altri contratti di servizio pubblico": "Other public service contracts",
-  "Altri servizi non classificati": "Other unclassified services",
-  "Trasferimenti ai ministeri": "Transfers to ministries",
   "Trasferimenti ad altri comuni": "Transfers to other municipalities",
   "Trasferimenti alle unioni di comuni": "Transfers to unions of municipalities",
   "Trasferimenti ai consorzi di enti locali": "Transfers to consortia of local bodies",
@@ -2060,21 +2057,13 @@ export const EN: Readonly<Record<string, string>> = {
   "Altre opere e edifici": "Other works and buildings",
   "Incarichi professionali per le opere": "Professional assignments for public works",
   "Altre spese in conto capitale": "Other capital spending",
-  "Beni e servizi": "Goods and services",
-  Trasferimenti: "Transfers",
   "Tutto il resto": "Everything else",
   "Ogni 100 euro pagati dai comuni nel {0}": "Every €100 paid by municipalities in {0}",
-  "Comune mediano": "Median municipality",
-  "Italia, tutti i residenti": "Italy, all residents",
   "{0}: ISTAT non pubblica i residenti al 1° gennaio {1}, e senza residenti non c'è una cifra per residente":
     "{0}: ISTAT does not publish residents on 1 January {1}, and without residents there is no per-resident figure",
-  "uguale al dato italiano": "same as the Italian figure",
   "uguale alla mediana": "same as the median",
-  "{0} in meno del dato italiano": "{0} less than the Italian figure",
   "{0} in meno della mediana": "{0} less than the median",
-  "{0} in più del dato italiano": "{0} more than the Italian figure",
   "{0} in più della mediana": "{0} more than the median",
-  "Il comune mediano (quello di mezzo) nel {0} ha pagato per residente": "In {0} the median municipality (the one in the middle) paid per resident",
   "{0} nel {1} ha pagato per residente": "In {1} {0} paid per resident",
   "{0}: senza i residenti ISTAT lo scontrino per residente non si può fare": "{0}: without ISTAT residents there can be no per-resident receipt",
   "A {0}, per esempio, la voce più alta nel {1} è «{2}»": "In {0}, for example, the largest item in {1} is “{2}”",
@@ -2172,10 +2161,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Residenti in Italia al 1° gennaio, per la serie per residente": "Residents in Italy on 1 January, for the per-resident series",
   "Indice dei prezzi per confrontare gli anni al netto dell’inflazione: calcolo del portale":
     "Price index to compare years net of inflation: portal calculation",
-  "In ogni anno mancano i comuni di una regione ({0}): il file SIOPE del {1} non li ha, e così tutti gli anni contano gli stessi comuni.":
-    "Every year leaves out the municipalities of one region ({0}): the SIOPE file for {1} does not have them, so every year counts the same municipalities.",
-  "In ogni anno mancano i comuni di {0} regioni ({1}): il file SIOPE del {2} non li ha, e così tutti gli anni contano gli stessi comuni.":
-    "Every year leaves out the municipalities of {0} regions ({1}): the SIOPE file for {2} does not have them, so every year counts the same municipalities.",
   "Pagamenti dei comuni per residente, in euro del {0}, {1} esclusa": "Municipal payments per resident, in euros at {0} prices, excluding {1}",
   "Pagamenti dei comuni per residente, in euro del {0}, {1} escluse": "Municipal payments per resident, in euros at {0} prices, excluding {1}",
   "{0}\u00a0mld": "{0}\u00a0bn",
@@ -2189,7 +2174,6 @@ export const EN: Readonly<Record<string, string>> = {
     "How many municipalities in each payment band, from lowest to highest: {0} is in the highlighted band, it paid more than {1} municipalities and less than {2}.",
   "euro per residente": "euros per resident",
   "euro in tutto, soglie che crescono per 1, 2, 5": "total euros, thresholds growing by 1, 2, 5",
-  "il più alto: {0}, {1}": "highest: {0}, {1}",
   "su 100 hanno pagato meno": "in 100 paid less",
   "su 100 hanno pagato di più": "in 100 paid more",
   "euro pagati": "euros paid",
@@ -2357,5 +2341,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Pagamenti di ogni comune, per la ricerca e il confronto fra i comuni":
     "Payments of each municipality, for the search and the comparison between municipalities",
   "Residenti di ogni comune, per la ricerca e il confronto fra i comuni":
-    "Residents of each municipality, for the search and the comparison between municipalities"
+    "Residents of each municipality, for the search and the comparison between municipalities",
+  "Servizi e acquisti": "Services and purchases",
+  "Contributi ad altri": "Grants to others",
+  "Altri servizi pubblici affidati all’esterno": "Other outsourced public services",
+  "Altri servizi, non specificati": "Other services, not specified",
+  "Somme versate ai ministeri": "Sums paid to ministries",
+  "Comune mediano (quello di mezzo)": "Median municipality (the middle one)",
+  "{0}, per esempio, nel {1} ha pagato per residente": "In {1} {0}, for example, paid per resident",
+  "{0} esclusa: nel {1} i suoi dati mancano. Per questo il {2} segna {3} e non {4}.":
+    "{0} left out: its data for {1} is missing. That is why {2} shows {3} and not {4}.",
+  "{0} escluse: nel {1} i loro dati mancano. Per questo il {2} segna {3} e non {4}.":
+    "{0} left out: their data for {1} is missing. That is why {2} shows {3} and not {4}."
 };

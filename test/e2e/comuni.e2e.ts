@@ -54,7 +54,7 @@ for (const lang of LANGS) {
     assert.equal(text(await page.locator('[data-lead="comuni-pair-label"]').textContent()), before);
   });
 
-  check(run, "COM-04", `${path} (${lang}): «Tutti i pagamenti» e «In totale» cambiano risposta e disegno, non la scala dei mesi`, async ({ open }) => {
+  check(run, "COM-04", `${path} (${lang}): «Prestiti inclusi» e «In totale» cambiano risposta e disegno, non la scala dei mesi`, async ({ open }) => {
     const page = await open(path, { lang, width: 1280 });
     const months = page.locator('[data-lead="comuni-months-value"]');
     const top = page.locator('[data-lead="comuni-months-tick-4"]');
@@ -74,7 +74,7 @@ for (const lang of LANGS) {
     const title = text(await page.locator('[data-lead="comuni-history-title"]').textContent());
     assert.match(title, lang === "it" ? /Sardegna esclusa$/ : /excluding Sardegna$/);
     const note = text(await page.locator('[data-lead="comuni-history-note"]').textContent());
-    assert.match(note, lang === "it" ? /il file SIOPE del 2023 non li ha/ : /the SIOPE file for 2023 does not have them/);
+    assert.match(note, lang === "it" ? /nel 2023 i suoi dati mancano/ : /its data for 2023 is missing/);
     await page.locator("#storia details").evaluate(node => {
       if (node instanceof HTMLDetailsElement) node.open = true;
     });
