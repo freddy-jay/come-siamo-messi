@@ -3,7 +3,7 @@
     "label": "Eurostat · stock, composizione per strumento, detentore e scadenza del debito pubblico italiano, interessi passivi della PA",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione. Stock (gov_10dd_edpt1) e composizioni (gov_10dd_ggd) sono pubblicati separatamente: i totali possono differire dopo una revisione; ogni composizione è verificata sul totale della propria pubblicazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-10-29T22:07:59.007Z",
+    "retrievedAt": "2026-12-22T22:10:50.773Z",
     "datasets": [
       {
         "id": "stockEuro",
@@ -281,73 +281,65 @@
   "compositionTotals": [
     {
       "year": 2020,
-      "euro": 2578177300000
+      "euro": 2578064800000
     },
     {
       "year": 2021,
-      "euro": 2686742900000
+      "euro": 2686753000000
     },
     {
       "year": 2022,
-      "euro": 2764481200000
+      "euro": 2764638200000
     },
     {
       "year": 2023,
-      "euro": 2869976200000
+      "euro": 2870272500000
     },
     {
       "year": 2024,
-      "euro": 2967004100000
+      "euro": 2967832900000
     },
     {
       "year": 2025,
-      "euro": 3095887600000,
-      "flags": {
-        "euro": "p"
-      }
+      "euro": 3097093300000
     }
   ],
   "instruments": [
     {
       "year": 2020,
       "securities": 2149797600000,
-      "loans": 199451000000,
+      "loans": 199338400000,
       "currencyDeposits": 228928700000
     },
     {
       "year": 2021,
       "securities": 2234106900000,
-      "loans": 228492500000,
+      "loans": 228502700000,
       "currencyDeposits": 224143500000
     },
     {
       "year": 2022,
       "securities": 2280221900000,
-      "loans": 266337400000.00003,
+      "loans": 266494400000.00003,
       "currencyDeposits": 217921900000
     },
     {
       "year": 2023,
       "securities": 2378097900000,
-      "loans": 292738500000,
+      "loans": 293034900000,
       "currencyDeposits": 199139800000
     },
     {
       "year": 2024,
       "securities": 2486928100000,
-      "loans": 301809600000,
+      "loans": 302638500000,
       "currencyDeposits": 178266300000
     },
     {
       "year": 2025,
       "securities": 2605807700000,
-      "loans": 319420300000,
-      "currencyDeposits": 170659600000,
-      "flags": {
-        "securities": "p",
-        "loans": "p",
-        "currencyDeposits": "p"
-      }
+      "loans": 320626000000,
+      "currencyDeposits": 170659600000
     }
   ],
   "holders": [
@@ -357,7 +349,7 @@
       "otherBanks": 649284500000,
       "otherFinancial": 373692800000,
       "householdsOther": 178834500000,
-      "nonFinancialCorp": 54973700000,
+      "nonFinancialCorp": 54861200000,
       "restOfWorld": 765212000000
     },
     {
@@ -366,7 +358,7 @@
       "otherBanks": 654277600000,
       "otherFinancial": 365575300000,
       "householdsOther": 165924200000,
-      "nonFinancialCorp": 47186300000,
+      "nonFinancialCorp": 47196500000,
       "restOfWorld": 777058400000
     },
     {
@@ -375,7 +367,7 @@
       "otherBanks": 666302100000,
       "otherFinancial": 382922100000,
       "householdsOther": 209372500000,
-      "nonFinancialCorp": 53459700000,
+      "nonFinancialCorp": 53616700000,
       "restOfWorld": 731374300000
     },
     {
@@ -384,7 +376,7 @@
       "otherBanks": 618222900000,
       "otherFinancial": 395186500000,
       "householdsOther": 313536900000,
-      "nonFinancialCorp": 66098899999.99999,
+      "nonFinancialCorp": 66395200000,
       "restOfWorld": 781382900000
     },
     {
@@ -393,25 +385,17 @@
       "otherBanks": 596640300000,
       "otherFinancial": 394654900000,
       "householdsOther": 342098200000,
-      "nonFinancialCorp": 75466600000,
+      "nonFinancialCorp": 76295400000,
       "restOfWorld": 916014300000
     },
     {
       "year": 2025,
       "centralBank": 574072900000,
-      "otherBanks": 618066400000,
-      "otherFinancial": 392715400000,
+      "otherBanks": 617917400000,
+      "otherFinancial": 392855200000,
       "householdsOther": 365302600000,
-      "nonFinancialCorp": 82502800000,
-      "restOfWorld": 1063227500000,
-      "flags": {
-        "centralBank": "p",
-        "otherBanks": "p",
-        "otherFinancial": "p",
-        "householdsOther": "p",
-        "nonFinancialCorp": "p",
-        "restOfWorld": "p"
-      }
+      "nonFinancialCorp": 83705000000,
+      "restOfWorld": 1063240300000
     }
   ],
   "maturity": [
@@ -420,7 +404,7 @@
       "upTo1": 366525500000,
       "y1to5": 174563100000,
       "y5to10": 626269600000,
-      "y10to30": 961194300000,
+      "y10to30": 961081700000,
       "over30": 449624900000
     },
     {
@@ -428,53 +412,40 @@
       "upTo1": 351440500000,
       "y1to5": 189412000000,
       "y5to10": 668860700000,
-      "y10to30": 988158300000,
+      "y10to30": 988168400000,
       "over30": 488871500000
     },
     {
       "year": 2022,
       "upTo1": 361952400000,
       "y1to5": 190710500000,
-      "y5to10": 672593500000,
-      "y10to30": 1011006800000,
+      "y5to10": 672604900000,
+      "y10to30": 1011152400000,
       "over30": 528218000000
     },
     {
       "year": 2023,
       "upTo1": 356657500000,
       "y1to5": 209196400000,
-      "y5to10": 708240000000,
-      "y10to30": 1037352800000,
-      "over30": 558529500000
+      "y5to10": 708253300000,
+      "y10to30": 1037632900000,
+      "over30": 558532400000
     },
     {
       "year": 2024,
       "upTo1": 344188600000,
-      "y1to5": 188091500000,
-      "y5to10": 773442800000,
-      "y10to30": 1064866500000,
-      "over30": 596414600000,
-      "flags": {
-        "y1to5": "p",
-        "y5to10": "p",
-        "y10to30": "p",
-        "over30": "p"
-      }
+      "y1to5": 188170300000,
+      "y5to10": 773454800000,
+      "y10to30": 1065479100000.0001,
+      "over30": 596540000000
     },
     {
       "year": 2025,
-      "upTo1": 336736200000,
-      "y1to5": 203609100000,
-      "y5to10": 818899200000,
-      "y10to30": 1105683300000,
-      "over30": 630959800000,
-      "flags": {
-        "upTo1": "p",
-        "y1to5": "p",
-        "y5to10": "p",
-        "y10to30": "p",
-        "over30": "p"
-      }
+      "upTo1": 336735500000,
+      "y1to5": 203764100000,
+      "y5to10": 818909300000,
+      "y10to30": 1106511600000,
+      "over30": 631172800000
     }
   ],
   "interest": [
