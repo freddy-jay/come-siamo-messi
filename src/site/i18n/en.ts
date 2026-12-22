@@ -831,16 +831,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Il bilancio dello Stato come risulta a fine anno: la legge di bilancio più le modifiche decise durante l’anno. Per le spese è un tetto, per le entrate una stima: sul sito sono le «spese autorizzate» e le «entrate previste», non soldi già pagati o incassati.":
     "The State budget as it stands at year end: the budget law plus the changes decided during the year. For spending it is a ceiling, for revenue an estimate: on this site they are the “authorised spending” and the “expected revenue”, not money already paid or collected.",
   "Saldo netto da finanziare": "Net balance to be financed",
-  "Entrate finali meno spese finali, cioè senza i prestiti che lo Stato accende o rimborsa. Quando è negativo il sito lo chiama «da finanziare»: la parte delle spese autorizzate non coperta dalle entrate previste, che non è automaticamente nuovo debito.":
-    "Final revenue minus final spending, that is leaving out the loans the State takes out or repays. When it is negative this site calls it “to be financed”: the part of authorised spending not covered by expected revenue, which is not automatically new debt.",
+  "Entrate previste meno spese autorizzate dello Stato, prestiti esclusi. Se il risultato è negativo è quello che manca, e il sito lo chiama «da finanziare»: il debito non cresce per forza della stessa cifra.":
+    "The State’s expected revenue minus its authorised spending, loans excluded. If the result is negative it is what is missing, and this site calls it “to be financed”: debt does not necessarily grow by the same amount.",
   Missione: "Mission",
   "Una delle grandi voci in cui il bilancio dello Stato divide la spesa secondo lo scopo: istruzione, difesa, pensioni, debito. Sul sito i nomi delle missioni sono riscritti in italiano corrente; quello ufficiale compare quando apri la voce.":
     "One of the broad headings into which the State budget divides spending by purpose: education, defence, pensions, debt. On this site mission names are rewritten in plain language; the official one appears when you open the item.",
   Impegno: "Commitment",
   "Lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto: da quel momento ha il diritto di incassarla, ma non l’ha ancora incassata. La cifra può essere più alta di quella prevista nel bilancio.":
     "The State establishes that a sum is owed to it, by whom and how much: from then on it has the right to collect it, but has not collected it yet. The figure can be higher than the one forecast in the budget.",
-  "Il secondo passo: la somma accertata viene incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.":
-    "The second step: the assessed sum is actually collected. What remains to be collected is not necessarily evasion: timing and the rules for recording revenue matter.",
+  "La parte dell’accertato che è stata incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.":
+    "The part of the assessed amount that has actually been received. What is still to be collected is not necessarily evasion: timing and the rules for recording revenue matter.",
   "L’ultimo passo: i soldi riscossi arrivano in Tesoreria, il conto dello Stato presso la Banca d’Italia. Fra riscosso e versato c’è quello che è già stato incassato ma è ancora per strada.":
     "The last step: the collected money reaches the Treasury, the State’s account at the Banca d’Italia. Between collected and transferred lies what has already been cashed but is still on its way.",
   IRPEF: "IRPEF",
@@ -850,19 +850,25 @@ export const EN: Readonly<Record<string, string>> = {
   "Contributi sociali": "Social contributions",
   "I soldi che lavoratori, datori di lavoro e autonomi versano per pensioni e altre tutele, come malattia e disoccupazione. Vanno agli enti di previdenza come l’INPS, non al bilancio dello Stato, ma contano nella pressione fiscale.":
     "The money employees, employers and the self-employed pay for pensions and other protection, such as sickness and unemployment. It goes to social security bodies such as INPS, not to the State budget, but it counts in the tax burden.",
-  "Entrate da imposte e contributi sociali registrate in un anno dalle amministrazioni pubbliche, divise per il PIL. Dice quanta parte del reddito del paese passa dal fisco, non quanto paga una singola persona.":
-    "Revenue from taxes and social contributions recorded in a year by general government, divided by GDP. It says how much of the country’s income passes through the tax system, not how much any one person pays.",
+  "Imposte e contributi sociali registrati in un anno dalle amministrazioni pubbliche, divisi per il PIL (il valore di quello che il paese produce in un anno). Dice quanto pesa il fisco su tutto il paese, non quanto paga una singola persona.":
+    "Taxes and social contributions recorded in a year by public bodies, divided by GDP (the value of what the country produces in a year). It says how much tax weighs on the country as a whole, not how much a single person pays.",
   "Residuo fiscale": "Fiscal residual",
-  "Entrate pubbliche attribuite a un territorio meno spese dello stesso territorio e anno. In Regioni il portale usa i Conti Pubblici Territoriali, esclude gli interessi e divide per gli abitanti al 1° gennaio: non misura quanto pagano e ricevono i residenti.":
-    "Public revenue attributed to a territory minus spending for the same territory and year. On Regions, the portal uses the Territorial Public Accounts, excludes interest and divides by the population on 1 January: it does not measure how much residents pay and receive.",
+  "Le entrate pubbliche attribuite a un territorio meno la spesa pubblica nello stesso territorio (interessi sul debito esclusi), divise per gli abitanti. È una media calcolata da questo sito: non dice quanto paga o riceve ogni persona.":
+    "The public revenue attributed to an area minus public spending in the same area (interest on the debt excluded), divided by its residents. It is an average calculated by this site: it does not say how much each person pays or receives.",
   "Quanto le amministrazioni pubbliche (Stato, enti locali, enti di previdenza) devono ancora restituire a chi ha prestato loro i soldi, senza contare i prestiti fra di loro. È il debito misurato con le regole europee, spesso in rapporto al PIL.":
     "What general government (the State, local authorities, social security bodies) still has to repay to those who lent it money, leaving out loans between them. It is debt measured under the European rules, often as a share of GDP.",
   "Il costo dei prestiti: quello che lo Stato paga ogni anno a chi possiede i suoi titoli, come BTP e BOT, oltre a restituire la somma alla scadenza. È una spesa che non paga né servizi né investimenti.":
     "The cost of borrowing: what the State pays every year to the holders of its bonds, such as BTPs and BOTs, on top of repaying the sum at maturity. It is spending that pays for neither services nor investment.",
   "Il prodotto interno lordo è il valore dei beni e servizi finali prodotti in un paese in un anno, senza contare due volte i prodotti usati per farne altri. Serve da metro per confrontare debito e tasse fra paesi e anni diversi.":
     "Gross domestic product is the value of final goods and services produced in a country in a year, without counting products used to make others twice. It is a yardstick for comparing debt and taxes across countries and years.",
-  "La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo (NIC), che segue il paniere medio delle famiglie italiane.":
-    "The rise in prices over time: the same euros buy fewer things. This site measures it with the ISTAT consumer price index (NIC), which follows the average basket of Italian households.",
+  Deficit: "Deficit",
+  "Quanto le amministrazioni pubbliche (Stato, enti locali, enti di previdenza) spendono in un anno più di quello che entra. Il deficit è quello che manca in un anno solo; il debito è tutto quello che resta da restituire.":
+    "How much more public bodies (State, local authorities, social security bodies) spend in a year than they take in. The deficit is what is missing in a single year; the debt is everything still to be paid back.",
+  "E i {0} non riscossi?": "And the {0} not collected?",
+  "E quello che non è ancora riscosso?": "And what has not been collected yet?",
+  "I {0} si fermano qui": "The {0} is still here",
+  "La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo, che segue i prezzi di quello che le famiglie comprano di solito.":
+    "The rise in prices over time: the same euros buy fewer things. This site measures it with the ISTAT consumer price index, which follows the prices of what households usually buy.",
   "Occupati, disoccupati, inattivi": "Employed, unemployed, inactive",
   "Occupato è chi nella settimana dell’indagine ha lavorato almeno un’ora, o aveva un lavoro da cui era solo assente; disoccupato chi non lavora, cerca e potrebbe cominciare entro due settimane; inattivo chi non è né l’uno né l’altro.":
     "Employed means having worked at least one hour in the survey week, or having a job and being only temporarily away from it; unemployed means not working, looking for work and able to start within two weeks; inactive means being neither.",
@@ -884,8 +890,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie": "Banca d’Italia, Distributional Wealth Accounts of households",
   "Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri": "Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri",
   "Indice delle parole": "Index of words",
-  "Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia: non è una classe delle statistiche MEF sulle dichiarazioni. Dal {0}: {1}.":
-    "A band of income set by law, whose IRPEF rate applies only to the part of income inside the band: it is not a class of the MEF statistics on tax returns. Since {0}: {1}.",
+  "Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia. Dal {0}: {1}.":
+    "An income band set by law, with an IRPEF rate that applies only to the part of income inside the band. Since {0}: {1}.",
   "Indice delle {0} parole": "Index of the {0} words",
   "Tutte le {0} parole, in quattro gruppi": "All {0} words, in four groups",
   "Le definizioni sono scritte dal portale, in parole semplici: non sono citazioni. Ognuna segue l’uso che della parola fa una fonte ufficiale, quella scritta sotto la voce, e il collegamento porta alla sua pagina.":
@@ -932,10 +938,10 @@ export const EN: Readonly<Record<string, string>> = {
     "Final revenue from the State’s final accounts (BDAP, State General Accounting Department), excluding new borrowing, as on the rest of the site. Dividing by €100 is a portal calculation. What was not collected is not the same as evasion: timing and accounting rules matter.",
   "Il percorso voce per voce è in «Previsto e speso»": "The item-by-item path is in “Planned vs spent”",
   "non raggiunto": "not reached",
-  "Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Se a fine anno non è ancora pagata, resta fra i residui (spese impegnate e non pagate: un debito dello Stato).":
-    "The first step of spending: the State binds itself to pay a sum, for example with a contract, within the authorised limit. If it is still unpaid at year end, it stays among the residui (spending committed but not paid: a debt of the State).",
-  "I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quanto si paga sui residui (impegni degli anni precedenti non ancora saldati) è indicato a parte.":
-    "The money that actually left the State’s coffers. This site’s “paid during the year” covers that year’s spending; what is paid on the residui (commitments from previous years not yet settled) is shown separately.",
+  "Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Quello che a fine anno non è ancora pagato resta da pagare negli anni dopo.":
+    "The first step of an expense: the State undertakes to pay a sum, for example through a contract, within the authorised limit. What is not yet paid at year end remains to be paid in later years.",
+  "I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quello che si paga per spese decise negli anni precedenti (i «residui») è indicato a parte.":
+    "Money that has actually left the State’s coffers. This site’s “paid within the year” covers that year’s spending; what is paid for spending decided in earlier years (the “residui”) is shown separately.",
   "Nelle fonti:": "In the sources:",
   "Rispetto al {0}, il paniere medio del {1} costa {2} in più.": "Compared with {0}, the average basket in {1} costs {2} more.",
   "Rispetto al {0}, il paniere medio del {1} costa {2} in meno.": "Compared with {0}, the average basket in {1} costs {2} less.",
@@ -1645,7 +1651,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} nessuna delle {1} categorie ha pagato più della sua autorizzazione definitiva.":
     "In {0} none of the {1} categories paid more than its final authorisation.",
   "non calcolabile": "cannot be calculated",
-  "{0} riscossi": "{0} collected",
   "Le {0} categorie delle spese finali nel {1}, in miliardi di euro, dal non pagato più alto; senza il rimborso dei prestiti (categoria 61). Bilancio iniziale, autorizzazione definitiva e pagato dal rendiconto; il non pagato, definitivo meno pagato, e la differenza fra pagato e iniziale sono calcoli del portale sui valori pieni: rifatti sulle cifre arrotondate possono scostarsi di 0,1.":
     "The {0} categories of final spending in {1}, in billions of euros, from the highest unpaid amount; without loan repayments (category 61). Initial budget, final authorisation and payments from the final accounts; the unpaid amount, final minus paid, and the difference between paid and initial are portal calculations on the full values: redone on the rounded figures they can differ by 0.1.",
   "Non pagato": "Not paid",
@@ -1709,7 +1714,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Cassa integrazione e disoccupazione": "Short-time work and unemployment",
   "Fisco e rimborsi d’imposta": "Tax administration and tax refunds",
   "{0}: riscossi, ogni 100 euro accertati": "{0}: collected, per 100 euros assessed",
-  "{0}\u00a0miliardi di euro accertati": "{0}\u00a0billion euros assessed",
   "{0} non riscossi": "{0} not collected",
   "Le {0} imposte che rendono di più.": "The {0} taxes that bring in the most.",
   "Entrate finali del rendiconto dello Stato {0} (titoli I, II e III, senza i nuovi prestiti): {1} accertati, {2} riscossi entro l’anno, di cui {3} già versati in Tesoreria. La parte piena della barra è il riscosso diviso per l’accertato, per 100: calcolo del portale.":
@@ -1801,8 +1805,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Sotto, la {0} parola del sito, con le pagine dove la usiamo e la fonte.": "Below, the site’s {0} word, with the pages where we use it and its source.",
   "Sotto, tutte le {0} parole del sito, con le pagine dove le usiamo e la fonte.":
     "Below, all {0} words on the site, with the pages where we use them and their source.",
-  "Una ha un esempio da toccare.": "One has an example you can try.",
-  "{0} hanno un esempio da toccare.": "{0} have an example you can try.",
+  "Una ha un esempio da provare.": "One has an example you can try.",
+  "{0} hanno un esempio da provare.": "{0} have an example you can try.",
   "Torna a {0}": "Back to {0}",
   "Torna alla pagina di prima": "Back to the previous page",
   "in classi più basse": "in lower classes",

@@ -1255,7 +1255,7 @@ const EXAMPLE_FILES: Readonly<Record<ExampleKind, string>> = {
   median: "/data/wealth.json",
   collection: "/data/execution.json"
 };
-const VOCABULARY_GROUPS: readonly string[] = ["Il bilancio dello Stato", "Le tasse", "Debito, prezzi e lavoro", "Le famiglie"];
+const VOCABULARY_GROUPS: readonly string[] = ["Il bilancio dello Stato", "Debito, prezzi e lavoro", "Le tasse", "Le famiglie"];
 const OFFICIAL_HOSTS: readonly string[] = [
   "rgs.mef.gov.it",
   "normattiva.it",
@@ -1325,18 +1325,23 @@ async function exampleFigure(page: Page, kind: ExampleKind): Promise<number> {
 // Un solo test per il codice: dentro, ogni pagina nelle due lingue, con e senza JavaScript (anche la
 // copia statica del piè di pagina di /viaggio-di-un-euro, che il link «Vocabolario» non l'aveva), e
 // l'h1 e il menu della pagina stessa.
-check(run, "VOC-01", "l'h1 è «Che cosa vuol dire?» e non è nel menu; /le-mie-tasse ha le sue parole collegate", async ({ open }) => {
-  for (const lang of LANGS_BOTH) {
-    const page = await open(VOCABULARY, { lang, width: 1280, height: 900 });
-    const expected = lang === "it" ? "Che cosa vuol dire?" : "What does it mean?";
-    assert.equal((await firstScreen(page)).h1, expected);
-    const groupLinks = await page.locator("#primary-nav .nav-group-links a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-    assert.ok(!groupLinks.some(href => href.includes("vocabolario")), "il vocabolario non è nei gruppi del menu");
-    const tax = await open("/le-mie-tasse", { lang });
-    const hrefs = await tax.locator('a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-    assert.ok(hrefs.length >= 2, "le parole collegate di /le-mie-tasse");
+check(
+  run,
+  "VOC-01",
+  "l'h1 è «Che cosa vogliono dire le parole dei conti pubblici?» e non è nel menu; /le-mie-tasse ha le sue parole collegate",
+  async ({ open }) => {
+    for (const lang of LANGS_BOTH) {
+      const page = await open(VOCABULARY, { lang, width: 1280, height: 900 });
+      const expected = lang === "it" ? "Che cosa vogliono dire le parole dei conti pubblici?" : "What do the words of the public accounts mean?";
+      assert.equal((await firstScreen(page)).h1, expected);
+      const groupLinks = await page.locator("#primary-nav .nav-group-links a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+      assert.ok(!groupLinks.some(href => href.includes("vocabolario")), "il vocabolario non è nei gruppi del menu");
+      const tax = await open("/le-mie-tasse", { lang });
+      const hrefs = await tax.locator('a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+      assert.ok(hrefs.length >= 2, "le parole collegate di /le-mie-tasse");
+    }
   }
-});
+);
 
 // Il link «Vocabolario» nel piè di pagina, una pagina e una lingua per controllo (ognuno sta nei 10 secondi).
 for (const lang of LANGS_BOTH) {
@@ -1359,12 +1364,14 @@ check(run, "VOC-02", "la risposta d'apertura spiega «accertato»; la frase sott
     const page = await open(VOCABULARY, { lang });
     const words = await page.locator(".vocabulary-entry").count();
     const examples = await page.locator("[data-example]").count();
-    assert.equal(words, 23);
+    assert.equal(words, 24);
     assert.equal(examples, 4);
     const lead = plain(await textOf(page, "[data-vocabulary-lead]"));
     assert.match(
       lead,
-      lang === "it" ? /^«Accertato» vuol dire che lo Stato ha il diritto di incassare/ : /^“Accertato” \(assessed\) means the State has the right to collect/,
+      lang === "it"
+        ? /^Per esempio, «accertato» vuol dire che lo Stato ha il diritto di incassare/
+        : /^For example, “accertato” \(assessed\) means the State has the right to collect/,
       `${lang}: ${lead}`
     );
     const count = await textOf(page, "[data-vocabulary-count]");
@@ -1381,7 +1388,7 @@ check(run, "VOC-03", "all'apertura nessuno snapshot viene scaricato", async ({ o
   }
 });
 
-// L'indice sta nell'apertura, dentro «Indice delle 23 parole», chiuso all'arrivo (modello A2).
+// L'indice sta nell'apertura, dentro «Indice delle 24 parole», chiuso all'arrivo (modello A2).
 async function openIndex(page: Page): Promise<void> {
   const index = page.locator(".home-hero details.page-detail");
   if ((await index.getAttribute("open")) === null) await index.locator("> summary").click();
@@ -1391,11 +1398,11 @@ async function openIndex(page: Page): Promise<void> {
 check(
   run,
   "VOC-04",
-  "«Indice delle 23 parole» nell'apertura, chiuso: aperto, pillole alte 44 px, per gruppo, che sul telefono vanno a capo",
+  "«Indice delle 24 parole» nell'apertura, chiuso: aperto, pillole alte 44 px, per gruppo, che sul telefono vanno a capo",
   async ({ open }) => {
     const page = await open(VOCABULARY, { width: 390 });
     assert.equal(await page.locator(".home-hero details.page-detail").getAttribute("open"), null, "l'indice è chiuso all'arrivo");
-    assert.equal(plain(await textOf(page, ".home-hero details.page-detail > summary")), "Indice delle 23 parole");
+    assert.equal(plain(await textOf(page, ".home-hero details.page-detail > summary")), "Indice delle 24 parole");
     await openIndex(page);
     const pills = await page.locator(".vocabulary-index a").evaluateAll(anchors =>
       anchors.map(anchor => {
@@ -1409,7 +1416,7 @@ check(
         };
       })
     );
-    assert.equal(pills.length, 23);
+    assert.equal(pills.length, 24);
     for (const pill of pills) {
       assert.ok(pill.height >= 44 && pill.width >= 44, `«${pill.text}» misura ${Math.round(pill.width)}×${Math.round(pill.height)} px`);
     }
@@ -1422,7 +1429,7 @@ check(
   }
 );
 
-check(run, "VOC-05", "le parole nell'ordine in cui le incontra un lettore: bilancio, tasse, debito, famiglie", async ({ open }) => {
+check(run, "VOC-05", "le parole nell'ordine in cui le incontra un lettore: bilancio, debito, tasse, famiglie", async ({ open }) => {
   const page = await open(VOCABULARY);
   const headings = await page.locator(".vocabulary-group h2").allInnerTexts();
   assert.deepEqual(headings.map(plain), VOCABULARY_GROUPS);
@@ -1431,11 +1438,12 @@ check(run, "VOC-05", "le parole nell'ordine in cui le incontra un lettore: bilan
     .evaluateAll(groups => groups.map(group => [...group.querySelectorAll(".vocabulary-entry")].map(entry => entry.id)));
   assert.deepEqual(
     order.map(group => group.length),
-    [8, 5, 6, 4]
+    [8, 7, 5, 4]
   );
-  assert.equal(order.flat().length, 23);
+  assert.equal(order.flat().length, 24);
   assert.deepEqual(order[0]?.slice(0, 2), ["previsione-definitiva", "saldo-netto-da-finanziare"]);
-  assert.equal(order[1]?.[0], "irpef");
+  assert.equal(order[1]?.[0], "debito-pubblico");
+  assert.equal(order[2]?.[0], "irpef");
   assert.equal(order[3]?.at(-1), "ricchezza-netta");
 });
 
@@ -1458,7 +1466,7 @@ check(
           sources: node.querySelectorAll(".vocabulary-source a").length
         }))
       );
-      assert.equal(entries.length, 23);
+      assert.equal(entries.length, 24);
       for (const entry of entries) {
         assert.ok(entry.links >= 1, `${lang} «${entry.term}»: nessuna pagina in «Sul sito»`);
         assert.match(plain(entry.where), lang === "it" ? /^Sul sito:/ : /^On this site:/);
@@ -1704,7 +1712,7 @@ check(run, "VOC-16", "i collegamenti «Sul sito:» e «Fonte:» delle voci: ness
       assert.equal(response.status(), 200, `${lang}: ${href} risponde ${response.status()}`);
     }
     const external = await page.locator(".vocabulary-source a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-    assert.equal(external.length, 23, `${lang}: ${external.length} fonti, una per voce`);
+    assert.equal(external.length, 24, `${lang}: ${external.length} fonti, una per voce`);
     for (const href of external) {
       const host = new URL(href).hostname;
       assert.ok(
@@ -1764,7 +1772,7 @@ check(run, "VOC-20", "nessuna definizione di più di due frasi (IT e EN)", async
   for (const lang of LANGS_BOTH) {
     const page = await open(VOCABULARY, { lang });
     const definitions = await page.locator(".vocabulary-definition").allInnerTexts();
-    assert.equal(definitions.length, 23);
+    assert.equal(definitions.length, 24);
     for (const definition of definitions) {
       const sentences = plain(definition)
         .split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý«“"])/)
@@ -1806,44 +1814,33 @@ check(run, "VOC-22", "negli esempi nessuna cifra come «7100 €» senza separat
   }
 });
 
-// Il modello A2 (29 ottobre 2026), «Il dato parla da sé» e la revisione grafica (14 dicembre 2026): una
-// parola con il suo esempio vero disegnato nell'apertura, poi tre domande, poi tutte le voci. La seconda
-// domanda mette la parola fra i quattro passi di un'entrata, con le due basi (accertato e previsto).
-check(run, "VOC-23", "sotto l'apertura tre domande su «accertato», «Domanda n di 3»; la prima ripete la definizione della voce", async ({ open }) => {
+// «Il dato parla da sé» e la lettura alla cieca del 22 dicembre 2026: una parola d'esempio con la sua barra
+// nell'apertura, poi una scheda sola che riprende la cifra non riscossa, poi tutte le voci.
+check(run, "VOC-23", "accanto all'apertura una scheda sola sugli euro non riscossi, fra accertato e riscosso; poi le voci", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
     const page = await open(VOCABULARY, { lang });
-    const steps = (await page.locator("main .thread-question").allInnerTexts()).map(plain);
-    assert.deepEqual(steps, lang === "it" ? ["Domanda 1 di 3", "Domanda 2 di 3", "Domanda 3 di 3"] : ["Question 1 of 3", "Question 2 of 3", "Question 3 of 3"]);
-    const titles = (await page.locator("main :is(#significato-title, #passi-title, #fonte-title)").allInnerTexts()).map(plain);
-    assert.deepEqual(
-      titles,
-      lang === "it"
-        ? ["Che cosa significa questa parola?", "E fra previsto e incassato, dove sta?", "Dove lo incontro e qual è la fonte?"]
-        : ["What does this word mean?", "And where does it sit between forecast and collected?", "Where do I encounter it, and what is the source?"]
-    );
-    // I quattro passi, con la parola segnata e le due basi: la barra in cima parte dall'accertato (passi 2-3),
-    // quella di «Previsto e speso» dal previsto (passi 1-3).
-    assert.equal(await page.locator("#passi .word-steps > li").count(), 4);
+    assert.equal(await page.locator("main .analysis-card").count(), 1, `${lang}: una scheda sola`);
+    assert.equal(await page.locator("main .thread-question").count(), 0, `${lang}: una domanda sola non si numera`);
+    // La domanda riprende la cifra scritta sotto la barra dell'apertura.
+    const rest = must(/\d+[.,]\d/.exec(await textOf(page, '#esempio [data-lead="voc-collected-rest"]')), "cifra non riscossa")[0];
+    assert.ok(plain(await textOf(page, "#passi-title")).includes(rest), `${lang}: la domanda riprende ${rest}`);
+    assert.ok(plain(await textOf(page, "#passi .word-steps-mark")).includes(rest), `${lang}: il segno riprende ${rest}`);
+    assert.equal(await page.locator("#passi .word-steps > li").count(), 3);
     assert.equal(plain(await textOf(page, "#passi .word-steps > li.is-current b")), lang === "it" ? "Accertato" : "Assessed");
-    assert.equal(await page.locator("#passi .word-steps-spans > span").count(), 2);
-    const definition = plain(await textOf(page, "[data-vocabulary-definition]"));
-    assert.equal(definition, plain(await textOf(page, "#accertato .vocabulary-definition")), `${lang}: la definizione della prima domanda è quella della voce`);
-    // Gli accessi diretti restano: le ancore delle voci citate dalle tre domande esistono.
+    // Gli accessi diretti restano: le ancore delle voci esistono e l'indice o la scheda ci portano.
     for (const id of ["riscosso", "versato", "impegno", "pagato"]) assert.ok((await page.locator(`main a[href="#${id}"]`).count()) >= 1, `${lang}: #${id}`);
     // Niente richiami né didascalie sotto i disegni: quello che serve sta nel disegno o nei dettagli.
-    assert.equal(await page.locator("main :is(.home-hero, .question-thread) :is(.card-callout, .card-caption)").count(), 0, `${lang}: richiami o didascalie`);
-    // La terza domanda: la pagina che usa la parola e la fonte della definizione, due collegamenti.
-    const links = page.locator("#fonte .vocabulary-case tbody a");
-    assert.equal(await links.count(), 2);
-    assert.equal(await links.nth(0).getAttribute("href"), lang === "it" ? "/previsto-e-speso#entrate" : "/en/previsto-e-speso#entrate");
-    assert.match((await links.nth(1).getAttribute("href")) ?? "", /^https:\/\/www\.rgs\.mef\.gov\.it\//);
+    assert.equal(await page.locator("main .home-hero :is(.card-callout, .card-caption)").count(), 0, `${lang}: richiami o didascalie`);
+    // La fonte della definizione e la pagina che usa la parola: nei dettagli e nella voce.
+    assert.equal(await page.locator('#passi-dettagli a[href*="glossario=accertamento"]').count(), 1);
+    assert.equal(await page.locator(`#passi-dettagli a[href="${lang === "it" ? "" : "/en"}/previsto-e-speso#entrate"]`).count(), 1);
   }
 });
 
 check(
   run,
   "VOC-24",
-  "la seconda domanda è un esempio vero: una barra di 100 euro accertati, piena la parte riscossa e tratteggiata quella che manca, con le somme di /previsto-e-speso; nessun importo inventato",
+  "l'apertura è un esempio vero: una barra di 100 euro accertati, piena la parte riscossa e tratteggiata quella che manca, con le somme di /previsto-e-speso; nessun importo inventato",
   async ({ open }) => {
     // Le stesse entrate finali e lo stesso anno della quarta domanda di /previsto-e-speso.
     const year = must(execution.budgetExecution.at(-1), "ultimo anno delle spese").year;
@@ -1861,8 +1858,6 @@ check(
     assert.ok((await boxOf(card.locator(".scale-bar-track"))).top < 500, "la barra nella prima schermata");
     assert.equal(plain(await card.locator('[data-lead="voc-collected-label"]').innerText()), `${String(year)}: riscossi, ogni 100 euro accertati`);
     assert.equal(plain(await card.locator('[data-lead="voc-collected-value"]').innerText()), `${oneDecimal.format(share)} €`);
-    assert.equal(plain(await card.locator('[data-lead="voc-assessed"]').innerText()), `${oneDecimal.format(totals.assessed / 1e9)} miliardi di euro accertati`);
-    assert.equal(plain(await card.locator('[data-lead="voc-collected"]').innerText()), `${oneDecimal.format(totals.collected / 1e9)} riscossi`);
     // Una barra di 100: piena la quota con un decimale, come la cifra stampata, tratteggiato quello che manca.
     const rows = await scaleBarRows(card);
     assert.equal(rows.length, 1, "una sola barra");
@@ -1874,18 +1869,22 @@ check(
     assert.equal(plain(bar.note), rest > 0 ? `${oneDecimal.format(rest)} € non riscossi` : "");
     assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100 €"]);
     assert.match(plain(await card.locator(".unit-key").innerText()), /^Riscosso vuol dire incassato davvero\.$/);
-    // Quello che manca non è chiamato evasione: la seconda domanda lo dice, e i suoi dettagli fanno il conto.
-    const steps = page.locator("#passi > article");
+    // Quello che manca non è chiamato evasione: la scheda lo dice, e i suoi dettagli fanno il conto.
+    const steps = page.locator("#passi");
     assert.match(plain(await steps.locator(".playground-answer small").innerText()), /non è per forza evasione/);
     await steps.locator("details.card-details > summary").click();
     const details = plain(await steps.locator("details.card-details").innerText());
     assert.match(details, /calcolo del portale/);
     assert.ok(details.includes(`${oneDecimal.format(totals.paidToTreasury / 1e9)} mld € già versati in Tesoreria`), details);
     assert.equal(await steps.locator("details.card-details .vocabulary-case tbody tr").count(), 3, "accertato, riscosso e versato nei dettagli");
-    // Fuori dal disegno dell'apertura e dai dettagli, nessun importo.
+    // Fuori dai disegni, dalla domanda che ne riprende la cifra e dai dettagli, nessun importo.
+    assert.ok(
+      details.includes(`${oneDecimal.format(totals.assessed / 1e9)} mld € accertati, ${oneDecimal.format(totals.collected / 1e9)} mld € riscossi`),
+      details
+    );
     const others = plain(
       await page
-        .locator("main .home-lead, main #significato, main #passi .playground-answer, main #passi .chart-panel, main #fonte")
+        .locator("main .home-lead, main #passi .playground-answer")
         .allInnerTexts()
         .then(parts => parts.join(" "))
     );
