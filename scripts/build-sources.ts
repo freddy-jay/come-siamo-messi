@@ -74,7 +74,7 @@ export function sourceSnapshots(): SourceSnapshots {
   };
 }
 
-export const SOURCES_BLOCKS = ["lead", "figure", "matrix", "example", "families", "map", "files"] as const satisfies readonly SourcesBlock[];
+export const SOURCES_BLOCKS = ["lead", "figure", "matrix", "families", "map", "files"] as const satisfies readonly SourcesBlock[];
 
 export function sourcesStart(block: SourcesBlock): string {
   return `<!-- fonti:${block}:inizio (scritto da scripts/build-sources.ts) -->`;
