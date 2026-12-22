@@ -47,4 +47,13 @@ void test("una sezione alla volta, e solo dopo la nota e l'attesa del lettore", 
     { section: 1, understood: GOT, expects: EXPECTS },
     { section: 2, understood: GOT, expects: EXPECTS, matched: "yes" }
   ]);
+
+  // Un lettore fermo a metà non conta come un «no»: la colonna delle risposte lo dice.
+  run(next, "r2", "pensioni");
+  for (const stray of ["kept/.DS_Store", "kept/pensioni/.DS_Store"]) await writeFile(join(next, "../..", stray), "");
+  const counts = run(join(import.meta.dirname, "../scripts/blind-counts.ts"), join(next, "../.."));
+  assert.ok(counts.ok, counts.out);
+  assert.doesNotMatch(counts.out, /2 → 3/);
+  assert.match(counts.out, /pensioni: 2 lettori/);
+  assert.match(counts.out, /\| 1 → 2 \| 1 \| 0 \| 0 \| 1 \|/);
 });
