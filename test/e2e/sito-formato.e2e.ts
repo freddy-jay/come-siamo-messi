@@ -322,7 +322,7 @@ const MISSING_REASON =
 const DERIVED_SECTIONS = [
   { path: "/", sections: [".analysis-card-dark"] },
   { path: "/debito-pubblico", sections: ["#chi-lo-detiene"] },
-  { path: "/pensioni", sections: ["#composizione", "#persone"] },
+  { path: "/pensioni", sections: ["#composizione", "#persone", "#media"] },
   { path: "/regioni", sections: ["#regioni"] },
   { path: "/crescita", sections: ["#recupero-2008", "#paesi", "#governi"] },
   { path: "/pressione-fiscale", sections: ["#storia", "#governi"] },

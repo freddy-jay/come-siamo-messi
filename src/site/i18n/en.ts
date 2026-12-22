@@ -85,8 +85,8 @@ export const EN: Readonly<Record<string, string>> = {
     "For every €100 of output in Italy in {0}. This figure covers the whole country, not individual tax bills.",
   "È la spesa pubblica ogni 100\u00a0€ prodotti in Italia nel {0}, contro {1} nell’Unione europea.":
     "Public spending per €100 of output in Italy in {0}, compared with {1} in the European Union.",
-  "Il dato UE può ancora cambiare.": "The EU figure may still change.",
-  "Il dato UE è una stima.": "The EU figure is an estimate.",
+  "Il dato UE può ancora cambiare": "The EU figure may still change",
+  "Il dato UE è una stima": "The EU figure is an estimate",
   "Ogni 100\u00a0€ prodotti in Italia nel {0}.": "For every €100 of output in Italy in {0}.",
   "In pensioni ogni 100\u00a0€ prodotti in Italia nel {0}, per un totale di {1}.": "Spent on pensions per €100 of output in Italy in {0}, for a total of {1}.",
   "Non è chiaro": "No clear link",
@@ -1367,6 +1367,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Abitanti al 1° gennaio, per il debito per abitante calcolato dal portale": "Residents on 1 January, for the debt per resident calculated by the portal",
   "Spesa per pensioni in % del PIL, Italia e UE-27": "Pension spending as % of GDP, Italy and EU-27",
   "Spesa per pensioni in euro: vecchiaia, superstiti, invalidità": "Pension spending in euros: old age, survivors, disability",
+  "Spesa per pensioni in euro di Francia, Germania e Spagna": "Pension spending in euros in France, Germany and Spain",
   "Entrate di tutta la protezione sociale, non delle sole pensioni": "Receipts of all social protection, not of pensions alone",
   "Persone con almeno una pensione al 31 dicembre: Italia, Francia, Germania, Spagna":
     "People with at least one pension on 31 December: Italy, France, Germany, Spain",
@@ -1427,7 +1428,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Ai familiari di chi è morto": "To relatives of someone who died",
   "Il {0} è l’anno più alto.": "{0} is the highest year.",
   "Massimo nel {0}: {1}.": "Peak in {0}: {1}.",
-  "Sempre sopra l’UE, che ha dati dal {0}.": "Always above the EU, which has data from {0}.",
+  "Dal {0}, primo anno con dati UE, sempre sopra l’UE.": "Since {0}, the first year with EU data, always above the EU.",
   "Sopra l’UE in {0} anni su {1} (dati UE dal {2}).": "Above the EU in {0} years out of {1} (EU data from {2}).",
   "Altre pensioni": "Other pensions",
   "Dati stimati.": "Estimated figures.",
@@ -1441,8 +1442,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Note di Eurostat per il {0}: {1}.": "Eurostat notes for {0}: {1}.",
   "Per il {0} Eurostat non mette note su questi dati.": "For {0} Eurostat adds no notes to these data.",
   "A chi ha raggiunto l’età della pensione": "To people who have reached pension age",
-  "A chi va in pensione prima dell’età": "To people who retire before that age",
-  "La parte più grande delle pensioni, {0}": "The largest part of pensions, {0}",
+  "A chi va in pensione in anticipo": "To people who retire early",
   "Italia, {0}: pensionati ogni 100 persone che lavorano": "Italy, {0}: pensioners per 100 people in work",
   "{0}\u00a0pensionati": "{0}\u00a0pensioners",
   ", dato che può ancora cambiare": ", a figure that can still change",
@@ -1475,8 +1475,16 @@ export const EN: Readonly<Record<string, string>> = {
     "A different scope: the central State alone authorises {0} for interest and other financial charges in {1}: it is a final forecast, not a payment. Eurostat instead counts all public bodies, with different rules: the two figures are not subtracted from each other.",
   "{0}: euro in pensioni ogni 100 euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.":
     "{0}: euros on pensions per 100 euros of GDP. All pensions, not only those paid by the State.",
-  "Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni.":
-    "Number calculated by this site. Pensioners and workers are counted separately: someone who receives a pension may also work. It does not say who pays for pensions.",
+  "{0}\u00a0milioni di pensionati e {1}\u00a0milioni di persone fra 15 e 64\u00a0anni che lavorano. Calcolo di questo sito.":
+    "{0}\u00a0million pensioners and {1}\u00a0million people aged 15 to 64 in work. Calculated by this site.",
+  "Italia, {0}: al mese, prima delle tasse": "Italy, {0}: per month, before tax",
+  "È una media, con la tredicesima divisa fra i {0}\u00a0mesi: {1} l’anno per {2}\u00a0milioni di pensionati. C’è chi riceve meno e chi di più. Calcolo di questo sito.":
+    "It is an average, with the 13th-month payment spread over the {0}\u00a0months: {1} a year for {2}\u00a0million pensioners. Some receive less, some more. Calculated by this site.",
+  "spesa: {0}, {1}": "spending: {0}, {1}",
+  "Spesa per pensioni in miliardi di euro e beneficiari al 31 dicembre in milioni di persone, {0} (Eurostat); gli euro al mese per pensionato sono un calcolo del portale. Note di Eurostat: (p) provvisorio, (e) stimato.":
+    "Pension spending in billions of euros and beneficiaries on 31 December in millions of people, {0} (Eurostat); euros per month per pensioner are a portal calculation. Eurostat notes: (p) provisional, (e) estimated.",
+  "Spesa, miliardi": "Spending, billions",
+  "Euro al mese": "Euros per month",
   "{0}: dati dal {1}": "{0}: data from {1}",
   "Debito pubblico ogni 100 euro di PIL, anno per anno": "Public debt per 100 euros of GDP, year by year",
   "Debito ogni 100 € prodotti": "Debt per €100 produced",
@@ -1728,7 +1736,8 @@ export const EN: Readonly<Record<string, string>> = {
   "ogni 100\u00a0euro di debito. Calcolo di questo sito sugli importi Eurostat.":
     "in every 100\u00a0euros of debt. Calculated by this site from the Eurostat amounts.",
   "fra {0} e {1}": "€{0} to {1}",
-  "ogni 100\u00a0euro di pensioni. Calcolo di questo sito: {0} su {1}.": "in every 100\u00a0euros of pensions. Calculated by this site: {0} out of {1}.",
+  "ogni 100\u00a0euro di pensioni, la parte più grande. Calcolo di questo sito: {0} su {1}.":
+    "in every 100\u00a0euros of pensions, the largest part. Calculated by this site: {0} out of {1}.",
   "L’altro capitolo": "The other area",
   "Altri {0} capitoli insieme": "The other {0} areas together",
   "IRPEF, sui redditi": "IRPEF, on incomes",

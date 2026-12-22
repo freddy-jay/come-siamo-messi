@@ -2709,6 +2709,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scale-bars.is-pair:not(.is-below) .scale-bar-gap { border-left: 3px solid var(--surface-soft); background: var(--primary); box-shadow: none; }
 .scale-bar-note { margin: 4px 0 0; display: flex; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
 .scale-bar-note:empty { display: none; }
+.scale-bars.has-marks > .scale-bar:not(.is-answer) > .scale-bar-note { color: var(--ink-secondary); font-weight: 600; }
 .scale-bar-note > span { flex: 0 1 auto; }
 .scale-bar-note > b { flex: none; font-weight: 700; white-space: nowrap; }
 .scale-bars.is-share:not(.is-pair) .scale-bar-note { justify-content: flex-end; }

@@ -75,15 +75,25 @@ async function readText(locator: Locator): Promise<string> {
 
 // ─── /pensioni ───────────────────────────────────────────────────────────────────────────────
 // Sul modello A2 dal 29 ottobre 2026 (consegna in docs/design/developer-handoff, «Pensioni»): la
-// risposta in apertura, poi quattro domande. Le cifre attese si rifanno qui dallo snapshot (l'ultimo
+// risposta in apertura, poi cinque domande. Le cifre attese si rifanno qui dallo snapshot (l'ultimo
 // anno con Italia e UE-27, i beneficiari per 100 occupati dei quattro paesi nello stesso anno); il
 // modello serve solo per le frasi intere, tradotte.
 
 const PEN_PATH = "/pensioni";
 const PEN_QUESTION: Readonly<Record<Lang, string>> = { it: "Quanto pesano le pensioni?", en: "How much of GDP goes to pensions?" };
 const PEN_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Come è cambiato questo peso?", "Quali pensioni formano il totale?", "Quanti pensionati e quante persone che lavorano?"],
-  en: ["How has this share changed?", "Which pensions make up the total?", "How many pensioners and how many people in work?"]
+  it: [
+    "Come è cambiato questo peso?",
+    "Quali pensioni formano il totale?",
+    "Quanti pensionati e quante persone che lavorano?",
+    "Quanto riceve in media un pensionato?"
+  ],
+  en: [
+    "How has this share changed?",
+    "Which pensions make up the total?",
+    "How many pensioners and how many people in work?",
+    "How much does a pensioner receive on average?"
+  ]
 };
 const PEN_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
 const PEN_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
@@ -194,10 +204,10 @@ for (const lang of LANGS) {
   check(
     run,
     "PEN-35",
-    `/pensioni (${lang}): quattro domande in ordine, numerate, poi «Altre domande» chiuso, senza commutatore e senza scheda scura`,
+    `/pensioni (${lang}): cinque domande in ordine, numerate, poi «Altre domande» chiuso, senza commutatore e senza scheda scura`,
     async ({ open }) => {
       const page = await open(PEN_PATH, { lang, width: 1280, height: 900 });
-      const order = ["#pensioni-intro-answer", "#peso", "#storia", "#composizione", "#persone", "#pensioni-altre", ".related-questions"];
+      const order = ["#pensioni-intro-answer", "#peso", "#storia", "#composizione", "#persone", "#media", "#pensioni-altre", ".related-questions"];
       const positions = await page.evaluate(selectors => {
         const nodes = selectors.map(selector => document.querySelector(selector));
         return nodes.map((node, index) => {
@@ -211,7 +221,7 @@ for (const lang of LANGS) {
       assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"]);
       assert.deepEqual(
         (await page.locator("main .thread-question").allInnerTexts()).map(norm),
-        [1, 2, 3, 4].map(n => (lang === "it" ? `Domanda ${String(n)} di 4` : `Question ${String(n)} of 4`))
+        [1, 2, 3, 4, 5].map(n => (lang === "it" ? `Domanda ${String(n)} di 5` : `Question ${String(n)} of 5`))
       );
       assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), PEN_STEPS[lang]);
       assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
@@ -256,6 +266,11 @@ check(
     assert.deepEqual(
       rows.map(row => norm(row.value)),
       [`${FORMATS.it.two.format(italy)} €`, `${FORMATS.it.two.format(eu)} €`]
+    );
+    assert.equal(
+      norm(must(rows[1], "UE").note),
+      (PEN_WEIGHT.flags?.["eu27"] ?? "").includes("p") ? "Il dato UE può ancora cambiare" : "",
+      "la nota di Eurostat sta accanto alla barra dell'UE"
     );
     // La distanza è scritta sotto il suo tratto, a parole: nessuno deve fare la sottrazione.
     assert.equal(norm(must(rows[0], "Italia").note), `${FORMATS.it.two.format(Math.abs(italy - eu))} € in ${italy < eu ? "meno" : "più"} dell’UE`);
@@ -348,10 +363,15 @@ check(
     const perHundred = (value: number): number => (value / Math.max(row.total, covered)) * 100;
     const euros = (value: number): string => `${FORMATS.it.one.format(perHundred(value))} €`;
     assert.equal(norm(await card.locator(".playground-answer b").innerText()), euros(lead));
+    assert.equal(
+      norm(await card.locator(".playground-answer span").innerText()),
+      `A chi ha raggiunto l’età della pensione, ${String(row.year)}`,
+      "sopra la cifra, a chi va"
+    );
     assert.equal(norm(await card.locator(".playground-answer small").innerText()), norm(penText("it", "pens-mix-note")));
     assert.ok(
       norm(penText("it", "pens-mix-note")).startsWith(
-        `ogni 100 euro di pensioni. Calcolo di questo sito: ${FORMATS.it.one.format(lead / 1e9)} miliardi di euro su ${FORMATS.it.one.format(row.total / 1e9)}.`
+        `ogni 100 euro di pensioni, la parte più grande. Calcolo di questo sito: ${FORMATS.it.one.format(lead / 1e9)} miliardi di euro su ${FORMATS.it.one.format(row.total / 1e9)}.`
       ),
       "i due importi, con l'unità per esteso, e la cifra detta calcolo del sito"
     );
@@ -362,7 +382,7 @@ check(
     const bars = await scaleBarRows(card);
     assert.deepEqual(
       bars.map(bar => bar.name),
-      ["A chi ha raggiunto l’età della pensione", "Ai familiari di chi è morto", "A chi va in pensione prima dell’età", "Invalidità", "Altre pensioni"],
+      ["A chi ha raggiunto l’età della pensione", "Ai familiari di chi è morto", "A chi va in pensione in anticipo", "Invalidità", "Altre pensioni"],
       "le barre dicono chi riceve la pensione, non la parola della fonte"
     );
     assert.deepEqual(
@@ -441,14 +461,12 @@ check(
     assert.equal(await card.locator(".bar-row, .unit-block").count(), 0, "barre da zero, non quadratini");
     assert.doesNotMatch(norm(await card.locator(".scale-bars").innerText()), /UE/, "nessun totale UE fra le barre");
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
-    assert.equal(
-      norm(await card.locator(".playground-answer small").innerText()),
-      "Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni."
-    );
-    assert.equal(
-      norm(await card.locator(".chart-axis-title").innerText()),
-      "Pensionati ogni 100 persone che lavorano, da 15 a 64 anni",
-      "l'età dei lavoratori accanto alla scala"
+    assert.equal(norm(await card.locator(".playground-answer small").innerText()), norm(penText("it", "pens-people-note")));
+    assert.equal(norm(await card.locator(".chart-axis-title").innerText()), "Pensionati ogni 100 persone che lavorano", "la scala dice che cosa vale 100");
+    assert.match(
+      penText("it", "pens-people-note"),
+      /milioni di pensionati e .* fra 15 e 64 anni che lavorano\. Calcolo di questo sito\.$/,
+      "i due conteggi e l'età"
     );
     await card.locator("article > details.card-details > summary").click();
     const details = norm(await card.locator("article > details.card-details .card-details-body").innerText());
@@ -460,6 +478,47 @@ check(
   }
 );
 
+check(
+  run,
+  "PEN-44",
+  "/pensioni: domanda 5, la spesa per pensionato al mese dei quattro paesi come barre da zero, dall'importo più alto, detta media e calcolo del sito",
+  async ({ open }) => {
+    const page = await open(PEN_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#media");
+    const names: Readonly<Record<string, string>> = { IT: "Italia", FR: "Francia", DE: "Germania", ES: "Spagna" };
+    const rows = pensions.countries
+      .filter(row => row.year === PEN_PEOPLE.year)
+      .map(row => ({ geo: row.geo, value: must(row.expenditure, "spesa") / must(row.beneficiaries, "beneficiari") / 12 }))
+      .sort((left, right) => right.value - left.value);
+    const digits = (text: string): string => text.replace(/[^\d]/g, "");
+    const italy = must(
+      rows.find(row => row.geo === "IT"),
+      "Italia"
+    );
+    assert.equal(digits(await card.locator(".playground-answer b").innerText()), String(Math.round(italy.value)));
+    assert.match(norm(await card.locator(".playground-answer small").innerText()), /^È una media, con la tredicesima .*Calcolo di questo sito\.$/);
+    const bars = await scaleBarRows(card);
+    assert.deepEqual(
+      bars.map(bar => norm(bar.name)),
+      rows.map(row => names[row.geo])
+    );
+    assert.deepEqual(
+      bars.map(bar => digits(bar.value)),
+      rows.map(row => String(Math.round(row.value)))
+    );
+    const limit = Number(digits(must((await card.locator(".bar-scale > span").allInnerTexts()).at(-1), "limite")));
+    bars.forEach((bar, index) => {
+      const row = must(rows[index], "paese");
+      assert.ok(Math.abs(bar.fill - (row.value / limit) * 100) <= 0.5, `${row.geo}: barra al ${String(bar.fill)}%`);
+      assert.equal(bar.answer, row.geo === "IT", "solo l'Italia in primario");
+    });
+    await card.locator("article > details.card-details > summary").click();
+    const details = norm(await card.locator(".card-details-body").innerText());
+    for (const rule of [/Calcolo del portale/, /prima delle tasse/, /31 dicembre/, /prezzi diversi/, /Il totale UE non è usato/]) assert.match(details, rule);
+    assert.equal(await card.locator('[data-pensions-table="average"] tbody tr').count(), 4, "i quattro paesi");
+  }
+);
+
 // I disegni sotto il primo schermo entrano quando arrivano in vista, una volta sola; con «riduci
 // movimento» sono fermi e finiti dall'inizio.
 check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo scorrimento, e con «riduci movimento» sono già finiti", async ({ open }) => {
@@ -468,8 +527,8 @@ check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo s
     page.locator("main [data-reveal]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-reveal")));
   assert.deepEqual(
     await states(),
-    ["", "pending", "pending", "pending"],
-    "le prime barre sono in vista; linea, barre delle parti e barre dei paesi aspettano fuori dallo schermo"
+    ["", "pending", "pending", "pending", "pending"],
+    "le prime barre sono in vista; linea, barre delle parti e le due file di barre dei paesi aspettano fuori dallo schermo"
   );
   assert.equal(await page.locator("#peso .scale-bars").isVisible(), true, "il primo disegno, in vista, non aspetta");
   const mixFill = page.locator("#composizione .scale-bar.is-answer .scale-bar-fill");
@@ -489,7 +548,7 @@ check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo s
   const calm = await open(PEN_PATH, { width: 390, height: 844, reducedMotion: "reduce" });
   assert.deepEqual(
     await calm.locator("main [data-reveal]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-reveal"))),
-    ["", "", "", ""],
+    ["", "", "", "", ""],
     "con «riduci movimento» nessun disegno aspetta"
   );
   assert.equal(await calm.locator("#composizione .scale-bar.is-answer .scale-bar-fill").evaluate(node => getComputedStyle(node).clipPath), "none");
