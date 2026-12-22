@@ -356,6 +356,48 @@ function splitFigures(data: ItalyData): SplitFigures | null {
   return residents == null ? null : { split, residents };
 }
 
+// --- Quanto costa il debito: la quarta domanda di /debito-pubblico -----------------------------------------
+
+export interface DebtCost {
+  readonly year: number;
+  // L'ultimo anno degli interessi: può essere più recente di `year`.
+  readonly latestInterestYear: number;
+  // In milioni di euro, tutti dello stesso anno.
+  readonly interest: number;
+  readonly school: number;
+  readonly health: number;
+}
+
+// Gli interessi dell'ultimo anno in cui ci sono anche istruzione e sanità.
+export function debtCost(data: ItalyData): DebtCost | null {
+  const { series } = decodeEuropeSnapshot(data.europe);
+  const at = (year: number, values: Readonly<Record<string, { readonly value: number | null }>> | undefined): number | null =>
+    values?.[String(year)]?.value ?? null;
+  const latestInterestYear = data.debt.debt.interest.at(-1)?.year;
+  if (latestInterestYear === undefined) return null;
+  for (const row of [...data.debt.debt.interest].reverse()) {
+    const school = at(row.year, series.GF09?.MIO_EUR?.[ITALY]);
+    const health = at(row.year, series.GF07?.MIO_EUR?.[ITALY]);
+    if (school !== null && health !== null) return { year: row.year, latestInterestYear, interest: row.euro / 1_000_000, school, health };
+  }
+  return null;
+}
+
+function debtCostTexts(t: Translate, locale: string, cost: DebtCost): Readonly<Record<string, string>> {
+  const { decimal } = moneyFormatters(locale);
+  const billions = (value: number): string => t`${decimal.format(value / 1000)}\u00a0miliardi\u00a0€`;
+  return {
+    "italy-cost-value": billions(cost.interest),
+    // La domanda prima può dire gli interessi di un anno più recente: solo allora l'anno diverso va
+    // spiegato.
+    "italy-cost-scope": t`Interessi sul debito, ${cost.year}`,
+    "italy-cost-year": cost.year < cost.latestInterestYear ? t`Il ${cost.year} è l’ultimo anno con le cifre di sanità e istruzione.` : "",
+    "italy-cost-health": billions(cost.health),
+    "italy-cost-school": billions(cost.school),
+    "italy-cost-interest": billions(cost.interest)
+  };
+}
+
 function shareWidth(value: number, whole: number): string {
   return widthStyle(Math.round((value / whole) * 1000) / 10);
 }
@@ -439,7 +481,8 @@ export function italyTexts(t: Translate, locale: string, data: ItalyData): Reado
   const spent = splitFigures(data);
   const taxes = taxRise(data.comeVa);
   const jobs = jobsTexts(t, locale, data.comeVa);
-  if (lead === null || phone === null || debt === null || growth === null || spent === null || taxes === null || jobs === null) return null;
+  const cost = debtCost(data);
+  if (lead === null || phone === null || debt === null || growth === null || spent === null || taxes === null || jobs === null || cost === null) return null;
   const texts: Record<string, string> = {
     "italy-lead": lead,
     "italy-phone-value": phone.value,
@@ -447,6 +490,7 @@ export function italyTexts(t: Translate, locale: string, data: ItalyData): Reado
     ...debt,
     ...spendingTexts(t, locale, spent.split, spent.residents),
     ...taxRiseTexts(t, locale, taxes),
+    ...debtCostTexts(t, locale, cost),
     ...growth,
     ...jobs,
     ...wageTexts(t, locale, data.wages),
@@ -470,10 +514,15 @@ export function italyWidths(t: Translate, locale: string, data: ItalyData): Read
   const taxes = taxRise(data.comeVa);
   const jobs = labourFigures(data.comeVa);
   const bars = rowBars(rows);
-  if (split === null || taxes === null || jobs === null || bars === null) return null;
+  const cost = debtCost(data);
+  if (split === null || taxes === null || jobs === null || bars === null || cost === null) return null;
+  const highestCost = Math.max(cost.interest, cost.school, cost.health);
   const taxLimit = roundedLimit([taxes.italyFirst, taxes.euFirst, taxes.italy, taxes.eu]);
   const widths: Record<string, string> = {
     ...spendingWidths(split),
+    "italy-cost-health": shareWidth(cost.health, highestCost),
+    "italy-cost-school": shareWidth(cost.school, highestCost),
+    "italy-cost-interest": shareWidth(cost.interest, highestCost),
     "italy-taxrise-first-it": shareWidth(taxes.italyFirst, taxLimit),
     "italy-taxrise-last-it": shareWidth(taxes.italy, taxLimit),
     "italy-taxrise-first-eu": shareWidth(taxes.euFirst, taxLimit),

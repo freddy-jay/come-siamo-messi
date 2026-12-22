@@ -416,7 +416,13 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
           t`Spese autorizzate dal bilancio dello Stato per le missioni «Istruzione scolastica» (022) e «Istruzione universitaria e formazione post-universitaria» (023), confrontate con gli interessi dello stesso anno`
       },
       { file: "europe-debt.json", keys: ["debt_PC_GDP", "debt_MIO_EUR"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` },
-      { file: "europe-debt.json", keys: ["populationJanuary"], about: t => t`Abitanti al 1° gennaio, per il debito per abitante calcolato dal portale` }
+      { file: "europe-debt.json", keys: ["populationJanuary"], about: t => t`Abitanti al 1° gennaio, per il debito per abitante calcolato dal portale` },
+      {
+        file: "europe.json",
+        buildOnly: true,
+        keys: ["spending_MIO_EUR"],
+        about: t => t`Spesa pubblica per sanità e istruzione in euro, accanto agli interessi dello stesso anno`
+      }
     ]
   },
   {

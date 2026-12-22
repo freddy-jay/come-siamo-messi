@@ -5,7 +5,7 @@ import { italyData } from "../scripts/build-leads.ts";
 import { ITALY_PAGES, withItaly } from "../scripts/build-italy.ts";
 import { columnChart } from "../src/site/column-chart.ts";
 import { must } from "../src/site/errors.ts";
-import { debtYears, italyTexts, rowBars, taxRise } from "../src/site/italy-model.ts";
+import { debtCost, debtYears, italyTexts, rowBars, taxRise } from "../src/site/italy-model.ts";
 import { linePair } from "../src/site/line-pair.ts";
 import { translator } from "../src/site/leads.ts";
 import { spendingSplit } from "../src/site/public-spending-model.ts";
@@ -28,6 +28,19 @@ void test("l'Italia in numeri: il debito, gli interessi e le tasse sono quelli d
   const taxes = must(taxRise(data.comeVa), "le tasse, prima e adesso");
   assert.equal(taxes.italyFirst, data.comeVa.taxes.series["IT"]?.[data.comeVa.taxes.years.indexOf(taxes.firstYear)]);
   assert.ok(Number(taxes.firstYear) < Number(taxes.lastYear));
+});
+
+void test("il costo del debito: l'anno più vecchio si spiega solo se gli interessi ne hanno uno più recente", () => {
+  const cost = must(debtCost(data), "il costo del debito");
+  const interest = data.debt.debt.interest.filter(row => row.year <= cost.year);
+  const last = must(interest.at(-1), "gli interessi dell'anno del confronto");
+  const note = (rows: typeof interest): string =>
+    must(
+      must(italyTexts(t, "it-IT", { ...data, debt: { ...data.debt, debt: { ...data.debt.debt, interest: rows } } }), "le scritte")["italy-cost-year"],
+      "la nota sull'anno"
+    );
+  assert.equal(note(interest), "", "stesso anno: nessuna nota");
+  assert.ok(note([...interest, { ...last, year: cost.year + 1 }]).includes(String(cost.year)), "un anno più recente: la nota dice quale anno è questo");
 });
 
 void test("l'Italia in numeri: le risposte nel tempo hanno la cifra e il verso giusti", () => {
