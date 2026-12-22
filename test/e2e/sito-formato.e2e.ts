@@ -328,7 +328,7 @@ const DERIVED_SECTIONS = [
   { path: "/pressione-fiscale", sections: ["#storia", "#governi"] },
   { path: "/le-mie-tasse", sections: ["#classe", "#rapporto", "#quote"] },
   { path: "/redditi", sections: ["#apertura", "#eta"] },
-  { path: "/viaggio-di-un-euro", sections: ["#viaggio", "#uscite", "#stipendi", "#prezzi"] },
+  { path: "/viaggio-di-un-euro", sections: ["#viaggio", "#uscite", "#servizi", "#paesi", "#stipendi"] },
   { path: "/disuguaglianza", sections: ["#storia"] }
 ] as const;
 const PORTAL_LABEL =

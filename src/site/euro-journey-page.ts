@@ -1,7 +1,7 @@
 // /viaggio-di-un-euro su «Il dato parla da sé». Tutto il disegno è già nell'HTML: frasi, cifre, binari,
 // pile e barre li scrive scripts/build-leads.ts da src/site/euro-journey-model.ts, e i dettagli si aprono da soli
 // (<details>). Qui resta quello che arriva con lo snapshot: le frasi e i disegni riscritti se lo snapshot
-// arrivato dice altro, le tre tabelle dei dettagli, il litro di benzina e le aliquote IVA con la loro
+// arrivato dice altro, le cinque tabelle dei dettagli, il litro di benzina e le aliquote IVA con la loro
 // norma, e i disegni che entrano quando arrivano in vista. Nessun grafico ECharts.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
@@ -93,10 +93,21 @@ function renderTables(data: EuroJourneySnapshot): void {
   for (const node of document.querySelectorAll("[data-journey-table]")) {
     if (!(node instanceof HTMLElement)) continue;
     const kind = node.dataset["journeyTable"];
-    const table = kind === "steps" ? tables.steps : kind === "cases" ? tables.cases : kind === "baskets" ? tables.baskets : null;
+    const table =
+      kind === "steps"
+        ? tables.steps
+        : kind === "cases"
+          ? tables.cases
+          : kind === "baskets"
+            ? tables.baskets
+            : kind === "uses"
+              ? tables.uses
+              : kind === "countries"
+                ? tables.countries
+                : null;
     if (table === null) continue;
-    // Il viaggio passaggio per passaggio si legge intero: la sua ultima riga chiude il conto.
-    node.innerHTML = cardTableMarkup(table, kind === "steps");
+    // Il viaggio passaggio per passaggio e lo scontrino si leggono interi: l'ultima riga chiude il conto.
+    node.innerHTML = cardTableMarkup(table, kind === "steps" || kind === "uses");
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more).
     const box = node.querySelector(".card-table");
@@ -126,7 +137,7 @@ function renderLaws(data: EuroJourneySnapshot): void {
       `<li>${escapeHtml(lawName(law.id))}: ${escapeHtml(law.reference)} · <a href="${escapeHtml(law.url)}" target="_blank" rel="noreferrer">${site(law.url)}&nbsp;↗</a></li>`
   );
   node.innerHTML = `<ul class="journey-laws">${[
-    ...data.rates.vatStandard.map(entry => item(t`IVA ordinaria al ${rates.format(entry.rate)}% (vestiti e telefono), ${since(entry)}`, entry)),
+    ...data.rates.vatStandard.map(entry => item(t`IVA ordinaria al ${rates.format(entry.rate)}% (vestiti e scarpe), ${since(entry)}`, entry)),
     ...data.rates.vatReduced.map(entry => item(t`IVA ridotta al ${rates.format(entry.rate)}% (bar e ristorante)`, entry)),
     ...data.rates.vatSuperReduced.map(entry => item(t`IVA minima al ${rates.format(entry.rate)}% (pane e latte)`, entry)),
     ...laws
@@ -168,9 +179,26 @@ function bindReplay(): void {
   });
 }
 
+// Chi è arrivato con #prezzi legge dentro dettagli già aperti: la tabella che si scrive sopra non lo sposta.
+// Il browser che ancora da solo lo scorrimento non lascia differenza; Safari sì, e la si toglie qui.
+function keepHashTarget(write: () => void): void {
+  const id = window.location.hash.slice(1);
+  const target = id === "" ? null : document.getElementById(id);
+  if (target?.closest("details[open]") == null) {
+    write();
+    return;
+  }
+  const before = target.getBoundingClientRect().top;
+  write();
+  const moved = target.getBoundingClientRect().top - before;
+  if (moved !== 0) window.scrollBy({ top: moved, behavior: "instant" });
+}
+
 export function renderJourneyPage(data: EuroJourneySnapshot): void {
   renderTexts(data);
-  renderTables(data);
+  keepHashTarget(() => {
+    renderTables(data);
+  });
   renderLaws(data);
   renderLitre(data);
 }
@@ -186,8 +214,8 @@ export function showUnavailable(): void {
 // I link delle pagine di prima portano ancora alla domanda giusta: la scala dei 100 euro (#journey-coins,
 // le ancore del prototipo) alla prima domanda, che oggi è il viaggio tappa per tappa, che nei dettagli ha anche il caso dello stipendio medio; la
 // vecchia domanda sullo stipendio medio (#stipendio-medio) a quella sui tre stipendi; i carrelli, il litro
-// di benzina e le aliquote (#carrelli, #journey-carts, #journey-fuel, #journey-laws-more) alla quarta, sulle
-// tasse dentro i prezzi, che ne tiene i dati nei dettagli. ?anno= era l'anno del litro, che la pagina non sceglie più: esce dall'indirizzo.
+// di benzina e le aliquote (#carrelli, #journey-carts, #journey-fuel, #journey-laws-more) alle
+// tasse dentro i prezzi (#prezzi), nei dettagli della domanda sugli altri euro, che si aprono da soli. ?anno= era l'anno del litro, che la pagina non sceglie più: esce dall'indirizzo.
 const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
   "journey-coins": "viaggio",
   "journey-coins-details": "viaggio",
@@ -196,7 +224,8 @@ const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
   "stipendio-medio": "stipendi",
   "stipendio-medio-dettagli": "stipendi-dettagli",
   carrelli: "prezzi",
-  "carrelli-dettagli": "prezzi-dettagli",
+  "carrelli-dettagli": "prezzi",
+  "prezzi-dettagli": "prezzi",
   "journey-carts": "prezzi",
   "journey-carts-details": "prezzi",
   baskets: "prezzi",
@@ -218,6 +247,14 @@ export function restoreJourneyLocation(): void {
     return;
   }
   if (legacy || asked !== id) window.history.replaceState(window.history.state, "", `${address}#${id}`);
+  // Dentro i dettagli lo scorrimento è istantaneo: la tabella che arriva con i dati sta sopra il bersaglio, e
+  // la posizione si tiene ferma (keepHashTarget) solo se lo scorrimento è già finito.
+  const details = target.closest("details");
+  if (details !== null) {
+    details.open = true;
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+    return;
+  }
   if (asked === id) return;
   target.scrollIntoView({ block: "start" });
 }

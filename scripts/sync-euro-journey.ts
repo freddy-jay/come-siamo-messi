@@ -1,7 +1,8 @@
 // «Il viaggio di un euro»: quanto costa, dal lavoro al carrello, ogni euro che si spende.
 // Scarica da Eurostat i redditi dei quattro casi standard del modello fiscale (earn_nt_net),
 // il cuneo fiscale pubblicato (earn_nt_taxwedge, solo per verifica), il gettito di IVA e accise
-// (gov_10a_taxag), la spesa per consumi delle famiglie (nama_10_gdp) e il rendimento del BTP
+// (gov_10a_taxag), la spesa per consumi delle famiglie (nama_10_gdp), la spesa pubblica per funzione
+// (gov_10a_exp), lo stesso single medio nei 27 paesi dell'UE (earn_nt_net) e il rendimento del BTP
 // decennale (irt_lt_mcby_a); dal Bollettino petrolifero settimanale della Commissione europea
 // (DG Energia) i prezzi della benzina con e senza tasse. Le aliquote di legge (IVA, redditi
 // finanziari, bollo) sono curate a mano qui sotto, ognuna con la norma e l'indirizzo del testo
@@ -14,6 +15,8 @@ import type {
   EuroJourneyCase,
   EuroJourneyCaseId,
   EuroJourneyConsumption,
+  EuroJourneyCountries,
+  EuroJourneyCountry,
   EuroJourneyEarnings,
   EuroJourneyFuel,
   EuroJourneyFuelPrice,
@@ -24,9 +27,11 @@ import type {
   EuroJourneyRate,
   EuroJourneyRates,
   EuroJourneySnapshot,
+  EuroJourneySpending,
   EuroJourneyYield
 } from "../src/site/types.ts";
 import { averageRateInYear, litreBreakdown, rateOn } from "../src/site/euro-journey-model.ts";
+import { COUNTRIES } from "../src/site/europe-model.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 import { isoUpdated, officialEurostatUrl } from "./sync-come-va.ts";
 import { parseWorkbook, type SheetRows, type Workbook } from "./sync-wealth.ts";
@@ -50,6 +55,20 @@ export const CASES = [
   { id: "family", code: "CPL_CH2_AW100" }
 ] as const satisfies readonly { readonly id: EuroJourneyCaseId; readonly code: string }[];
 
+// Le voci della spesa pubblica che la pagina legge, con il codice COFOG di Eurostat.
+const SPENDING_CODES = {
+  total: "TOTAL",
+  oldAge: "GF1002",
+  survivors: "GF1003",
+  socialProtection: "GF10",
+  health: "GF07",
+  economy: "GF04",
+  education: "GF09",
+  debt: "GF0107"
+} as const satisfies Readonly<Record<Exclude<keyof EuroJourneySpending, "year">, string>>;
+
+const EU27 = "EU27_2020";
+
 // Le serie Eurostat: la chiave SDMX fissa tutte le dimensioni tranne il tempo.
 export const SOURCE_DATASETS = [
   { id: "earnings", code: "earn_nt_net", key: `A.EUR.TOTAL+GRS+SOC+TAX+FAM+NET.${CASES.map(item => item.code).join("+")}.IT` },
@@ -58,6 +77,8 @@ export const SOURCE_DATASETS = [
   { id: "taxWedge", code: "earn_nt_taxwedge", key: "A.RT.IT" },
   { id: "taxes", code: "gov_10a_taxag", key: "A.MIO_EUR.S13.D211+D214A.IT" },
   { id: "consumption", code: "nama_10_gdp", key: "A.CP_MEUR.P31_S14.IT" },
+  { id: "spending", code: "gov_10a_exp", key: `A.MIO_EUR.S13.${Object.values(SPENDING_CODES).join("+")}.TE.IT` },
+  { id: "countries", code: "earn_nt_net", key: `A.EUR.TOTAL+NET.P1_NCH_AW100.${[...COUNTRIES, EU27].join("+")}` },
   { id: "bondYield", code: "irt_lt_mcby_a", key: "A.MCBY.IT" }
 ] as const;
 
@@ -374,6 +395,51 @@ export function buildConsumption(taxes: readonly SdmxRecord[], spending: readonl
     .sort((left, right) => left.year - right.year);
 }
 
+// La spesa pubblica per funzione, nell'ultimo anno che ha tutte le voci: una voce mancante non diventa zero.
+export function buildSpending(records: readonly SdmxRecord[]): EuroJourneySpending {
+  const byYear = new Map<number, Map<string, number>>();
+  for (const record of records) {
+    const value = numberOf(record);
+    if (cell(record, "geo") !== "IT" || cell(record, "sector") !== "S13" || cell(record, "na_item") !== "TE" || value === null) continue;
+    const year = yearOf(record);
+    byYear.set(year, (byYear.get(year) ?? new Map<string, number>()).set(cell(record, "cofog99"), value));
+  }
+  const complete = [...byYear].filter(([, row]) => Object.values(SPENDING_CODES).every(code => row.has(code))).sort(([left], [right]) => right - left)[0];
+  if (complete === undefined) throw new ScriptError("Nessun anno completo della spesa pubblica per funzione");
+  const [year, row] = complete;
+  const pick = (code: string): number => {
+    const value = row.get(code);
+    if (value === undefined) throw new ScriptError(`Voce ${code} mancante nel ${year}`);
+    return value;
+  };
+  return {
+    year,
+    total: pick(SPENDING_CODES.total),
+    oldAge: pick(SPENDING_CODES.oldAge),
+    survivors: pick(SPENDING_CODES.survivors),
+    socialProtection: pick(SPENDING_CODES.socialProtection),
+    health: pick(SPENDING_CODES.health),
+    economy: pick(SPENDING_CODES.economy),
+    education: pick(SPENDING_CODES.education),
+    debt: pick(SPENDING_CODES.debt)
+  };
+}
+
+// Il single medio nei 27 paesi e nell'UE, nell'anno della pagina: se ne manca uno la sincronizzazione si
+// ferma, perché la classifica dice «su 27».
+export function buildCountries(records: readonly SdmxRecord[], year: number): EuroJourneyCountries {
+  const country = (geo: string): EuroJourneyCountry => {
+    const pick = (item: "TOTAL" | "NET"): number => {
+      const record = records.find(row => cell(row, "geo") === geo && cell(row, "estruct") === item && yearOf(row) === year);
+      const value = record === undefined ? null : numberOf(record);
+      if (value === null) throw new ScriptError(`Stipendio medio ${item} mancante per ${geo} nel ${year}`);
+      return value;
+    };
+    return { geo, labourCost: pick("TOTAL"), net: pick("NET") };
+  };
+  return { year, eu: country(EU27), rows: COUNTRIES.map(country) };
+}
+
 export function buildYields(records: readonly SdmxRecord[]): EuroJourneyYield[] {
   return records
     .flatMap((record): EuroJourneyYield[] => {
@@ -530,6 +596,8 @@ export function buildSnapshot({ csvByDataset, fuelWeeks, oilBulletinFile, retrie
     taxWedge: readSdmxTable(csvByDataset.taxWedge),
     taxes: readSdmxTable(csvByDataset.taxes),
     consumption: readSdmxTable(csvByDataset.consumption),
+    spending: readSdmxTable(csvByDataset.spending),
+    countries: readSdmxTable(csvByDataset.countries),
     bondYield: readSdmxTable(csvByDataset.bondYield)
   } as const satisfies Record<DatasetId, readonly SdmxRecord[]>;
   const allCases = CASES.map(spec => buildCase(tables.earnings, spec));
@@ -564,6 +632,8 @@ export function buildSnapshot({ csvByDataset, fuelWeeks, oilBulletinFile, retrie
     coverage: { startYear: START_YEAR, latestYear, breakYears },
     cases,
     consumption,
+    spending: buildSpending(tables.spending),
+    countries: buildCountries(tables.countries, latestYear),
     fuel,
     bondYields: buildYields(tables.bondYield),
     rates: RATES
@@ -667,6 +737,26 @@ export function validateSnapshot(snapshot: EuroJourneySnapshot, publishedWedge: 
     if (!(row.vat > 0 && row.excise > 0 && row.householdSpending > 0) || share < 0.08 || share > 0.3)
       fail(`Consumi non plausibili nel ${row.year}: quota ${share.toFixed(3)}`);
   }
+  // Le voci della spesa stanno dentro il totale, e le pensioni dentro la protezione sociale.
+  const { spending, countries } = snapshot;
+  const parts = [spending.socialProtection, spending.health, spending.economy, spending.education, spending.debt];
+  if (
+    spending.year < 2024 ||
+    ![...parts, spending.oldAge, spending.survivors].every(value => value > 0) ||
+    parts.reduce((sum, value) => sum + value, 0) >= spending.total ||
+    spending.oldAge + spending.survivors >= spending.socialProtection
+  )
+    fail(`Spesa pubblica per funzione non valida nel ${spending.year}`);
+  if (countries.year !== coverage.latestYear || countries.eu.geo !== EU27 || JSON.stringify(countries.rows.map(row => row.geo)) !== JSON.stringify(COUNTRIES))
+    fail("Elenco dei paesi non valido");
+  for (const row of [countries.eu, ...countries.rows]) {
+    const share = row.net / row.labourCost;
+    if (!(row.labourCost > 0) || !(share > 0.3 && share < 0.95)) fail(`Stipendio netto non plausibile per ${row.geo}: ${share.toFixed(3)}`);
+  }
+  // L'Italia della classifica è il caso della pagina: stessa fonte, stesso anno, stessi importi.
+  const italy = countries.rows.find(row => row.geo === "IT");
+  const own = snapshot.cases.find(item => item.id === "average")?.years.find(row => row.year === countries.year);
+  if (italy === undefined || italy.labourCost !== own?.labourCost || italy.net !== own.net) fail("L'Italia della classifica non è il caso della pagina");
   const fuelYears = snapshot.fuel.years;
   const firstFuel = fuelYears[0]?.year ?? 0;
   const lastFuel = fuelYears.at(-1)?.year ?? 0;
@@ -733,15 +823,23 @@ export async function syncEuroJourney({ output = OUTPUT, fetchImpl = fetch }: Sy
   const fileUrl = findHistoryFileUrl(page);
   console.log(`Bollettino petrolifero: ${fileUrl.href}`);
   const buffer = Buffer.from(await (await fetchChecked(fileUrl, officialEnergyUrl, fetchImpl)).arrayBuffer());
-  const { earnings, taxWedge, taxes, consumption, bondYield } = csvByDataset;
-  if (earnings === undefined || taxWedge === undefined || taxes === undefined || consumption === undefined || bondYield === undefined)
+  const { earnings, taxWedge, taxes, consumption, spending, countries, bondYield } = csvByDataset;
+  if (
+    earnings === undefined ||
+    taxWedge === undefined ||
+    taxes === undefined ||
+    consumption === undefined ||
+    spending === undefined ||
+    countries === undefined ||
+    bondYield === undefined
+  )
     throw new ScriptError("CSV Eurostat mancante");
   const { kept, dropped } = plausibleWeeks(readFuelWeeks(parseWorkbook(buffer)));
   // Le settimane scartate si dicono, con i loro prezzi: se un giorno fossero molte, il file è cambiato.
   for (const week of dropped)
     console.log(`Bollettino petrolifero: settimana del ${week.date} scartata (${week.petrol.withTaxes} con tasse, ${week.petrol.withoutTaxes} senza)`);
   const snapshot = buildSnapshot({
-    csvByDataset: { earnings, taxWedge, taxes, consumption, bondYield },
+    csvByDataset: { earnings, taxWedge, taxes, consumption, spending, countries, bondYield },
     fuelWeeks: kept,
     oilBulletinFile: fileUrl.href
   });
