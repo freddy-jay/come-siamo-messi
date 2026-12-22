@@ -76,8 +76,6 @@ export const EN: Readonly<Record<string, string>> = {
   "La quota di persone tra 15 e 64 anni al lavoro in Italia nel trimestre {0}.": "Share of people aged 15 to 64 who worked in Italy from {0}.",
   "Così è cambiato quanto produce l’Italia dal {0} al {1}, tolti gli aumenti dei prezzi.":
     "This is how much Italy’s total output changed from {0} to {1}, adjusted for inflation.",
-  "Ogni 100\u00a0€ prodotti in Italia nel {0}. È il dato dell’intero paese, non quanto paga ciascuno.":
-    "For every €100 of output in Italy in {0}. This figure covers the whole country, not individual tax bills.",
   "È la spesa pubblica ogni 100\u00a0€ prodotti in Italia nel {0}, contro {1} nell’Unione europea.":
     "Public spending per €100 of output in Italy in {0}, compared with {1} in the European Union.",
   "Il dato UE può ancora cambiare": "The EU figure may still change",
@@ -1078,7 +1076,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Il grafico non è disponibile: i valori sono nella tabella dei dettagli.": "The chart is not available: the values are in the details table.",
   "{0}: Italia {1}": "{0}: Italy {1}",
   "Alla pari con l’Italia: {0}.": "Level with Italy: {0}.",
-  "Il periodo è troppo breve per un confronto fra due anni.": "The period is too short for a comparison between two years.",
 
   "Pressione fiscale, % del PIL (Eurostat); la differenza, Italia meno UE-27 in punti, è un calcolo del portale. Dall’anno più recente; «n.d.»: dato non ancora pubblicato.":
     "Tax burden, % of GDP (Eurostat); the gap, Italy minus EU-27 in points, is a portal calculation. From the latest year; «n/a»: value not yet published.",
@@ -1528,19 +1525,33 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} in Italia tasse e contributi erano {1}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) {2}\u00a0euro.":
     "In {0} taxes and contributions in Italy were {1}\u00a0euros per 100\u00a0euros the country produces in a year (its GDP). In the European Union (EU), {2}\u00a0euros.",
   "Anni in cui l’Italia era sotto l’UE, dal {0} al {1}": "Years in which Italy was below the EU, from {0} to {1}",
-  "Governo {0}, in carica: dal {1} al {2}": "{0} government, in office: from {1} to {2}",
-  "Governo {0}, in carica": "{0} government, in office",
   "+{0}\u00a0€": "+€{0}",
   "nessun cambio": "no change",
   "Per Eurostat il dato può ancora cambiare (provvisorio, «p»): {0}.": "According to Eurostat the figure may still change (provisional, «p»): {0}.",
   "{0} in più dell’UE": "{0} more than the EU",
+  "Contributi, imposte sui redditi delle persone e delle società, IVA e totale in % del PIL, Italia e UE-27":
+    "Contributions, taxes on personal and company income, VAT and the total as % of GDP, Italy and the EU-27",
+  "Ogni 100\u00a0€ prodotti in Italia nel {0} (il PIL). È il dato del paese, non quanto paga ciascuno.":
+    "For every €100 of output in Italy in {0} (its GDP). This figure covers the whole country, not individual tax bills.",
+  "Contributi sociali, come quelli per la pensione": "Social contributions, such as those for pensions",
+  "Tasse sul reddito delle persone, come l’IRPEF": "Taxes on personal income",
+  "IVA sugli acquisti": "VAT on purchases",
+  "Tasse sugli utili delle società": "Taxes on company profits",
+  "Tutto il resto, come tasse su carburanti e immobili": "Everything else, such as fuel and property taxes",
+  "Anni in cui era sotto l’UE: {0} su {1}.": "Years in which it was below the EU: {0} out of {1}.",
+  "In tutti questi anni è sopra l’UE.": "In all these years it is above the EU.",
+  "Dal {0} è sempre sopra l’UE.": "Since {0} it has always been above the EU.",
+  "Italia, dal {0} al {1}": "Italy, from {0} to {1}",
+  "Di che cosa sono fatti i {0}?": "What makes up the {0}?",
+  "La voce più grande, Italia {0}: {1}": "The largest item, Italy {0}: {1}",
+  "Tasse e contributi per voce nel {0}, % del PIL (Eurostat). «Tutto il resto» e le differenze in punti sono calcoli del portale.":
+    "Taxes and contributions by item in {0}, % of GDP (Eurostat). «Everything else» and the differences in points are portal calculations.",
   "{0} in meno dell’UE": "{0} less than the EU",
   "Italia e UE, dal {0} al {1}": "Italy and the EU, from {0} to {1}",
   "Sempre sopra l’UE": "Always above the EU",
   "Sopra l’UE dal {0}": "Above the EU since {0}",
   "Dal {0} al {1} era sotto in {2} anni su {3}.": "From {0} to {1} it was below in {2} years out of {3}.",
   "{0}º su {1}": "No.\u00a0{0} of {1}",
-  "Italia, {0}: tasse sugli utili delle società ogni 100\u00a0euro prodotti": "Italy, {0}: taxes on company profits per 100\u00a0euros produced",
   "Posto dell’Italia fra i {0} paesi dell’UE, {1}": "Italy’s place among the {0} EU countries, {1}",
   "Dal {0} al {1} era sotto in 1\u00a0anno su {2}.": "From {0} to {1} it was below in 1\u00a0year out of {2}.",
   "Dal {0} al {1} quello che l’Italia produce in un anno (il PIL) è cresciuto {2}{3}, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) {4}{5}.":
@@ -1925,10 +1936,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} in più delle spese": "{0} more than spending",
   "{0} in meno delle spese": "{0} less than spending",
   "Euro per abitante, {0}: la stessa scala per tutti i territori": "Euros per resident, {0}: the same scale for every territory",
-  "Scala nuova, da 0 a {0}\u00a0\u20ac. Sono una parte dei {1}\u00a0\u20ac di tasse e contributi della prima domanda.":
-    "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the {1}\u00a0\u20ac of taxes and contributions in the first question.",
-  "Scala nuova, da 0 a {0}\u00a0\u20ac. Sono una parte delle tasse e dei contributi della prima domanda.":
-    "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the taxes and contributions in the first question.",
   "Tasso di occupazione nel trimestre {0}. Il confronto con l’UE ({1}), i dati per donne e uomini e la serie dal {2}. Fonte Eurostat.":
     "Employment in {0}. Compare Italy with the EU ({1}), check rates for women and men and see the trend since {2}. Eurostat data.",
   Risparmi: "Savings",

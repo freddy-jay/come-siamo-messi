@@ -67,6 +67,8 @@ import {
   isIncomeSnapshot,
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
+  isTaxItemsSnapshot,
+  type TaxItemsSnapshot,
   isWagesSnapshot,
   isInequalitySnapshot,
   isInflationSnapshot,
@@ -94,6 +96,7 @@ import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/hom
 import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthHeadFigures, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
+import { taxItemTexts, taxItemWidths } from "../src/site/tax-items-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { italyTexts, italyWidths, type ItalyData } from "../src/site/italy-model.ts";
@@ -152,6 +155,13 @@ function debtLeads(
 // src/site/tax-burden-model.ts, che usa anche il browser. Le chiavi si leggono in italiano.
 function comeVaLeads(read: (t: Translate, locale: string, data: ComeVaSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
   const data = (): ComeVaSnapshot => snapshot("come-va.json", isComeVaSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
+// La composizione di tasse e contributi (/pressione-fiscale), da tax-items.json.
+function taxItemLeads(read: (t: Translate, locale: string, data: TaxItemsSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
+  const data = (): TaxItemsSnapshot => snapshot("tax-items.json", isTaxItemsSnapshot);
   const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
@@ -358,6 +368,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /pressione-fiscale sul modello A2, come /crescita: frasi, cifre e schede dei governi da
   // src/site/tax-burden-model.ts.
   ...comeVaLeads(taxBurdenTexts),
+  ...taxItemLeads(taxItemTexts),
   // /pensioni sul modello A2, come /disuguaglianza: frasi, cifre e righe da src/site/pensions-model.ts.
   ...pensionsLeads(pensionsTexts),
   ...debtLeads(debtTexts),
@@ -414,6 +425,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => growthWidths(data)),
   ...comeVaLeads((_t, _locale, data) => labourWidths(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data)),
+  ...taxItemLeads((_t, _locale, data) => taxItemWidths(data)),
   ...europeLeads((_t, _locale, data) => europePageWidths(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityWidths(data)),
   ...abroadLeads((_t, _locale, data) => abroadWidths(data)),

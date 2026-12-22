@@ -37,6 +37,7 @@ import type {
   PopulationGridSnapshot,
   SavingsDebtSnapshot,
   StateAccountSnapshot,
+  TaxItemsSnapshot,
   TerritorialAccountsSnapshot,
   Translate,
   PublicSpendingSnapshot,
@@ -67,6 +68,7 @@ export interface SourceSnapshots {
   readonly "savings-debt.json": SavingsDebtSnapshot;
   readonly "wages.json": WagesSnapshot;
   readonly "public-spending.json": PublicSpendingSnapshot;
+  readonly "tax-items.json": TaxItemsSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
@@ -249,6 +251,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
     case "savings-debt.json":
     case "wages.json":
     case "public-spending.json":
+    case "tax-items.json":
     case "europe.json":
     case "europe-debt.json":
       return eurostat(data[file].source.datasets);
@@ -563,6 +566,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "come-va.json",
         keys: ["corporateTaxes"],
         about: t => t`Imposte sui redditi delle società in % del PIL: Italia, Germania, Francia, Spagna, UE-27`
+      },
+      {
+        file: "tax-items.json",
+        keys: ["total", "contributions", "personal", "vat", "corporate"],
+        about: t => t`Contributi, imposte sui redditi delle persone e delle società, IVA e totale in % del PIL, Italia e UE-27`
       },
       { file: "come-va.json", keys: ["governments"], about: t => t`Inizio e fine di ogni governo, per i periodi dei governi` }
     ]
@@ -894,6 +902,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "savings-debt.json":
     case "wages.json":
     case "public-spending.json":
+    case "tax-items.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");

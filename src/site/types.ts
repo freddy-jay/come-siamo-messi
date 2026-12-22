@@ -2559,3 +2559,46 @@ export function isPublicSpendingSnapshot(value: unknown): value is PublicSpendin
     return pair !== undefined && hasRecordArrays(pair, ["italy", "eu27"]);
   });
 }
+
+// ---------------------------------------------------------------------------
+// public/data/tax-items.json — tasse e contributi per voce, Italia e UE-27, in % del PIL (Eurostat
+// gov_10a_taxag, S13), scripts/sync-tax-items.ts
+// ---------------------------------------------------------------------------
+
+export const TAX_ITEM_KEYS = ["total", "contributions", "personal", "vat", "corporate"] as const;
+export type TaxItemKey = (typeof TAX_ITEM_KEYS)[number];
+
+export interface TaxItemPoint {
+  readonly year: number;
+  readonly value: number;
+  // Il flag della fonte (p = provvisorio), "" se non c'è.
+  readonly flag: string;
+}
+
+export interface TaxItemPair {
+  readonly italy: readonly TaxItemPoint[];
+  readonly eu27: readonly TaxItemPoint[];
+}
+
+export interface TaxItemsSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: string; readonly code: string; readonly label: string; readonly apiUrl: string; readonly updated: string }[];
+  };
+  readonly items: Readonly<Record<TaxItemKey, TaxItemPair>>;
+}
+
+export function isTaxItemsSnapshot(value: unknown): value is TaxItemsSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const items = recordAt(value, "items");
+  return (
+    items !== undefined &&
+    TAX_ITEM_KEYS.every(key => {
+      const pair = recordAt(items, key);
+      return pair !== undefined && hasRecordArrays(pair, ["italy", "eu27"]);
+    })
+  );
+}

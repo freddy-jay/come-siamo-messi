@@ -16,7 +16,7 @@ import {
   lastCommon,
   lastObservedUntil,
   levelFigures,
-  historyGaps,
+  historyColumns,
   taxBurdenClasses,
   taxBurdenTexts,
   taxBurdenWidths,
@@ -103,7 +103,7 @@ void test("Domanda 1: Italia e UE-27 sull'ultimo anno che hanno tutte e due", as
   assert.equal(texts["tax-level-scale-high"], `${String(gdpLimit([level.italy, level.eu]))}\u00a0€`);
 });
 
-void test("Domanda 2: gli anni sotto l'UE-27 si contano sui soli anni con tutti e due i dati, senza interpolare", async () => {
+void test("Domanda 3: gli anni sotto l'UE-27 si contano sui soli anni con tutti e due i dati, senza interpolare", async () => {
   const data = await snapshot();
   const history = must(historyFigures(data), "storia");
   const italy = series(data, ITALY);
@@ -122,23 +122,25 @@ void test("Domanda 2: gli anni sotto l'UE-27 si contano sui soli anni con tutti 
   for (const index of history.italyOnly) assert.ok(italy[index] != null && eu[index] == null);
   const fake: ComeVaSnapshot = { ...data, taxes: { years: ["2000", "2001", "2002"], series: { IT: [40, 41, 42], EU27_2020: [40, 42, null] } } };
   const small = must(historyFigures(fake), "storia finta");
-  // Le colonne anno per anno: Italia meno UE sui soli anni con tutti e due i dati, dal primo all'ultimo;
-  // l'anno con il solo dato italiano non ha colonna e non diventa uno zero.
-  assert.deepEqual(historyGaps(fake), [
-    { year: "2000", gap: 0 },
-    { year: "2001", gap: -1 }
-  ]);
-  const gaps = historyGaps(data);
-  assert.equal(gaps.filter(item => item.gap !== null).length, both, "una colonna per ogni anno con tutti e due i dati");
-  assert.equal(gaps.filter(item => item.gap !== null && item.gap < 0).length <= below, true, "sotto lo zero solo anni in cui l'Italia è sotto");
   const texts = must(taxBurdenTexts(italian, "it-IT", data), "scritte");
-  const lastGap = must(must(gaps.at(-1), "ultimo anno").gap, "ultima distanza");
-  const size = `${Math.abs(lastGap).toFixed(1).replace(".", ",")}\u00a0€`;
-  const lastYear = must(gaps.at(-1), "ultimo anno").year;
-  assert.equal(
-    texts["tax-history-last-gap"],
-    `${lastYear}: ${lastGap === 0 ? "come l’UE" : lastGap > 0 ? `${size} in più dell’UE` : `${size} in meno dell’UE`}`,
-    "il capo dice il suo anno"
+  // Le colonne: l'ultimo anno comune e, all'indietro, uno ogni dieci, con i due valori pubblicati e le loro cifre.
+  const year = (index: number): string => data.taxes.years[index] ?? "";
+  const one = (value: number): string => value.toFixed(1).replace(".", ",");
+  const expected = data.taxes.years.flatMap((tick, index) => {
+    const a = italy[index];
+    const b = eu[index];
+    return a == null || b == null || (Number(year(history.last)) - Number(tick)) % 10 !== 0 ? [] : [{ tick, italy: a, eu: b }];
+  });
+  const groups = historyColumns(italian, "it-IT", data);
+  assert.deepEqual(
+    groups.map(group => [group.tick, ...group.columns.flatMap(column => [column.value, column.tone, column.figure])]),
+    expected.map(item => [item.tick, item.italy, "answer", one(item.italy), item.eu, "rest", one(item.eu)])
+  );
+  assert.equal(groups.at(-1)?.tick, year(history.last), "l'ultimo anno comune c'è sempre");
+  assert.deepEqual(
+    historyColumns(italian, "it-IT", fake).map(group => group.tick),
+    ["2001"],
+    "l'anno con il solo dato italiano non ha coppia"
   );
   assert.deepEqual([small.total, small.below, small.last, small.italyOnly], [2, 1, 1, [2]], "alla pari non è sotto, l'anno senza UE-27 non conta");
   assert.equal(small.aboveSince, null, "nell'ultimo anno comune l'Italia è sotto: nessun «sempre sopra»");
@@ -154,18 +156,23 @@ void test("Domanda 2: gli anni sotto l'UE-27 si contano sui soli anni con tutti 
   }
   const level: ComeVaSnapshot = { ...data, taxes: { years: ["2000", "2001", "2002"], series: { IT: [41, 42, 43], EU27_2020: [40, 42, 42] } } };
   assert.equal(must(historyFigures(level), "alla pari").aboveSince, 2, "alla pari non è sopra");
-  // La risposta: «Sopra l’UE dal …» con, prima, in quanti anni era sotto; «Sempre sopra» se lo è in
-  // ogni anno; il solo conto degli anni sotto se nell'ultimo anno comune non è sopra.
-  const year = (index: number): string => data.taxes.years[index] ?? "";
-  if (since !== null && since > history.first) {
-    const before = data.taxes.years.map((_, index) => index).filter(index => index < since && italy[index] != null && eu[index] != null);
-    assert.equal(texts["tax-history-value"], `Sopra l’UE dal ${year(since)}`);
-    assert.equal(
-      texts["tax-history-note"],
-      `Dal ${year(history.first)} al ${year(must(before.at(-1), "ultimo anno prima"))} era sotto in ${String(history.below)} anni su ${String(before.length)}.`
-    );
-    assert.ok(history.below <= before.length, "gli anni sotto stanno tutti prima");
-  }
+  // La risposta: il livello italiano nel primo e nell'ultimo anno, con l'Italia accanto all'UE nella nota.
+  const firstDrawn = must(expected[0], "prima coppia");
+  assert.equal(texts["tax-history-label"], `Italia, dal ${firstDrawn.tick} al ${year(history.last)}`);
+  assert.equal(texts["tax-history-value"], `Da ${one(firstDrawn.italy)} a ${one(must(italy[history.last], "ultimo"))}\u00a0€`);
+  // Con un anno in più le colonne si spostano, e la cifra grande con loro.
+  const longer: ComeVaSnapshot = {
+    ...data,
+    taxes: {
+      years: [...data.taxes.years, String(Number(must(data.taxes.years.at(-1), "ultimo anno")) + 1)],
+      series: Object.fromEntries(Object.entries(data.taxes.series).map(([geo, values]) => [geo, [...values, 41]]))
+    }
+  };
+  const next = must(taxBurdenTexts(italian, "it-IT", longer), "scritte con un anno in più");
+  const nextFirst = must(historyColumns(italian, "it-IT", longer)[0], "prima coppia");
+  assert.ok(must(next["tax-history-label"], "etichetta").startsWith(`Italia, dal ${nextFirst.tick} al `));
+  assert.ok(must(next["tax-history-value"], "cifra").startsWith(`Da ${must(nextFirst.columns[0], "Italia").figure} a `));
+  if (since !== null && since > history.first) assert.equal(texts["tax-history-note"], `Dal ${year(since)} è sempre sopra l’UE.`);
   const fakeTexts = (it: readonly number[], union: readonly (number | null)[]): Readonly<Record<string, string>> =>
     must(
       taxBurdenTexts(italian, "it-IT", {
@@ -174,14 +181,12 @@ void test("Domanda 2: gli anni sotto l'UE-27 si contano sui soli anni con tutti 
       }),
       "scritte finte"
     );
-  assert.equal(fakeTexts([41, 42, 43], [40, 41, 42])["tax-history-value"], "Sempre sopra l’UE");
-  const lower = fakeTexts([41, 42, 41], [40, 41, 42]);
-  assert.deepEqual([lower["tax-history-value"], lower["tax-history-note"]], ["1 su 3", ""], "nell'ultimo anno sotto: resta il conto degli anni");
-  const late = fakeTexts([39, 42, 43], [40, 42, 42]);
-  assert.deepEqual([late["tax-history-value"], late["tax-history-note"]], ["Sopra l’UE dal 2002", "Dal 2000 al 2001 era sotto in 1\u00a0anno su 2."]);
+  assert.equal(fakeTexts([41, 42, 43], [40, 41, 42])["tax-history-note"], "In tutti questi anni è sopra l’UE.");
+  assert.equal(fakeTexts([41, 42, 41], [40, 41, 42])["tax-history-note"], "Anni in cui era sotto l’UE: 1 su 3.", "nell'ultimo anno sotto: il conto degli anni");
+  assert.equal(fakeTexts([39, 42, 43], [40, 42, 42])["tax-history-note"], "Dal 2002 è sempre sopra l’UE.");
 });
 
-void test("Domanda 3: tutti i paesi nello stesso anno, l'UE-27 fuori classifica, una colonna per paese con l'Italia colorata", async () => {
+void test("Domanda 2: tutti i paesi nello stesso anno, l'UE-27 fuori classifica, una colonna per paese con l'Italia colorata", async () => {
   const data = await snapshot();
   const ranking = must(countryRanking(data), "classifica");
   assert.equal(ranking.rows.length, 27);
@@ -219,7 +224,7 @@ void test("Domanda 3: tutti i paesi nello stesso anno, l'UE-27 fuori classifica,
   assert.equal(tables.history.rows.length, data.taxes.years.length, "la tabella della storia ha tutti gli anni");
 });
 
-void test("Domanda 4: dodici periodi in ordine di tempo, anni non successivi alle date, durata distinta, ultimo parziale", async () => {
+void test("Domanda 3, dettagli: dodici periodi in ordine di tempo, anni non successivi alle date, durata distinta, ultimo parziale", async () => {
   const data = await snapshot();
   const changes = governmentChanges(data);
   assert.equal(changes.length, data.governments.length);
@@ -244,20 +249,17 @@ void test("Domanda 4: dodici periodi in ordine di tempo, anni non successivi all
     const key = `tax-gov-${String(index + 1)}`;
     assert.equal(texts[`${key}-name`], item.government.name);
     if (item.change === null) return;
-    assert.equal(texts[`${key}-years`], `${data.taxes.years[item.from] ?? ""}-${data.taxes.years[item.to] ?? ""}`);
+    assert.equal(texts[`${key}-years`], `${data.taxes.years[item.from] ?? ""}-${data.taxes.years[item.to] ?? ""}`, "ogni riga ha i due anni");
     const figure = `${Math.abs(item.change).toFixed(1).replace(".", ",")}\u00a0€`;
     assert.equal(texts[`${key}-value`], item.change === 0 ? "nessun cambio" : `${item.change > 0 ? "+" : "−"}${figure}`);
   });
-  assert.match(must(texts["tax-gov-label"], "governo in carica"), new RegExp(`^Governo ${current.government.name}, in carica`));
-  if (current.start !== null && current.end !== null)
-    assert.equal(texts["tax-gov-value"], `Da ${current.start.toFixed(1).replace(".", ",")} a ${current.end.toFixed(1).replace(".", ",")}\u00a0€`);
   const classes = must(taxBurdenClasses(data), "classi");
   changes.forEach((item, index) => {
     assert.equal(classes[`tax-gov-${String(index + 1)}-row`], item.change === null ? "gap-row is-missing-row" : "gap-row");
   });
 });
 
-void test("Domanda 5: le imposte societarie nello stesso anno per i cinque, Italia e UE nel disegno, i flag provvisori detti", async () => {
+void test("Domanda 4, dettagli: le imposte societarie nello stesso anno per i cinque paesi, i flag provvisori detti", async () => {
   const data = await snapshot();
   const corporate = must(corporateFigures(data), "imposte societarie");
   const block = data.corporateTaxes;
@@ -273,19 +275,6 @@ void test("Domanda 5: le imposte societarie nello stesso anno per i cinque, Ital
       "nessun anno comune dopo"
     );
   const texts = must(taxBurdenTexts(italian, "it-IT", data), "scritte");
-  assert.equal(texts["tax-corporate-label"], `Italia, ${corporate.year}: tasse sugli utili delle società ogni 100\u00a0euro prodotti`);
-  assert.equal(texts["tax-corporate-value"], `${corporate.italy.toFixed(1).replace(".", ",")}\u00a0€`);
-  assert.equal(texts["tax-corporate-eu-value"], `${corporate.eu.toFixed(1).replace(".", ",")}\u00a0€`);
-  // La scala cambia: la riga sopra le barre lo dice, e dice che queste tasse sono una parte del totale della
-  // prima domanda, con la sua cifra quando l'anno è lo stesso.
-  const level = must(levelFigures(data), "livello");
-  const limit = roundedLimit([corporate.italy, corporate.eu]);
-  assert.match(must(texts["tax-corporate-key"], "scala"), new RegExp(`^Scala nuova, da 0 a ${String(limit)}\u00a0€[.] Sono una parte de`));
-  if (level.year === corporate.year)
-    assert.match(
-      must(texts["tax-corporate-key"], "scala"),
-      new RegExp(`${level.italy.toFixed(1).replace(".", ",")}\u00a0€ di tasse e contributi della prima domanda[.]$`)
-    );
   const provisional = corporate.rows.filter(row => row.flag.includes("p"));
   assert.match(must(texts["tax-corporate-flags"], "flag"), provisional.length ? /^Per Eurostat il dato può ancora cambiare/ : /^$/);
   // Germania, Francia e Spagna restano nella tabella dei dettagli, con il loro flag.
@@ -309,10 +298,9 @@ void test("le frasi non danno cause né classifiche dei governi e dicono che i c
   assert.match(tables.history.caption, /calcolo del portale/);
 });
 
-// La pagina: l'h1 è la domanda del menu, cinque domande numerate in ordine, ognuna con la sua forma (due
-// barre da zero, colonne della differenza anno per anno, colonne dei paesi in ordine, righe attorno allo
-// zero, due barre da zero), nessun riquadro di avvertenza sotto un disegno: i limiti stanno nei dettagli.
-void test("la pagina /pressione-fiscale apre con la risposta e ha le cinque domande in ordine, ognuna con la sua forma", async () => {
+// La pagina: l'h1 è la domanda del menu, quattro domande numerate in ordine, ognuna con la sua forma (due
+// barre da zero, righe dei paesi in ordine, coppie di colonne ogni dieci anni, barre delle voci con la linea dell'UE), nessun riquadro di avvertenza sotto un disegno: i limiti stanno nei dettagli.
+void test("la pagina /pressione-fiscale apre con la risposta e ha le quattro domande in ordine, ognuna con la sua forma", async () => {
   const data = await snapshot();
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   const entry = nav.indexOf('href: "/pressione-fiscale",');
@@ -327,15 +315,22 @@ void test("la pagina /pressione-fiscale apre con la risposta e ha le cinque doma
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: l'h1 è la domanda del menu`);
     assert.match(html, /<b id="pressione-fiscale-intro-answer" data-lead="tax-burden-lead">[^<]*\d[^<]*<\/b>/, `${page}: la risposta già nell'HTML`);
-    assert.equal((main.match(/class="thread-question"/g) ?? []).length, 5, `${page}: cinque domande numerate`);
-    const order = ["pressione-fiscale-intro-answer", "livello", "storia", "paesi", "governi", "imprese"].map(id => html.indexOf(`id="${id}"`));
+    assert.equal((main.match(/class="thread-question"/g) ?? []).length, 4, `${page}: quattro domande numerate`);
+    const order = ["pressione-fiscale-intro-answer", "livello", "paesi", "storia", "governi", "composizione", "imprese"].map(id => html.indexOf(`id="${id}"`));
     assert.ok(!order.includes(-1) && order.every((at, index) => index === 0 || at > (order[index - 1] ?? 0)), `${page}: domande in ordine`);
-    // Le forme: due coppie di barre da zero (domande 1 e 5), le colonne della differenza anno per anno, 27
-    // colonne in ordine con la linea dell'UE, una riga per governo. Nessun grafico ECharts e nessun punto.
-    assert.equal((main.match(/class="scale-bars is-pair[ "]/g) ?? []).length, 2, `${page}: due coppie di barre`);
+    // Le forme: una coppia di barre da zero, 27 righe in ordine con la linea dell'UE, le coppie di
+    // colonne della storia, una riga per governo nei suoi dettagli, cinque voci con la linea dell'UE. Nessun grafico
+    // ECharts e nessun punto.
+    assert.equal((main.match(/class="scale-bars is-pair[ "]/g) ?? []).length, 1, `${page}: una coppia di barre`);
+    assert.equal((main.match(/data-lead-width="tax-item-\d+-it"/g) ?? []).length, 5, `${page}: una barra per voce`);
+    assert.equal((main.match(/data-lead-width="tax-item-\d+-eu"/g) ?? []).length, 5, `${page}: la linea dell'UE su ogni voce`);
     assert.equal((main.match(/class="dot-strip[ "]/g) ?? []).length, 0, `${page}: nessuna striscia a punti`);
     assert.equal((main.match(/class="stage-echart/g) ?? []).length, 0, `${page}: nessun grafico a linee`);
-    assert.equal((main.match(/<div class="rank-columns has-years" id="tax-history-chart" role="img"/g) ?? []).length, 1, `${page}: le colonne anno per anno`);
+    assert.equal(
+      (main.match(/<ol class="column-chart is-pairs" id="tax-history-chart" data-reveal role="img"/g) ?? []).length,
+      1,
+      `${page}: le colonne della storia`
+    );
     assert.equal((main.match(/data-lead-class="tax-rank-row-\d+"/g) ?? []).length, ranking.rows.length, `${page}: una riga per paese`);
     assert.equal((main.match(/data-lead-width="tax-rank-bar-\d+"/g) ?? []).length, ranking.rows.length, `${page}: ogni riga con la sua barra`);
     assert.equal((main.match(/data-lead-width="tax-rank-ref"/g) ?? []).length, 1, `${page}: la linea dell'UE`);
@@ -356,7 +351,7 @@ void test("la pagina /pressione-fiscale apre con la risposta e ha le cinque doma
       lang === "it" ? /Primo vuol dire rapporto più alto, non migliore/ : /First means the highest ratio, not better/,
       `${page}: primo non è migliore`
     );
-    for (const kind of ["history", "countries", "governments", "corporate"])
+    for (const kind of ["history", "countries", "governments", "items", "corporate"])
       assert.match(html, new RegExp(`data-tax-table="${kind}"`), `${page}: la tabella ${kind}`);
     assert.doesNotMatch(html, /data-come-va/, `${page}: la scheda per governo di prima non c'è più`);
     // Le classi seguono lo snapshot: una classe scritta a mano torna quella dello snapshot.
