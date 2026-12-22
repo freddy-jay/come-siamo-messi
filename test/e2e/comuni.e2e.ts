@@ -166,16 +166,20 @@ for (const lang of LANGS) {
       // quasi tutto è ancora da classificare.
       for (const [query, first, piles] of [
         ["Roma (RM)", lang === "it" ? "Tasse locali" : "Local taxes", 6],
-        ["Bolzano/Bozen (BZ)", lang === "it" ? "Regioni e altri enti" : "Regions and other bodies", 5],
-        ["San Sosti (CS)", lang === "it" ? "Da classificare" : "Not yet classified", 6]
+        ["Bolzano/Bozen (BZ)", lang === "it" ? "Regioni e altri enti" : "Regions and other bodies", 6],
+        ["San Sosti (CS)", lang === "it" ? "Da classificare" : "Not yet classified", 7]
       ] as const) {
         await search.fill(query);
         await search.press("Enter");
         await page.locator("#incassi .coin-stack.is-answer .coin-name", { hasText: first }).waitFor();
         assert.match(text(await page.locator('[data-lead="comuni-income-label"]').textContent()), new RegExp(`^${query.replace(/[ /].*/, "")}`));
         const numbers = await read();
-        assert.equal(numbers.length, piles, "la pila dei prestiti solo per chi ne ha presi");
+        assert.equal(numbers.length, piles, "la pila «Da classificare» solo per chi ne ha");
         assert.equal(Math.round(numbers.reduce((sum, value) => sum + value, 0) * 10), 1000);
+        const peers = page.locator("#incassi .coin-stack:not(.is-absent) .coin-peer");
+        // A San Sosti il confronto non c'è: quasi nessun incasso ha una voce.
+        assert.equal(await peers.filter({ visible: true }).count(), query.startsWith("San Sosti") ? 0 : piles);
+        assert.equal(await page.locator("#incassi .coin-peer-bar:visible").count(), query.startsWith("San Sosti") ? 0 : piles);
         assert.equal(Math.max(...numbers.slice(0, -1)), numbers[0]);
         assert.equal(text(await page.locator('[data-lead="comuni-income-value"]').textContent()), text(await values.first().textContent()));
       }

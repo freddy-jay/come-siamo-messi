@@ -458,15 +458,14 @@ export function receipt(t: Translate, choice: ComuneChoice): Receipt | null {
   };
 }
 
-// Che cosa sono la seconda cifra e il segno di ogni riga: la mediana dei comuni della stessa grandezza.
-function receiptKey(t: Translate, w: Words, size: ComuniSize): string {
+// I comuni della stessa grandezza, dentro la riga che spiega «simili»: il confronto è la loro mediana nello scontrino,
+// la loro media negli incassi.
+function sizeGroup(t: Translate, w: Words, size: ComuniSize): string {
   const n = w.integer.format(size.count);
   const from = w.integer.format(size.from);
-  if (size.to === null) return t`«Simili» e il segno sulla barra: il valore di mezzo dei ${n} comuni con ${from} residenti o più`;
+  if (size.to === null) return t`${n} comuni con ${from} residenti o più`;
   const to = w.integer.format(size.to);
-  return size.from === 0
-    ? t`«Simili» e il segno sulla barra: il valore di mezzo dei ${n} comuni con meno di ${to} residenti`
-    : t`«Simili» e il segno sulla barra: il valore di mezzo dei ${n} comuni da ${from} a ${to} residenti`;
+  return size.from === 0 ? t`${n} comuni con meno di ${to} residenti` : t`${n} comuni da ${from} a ${to} residenti`;
 }
 
 function receiptTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: ComuneChoice, example: boolean): Record<string, string> {
@@ -504,7 +503,7 @@ function receiptTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: Comu
     "comuni-receipt-head": t`${bill.name} · ${data.year} · euro per residente`,
     "comuni-line-rest-name": others ? t`Tutte le altre voci insieme` : "",
     "comuni-line-rest-value": others ? w.cents(bill.restPerResident) : "",
-    "comuni-receipt-key": receiptKey(t, w, size),
+    "comuni-receipt-key": t`«Simili» e il segno sulla barra: il valore di mezzo dei ${sizeGroup(t, w, size)}`,
     "comuni-receipt-total": w.cents(bill.totalPerResident),
     "comuni-receipt-total-peer": t`simili ${w.cents(size.median)}`,
     "comuni-receipt-foot": t`In tutto ${w.compact(bill.total)}, ${w.integer.format(bill.residents)} residenti`
@@ -522,7 +521,7 @@ export interface IncomePile {
 }
 
 // Gli incassi di un comune (o dell'Italia) per fonte, dalla più alta; «Tutto il resto» sempre in fondo. Un
-// comune senza prestiti, o senza incassi da classificare, ne ha la riga in tabella ma non la pila.
+// comune senza incassi da classificare ne ha la riga in tabella ma non la pila.
 export function incomePiles(income: readonly number[]): readonly IncomePile[] {
   const total = income.reduce((sum, value) => sum + value, 0);
   const named = INCOME_SOURCES.map((source, index) => ({ source, euros: must(income[index], `incassi, ${source}`) })).sort(
@@ -539,7 +538,7 @@ export function incomePiles(income: readonly number[]): readonly IncomePile[] {
   return named.map(({ source, euros }, index) => ({ source, euros, coins: (euros / total) * 100, printed: must(tenths[index], "quota") / 10 }));
 }
 
-const isAbsent = (pile: IncomePile): boolean => (pile.source === "loans" && pile.euros === 0) || (pile.source === "unclassified" && pile.printed === 0);
+const isAbsent = (pile: IncomePile): boolean => pile.source === "unclassified" && pile.printed === 0;
 
 interface SourceWords {
   readonly name: string;
@@ -589,22 +588,57 @@ function sourceWords(t: Translate, source: IncomeSource): SourceWords {
   }
 }
 
+// Oltre questi euro su 100 ancora da classificare le altre fonti sono più basse del vero: il confronto con i
+// comuni simili direbbe, per esempio, che a San Sosti le tasse locali non arrivano.
+const COMPARABLE_UNCLASSIFIED = 5;
+
+const unclassifiedOf = (income: readonly number[]): number =>
+  must(
+    incomePiles(income).find(pile => pile.source === "unclassified"),
+    "incassi da classificare"
+  ).printed;
+
+// La classe di grandezza con cui si confrontano gli incassi di un comune: null senza i residenti o con troppi
+// incassi da classificare.
+function peerSize(data: ComuniSnapshot, choice: ComuneChoice): ComuniSize | null {
+  if (choice.residents === null || choice.residents <= 0 || unclassifiedOf(choice.items.income) > COMPARABLE_UNCLASSIFIED) return null;
+  return must(data.sizes[sizeIndex(choice.residents)], "classe di grandezza");
+}
+
+function incomeKey(t: Translate, w: Words, choice: ComuneChoice, size: ComuniSize | null): string {
+  if (size !== null) return t`Colonne vuote e «simili»: la media dei ${sizeGroup(t, w, size)}, fra cui ${choice.name}`;
+  const unclassified = unclassifiedOf(choice.items.income);
+  return unclassified > COMPARABLE_UNCLASSIFIED
+    ? t`Con ${w.one.format(unclassified)}\u00a0€ su 100 ancora da classificare, le altre cifre possono essere più basse del vero: niente confronto con i comuni simili`
+    : t`Come si dividono 100 euro incassati`;
+}
+
+// Quanti euro su 100 arrivano da una fonte, in media, nei comuni della stessa grandezza: le cifre stampate fanno
+// 100 come quelle del comune.
+const peerPile = (size: ComuniSize, source: IncomeSource): IncomePile =>
+  must(
+    incomePiles(size.income).find(pile => pile.source === source),
+    `media, ${source}`
+  );
+
 function incomeTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: ComuneChoice, example: boolean): Record<string, string> {
   const drawn = incomePiles(choice.items.income);
   const first = must(drawn[0], "prima fonte");
   const from = sourceWords(t, first.source).from;
+  const size = peerSize(data, choice);
   const unclassified = first.source === "unclassified";
   const texts: Record<string, string> = {
     "comuni-income-label": unclassified
-      ? t`${choice.name} nel ${data.year}: ogni 100 euro incassati, quelli senza ancora una provenienza registrata sono`
+      ? t`${choice.name} nel ${data.year}: soldi ancora senza una provenienza registrata, ogni 100 euro incassati`
       : example
-        ? t`${choice.name}, per esempio, nel ${data.year}: ogni 100 euro incassati, ${from} ne sono arrivati`
-        : t`${choice.name} nel ${data.year}: ogni 100 euro incassati, ${from} ne sono arrivati`,
+        ? t`${choice.name}, per esempio, nel ${data.year}: soldi arrivati ${from} ogni 100 euro incassati`
+        : t`${choice.name} nel ${data.year}: soldi arrivati ${from} ogni 100 euro incassati`,
     "comuni-income-value": t`${w.one.format(first.printed)}\u00a0€`,
-    "comuni-income-key": t`Da chi arrivano 100 euro`
+    "comuni-income-key": incomeKey(t, w, choice, size)
   };
   drawn.forEach((pile, index) => {
     texts[`comuni-income-${String(index + 1)}-value`] = t`${w.one.format(pile.printed)}\u00a0€`;
+    texts[`comuni-income-${String(index + 1)}-peer`] = size === null ? "" : t`simili ${w.one.format(peerPile(size, pile.source).printed)}\u00a0€`;
     texts[`comuni-income-${String(index + 1)}-name`] = sourceWords(t, pile.source).name;
   });
   return texts;
@@ -1112,8 +1146,11 @@ export function comuniHeights(input: ComuniData, view: ComuniView = DEFAULT_VIEW
   piles(t, data).forEach((pile, index) => {
     heights[`comuni-coin-${String(index + 1)}`] = pileHeight(pile.coins);
   });
-  incomePiles((view.items ?? exampleChoice(data)).items.income).forEach((pile, index) => {
+  const choice = view.items ?? exampleChoice(data);
+  const size = peerSize(data, choice);
+  incomePiles(choice.items.income).forEach((pile, index) => {
     heights[`comuni-income-${String(index + 1)}`] = pileHeight(pile.coins);
+    heights[`comuni-income-${String(index + 1)}-peer`] = pileHeight(size === null ? 0 : peerPile(size, pile.source).coins);
   });
   return heights;
 }
@@ -1126,12 +1163,16 @@ export function comuniClasses(input: ComuniData, view: ComuniView = DEFAULT_VIEW
   PILE_TONES.forEach((tone, index) => {
     classes[`comuni-coin-${String(index + 1)}`] = `coin-stack ${tone}`;
   });
-  // Le pile dei prestiti e degli incassi non classificati ci sono solo per chi ne ha.
-  const income = incomePiles((view.items ?? exampleChoice(data)).items.income);
+  // La pila degli incassi non classificati c'è solo per chi ne ha.
+  const choice = view.items ?? exampleChoice(data);
+  const income = incomePiles(choice.items.income);
+  const size = peerSize(data, choice);
   INCOME_TONES.forEach((tone, index) => {
-    classes[`comuni-income-${String(index + 1)}`] = `coin-stack ${tone}${isAbsent(must(income[index], "fonte")) ? " is-absent" : ""}`;
+    const pile = must(income[index], "fonte");
+    classes[`comuni-income-${String(index + 1)}`] = `coin-stack ${tone}${isAbsent(pile) ? " is-absent" : ""}`;
   });
-  classes["comuni-income-piles"] = `coin-stacks is-five${["", " is-six", " is-seven"][income.length - income.filter(isAbsent).length - 5] ?? ""}`;
+  classes["comuni-income-piles"] =
+    `coin-stacks is-five${["", " is-six", " is-seven"][income.length - income.filter(isAbsent).length - 5] ?? ""}${size === null ? "" : " has-peers"}`;
   const t = translator({});
   const bars = pair(t, data, view.chosen ?? exampleChoice(data));
   classes["comuni-pair-strip"] =
@@ -1210,12 +1251,21 @@ export function comuniTables(t: Translate, locale: string, input: ComuniData, vi
 
 function incomeTable(t: Translate, w: Words, data: ComuniSnapshot, choice: ComuneChoice): CardTable {
   const italy = incomePiles(data.income);
+  const size = peerSize(data, choice);
   const residents = choice.residents;
   const total = choice.items.income.reduce((sum, value) => sum + value, 0);
   const perResident = (euros: number): string => (residents !== null && residents > 0 ? w.two.format(euros / residents) : "");
   return {
     caption: t`${choice.name}, ${data.year}: incassi dei titoli 0, 1, 2, 3, 4 e 6 per fonte. Le fonti, gli euro per residente e le quote su 100 sono calcoli del portale.`,
-    head: [t`Fonte`, t`Voci SIOPE`, t`Euro incassati`, t`Euro per residente`, t`Euro su 100`, t`Tutti i comuni, euro su 100`],
+    head: [
+      t`Fonte`,
+      t`Voci SIOPE`,
+      t`Euro incassati`,
+      t`Euro per residente`,
+      t`Euro su 100`,
+      t`Comuni simili (media), euro su 100`,
+      t`Tutti i comuni, euro su 100`
+    ],
     rows: [
       ...incomePiles(choice.items.income).map(pile => {
         const words = sourceWords(t, pile.source);
@@ -1223,9 +1273,25 @@ function incomeTable(t: Translate, w: Words, data: ComuniSnapshot, choice: Comun
           italy.find(item => item.source === pile.source),
           "fonte in Italia"
         );
-        return [words.name, words.official, w.two.format(pile.euros), perResident(pile.euros), w.one.format(pile.printed), w.one.format(national.printed)];
+        return [
+          words.name,
+          words.official,
+          w.two.format(pile.euros),
+          perResident(pile.euros),
+          w.one.format(pile.printed),
+          size === null ? t`n.d.` : w.one.format(peerPile(size, pile.source).printed),
+          w.one.format(national.printed)
+        ];
       }),
-      [t`Totale`, t`Titoli 0, 1, 2, 3, 4 e 6`, w.two.format(total), perResident(total), w.one.format(100), w.one.format(100)]
+      [
+        t`Totale`,
+        t`Titoli 0, 1, 2, 3, 4 e 6`,
+        w.two.format(total),
+        perResident(total),
+        w.one.format(100),
+        size === null ? t`n.d.` : w.one.format(100),
+        w.one.format(100)
+      ]
     ]
   };
 }
@@ -1278,13 +1344,15 @@ export function receiptCsv(t: Translate, data: ComuniSnapshot, choice: ComuneCho
 // Il file degli incassi del comune scelto, per fonte, con il totale.
 export function incomeCsv(t: Translate, data: ComuniSnapshot, choice: ComuneChoice): CsvFile {
   const total = choice.items.income.reduce((sum, value) => sum + value, 0);
-  const row = (name: string, official: string | null, euros: number): readonly (string | number | null)[] => [
+  const size = peerSize(data, choice);
+  const row = (name: string, official: string | null, euros: number, peer: number | null): readonly (string | number | null)[] => [
     choice.name,
     name,
     official,
     euros,
     choice.residents !== null && choice.residents > 0 ? euros / choice.residents : null,
-    (100 * euros) / total
+    (100 * euros) / total,
+    peer
   ];
   return {
     filename: `comune-${choice.istat}-incassi-${String(data.year)}.csv`,
@@ -1294,14 +1362,15 @@ export function incomeCsv(t: Translate, data: ComuniSnapshot, choice: ComuneChoi
       t`voci SIOPE`,
       t`euro incassati ${data.year}`,
       t`euro per residente (calcolo del portale)`,
-      t`euro su 100 (calcolo del portale)`
+      t`euro su 100 (calcolo del portale)`,
+      t`euro su 100, media dei comuni della stessa grandezza (calcolo del portale)`
     ],
     rows: [
       ...incomePiles(choice.items.income).map(pile => {
         const words = sourceWords(t, pile.source);
-        return row(words.name, words.official, pile.euros);
+        return row(words.name, words.official, pile.euros, size === null ? null : peerPile(size, pile.source).coins);
       }),
-      row(t`Totale`, null, total)
+      row(t`Totale`, null, total, null)
     ]
   };
 }

@@ -2143,12 +2143,14 @@ export interface ComuniItems {
 }
 
 // Una classe di grandezza (residenti da from, compreso, a to, escluso; null: senza limite): quanti comuni
-// con pagamenti ha e la mediana dei loro euro per residente.
+// con pagamenti ha, la mediana dei loro euro per residente e, per ogni fonte (INCOME_SOURCES), la media dei
+// loro euro ogni 100 incassati: ogni comune conta uno, e le medie insieme fanno 100.
 export interface ComuniSize {
   readonly from: number;
   readonly to: number | null;
   readonly count: number;
   readonly median: number;
+  readonly income: readonly number[];
 }
 
 // Per codice SIOPE, la mediana degli euro per residente dei comuni di una classe di grandezza, al
@@ -2202,7 +2204,9 @@ export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
   const sizes = value["sizes"];
   if (
     !Array.isArray(sizes) ||
-    !sizes.every(row => isRecord(row) && hasNumbers(row, ["from", "count", "median"]) && (row["to"] === null || typeof row["to"] === "number"))
+    !sizes.every(
+      row => isRecord(row) && hasNumbers(row, ["from", "count", "median"]) && isIncome(row["income"]) && (row["to"] === null || typeof row["to"] === "number")
+    )
   )
     return false;
   if (!hasRecordArrays(value, ["groups", "excluded", "series"]) || !hasRecordArrays(value, ["seriesWithout"])) return false;

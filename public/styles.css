@@ -3034,7 +3034,21 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .coin-stacks.is-seven { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .coin-stack.is-absent { display: none; }
 .coin-stacks.is-five > .coin-stack:not(.is-answer) { --coin-fill: var(--tone, var(--group-other)); }
+/* Il confronto con i comuni simili (.has-peers): la loro cifra sotto quella della pila, e accanto alla pila una
+   colonna vuota alta quanto la loro parte, sulla stessa base e con la stessa scala. Una linea sopra le monete si
+   perdeva fra i bordi delle monete (lettura alla cieca, 22 dicembre 2026). */
+.coin-peer, .coin-peer-bar { display: none; }
+.coin-stacks.has-peers > .coin-stack { grid-row: span 4; }
+.coin-stacks.has-peers .coin-count { margin-bottom: 0; }
+.coin-stacks.has-peers .coin-peer { display: block; margin-bottom: 8px; color: var(--ink-secondary); font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.coin-stacks.has-peers { --peer: 20px; --pile: min(calc(14 * var(--coin)), calc(100% - var(--peer) - 3px)); }
+.coin-stacks.has-peers :is(.coin-pile, .coin-peer-bar) { grid-area: 3 / 1; align-self: end; }
+.coin-stacks.has-peers .coin-pile { width: var(--pile); margin-right: calc(var(--peer) + 3px); }
+.coin-stacks.has-peers .coin-peer-bar { box-sizing: border-box; border: 2px solid var(--ink-secondary); background: var(--surface-soft); }
+.coin-stacks.has-peers .coin-peer-bar { display: block; width: var(--peer); margin-left: calc(var(--pile) + 3px); border-bottom-width: 1px; }
 @media (max-width: 767px) {
+  .coin-stacks.has-peers .coin-peer { font-size: 12px; line-height: 16px; }
+  .coin-stacks.has-peers { --peer: 14px; }
   .coin-stacks.is-five .coin-count { font-size: 14px; }
   .coin-stacks:is(.is-four, .is-five) .coin-name { font-size: 12px; line-height: 16px; }
   .coin-stacks.is-five .coin-name { hyphens: auto; }
@@ -3071,7 +3085,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-split.is-band > b { color: var(--primary); }
 @media (min-width: 768px) {
   .coin-stacks, .coin-stacks.is-four, .coin-stacks.is-five, .coin-stacks.is-six, .coin-stacks.is-seven { --coin: 5px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
-  .coin-stacks.has-who { grid-template-rows: auto auto auto auto; }
+  .coin-stacks:is(.has-who, .has-peers) { grid-template-rows: auto auto auto auto; }
   .coin-name { font-size: 14px; line-height: 20px; }
   .coin-who { --who: 16px; }
 }

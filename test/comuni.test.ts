@@ -7,6 +7,7 @@ import {
   comparableName,
   looseName,
   emptyYear,
+  incomeMeans,
   incomeSource,
   isClosedYear,
   ISTAT_HOST,
@@ -355,7 +356,7 @@ void test("la risposta della quinta domanda è la fonte con un nome più alta, e
   const choice = exampleChoice(input.data);
   const texts = must(comuniTexts(it, "it-IT", input), "testi");
   assert.equal(texts["comuni-income-value"], texts["comuni-income-1-value"]);
-  assert.match(texts["comuni-income-label"] ?? "", /^Roma, per esempio, nel \d{4}: ogni 100 euro incassati, da/);
+  assert.match(texts["comuni-income-label"] ?? "", /^Roma, per esempio, nel \d{4}: soldi arrivati da/);
   const rows = incomeCsv(it, input.data, choice).rows;
   assert.equal(rows.length, INCOME_SOURCES.length + 1);
   assert.equal(total(rows.slice(0, -1).map(row => Number(row[3]))), cents(Number(rows.at(-1)?.[3])));
@@ -379,8 +380,43 @@ void test("gli incassi non ancora classificati si vedono: a San Sosti sono la ri
   const example = exampleChoice(input.data);
   const view = { ...DEFAULT_VIEW, items: { ...example, istat: row[0], name: row[1], items: { ...example.items, income } } };
   const label = must(comuniTexts(it, "it-IT", input, view), "testi")["comuni-income-label"];
-  assert.match(label ?? "", /^San Sosti nel \d{4}: .* senza ancora una provenienza registrata sono$/);
+  assert.match(label ?? "", /^San Sosti nel \d{4}: soldi ancora senza una provenienza registrata/);
   assert.equal(must(comuniClasses(input, view), "classi")["comuni-income-1"], "coin-stack is-answer");
+  // Con tanti incassi senza una voce le altre fonti sono troppo basse: nessun confronto, e la riga dice perché.
+  assert.doesNotMatch(must(comuniClasses(input, view), "classi")["comuni-income-piles"] ?? "", /has-peers/);
+  assert.match(must(comuniTexts(it, "it-IT", input, view), "testi")["comuni-income-key"] ?? "", /ancora da classificare.*niente confronto/);
+});
+
+void test("ogni fonte ha accanto la media delle quote dei comuni della stessa grandezza, e chi non ha residenti non ha confronto", async () => {
+  const input = await data();
+  const residents = new Map(input.list.rows.map(row => [row[0], row[4]]));
+  const groups = input.data.sizes.map((): (readonly number[])[] => []);
+  for (const region of COMUNI_REGIONS)
+    for (const [istat, comune] of Object.entries((await regionItems(region)).comuni)) {
+      const people = residents.get(istat) ?? null;
+      if (people !== null && people > 0) must(groups[sizeIndex(people)], "classe").push(comune.income);
+    }
+  input.data.sizes.forEach((size, index) => {
+    const group = must(groups[index], "classe");
+    assert.equal(group.length, size.count);
+    assert.deepEqual(size.income, incomeMeans(group));
+  });
+  // Ogni comune conta uno, qualunque sia il suo totale.
+  assert.deepEqual(
+    incomeMeans([
+      [100, 0, 0, 0, 0, 0, 0],
+      [8, 2, 0, 0, 0, 0, 0],
+      [600, 0, 400, 0, 0, 0, 0]
+    ]),
+    [80, 6.67, 13.33, 0, 0, 0, 0]
+  );
+  const texts = must(comuniTexts(it, "it-IT", input), "testi");
+  assert.match(texts["comuni-income-key"] ?? "", /^Colonne vuote e «simili»: la media dei 6 comuni con 500\.000 residenti o più, fra cui Roma$/);
+  for (const size of input.data.sizes) assert.equal(Math.round(incomePiles(size.income).reduce((sum, pile) => sum + pile.printed, 0) * 10), 1000);
+  assert.match(texts["comuni-income-1-peer"] ?? "", /^simili \d+,\d\u00a0€$/);
+  const alone = { ...DEFAULT_VIEW, items: { ...exampleChoice(input.data), residents: null } };
+  assert.equal(must(comuniTexts(it, "it-IT", input, alone), "testi")["comuni-income-1-peer"], "");
+  assert.doesNotMatch(must(comuniClasses(input, alone), "classi")["comuni-income-piles"] ?? "", /has-peers/);
 });
 
 void test("sync: un incasso va a chi versa i soldi; anticipazioni e partite di giro restano fuori, quelli da regolarizzare sono a parte", () => {

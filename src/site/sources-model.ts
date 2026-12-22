@@ -724,7 +724,7 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     page: "comuni",
     uses: [
       { file: "comuni.json", keys: ["payments"], about: t => t`Pagamenti dei comuni, titoli 1 e 2, per voce e macroaggregato; dal 2017 per anno` },
-      { file: "comuni.json", keys: ["receipts"], about: t => t`Incassi dei comuni, titoli 1, 2, 3, 4 e 6, divisi dal portale per fonte` },
+      { file: "comuni.json", keys: ["receipts"], about: t => t`Incassi dei comuni, titoli 0, 1, 2, 3, 4 e 6, divisi dal portale per fonte` },
       {
         file: "comuni.json",
         keys: ["residents", "registry"],

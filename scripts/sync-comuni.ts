@@ -473,6 +473,12 @@ const sum = (values: Iterable<number>): number => {
   return total;
 };
 
+// Per ogni fonte, la media degli euro su 100 incassati da ciascun comune, al centesimo. Media e non mediana:
+// le medie di quote fanno 100 come le quote, le mediane no, e i lettori alla cieca sommavano le cifre.
+export function incomeMeans(incomes: readonly (readonly number[])[]): readonly number[] {
+  return INCOME_SOURCES.map((_, index) => Math.round((sum(incomes.map(income => (income[index] ?? 0) / sum(income))) / incomes.length) * 10000) / 100);
+}
+
 // La mediana di un elenco di numeri: con un numero pari di valori, la media dei due di mezzo.
 export function median(values: readonly number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
@@ -593,7 +599,8 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     from,
     to,
     count: own.length,
-    median: median(own.map(row => row[5] / must(row[4], "residenti")))
+    median: median(own.map(row => row[5] / must(row[4], "residenti"))),
+    income: incomeMeans(own.map(row => incomeOf(row[0])))
   }));
   const peerCache = new Map<string, readonly number[]>();
   const peersOf = (code: string): readonly number[] => {
@@ -761,6 +768,12 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
   if (national.seriesWithout.length === 0 && cents(last.core) !== core) fail("La serie senza regioni tolte non finisce con il totale della pagina");
   if (national.series.some(row => !(row.core > 0) || !(row.residents > 0))) fail("Un anno della serie senza pagamenti o senza residenti");
   if (sum(national.sizes.map(size => size.count)) !== list.rows.length) fail("Le classi di grandezza non contano tutti i comuni");
+  if (
+    national.sizes.some(
+      size => size.income.length !== INCOME_SOURCES.length || size.income.some(value => !(value >= 0)) || Math.abs(sum(size.income) - 100) > 0.05
+    )
+  )
+    fail("Le medie degli incassi per fonte non fanno 100");
   const peerRows = [...items.flatMap(region => Object.values(region.peers)), Object.values(national.example.peers)];
   if (peerRows.some(row => row.some(value => !(value >= 0)))) fail("Una mediana fra pari negativa: la pagina non può disegnarla");
   for (const region of items)

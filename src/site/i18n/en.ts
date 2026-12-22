@@ -2287,16 +2287,18 @@ export const EN: Readonly<Record<string, string>> = {
   "da tutto il resto": "from everything else",
   "Interessi, dividendi e rimborsi (3.03, 3.04, 3.05), permessi di costruire, vendite di beni, Unione europea, famiglie e imprese (titoli 2 e 4)":
     "Interest, dividends and refunds (3.03, 3.04, 3.05), building permits, sales of assets, European Union, households and businesses (titles 2 and 4)",
-  "{0}, per esempio, nel {1}: ogni 100 euro incassati, {2} ne sono arrivati": "{0}, for example, in {1}: out of every €100 received, the amount {2} was",
-  "{0} nel {1}: ogni 100 euro incassati, {2} ne sono arrivati": "{0} in {1}: out of every €100 received, the amount {2} was",
-  "Da chi arrivano 100 euro": "Where every €100 comes from",
+  "{0}, per esempio, nel {1}: soldi arrivati {2} ogni 100 euro incassati": "{0}, for example, in {1}: money received {2} out of every €100",
+  "{0} nel {1}: soldi arrivati {2} ogni 100 euro incassati": "{0} in {1}: money received {2} out of every €100",
+  "Con {0}\u00a0€ su 100 ancora da classificare, le altre cifre possono essere più basse del vero: niente confronto con i comuni simili":
+    "With €{0} out of 100 not yet classified, the other figures may be lower than the true ones: no comparison with similar municipalities",
+  "Come si dividono 100 euro incassati": "How every €100 received breaks down",
   "da prestiti": "from loans",
   "Accensione prestiti (titolo 6)": "New loans (title 6)",
   "Da classificare": "Not yet classified",
   "Incassi da regolarizzare (titolo 0): arrivati, ma senza ancora una voce": "Receipts to be settled (title 0): received, but not yet assigned to an item",
   "Titoli 0, 1, 2, 3, 4 e 6": "Titles 0, 1, 2, 3, 4 and 6",
-  "{0} nel {1}: ogni 100 euro incassati, quelli senza ancora una provenienza registrata sono":
-    "{0} in {1}: out of every €100 received, the amount with no source recorded yet was",
+  "{0} nel {1}: soldi ancora senza una provenienza registrata, ogni 100 euro incassati":
+    "{0} in {1}: money with no source recorded yet, out of every €100 received",
   "{0}, {1}: incassi dei titoli 0, 1, 2, 3, 4 e 6 per fonte. Le fonti, gli euro per residente e le quote su 100 sono calcoli del portale.":
     "{0}, {1}: receipts of titles 0, 1, 2, 3, 4 and 6 by source. The sources, euros per resident and shares of 100 are portal calculations.",
   "Voci SIOPE": "SIOPE items",
@@ -2306,7 +2308,8 @@ export const EN: Readonly<Record<string, string>> = {
   "voci SIOPE": "SIOPE items",
   "euro incassati {0}": "euros received {0}",
   "euro su 100 (calcolo del portale)": "euros out of 100 (portal calculation)",
-  "Incassi dei comuni, titoli 1, 2, 3, 4 e 6, divisi dal portale per fonte": "Municipal receipts, titles 1, 2, 3, 4 and 6, grouped by source by the portal",
+  "Incassi dei comuni, titoli 0, 1, 2, 3, 4 e 6, divisi dal portale per fonte":
+    "Municipal receipts, titles 0, 1, 2, 3, 4 and 6, grouped by source by the portal",
   "Comuni italiani, {0}: titoli 1 e 2, per macroaggregato del piano dei conti. Le quote su 100 sono calcoli del portale.":
     "Italian municipalities, {0}: titles 1 and 2, by macro-aggregate of the chart of accounts. Shares of 100 are portal calculations.",
   "Nome ufficiale": "Official name",
@@ -2546,13 +2549,16 @@ export const EN: Readonly<Record<string, string>> = {
   "quanto l’Italia": "the same as Italy",
   "{0} in meno dell’Italia": "{0} less than Italy",
   "{0} in più dell’Italia": "{0} more than Italy",
-  "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni con {1} residenti o più":
-    "“Similar” and the mark on the bar: the middle value of the {0} municipalities with {1} residents or more",
-  "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni con meno di {1} residenti":
-    "“Similar” and the mark on the bar: the middle value of the {0} municipalities with fewer than {1} residents",
-  "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni da {1} a {2} residenti":
-    "“Similar” and the mark on the bar: the middle value of the {0} municipalities with {1} to {2} residents",
+  "«Simili» e il segno sulla barra: il valore di mezzo dei {0}": "“Similar” and the mark on the bar: the middle value of the {0}",
+  "Colonne vuote e «simili»: la media dei {0}, fra cui {1}": "Empty columns and “similar”: the average of the {0}, including {1}",
+  "{0} comuni con {1} residenti o più": "{0} municipalities with {1} residents or more",
+  "{0} comuni con meno di {1} residenti": "{0} municipalities with fewer than {1} residents",
+  "{0} comuni da {1} a {2} residenti": "{0} municipalities with {1} to {2} residents",
+  "Comuni simili (media), euro su 100": "Similar municipalities (average), euros out of 100",
+  "euro su 100, media dei comuni della stessa grandezza (calcolo del portale)":
+    "euros out of 100, average of municipalities of the same size (portal calculation)",
   "simili {0}": "similar {0}",
+  "simili {0}\u00a0€": "similar €{0}",
   "Comune di mezzo (mediana di {0} comuni)": "Middle municipality (median of {0} municipalities)",
   "Comuni simili (mediana)": "Similar municipalities (median)",
   "mediana dei comuni della stessa grandezza (calcolo del portale)": "median of municipalities of the same size (calculated by the portal)"
