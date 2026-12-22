@@ -35,7 +35,7 @@ Un sito che risponde alle domande che chiunque si fa sui soldi pubblici, con i n
 
 | Lo Stato | Dove ti collochi? | E rispetto agli altri? |
 | --- | --- | --- |
-| [Le entrate bastano per le spese?](https://www.comesiamomessi.it/#conti) | [Quanto pesa l’IRPEF sui redditi dichiarati?](https://www.comesiamomessi.it/le-mie-tasse) | [Quali territori versano più di quanto ricevono?](https://www.comesiamomessi.it/regioni) |
+| [Le entrate bastano per le spese?](https://www.comesiamomessi.it/#conti) | [Quanto pesa l’IRPEF sui redditi dichiarati?](https://www.comesiamomessi.it/le-mie-tasse) | [In quali territori le entrate pubbliche superano le spese?](https://www.comesiamomessi.it/regioni) |
 | [Quanto è stato pagato dell’autorizzato?](https://www.comesiamomessi.it/previsto-e-speso) | [Quanto resta nel carrello da 100 euro di costo del lavoro?](https://www.comesiamomessi.it/viaggio-di-un-euro) | [La spesa pubblica italiana è più alta che negli altri paesi UE?](https://www.comesiamomessi.it/europa) |
 | [Quanto debito abbiamo e chi lo possiede?](https://www.comesiamomessi.it/debito-pubblico) | [Come si distribuiscono i redditi dichiarati?](https://www.comesiamomessi.it/redditi) | [Cresciamo quanto gli altri?](https://www.comesiamomessi.it/crescita) |
 | [Quanto pesano le pensioni?](https://www.comesiamomessi.it/pensioni) | [Quanto possiede una famiglia italiana?](https://www.comesiamomessi.it/ricchezza) | [Quanto pesano tasse e contributi sul PIL?](https://www.comesiamomessi.it/pressione-fiscale) |
