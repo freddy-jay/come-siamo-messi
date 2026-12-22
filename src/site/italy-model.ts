@@ -26,13 +26,15 @@ import { moneyFormatters } from "./leads.ts";
 import { weightFigures } from "./pensions-model.ts";
 import { levelFigures as taxLevel } from "./tax-burden-model.ts";
 import { numberFormat } from "./text.ts";
-import type { ComeVaSnapshot, EuropeWireSnapshot, PensionsSnapshot, Translate } from "./types.ts";
+import type { ComeVaSnapshot, EuropeWireSnapshot, PensionsSnapshot, Translate, WagesSnapshot } from "./types.ts";
+import { wageTexts } from "./wages-model.ts";
 
 export interface ItalyData {
   readonly comeVa: ComeVaSnapshot;
   readonly pensions: PensionsSnapshot;
   readonly debt: DebtPageData;
   readonly europe: EuropeWireSnapshot;
+  readonly wages: WagesSnapshot;
 }
 
 // Le sei righe del confronto con l'UE, nell'ordine della pagina.
@@ -424,6 +426,7 @@ export function italyTexts(t: Translate, locale: string, data: ItalyData): Reado
     ...debtCostTexts(t, locale, cost),
     ...growth,
     ...jobs,
+    ...wageTexts(t, locale, data.wages),
     "italy-read-come-va": readOn(locale, data.comeVa.source.retrievedAt),
     "italy-read-debt": readOn(locale, data.debt.debt.source.retrievedAt),
     "italy-read-europe": readOn(locale, decodeEuropeSnapshot(data.europe).source.retrievedAt),

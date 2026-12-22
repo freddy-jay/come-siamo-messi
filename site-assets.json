@@ -62,6 +62,7 @@
   "data/state-account.json",
   "data/state-spending-regions.json",
   "data/territorial-accounts.json",
+  "data/wages.json",
   "data/wealth.json",
   "data/world-shapes.json",
   "debito-pubblico.html",

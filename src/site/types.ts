@@ -2468,3 +2468,39 @@ export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroa
     })
   );
 }
+
+// ---------------------------------------------------------------------------
+// public/data/wages.json — stipendi medi e prezzi al consumo (Eurostat), scripts/sync-wages.ts
+// ---------------------------------------------------------------------------
+
+export interface WagePoint {
+  readonly year: number;
+  readonly value: number;
+  readonly flag: string;
+}
+
+interface WagePair {
+  readonly italy: readonly WagePoint[];
+  readonly eu27: readonly WagePoint[];
+}
+
+export interface WagesSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: string; readonly code: string; readonly label: string; readonly apiUrl: string; readonly updated: string }[];
+  };
+  // Euro lordi l'anno per dipendente, equivalente a tempo pieno.
+  readonly wages: WagePair;
+  // Indice, 2015 = 100.
+  readonly prices: WagePair;
+}
+
+export function isWagesSnapshot(value: unknown): value is WagesSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const wages = recordAt(value, "wages");
+  const prices = recordAt(value, "prices");
+  return wages !== undefined && prices !== undefined && hasRecordArrays(wages, ["italy", "eu27"]) && hasRecordArrays(prices, ["italy", "eu27"]);
+}

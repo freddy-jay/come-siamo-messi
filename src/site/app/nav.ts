@@ -98,7 +98,7 @@ export const NAV_LINKS = [
     group: "confronti",
     label: t`L’Italia in numeri`,
     question: t`Come sta andando l’Italia?`,
-    blurb: t`Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, e come sono cambiati debito e crescita dal 2000. Dati Eurostat.`
+    blurb: t`Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, e come sono cambiati crescita, stipendi e debito. Dati Eurostat.`
   },
   {
     href: "/regioni",
