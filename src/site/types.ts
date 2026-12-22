@@ -2409,6 +2409,8 @@ export interface ItaliansAbroadSnapshot {
     readonly bornUrl: string;
     readonly placesUrl: string;
     readonly residentsUrl: string;
+    readonly graduatesUrl: string;
+    readonly residentGraduatesUrl: string;
     readonly retrievedAt: string;
   };
   readonly year: number;
@@ -2421,6 +2423,14 @@ export interface ItaliansAbroadSnapshot {
   readonly leaversByAge: readonly number[];
   // Dove è andato chi è partito nell'anno: codice ISO e persone, dal paese con più arrivi.
   readonly leaversTo: readonly (readonly [iso: string, people: number])[];
+  // Laureati ogni 100 cittadini italiani della stessa età (da from a to anni): chi è partito nell'anno (ISTAT)
+  // e chi vive in Italia (Eurostat).
+  readonly graduates: {
+    readonly from: number;
+    readonly to: number;
+    readonly leavers: readonly { readonly year: number; readonly share: number }[];
+    readonly residents: readonly { readonly year: number; readonly share: number }[];
+  };
   readonly born: { readonly year: number; readonly italy: number; readonly abroad: number };
   readonly regions: readonly string[];
   // Gli abitanti di ogni regione al 1° gennaio dell'anno (Eurostat), nell'ordine di regions.
@@ -2434,12 +2444,30 @@ export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroa
   const source = recordAt(value, "source");
   const born = recordAt(value, "born");
   const { regions, countries, moves, leaversByAge, leaversTo, regionResidents } = value;
+  const graduates = recordAt(value, "graduates");
+  const shares = (list: unknown): boolean =>
+    Array.isArray(list) && list.length > 0 && list.every((item: unknown) => isRecord(item) && hasNumbers(item, ["year", "share"]));
   const allNumbers = (list: unknown): list is readonly number[] => Array.isArray(list) && list.length > 0 && list.every(cell => typeof cell === "number");
   return (
     source !== undefined &&
-    hasStrings(source, ["label", "url", "balanceUrl", "regionsUrl", "bornUrl", "placesUrl", "residentsUrl", "retrievedAt"]) &&
+    hasStrings(source, [
+      "label",
+      "url",
+      "balanceUrl",
+      "regionsUrl",
+      "bornUrl",
+      "placesUrl",
+      "residentsUrl",
+      "graduatesUrl",
+      "residentGraduatesUrl",
+      "retrievedAt"
+    ]) &&
     born !== undefined &&
     hasNumbers(born, ["year", "italy", "abroad"]) &&
+    graduates !== undefined &&
+    hasNumbers(graduates, ["from", "to"]) &&
+    shares(graduates["leavers"]) &&
+    shares(graduates["residents"]) &&
     Array.isArray(moves) &&
     moves.length > 0 &&
     moves.every((item: unknown) => isRecord(item) && hasNumbers(item, ["year", "left", "returned"])) &&

@@ -291,6 +291,8 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       const { source, year } = data[file];
       return [
         { key: "abroad", family: "istat", code: t`Popolazione italiana residente all’estero, ${year}`, url: source.url, year: null },
+        { key: "graduates", family: "istat", code: t`Migrazioni interne e internazionali, figura 6`, url: source.graduatesUrl, year },
+        { key: "residentGraduates", family: "eurostat", code: "edat_lfs_9911", url: source.residentGraduatesUrl, year },
         { key: "places", family: "eurostat", code: "CNTR_LB_2024", url: source.placesUrl, year: null }
       ];
     }
@@ -476,6 +478,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         keys: ["abroad"],
         about: t => t`Cittadini italiani all’estero per paese e per regione italiana, nati in Italia e all’estero, partiti e tornati`
       },
+      { file: "italians-abroad.json", keys: ["graduates"], about: t => t`Laureati fra chi parte` },
+      { file: "italians-abroad.json", keys: ["residentGraduates"], about: t => t`Laureati fra gli italiani che vivono in Italia` },
       { file: "italians-abroad.json", keys: ["places"], about: t => t`Il punto di ogni paese sulla carta` },
       { file: "world-shapes.json", keys: ["shapes"], about: t => t`Confini dei paesi, per disegnare il rilievo` }
     ]

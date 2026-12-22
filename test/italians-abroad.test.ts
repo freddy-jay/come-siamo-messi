@@ -5,6 +5,7 @@ import { ABROAD_PAGES, readItaliansAbroad, readWorldShapes, withAbroad } from ".
 import {
   BALANCE_URL,
   BORN_URL,
+  GRADUATES_URL,
   ISTAT_HOST,
   parseBorn,
   parsePlaces,
@@ -12,13 +13,15 @@ import {
   PLACES_HOST,
   PLACES_URL,
   parseAges,
+  parseResidentGraduates,
   parseResidents,
   REGIONS_URL,
+  RESIDENT_GRADUATES_URL,
   RESIDENTS_HOST,
   RESIDENTS_URL
 } from "../scripts/sync-italians-abroad.ts";
 import { abroadTexts } from "../src/site/abroad-steps.ts";
-import { abroadScene, countriesCsv, rankCountries, regionNames, regionPick } from "../src/site/abroad-model.ts";
+import { abroadScene, countriesCsv, namesToWrite, rankCountries, regionNames, regionPick } from "../src/site/abroad-model.ts";
 import { fitView } from "../src/site/population-relief.ts";
 import { between, countryGrid, type CountryShapes, countryShapes, heightsOf, keyPeople, namePlaces, stillView, WORLD_TURN } from "../src/site/world-relief.ts";
 import { translator } from "../src/site/leads.ts";
@@ -41,7 +44,8 @@ void test("italians-abroad.json: host ufficiali, paesi e regioni che fanno i tot
   );
   // La somma delle regioni è la popolazione italiana al 1° gennaio.
   assert.ok(add(data.regionResidents) > 58_000_000 && add(data.regionResidents) < 60_000_000);
-  for (const url of [BALANCE_URL, REGIONS_URL, BORN_URL]) assert.match(new URL(url).hostname, ISTAT_HOST);
+  assert.match(new URL(RESIDENT_GRADUATES_URL).hostname, RESIDENTS_HOST);
+  for (const url of [BALANCE_URL, REGIONS_URL, BORN_URL, GRADUATES_URL]) assert.match(new URL(url).hostname, ISTAT_HOST);
   assert.match(new URL(PLACES_URL).hostname, PLACES_HOST);
   assert.ok(!ISTAT_HOST.test("demo.istat.it.example.com"));
   assert.equal(add(data.countries.map(country => country[4])), data.total);
@@ -113,12 +117,32 @@ void test("italiani nel mondo: la frase dice il totale e i primi paesi, la regio
   const texts = abroadTexts(t, "it-IT", data);
   assert.equal(texts["abroad-age-value"], "57");
   assert.match(texts["abroad-region-label"] ?? "", /^Molise/);
-  assert.equal(texts["abroad-region-value"], "35");
+  assert.equal(texts["abroad-region-value"], "35,4");
   const veneto = regionPick(data, "Veneto");
   assert.equal(rankCountries(data, veneto)[0]?.iso, "BR");
   assert.equal(regionPick(data, "Atlantide"), null);
   assert.ok(regionNames(data).every(name => !name.includes("/")));
   assert.equal(countriesCsv(t, "it-IT", data).rows.length, data.countries.length);
+});
+
+void test("italiani nel mondo: i laureati di chi parte e di chi vive in Italia sono dello stesso anno e della stessa età", () => {
+  const { leavers, residents, from, to } = data.graduates;
+  assert.deepEqual([from, to], [25, 34]);
+  assert.equal(leavers.at(-1)?.year, data.year);
+  assert.deepEqual(
+    residents.map(item => item.year),
+    leavers.map(item => item.year)
+  );
+  const texts = abroadTexts(t, "it-IT", data);
+  assert.deepEqual([texts["abroad-degree-value"], texts["abroad-degree-left"], texts["abroad-degree-stayed"]], ["46", "46", "34"]);
+  assert.match(texts["abroad-degree-left-note"] ?? "", /45,6 su 100 .*38,7 nel 2019/);
+});
+
+void test("italiani nel mondo: sul telefono il mondo ha solo i primi quattro nomi, l'Europa e gli schermi larghi tutti", () => {
+  const { names } = abroadScene("it-IT", data, null, "world");
+  assert.deepEqual(namesToWrite(names, "world", 350), names.slice(0, 4));
+  assert.equal(namesToWrite(names, "world", 900).length, 10);
+  assert.equal(namesToWrite(names, "europe", 350).length, 10);
 });
 
 void test("sync-italians-abroad: file di forma diversa fermano la lettura", () => {
@@ -127,6 +151,10 @@ void test("sync-italians-abroad: file di forma diversa fermano la lettura", () =
   assert.throws(() => parsePlaces({}), /elenco dei paesi/);
   assert.throws(() => parseBorn(undefined), /Prospetto 5/);
   assert.throws(() => parseAges(undefined), /Figura 1/);
+  assert.throws(() => parseResidentGraduates({}), /laureati/);
+  const series = (year: number): unknown => ({ size: [1, 1], dimension: { time: { category: { index: { [String(year)]: 0 } } } }, value: { 0: 34 } });
+  assert.deepEqual(parseResidentGraduates(series(2025)), [{ year: 2025, share: 34 }]);
+  assert.throws(() => parseResidentGraduates(series(2024)), /non arrivano al 2025/);
   assert.throws(() => parseResidents({}, ["Molise"]), /abitanti/);
 });
 
