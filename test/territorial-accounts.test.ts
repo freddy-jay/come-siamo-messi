@@ -262,7 +262,7 @@ const en = translator(EN);
 // dello snapshot, Trento e Bolzano separati, con i codici CPT e il Piemonte di partenza.
 void test("/regioni apre con la domanda del menu e la risposta, e il menu ha i 21 territori dello snapshot", async () => {
   const accounts = await localSnapshot();
-  const question = "Quali territori versano più di quanto ricevono?";
+  const question = "In quali territori le entrate pubbliche superano le spese?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   assert.ok(nav.includes(`question: t\`${question}\``), "la domanda è quella di NAV_LINKS");
   for (const [page, title] of [

@@ -1,4 +1,4 @@
-// /regioni su «Il dato parla da sé» (CLAUDE.md): «Quali territori versano più di quanto ricevono?»
+// /regioni su «Il dato parla da sé» (CLAUDE.md): «In quali territori le entrate pubbliche superano le spese?»
 // risposto con quanti dei 21 territori dei Conti Pubblici Territoriali hanno le entrate sopra le spese,
 // su una fila di 21 quadratini in ordine di residuo per abitante; poi due domande che seguono il
 // territorio scelto: entrate e spese per abitante come due punti su una scala, e la storia del residuo
@@ -225,8 +225,8 @@ function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHe
     "regions-phone-context": t`Nel ${year} in questi territori le entrate pubbliche superano le spese, senza contare gli interessi sul debito.`,
     "regions-lead":
       count.above === 1
-        ? t`Nel ${year}, in un territorio su ${rows.length} le entrate pubbliche superano le spese pubbliche.`
-        : t`Nel ${year}, in ${count.above} territori su ${rows.length} le entrate pubbliche superano le spese pubbliche.`,
+        ? t`Nel ${year}, in un territorio su ${rows.length} le entrate pubbliche superano le spese, senza contare gli interessi sul debito.`
+        : t`Nel ${year}, in ${count.above} territori su ${rows.length} le entrate pubbliche superano le spese, senza contare gli interessi sul debito.`,
     "regions-rank-above": String(count.above),
     "regions-rank-below": String(count.below),
     "regions-rank-axis": t`Entrate meno spese, euro per abitante, ${year}`,
