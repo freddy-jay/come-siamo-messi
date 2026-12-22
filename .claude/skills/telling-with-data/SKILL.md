@@ -81,6 +81,12 @@ Rules that go with the table:
   bars, one icon worth ten people, a dashed mark of the average on every bar, columns without
   names for a ranking. Do not bring one back without a new blind reading.
 
+**Make visuals look better.** The first version that works is not the finished one: before
+showing a page, card or drawing, look at it on screen and refine its composition, proportions,
+spacing, type and the drawing itself (coins, people, receipts, lines). The polish goes into the
+one drawing the card has, never into more text, a second drawing, decoration that looks like
+data, or motion beyond `animating-the-site`.
+
 ## 3. Guide the reader
 
 - The opening answers. The reader who stops after one screen leaves with the answer and its

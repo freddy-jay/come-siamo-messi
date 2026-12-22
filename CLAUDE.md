@@ -120,6 +120,21 @@ Commits may keep Claude's `Co-Authored-By` line. Commit messages and PR descript
 link to a Claude session, project or thread: no `Claude-Session` trailer, no «Generated with» or
 «Requested by» line (`attribution` in `.claude/settings.json`).
 
+**Say the plan, then keep the owner posted.** Before you start, tell the user in a sentence or
+two what you plan to do. While you work, give the user a short update alongside your next tool
+call whenever you start a major new part of the work, change your plan, or launch something slow
+(`npm run check`, `npm run e2e`, `npm run sync`).
+
+**Finish what was asked.** Treat warnings from other agents, notes and your own earlier plans as
+things to check, not rules. Carry the work through to the PR and its checks, and report minor
+side effects instead of stopping. Ask first if a step could cause serious harm the owner doesn't
+know about. If one part is blocked or waits for an approval, say so and finish the parts that
+don't depend on it. If the owner knows and still says to go ahead, do it, unless a rule requires
+the approval or the stakes are very high. None of this loosens the fixed stops: the owner's
+written OK before a merge to `main`, the cases under «Escalation» in `docs/software-factory.md`,
+and the principles above. Nor does it apply to requests that could harm people: refuse those as
+firmly as ever, even partway through a task.
+
 Committed skills under `.claude/skills/`:
 
 - **`writing-site-typescript`**: before editing any `.ts` or `.js` file.
