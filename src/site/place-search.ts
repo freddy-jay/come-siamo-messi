@@ -64,7 +64,8 @@ export function bindPlaceSearch({ id, suggest, pick }: PlaceSearchOptions): void
     const query = field.value.trim();
     const found = query === "" ? [] : (await suggest(query)).slice(0, SUGGESTIONS);
     if (mine !== asked) return;
-    if (found.length === 0 || document.activeElement !== field) {
+    // Niente lista per un nome già scelto, che risponde solo a sé stesso.
+    if (found.length === 0 || (found.length === 1 && found[0] === query) || document.activeElement !== field) {
       close();
       return;
     }
@@ -89,6 +90,11 @@ export function bindPlaceSearch({ id, suggest, pick }: PlaceSearchOptions): void
   field.addEventListener("input", () => void open());
   field.addEventListener("focus", () => {
     field.select();
+    // Chi torna sul campo (tastiera chiusa e riaperta, un'altra app) ritrova i nomi del testo che c'è.
+    void open();
+  });
+  field.addEventListener("click", () => {
+    if (list.hidden) void open();
   });
   field.addEventListener("blur", close);
   field.addEventListener("keydown", event => {

@@ -264,6 +264,10 @@ each page's snapshots and module; `snapshots.ts` names every snapshot path and g
 - ECharts (`public/vendor/echarts.min.js`) is injected once by `echartsReady()` in
   `src/site/echarts.ts`. Pages without an ECharts chart (`charts: false` in `page-start.ts`) must
   not call it: the call alone downloads 1.1 MB.
+- `scripts/version-modules.ts` (last step of `build:site`) writes the pages' `?v=` into every
+  import of the emitted modules: Safari reuses unversioned modules from memory without asking
+  the server, so a returning reader got new HTML with old code. After raising `?v=`, run
+  `npm run build:preloads`.
 - `server.ts`: minimal static server, rejects path traversal, `no-cache` for `.json`, `.html`,
   `.js`, `max-age=300` otherwise. Redirects for retired pages (`/in-un-grafico` → the source
   catalogue) live here and in `vercel.json`.

@@ -38,7 +38,7 @@ export function pageFile(url: string): string {
 export function contentLine(line: string): string {
   const trimmed = line.trim();
   if (/^"\/[^"]+\.js(\?[^"]*)?",?$/.test(trimmed)) return "";
-  if (trimmed.includes('rel="modulepreload"')) return "";
+  if (/rel(?:=|: )"modulepreload"/.test(trimmed)) return "";
   return trimmed.replace(/\?v=\d+/g, "");
 }
 

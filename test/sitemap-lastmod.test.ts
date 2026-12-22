@@ -19,6 +19,10 @@ void test("contentLine toglie ?v= e ignora l'elenco dei moduli del caricatore", 
   assert.equal(contentLine('        "/fetch-snapshot.js",'), "");
   assert.equal(contentLine('        "/app.js?v=12"'), "");
   assert.equal(contentLine('<link rel="modulepreload" href="/pages.js">'), "");
+  assert.equal(
+    contentLine('      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=12" }));'),
+    ""
+  );
   assert.equal(contentLine("<h1>Quanto pesano le pensioni?</h1>"), "<h1>Quanto pesano le pensioni?</h1>");
 });
 

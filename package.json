@@ -39,7 +39,7 @@
     "sync:income-map": "node scripts/sync-income-map.ts && npm run build:leads",
     "build:relief": "node scripts/build-relief-images.ts",
     "build:world": "node scripts/build-world-shapes.ts && node scripts/build-relief-images.ts",
-    "build:site": "tsc -p tsconfig.site.json --noCheck",
+    "build:site": "tsc -p tsconfig.site.json --noCheck && node scripts/version-modules.ts",
     "build:leads": "node scripts/build-leads.ts && node scripts/build-map.ts && node scripts/build-abroad.ts && node scripts/build-italy.ts && node scripts/build-sources.ts && node scripts/build-datasets.ts && node scripts/build-sitemap.ts",
     "build:sitemap": "node scripts/build-sitemap.ts",
     "build:preloads": "npm run build:site && node scripts/build-preloads.ts",

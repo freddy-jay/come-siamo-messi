@@ -112,6 +112,11 @@ for (const lang of LANGS) {
     assert.equal(await page.locator("#comuni-search-list").isHidden(), true);
     await search.fill("tor");
     await options.first().waitFor();
+    // Tastiera chiusa e campo toccato di nuovo: i nomi tornano.
+    await search.blur();
+    await options.first().waitFor({ state: "hidden" });
+    await search.click();
+    await options.first().waitFor();
     await search.press("ArrowDown");
     assert.equal(await search.getAttribute("aria-activedescendant"), "comuni-search-option-0");
     await search.press("Enter");
