@@ -28,6 +28,8 @@ Update, 14 December 2026: the home follows «Il dato parla da sé», after two r
 
 ### `/debito-pubblico` — `debt-model.ts`, `debt-page.ts`
 
+Update, 22 December 2026, after three rounds of blind readings of the page and one of two planned orders: five questions, in the order debt, holders, interest, interest next to health and education, history. New: three bars on one zero scale (`.scale-bars`), the figures of `/italia-in-numeri` (`debtCost`), a **comparison** within one publication family and one year, never summed. Q1 keeps one line on the bars (the EU); the GDP reference is a tick on the scale only. The line explaining the coins is gone.
+
 Update, 13 December 2026: `/debito-pubblico` follows «Il dato parla da sé», like `/pensioni`. Its four questions are: 1 a dot strip (Italy and EU, euros of debt per 100 euros produced, the distance written), 2 one line (debt per 100 euros produced; the yearly euros are a table in the details), 3 tiles in proportion, stacked (`.treemap.is-rows`: the same declared exception to the total-first waterfall rule as `/pensioni`, awaiting the owner's decision; the total is written above and the waterfall rows stay in the details), 4 one line (all-PA interest; the State's authorised interest is a sentence in the details, never subtracted). The notes below describe the page before that date; items 5 to 7 are unchanged.
 
 1. Italy/EU debt/GDP (`html:81`, model:50): **comparison**, EU contains Italy; never sum. Add named 0→domain scale (% PIL).

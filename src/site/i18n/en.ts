@@ -39,9 +39,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Quante persone rischiano la povertà?": "How many people are at risk of poverty?",
   "Eurostat e Commissione europea": "Eurostat and European Commission",
   "Debito di tutti gli enti pubblici ogni 100\u00a0€ di PIL, fine {0}.": "Debt of all public bodies per €100 of GDP, end of {0}.",
-  "Quota più alta a fine {0}, calcolata dal sito su dati provvisori Eurostat.":
-    "Largest share at the end of {0}, calculated here from provisional Eurostat data.",
-  "Quota più alta a fine {0}, calcolata dal sito su dati Eurostat.": "Largest share at the end of {0}, calculated here from Eurostat data.",
+  "del debito a fine {0}. Secondo gruppo: {1}, {2}. Calcolo del sito su dati provvisori Eurostat.":
+    "of the debt at the end of {0}. Second group: {1}, {2}. Calculated here from provisional Eurostat data.",
+  "del debito a fine {0}. Secondo gruppo: {1}, {2}. Calcolo del sito su dati Eurostat.":
+    "of the debt at the end of {0}. Second group: {1}, {2}. Calculated here from Eurostat data.",
   "calcolo su dati provvisori Eurostat": "calculated from provisional Eurostat data",
   "calcolo su dati Eurostat": "calculated from Eurostat data",
   "{0} al {1} ({2}).": "{0} held {1} ({2}).",
@@ -1462,13 +1463,13 @@ export const EN: Readonly<Record<string, string>> = {
     "Note on the chart: from {0} to {1} debt per 100 euros produced rises by {2} euros, the largest change between two years of the series (a portal calculation).",
   "Nota sul grafico: dal {0} al {1} il debito ogni 100 euro prodotti scende di {2} euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} debt per 100 euros produced falls by {2} euros, the largest change between two years of the series (a portal calculation).",
-  "Italia, debito ogni 100 euro prodotti: dal {0} al {1}": "Italy, debt per 100 euros produced: from {0} to {1}",
+  "Debito ogni 100\u00a0€ di PIL, dal {0} al {1}": "Debt per €100 of GDP, from {0} to {1}",
   "Debito pubblico italiano a fine anno, dal {0} al {1} (Eurostat): in miliardi di euro di ogni anno e in euro ogni 100 euro di PIL.":
     "Italy’s public debt at year end, from {0} to {1} (Eurostat): in billions of euros of each year and in euros per 100 euros of GDP.",
   "Ogni 100 € di PIL": "Per €100 of GDP",
   "{0}: la parte più grande del debito, fine {1}": "{0}: the largest part of the debt, end of {1}",
   "Altri detentori": "Other holders",
-  "Maturati sul debito di tutti gli enti pubblici, non solo dello Stato.": "Accrued on the debt of all public bodies, not only the State.",
+  "Sul debito di Stato, Regioni, Comuni e altri enti pubblici.": "On the debt of the State, Regions, municipalities and other public bodies.",
   "Il debito accumulato negli anni, a fine {0}: {1}.": "The debt built up over the years, at the end of {0}: {1}.",
   "Interessi di un anno, {0}": "Interest for one year, {0}",
   "Un altro perimetro: il solo Stato centrale autorizza {0} per interessi e altri oneri finanziari nel {1}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.":
@@ -1479,7 +1480,11 @@ export const EN: Readonly<Record<string, string>> = {
     "Number calculated by this site. Pensioners and workers are counted separately: someone who receives a pension may also work. It does not say who pays for pensions.",
   "{0}: dati dal {1}": "{0}: data from {1}",
   "Debito pubblico ogni 100 euro di PIL, anno per anno": "Public debt per 100 euros of GDP, year by year",
-  "Debito ogni 100 € prodotti": "Debt per €100 produced",
+  "Debito ogni 100\u00a0€ di PIL": "Debt per €100 of GDP",
+  "Spesa pubblica per sanità e istruzione in euro, accanto agli interessi dello stesso anno":
+    "Public spending on health and education in euros, next to interest in the same year",
+  "Interessi sul debito, {0}": "Interest on the debt, {0}",
+  "Il {0} è l’ultimo anno con le cifre di sanità e istruzione.": "{0} is the latest year with figures for health and education.",
   "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
     "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP).",
   "Italia, persone fra 15 e 64 anni che lavorano: dal {0} al {1}": "Italy, people aged 15 to 64 in work: from {0} to {1}",

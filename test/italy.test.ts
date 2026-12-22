@@ -26,6 +26,19 @@ void test("l'Italia in numeri: il debito e il suo costo sono quelli degli snapsh
   assert.equal(cost.interest * 1_000_000, data.debt.debt.interest.find(row => row.year === cost.year)?.euro);
 });
 
+void test("il costo del debito: l'anno più vecchio si spiega solo se gli interessi ne hanno uno più recente", () => {
+  const cost = must(debtCost(data), "il costo del debito");
+  const interest = data.debt.debt.interest.filter(row => row.year <= cost.year);
+  const last = must(interest.at(-1), "gli interessi dell'anno del confronto");
+  const note = (rows: typeof interest): string =>
+    must(
+      must(italyTexts(t, "it-IT", { ...data, debt: { ...data.debt, debt: { ...data.debt.debt, interest: rows } } }), "le scritte")["italy-cost-year"],
+      "la nota sull'anno"
+    );
+  assert.equal(note(interest), "", "stesso anno: nessuna nota");
+  assert.ok(note([...interest, { ...last, year: cost.year + 1 }]).includes(String(cost.year)), "un anno più recente: la nota dice quale anno è questo");
+});
+
 void test("l'Italia in numeri: le risposte nel tempo hanno la cifra e il verso giusti", () => {
   const texts = must(italyTexts(t, "it-IT", data), "le frasi della pagina");
   const [before, last] = debtYears(data.debt).slice(-2);

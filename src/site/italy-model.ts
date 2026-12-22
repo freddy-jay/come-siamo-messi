@@ -303,6 +303,8 @@ function debtHistoryTexts(t: Translate, locale: string, data: DebtPageData): Rea
 
 export interface DebtCost {
   readonly year: number;
+  // L'ultimo anno degli interessi: può essere più recente di `year`.
+  readonly latestInterestYear: number;
   // In milioni di euro, tutti dello stesso anno.
   readonly interest: number;
   readonly school: number;
@@ -315,11 +317,14 @@ export function debtCost(data: ItalyData): DebtCost | null {
   const { series } = decodeEuropeSnapshot(data.europe);
   const at = (year: number, values: Readonly<Record<string, { readonly value: number | null }>> | undefined): number | null =>
     values?.[String(year)]?.value ?? null;
+  const latestInterestYear = data.debt.debt.interest.at(-1)?.year;
+  if (latestInterestYear === undefined) return null;
   for (const row of [...data.debt.debt.interest].reverse()) {
     const school = at(row.year, series.GF09?.MIO_EUR?.[ITALY]);
     const health = at(row.year, series.GF07?.MIO_EUR?.[ITALY]);
     const residents = at(row.year, series.populationJanuary?.NR?.[ITALY]);
-    if (school !== null && health !== null && residents !== null) return { year: row.year, interest: row.euro / 1_000_000, school, health, residents };
+    if (school !== null && health !== null && residents !== null)
+      return { year: row.year, latestInterestYear, interest: row.euro / 1_000_000, school, health, residents };
   }
   return null;
 }
@@ -331,6 +336,10 @@ function debtCostTexts(t: Translate, locale: string, cost: DebtCost): Readonly<R
   return {
     "italy-cost-label": t`Interessi pagati sul debito nel ${cost.year}`,
     "italy-cost-value": billions(cost.interest),
+    // Le due righe della quarta domanda di /debito-pubblico, che usa le stesse tre barre: lì la domanda
+    // prima può dire gli interessi di un anno più recente, e solo allora l'anno diverso va spiegato.
+    "italy-cost-scope": t`Interessi sul debito, ${cost.year}`,
+    "italy-cost-year": cost.year < cost.latestInterestYear ? t`Il ${cost.year} è l’ultimo anno con le cifre di sanità e istruzione.` : "",
     "italy-cost-context": t`Sono ${each}\u00a0€ per abitante.`,
     "italy-cost-health": billions(cost.health),
     "italy-cost-school": billions(cost.school),
