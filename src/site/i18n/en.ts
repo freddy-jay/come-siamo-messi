@@ -1237,8 +1237,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Imposte sui giochi": "Gaming taxes",
   "Altre imposte sugli affari": "Other taxes on transactions",
   "Vendita di generi di monopolio": "Sale of state-monopoly goods",
-  "Oltre al pagato in conto competenza, nel {0} lo Stato ha pagato {1} di impegni presi negli anni precedenti (i residui): stanno fuori da questo confronto, che riguarda le spese di quell’anno.":
-    "Besides payments against current-year appropriations, in {0} the State paid {1} of commitments made in previous years (carry-overs): they are outside this comparison, which concerns that year’s spending.",
   "Accertato nel {0}: {1}. È il diritto a incassare maturato nell’anno, né il previsto né il riscosso. Del riscosso, {2} sono già versati in Tesoreria (il conto dello Stato presso la Banca d’Italia) e {3} sono riscossi e non ancora versati.":
     "Assessed in {0}: {1}. It is the right to collect accrued in the year, neither the forecast nor the amount collected. Of the amount collected, {2} has already been paid into the Treasury (the State’s account at the Banca d’Italia) and {3} has been collected but not yet paid in.",
   "Sommando tutte le {0} tipologie, le entrate tributarie restano {1}\u00a0miliardi sotto la previsione definitiva.":
@@ -1639,9 +1637,7 @@ export const EN: Readonly<Record<string, string>> = {
     "The initial budget, approved before the year began, authorised {0}: the authorisation changes during the year, and the final one is the last.",
   "Il valore più basso è del {0}, {1}\u00a0euro pagati ogni 100 autorizzati; il più alto del {2}, {3}.":
     "The lowest value is in {0}, {1}\u00a0euros paid per 100 authorised; the highest in {2}, {3}.",
-  "Pagati entro l’anno ogni 100 euro autorizzati: dal {0} al {1}": "Paid within the year per 100 euros authorised: {0} to {1}",
   "È un calcolo del portale sulle somme del rendiconto.": "It is a portal calculation on the sums in the final accounts.",
-  "{0}: la parte più grande del non pagato, {1}": "{0}: the largest part of what was not paid, {1}",
   "Nel {0} nessuna delle {1} categorie ha pagato più della sua autorizzazione definitiva.":
     "In {0} none of the {1} categories paid more than its final authorisation.",
   "non calcolabile": "cannot be calculated",
@@ -1652,7 +1648,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Spese finali: euro pagati entro l’anno ogni 100 euro autorizzati in via definitiva, anno per anno":
     "Final spending: euros paid within the year per 100 euros in the final authorisation, year by year",
   "Pagati ogni 100 euro autorizzati": "Paid per 100 euros authorised",
-  "{0}, {1}: riscossi, ogni 100 euro previsti": "{0}, {1}: collected, per 100 euros forecast",
   "{0} su 100 previsti": "{0} of 100 forecast",
   "Imposte di registro e di bollo": "Registration and stamp duties",
   "In media, su tutti gli acquisti": "On average, across all purchases",
@@ -1711,7 +1706,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: riscossi, ogni 100 euro accertati": "{0}: collected, per 100 euros assessed",
   "{0}\u00a0miliardi di euro accertati": "{0}\u00a0billion euros assessed",
   "{0} non riscossi": "{0} not collected",
-  "Le {0} imposte che rendono di più.": "The {0} taxes that bring in the most.",
   "Entrate finali del rendiconto dello Stato {0} (titoli I, II e III, senza i nuovi prestiti): {1} accertati, {2} riscossi entro l’anno, di cui {3} già versati in Tesoreria. La parte piena della barra è il riscosso diviso per l’accertato, per 100: calcolo del portale.":
     "Final revenue in the State’s {0} final accounts (Titles I, II and III, without new borrowing): {1} assessed, {2} collected within the year, of which {3} already transferred to the Treasury. The filled part of the bar is the collected amount divided by the assessed amount, times 100: a portal calculation.",
   "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: restano da finanziare {3}, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.":
@@ -1742,7 +1736,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Lo Stato, {0} · ogni 100 euro di spese autorizzate": "The State, {0} · every 100 euros of authorised spending",
   "In tutto {0}": "{0} in all",
   "Altre {0} categorie insieme": "The other {0} categories together",
-  "Non pagato non vuol dire risparmiato": "Not paid does not mean saved",
   "Apri le altre {0} categorie": "Open the other {0} categories",
   "Nel {0} una sola categoria su {1} ha pagato più della sua autorizzazione definitiva: non ha una riga nello scontrino.":
     "In {0} only one category out of {1} paid more than its final authorisation: it has no line on the receipt.",
@@ -1782,9 +1775,23 @@ export const EN: Readonly<Record<string, string>> = {
   "Nota sul grafico: il valore più basso della serie è del {0}, {1}\u00a0euro pagati entro l’anno ogni 100 autorizzati (calcolo del portale).":
     "Chart note: the lowest value in the series is in {0}, {1}\u00a0euros paid within the year per 100 authorised (a portal calculation).",
   "{0} non pagati entro l’anno: {1}": "{0} not paid within the year: {1}",
-  "del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.": "of what was not paid within the year, per 100\u00a0euros authorised.",
   "{0}: più del previsto": "{0}: more than forecast",
-  "{0} non riscossi: {1}": "{0} not collected: {1}",
+  "Pagati nel {0} anche per spese degli anni precedenti": "Also paid in {0}, for spending of previous years",
+  "In più, per spese degli anni precedenti": "On top, for spending of previous years",
+  "Per spese del {0}": "For {0} spending",
+  "Per spese degli anni precedenti": "For spending of previous years",
+  "Per spese dell’anno": "For the year’s spending",
+  "Sono spese vecchie, non i {0} del {1}: quelli si vedranno nei prossimi rendiconti.":
+    "This is older spending, not the {0} of {1}: that will show in the next final accounts.",
+  "Il minimo e il massimo dal {0} al {1}, ogni 100 euro autorizzati": "The lowest and the highest from {0} to {1}, per 100 euros authorised",
+  "Fra {0} e {1}\u00a0€": "Between €{0} and €{1}",
+  "non pagati entro l’anno, ogni 100\u00a0euro autorizzati.": "not paid within the year, per 100\u00a0euros authorised.",
+  "Pagati dopo, o spese mai fatte": "Paid later, or never carried out",
+  "{0} in meno del previsto: {1}": "{0} less than forecast: {1}",
+  "{0} in meno del previsto": "{0} less than forecast",
+  "{0}, le {1} imposte che rendono di più.": "{0}, the {1} taxes that bring in the most.",
+  "Pagamenti dello Stato per anno, in miliardi di euro, dal più recente, senza il rimborso dei prestiti (categoria 61): per le spese dell’anno e per quelle degli anni precedenti (residui). Dal rendiconto.":
+    "State payments by year, in billions of euros, from the most recent, without loan repayments (category 61): for the year’s spending and for that of previous years (carry-overs). From the final accounts.",
   "MEF · BDAP": "MEF · BDAP",
   "MEF · Finanze": "MEF · Finance",
   CPT: "CPT",

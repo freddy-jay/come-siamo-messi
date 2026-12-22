@@ -198,7 +198,7 @@ check(run, "PES-16", "la frase in grassetto dice quanti euro sono stati pagati e
 check(run, "PES-03", "subito dopo la frase: «autorizzato» spiegato come previsione definitiva, con il collegamento al vocabolario", async ({ open }) => {
   const page = await open(PES_PATH);
   const source = page.locator("#previsto .home-source");
-  assert.match(await textOf(source), /«Autorizzato» è la previsione definitiva: il tetto di spesa a fine anno, non una spesa fatta/);
+  assert.match(await textOf(source), /«Autorizzato» è il tetto di spesa a fine anno, non una spesa fatta/);
   assert.equal(await source.locator('a[href="/vocabolario#previsione-definitiva"]').count(), 1);
   // Che il non pagato non sia per forza un risparmio lo dice la riga accanto al tratteggio della prima domanda.
   assert.match(await textOf(page.locator("#pagato .scale-bar-aside")), /^Non per forza un risparmio/);
@@ -218,19 +218,21 @@ for (const lang of ["it", "en"] as const) {
   });
 }
 
-check(run, "PES-17", "cinque domande che si seguono, poi la striscia del bilancio; nessuna scheda scura né «Rivalutato a oggi»", async ({ open }) => {
+check(run, "PES-17", "sei domande che si seguono, poi la striscia del bilancio; nessuna scheda scura né «Rivalutato a oggi»", async ({ open }) => {
   const page = await open(PES_PATH);
   assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), [
-    "Domanda 1 di 5",
-    "Domanda 2 di 5",
-    "Domanda 3 di 5",
-    "Domanda 4 di 5",
-    "Domanda 5 di 5"
+    "Domanda 1 di 6",
+    "Domanda 2 di 6",
+    "Domanda 3 di 6",
+    "Domanda 4 di 6",
+    "Domanda 5 di 6",
+    "Domanda 6 di 6"
   ]);
   assert.deepEqual(await page.locator("main .question-thread h2").allInnerTexts(), [
-    "E negli altri anni?",
     "E quello che non è stato pagato?",
-    "E di quanto lo Stato prevedeva di incassare, quanto è arrivato?",
+    "E le spese rimaste dagli anni prima?",
+    "E negli altri anni, quanto è stato pagato entro l’anno?",
+    "E le entrate: sono arrivate come previsto?",
     "E imposta per imposta?"
   ]);
   assert.equal(await page.locator("main .analysis-card-dark").count(), 0);
@@ -252,7 +254,7 @@ check(
     const bars = await scaleBarRows(card);
     assert.deepEqual(
       bars.map(bar => bar.name),
-      ["Autorizzati", "Pagati entro l’anno"]
+      ["Autorizzati, il tetto di spesa", "Pagati entro l’anno"]
     );
     assertShareBar(bars[0], 100, "autorizzato");
     assertShareBar(bars[1], PAID_SHARE, "pagato");
@@ -266,11 +268,34 @@ check(
     const details = await textOf(card.locator("details.card-details"));
     assert.match(details, /non è automaticamente un risparmio/);
     assert.ok(details.includes(billions(INITIAL)), "il bilancio iniziale è nei dettagli");
-    assert.ok(details.includes(billions(sumOf("paidResiduals"))), "i pagamenti per impegni precedenti sono nei dettagli");
   }
 );
 
-check(run, "PES-19", "domanda 2: una linea, gli euro pagati ogni 100 autorizzati, e nella tabella tutti gli anni dello snapshot", async ({ open }) => {
+check(
+  run,
+  "PES-25",
+  "domanda 3: i pagamenti dell’anno per le spese dell’anno e per quelle degli anni prima, senza dividerli per il non pagato",
+  async ({ open }) => {
+    const page = await open(PES_PATH);
+    const card = page.locator("#dopo");
+    const later = `${bn(sumOf("paidResiduals"))}${NBSP}mld${NBSP}€`;
+    assert.equal(await textOf(card.locator('[data-lead="exec-later-value"]')), later);
+    assert.equal(await textOf(card.locator('[data-lead="exec-later"]')), later);
+    assert.equal(await textOf(card.locator('[data-lead="exec-later-own"]')), `${bn(PAID)}${NBSP}mld${NBSP}€`);
+    const bars = await scaleBarRows(card);
+    assert.deepEqual(
+      bars.map(bar => bar.name),
+      [`Per spese del ${String(latestExecution.year)}`, "In più, per spese degli anni precedenti"]
+    );
+    assert.match(await textOf(card.locator(".scale-bar-aside")), /quelli si vedranno nei prossimi rendiconti/);
+    await openCardDetails(page, card);
+    await waitForData(page);
+    assert.equal(await card.locator('[data-execution-table="later"] tbody tr').count(), analyses.budgetExecution.length);
+    assert.doesNotMatch(await textOf(card), /%/, "nessuna quota: i residui pagati possono venire da più anni");
+  }
+);
+
+check(run, "PES-19", "domanda 4: una linea, gli euro pagati ogni 100 autorizzati, e nella tabella tutti gli anni dello snapshot", async ({ open }) => {
   const page = await open(PES_PATH);
   await waitForData(page);
   const panel = page.locator("#storia .chart-panel");
@@ -279,13 +304,14 @@ check(run, "PES-19", "domanda 2: una linea, gli euro pagati ogni 100 autorizzati
   const rows = await panel.locator(".card-table tbody tr").count();
   assert.equal(rows, analyses.budgetExecution.length);
   const first = must(analyses.budgetExecution[0], "primo rendiconto");
-  const firstCategories = first.categories.filter(item => item.code !== SPENDING_EXCLUDED);
-  const firstShare =
-    (firstCategories.reduce((sum, item) => sum + item.paidCompetence, 0) / firstCategories.reduce((sum, item) => sum + item.definitive, 0)) * 100;
-  assert.equal(await textOf(page.locator('[data-lead="exec-history-value"]')), `Da ${num(firstShare, 1)} a ${num(PAID_SHARE, 1)}${NBSP}€`);
+  const shares = analyses.budgetExecution.map(row => {
+    const final = row.categories.filter(item => item.code !== SPENDING_EXCLUDED);
+    return (final.reduce((sum, item) => sum + item.paidCompetence, 0) / final.reduce((sum, item) => sum + item.definitive, 0)) * 100;
+  });
+  assert.equal(await textOf(page.locator('[data-lead="exec-history-value"]')), `Fra ${num(Math.min(...shares), 1)} e ${num(Math.max(...shares), 1)}${NBSP}€`);
   assert.equal(
     await textOf(page.locator('[data-lead="exec-history-label"]')),
-    `Pagati entro l’anno ogni 100 euro autorizzati: dal ${String(first.year)} al ${String(latestExecution.year)}`
+    `Il minimo e il massimo dal ${String(first.year)} al ${String(latestExecution.year)}, ogni 100 euro autorizzati`
   );
   // La scheda ha due «details»: quello della tabella, dentro il pannello, e il suo, figlio diretto.
   await page.locator("#storia > article > details.card-details > summary").click();
@@ -296,7 +322,7 @@ check(run, "PES-19", "domanda 2: una linea, gli euro pagati ogni 100 autorizzati
 check(
   run,
   "PES-20",
-  "domanda 3: il non pagato entro l’anno per categoria in uno scontrino in euro ogni 100 autorizzati, la più grande in primario, le più piccole sommate in una riga che si apre; la tabella le ha tutte",
+  "domanda 2: il non pagato entro l’anno per categoria in uno scontrino in euro ogni 100 autorizzati, la più grande in primario, le più piccole sommate in una riga che si apre; la tabella le ha tutte",
   async ({ open }) => {
     const page = await open(PES_PATH);
     const rows = spendingCategories
@@ -342,8 +368,8 @@ check(
     );
     const largest = must(rows[0], "categoria più grande");
     assert.equal(await textOf(card.locator('[data-lead="exec-unpaid-value"]')), `${num(perHundred(largest.unpaid), 1)}${NBSP}€`);
-    assert.equal(await textOf(card.locator('[data-lead="exec-unpaid-note"]')), normalizeText(`del non pagato entro l’anno, ogni 100${NBSP}euro autorizzati.`));
-    assert.equal(await textOf(card.locator(".receipt-foot")), "Non pagato non vuol dire risparmiato");
+    assert.equal(await textOf(card.locator('[data-lead="exec-unpaid-note"]')), normalizeText(`non pagati entro l’anno, ogni 100${NBSP}euro autorizzati.`));
+    assert.equal(await textOf(card.locator(".receipt-foot")), "Pagati dopo, o spese mai fatte");
     // La riga che somma le altre si apre: una riga per categoria, nella stessa misura, con due decimali.
     await card.locator(".receipt-more > summary").click();
     assert.deepEqual(
@@ -364,7 +390,7 @@ check(
 check(
   run,
   "PES-21",
-  "domanda 4: una barra di 100 euro previsti dei titoli I, II e III, piena la parte riscossa e tratteggiata quella che manca; titoli e accertato nei dettagli",
+  "domanda 5: una barra di 100 euro previsti dei titoli I, II e III, piena la parte riscossa e tratteggiata quella che manca; titoli e accertato nei dettagli",
   async ({ open }) => {
     const page = await open(PES_PATH);
     const titles = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED);
@@ -383,7 +409,7 @@ check(
     );
     assertShareBar(bars[0], 100, "previsto");
     assertShareBar(bars[1], share, "riscosso");
-    assert.ok((await textOf(card.locator('[data-lead="exec-rev-rest"]'))).startsWith(`${num(shareParts(share).rest, 1)}${NBSP}€ non riscossi: `));
+    assert.ok((await textOf(card.locator('[data-lead="exec-rev-rest"]'))).startsWith(`${num(shareParts(share).rest, 1)}${NBSP}€ in meno del previsto: `));
     await openCardDetails(page, card);
     await waitForData(page);
     assert.match(await textOf(card.locator('[data-lead="exec-rev-assessed"]')), /^Accertato nel \d{4}: /);
@@ -394,7 +420,7 @@ check(
 check(
   run,
   "PES-22",
-  "domanda 5: le due imposte con il riscosso più alto, ognuna con la sua barra di 100 euro previsti e il tratteggio di quello che manca; tutte le tipologie nella tabella, che tornano al Titolo I",
+  "domanda 6: le due imposte con il riscosso più alto, ognuna con la sua barra di 100 euro previsti e il tratteggio di quello che manca; tutte le tipologie nella tabella, che tornano al Titolo I",
   async ({ open }) => {
     const page = await open(PES_PATH);
     const types = latestRevenue.taxTypes
@@ -416,11 +442,11 @@ check(
     // quanto manca a 100.
     for (const [index, item] of shown.entries()) {
       assertShareBar(bars[index], item.share, item.label);
-      assert.equal(must(bars[index], "barra").note, `${num(shareParts(item.share).rest, 1)}${NBSP}€ non riscossi`);
+      assert.equal(must(bars[index], "barra").note, `${num(shareParts(item.share).rest, 1)}${NBSP}€ in meno del previsto`);
     }
     assert.ok(must(bars[0], "prima barra").fill < must(bars[1], "seconda barra").fill, "la quota più bassa per prima, e più corta");
-    assert.equal(await textOf(card.locator('[data-lead="exec-tax-value"]')), `${num(must(shown[0], "prima imposta").share, 1)}${NBSP}€`);
-    assert.equal(await textOf(card.locator('[data-lead="exec-tax-key"]')), "Le 2 imposte che rendono di più.");
+    assert.equal(await card.locator(".playground-answer").count(), 0, "la quota sta sulla barra, senza ripeterla in grande");
+    assert.equal(await textOf(card.locator('[data-lead="exec-tax-key"]')), `${String(latestRevenue.year)}, le 2 imposte che rendono di più.`);
     await openCardDetails(page, card);
     await waitForData(page);
     assert.equal(await card.locator('[data-execution-table="taxTypes"] tbody tr').count(), latestRevenue.taxTypes.length);
@@ -437,7 +463,7 @@ check(run, "PES-11", "i CSV originali delle domande si aprono in una scheda nuov
   const page = await open(PES_PATH);
   await waitForData(page);
   const links = page.locator("main a[data-execution-source]");
-  assert.equal(await links.count(), 5);
+  assert.equal(await links.count(), 6);
   for (const link of await links.all()) {
     assert.equal(await link.getAttribute("target"), "_blank");
     assert.match(must(await link.getAttribute("href"), "href"), /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it\//);
@@ -485,7 +511,7 @@ check(run, "PES-13", "mai «ha speso» o «ha incassato» detti dell'autorizzato
   }
 });
 
-check(run, "PES-14", "il non pagato compare una volta sola nella scheda della terza domanda", async ({ open }) => {
+check(run, "PES-14", "il non pagato compare una volta sola nella scheda della seconda domanda", async ({ open }) => {
   const page = await open(PES_PATH);
   const card = page.locator("#categorie");
   const unspent = await textOf(card.locator('[data-lead="exec-unpaid-total"]'));

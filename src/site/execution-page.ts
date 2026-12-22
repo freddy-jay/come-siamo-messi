@@ -1,7 +1,7 @@
 // /previsto-e-speso su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, barre,
 // fasce e righe le scrive scripts/build-leads.ts da src/site/execution-model.ts, e i dettagli si aprono
-// da soli (<details>). Qui resta quello che ha bisogno del browser: la linea della seconda domanda (gli
-// euro pagati entro l'anno ogni 100 autorizzati), le quattro tabelle dei dettagli, gli indirizzi delle
+// da soli (<details>). Qui resta quello che ha bisogno del browser: la linea della quarta domanda (gli
+// euro pagati entro l'anno ogni 100 autorizzati), le cinque tabelle dei dettagli, gli indirizzi delle
 // pubblicazioni BDAP dell'anno letto, i disegni che entrano allo scorrere e la riscrittura delle frasi
 // dallo snapshot arrivato. Tutte le cifre sono come pubblicate: la pagina non rivaluta.
 
@@ -64,7 +64,9 @@ function renderTables(data: ExecutionSnapshot): void {
             ? tables.titles
             : kind === "taxTypes"
               ? tables.taxTypes
-              : null;
+              : kind === "later"
+                ? tables.later
+                : null;
     if (table === null) continue;
     const file = kind === "taxTypes" ? executionTaxTypesCsv(t, data) : null;
     node.innerHTML = cardTableMarkup(table) + (file === null ? "" : csvDownloadMarkup(file, t`Scarica tutti i valori della tabella (CSV)`));
@@ -76,7 +78,7 @@ function renderTables(data: ExecutionSnapshot): void {
 }
 
 // Il CSV originale di ogni domanda è la pubblicazione BDAP dell'anno letto: il rendiconto delle spese
-// per le prime tre, quello delle entrate per le ultime due. L'HTML ne porta l'indirizzo di oggi; qui si
+// per le prime quattro, quello delle entrate per le ultime due. L'HTML ne porta l'indirizzo di oggi; qui si
 // riscrive dallo snapshot, così dopo una sincronizzazione il link segue l'anno nuovo.
 function renderSources(data: ExecutionSnapshot): void {
   const year = data.budgetExecution.at(-1)?.year;
@@ -89,7 +91,7 @@ function renderSources(data: ExecutionSnapshot): void {
   }
 }
 
-// La linea della seconda domanda: gli euro pagati entro l'anno ogni 100 autorizzati in via definitiva,
+// La linea della quarta domanda: gli euro pagati entro l'anno ogni 100 autorizzati in via definitiva,
 // da zero. L'anno scelto si sposta con il tocco o le frecce; la tabella dei valori sta nei dettagli del
 // riquadro (ctx.cardDetails).
 function renderHistory(ctx: AppContext, data: ExecutionSnapshot, selected: { year: number | null }): void {
@@ -182,7 +184,7 @@ export function restoreExecutionLocation(): void {
   target.scrollIntoView({ block: "start" });
 }
 
-// A dati arrivati (src/site/pages.ts): il grafico della seconda domanda e le tabelle. Quando arriva
+// A dati arrivati (src/site/pages.ts): il grafico della quarta domanda e le tabelle. Quando arriva
 // ECharts la pagina si ridisegna, e la tabella dei valori che il grafico scrive nei dettagli prende il
 // bordo che sfuma.
 export function startPage(context: AppContext, data: ExecutionSnapshot): void {
