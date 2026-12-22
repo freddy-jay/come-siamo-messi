@@ -951,7 +951,7 @@ toConfirm(
 for (const group of [
   { id: "nav-group-stato", label: "Lo Stato" },
   { id: "nav-group-tu", label: "Dove ti collochi?" },
-  { id: "nav-group-confronti", label: "E rispetto agli altri?" }
+  { id: "nav-group-confronti", label: "L’Italia e gli altri" }
 ] as const) {
   check(
     run,

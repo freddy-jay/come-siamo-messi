@@ -112,3 +112,25 @@ check(run, "MAP-05", "/mappa-italia: senza i redditi la mappa resta sugli abitan
   await page.locator('[data-map-view="income"]').click();
   await page.locator('[data-map-view="income"][aria-pressed="true"]').waitFor();
 });
+
+check(run, "MAP-06", "/mappa-italia: il comune scritto entra fra le regioni, uno che non c'è viene detto, vuoto torna com'era", async ({ open }) => {
+  const page = await open("/mappa-italia");
+  const field = page.locator("#map-comune");
+  const rows = page.locator("[data-region-rows] li");
+  const readout = page.locator("[data-comune-readout]");
+  assert.equal(await rows.count(), 20);
+  await field.click();
+  await field.pressSequentially("monza");
+  await page.locator('#map-comuni option[value="Monza (MB)"]').waitFor({ state: "attached" });
+  await field.press("Enter");
+  await page.locator("[data-region-rows] .is-picked").waitFor();
+  assert.equal(await rows.count(), 21);
+  assert.match((await readout.textContent()) ?? "", /^Monza \(MB\): .*€/);
+  assert.equal(new URL(page.url()).search, "", "il comune non finisce nell'indirizzo");
+  await field.fill("zzz");
+  await field.press("Enter");
+  await page.getByText("Nessun comune comincia con «zzz».").waitFor();
+  await field.fill("");
+  await page.locator("[data-region-rows] .is-picked").waitFor({ state: "detached" });
+  assert.equal(await readout.textContent(), "");
+});

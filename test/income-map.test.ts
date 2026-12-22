@@ -3,7 +3,8 @@ import test from "node:test";
 import { readIncomeMap, readPopulationGrid } from "../scripts/build-map.ts";
 import { fromUtm32, toEurope } from "../scripts/comune-borders.ts";
 import { BORDERS_HOST, INCOME_HOST, parseDeclarations } from "../scripts/sync-income-map.ts";
-import { incomeCities, moneyGrid, moneyTexts, moneyThreshold, touchedMoneyText } from "../src/site/income-map.ts";
+import { findComuni, incomeRegionRows, incomeRegions, moneyGrid, moneyTexts, moneyThreshold, touchedMoneyText } from "../src/site/income-map.ts";
+import { incomeCities } from "../src/site/map-steps.ts";
 import { translator } from "../src/site/leads.ts";
 import { numberFormat } from "../src/site/text.ts";
 import { decodeGrid } from "../src/site/population-relief.ts";
@@ -56,7 +57,7 @@ void test("comuni: in blu sono tanti quanti ne dice la frase", () => {
   }
   const milan = data.comuni.findIndex(comune => comune[0] === "Milano");
   assert.match(touchedMoneyText(t, "it-IT", data, "income", milan), /^Milano \(MI\): [\d.]+\u00a0€ di reddito medio, su [\d.]+ contribuenti\.$/);
-  assert.equal(incomeCities(data).length, 14);
+  assert.equal(incomeCities(data).length, 10);
 });
 
 void test("confini: dalle coordinate ISTAT alla griglia europea", () => {
@@ -69,4 +70,26 @@ void test("confini: dalle coordinate ISTAT alla griglia europea", () => {
 
 void test("sync-income-map: un file di forma diversa ferma la lettura", () => {
   assert.throws(() => parseDeclarations("Anno;Comune\n2024;Roma\n"));
+});
+
+void test("mappa: ogni provincia ha la sua regione, le regioni fanno la media italiana e il comune trovato entra fra loro", () => {
+  const regions = incomeRegions(data);
+  assert.equal(regions.length, 20);
+  const highest = Math.max(...regions.map(region => region.income));
+  const lowest = Math.min(...regions.map(region => region.income));
+  assert.ok(lowest < data.italy.income && data.italy.income < highest);
+  const [found] = findComuni(data, "forli");
+  assert.equal(found?.name, "Forlì (FC)");
+  assert.equal(findComuni(data, "").length, 0);
+  assert.equal(incomeRegionRows("it-IT", data, found.comune).match(/<li /g)?.length, 21);
+});
+
+void test("mappa: le dieci città delle classifiche sono i dieci comuni con più residenti nei quadrati del censimento", () => {
+  const owners = moneyGrid(base, data, "income").blocks ?? new Int32Array();
+  const residents = new Map<number, number>();
+  owners.forEach((owner, index) => {
+    if (owner >= 0) residents.set(owner, (residents.get(owner) ?? 0) + Math.max(0, base.cells[index] ?? 0));
+  });
+  const biggest = [...residents].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  assert.deepEqual(new Set(incomeCities(data).map(city => city.name)), new Set(biggest.map(([owner]) => data.comuni[owner]?.[0])));
 });

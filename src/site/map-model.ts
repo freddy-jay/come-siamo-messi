@@ -9,8 +9,6 @@
 
 import { assertNever, must } from "./errors.ts";
 import { FRAME, fitView, projectColumn, type ReliefGrid, type ReliefView } from "./population-relief.ts";
-import { rankBars } from "./rank-bars.ts";
-import { widthStyle } from "./answer-bars.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { PopulationGridSnapshot, Translate } from "./types.ts";
 
@@ -26,7 +24,7 @@ export function tenthsFrom(value: string | null): number {
 // Quanti abitanti vale la colonna di riferimento accanto al disegno.
 export const KEY_RESIDENTS = 10_000;
 
-type Numbers = Pick<PopulationGridSnapshot, "year" | "totals" | "shares">;
+export type Numbers = Pick<PopulationGridSnapshot, "year" | "totals" | "shares">;
 
 function shareRow(data: Numbers, tenths: number): Numbers["shares"][number] {
   return must(
@@ -235,32 +233,5 @@ export function mapLabels(t: Translate, grid: ReliefGrid): string {
     .map(
       place => `<span data-city="${place.name}" style="left:${place.left};top:${place.top};--stem:${place.stem}">${escapeHtml(cityName(t, place.name))}</span>`
     )
-    .join("");
-}
-
-// La seconda domanda: il chilometro quadrato più abitato di ogni città, su una scala da zero.
-export function cityTexts(t: Translate, locale: string, data: Numbers, grid: ReliefGrid): Readonly<Record<string, string>> {
-  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
-  const top = must(cityPeaks(grid)[0], "la città con il quadrato più abitato");
-  // La frase dice «d'Italia»: vale solo se nessun quadrato lontano dalle città elencate è più abitato.
-  if (top.residents !== grid.highest) throw new RangeError("il quadrato più abitato d'Italia non è vicino a una città elencata");
-  const density = integer.format(data.totals.residents / data.totals.land);
-  return {
-    "map-city-label": t`Il chilometro quadrato più abitato d’Italia è a ${cityName(t, top.city.name)}. Residenti:`,
-    "map-city-value": integer.format(top.residents),
-    // Anche nel titolo per i risultati di ricerca.
-    "map-density-value": density
-  };
-}
-
-export function cityRows(t: Translate, locale: string, grid: ReliefGrid): string {
-  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
-  const peaks = cityPeaks(grid);
-  const bars = must(rankBars(peaks.map(peak => peak.residents)), "le barre delle città");
-  return peaks
-    .map((peak, index) => {
-      const bar = must(bars.rows[index], "la barra della città");
-      return `<li class="rank-bar${index === 0 ? " is-answer" : ""}"><span class="rank-bar-name">${escapeHtml(cityName(t, peak.city.name))}</span><span class="rank-bar-track" aria-hidden="true"><span style="width:${widthStyle(bar.offset)}"></span><span class="rank-bar-fill" style="width:${widthStyle(bar.width)}"></span></span><span class="rank-bar-value">${integer.format(peak.residents)}</span></li>`;
-    })
     .join("");
 }

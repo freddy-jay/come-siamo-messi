@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=382">
-    <link rel="stylesheet" href="/styles.css?v=382">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=383">
+    <link rel="stylesheet" href="/styles.css?v=383">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,7 +36,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Come sta andando l’Italia?","description":"Rispetto all’Unione europea (UE), in Italia sono più alti il debito pubblico, tasse e contributi, la spesa pubblica e la spesa per pensioni; sono più bassi la crescita del PIL e la quota di persone che lavorano. Dati Eurostat.","url":"https://www.comesiamomessi.it/italia-in-numeri","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"},{"@type":"Organization","name":"Banca d’Italia","url":"https://www.bancaditalia.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/come-va.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe-debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/pensions.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/wealth.json"}]}</script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Come sta andando l’Italia?","description":"Rispetto all’Unione europea (UE), in Italia sono più alti il debito pubblico, tasse e contributi, la spesa pubblica e la spesa per pensioni; sono più bassi la crescita del PIL e la quota di persone che lavorano. Dati Eurostat.","url":"https://www.comesiamomessi.it/italia-in-numeri","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/come-va.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe-debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/pensions.json"}]}</script>
     <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Come siamo messi?","item":"https://www.comesiamomessi.it/"},{"@type":"ListItem","position":2,"name":"Come sta andando l’Italia?","item":"https://www.comesiamomessi.it/italia-in-numeri"}]}</script>
   </head>
   <body>
@@ -67,21 +67,21 @@
 
     <main id="contenuto" data-static-page>
       <!-- /italia-in-numeri, «Come sta andando l’Italia?»: la pagina riassunto. Sei misure dell’Italia accanto
-           all’UE, una riga ciascuna con la sua scala da zero, e due cifre senza confronto. Ogni cifra è quella
+           all’UE, una riga ciascuna con la sua scala da zero, poi la crescita dal 2000, il lavoro, il debito e quanto costa. Ogni cifra è quella
            della pagina del tema: frasi, cifre e larghezze le scrive scripts/build-leads.ts da
            src/site/italy-model.ts. Nessun modulo proprio e nessun dato chiesto nel browser. -->
       <section class="home-hero" id="italia">
         <div class="home-hero-copy">
           <h1 id="italia-title">Come sta andando l’Italia?</h1>
-          <p class="phone-answer"><strong data-lead="italy-phone-value">4 su 6</strong> <span data-lead="italy-phone-context">misure più alte che nell’Unione europea (UE): debito, tasse, spesa pubblica e pensioni. Più basse: crescita e lavoro. Più alto non vuol dire meglio.</span></p>
+          <p class="phone-answer"><strong data-lead="italy-phone-value">4 su 6</strong> <span data-lead="italy-phone-context">misure più alte che nell’Unione europea (UE): debito, tasse, spesa pubblica e pensioni. Più basse: crescita e lavoro. Più alto non vuol dire meglio. Ultimi dati, dal 2024 al 2026.</span></p>
           <p class="home-lead"><b id="italia-intro-answer" data-lead="italy-lead">Rispetto all’Unione europea (UE), in Italia sono più alti il debito pubblico, tasse e contributi, la spesa pubblica e la spesa per pensioni; sono più bassi la crescita del PIL e la quota di persone che lavorano.</b></p>
         </div>
         <article class="analysis-card thread-card" id="confronto" aria-labelledby="italia-title">
-          <p class="thread-question">Domanda 1 di 2</p>
-          <p class="unit-key">La barra è l’Italia, la linea tratteggiata l’Unione europea (UE), nello stesso periodo. Ogni riga ha la sua scala, da zero.</p>
+          <p class="thread-question">Domanda 1 di 5</p>
+          <p class="unit-key">La barra è l’Italia, la linea tratteggiata l’Unione europea (UE), nello stesso periodo. Ogni riga ha la sua scala, da zero. PIL: quanto il paese produce in un anno.</p>
           <div class="chart-panel">
             <ol class="ref-bars is-overview" aria-label="Sei misure dell’Italia accanto all’Unione europea nello stesso periodo: crescita del PIL, persone che lavorano, debito pubblico, tasse e contributi, spesa pubblica e pensioni. Ogni riga ha la sua scala da zero; i valori sono scritti accanto a ogni barra">
-              <li class="ref-bar"><p class="ref-bar-head"><a class="ref-bar-name" href="/crescita">PIL, crescita tolti gli aumenti dei prezzi</a> <b class="ref-bar-value" data-lead="italy-growth-it-value">+14,6%</b></p><p class="ref-bar-ref"><span data-lead-width="italy-growth-eu" style="width:89.5%"><b data-lead="italy-growth-eu-value">UE +44,7%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="italy-growth-it" style="width:29.2%"></span><span class="ref-bar-line" data-lead-width="italy-growth-eu" style="width:89.5%"></span></span><p class="ref-bar-meta"><span data-lead="italy-growth-period">Fra gennaio-marzo 2000 e aprile-giugno 2026</span> · Eurostat · <span class="ref-bar-scale">scala 0–<span data-lead="italy-growth-scale">50</span>%</span></p></li>
+              <li class="ref-bar"><p class="ref-bar-head"><a class="ref-bar-name" href="/crescita">PIL, crescita dal 2000 tolti gli aumenti dei prezzi</a> <b class="ref-bar-value" data-lead="italy-growth-it-value">+14,6%</b></p><p class="ref-bar-ref"><span data-lead-width="italy-growth-eu" style="width:89.5%"><b data-lead="italy-growth-eu-value">UE +44,7%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="italy-growth-it" style="width:29.2%"></span><span class="ref-bar-line" data-lead-width="italy-growth-eu" style="width:89.5%"></span></span><p class="ref-bar-meta"><span data-lead="italy-growth-period">Fra gennaio-marzo 2000 e aprile-giugno 2026</span> · Eurostat · <span class="ref-bar-scale">scala 0–<span data-lead="italy-growth-scale">50</span>%</span></p></li>
               <li class="ref-bar"><p class="ref-bar-head"><a class="ref-bar-name" href="/lavoro">Persone fra 15 e 64 anni che lavorano</a> <b class="ref-bar-value" data-lead="italy-labour-it-value">63,2%</b></p><p class="ref-bar-ref"><span data-lead-width="italy-labour-eu" style="width:89%"><b data-lead="italy-labour-eu-value">UE 71,2%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="italy-labour-it" style="width:79%"></span><span class="ref-bar-line" data-lead-width="italy-labour-eu" style="width:89%"></span></span><p class="ref-bar-meta"><span data-lead="italy-labour-period">aprile-giugno 2026</span> · Eurostat · <span class="ref-bar-scale">scala 0–<span data-lead="italy-labour-scale">80</span>%</span></p></li>
               <li class="ref-bar"><p class="ref-bar-head"><a class="ref-bar-name" href="/debito-pubblico">Debito pubblico, ogni 100&nbsp;€ di PIL</a> <b class="ref-bar-value" data-lead="italy-debt-it-value">136,7 €</b></p><p class="ref-bar-ref"><span data-lead-width="italy-debt-eu" style="width:54.3%"><b data-lead="italy-debt-eu-value">UE 81,5 €</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="italy-debt-it" style="width:91.1%"></span><span class="ref-bar-line" data-lead-width="italy-debt-eu" style="width:54.3%"></span></span><p class="ref-bar-meta"><span data-lead="italy-debt-period">Fine 2025</span> · Eurostat · <span class="ref-bar-scale">scala 0–<span data-lead="italy-debt-scale">150</span>&nbsp;€</span></p></li>
               <li class="ref-bar"><p class="ref-bar-head"><a class="ref-bar-name" href="/pressione-fiscale">Tasse e contributi, ogni 100&nbsp;€ di PIL</a> <b class="ref-bar-value" data-lead="italy-taxes-it-value">42,9 €</b></p><p class="ref-bar-ref"><span data-lead-width="italy-taxes-eu" style="width:81%"><b data-lead="italy-taxes-eu-value">UE 40,5 €</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="italy-taxes-it" style="width:85.8%"></span><span class="ref-bar-line" data-lead-width="italy-taxes-eu" style="width:81%"></span></span><p class="ref-bar-meta"><span data-lead="italy-taxes-period">2025</span> · Eurostat · <span class="ref-bar-scale">scala 0–<span data-lead="italy-taxes-scale">50</span>&nbsp;€</span></p></li>
@@ -89,7 +89,7 @@
               <li class="ref-bar"><p class="ref-bar-head"><a class="ref-bar-name" href="/pensioni">Pensioni, ogni 100&nbsp;€ di PIL</a> <b class="ref-bar-value" data-lead="italy-pensions-it-value">15,85 €</b></p><p class="ref-bar-ref"><span data-lead-width="italy-pensions-eu" style="width:62.9%"><b data-lead="italy-pensions-eu-value">UE 12,57 €</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="italy-pensions-it" style="width:79.3%"></span><span class="ref-bar-line" data-lead-width="italy-pensions-eu" style="width:62.9%"></span></span><p class="ref-bar-meta"><span data-lead="italy-pensions-period">2024</span> · Eurostat · <span class="ref-bar-scale">scala 0–<span data-lead="italy-pensions-scale">20</span>&nbsp;€</span></p></li>
             </ol>
           </div>
-          <div class="reading-links" data-reading="italia-in-numeri"><a href="#quanti">E quanti siamo?<span aria-hidden="true">↓</span></a></div>
+          <div class="reading-links" data-reading="italia-in-numeri"><a href="#crescita">E la crescita, quando siamo rimasti indietro?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
             <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="italia-in-numeri-chart-source">Dati Eurostat</span></span></summary>
             <div class="card-details-body"><p>Ogni cifra è quella della pagina del tema, dallo stesso file e con lo stesso calcolo: questa pagina non ne fa di nuovi. La crescita è la variazione del PIL a prezzi costanti fra il primo e l’ultimo trimestre pubblicati per entrambi (calcolo del portale); le persone che lavorano sono il tasso di occupazione fra 15 e 64 anni; debito, tasse e contributi, spesa pubblica e pensioni sono la quota del PIL che Eurostat pubblica in percentuale, detta in euro ogni 100 euro. L’UE è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi. Le misure hanno periodi diversi: ogni riga dice il suo.</p><p>Ogni riga ha la sua scala, che parte da zero e arriva al numero tondo sopra il valore più alto dei due: le lunghezze si confrontano dentro una riga, non fra righe diverse. Più alto non vuol dire meglio o peggio.</p>
@@ -100,35 +100,90 @@
                 <tr><th scope="row"><a href="/pressione-fiscale">Tasse e contributi</a></th><td>Eurostat, gov_10a_taxag (imposte e contributi sociali, % del PIL)</td><td data-lead="italy-read-come-va">29 ottobre 2026</td></tr>
                 <tr><th scope="row"><a href="/europa">Spesa pubblica</a></th><td>Eurostat, gov_10a_exp (spesa totale delle amministrazioni pubbliche, % del PIL)</td><td data-lead="italy-read-europe">29 ottobre 2026</td></tr>
                 <tr><th scope="row"><a href="/pensioni">Pensioni</a></th><td>Eurostat, spr_exp_pens (ESSPROS, % del PIL)</td><td data-lead="italy-read-pensions">30 ottobre 2026</td></tr>
-                <tr><th scope="row">Abitanti</th><td>Eurostat, demo_pjan (popolazione al 1° gennaio)</td><td data-lead="italy-read-europe">29 ottobre 2026</td></tr>
-                <tr><th scope="row"><a href="/ricchezza">Patrimonio delle famiglie</a></th><td>Banca d’Italia, conti distributivi della ricchezza (DWA), mediana stimata</td><td data-lead="italy-read-wealth">29 ottobre 2026</td></tr>
               </tbody></table></div>
-              <p>I file usati: <a href="/data/come-va.json">come-va.json</a>, <a href="/data/debt.json">debt.json</a>, <a href="/data/europe-debt.json">europe-debt.json</a>, <a href="/data/europe.json">europe.json</a>, <a href="/data/pensions.json">pensions.json</a>, <a href="/data/wealth.json">wealth.json</a>. Come sono costruiti: <a href="/catalogo">Da dove vengono i numeri?</a></p></div>
+              <p>I file usati: <a href="/data/come-va.json">come-va.json</a>, <a href="/data/debt.json">debt.json</a>, <a href="/data/europe-debt.json">europe-debt.json</a>, <a href="/data/europe.json">europe.json</a>, <a href="/data/pensions.json">pensions.json</a>. Come sono costruiti: <a href="/catalogo">Da dove vengono i numeri?</a></p></div>
           </details>
         </article>
         <div class="reading-notes">
-          <div class="reading-links is-related" data-reading="italia-in-numeri"><a href="/regioni">Quali territori versano più di quanto ricevono?<span aria-hidden="true">→</span></a></div>
+          <div class="reading-links is-related" data-reading="italia-in-numeri"><a href="/crescita">Cresciamo quanto gli altri?<span aria-hidden="true">→</span></a></div>
         </div>
       </section>
 
       <ol class="question-thread">
-        <li class="thread-step" id="quanti">
-          <p class="thread-question">Domanda 2 di 2</p>
-          <h2 id="quanti-title">E quanti siamo?</h2>
-          <article class="analysis-card step-card italy-figures" aria-labelledby="quanti-title">
-            <div class="playground-answer"><div><span>Abitanti in Italia</span><b data-lead="italy-residents-value">58,9 milioni</b><small><span data-lead="italy-residents-period">1° gennaio 2025</span> · Eurostat</small></div></div>
-            <div class="playground-answer"><div><span><a href="/ricchezza">Patrimonio netto di metà delle famiglie, fino a</a></span><b data-lead="italy-wealth-value">178.262 €</b><small><span data-lead="italy-wealth-period">primo trimestre 2026</span> · stima della Banca d’Italia</small></div></div>
+        <li class="thread-step" id="crescita">
+          <p class="thread-question">Domanda 2 di 5</p>
+          <h2 id="crescita-title">E la crescita, quando siamo rimasti indietro?</h2>
+          <article class="analysis-card step-card" aria-labelledby="crescita-title">
+            <div class="playground-answer"><div><span data-lead="italy-growth-years-label">L’Italia è tornata a produrre più che a inizio 2008 solo nel</span><b data-lead="italy-growth-years-value">2022</b><small data-lead="italy-growth-years-context">L’Unione europea ci era riuscita nel 2014.</small></div></div>
+            <div class="chart-panel">
+              <p class="unit-key">Quanto è cresciuto il PIL dal 2000, tolti gli aumenti dei prezzi</p>
+              <div class="line-pair" data-reveal role="img" aria-label="Due linee dal 2000: il PIL dell’Unione europea sale quasi sempre, quello dell’Italia scende dopo il 2008 e torna a quel livello anni dopo"><!-- numeri:crescita:inizio (scritta da scripts/build-italy.ts) --><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="is-zero" d="M0 77.64L100 77.64" vector-effect="non-scaling-stroke"></path><path class="is-eu" d="M0 77.64L0.95 75.82L1.9 74.75L2.86 73.77L3.81 72.08L4.76 71.96L5.71 71.54L6.67 71.49L7.62 71.04L8.57 70.09L9.52 69.39L10.48 68.97L11.43 69.27L12.38 69.08L13.33 67.91L14.29 66.64L15.24 65.44L16.19 64.18L17.14 63.7L18.1 62.79L19.05 62.22L20 60.93L20.95 59.48L21.9 58.04L22.86 56.08L23.81 53.7L24.76 52.58L25.71 50.47L26.67 48.84L27.62 47.5L28.57 46.58L29.52 45.29L30.48 43.97L31.43 44.8L32.38 45.85L33.33 49.34L34.29 55.25L35.24 55.29L36.19 54.54L37.14 53.65L38.1 52.96L39.05 50.94L40 49.96L40.95 48.77L41.9 46.81L42.86 46.53L43.81 46.36L44.76 47.08L45.71 47.32L46.67 47.96L47.62 48.24L48.57 49.06L49.52 49.54L50.48 48.16L51.43 47.5L52.38 46.92L53.33 45.91L54.29 45.31L55.24 44.2L56.19 43.33L57.14 41.55L58.1 40.41L59.05 39.47L60 38.35L60.95 37.36L61.9 36.72L62.86 35.62L63.81 33.84L64.76 32L65.71 30.35L66.67 28.62L67.62 26.79L68.57 26.41L69.52 25.17L70.48 24.54L71.43 23.26L72.38 21.54L73.33 20.54L74.29 19.86L75.24 19.89L76.19 26.31L77.14 50.62L78.1 28.93L79.05 27.98L80 25.75L80.95 21.06L81.9 16.94L82.86 14.94L83.81 13.21L84.76 11.2L85.71 10L86.67 10.45L87.62 10.53L88.57 10.27L89.52 9.5L90.48 9.38L91.43 7.99L92.38 7.33L93.33 6.04L94.29 4.98L95.24 3.92L96.19 3.57L97.14 2.55L98.1 1.87L99.05 1.69L100 0" vector-effect="non-scaling-stroke"></path><path class="is-level" d="M30.48 59.54L84.76 59.54" vector-effect="non-scaling-stroke"></path><path class="is-answer" d="M0 77.64L0.95 76.51L1.9 74.98L2.86 73.28L3.81 71.72L4.76 71.94L5.71 72.7L6.67 72.98L7.62 72.73L8.57 72.07L9.52 71.9L10.48 70.85L11.43 71.58L12.38 72.02L13.33 72.38L14.29 70.56L15.24 69.98L16.19 69.41L17.14 69.2L18.1 68.87L19.05 69.11L20 67.65L20.95 66.67L21.9 65.76L22.86 65.18L23.81 64.66L24.76 64.05L25.71 61.4L26.67 61.56L27.62 61.24L28.57 61.26L29.52 61.58L30.48 59.54L31.43 61.35L32.38 64.24L33.33 68.53L34.29 73L35.24 74.11L36.19 73.47L37.14 73.06L38.1 72.41L39.05 71.2L40 70.56L40.95 68.91L41.9 68.14L42.86 68.46L43.81 69.24L44.76 70.91L45.71 72.93L46.67 74.39L47.62 75.47L48.57 76.5L49.52 78.06L50.48 77.88L51.43 77.23L52.38 77.44L53.33 77.56L54.29 77.55L55.24 77.48L56.19 77.6L57.14 77.04L58.1 76.19L59.05 75.89L60 74.79L60.95 74.55L61.9 73.9L62.86 72.53L63.81 71.84L64.76 71.01L65.71 70.29L66.67 69.99L67.62 68.85L68.57 69.17L69.52 68.65L70.48 68.45L71.43 67.64L72.38 67.41L73.33 66.65L74.29 67.5L75.24 68.28L76.19 78.19L77.14 100L78.1 78.61L79.05 77.71L80 74.94L80.95 70.33L81.9 65.67L82.86 62.69L83.81 61.44L84.76 58.46L85.71 58.16L86.67 58.62L87.62 57.45L88.57 57.5L89.52 57.17L90.48 56.14L91.43 55.86L92.38 55.35L93.33 55.24L94.29 55.03L95.24 54.26L96.19 54.31L97.14 53.89L98.1 53.27L99.05 52.62L100 52.32" vector-effect="non-scaling-stroke"></path></svg><i style="left:30.48%;top:59.54%"></i><i style="left:84.76%;top:59.54%"></i><b class="line-pair-end" style="top:0%">UE<span>+44,7%</span></b><b class="line-pair-end is-answer" style="top:52.32%">Italia<span>+14,6%</span></b><small style="left:0%">2000</small><small style="left:30.48%">2008</small><small style="left:84.76%">2022</small><small style="left:100%">2026</small><!-- numeri:crescita:fine --></div>
+            </div>
+            <details class="card-details">
+              <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source">Dati Eurostat</span></span></summary>
+              <div class="card-details-body"><p>PIL a prezzi costanti, trimestre per trimestre (Eurostat, namq_10_gdp): la variazione dal primo trimestre del 2000 è un calcolo del portale. Il tratto orizzontale parte da gennaio-marzo 2008 e arriva al primo trimestre in cui l’Italia ha prodotto di più. Paese per paese: <a href="/crescita">Cresciamo quanto gli altri?</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="lavoro">
+          <p class="thread-question">Domanda 3 di 5</p>
+          <h2 id="lavoro-title">E lavorano più persone di prima?</h2>
+          <article class="analysis-card step-card" aria-labelledby="lavoro-title">
+            <div class="playground-answer"><div><span data-lead="italy-jobs-label">Lavorano, fra le persone da 15 a 64 anni</span><b data-lead="italy-jobs-value">63,2%</b><small data-lead="italy-jobs-context">Nel 2009 erano 57,4%. Nell’Unione europea sono 71,2%.</small></div></div>
+            <div class="chart-panel">
+              <ol class="ref-bars" data-reveal aria-label="Persone da 15 a 64 anni che lavorano in Italia, prima e adesso, su una scala da 0 a 100, con una linea per l’Unione europea">
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name" data-lead="italy-jobs-first-period">gennaio-marzo 2009</span> <b class="ref-bar-value" data-lead="italy-jobs-first-it">57,4%</b></p><p class="ref-bar-ref"><span data-lead-width="italy-jobs-first-eu" style="width:63.3%"><b data-lead="italy-jobs-first-eu-value">UE 63,3%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="italy-jobs-first-it" style="width:57.4%"></span><span class="ref-bar-line" data-lead-width="italy-jobs-first-eu" style="width:63.3%"></span></span></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name" data-lead="italy-jobs-last-period">aprile-giugno 2026</span> <b class="ref-bar-value" data-lead="italy-jobs-last-it">63,2%</b></p><p class="ref-bar-ref"><span data-lead-width="italy-jobs-last-eu" style="width:71.2%"><b data-lead="italy-jobs-last-eu-value">UE 71,2%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="italy-jobs-last-it" style="width:63.2%"></span><span class="ref-bar-line" data-lead-width="italy-jobs-last-eu" style="width:71.2%"></span></span></li>
+              </ol>
+            </div>
+            <details class="card-details">
+              <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source">Dati Eurostat</span></span></summary>
+              <div class="card-details-body"><p>Tasso di occupazione fra 15 e 64 anni, destagionalizzato (Eurostat, lfsi_emp_q), dal primo trimestre pubblicato. Per l’Italia la serie ha un’interruzione all’inizio del 2018: una parte della differenza può venire dal nuovo modo di contare. Donne e uomini: <a href="/lavoro">Quante persone lavorano in Italia?</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="debito">
+          <p class="thread-question">Domanda 4 di 5</p>
+          <h2 id="debito-title">E il debito sta salendo o scendendo?</h2>
+          <article class="analysis-card step-card" aria-labelledby="debito-title">
+            <div class="playground-answer"><div><span data-lead="italy-debt-years-label">Nel 2025 è salito. Debito ogni 100 € prodotti dal paese:</span><b data-lead="italy-debt-years-value">136,7 €</b><small data-lead="italy-debt-years-context">Era 134,3 € nel 2024. Il valore più alto dal 2000 è del 2020: 154,7 €.</small></div></div>
+            <div class="chart-panel">
+              <p class="unit-key column-key"><span><i></i>Italia</span> <span class="is-reference"><i></i><span data-lead="italy-debt-years-eu">Unione europea: 81,5 € nel 2025</span></span> € di debito ogni 100&nbsp;€ prodotti nell’anno (il PIL)</p>
+              <ol class="column-chart is-years" data-reveal role="img" aria-label="Debito pubblico italiano ogni 100 euro di PIL, una colonna per anno dal 2000, con una linea per l’Unione europea: l’Italia è sempre sopra"><!-- numeri:debito:inizio (scritto da scripts/build-italy.ts) --><li><span class="column-bars"><span class="column-bar" style="height:70.3%"><b>108,7</b></span></span><small>2000</small></li><li><span class="column-bars"><span class="column-bar" style="height:70.1%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:68.5%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:67.9%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:67.7%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:68.6%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:68.7%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:66.9%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:68.4%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:75%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:76.9%"></span></span><small>2010</small></li><li><span class="column-bars"><span class="column-bar" style="height:77.1%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:81.5%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:85.3%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:87.3%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:87.3%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:86.9%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:86.6%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:86.9%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:86.7%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:100%"><b>154,7</b></span></span><small>2020</small></li><li><span class="column-bars"><span class="column-bar" style="height:94.4%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:89.5%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:86.6%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:86.8%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar is-answer" style="height:88.4%"><b>136,7</b></span></span><small>2025</small></li><li class="column-line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="is-edge" d="M1.9 56.9L5.8 57.5L9.6 57.6L13.5 56.8L17.3 56.6L21.2 56.6L25 58L28.8 59.7L32.7 57.9L36.5 51.1L40.4 48L44.2 47.2L48.1 45.1L51.9 43.9L55.8 43.8L59.6 45.1L63.5 45.7L67.3 47.3L71.2 48.7L75 50L78.8 42.2L82.7 44L86.5 46.8L90.4 48.1L94.2 48.1L98.1 47.3" vector-effect="non-scaling-stroke"></path><path d="M1.9 56.9L5.8 57.5L9.6 57.6L13.5 56.8L17.3 56.6L21.2 56.6L25 58L28.8 59.7L32.7 57.9L36.5 51.1L40.4 48L44.2 47.2L48.1 45.1L51.9 43.9L55.8 43.8L59.6 45.1L63.5 45.7L67.3 47.3L71.2 48.7L75 50L78.8 42.2L82.7 44L86.5 46.8L90.4 48.1L94.2 48.1L98.1 47.3" vector-effect="non-scaling-stroke"></path></svg></li><!-- numeri:debito:fine --></ol>
+            </div>
+            <details class="card-details">
+              <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source">Dati Eurostat</span></span></summary>
+              <div class="card-details-body"><p>Debito delle amministrazioni pubbliche a fine anno in rapporto al PIL (Eurostat, gov_10dd_edpt1). Il rapporto cambia anche quando cambia il PIL: nel 2020 il PIL è sceso e il rapporto è salito di più. Tutti gli anni in euro: <a href="/debito-pubblico">Quanto debito abbiamo e chi lo possiede?</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="interessi">
+          <p class="thread-question">Domanda 5 di 5</p>
+          <h2 id="interessi-title">E quanto ci costa?</h2>
+          <article class="analysis-card step-card" aria-labelledby="interessi-title">
+            <div class="playground-answer"><div><span data-lead="italy-cost-label">Interessi pagati sul debito nel 2024</span><b data-lead="italy-cost-value">85,5 miliardi €</b><small data-lead="italy-cost-context">Sono 1.449 € per abitante.</small></div></div>
+            <div class="chart-panel">
+              <ol class="scale-bars" data-reveal aria-label="Spesa pubblica dello stesso anno per sanità, istruzione e interessi sul debito, su una scala che parte da zero">
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">Sanità</span> <span class="scale-bar-value" data-lead="italy-cost-health">146,1 miliardi €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="italy-cost-health" style="width:100%"></span></span></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">Istruzione</span> <span class="scale-bar-value" data-lead="italy-cost-school">89,2 miliardi €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="italy-cost-school" style="width:61.1%"></span></span></li>
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Interessi sul debito</span> <span class="scale-bar-value" data-lead="italy-cost-interest">85,5 miliardi €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="italy-cost-interest" style="width:58.5%"></span></span></li>
+              </ol>
+            </div>
+            <details class="card-details">
+              <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source">Dati Eurostat</span></span></summary>
+              <div class="card-details-body"><p>Interessi passivi di tutte le amministrazioni pubbliche e spesa per sanità e istruzione (Eurostat, gov_10a_main e gov_10a_exp), nell’ultimo anno che le ha tutte. La cifra per abitante è un calcolo del portale, sugli abitanti al 1° gennaio (demo_pjan). Anno per anno: <a href="/debito-pubblico">Quanto debito abbiamo e chi lo possiede?</a></p></div>
+            </details>
           </article>
         </li>
       </ol>
 
       <section class="analysis-section">
-        <p class="next-chapter"><a href="/regioni">Continua: e dentro l’Italia, quali territori versano più di quanto ricevono?&nbsp;→</a></p>
+        <p class="next-chapter"><a href="/debito-pubblico">Continua: quanto debito abbiamo e chi lo possiede?&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
-      <p>Crescita, lavoro, debito, tasse e contributi, spesa pubblica, pensioni e abitanti: Eurostat. Patrimonio delle famiglie: Banca d’Italia. Le cifre sono quelle delle pagine dei temi; le variazioni sono calcoli dichiarati del portale.</p>
+      <p>Crescita, lavoro, debito, tasse e contributi, spesa pubblica e pensioni: Eurostat. Le cifre sono quelle delle pagine dei temi; le variazioni sono calcoli dichiarati del portale.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Fonti dei dati</a>
@@ -169,7 +224,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=382" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=383" }));
     </script>
     <!-- caricatore:fine -->
   </body>

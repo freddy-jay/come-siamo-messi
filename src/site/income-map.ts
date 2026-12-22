@@ -7,8 +7,8 @@
 
 import { widthStyle } from "./answer-bars.ts";
 import { assertNever, must } from "./errors.ts";
-import { CITIES, type CityName, cityName } from "./map-model.ts";
 import { OUTSIDE, type ReliefGrid } from "./population-relief.ts";
+import { regionOf } from "./province-regions.ts";
 import { rankBars } from "./rank-bars.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { IncomeMapComune, IncomeMapSnapshot, Translate } from "./types.ts";
@@ -41,7 +41,7 @@ export function isMapView(value: string | null | undefined): value is MapView {
   return MAP_VIEWS.some(view => view === value);
 }
 
-const euros = (locale: string, value: number): string => `${numberFormat(locale, { maximumFractionDigits: 0 }).format(value)}\u00a0€`;
+export const euros = (locale: string, value: number): string => `${numberFormat(locale, { maximumFractionDigits: 0 }).format(value)}\u00a0€`;
 
 // La griglia degli abitanti con gli euro al posto degli abitanti.
 export function moneyGrid(base: ReliefGrid, data: IncomeMapSnapshot, measure: MoneyMeasure): ReliefGrid {
@@ -117,7 +117,7 @@ export function moneyTexts(t: Translate, locale: string, data: IncomeMapSnapshot
   }
 }
 
-const placeName = (comune: IncomeMapComune): string => `${comune[0].split("/")[0] ?? comune[0]} (${comune[1]})`;
+export const placeName = (comune: IncomeMapComune): string => `${comune[0].split("/")[0] ?? comune[0]} (${comune[1]})`;
 
 // Il comune toccato, in parole.
 export function touchedMoneyText(t: Translate, locale: string, data: IncomeMapSnapshot, measure: MoneyMeasure, owner: number): string {
@@ -129,38 +129,56 @@ export function touchedMoneyText(t: Translate, locale: string, data: IncomeMapSn
     : t`${placeName(comune)}: ${amount} di stipendio medio, su ${people} dipendenti.`;
 }
 
-// --- La terza domanda: le città ------------------------------------------------------------------------
+// --- Le regioni e il proprio comune ----------------------------------------------------
 
-// Le stesse 14 città della classifica degli abitanti, dal reddito medio più alto.
-export function incomeCities(data: IncomeMapSnapshot): readonly { readonly name: CityName; readonly income: number }[] {
-  return CITIES.map(({ name }) => {
-    const comune = must(
-      data.comuni.find(item => item[0].split("/")[0] === name),
-      `il comune di ${name}`
-    );
-    return { name, income: comune[3] };
-  }).sort((a, b) => b.income - a.income);
+export interface RegionIncome {
+  readonly name: string;
+  readonly income: number;
 }
 
-export function incomeCityTexts(t: Translate, locale: string, data: IncomeMapSnapshot): Readonly<Record<string, string>> {
-  const top = must(incomeCities(data)[0], "la città con il reddito più alto");
-  const first = data.comuni.reduce((best, comune) => (comune[3] > best[3] ? comune : best));
-  const integer = numberFormat(locale, { maximumFractionDigits: 0 });
-  return {
-    "map-income-label": t`Fra le 14 città il reddito medio dichiarato più alto è a ${cityName(t, top.name)}, nel ${String(data.taxYear)}:`,
-    "map-income-value": euros(locale, top.income),
-    "map-income-context": t`La media italiana è di ${euros(locale, data.italy.income)}.`,
-    "map-income-first": t`Fra tutti i comuni il primo è ${placeName(first)}, con ${euros(locale, first[3])}: sono solo ${integer.format(first[2])} contribuenti, e in un comune piccolo pochi redditi alti spostano la media.`
-  };
+// Il reddito medio di ogni regione, dal più alto: i redditi dei comuni sommati e divisi per i contribuenti.
+export function incomeRegions(data: IncomeMapSnapshot): readonly RegionIncome[] {
+  const totals = new Map<string, { readonly taxpayers: number; readonly amount: number }>();
+  for (const comune of data.comuni) {
+    const name = must(regionOf(comune[1]), `la regione di ${comune[1]}`);
+    const { taxpayers, amount } = totals.get(name) ?? { taxpayers: 0, amount: 0 };
+    totals.set(name, { taxpayers: taxpayers + comune[2], amount: amount + comune[2] * comune[3] });
+  }
+  return [...totals].map(([name, { taxpayers, amount }]) => ({ name, income: amount / taxpayers })).sort((a, b) => b.income - a.income);
 }
 
-export function incomeRows(t: Translate, locale: string, data: IncomeMapSnapshot): string {
-  const cities = incomeCities(data);
-  const bars = must(rankBars(cities.map(city => city.income)), "le barre dei redditi");
-  return cities
-    .map((city, index) => {
-      const bar = must(bars.rows[index], "la barra della città");
-      return `<li class="rank-bar${index === 0 ? " is-answer" : ""}"><span class="rank-bar-name">${escapeHtml(cityName(t, city.name))}</span><span class="rank-bar-track" aria-hidden="true"><span style="width:${widthStyle(bar.offset)}"></span><span class="rank-bar-fill" style="width:${widthStyle(bar.width)}"></span></span><span class="rank-bar-value">${euros(locale, city.income)}</span></li>`;
+// Le venti regioni in ordine e, se c'è, il comune scelto al suo posto fra loro, sulla stessa scala.
+export function incomeRegionRows(locale: string, data: IncomeMapSnapshot, picked: IncomeMapComune | null = null): string {
+  const regions = incomeRegions(data);
+  const highest = regions[0];
+  const rows = [
+    ...regions.map(region => ({ name: region.name, income: region.income, state: region === highest ? " is-answer" : "" })),
+    ...(picked === null ? [] : [{ name: placeName(picked), income: picked[3], state: " is-picked" }])
+  ].sort((a, b) => b.income - a.income);
+  const bars = must(rankBars(rows.map(row => row.income)), "le barre delle regioni");
+  return rows
+    .map((row, index) => {
+      const bar = must(bars.rows[index], "la barra della regione");
+      return `<li class="rank-bar${row.state}"><span class="rank-bar-name">${escapeHtml(row.name)}</span><span class="rank-bar-track" aria-hidden="true"><span style="width:${widthStyle(bar.offset)}"></span><span class="rank-bar-fill" style="width:${widthStyle(bar.width)}"></span></span><span class="rank-bar-value">${euros(locale, row.income)}</span></li>`;
     })
     .join("");
+}
+
+const plain = (name: string): string =>
+  name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[^a-z0-9]/g, "");
+
+// I comuni che cominciano con quello che si scrive, prima i nomi più corti: «Rho» viene prima di «Rhêmes».
+const SUGGESTIONS = 8;
+
+export function findComuni(data: IncomeMapSnapshot, typed: string): readonly { readonly name: string; readonly comune: IncomeMapComune }[] {
+  const asked = plain(typed);
+  if (asked === "") return [];
+  return data.comuni
+    .map(comune => ({ name: placeName(comune), comune }))
+    .filter(item => plain(item.name).startsWith(asked))
+    .sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name, "it"))
+    .slice(0, SUGGESTIONS);
 }

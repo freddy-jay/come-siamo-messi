@@ -2408,32 +2408,48 @@ export interface ItaliansAbroadSnapshot {
     readonly regionsUrl: string;
     readonly bornUrl: string;
     readonly placesUrl: string;
+    readonly residentsUrl: string;
     readonly retrievedAt: string;
   };
   readonly year: number;
   // Al 31 dicembre e al 1° gennaio dell'anno.
   readonly total: number;
   readonly start: number;
-  // Chi nell'anno si è trasferito dall'Italia all'estero e chi è tornato.
-  readonly left: number;
-  readonly returned: number;
+  // Chi si è trasferito dall'Italia all'estero e chi è tornato, anno per anno; l'ultimo è l'anno dello snapshot.
+  readonly moves: readonly { readonly year: number; readonly left: number; readonly returned: number }[];
+  // Chi è partito nell'anno, per età: il posto nell'elenco è l'età in anni compiuti.
+  readonly leaversByAge: readonly number[];
+  // Dove è andato chi è partito nell'anno: codice ISO e persone, dal paese con più arrivi.
+  readonly leaversTo: readonly (readonly [iso: string, people: number])[];
   readonly born: { readonly year: number; readonly italy: number; readonly abroad: number };
   readonly regions: readonly string[];
+  // Gli abitanti di ogni regione al 1° gennaio dell'anno (Eurostat), nell'ordine di regions.
+  readonly regionResidents: readonly number[];
   // Dal paese con più italiani.
   readonly countries: readonly AbroadCountry[];
 }
 
 export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroadSnapshot {
-  if (!isRecord(value) || !hasNumbers(value, ["year", "total", "start", "left", "returned"])) return false;
+  if (!isRecord(value) || !hasNumbers(value, ["year", "total", "start"])) return false;
   const source = recordAt(value, "source");
   const born = recordAt(value, "born");
-  const { regions, countries } = value;
+  const { regions, countries, moves, leaversByAge, leaversTo, regionResidents } = value;
+  const allNumbers = (list: unknown): list is readonly number[] => Array.isArray(list) && list.length > 0 && list.every(cell => typeof cell === "number");
   return (
     source !== undefined &&
-    hasStrings(source, ["label", "url", "balanceUrl", "regionsUrl", "bornUrl", "placesUrl", "retrievedAt"]) &&
+    hasStrings(source, ["label", "url", "balanceUrl", "regionsUrl", "bornUrl", "placesUrl", "residentsUrl", "retrievedAt"]) &&
     born !== undefined &&
     hasNumbers(born, ["year", "italy", "abroad"]) &&
+    Array.isArray(moves) &&
+    moves.length > 0 &&
+    moves.every((item: unknown) => isRecord(item) && hasNumbers(item, ["year", "left", "returned"])) &&
+    allNumbers(leaversByAge) &&
+    Array.isArray(leaversTo) &&
+    leaversTo.length > 0 &&
+    leaversTo.every((item: unknown) => Array.isArray(item) && item.length === 2 && typeof item[0] === "string" && typeof item[1] === "number") &&
     Array.isArray(regions) &&
+    allNumbers(regionResidents) &&
+    regionResidents.length === regions.length &&
     regions.every(region => typeof region === "string") &&
     Array.isArray(countries) &&
     countries.length > 0 &&

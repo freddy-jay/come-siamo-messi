@@ -7,13 +7,12 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import {
   abroadScene,
   type AbroadScene,
-  abroadTexts,
   abroadView,
   type AbroadView,
-  abroadWidths,
   countriesCsv,
   countriesTable,
   namesMarkup,
+  answerTexts,
   pickTexts,
   regionNames,
   type RegionPick,
@@ -172,6 +171,7 @@ class WorldRelief {
 }
 
 export function startPage(context: AppContext, data: ItaliansAbroadSnapshot): void {
+  writeLeads({ texts: answerTexts(t, LOCALE_TAG, data) });
   const { root, readout } = reliefNodes();
   const select = mustBe(document.getElementById("abroad-region"), HTMLSelectElement, "il menu della regione");
   const table = mustBe(document.querySelector("[data-abroad-table]"), HTMLElement, "la tabella dei paesi");
@@ -187,7 +187,7 @@ export function startPage(context: AppContext, data: ItaliansAbroadSnapshot): vo
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     }
-    writeLeads({ texts: { ...abroadTexts(t, LOCALE_TAG, data), ...pickTexts(t, LOCALE_TAG, data, region, view) }, widths: abroadWidths(data) });
+    writeLeads({ texts: pickTexts(t, LOCALE_TAG, data, region, view) });
     table.innerHTML = cardTableMarkup(countriesTable(t, LOCALE_TAG, data, region));
     const box = table.querySelector(".card-table");
     if (box instanceof HTMLElement) bindScrollEdge(box);

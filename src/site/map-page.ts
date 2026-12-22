@@ -11,12 +11,24 @@ import type { AppContext } from "./context.ts";
 import { mustBe } from "./errors.ts";
 import { fetchSnapshot } from "./fetch-snapshot.ts";
 import { writeLeads } from "./lead-writer.ts";
-import { isMapView, KEY_EUROS, type MapView, type MoneyMeasure, moneyThreshold, moneyGrid, moneyTexts, touchedMoneyText } from "./income-map.ts";
+import {
+  findComuni,
+  incomeRegionRows,
+  isMapView,
+  KEY_EUROS,
+  type MapView,
+  type MoneyMeasure,
+  moneyThreshold,
+  moneyGrid,
+  moneyTexts,
+  touchedMoneyText
+} from "./income-map.ts";
 import { blueText, FIRST_TENTHS, keyHeight, labelPlaces, mapTexts, tenthsFrom, tenthsThreshold, touchedText } from "./map-model.ts";
+import { bindReveals } from "./reveal.ts";
 import { decodeGrid, type ReliefGrid, type ReliefPaint, type ReliefView } from "./population-relief.ts";
 import { ReliefCanvas, reliefTurns, siteReliefPalette, toggled } from "./relief-canvas.ts";
 import { SNAPSHOTS } from "./snapshots.ts";
-import type { IncomeMapSnapshot, PopulationGridSnapshot } from "./types.ts";
+import type { IncomeMapComune, IncomeMapSnapshot, PopulationGridSnapshot } from "./types.ts";
 
 const TENTHS_PARAM = "abitanti";
 const VIEW_PARAM = "mappa";
@@ -211,7 +223,55 @@ class Relief {
   }
 }
 
+// Il proprio comune fra le regioni: i redditi si scaricano quando il lettore tocca il campo.
+class ComuneSearch {
+  private readonly field = mustBe(document.getElementById("map-comune"), HTMLInputElement, "il campo del comune");
+  private readonly names = mustBe(document.getElementById("map-comuni"), HTMLElement, "i nomi dei comuni");
+  private readonly rows = mustBe(document.querySelector("[data-region-rows]"), HTMLElement, "la classifica delle regioni");
+  private readonly readout = mustBe(document.querySelector("[data-comune-readout]"), HTMLElement, "la lettura del comune");
+  private data: IncomeMapSnapshot | null = null;
+
+  bind(): void {
+    this.field.disabled = false;
+    this.field.addEventListener("focus", () => void this.load());
+    // Mentre si scrive: i suggerimenti, e la scelta quando il nome è completo di sigla.
+    this.field.addEventListener("input", () => void this.read(false));
+    // Con Invio o uscendo dal campo vale il primo comune che comincia così.
+    this.field.addEventListener("change", () => void this.read(true));
+  }
+
+  private async load(): Promise<IncomeMapSnapshot | null> {
+    try {
+      this.data ??= await fetchSnapshot(SNAPSHOTS.incomeMap);
+    } catch {
+      this.readout.textContent = t`I redditi dei comuni non sono arrivati. Riprova fra poco.`;
+    }
+    return this.data;
+  }
+
+  private async read(settled: boolean): Promise<void> {
+    const data = await this.load();
+    if (data === null) return;
+    const typed = this.field.value.trim();
+    const found = findComuni(data, typed);
+    this.names.replaceChildren(...found.map(({ name }) => new Option(name, name)));
+    const exact = found.find(item => item.name === typed) ?? (settled ? found[0] : undefined);
+    if (exact !== undefined) {
+      this.field.value = exact.name;
+      this.show(data, exact.comune);
+    } else if (typed === "") this.show(data, null);
+    else if (settled) this.readout.textContent = t`Nessun comune comincia con «${typed}».`;
+  }
+
+  private show(data: IncomeMapSnapshot, comune: IncomeMapComune | null): void {
+    this.rows.innerHTML = incomeRegionRows(LOCALE_TAG, data, comune);
+    this.readout.textContent = comune === null ? "" : touchedMoneyText(t, LOCALE_TAG, data, "income", data.comuni.indexOf(comune));
+  }
+}
+
 export function startPage(context: AppContext): void {
+  new ComuneSearch().bind();
+  bindReveals(document);
   // La griglia arriva dopo l'immagine. Se non arriva resta l'immagine, e i comandi spenti lo dicono.
   void fetchSnapshot(SNAPSHOTS.populationGrid).then(
     data => {

@@ -1,19 +1,17 @@
 // /italiani-nel-mondo, «Quanti italiani vivono all'estero?»: il mondo in rilievo (src/site/world-relief.ts),
-// anche per una regione sola, e le frasi delle quattro domande. Una fonte sola, ISTAT
-// (scripts/sync-italians-abroad.ts); le quote su 100 sono divisioni del portale.
+// anche per una regione sola, e le frasi delle cinque domande. I dati sono di ISTAT
+// (scripts/sync-italians-abroad.ts), gli abitanti delle regioni di Eurostat; le quote su 100 sono divisioni
+// del portale.
 //
 // Sono cittadini italiani residenti all'estero, non emigrati: sette su dieci all'estero ci sono nati. La
 // pagina dice «cittadini» e lo mostra nella seconda domanda. Foglia senza DOM: la leggono
 // scripts/build-abroad.ts, scripts/build-leads.ts e src/site/abroad-page.ts.
 
-import { widthStyle } from "./answer-bars.ts";
 import type { CardTable } from "./card-table.ts";
 import { countryName } from "./country-name.ts";
 import type { CsvFile } from "./csv.ts";
 import { must } from "./errors.ts";
-import { apportion, gridWidths } from "./people-rows.ts";
 import { keyHeight } from "./map-model.ts";
-import { rankBars } from "./rank-bars.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import {
   type CountryName,
@@ -31,7 +29,7 @@ import type { AbroadCountry, ItaliansAbroadSnapshot, Translate } from "./types.t
 // La regione scelta come indice in data.regions; null vuol dire tutta Italia.
 export type RegionPick = number | null;
 
-const integerFormat = (locale: string): ReturnType<typeof numberFormat> => numberFormat(locale, { maximumFractionDigits: 0 });
+export const integerFormat = (locale: string): ReturnType<typeof numberFormat> => numberFormat(locale, { maximumFractionDigits: 0 });
 
 // ISTAT scrive due regioni in due lingue: qui basta il nome italiano.
 export function regionNames(data: ItaliansAbroadSnapshot): readonly string[] {
@@ -43,7 +41,7 @@ export function regionPick(data: ItaliansAbroadSnapshot, asked: string | null): 
   return index === -1 ? null : index;
 }
 
-function residents(country: AbroadCountry, region: RegionPick): number {
+export function residents(country: AbroadCountry, region: RegionPick): number {
   return region === null ? country[4] : (country[5][region] ?? 0);
 }
 
@@ -60,9 +58,9 @@ export function rankCountries(
     .sort((a, b) => b.people - a.people || a.iso.localeCompare(b.iso));
 }
 
-const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
+export const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 
-function europeShare(data: ItaliansAbroadSnapshot, region: RegionPick): number {
+export function europeShare(data: ItaliansAbroadSnapshot, region: RegionPick): number {
   const total = sum(data.countries.map(country => residents(country, region)));
   return Math.round((sum(data.countries.filter(country => country[1] === 1).map(country => residents(country, region))) / total) * 100);
 }
@@ -151,6 +149,19 @@ function reliefTexts(t: Translate, locale: string, data: ItaliansAbroadSnapshot,
   };
 }
 
+// La risposta in cima alla pagina: non cambia con la regione scelta.
+export function answerTexts(t: Translate, locale: string, data: ItaliansAbroadSnapshot): Readonly<Record<string, string>> {
+  const total = integerFormat(locale).format(data.total);
+  const year = String(data.year);
+  const europe = String(europeShare(data, null));
+  const [first, second] = rankCountries(data, null);
+  return {
+    "abroad-phone-value": total,
+    "abroad-phone-context": t`cittadini italiani residenti all’estero alla fine del ${year} (dato provvisorio).`,
+    "abroad-lead": t`Alla fine del ${year} i cittadini italiani residenti all’estero sono ${total} (dato provvisorio), ${europe} su 100 in Europa. I primi paesi: ${countryName(locale, must(first, "il primo paese").iso)} e ${countryName(locale, must(second, "il secondo paese").iso)}.`
+  };
+}
+
 export function pickTexts(t: Translate, locale: string, data: ItaliansAbroadSnapshot, region: RegionPick, view: AbroadView): Readonly<Record<string, string>> {
   const integer = integerFormat(locale);
   if (view === "europe") {
@@ -188,65 +199,6 @@ export function touchedCountryText(t: Translate, locale: string, data: ItaliansA
   return region === null
     ? t`${countryName(locale, iso)}: ${people} cittadini italiani.`
     : t`${countryName(locale, iso)}: ${people} cittadini, regione ${must(regionNames(data)[region], "la regione scelta")}.`;
-}
-
-function rankRegions(data: ItaliansAbroadSnapshot): readonly { readonly name: string; readonly people: number }[] {
-  return regionNames(data)
-    .map((name, index) => ({ name, people: sum(data.countries.map(country => residents(country, index))) }))
-    .sort((a, b) => b.people - a.people);
-}
-
-function bornPerHundred(data: ItaliansAbroadSnapshot): readonly [number, number] {
-  const italy = (data.born.italy / (data.born.italy + data.born.abroad)) * 100;
-  return [italy, 100 - italy];
-}
-
-export function abroadTexts(t: Translate, locale: string, data: ItaliansAbroadSnapshot): Readonly<Record<string, string>> {
-  const integer = integerFormat(locale);
-  const total = integer.format(data.total);
-  const year = String(data.year);
-  const europe = String(europeShare(data, null));
-  const [italy, abroad] = bornPerHundred(data).map(value => String(Math.round(value)));
-  const top = must(rankRegions(data)[0], "la regione con più cittadini all'estero");
-  const [first, second] = rankCountries(data, null);
-  return {
-    "abroad-phone-value": total,
-    "abroad-phone-context": t`cittadini italiani residenti all’estero alla fine del ${year} (dato provvisorio).`,
-    "abroad-lead": t`Alla fine del ${year} i cittadini italiani residenti all’estero sono ${total} (dato provvisorio), ${europe} su 100 in Europa. I primi paesi: ${countryName(locale, must(first, "il primo paese").iso)} e ${countryName(locale, must(second, "il secondo paese").iso)}.`,
-    ...pickTexts(t, locale, data, null, "world"),
-    "abroad-born-label": t`Su 100 cittadini italiani all’estero, sono nati in Italia`,
-    "abroad-born-value": italy ?? "",
-    "abroad-born-context": t`Gli altri ${abroad ?? ""} sono nati all’estero.`,
-    "abroad-born-italy": italy ?? "",
-    "abroad-born-abroad": abroad ?? "",
-    "abroad-region-label": t`La regione con più cittadini all’estero: ${top.name}, al 1° gennaio ${year}`,
-    "abroad-region-value": integer.format(top.people),
-    "abroad-flow-label": t`Nel ${year} si sono trasferiti dall’Italia all’estero (dato provvisorio)`,
-    "abroad-flow-value": integer.format(data.left),
-    "abroad-flow-context": t`Nello stesso anno sono tornati in ${integer.format(data.returned)}.`,
-    "abroad-flow-left": integer.format(data.left),
-    "abroad-flow-returned": integer.format(data.returned)
-  };
-}
-
-export function abroadWidths(data: ItaliansAbroadSnapshot): Readonly<Record<string, string>> {
-  const counts = must(apportion(bornPerHundred(data)), "le cento persone");
-  return {
-    ...must(gridWidths("abroad-born", counts), "la griglia delle cento persone"),
-    "abroad-flow-returned": widthStyle(Math.round((data.returned / data.left) * 1000) / 10)
-  };
-}
-
-export function regionRows(locale: string, data: ItaliansAbroadSnapshot): string {
-  const integer = integerFormat(locale);
-  const regions = rankRegions(data);
-  const bars = must(rankBars(regions.map(region => region.people)), "le barre delle regioni");
-  return regions
-    .map((region, index) => {
-      const bar = must(bars.rows[index], "la barra della regione");
-      return `<li class="rank-bar${index === 0 ? " is-answer" : ""}"><span class="rank-bar-name">${escapeHtml(region.name)}</span><span class="rank-bar-track" aria-hidden="true"><span style="width:${widthStyle(bar.offset)}"></span><span class="rank-bar-fill" style="width:${widthStyle(bar.width)}"></span></span><span class="rank-bar-value">${integer.format(region.people)}</span></li>`;
-    })
-    .join("");
 }
 
 // --- La tabella e il file ------------------------------------------------------------------------------

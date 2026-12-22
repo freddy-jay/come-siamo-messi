@@ -124,8 +124,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // e rank-columns.js, 7,1 KB.
   "/savings-debt-page.js": 8 * KB,
   // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
-  // pagina intera pesa 59,9 KB, due e mezzo più del grafo condiviso.
-  "/map-page.js": 3 * KB,
+  // pagina intera pesa 59,9 KB, due e mezzo più del grafo condiviso. Il 22 dicembre la ricerca del proprio
+  // comune fra le regioni, con province-regions.js, la porta a 61,5 KB; le frasi e le classifiche che non
+  // cambiano (map-steps.ts) sono uscite dal browser. Il tetto sale di un KB e mezzo.
+  "/map-page.js": 4.5 * KB,
   // /italiani-nel-mondo (22 dicembre 2026): abroad-page.js con abroad-model.js, world-relief.js, relief-canvas.js
   // e population-relief.js, lo stesso disegno di /mappa-italia.
   "/abroad-page.js": 8 * KB

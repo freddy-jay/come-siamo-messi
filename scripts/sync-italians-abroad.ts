@@ -1,8 +1,8 @@
 // Gli italiani residenti all'estero, paese per paese, per /italiani-nel-mondo.
 //
-// Le fonti: i due file di demo.istat.it sulla popolazione italiana residente all'estero (il bilancio
-// dell'anno, con chi parte e chi torna, e gli iscritti per regione italiana e paese), le tavole del
-// comunicato ISTAT (quanti sono nati in Italia) e il punto con cui Eurostat (GISCO) mette il nome di ogni
+// Le fonti: i file di demo.istat.it sulla popolazione italiana residente all'estero (il bilancio di ogni
+// anno, con chi parte e chi torna, e gli iscritti per regione italiana e paese), le tavole del comunicato
+// ISTAT (quanti sono nati in Italia, l'età di chi parte), gli abitanti delle regioni (Eurostat) e il punto con cui Eurostat (GISCO) mette il nome di ogni
 // paese sulla carta, con cui scripts/build-world-shapes.ts disegna
 // anche le isole troppo piccole per i confini.
 //
@@ -25,12 +25,42 @@ const YEAR = 2025;
 const BORN_YEAR = 2024;
 const BALANCE_FILE = `AIRE_bilancio-it-${String(YEAR)}-provvisorio`;
 const REGIONS_FILE = `AIRE_regione-it-${String(YEAR)}`;
+// Gli anni prima, definitivi: ISTAT pubblica il bilancio dal 2022.
+const PAST_YEARS = [2022, 2023, 2024] as const;
+const pastBalanceFile = (year: number): string => `AIRE_bilancio-it-${String(year)}`;
+const demoUrl = (file: string): string => `https://demo.istat.it/data/aire/${file}.zip`;
 export const BALANCE_URL = `https://demo.istat.it/data/aire/${BALANCE_FILE}.zip`;
 export const REGIONS_URL = `https://demo.istat.it/data/aire/${REGIONS_FILE}.zip`;
 export const BORN_URL = "https://www.istat.it/wp-content/uploads/2026/09/tavole-e-grafici_280826.xlsx";
 export const PLACES_URL = "https://gisco-services.ec.europa.eu/distribution/v2/countries/geojson/CNTR_LB_2024_4326.geojson";
+export const RESIDENTS_HOST = /^ec\.europa\.eu$/i;
+export const RESIDENTS_URL = `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_d2jan?lang=EN&freq=A&unit=NR&sex=T&age=TOTAL&time=${String(YEAR)}&geoLevel=nuts2`;
 const RELEASE_URL = "https://www.istat.it/comunicato-stampa/gli-italiani-residenti-allestero-anni-2025/";
 const BORN_SHEET = "Prospetto 5";
+const AGES_SHEET = "Figura 1";
+// Le regioni di ISTAT nei codici di Eurostat, che conta a parte le due province autonome.
+const NUTS: Readonly<Record<string, readonly string[]>> = {
+  Piemonte: ["ITC1"],
+  "Valle d'Aosta/Vallée d'Aoste": ["ITC2"],
+  Liguria: ["ITC3"],
+  Lombardia: ["ITC4"],
+  "Trentino-Alto Adige/Südtirol": ["ITH1", "ITH2"],
+  Veneto: ["ITH3"],
+  "Friuli-Venezia Giulia": ["ITH4"],
+  "Emilia-Romagna": ["ITH5"],
+  Toscana: ["ITI1"],
+  Umbria: ["ITI2"],
+  Marche: ["ITI3"],
+  Lazio: ["ITI4"],
+  Abruzzo: ["ITF1"],
+  Molise: ["ITF2"],
+  Campania: ["ITF3"],
+  Puglia: ["ITF4"],
+  Basilicata: ["ITF5"],
+  Calabria: ["ITF6"],
+  Sicilia: ["ITG1"],
+  Sardegna: ["ITG2"]
+};
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/italians-abroad.json");
 
 // I paesi che ISTAT chiama in un modo diverso dall'elenco internazionale dei nomi (Intl.DisplayNames).
@@ -124,11 +154,56 @@ export function parseBorn(sheet: SheetRows | undefined): { readonly italy: numbe
   return { italy, abroad };
 }
 
+// Quanti sono partiti a ogni età: la colonna «espatri» della figura, dove l'ultima riga è il totale. Un'età
+// che ISTAT non elenca (99 anni) non ha avuto partenze: lo garantisce il controllo sul totale.
+export function parseAges(sheet: SheetRows | undefined): readonly number[] {
+  const header = sheet?.find(row => row.some(cell => cell?.trim() === "espatri"));
+  const column = header?.findIndex(cell => cell?.trim() === "espatri") ?? -1;
+  if (sheet === undefined || column < 1 || header?.[0] !== String(YEAR))
+    throw new SnapshotShapeError(BORN_URL, `«${AGES_SHEET}» non è quella del ${String(YEAR)}`);
+  const ages: number[] = [];
+  for (const row of sheet) {
+    const age = Number(row[0]);
+    const people = Number(row[column]);
+    if (row === header || row[0] == null || row[0] === "" || !Number.isInteger(age) || age > 110 || !Number.isInteger(people)) continue;
+    while (ages.length < age) ages.push(0);
+    ages[age] = people;
+  }
+  const total = Number(sheet.find(row => row[0] === "All")?.[column]);
+  if (ages.length < 90 || ages.reduce((sum, value) => sum + value, 0) !== total)
+    throw new SnapshotShapeError(BORN_URL, "le età non fanno il totale delle partenze");
+  return ages;
+}
+
+// Gli abitanti di ogni regione, dalla risposta JSON-stat di Eurostat.
+export function parseResidents(payload: unknown, regions: readonly string[]): readonly number[] {
+  const dimension: unknown = isRecord(payload) ? payload["dimension"] : undefined;
+  const geo: unknown = isRecord(dimension) ? dimension["geo"] : undefined;
+  const category: unknown = isRecord(geo) ? geo["category"] : undefined;
+  const index: unknown = isRecord(category) ? category["index"] : undefined;
+  const values: unknown = isRecord(payload) ? payload["value"] : undefined;
+  if (!isRecord(index) || !isRecord(values)) throw new SnapshotShapeError(RESIDENTS_URL, "mancano gli abitanti delle regioni");
+  return regions.map(region =>
+    (NUTS[region] ?? [""]).reduce((sum, code) => {
+      const people: unknown = values[String(index[code])];
+      if (typeof people !== "number" || people <= 0) throw new SnapshotShapeError(RESIDENTS_URL, `mancano gli abitanti: ${region}`);
+      return sum + people;
+    }, 0)
+  );
+}
+
+export interface AbroadTables {
+  readonly born: { readonly italy: number; readonly abroad: number };
+  readonly leaversByAge: readonly number[];
+}
+
 export function buildItaliansAbroad(
   balance: readonly Row[],
+  past: readonly (readonly Row[])[],
   byRegion: readonly Row[],
   places: ReadonlyMap<string, readonly [number, number]>,
-  born: { readonly italy: number; readonly abroad: number },
+  { born, leaversByAge }: AbroadTables,
+  residents: unknown,
   retrievedAt = new Date().toISOString()
 ): ItaliansAbroadSnapshot {
   const names = Object.keys(byRegion[0] ?? {});
@@ -136,6 +211,7 @@ export function buildItaliansAbroad(
   if (regions.length !== 20) throw new SnapshotShapeError(REGIONS_URL, `${String(regions.length)} regioni invece di 20`);
   const origins = new Map(byRegion.map(row => [row["Codice Paese"], row]));
   const codes = isoCodes(places);
+  const leaversTo: [string, number][] = [];
   const countries = balance
     .map((row): AbroadCountry => {
       const name = row["Paese"] ?? "";
@@ -148,6 +224,8 @@ export function buildItaliansAbroad(
       const parts = regions.map(region => count(origin, region, REGIONS_URL));
       if (parts.reduce((sum, value) => sum + value, 0) !== count(origin, "Italia", REGIONS_URL))
         throw new SnapshotShapeError(REGIONS_URL, `le regioni non fanno il totale in ${name}`);
+      const arrived = count(row, "Trasferiti dall'Italia (espatri) (p)", BALANCE_URL);
+      if (arrived > 0) leaversTo.push([iso, arrived]);
       return [iso, row["Continente"] === "Europa" ? 1 : 0, place[0], place[1], count(row, "Popolazione al 31 dicembre (p)", BALANCE_URL), parts];
     })
     .sort((a, b) => b[4] - a[4]);
@@ -157,6 +235,18 @@ export function buildItaliansAbroad(
   const start = sum("Popolazione al 1° gennaio");
   if (countries.reduce((total, country) => total + country[5].reduce((all, value) => all + value, 0), 0) !== start)
     throw new SnapshotShapeError(REGIONS_URL, "le regioni non fanno la popolazione al 1° gennaio");
+  const moves = [
+    ...PAST_YEARS.map((year, index) => {
+      const rows = past[index] ?? [];
+      const url = demoUrl(pastBalanceFile(year));
+      if (rows.length === 0 || rows.some(row => row["Anno"] !== String(year))) throw new SnapshotShapeError(url, `bilancio che non è del ${String(year)}`);
+      const total = (column: string): number => rows.reduce((all, row) => all + count(row, column, url), 0);
+      return { year, left: total("Trasferiti dall'Italia (espatri)"), returned: total("Trasferiti in Italia (rimpatri)") };
+    }),
+    { year: YEAR, left: sum("Trasferiti dall'Italia (espatri) (p)"), returned: sum("Trasferiti in Italia (rimpatri) (p)") }
+  ];
+  if (leaversByAge.reduce((all, people) => all + people, 0) !== moves.at(-1)?.left)
+    throw new SnapshotShapeError(BORN_URL, "le partenze per età non sono quelle del bilancio");
   const snapshot: ItaliansAbroadSnapshot = {
     source: {
       label: `ISTAT · Popolazione italiana residente all'estero, anno ${String(YEAR)}, dati provvisori`,
@@ -165,15 +255,18 @@ export function buildItaliansAbroad(
       regionsUrl: REGIONS_URL,
       bornUrl: BORN_URL,
       placesUrl: PLACES_URL,
+      residentsUrl: RESIDENTS_URL,
       retrievedAt
     },
     year: YEAR,
     total: sum("Popolazione al 31 dicembre (p)"),
     start,
-    left: sum("Trasferiti dall'Italia (espatri) (p)"),
-    returned: sum("Trasferiti in Italia (rimpatri) (p)"),
+    moves,
+    leaversByAge,
+    leaversTo: leaversTo.sort((a, b) => b[1] - a[1]),
     born: { year: BORN_YEAR, ...born },
     regions,
+    regionResidents: parseResidents(residents, regions),
     countries
   };
   if (!isItaliansAbroadSnapshot(snapshot)) throw new SnapshotShapeError(DEFAULT_OUTPUT, "italiani all'estero fuori forma");
@@ -187,19 +280,29 @@ export interface SyncItaliansAbroadOptions {
 
 export async function syncItaliansAbroad({ output = DEFAULT_OUTPUT, fetchImpl = fetch }: SyncItaliansAbroadOptions = {}): Promise<ItaliansAbroadSnapshot> {
   const istat = { host: ISTAT_HOST, timeoutMs: 60_000, fetchImpl };
-  const [balance, regions, tables, places] = await Promise.all([
+  const [balance, regions, tables, places, residents, ...past] = await Promise.all([
     fetchOfficialBody(BALANCE_URL, readBuffer, istat),
     fetchOfficialBody(REGIONS_URL, readBuffer, istat),
     fetchOfficialBody(BORN_URL, readBuffer, istat),
-    fetchOfficialBody(PLACES_URL, readText, { host: PLACES_HOST, timeoutMs: 60_000, fetchImpl })
+    fetchOfficialBody(PLACES_URL, readText, { host: PLACES_HOST, timeoutMs: 60_000, fetchImpl }),
+    fetchOfficialBody(RESIDENTS_URL, readText, { host: RESIDENTS_HOST, timeoutMs: 60_000, fetchImpl }),
+    ...PAST_YEARS.map(year => fetchOfficialBody(demoUrl(pastBalanceFile(year)), readBuffer, istat))
   ]);
   const placeList: unknown = JSON.parse(places);
+  const residentList: unknown = JSON.parse(residents);
+  const sheets = parseWorkbook(tables);
   const text = (archive: Buffer, name: string): string => new TextDecoder("windows-1252").decode(readEntry(archive, `${name}.csv`));
   const snapshot = buildItaliansAbroad(
     parseTotals(text(balance, BALANCE_FILE), BALANCE_URL),
+    PAST_YEARS.map((year, index) => {
+      const archive = past[index];
+      if (archive === undefined) throw new SnapshotShapeError(demoUrl(pastBalanceFile(year)), "bilancio mancante");
+      return parseTotals(text(archive, pastBalanceFile(year)), demoUrl(pastBalanceFile(year)));
+    }),
     parseTotals(text(regions, REGIONS_FILE), REGIONS_URL),
     parsePlaces(placeList),
-    parseBorn(parseWorkbook(tables).get(BORN_SHEET))
+    { born: parseBorn(sheets.get(BORN_SHEET)), leaversByAge: parseAges(sheets.get(AGES_SHEET)) },
+    residentList
   );
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.tmp`;

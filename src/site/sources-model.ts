@@ -436,9 +436,7 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       { file: "debt.json", buildOnly: true, keys: ["stockGdpShare"], about: t => t`Debito delle amministrazioni pubbliche in % del PIL` },
       { file: "europe-debt.json", buildOnly: true, keys: ["debt_PC_GDP"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` },
       { file: "europe.json", buildOnly: true, keys: ["spending_PC_GDP"], about: t => t`Spesa pubblica in % del PIL, Italia e UE-27` },
-      { file: "europe.json", buildOnly: true, keys: ["populationJanuary"], about: t => t`Abitanti dell’Italia al 1° gennaio` },
-      { file: "pensions.json", buildOnly: true, keys: ["gdpShareItaly", "gdpShareEu27"], about: t => t`Spesa per pensioni in % del PIL, Italia e UE-27` },
-      { file: "wealth.json", buildOnly: true, keys: ["file"], about: t => t`Patrimonio netto mediano delle famiglie; statistiche sperimentali` }
+      { file: "pensions.json", buildOnly: true, keys: ["gdpShareItaly", "gdpShareEu27"], about: t => t`Spesa per pensioni in % del PIL, Italia e UE-27` }
     ]
   },
   {

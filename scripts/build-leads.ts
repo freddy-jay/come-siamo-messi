@@ -30,7 +30,7 @@ import { withCoverStories } from "./cover-stories.ts";
 import { readingLinks } from "../src/site/reading-links.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { journeyClasses, journeyHeights, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
-import { incomeCityTexts } from "../src/site/income-map.ts";
+import { cityTexts, incomeCityTexts, incomeRegionTexts } from "../src/site/map-steps.ts";
 import {
   type MoneyFormatters,
   moneyFormatters,
@@ -95,8 +95,8 @@ import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../sr
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { italyTexts, italyWidths, type ItalyData } from "../src/site/italy-model.ts";
-import { abroadTexts, abroadWidths } from "../src/site/abroad-model.ts";
-import { cityTexts, mapTexts } from "../src/site/map-model.ts";
+import { abroadTexts, abroadWidths } from "../src/site/abroad-steps.ts";
+import { mapTexts } from "../src/site/map-model.ts";
 import { decodeGrid } from "../src/site/population-relief.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -262,7 +262,8 @@ function mapLeads(): Readonly<Record<string, Lead>> {
   const read = (t: Translate, locale: string): Readonly<Record<string, string>> => ({
     ...mapTexts(t, locale, data),
     ...cityTexts(t, locale, data, grid),
-    ...incomeCityTexts(t, locale, income)
+    ...incomeCityTexts(t, locale, income),
+    ...incomeRegionTexts(t, locale, income)
   });
   return Object.fromEntries(Object.keys(read(translator({}), "it-IT")).map(key => [key, ({ t, locale }: LeadContext) => read(t, locale)[key] ?? null]));
 }
@@ -276,13 +277,12 @@ function abroadLeads(read: (t: Translate, locale: string, data: ItaliansAbroadSn
 
 // /italia-in-numeri: le cifre delle pagine dei temi, dagli stessi snapshot e con le funzioni dei loro
 // modelli (src/site/italy-model.ts). La pagina non ha un modulo: quello che scrive è tutto qui.
-function italyData(): ItalyData {
+export function italyData(): ItalyData {
   return {
     comeVa: snapshot("come-va.json", isComeVaSnapshot),
     pensions: snapshot("pensions.json", isPensionsSnapshot),
     debt: debtData(),
-    europe: snapshot("europe.json", isEuropeWireSnapshot),
-    wealth: snapshot("wealth.json", isWealthSnapshot)
+    europe: snapshot("europe.json", isEuropeWireSnapshot)
   };
 }
 

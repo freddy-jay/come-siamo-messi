@@ -1,12 +1,13 @@
 // Scrive in /italiani-nel-mondo, in italiano e in inglese, le parti che non sono frasi: i nomi e la
-// misura del rilievo, il menu delle regioni e la classifica delle regioni, da italians-abroad.json con le funzioni di
+// misura del rilievo, il menu delle regioni, le colonne di chi parte e la classifica delle regioni, da italians-abroad.json con le funzioni di
 // src/site/abroad-model.ts. Gira con npm run build:leads.
 //
 //   node scripts/build-abroad.ts [--check]
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { regionOptions, regionRows, worldKey, worldNames } from "../src/site/abroad-model.ts";
+import { ageColumns, goalRows, moveColumns, regionRows } from "../src/site/abroad-steps.ts";
+import { regionOptions, worldKey, worldNames } from "../src/site/abroad-model.ts";
 import { isItaliansAbroadSnapshot, isWorldShapes, type ItaliansAbroadSnapshot, type WorldShapes } from "../src/site/types.ts";
 import { countryShapes, type CountryShapes } from "../src/site/world-relief.ts";
 import { leadContext } from "./build-leads.ts";
@@ -37,7 +38,15 @@ export function readWorld(): CountryShapes {
 
 export function withAbroad(html: string, lang: PageLanguage, data: ItaliansAbroadSnapshot, world: CountryShapes): string {
   const { t, locale } = leadContext(lang);
-  const blocks = { nomi: worldNames(locale, data, world), misura: worldKey(data, world), menu: regionOptions(t, data), regioni: regionRows(locale, data) };
+  const blocks = {
+    nomi: worldNames(locale, data, world),
+    misura: worldKey(data, world),
+    menu: regionOptions(t, data),
+    partenze: moveColumns(locale, data),
+    eta: ageColumns(t, locale, data),
+    mete: goalRows(locale, data),
+    regioni: regionRows(locale, data)
+  };
   return Object.entries(blocks).reduce((page, [name, content]) => {
     const pattern = new RegExp(`(<!-- mondo:${name}:inizio[^>]*-->)[\\s\\S]*?(<!-- mondo:${name}:fine -->)`);
     if (!pattern.test(page)) throw new ScriptError(`manca il segnaposto mondo:${name} in /italiani-nel-mondo`);

@@ -11,9 +11,14 @@ import {
   parseTotals,
   PLACES_HOST,
   PLACES_URL,
-  REGIONS_URL
+  parseAges,
+  parseResidents,
+  REGIONS_URL,
+  RESIDENTS_HOST,
+  RESIDENTS_URL
 } from "../scripts/sync-italians-abroad.ts";
-import { abroadScene, abroadTexts, countriesCsv, rankCountries, regionNames, regionPick } from "../src/site/abroad-model.ts";
+import { abroadTexts } from "../src/site/abroad-steps.ts";
+import { abroadScene, countriesCsv, rankCountries, regionNames, regionPick } from "../src/site/abroad-model.ts";
 import { fitView } from "../src/site/population-relief.ts";
 import { between, countryGrid, type CountryShapes, countryShapes, heightsOf, keyPeople, namePlaces, stillView, WORLD_TURN } from "../src/site/world-relief.ts";
 import { translator } from "../src/site/leads.ts";
@@ -28,6 +33,14 @@ const t = translator({});
 const add = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0);
 
 void test("italians-abroad.json: host ufficiali, paesi e regioni che fanno i totali", () => {
+  assert.match(new URL(RESIDENTS_URL).hostname, RESIDENTS_HOST);
+  assert.equal(add(data.leaversByAge), data.moves.at(-1)?.left);
+  assert.deepEqual(
+    data.moves.map(move => move.year),
+    [2022, 2023, 2024, data.year]
+  );
+  // La somma delle regioni è la popolazione italiana al 1° gennaio.
+  assert.ok(add(data.regionResidents) > 58_000_000 && add(data.regionResidents) < 60_000_000);
   for (const url of [BALANCE_URL, REGIONS_URL, BORN_URL]) assert.match(new URL(url).hostname, ISTAT_HOST);
   assert.match(new URL(PLACES_URL).hostname, PLACES_HOST);
   assert.ok(!ISTAT_HOST.test("demo.istat.it.example.com"));
@@ -97,6 +110,10 @@ void test("italiani nel mondo: la frase dice il totale e i primi paesi, la regio
   const lead = abroadTexts(t, "it-IT", data)["abroad-lead"] ?? "";
   assert.match(lead, /6\.603\.579/);
   assert.match(lead, /Argentina e Germania/);
+  const texts = abroadTexts(t, "it-IT", data);
+  assert.equal(texts["abroad-age-value"], "57");
+  assert.match(texts["abroad-region-label"] ?? "", /^Molise/);
+  assert.equal(texts["abroad-region-value"], "35");
   const veneto = regionPick(data, "Veneto");
   assert.equal(rankCountries(data, veneto)[0]?.iso, "BR");
   assert.equal(regionPick(data, "Atlantide"), null);
@@ -109,6 +126,8 @@ void test("sync-italians-abroad: file di forma diversa fermano la lettura", () =
   assert.throws(() => parseTotals("Codice Paese;Codice sesso\n1;9;3", BALANCE_URL), /colonne/);
   assert.throws(() => parsePlaces({}), /elenco dei paesi/);
   assert.throws(() => parseBorn(undefined), /Prospetto 5/);
+  assert.throws(() => parseAges(undefined), /Figura 1/);
+  assert.throws(() => parseResidents({}, ["Molise"]), /abitanti/);
 });
 
 void test("italiani-nel-mondo.html: nomi, misura, menu e regioni sono quelli dello snapshot (npm run build:leads)", () => {

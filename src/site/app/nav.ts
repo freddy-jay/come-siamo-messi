@@ -50,7 +50,7 @@ export interface NavSource {
 export const NAV_GROUPS = [
   { id: "stato", label: t`Lo Stato` },
   { id: "tu", label: t`Dove ti collochi?` },
-  { id: "confronti", label: t`E rispetto agli altri?` }
+  { id: "confronti", label: t`L’Italia e gli altri` }
 ] as const satisfies readonly NavGroup[];
 
 // La riga di apertura e quella di chiusura di questo elenco vanno lasciate come sono:
@@ -98,7 +98,7 @@ export const NAV_LINKS = [
     group: "confronti",
     label: t`L’Italia in numeri`,
     question: t`Come sta andando l’Italia?`,
-    blurb: t`Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, con abitanti e patrimonio delle famiglie. Dati Eurostat e Banca d’Italia.`
+    blurb: t`Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, e come sono cambiati debito e crescita dal 2000. Dati Eurostat.`
   },
   {
     href: "/regioni",
@@ -119,7 +119,7 @@ export const NAV_LINKS = [
     group: "confronti",
     label: t`Nel mondo`,
     question: t`Quanti italiani vivono all’estero?`,
-    blurb: t`Gli italiani all’estero paese per paese, anche per la tua regione: quanti sono nati in Italia, quanti partono e quanti tornano. Dati ISTAT.`
+    blurb: t`Gli italiani all’estero paese per paese, anche per la tua regione: quanti sono nati in Italia, quanti partono, a che età e quanti tornano. Dati ISTAT.`
   },
   {
     href: "/europa",

@@ -899,6 +899,7 @@ html.nav-locked body { overflow-x: clip; }
 .field-box { min-width: 0; min-height: 44px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .field-box > span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .field-box select { width: 100%; min-width: 0; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
+.field-box input[list] { width: 100%; min-width: 0; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: 16px; font-weight: 700; }
 .field-box select:disabled { color: var(--muted); cursor: default; }
 /* /regioni: il menu del territorio sta in testa alla seconda domanda, largo quanto i nomi più lunghi e
    non quanto la scheda. */
@@ -2825,6 +2826,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bar.is-negative .rank-bar-fill { border-radius: var(--radius) 0 0 var(--radius); }
 .rank-bar.is-answer :is(.rank-bar-name, .rank-bar-value) { color: var(--primary); font-weight: 700; }
 .rank-bar.is-answer .rank-bar-fill { background: var(--primary); }
+.rank-bar.is-picked :is(.rank-bar-name, .rank-bar-value) { font-weight: 700; }
+.rank-bar.is-picked .rank-bar-fill { background: var(--selected); }
 .rank-bars-guide { position: absolute; top: 0; bottom: 0; left: calc(var(--rank-name) + var(--rank-gap)); right: calc(var(--rank-value) + var(--rank-gap)); pointer-events: none; }
 .rank-bars-guide > span { position: absolute; top: 0; bottom: 0; left: 0; display: block; border-right: 2px dashed var(--ink); }
 .rank-bars-guide > span.is-zero { top: var(--rank-label-height, 0); border-right: 2px solid var(--zero-line); }
@@ -3223,11 +3226,42 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-bars.is-overview .ref-bar-name { min-height: 44px; display: inline-flex; align-items: center; }
 .ref-bar-meta { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .ref-bar-scale { white-space: nowrap; }
-/* Le due cifre senza confronto di /italia-in-numeri: una sotto l'altra, affiancate da 768px. */
-.italy-figures { display: grid; gap: 16px; }
-@media (min-width: 768px) {
-  .italy-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* Le colonne in fila da zero (.column-chart, src/site/column-chart.ts): una o due per gruppo, la scritta
+   sotto, la cifra sopra. La linea è l'UE negli stessi anni. */
+.column-chart { position: relative; height: 208px; margin: 32px 0 0; padding: 0; display: flex; gap: 2px; list-style: none; }
+.column-chart > li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.column-bars { position: relative; flex: 1; display: flex; align-items: flex-end; gap: 2px; border-bottom: 2px solid var(--zero-line); }
+.column-bar { position: relative; flex: 1 1 0; background: var(--aggregate-grey); border-radius: var(--radius) var(--radius) 0 0; }
+.column-bar.is-answer { background: var(--primary); }
+.column-bar b { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.column-chart > .column-line { position: absolute; inset: 0 0 24px; }
+.column-line svg { display: block; width: 100%; height: 100%; }
+.column-line path { fill: none; stroke: var(--ink); stroke-width: 3px; stroke-linejoin: round; }
+.column-line .is-edge { stroke: var(--card); stroke-width: 9px; }
+.column-chart small { position: relative; height: 24px; padding-top: 4px; display: flex; justify-content: center; color: var(--ink-secondary); font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.column-chart.is-pairs { gap: 16px; }
+.column-chart.is-years :is(li:first-child small, li:first-child b) { left: 0; justify-content: flex-start; translate: none; }
+.column-chart.is-years li:nth-last-child(2) small { justify-content: flex-end; }
+.column-chart.is-years li:nth-last-child(2) b { right: 0; left: auto; translate: none; }
+.column-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.column-key > span { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; }
+.column-key i { width: 12px; height: 12px; background: var(--aggregate-grey); }
+.column-key .is-answer i { background: var(--primary); }
+.column-key .is-reference i { height: 3px; background: var(--ink); }
+/* Due linee dallo stesso zero (.line-pair, src/site/line-pair.ts): a destra il posto per nome e cifra. */
+.line-pair { position: relative; height: 240px; margin: 24px 80px 28px 0; }
+.line-pair svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.line-pair path { fill: none; stroke: var(--aggregate-grey); stroke-width: 3px; stroke-linejoin: round; }
+.line-pair .is-answer { stroke: var(--primary); }
+.line-pair .is-zero { stroke: var(--zero-line); stroke-width: 2px; }
+.line-pair .is-level { stroke: var(--ink); stroke-width: 2px; stroke-dasharray: 4 4; }
+.line-pair i { position: absolute; width: 10px; height: 10px; margin: -5px; border: 2px solid var(--card); border-radius: var(--radius-round); background: var(--ink); }
+.line-pair-end { position: absolute; left: 100%; margin-left: 8px; translate: 0 -50%; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.line-pair-end.is-answer { color: var(--primary); }
+.line-pair-end span { display: block; font-variant-numeric: tabular-nums; }
+.line-pair small { position: absolute; top: 100%; margin-top: 6px; translate: -50% 0; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
+.line-pair small:first-of-type { translate: none; }
+.line-pair small:last-of-type { translate: -20% 0; }
 /* /mappa-italia: il rilievo degli abitanti (src/site/population-relief.ts). L'immagine della prima vista e
    il canvas stanno uno sull'altra nello stesso riquadro quadrato: all'arrivo dei dati si scambiano senza
    salti. I nomi delle città poggiano sulla cima della colonna più alta; il dito che scorre in verticale
@@ -3264,10 +3298,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .relief-key-bar { flex: none; width: 6px; background: var(--primary); }
 .relief-readout { min-height: 1.4em; margin: 12px 0 0; font-weight: 600; line-height: 1.4; }
 .relief-turn { min-height: 44px; margin: 8px 0; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; }
+.relief-ask { margin: 16px 0 0; font-size: 16px; font-weight: 600; }
+.relief-ask + .relief-turn { margin-top: 0; font-weight: 400; }
 .relief-turn span { flex: none; }
 .relief-turn input { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--primary); cursor: pointer; }
 .relief-finding { margin: 16px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
-.relief-turn[hidden] { display: none; }
+.relief-turn[hidden], .relief-ask:has(+ [hidden]) { display: none; }
 .relief-turns { min-height: 44px; margin: 8px 0; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
 .relief-turns span { margin-right: 4px; }
 .relief-turns button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-round); background: var(--card); color: var(--ink); cursor: pointer; }

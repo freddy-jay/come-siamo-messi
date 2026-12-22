@@ -47,12 +47,12 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
     },
     "italia-in-numeri": {
       source: t`Dati Eurostat`,
-      step: { href: "#quanti", label: t`E quanti siamo?` },
-      related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
+      step: { href: "#crescita", label: t`E la crescita, quando siamo rimasti indietro?` },
+      related: { href: "/crescita", label: t`Cresciamo quanto gli altri?` }
     },
     "mappa-italia": {
       source: t`Censimento 2021, ISTAT ed Eurostat; redditi 2024, MEF`,
-      step: { href: "#citta", label: t`Quali sono le città più dense?` },
+      step: { href: "#citta", label: t`Qual è il chilometro quadrato più affollato?` },
       related: { href: "/italiani-nel-mondo", label: t`Quanti italiani vivono all’estero?` }
     },
     "italiani-nel-mondo": {

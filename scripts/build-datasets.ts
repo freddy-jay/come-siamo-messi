@@ -60,8 +60,8 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   risparmi: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
   "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] },
   "italia-in-numeri": {
-    sources: [EUROSTAT, BANCA_ITALIA],
-    files: ["come-va.json", "debt.json", "europe-debt.json", "europe.json", "pensions.json", "wealth.json"]
+    sources: [EUROSTAT],
+    files: ["come-va.json", "debt.json", "europe-debt.json", "europe.json", "pensions.json"]
   }
 };
 
