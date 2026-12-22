@@ -674,6 +674,29 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 - **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [CLAUDE.md p.3; #54].
 - **DIS-27.** Il rapporto S80/S20 detto come il reddito di una persona o di un percentile, le medie stimate dei quinti presentate come importi pubblicati da Eurostat o come il reddito più basso o più alto di qualcuno, un aumento in euro correnti presentato come potere d'acquisto [consegna, Disuguaglianza; CLAUDE.md p.3].
 
+## Comuni (`/comuni`)
+
+Costruita il 21 dicembre 2026 dal prototipo di `docs/design/comuni/` (PR 123), su «Il dato parla da sé»: l'apertura con la risposta e cinque pile di monete, poi altre quattro domande che si seguono (due barre sulla stessa scala, un istogramma con una classifica, uno scontrino, una linea da zero). Frasi, cifre, larghezze, altezze e classi le scrive `scripts/build-leads.ts` da `src/site/comuni-model.ts`; ricerca, linea degli anni, classifica e tabelle sono di `src/site/comuni-page.ts`. Fonti: `comuni.json` all'apertura, `comuni-elenco.json` dopo il primo disegno, `comuni-voci-RR.json` quando si sceglie un comune (SIOPE, ISTAT, Eurostat; `docs/metodo.md`).
+
+### All'apertura
+
+- **COM-01.** Aprire la pagina, in italiano e in inglese → l'`h1` è «Quanto spende il mio comune?» («How much does my municipality spend?»), la frase d'apertura dice l'anno, i miliardi pagati per funzionare e investire e gli euro per residente, già nell'HTML servito [NAV_LINKS; CLAUDE.md p.1]. (selettore: `#comuni-intro-answer`)
+- **COM-02.** Domanda 1 → cinque pile di monete che fanno 100 con le cifre stampate (l'ultima, «Tutto il resto», è 100 meno le altre); la più alta in primario; a 390 px nessun nome spezzato senza trattino [«Il dato parla da sé»].
+
+### Le domande
+
+- **COM-03.** Cercare un comune («Cilavegna (PV)») e confermare → aggiornano insieme le barre della domanda 2 (il comune contro l'Italia, la stessa cifra dell'apertura; senza scelta, Roma come esempio), lo scontrino della domanda 4 (dodici voci, la riga delle altre e il totale per residente) e il posto della domanda 3; un nome che non esiste dice «Nessun comune con questo nome.» e non cambia nulla [prototipo, PR 123].
+- **COM-04.** Domanda 3, «In totale» → posto, istogramma e classifica passano agli euro pagati, l'istogramma con soglie che crescono per 1, 2, 5 [prototipo, PR 123].
+- **COM-07.** Domanda 3 → un istogramma di tutti i comuni per fascia, dalla più bassa alla più alta, con la fascia del comune scelto in primario e il suo nome sopra; l'ultima fascia per residente è aperta («… e più») e la colonna più alta porta scritto quanti comuni ha; sotto, i comuni su 100 che hanno pagato meno e di più; poi la classifica fra i comuni della stessa grandezza (classi di residenti), con il comune scelto e i suoi vicini [richiesta del proprietario, 21 dicembre 2026].
+- **COM-09.** La pagina ha cinque domande, nessuna sui mesi [richiesta del proprietario, 22 dicembre 2026]. La voce 2.02.01.09.999 si chiama «Altre opere e edifici», e i dettagli dicono che è «Altri beni immobili» [richiesta del proprietario, 21 dicembre 2026].
+- **COM-10.** Domanda 4 → sotto la cifra di ogni voce «simili» e la mediana dei comuni della stessa grandezza, con un segno sulla barra alla stessa scala; la chiave in testa dice quanti comuni sono e di che grandezza; il totale ha la mediana del totale, la riga delle altre voci no; scegliere un comune cambia anche la classe [22 dicembre 2026].
+- **COM-08.** Ricerca → sotto il campo al massimo cinque suggerimenti, dai comuni con più residenti, prima il nome esatto, poi quelli che cominciano così («San» propone prima i comuni grandi); righe di almeno 44 px, visibili per intero anche con la tastiera del telefono aperta; toccarne una, o Invio, sceglie il comune e chiude la tastiera; toccare di nuovo il campo con un testo a metà riapre la lista [richieste del proprietario, 21 e 22 dicembre 2026]. La stessa lista è su `/mappa-italia` (MAP-06).
+- **COM-05.** Domanda 5 → la linea ha tutti gli anni dal primo della serie, ognuno con gli stessi comuni: la regione che il file SIOPE di un anno non ha (oggi la Sardegna, assente nel 2023) è tolta da tutti gli anni, pagamenti e residenti; il titolo del grafico la nomina («Sardegna esclusa»), la nota dice perché, la tabella lo ripete nella didascalia; nessun anno stimato [CLAUDE.md p.3; richiesta del proprietario, 21 dicembre 2026].
+
+### Da non vedere mai
+
+- **COM-06.** «Ha speso» o «spesa» detti dei pagamenti SIOPE come se fossero il bilancio; un comune che paga di più detto migliore o peggiore; un vuoto della serie riempito o detto zero [CLAUDE.md p.3].
+
 ## Mappa (`/mappa-italia`)
 
 Il rilievo degli abitanti sulla griglia di 1 km del censimento 2021 (21 dicembre 2026). La prima vista è un'immagine nell'HTML; la griglia arriva dopo e serve a girare, accendere e toccare. Le viste «Tutti i redditi» e «Solo stipendi» disegnano un blocco per comune.
@@ -684,7 +707,7 @@ Il rilievo degli abitanti sulla griglia di 1 km del censimento 2021 (21 dicembre
 - **MAP-04.** Scegliere «Tutti i redditi» o «Solo stipendi» → titolo, risposta, legenda e misura cambiano, il cursore degli abitanti sparisce e la scelta sta in `?mappa=`; toccare la terra dice comune, media in euro e quante persone conta; «Abitanti» riporta tutto com'era; aprire un link con il parametro riparte da quella vista. I dati in euro si chiedono solo alla prima scelta. [pagina] (selettore: `[data-map-view]`)
 - **MAP-05.** Se i redditi non arrivano → la mappa resta sugli abitanti e la riga sotto lo dice; si può riprovare. [pagina] (selettori: `[data-map-view]`, `[data-relief-readout]`)
 - **MAP-07.** Leggere la terza domanda, «E quanta Italia è vuota?» → la quota di territorio senza residenti è quella dello snapshot e la carta piatta è arancione dove non abita nessuno e grigia dove abita qualcuno, senza il blu che nel rilievo dice dove vive la gente; cambia con il tema. La quarta mette i comuni in cinque gruppi per abitanti ogni chilometro quadrato, con il reddito medio di un contribuente. [pagina] (selettori: `#vuota .relief-image`, `#redditi .rank-bar`)
-- **MAP-06.** Scrivere un comune nella quinta domanda → il campo suggerisce i nomi, la barra del comune entra al suo posto fra le regioni e la riga sotto dice reddito medio e contribuenti; un nome che non c’è viene detto, il campo vuoto riporta le sole regioni. Il comune non finisce nell’indirizzo. [pagina] (selettori: `#map-comune`, `[data-region-rows]`, `[data-comune-readout]`)
+- **MAP-06.** Scrivere un comune nella quinta domanda → il campo suggerisce al massimo cinque nomi, dai comuni con più contribuenti, il nome esatto prima di tutti, la barra del comune entra al suo posto fra le regioni e la riga sotto dice reddito medio e contribuenti; un nome che non c’è viene detto, il campo vuoto riporta le sole regioni. Il comune non finisce nell’indirizzo. [pagina] (selettori: `#map-comune`, `[data-region-rows]`, `[data-comune-readout]`)
 
 ## Italiani nel mondo (`/italiani-nel-mondo`)
 

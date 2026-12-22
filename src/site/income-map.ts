@@ -170,8 +170,9 @@ const plain = (name: string): string =>
     .normalize("NFD")
     .replace(/[^a-z0-9]/g, "");
 
-// I comuni che cominciano con quello che si scrive, prima i nomi più corti: «Rho» viene prima di «Rhêmes».
-const SUGGESTIONS = 8;
+// I comuni che cominciano con quello che si scrive: prima chi si chiama proprio così, poi dal comune con
+// più contribuenti, come la ricerca di /comuni parte da quello con più residenti.
+const SUGGESTIONS = 5;
 
 export function findComuni(data: IncomeMapSnapshot, typed: string): readonly { readonly name: string; readonly comune: IncomeMapComune }[] {
   const asked = plain(typed);
@@ -179,6 +180,6 @@ export function findComuni(data: IncomeMapSnapshot, typed: string): readonly { r
   return data.comuni
     .map(comune => ({ name: placeName(comune), comune }))
     .filter(item => plain(item.name).startsWith(asked))
-    .sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name, "it"))
+    .sort((a, b) => Number(plain(b.comune[0]) === asked) - Number(plain(a.comune[0]) === asked) || b.comune[2] - a.comune[2])
     .slice(0, SUGGESTIONS);
 }

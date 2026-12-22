@@ -33,6 +33,7 @@ export type MainPageId =
   | "inequality"
   | "execution"
   | "regions"
+  | "comuni"
   | "map"
   | "abroad"
   | "taxes"
@@ -156,6 +157,16 @@ export const START = {
     charts: true,
     modules: ["/regioni-page.js"]
   },
+  // /comuni sul modello A2, come /regioni: il modulo riscrive frasi e disegni per il comune scelto e
+  // disegna la linea degli anni tolta l'inflazione. L'elenco dei 7.896 comuni (ricerca e classifica)
+  // arriva dopo il primo disegno, le voci di un comune quando lo si sceglie (comuniItems).
+  comuni: {
+    selector: "#comuni-history-chart",
+    snapshots: get => Promise.all([get(SNAPSHOTS.comuni), get(SNAPSHOTS.inflation)]),
+    later: [SNAPSHOTS.comuniList.path],
+    charts: true,
+    modules: ["/comuni-page.js"]
+  },
   // /mappa-italia: il rilievo della prima vista è un'immagine nell'HTML, con frasi, nomi e città
   // (scripts/build-map.ts). La griglia pesa 280 KB compressi e serve solo a girare, accendere e toccare la
   // carta: il modulo la chiede da sé (later), dopo che l'immagine è già sullo schermo.
@@ -218,6 +229,7 @@ const MAIN_PAGE_ORDER: readonly MainPageId[] = [
   "inequality",
   "execution",
   "regions",
+  "comuni",
   "map",
   "abroad",
   "taxes",

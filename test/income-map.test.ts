@@ -81,6 +81,8 @@ void test("mappa: ogni provincia ha la sua regione, le regioni fanno la media it
   const [found] = findComuni(data, "forli");
   assert.equal(found?.name, "Forlì (FC)");
   assert.equal(findComuni(data, "").length, 0);
+  assert.equal(findComuni(data, "san")[0]?.name, "Sanremo (IM)", "prima i comuni con più contribuenti");
+  assert.equal(findComuni(data, "samo")[0]?.name, "Samo (RC)", "il nome esatto prima di tutti");
   assert.equal(incomeRegionRows("it-IT", data, found.comune).match(/<li /g)?.length, 21);
 });
 

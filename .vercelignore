@@ -8,6 +8,7 @@
 /scripts/*
 !/scripts/build-site.ts
 !/scripts/site-modules.ts
+!/scripts/version-modules.ts
 # build-site.ts importa gli errori tipizzati: senza questa riga il deploy si ferma con
 # ERR_MODULE_NOT_FOUND su scripts/errors.ts. Il controllo sta in test/site-assets.test.ts.
 !/scripts/errors.ts
@@ -157,10 +158,12 @@
 !/public/og-image.png
 !/public/social/
 !/public/social/catalogo.png
+!/public/social/comuni.png
 !/public/social/crescita.png
 !/public/social/debito-pubblico.png
 !/public/social/disuguaglianza.png
 !/public/social/en-catalogo.png
+!/public/social/en-comuni.png
 !/public/social/en-crescita.png
 !/public/social/en-debito-pubblico.png
 !/public/social/en-disuguaglianza.png
@@ -239,6 +242,7 @@
 !/public/en/italiani-nel-mondo.html
 !/public/map-model.js
 !/public/data/population-grid.json
+!/public/place-search.js
 !/public/population-relief.js
 !/public/mappa-italia.webp
 !/public/mappa-italia-scuro.webp
@@ -297,3 +301,32 @@
 !/public/risparmio-e-debito.html
 !/public/savings-debt-model.js
 !/public/savings-debt-page.js
+
+# Comuni (/comuni): pagine, modulo, modello e snapshot SIOPE (Italia, elenco, voci per regione).
+!/public/comuni-model.js
+!/public/comuni-page.js
+!/public/comuni-size.js
+!/public/comuni.html
+!/public/data/comuni-elenco.json
+!/public/data/comuni-voci-01.json
+!/public/data/comuni-voci-02.json
+!/public/data/comuni-voci-03.json
+!/public/data/comuni-voci-04.json
+!/public/data/comuni-voci-05.json
+!/public/data/comuni-voci-06.json
+!/public/data/comuni-voci-07.json
+!/public/data/comuni-voci-08.json
+!/public/data/comuni-voci-09.json
+!/public/data/comuni-voci-10.json
+!/public/data/comuni-voci-11.json
+!/public/data/comuni-voci-12.json
+!/public/data/comuni-voci-13.json
+!/public/data/comuni-voci-14.json
+!/public/data/comuni-voci-15.json
+!/public/data/comuni-voci-16.json
+!/public/data/comuni-voci-17.json
+!/public/data/comuni-voci-18.json
+!/public/data/comuni-voci-19.json
+!/public/data/comuni-voci-20.json
+!/public/data/comuni.json
+!/public/en/comuni.html

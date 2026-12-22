@@ -78,7 +78,7 @@ export function staticClosure(entry: string): string[] {
   const seen = new Set<string>();
   const visit = (file: string): void => {
     for (const match of emitted(file).matchAll(
-      /(?:^|[\s;])(?:import|export)\s[^;]*?from\s*"(\.\.?\/[\w./-]+\.js)"|(?:^|[\s;])import\s*"(\.\.?\/[\w./-]+\.js)"/gm
+      /(?:^|[\s;])(?:import|export)\s[^;]*?from\s*"(\.\.?\/[\w./-]+\.js)(?:\?v=\d+)?"|(?:^|[\s;])import\s*"(\.\.?\/[\w./-]+\.js)(?:\?v=\d+)?"/gm
     )) {
       const relative = match[1] ?? match[2];
       if (relative === undefined) continue;
@@ -159,7 +159,8 @@ export function loaderBlock(modules: readonly string[], version: string): string
     "<script>",
     "  for (const href of [",
     ...modules.map((path, index) => `    ${JSON.stringify(path)}${index < modules.length - 1 ? "," : ""}`),
-    '  ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));',
+    // Lo stesso ?v= che scripts/version-modules.ts scrive negli import: un altro indirizzo sarebbe un altro file.
+    `  ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=${version}" }));`,
     `  document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=${version}" }));`,
     "</script>",
     LOADER_END

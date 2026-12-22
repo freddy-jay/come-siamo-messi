@@ -188,6 +188,11 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       if (key === "reasons") return lastPeriod(data[file].quarters.map(row => row.quarter));
       if (key === "unemploymentRate") return lastPeriod(Object.keys(data[file].unemployment).sort());
       throw unknownKey(file, key);
+    case "comuni.json":
+      if (key === "population") return lastYear(data[file].series);
+      return key === "registry" ? null : data[file].year;
+    case "comuni-elenco.json":
+      return data[file].year;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
   }

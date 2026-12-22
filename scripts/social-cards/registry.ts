@@ -5,6 +5,7 @@ import type { SocialCard } from "./card.ts";
 export const SOCIAL_CARDS: Readonly<Record<string, () => Promise<{ readonly card: SocialCard }>>> = {
   home: () => import("./home.ts"),
   catalogo: () => import("./catalogo.ts"),
+  comuni: () => import("./comuni.ts"),
   crescita: () => import("./crescita.ts"),
   "debito-pubblico": () => import("./debito-pubblico.ts"),
   disuguaglianza: () => import("./disuguaglianza.ts"),

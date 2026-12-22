@@ -12,9 +12,9 @@ principles as «CLAUDE.md p.N» and the sections below by their titles: keep bot
 non-experts, using only official data: BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's
 open data catalogue) plus a few declared external sources (ISTAT inflation index, Eurostat,
 Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income data, the
-Conti Pubblici Territoriali, the European Commission's Weekly Oil Bulletin). Node.js static
-server plus a strict-TypeScript frontend emitted by `tsc`, no UI framework, no npm package
-imported by the site's own code. All UI copy is Italian, with an English version.
+Conti Pubblici Territoriali, the European Commission's Weekly Oil Bulletin, SIOPE municipal
+payments). Node.js static server plus a strict-TypeScript frontend emitted by `tsc`, no UI
+framework, no npm package imported by the site's own code. All UI copy is Italian, with an English version.
 
 ## Principles
 
@@ -162,7 +162,7 @@ npm run build:leads       # write answer sentences, search titles, sources and D
 npm run build:social      # the share image of every page, IT and EN (public/social/, drawn by scripts/social-cards/<page>.ts from the snapshots), and the og:/twitter: image metas; run after every sync or change of a drawing, look at the images, commit them
 npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
-npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, tax-items, euro-journey, inequality, savings-debt, wages, public-spending, growth-rates, inactivity, regions, population-grid, income-map, italians-abroad
+npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, tax-items, euro-journey, inequality, savings-debt, wages, public-spending, growth-rates, inactivity, regions, comuni, population-grid, income-map, italians-abroad
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
 npm run e2e               # Playwright click-through against docs/comportamento-atteso.md; not part of check
 npm run e2e:smoke         # short development check; does not replace e2e
@@ -227,6 +227,7 @@ URLs found in fetched data. Every sync script is reachable from `npm run sync`
 | `sync-euro-journey` | `euro-journey.json` | Eurostat earnings and taxes, public spending by function, net pay in the 27 EU countries, Weekly Oil Bulletin (host exactly `energy.ec.europa.eu`), hand-curated legal rates each with article and official URL. |
 | `sync-inequality` | `inequality.json` | Eurostat EU-SILC from 2004. |
 | `sync-savings-debt` | `savings-debt.json` | Eurostat sector accounts; the four sector balances must add up to zero. |
+| `sync-comuni` | `comuni.json`, `comuni-elenco.json`, `comuni-voci-01…20.json` | SIOPE open data (hosts `www.siope.it`, ISTAT, Eurostat): municipal payments, titles 1 and 2, latest closed year; regions missing from any year's file are left out of the whole series (`seriesWithout`). Every SIOPE body with payments must match an ISTAT comune. |
 | `sync-wages` | `wages.json` | Eurostat average full-time-equivalent gross wage (`nama_10_fte`) and HICP (`prc_hicp_aind`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
 | `sync-public-spending` | `public-spending.json` | Eurostat general-government spending by function (`gov_10a_exp`: total, old age, survivors, health, education) and interest (`gov_10a_main`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
 | `sync-growth-rates` | `growth-rates.json` | Eurostat real GDP per person (`nama_10_pc`, 27 states and EU-27) and output per hour worked (`nama_10_lp_ulc`, Italy and EU-27), yearly from 2000 (`/crescita`). |
@@ -261,6 +262,8 @@ each page's snapshots and module; `snapshots.ts` names every snapshot path and g
   `class-position.ts`, `treemap.ts`, `rank-bars.ts`, `scale-bars.ts`, `gap-columns.ts`,
   `breakdown.ts`, `glossary.ts`, `budget-items.ts`, `irpef.ts`, `csv.ts`, `card-table.ts`,
   `country-name.ts`, `population-relief.ts`, `world-relief.ts`, `reveal.ts`.
+- `place-search.ts`: the comune search field with its own suggestion list, on `/comuni` and
+  `/mappa-italia`. No `<datalist>`: on phones it is clipped by the keyboard.
 - `types.ts` (snapshots and `AppState`), `errors.ts` (`PortalError`, `SnapshotError`,
   `MissingElementError`, `assertNever`, `must`), `theme.ts`, `chart-theme.ts`,
   `chart-frame.ts`, `echarts.ts` (the one declaration of the vendored ECharts API), `text.ts`
@@ -269,6 +272,10 @@ each page's snapshots and module; `snapshots.ts` names every snapshot path and g
 - ECharts (`public/vendor/echarts.min.js`) is injected once by `echartsReady()` in
   `src/site/echarts.ts`. Pages without an ECharts chart (`charts: false` in `page-start.ts`) must
   not call it: the call alone downloads 1.1 MB.
+- `scripts/version-modules.ts` (last step of `build:site`) writes the pages' `?v=` into every
+  import of the emitted modules: Safari reuses unversioned modules from memory without asking
+  the server, so a returning reader got new HTML with old code. After raising `?v=`, run
+  `npm run build:preloads`.
 - `server.ts`: minimal static server, rejects path traversal, `no-cache` for `.json`, `.html`,
   `.js`, `max-age=300` otherwise. Redirects for retired pages (`/in-un-grafico` → the source
   catalogue) live here and in `vercel.json`.

@@ -66,8 +66,8 @@ h1 span,h1 b{display:block;font-weight:400}
 h1 b{color:#fff6e6;font-size:152px;line-height:1.12}
 .en h1 span{font-size:122px;line-height:1.38}
 .en h1 b{font-size:158px;line-height:1.08}
-h2{position:absolute;left:48px;top:370px;margin:0;font:400 54px/1.2 "Anton";text-transform:uppercase;color:#fff6e6}
-ul{position:absolute;left:48px;top:448px;width:670px;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 24px}
+h2{position:absolute;left:48px;top:344px;margin:0;font:400 54px/1.2 "Anton";text-transform:uppercase;color:#fff6e6}
+ul{position:absolute;left:48px;top:412px;width:670px;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:0 24px}
 li{font-size:30px;line-height:36px;font-weight:700;white-space:nowrap}
 li.on{background:#e6ff3a;box-shadow:0 0 0 2px #e6ff3a,8px 0 0 2px #e6ff3a,-6px 0 0 2px #e6ff3a}
 li::before{content:"";display:inline-block;width:9px;height:18px;margin:0 12px 2px 3px;border:solid #fff6e6;border-width:0 5px 5px 0;transform:rotate(45deg)}

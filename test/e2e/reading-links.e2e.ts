@@ -60,7 +60,7 @@ for (const lang of LANGS) {
       const action = await link.boundingBox();
       const other = await more.boundingBox();
       assert.equal(await page.locator("main h1:first-child").count(), 1);
-      const isTool = ["ricchezza", "le-mie-tasse", "redditi", "regioni"].includes(slug);
+      const isTool = ["ricchezza", "le-mie-tasse", "redditi", "regioni", "comuni"].includes(slug);
       assert.equal(await link.evaluate(element => getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)"), isTool);
       if (path === "/debito-pubblico") {
         const share = page.locator('[data-lead="debt-owner-share"]');

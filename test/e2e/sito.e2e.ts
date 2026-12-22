@@ -1159,7 +1159,8 @@ const SOURCE_HOSTS: Readonly<Record<string, RegExp>> = {
   istat: /^www\.istat\.it$/,
   bancaditalia: /(^|\.)bancaditalia\.it$/,
   finanze: /(^|\.)finanze\.gov\.it$/,
-  cpt: /(^|\.)politichecoesione\.governo\.it$/
+  cpt: /(^|\.)politichecoesione\.governo\.it$/,
+  siope: /(^|\.)siope\.it$/
 };
 
 const EXPECTED_SOURCE: Readonly<Record<string, string>> = {
@@ -1175,6 +1176,7 @@ const EXPECTED_SOURCE: Readonly<Record<string, string>> = {
   "/le-mie-tasse": "finanze",
   "/redditi": "finanze",
   "/ricchezza": "bancaditalia",
+  "/comuni": "siope",
   "/viaggio-di-un-euro": "eurostat",
   "/catalogo": "mef",
   "/vocabolario": "mef"
@@ -1241,7 +1243,7 @@ for (const lang of ALL_LANGS) {
   const prefix = lang === "en" ? "/en" : "";
   const expectedGroups = [
     ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/risparmio-e-debito", "/pensioni", "/lavoro"],
-    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/risparmi", "/disuguaglianza"],
+    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/risparmi", "/comuni", "/disuguaglianza"],
     ["/italia-in-numeri", "/regioni", "/mappa-italia", "/italiani-nel-mondo", "/europa", "/crescita", "/pressione-fiscale"]
   ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
   for (const entry of SITE_PAGES) {
@@ -1263,7 +1265,7 @@ for (const lang of ALL_LANGS) {
         .evaluateAll(groups => groups.map(group => [...group.querySelectorAll("a")].map(anchor => anchor.getAttribute("href") ?? "")));
       assert.equal(nav.length, 3, "tre gruppi nel piè di pagina");
       assert.deepEqual(nav, expectedGroups, "le pagine del menu, per gruppo e in ordine");
-      assert.equal(expectedGroups.flat().length, 19);
+      assert.equal(expectedGroups.flat().length, 20);
       const headerQuestions = await page
         .locator("#primary-nav .nav-group-links a")
         .evaluateAll(anchors => anchors.map(anchor => (anchor.querySelector("span")?.textContent ?? "").trim()));

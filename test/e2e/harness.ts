@@ -105,6 +105,7 @@ export type PageCode =
   | "RED"
   | "RIC"
   | "RIS"
+  | "COM"
   | "CAT"
   | "VOC"
   | "VIA"
@@ -143,6 +144,7 @@ export const SITE_PAGES = [
   { path: "/redditi", code: "RED", inMenu: true, answer: "#redditi-intro-answer", ready: '[data-income-table="bands"] table' },
   { path: "/ricchezza", code: "RIC", inMenu: true, answer: "#ricchezza-intro-answer", ready: '[data-wealth-table="median"] table' },
   { path: "/risparmi", code: "RIS", inMenu: true, answer: "#risparmi-intro-answer", ready: "#savings-history-chart svg" },
+  { path: "/comuni", code: "COM", inMenu: true, answer: "#comuni-intro-answer", ready: '[data-comuni-table="all"] table' },
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".home-lead", ready: "#fonti .sources-case tbody tr" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "#viaggio-intro-answer", ready: '[data-journey-table="steps"] table' },
