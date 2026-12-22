@@ -73,7 +73,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Chi presta e chi prende in prestito in Italia?": "Who lends and who borrows in Italy?",
   "Chi detiene il debito italiano?": "Who holds Italy’s debt?",
   "Cosa cambia con uno stipendio diverso?": "What changes with a different salary?",
-  "Da finanziare nel bilancio dello Stato per il {0}.": "Left to finance in Italy’s {0} State budget.",
+  "Da finanziare con nuovi prestiti, nel bilancio dello Stato {0}.": "To be covered with new borrowing in Italy’s {0} State budget.",
   "Pagati entro fine {0} per ogni 100 euro che lo Stato era autorizzato a spendere quell’anno.":
     "Paid by the end of {0} for every €100 the State was authorised to spend that year.",
   "Nel {0} le entrate degli enti pubblici superano le spese in questi territori, interessi esclusi.":
@@ -422,7 +422,6 @@ export const EN: Readonly<Record<string, string>> = {
   "I punti vuoti sono segnalati dalla fonte ({0}).": "Hollow points are flagged by the source ({0}).",
   "Previsione definitiva": "Final forecast",
   Versato: "Transferred",
-  "Altre imposte": "Other taxes",
   Interessi: "Interest",
   Investimenti: "Investment",
   Misura: "Measure",
@@ -1013,14 +1012,14 @@ export const EN: Readonly<Record<string, string>> = {
   "IRES, l’imposta sugli utili delle società": "IRES, the tax on company profits",
   "Imposte sostitutive sui redditi": "Substitute taxes on income",
   "Accise su carburanti ed energia": "Excise duties on fuel and energy",
-  "Nel {0} lo Stato ha autorizzato {1} di spese e prevede {2} di entrate: {3} restano da finanziare.":
-    "In {0} the State authorised {1} of spending and expects {2} of revenue: {3} is left to finance.",
+  "Nel {0} lo Stato ha autorizzato {1} di spese e prevede {2} di entrate: {3} restano da finanziare con nuovi prestiti.":
+    "In {0} the State authorised {1} of spending and expects {2} of revenue: {3} is left to finance with new borrowing.",
   "Nel {0} lo Stato ha autorizzato {1} di spese e prevede {2} di entrate: le entrate coprono le spese.":
     "In {0} the State authorised {1} of spending and expects {2} of revenue: revenue covers spending.",
   "L’altra missione: {0}.": "The other spending area: {0}.",
   "Le altre {0} missioni insieme: {1}.": "The other {0} spending areas together: {1}.",
   "E dove vanno i {0}\u00a0miliardi?": "And where does the €{0}bn go?",
-  "Da finanziare: spese meno entrate, dal {0} al {1}": "Left to finance: spending minus revenue, {0} to {1}",
+  "Da prendere in prestito: spese meno entrate, dal {0} al {1}": "To be borrowed: spending minus revenue, {0} to {1}",
   "No.": "No.",
   "Da finanziare, anno per anno": "Left to finance, year by year",
   "Le entrate bastano per le spese?": "Does revenue cover spending?",
@@ -1756,7 +1755,12 @@ export const EN: Readonly<Record<string, string>> = {
   "IRPEF, sui redditi": "IRPEF, on incomes",
   "IVA, su quello che si compra": "VAT, on what people buy",
   "IRES, sugli utili delle società": "IRES, on company profits",
-  "Multe, dividendi, rimborsi": "Fines, dividends, refunds",
+  "Multe, dividendi e altro": "Fines, dividends and more",
+  "Altre imposte: utili, energia…": "Other taxes: profits, energy…",
+  "Spese meno entrate dello Stato, miliardi di euro, non corretti per l’inflazione":
+    "State spending minus revenue, billions of euros, not adjusted for inflation",
+  "Spese meno entrate dello Stato, miliardi di euro del {0}, corretti per l’inflazione":
+    "State spending minus revenue, billions of {0}\u00a0euros, adjusted for inflation",
   "ogni 100 euro di entrate previste. Sono {0}.": "in every 100 euros of expected revenue. That is {0}.",
   "Nel disegno le monete sono 100, tutte dello stesso spessore. «Altre imposte» somma tutte le imposte tranne le due con il loro nome: calcolo del portale. Le entrate che non sono imposte sono multe, dividendi, rimborsi e vendite di beni.":
     "The drawing has 100 coins, all of the same thickness. “Other taxes” adds up every tax except the two shown by name: a calculation by this portal. Revenue that is not tax is fines, dividends, refunds and sales of assets.",
@@ -1792,7 +1796,7 @@ export const EN: Readonly<Record<string, string>> = {
   "con la tua": "with yours",
   "con più": "with more",
   "fino a questa cifra": "up to this amount",
-  "{0}\u00a0€ da finanziare": "€{0} left to finance",
+  "{0}\u00a0€ da prendere in prestito": "€{0} to be borrowed",
   "ogni 100 euro di spese autorizzate.": "in every 100 euros of authorised spending.",
   "Fino al {0} fra {1} e {2}\u00a0mld\u00a0€ l’anno;": "Until {0}, between €{1}bn and €{2}bn a year;",
   "nel {0} {1}.": "in {0}, €{1}bn.",

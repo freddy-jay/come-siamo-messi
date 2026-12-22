@@ -104,7 +104,7 @@ void test("home: the receipt, the piles and the tables close on the official tot
   const fill = parseFloat(must(widths["home-cover-fill"], "fill"));
   assert.equal(fill, Math.round(coverage.share * 10) / 10);
   assert.ok(Math.abs(fill + parseFloat(must(widths["home-cover-rest"], "rest")) - 100) < 1e-9, "filled and hatched make the whole bar");
-  assert.match(must(texts["home-cover-rest"], "rest"), /^\d+,\d\u00a0€ da finanziare$/);
+  assert.match(must(texts["home-cover-rest"], "rest"), /^\d+,\d\u00a0€ da prendere in prestito$/);
   const surplus = {
     ...raw,
     series: [...raw.series.slice(0, -1), { ...row, actual: { ...row.actual, finalRevenue: row.actual.finalSpending + 100_000_000_000 } }]

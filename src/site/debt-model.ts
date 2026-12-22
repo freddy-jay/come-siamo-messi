@@ -580,6 +580,8 @@ export function debtClasses(t: Translate, formatters: MoneyFormatters, data: Deb
   const longest = Math.max(0, ...holders.piles.map(pile => pile.coins));
   const classes: Record<string, string> = {
     "debt-ratio-strip": `${pairBarsClass(stock.italy, stock.eu)} has-marks`,
+    // La stessa coppia sulla home, senza la linea del PIL: tre linee sulla stessa barra non si leggevano (22 dicembre 2026).
+    "home-debt-strip": pairBarsClass(stock.italy, stock.eu),
     "debt-piles": longest <= ROLL_COINS ? "coin-stacks has-rolls" : "coin-stacks"
   };
   for (let index = 0; index < HOLDER_PILES; index += 1)

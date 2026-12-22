@@ -1,5 +1,5 @@
 // La home sul modello A2 (CLAUDE.md, «Il modello A2») e, dal 14 dicembre 2026, su «Il dato parla da
-// sé»: «Come siamo messi?» risposto con il conto dello Stato, poi quattro domande che si seguono, ognuna
+// sé»: «Come siamo messi?» risposto con il conto dello Stato, poi cinque domande che si seguono, ognuna
 // con un disegno solo: una barra di 100 (le spese che le entrate coprono, e tratteggiato quello che
 // resta da finanziare), uno scontrino (dove vanno 100 euro di spese), quattro pile di monete (da dove
 // arrivano 100 euro di entrate) e la linea della scheda scura.
@@ -54,7 +54,7 @@ export function homeLead(t: Translate, formatters: MoneyFormatters, row: StateAc
   const revenue = compactMoney(t, formatters, row.actual.finalRevenue);
   const gap = toFinance(row);
   return gap > 0
-    ? t`Nel ${row.year} lo Stato ha autorizzato ${spending} di spese e prevede ${revenue} di entrate: ${compactMoney(t, formatters, gap)} restano da finanziare.`
+    ? t`Nel ${row.year} lo Stato ha autorizzato ${spending} di spese e prevede ${revenue} di entrate: ${compactMoney(t, formatters, gap)} restano da finanziare con nuovi prestiti.`
     : t`Nel ${row.year} lo Stato ha autorizzato ${spending} di spese e prevede ${revenue} di entrate: le entrate coprono le spese.`;
 }
 
@@ -85,12 +85,12 @@ function coverageTexts(t: Translate, formatters: MoneyFormatters, coverage: Home
   const rest = shareBar(coverage.share)?.rest ?? 0;
   return {
     "home-phone-value": money(Math.max(0, coverage.gap)),
-    "home-phone-context": t`Da finanziare nel bilancio dello Stato per il ${coverage.year}.`,
+    "home-phone-context": t`Da finanziare con nuovi prestiti, nel bilancio dello Stato ${coverage.year}.`,
     "home-gap-value": t`${formatters.decimal.format(coverage.share)}\u00a0€`,
     "home-cover-spending": money(coverage.spending),
     "home-cover-revenue": money(coverage.revenue),
     // Quello che manca a 100, sulle cifre stampate: i miliardi sono già nella frase di apertura.
-    "home-cover-rest": rest > 0 ? t`${formatters.decimal.format(rest)}\u00a0€ da finanziare` : "",
+    "home-cover-rest": rest > 0 ? t`${formatters.decimal.format(rest)}\u00a0€ da prendere in prestito` : "",
     "home-cover-detail":
       coverage.gap > 0
         ? t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: restano da finanziare ${money(coverage.gap)}, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.`
@@ -308,8 +308,8 @@ export function homeTaxes(t: Translate, formatters: MoneyFormatters, row: StateA
     [
       { name: pileName(top.code, top.label), amount: top.value, summed: false },
       { name: pileName(second.code, second.label), amount: second.value, summed: false },
-      { name: t`Altre imposte`, amount: row.actual.taxRevenue - top.value - second.value, summed: true },
-      { name: t`Multe, dividendi, rimborsi`, amount: otherRevenue, summed: false }
+      { name: t`Altre imposte: utili, energia…`, amount: row.actual.taxRevenue - top.value - second.value, summed: true },
+      { name: t`Multe, dividendi e altro`, amount: otherRevenue, summed: false }
     ].filter(part => part.amount > 0),
     total
   );
@@ -360,7 +360,7 @@ export function homeHistory(t: Translate, formatters: MoneyFormatters, data: Sta
     step.afterMin === null ? t`nel ${step.breakYear} ${billions(formatters, step.breakValue)}.` : t`dal ${step.breakYear} mai meno di ${whole(step.afterMin)}.`;
   const shifted = step.afterMin !== null && step.afterMin > step.beforeMax;
   return {
-    label: t`Da finanziare: spese meno entrate, dal ${step.firstYear} al ${step.lastYear}`,
+    label: t`Da prendere in prestito: spese meno entrate, dal ${step.firstYear} al ${step.lastYear}`,
     answer: shifted ? `${t`No.`} ${before} ${pivot}` : `${before} ${pivot}`
   };
 }
