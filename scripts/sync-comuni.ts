@@ -35,6 +35,7 @@ import { Readable } from "node:stream";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createInflateRaw, inflateRawSync } from "node:zlib";
+import { SIZE_LIMITS, sizeIndex } from "../src/site/comuni-size.ts";
 import { must } from "../src/site/errors.ts";
 import type {
   ComuneRow,
@@ -47,6 +48,7 @@ import type {
   ComuniMonthPair,
   ComuniListSnapshot,
   ComuniMonth,
+  ComuniSize,
   ComuniSnapshot,
   ComuniSourceFile,
   ComuniYear
@@ -544,6 +546,31 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
   const residents = must(input.nationalResidents.get(latest.year), `residenti in Italia nel ${latest.year}`);
   const perResident = rows.flatMap(row => (row[4] !== null && row[4] > 0 ? [row[5] / row[4]] : []));
 
+  // Il confronto fra pari dello scontrino: per ogni classe di grandezza la mediana degli euro per residente,
+  // in tutto e voce per voce. Chi non ha pagamenti con un codice conta 0: la mediana è su tutta la classe.
+  const classes = [0, ...SIZE_LIMITS].map((from, index) => ({
+    from,
+    to: SIZE_LIMITS[index] ?? null,
+    rows: rows.filter(row => row[4] !== null && row[4] > 0 && sizeIndex(row[4]) === index)
+  }));
+  const sizes: ComuniSize[] = classes.map(({ from, to, rows: own }) => ({
+    from,
+    to,
+    count: own.length,
+    median: median(own.map(row => row[5] / must(row[4], "residenti")))
+  }));
+  const peerCache = new Map<string, readonly number[]>();
+  const peersOf = (code: string): readonly number[] => {
+    const known = peerCache.get(code);
+    if (known !== undefined) return known;
+    const found = classes.map(({ rows: own }) => {
+      const value = median(own.map(row => (byComune.get(row[0])?.get(code) ?? 0) / must(row[4], "residenti")));
+      return Math.round(value) / 100;
+    });
+    peerCache.set(code, found);
+    return found;
+  };
+
   // Le monete della prima domanda: i quattro macroaggregati più alti con il loro nome, poi gli altri.
   const groups = [...latest.byGroup].sort((a, b) => b[1] - a[1]);
   const named: ComuniGroup[] = groups.slice(0, NAMED_GROUPS).map(([code, cents]) => {
@@ -633,6 +660,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     residents,
     count: rows.length,
     median: median(perResident),
+    sizes,
     groups: [...named, other],
     excluded,
     months,
@@ -648,7 +676,10 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
       residents: must(exampleRow[4], "residenti del comune d'esempio"),
       euros: exampleRow[5],
       ...exampleTop,
-      names: namesOf(exampleTop.items)
+      names: namesOf(exampleTop.items),
+      peers: Object.fromEntries(
+        exampleTop.items.map(([code]) => [code, must(peersOf(code)[sizeIndex(must(exampleRow[4], "residenti del comune d'esempio"))], `pari di ${code}`)])
+      )
     }
   };
 
@@ -666,7 +697,12 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
       };
       Object.assign(names, namesOf(top.items));
     }
-    return { year: latest.year, retrievedAt, region, names, comuni };
+    const peers = Object.fromEntries(
+      Object.keys(names)
+        .sort()
+        .map(code => [code, peersOf(code)])
+    );
+    return { year: latest.year, retrievedAt, region, names, peers, comuni };
   });
 
   const snapshots: ComuniSnapshots = { national, list: { year: latest.year, retrievedAt, rows }, items };
@@ -698,6 +734,11 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
   if (last.year !== national.year || cents(last.core) > core) fail("La serie non finisce con l'anno della pagina");
   if (national.seriesWithout.length === 0 && cents(last.core) !== core) fail("La serie senza regioni tolte non finisce con il totale della pagina");
   if (national.series.some(row => !(row.core > 0) || !(row.residents > 0))) fail("Un anno della serie senza pagamenti o senza residenti");
+  if (sum(national.sizes.map(size => size.count)) !== list.rows.length) fail("Le classi di grandezza non contano tutti i comuni");
+  const peerRows = [...items.flatMap(region => Object.values(region.peers)), Object.values(national.example.peers)];
+  if (peerRows.some(row => row.some(value => !(value >= 0)))) fail("Una mediana fra pari negativa: la pagina non può disegnarla");
+  for (const region of items)
+    for (const code of Object.keys(region.names)) if (region.peers[code]?.length !== national.sizes.length) fail(`Mediane fra pari mancanti per ${code}`);
   const listed = new Map(list.rows.map(row => [row[0], row]));
   let comuni = 0;
   for (const region of items) {

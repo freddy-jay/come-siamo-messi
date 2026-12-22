@@ -2,7 +2,7 @@
 // scripts/build-leads.ts da src/site/comuni-model.ts), e a dati arrivati la pagina lo riscrive con le
 // stesse funzioni, così segue lo snapshot anche quando l'HTML è indietro (SITO-03). Qui resta quello
 // che ha bisogno del browser: la ricerca del comune, che riscrive insieme confronto, scontrino e posto;
-// i due interruttori (i mesi, la misura della classifica); la linea degli anni tolta l'inflazione; la
+// l'interruttore (la misura della classifica); la linea degli anni tolta l'inflazione; la
 // classifica di tutti i comuni, che arriva con l'elenco dopo il primo disegno; tabelle e file dei
 // dettagli. Il comune scelto resta nella pagina: niente invii, niente salvataggi, niente indirizzo.
 
@@ -43,12 +43,12 @@ import {
   histogramMarkup,
   histogramTexts,
   peerBarTexts,
+  peerItems,
   peers,
   peersTitle,
   bySize,
   findComune,
   hasPartialMatch,
-  type MonthScope,
   place,
   type RankMeasure,
   ranking,
@@ -217,7 +217,7 @@ function renderPlace(data: ComuniSnapshot, state: ComuniState): void {
   } else {
     const shape = histogram(rank, istat);
     host.innerHTML = shape === null ? "" : histogramMarkup(histogramTexts(t, LOCALE_TAG, data, shape, where), t);
-    const group = peers(rank, istat);
+    const group = peers(data.sizes, rank, istat);
     list.innerHTML = group === null ? "" : rankListMarkup(peerBarTexts(t, LOCALE_TAG, state.view.measure, group, istat));
     if (group !== null) {
       const title = peersTitle(t, LOCALE_TAG, data, group, state.view.measure);
@@ -269,7 +269,6 @@ function render(data: ComuniSnapshot, inflation: InflationSnapshot, state: Comun
     const index = line.dataset["comuniLine"];
     line.hidden = index === "rest" ? choice.items.items.length < RECEIPT_LINES : Number(index) > choice.items.items.length;
   }
-  setPressed("data-comuni-scope", state.view.scope);
   setPressed("data-comuni-measure", state.view.measure);
   const tables = comuniTables(t, LOCALE_TAG, input, state.view);
   writeTable("mix", tables.mix);
@@ -319,6 +318,7 @@ export function createComuniController(context: AppContext, data: ComuniSnapshot
           euros: comune.euros,
           items: { items: items.items, rest: items.rest },
           names: file.names,
+          peers: peerItems(file, comune.residents),
           months: items.months
         }
       };
@@ -362,13 +362,6 @@ export function createComuniController(context: AppContext, data: ComuniSnapshot
       if (bound) return;
       bound = true;
       bindReveals(document);
-      for (const button of document.querySelectorAll("[data-comuni-scope]")) {
-        button.addEventListener("click", () => {
-          const scope: MonthScope = button.getAttribute("data-comuni-scope") === "all" ? "all" : "core";
-          state.view = { ...state.view, scope };
-          draw();
-        });
-      }
       for (const button of document.querySelectorAll("[data-comuni-measure]")) {
         button.addEventListener("click", () => {
           const measure: RankMeasure = button.getAttribute("data-comuni-measure") === "abs" ? "abs" : "per";

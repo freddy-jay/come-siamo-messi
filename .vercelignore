@@ -248,6 +248,7 @@
 # Comuni (/comuni): pagine, modulo, modello e snapshot SIOPE (Italia, elenco, voci per regione).
 !/public/comuni-model.js
 !/public/comuni-page.js
+!/public/comuni-size.js
 !/public/comuni.html
 !/public/data/comuni-elenco.json
 !/public/data/comuni-voci-01.json

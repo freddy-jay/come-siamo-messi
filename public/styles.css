@@ -3194,6 +3194,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    (data-lead-width), come le barre. */
 .scale-bars.has-marks:not(.is-below) .scale-bar-gap { border-left: 0; background: linear-gradient(var(--card) 60%, transparent 0) 0 0 / 2px 6px repeat-y, var(--primary); }
 .scale-bars.has-marks:not(.is-below) .scale-bar-note > b { padding: 2px 0 0 6px; border-left: 2px dashed var(--primary); }
+.scale-bars.is-note-before .scale-bar-note > span { flex: none; }
+.scale-bars.is-note-before.has-marks .scale-bar-note > b { padding: 2px 6px 0 0; border-right: 2px dashed var(--primary); border-left: 0; transform: translateX(calc(-100% + 2px)); }
 .scale-bar-mark { position: absolute; top: 0; bottom: 0; left: 0; border-right: 2px solid var(--card); box-shadow: 2px 0 0 var(--ink); pointer-events: none; }
 .chart-scale .bar-scale.has-mark { position: relative; }
 .chart-scale .bar-scale.has-mark > .bar-scale-mark:not(:first-child) { position: absolute; top: 8px; left: 0; text-align: right; }
@@ -3514,6 +3516,11 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .receipt.has-amounts .receipt-line > b { grid-row: 1; grid-column: 2; justify-self: end; }
 .receipt.has-amounts .receipt-bar { grid-column: 1 / -1; grid-row: 3; }
 .receipt-amount { grid-column: 2; grid-row: 2; justify-self: end; align-self: start; color: var(--muted); font: 400 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Lo scontrino di /comuni: sotto la cifra di ogni riga la mediana dei comuni della stessa grandezza, e
+   sulla barra un segno alla sua altezza; il binario vuoto dice che la scala è una sola. Il segno è a due toni perché si veda sul pieno e sul vuoto. */
+.receipt-key { margin: -2px 0 6px; color: var(--ink-secondary); font-size: 13px; line-height: 18px; }
+.receipt.has-peers .receipt-line:not(.is-rest)::before { content: ""; grid-column: 1 / -1; grid-row: 3; height: 6px; margin-top: 4px; border-radius: 0 3px 3px 0; background: var(--track-fill); }
+.receipt-peer { grid-column: 1 / -1; grid-row: 3; justify-self: start; align-self: end; box-sizing: border-box; height: 14px; margin-bottom: -4px; border-right: 2px solid var(--ink); background: linear-gradient(var(--card), var(--card)) 100% 0 / 2px 100% no-repeat; }
 .receipt-line.is-rest { margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line-strong); }
 .receipt-more li > small { grid-column: 2; grid-row: 2; justify-self: end; color: var(--muted); font: 400 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .receipt.has-amounts .receipt-total { flex-wrap: wrap; }

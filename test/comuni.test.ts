@@ -29,9 +29,11 @@ import {
   place,
   ranking,
   realHistory,
+  peerItems,
   receipt,
   type ComuniData
 } from "../src/site/comuni-model.ts";
+import { sizeIndex } from "../src/site/comuni-size.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
@@ -278,10 +280,70 @@ void test("i mesi del comune scelto sono quote del suo anno che fanno 100, accan
   const file: unknown = JSON.parse(region);
   assert.ok(isComuniItemsSnapshot(file));
   const [istat, entry] = must(Object.entries(file.comuni)[0], "un comune lombardo");
-  const choice = { istat, name: "Prova", province: "MI", residents: 1000, euros: 1, items: entry, names: file.names, months: entry.months };
-  const shares = must(monthShares(input.data, choice, "core"), "quote");
+  const choice = {
+    istat,
+    name: "Prova",
+    province: "MI",
+    residents: 1000,
+    euros: 1,
+    items: entry,
+    names: file.names,
+    peers: peerItems(file, 1000),
+    months: entry.months
+  };
+  const shares = must(monthShares(input.data, choice), "quote");
   assert.ok(Math.abs(shares.own.reduce((a, b) => a + b, 0) - 100) < 1e-6);
   assert.ok(Math.abs(shares.italy.reduce((a, b) => a + b, 0) - 100) < 1e-6);
   assert.ok(shares.limit >= Math.max(...shares.own, ...shares.italy));
-  assert.equal(monthShares(input.data, { ...choice, months: null }, "core"), null);
+  assert.equal(monthShares(input.data, { ...choice, months: null }), null);
+});
+
+void test("le classi di grandezza contano tutti i comuni e le mediane sono quelle dell'elenco", async () => {
+  const { data: national, list } = await data();
+  assert.equal(
+    national.sizes.reduce((sum, size) => sum + size.count, 0),
+    list.rows.filter(row => (row[4] ?? 0) > 0).length
+  );
+  national.sizes.forEach((size, index) => {
+    const own = list.rows.flatMap(row => (row[4] !== null && row[4] > 0 && sizeIndex(row[4]) === index ? [row[5] / row[4]] : []));
+    assert.equal(own.length, size.count);
+    assert.ok(Math.abs(median(own) - size.median) < 0.01);
+  });
+});
+
+void test("ogni voce di ogni comune ha la mediana della sua classe, e lo scontrino la scrive e la segna", async () => {
+  const { data: national } = await data();
+  for (const region of COMUNI_REGIONS) {
+    const file = await regionItems(region);
+    for (const code of Object.keys(file.names)) {
+      const row = must(file.peers[code], `mediane di ${code}`);
+      assert.equal(row.length, national.sizes.length, code);
+      assert.ok(
+        row.every(value => value >= 0),
+        code
+      );
+    }
+  }
+  const example = exampleChoice(national);
+  const lazio = await regionItems("12");
+  assert.deepEqual(
+    example.items.items.map(([code]) => peerItems(lazio, example.residents)[code]),
+    example.items.items.map(([code]) => example.peers[code])
+  );
+  const bill = must(receipt(it, example), "scontrino");
+  const scale = Math.max(...bill.lines.flatMap(line => [line.perResident, line.peer]));
+  for (const line of bill.lines) {
+    assert.ok(Math.abs(line.width - (100 * line.perResident) / scale) < 0.06, line.code);
+    assert.ok(Math.abs(line.peerWidth - (100 * line.peer) / scale) < 0.06, line.code);
+  }
+  const texts = must(comuniTexts(it, "it-IT", { data: national, inflation: null, list: null }), "testi");
+  assert.match(texts["comuni-line-1-peer"] ?? "", /^simili \d/);
+  assert.match(texts["comuni-receipt-key"] ?? "", /dei 6 comuni con 500\.000 residenti o più$/);
+});
+
+void test("il confronto della seconda domanda è con la cifra dell'apertura", async () => {
+  const input = await data();
+  const texts = must(comuniTexts(it, "it-IT", input), "testi");
+  assert.equal(texts["comuni-pair-value-2"], texts["comuni-phone-value"]);
+  assert.match(texts["comuni-pair-note"] ?? "", /dell’Italia$/);
 });

@@ -2061,9 +2061,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Ogni 100 euro pagati dai comuni nel {0}": "Every €100 paid by municipalities in {0}",
   "{0}: ISTAT non pubblica i residenti al 1° gennaio {1}, e senza residenti non c'è una cifra per residente":
     "{0}: ISTAT does not publish residents on 1 January {1}, and without residents there is no per-resident figure",
-  "uguale alla mediana": "same as the median",
-  "{0} in meno della mediana": "{0} less than the median",
-  "{0} in più della mediana": "{0} more than the median",
   "{0} nel {1} ha pagato per residente": "In {1} {0} paid per resident",
   "{0}: senza i residenti ISTAT lo scontrino per residente non si può fare": "{0}: without ISTAT residents there can be no per-resident receipt",
   "A {0}, per esempio, la voce più alta nel {1} è «{2}»": "In {0}, for example, the largest item in {1} is “{2}”",
@@ -2072,13 +2069,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} · {1} · euro per residente": "{0} · {1} · euros per resident",
   "Tutte le altre voci insieme": "All the other items together",
   "In tutto {0}, {1} residenti": "{0} in all, {1} residents",
-  "Nel {0}, per gestione e investimenti, i comuni hanno pagato più a {1} che in ogni altro mese":
-    "In {0}, for running costs and investment, municipalities paid more in {1} than in any other month",
-  "Nel {0}, contando tutti i pagamenti, i comuni hanno pagato più a {1} che in ogni altro mese":
-    "In {0}, counting all payments, municipalities paid more in {1} than in any other month",
-  "Italia, {0}: miliardi di euro pagati nel mese per gestione e investimenti":
-    "Italy, {0}: billions of euros paid in the month for running costs and investment",
-  "Italia, {0}: miliardi di euro pagati nel mese, tutti i pagamenti": "Italy, {0}: billions of euros paid in the month, all payments",
   "Dal {0} al {1}, tolta l’inflazione, i pagamenti dei comuni per residente sono aumentati di":
     "From {0} to {1}, after inflation, municipal payments per resident rose by",
   "Dal {0} al {1}, tolta l’inflazione, i pagamenti dei comuni per residente sono diminuiti di":
@@ -2185,15 +2175,7 @@ export const EN: Readonly<Record<string, string>> = {
     "{0}: the chosen municipality's place among those of its size, on a scale starting from zero",
   "Comuni italiani (escluse le regioni: {0}), titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del {1}. Calcoli del portale.":
     "Italian municipalities (excluding the regions: {0}), titles 1 and 2: euros per resident on 1 January, at each year's prices and at {1} prices. Portal calculations.",
-  "Nel {0}, per gestione e investimenti, {1} ha pagato più a {2} che in ogni altro mese":
-    "In {0}, for running costs and investment, {1} paid more in {2} than in any other month",
-  "Nel {0}, contando tutti i pagamenti, {1} ha pagato più a {2} che in ogni altro mese":
-    "In {0}, counting all payments, {1} paid more in {2} than in any other month",
   "{0}\u00a0euro su 100 dell’anno": "{0}\u00a0euros in every 100 of the year",
-  "{0}, {1}: su 100 euro pagati nell’anno per gestione e investimenti, quanti nel mese. Il segno tratteggiato è l’Italia (calcolo del portale)":
-    "{0}, {1}: of every 100 euros paid in the year for running costs and investment, how many in the month. The dashed mark is Italy (portal calculation)",
-  "{0}, {1}: su 100 euro pagati nell’anno, tutti i pagamenti, quanti nel mese. Il segno tratteggiato è l’Italia (calcolo del portale)":
-    "{0}, {1}: of every 100 euros paid in the year, all payments, how many in the month. The dashed mark is Italy (portal calculation)",
   "{0}, {1}: euro pagati nel mese, arrotondati all’euro, e su 100 euro dell’anno quanti nel mese, per il comune e per l’Italia (titoli 1 e 2). Le quote sono calcoli del portale.":
     "{0}, {1}: euros paid in the month, rounded to the euro, and of every 100 euros of the year how many in the month, for the municipality and for Italy (titles 1 and 2). The shares are portal calculations.",
   "Su 100, comune": "Per 100, municipality",
@@ -2346,11 +2328,29 @@ export const EN: Readonly<Record<string, string>> = {
   "Contributi ad altri": "Grants to others",
   "Altri servizi pubblici affidati all’esterno": "Other outsourced public services",
   "Altri servizi, non specificati": "Other services, not specified",
-  "Somme versate ai ministeri": "Sums paid to ministries",
-  "Comune mediano (quello di mezzo)": "Median municipality (the middle one)",
+  "Versamenti allo Stato (ministeri)": "Payments to the State (ministries)",
+  "non calcolata": "not calculated",
   "{0}, per esempio, nel {1} ha pagato per residente": "In {1} {0}, for example, paid per resident",
   "{0} esclusa: nel {1} i suoi dati mancano. Per questo il {2} segna {3} e non {4}.":
     "{0} left out: its data for {1} is missing. That is why {2} shows {3} and not {4}.",
   "{0} escluse: nel {1} i loro dati mancano. Per questo il {2} segna {3} e non {4}.":
-    "{0} left out: their data for {1} is missing. That is why {2} shows {3} and not {4}."
+    "{0} left out: their data for {1} is missing. That is why {2} shows {3} and not {4}.",
+  "quanto l’Italia": "the same as Italy",
+  "{0} in meno dell’Italia": "{0} less than Italy",
+  "{0} in più dell’Italia": "{0} more than Italy",
+  "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni con {1} residenti o più":
+    "“Similar” and the mark on the bar: the middle value of the {0} municipalities with {1} residents or more",
+  "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni con meno di {1} residenti":
+    "“Similar” and the mark on the bar: the middle value of the {0} municipalities with fewer than {1} residents",
+  "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni da {1} a {2} residenti":
+    "“Similar” and the mark on the bar: the middle value of the {0} municipalities with {1} to {2} residents",
+  "simili {0}": "similar {0}",
+  "Nel {0} {1} ha pagato più a {2} che in ogni altro mese": "In {0} {1} paid more in {2} than in any other month",
+  "{0}, {1}: su 100 euro pagati nell’anno, quanti nel mese. Il segno tratteggiato è l’Italia (calcolo del portale)":
+    "{0}, {1}: out of every 100 euros paid in the year, how many in the month. The dashed mark is Italy (calculated by the portal)",
+  "Nel {0} i comuni hanno pagato più a {1} che in ogni altro mese": "In {0} municipalities paid more in {1} than in any other month",
+  "Italia, {0}: miliardi di euro pagati nel mese": "Italy, {0}: billions of euros paid in the month",
+  "Comune di mezzo (mediana di {0} comuni)": "Middle municipality (median of {0} municipalities)",
+  "Comuni simili (mediana)": "Similar municipalities (median)",
+  "mediana dei comuni della stessa grandezza (calcolo del portale)": "median of municipalities of the same size (calculated by the portal)"
 };

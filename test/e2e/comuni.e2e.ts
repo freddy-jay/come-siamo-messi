@@ -54,15 +54,8 @@ for (const lang of LANGS) {
     assert.equal(text(await page.locator('[data-lead="comuni-pair-label"]').textContent()), before);
   });
 
-  check(run, "COM-04", `${path} (${lang}): «Prestiti inclusi» e «In totale» cambiano risposta e disegno, non la scala dei mesi`, async ({ open }) => {
+  check(run, "COM-04", `${path} (${lang}): «In totale» cambia risposta e disegno del posto`, async ({ open }) => {
     const page = await open(path, { lang, width: 1280 });
-    const months = page.locator('[data-lead="comuni-months-value"]');
-    const top = page.locator('[data-lead="comuni-months-tick-4"]');
-    const [coreValue, coreTop] = [text(await months.textContent()), text(await top.textContent())];
-    await page.locator('[data-comuni-scope="all"]').click();
-    assert.notEqual(text(await months.textContent()), coreValue);
-    assert.equal(text(await top.textContent()), coreTop);
-    assert.equal(await page.locator('[data-comuni-scope="all"]').getAttribute("aria-pressed"), "true");
     const rank = page.locator('[data-lead="comuni-rank-value"]');
     const perResident = text(await rank.textContent());
     await page.locator('[data-comuni-measure="abs"]').click();
@@ -119,6 +112,24 @@ for (const lang of LANGS) {
       text(await page.locator('[data-lead="voci"], #voci').first().innerText()),
       lang === "it" ? /Altre opere e edifici|Altri beni immobili/ : /Other works and buildings|Altri beni immobili/
     );
+  });
+
+  check(run, "COM-10", `${path} (${lang}): lo scontrino ha accanto a ogni voce la mediana dei comuni della stessa grandezza`, async ({ open }) => {
+    const page = await open(path, { lang, width: 390 });
+    const key = page.locator('[data-lead="comuni-receipt-key"]');
+    assert.match(text(await key.textContent()), lang === "it" ? /6 comuni con 500\.000 residenti o più$/ : /6 municipalities with 500,000 residents or more$/);
+    const search = page.locator("#comuni-search:enabled");
+    await search.fill("Cilavegna (PV)");
+    await search.press("Enter");
+    await page.locator('[data-lead="comuni-receipt-head"]', { hasText: /Cilavegna/i }).waitFor();
+    assert.match(text(await key.textContent()), lang === "it" ? /da 5\.000 a 20\.000 residenti$/ : /5,000 to 20,000 residents$/);
+    const lines = page.locator(".receipt-line:not([hidden]):not(.is-rest)");
+    for (const line of await lines.all()) {
+      assert.match(text(await line.locator(".receipt-amount").textContent()), lang === "it" ? /^simili [\d.,]+.€$/ : /^similar €[\d.,]+$/);
+      // Il segno sta dentro lo scontrino, alla stessa scala della barra.
+      const [mark, box] = [await line.locator(".receipt-peer").boundingBox(), await line.boundingBox()];
+      assert.ok(mark !== null && box !== null && mark.x >= box.x - 1 && mark.x + mark.width <= box.x + box.width + 1);
+    }
   });
 
   check(run, "COM-06", `${path} (${lang}): mai «ha speso», mai un comune detto migliore o peggiore`, async ({ open }) => {

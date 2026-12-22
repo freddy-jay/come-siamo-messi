@@ -2097,6 +2097,19 @@ export interface ComuniItems {
   readonly rest: number;
 }
 
+// Una classe di grandezza (residenti da from, compreso, a to, escluso; null: senza limite): quanti comuni
+// con pagamenti ha e la mediana dei loro euro per residente.
+export interface ComuniSize {
+  readonly from: number;
+  readonly to: number | null;
+  readonly count: number;
+  readonly median: number;
+}
+
+// Per codice SIOPE, la mediana degli euro per residente dei comuni di una classe di grandezza, al
+// centesimo: un comune senza pagamenti con quel codice conta 0. Calcolo del portale.
+export type ComuniPeerItems = Readonly<Record<string, number>>;
+
 // Gli euro pagati da un comune in un mese, arrotondati all'euro: titoli 1 e 2, e tutti i titoli.
 export type ComuniMonthPair = readonly [core: number, all: number];
 
@@ -2114,6 +2127,8 @@ export interface ComuniExample extends ComuniItems {
   readonly euros: number;
   // I nomi ufficiali SIOPE delle voci dell'esempio, per codice.
   readonly names: Readonly<Record<string, string>>;
+  // Le stesse voci nel comune di mezzo fra quelli della sua grandezza.
+  readonly peers: ComuniPeerItems;
 }
 
 export interface ComuniSnapshot {
@@ -2131,6 +2146,8 @@ export interface ComuniSnapshot {
   // arrotondata): calcolo del portale.
   readonly count: number;
   readonly median: number;
+  // Le classi di grandezza, dalla più piccola alla più grande.
+  readonly sizes: readonly ComuniSize[];
   readonly groups: readonly ComuniGroup[];
   readonly excluded: readonly ComuniExcludedTitle[];
   readonly months: readonly ComuniMonth[];
@@ -2144,6 +2161,12 @@ export interface ComuniSnapshot {
 export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
   if (!isRecord(value) || !hasNumbers(value, ["year", "core", "all", "residents", "count", "median"])) return false;
   if (value["partialYear"] !== null && typeof value["partialYear"] !== "number") return false;
+  const sizes = value["sizes"];
+  if (
+    !Array.isArray(sizes) ||
+    !sizes.every(row => isRecord(row) && hasNumbers(row, ["from", "count", "median"]) && (row["to"] === null || typeof row["to"] === "number"))
+  )
+    return false;
   if (!hasRecordArrays(value, ["groups", "excluded", "months", "series"]) || !hasRecordArrays(value, ["seriesWithout"])) return false;
   const without = value["seriesWithout"];
   if (
@@ -2164,7 +2187,9 @@ export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
     hasStrings(example, ["istat", "name", "province"]) &&
     hasNumbers(example, ["residents", "euros", "rest"]) &&
     isItemRows(example["items"]) &&
-    isRecord(example["names"])
+    isRecord(example["names"]) &&
+    isRecord(example["peers"]) &&
+    Object.values(example["peers"]).every(peer => typeof peer === "number")
   );
 }
 
@@ -2209,6 +2234,8 @@ export interface ComuniItemsSnapshot {
   readonly retrievedAt: string;
   readonly region: string;
   readonly names: Readonly<Record<string, string>>;
+  // Per codice, la mediana di ogni classe di grandezza, nell'ordine di ComuniSnapshot.sizes.
+  readonly peers: Readonly<Record<string, readonly number[]>>;
   readonly comuni: Readonly<Record<string, ComuniCityItems>>;
 }
 
@@ -2216,7 +2243,9 @@ export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnaps
   if (!isRecord(value) || typeof value["year"] !== "number" || typeof value["retrievedAt"] !== "string" || typeof value["region"] !== "string") return false;
   const names = recordAt(value, "names");
   const comuni = recordAt(value, "comuni");
-  if (names === undefined || comuni === undefined) return false;
+  const peers = recordAt(value, "peers");
+  if (names === undefined || comuni === undefined || peers === undefined) return false;
+  if (!Object.values(peers).every(row => Array.isArray(row) && row.every(peer => typeof peer === "number"))) return false;
   return Object.values(comuni).every(
     entry =>
       isRecord(entry) &&
