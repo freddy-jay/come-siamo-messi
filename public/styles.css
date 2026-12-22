@@ -1476,6 +1476,9 @@ a.term-link { padding-block: 12px; }
 .gap-row-half:last-child .gap-row-bar { border-radius: 0 var(--radius) var(--radius) 0; }
 .gap-scale { color: var(--muted); font-size: 14px; line-height: 20px; }
 .gap-scale-ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+/* Gli estremi larghi uguale: lo zero sta a metà anche quando «−2» e «+2 €» sono lunghi diversi. */
+.gap-scale-ticks > span:is(:first-child, :last-child) { flex: 1 1 0; }
+.gap-scale-ticks > span:last-child { text-align: right; }
 /* I confronti di quantità su una scala che parte da zero (consegna «Regole dei grafici di
    confronto»): sotto le barre gli estremi della scala, «0» e il limite arrotondato con l'unità. */
 .bar-scale { margin: -12px 0 16px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
@@ -2712,6 +2715,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scale-bars.is-pair:is(.is-gap-answer, .is-gap-quiet):not(.is-below) .scale-bar-gap { border-left: 0; }
 .scale-bars.is-pair.is-gap-quiet:not(.is-below) .scale-bar-gap { background: var(--ink); }
 .scale-bars.is-gap-quiet.is-below .scale-bar-gap { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--ink); }
+/* La barra della risposta tutta intera, dove il taglio si leggeva come un errore (src/site/europe-page-model.ts). */
+.scale-bars.is-joined:not(.is-below) .scale-bar-gap { border-left: 0; box-shadow: -1px 0 var(--primary); }
 .scale-bar-note { margin: 4px 0 0; display: flex; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
 .scale-bar-note:empty { display: none; }
 .scale-bars.has-marks > .scale-bar:not(.is-answer) > .scale-bar-note { color: var(--ink-secondary); font-weight: 600; }
@@ -2757,6 +2762,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-strip.is-signed .rank-strip-cells.is-down { align-items: flex-start; }
 .rank-strip.is-signed .rank-columns.has-years { margin-bottom: 26px; }
 .rank-strip.is-signed .rank-strip-cells.is-years { position: absolute; top: 100%; right: 0; left: 0; height: 16px; margin-top: 4px; align-items: flex-start; color: var(--ink-secondary); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+/* La cifra sulla colonna (gapColumnsMarkup con «label»): la più alta sta sopra il riquadro, che le lascia il posto. */
+.rank-columns:has(.rank-cell > b) { margin-top: 24px; }
+.rank-cell:has(> b) { position: relative; overflow: visible; }
+.rank-cell > b { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; padding-bottom: 2px; color: var(--ink); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Sul telefono, agli estremi, la cifra parte dal bordo della sua colonna: non finisce su quella accanto. */
+@media (max-width: 767px) { .rank-cell:is(:first-child, :last-child) > b { left: 0; translate: none; } }
 .rank-year { position: relative; flex: 1 1 0; min-width: 0; }
 .rank-year > span { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; }
 .rank-year.is-first > span { left: 0; translate: none; }
@@ -2866,7 +2877,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .gap-rows.has-zero-line.has-gloss { --gap-figure: 4.75rem; }
 .gap-rows.has-zero-line .gap-row { position: relative; }
 .gap-rows.has-zero-line .gap-row::before { content: ""; position: absolute; z-index: 1; top: -4px; bottom: -4px; left: calc((100% - var(--gap-figure) - 12px) / 2 - 1px); border-left: 2px solid var(--zero-line); pointer-events: none; }
-.gap-rows.has-zero-line .gap-row-name > * { position: relative; z-index: 2; width: fit-content; background: var(--surface-soft); }
+.gap-rows.has-zero-line .gap-row-name > * { position: relative; z-index: 2; width: fit-content; background: var(--card); }
 .gap-rows.has-zero-line .gap-row-half:first-child { border-right: 0; }
 .gap-sides { display: grid; grid-template-columns: minmax(0, 1fr) var(--gap-figure); gap: 12px; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
 .gap-sides > span { display: grid; grid-template-columns: 1fr 1fr; }

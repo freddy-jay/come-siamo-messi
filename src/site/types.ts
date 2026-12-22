@@ -1788,7 +1788,9 @@ export type EuropeMetric =
   | "GF07"
   | "GF08"
   | "GF09"
-  | "GF10";
+  | "GF10"
+  // Le operazioni sul debito pubblico (interessi e costi dei prestiti), un gruppo dentro GF01: solo in % del PIL.
+  | "GF0107";
 
 // Quota sul PIL, quota sul totale della spesa, milioni di euro, numero di persone.
 export type EuropeUnit = "PC_GDP" | "PC_TOT" | "MIO_EUR" | "NR";

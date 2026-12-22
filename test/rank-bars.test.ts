@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gapColumnsMarkup, yearTicks } from "../src/site/gap-columns.ts";
+import { gapColumnsMarkup, labelledColumns, yearTicks } from "../src/site/gap-columns.ts";
 import { rankBarClass, rankBarWidths, rankBars } from "../src/site/rank-bars.ts";
 import { must } from "../src/site/errors.ts";
 
@@ -50,4 +50,25 @@ void test("gapColumnsMarkup e yearTicks segnano l'anno della svolta", () => {
   assert.equal(markup.includes("is-before"), false, "una colonna sopra la riga è blu anche prima della svolta");
   assert.equal((markup.match(/rank-cell is-answer/g) ?? []).length, gaps.length, "ogni colonna sopra la riga è nel colore della risposta");
   assert.deepEqual(yearTicks(gaps), yearTicks(gaps, null));
+});
+
+// Le cifre sulle colonne: la prima, l'ultima e la più lontana dallo zero, mai due su colonne vicine.
+void test("gapColumnsMarkup scrive la cifra sulla prima, sull'ultima e sulla colonna più lontana dallo zero", () => {
+  const years = (gaps: readonly (number | null)[]): readonly { year: string; gap: number | null }[] =>
+    gaps.map((gap, index) => ({ year: String(2010 + index), gap }));
+  assert.deepEqual(labelledColumns(years([-1, 2, 5, 3, 1])), [0, 2, 4]);
+  assert.deepEqual(labelledColumns(years([-1, 2, 3, 5, 1])), [0, 3], "l'ultima è accanto alla più alta");
+  assert.deepEqual(labelledColumns(years([1, 2, 5])), [0, 2], "la più alta è l'ultima");
+  assert.deepEqual(labelledColumns(years([0, 0])), []);
+  const markup = must(gapColumnsMarkup(years([-1, 2, 5, 3, 1]), null, String), "colonne");
+  assert.deepEqual(
+    [...markup.matchAll(/<b>([^<]*)<\/b>/g)].map(found => found[1]),
+    ["-1", "5", "1"]
+  );
+  assert.match(
+    must(gapColumnsMarkup(years([-1, 2, 2, 2, 5, 2, 2, 1]), null, String), "colonne"),
+    /<li class="rank-year"><span>2014<\/span>/,
+    "l'anno della più alta"
+  );
+  assert.equal(must(gapColumnsMarkup(years([-1, 2, 5, 3, 1])), "colonne").includes("<b>"), false, "senza etichetta nessuna cifra");
 });
