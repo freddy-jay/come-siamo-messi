@@ -126,6 +126,8 @@ Committed skills under `.claude/skills/`:
   `reviewing-a-pr`, `verifying-visuals`, `reviewing-design`, `checking-readability`,
   `testing-interactions`, `checking-data-honesty`. `.github/pull_request_template.md` is the
   same list as checkboxes.
+- **`blind-reading-a-page`**: when a page is added, or its sections are added, removed or
+  reordered.
 - **`steward`** (not user-invocable): the rules `/ship`, `/steward` and PR Steward follow.
 
 Plugins enabled in `.claude/settings.json`: **`emil@emilkowalski`** (design engineering; start

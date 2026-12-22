@@ -53,7 +53,8 @@ the rules stay because they keep CI short and the queue free. The numbers are in
    `npm run verifica:visiva` against it logs every request that answered 4xx or 5xx, with its
    path (`/_vercel/insights/script.js` is stubbed and never counts).
 5. **Design**: skill `reviewing-design`, on the same build.
-6. **Readability, the citizen test**: skill `checking-readability`.
+6. **Readability, the citizen test**: skill `checking-readability`. If the PR adds a page, or
+   adds, removes or reorders its sections, also skill `blind-reading-a-page`.
 7. **Interactions**: skill `testing-interactions`.
 8. **Data honesty**: skill `checking-data-honesty`.
 9. **Translations, assets, docs, cache.**

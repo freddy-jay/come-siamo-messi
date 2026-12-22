@@ -106,6 +106,9 @@ A new or changed drawing is read blind before it ships:
    understand». If it fails, change the drawing or its labels: adding a sentence is not a fix.
 4. The PR body gives the count per drawing, and names the drawings that were not read blind.
 
+A new page, or one whose sections were added, removed or reordered, is also read section by
+section: skill `blind-reading-a-page`.
+
 ## Check before calling it done
 
 1. Words of prose per page and on the first screen at 390 px, on `main` and on the branch.
