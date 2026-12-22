@@ -1588,8 +1588,7 @@ a.term-link { padding-block: 12px; }
     padding: 0; margin-top: 24px; background: transparent; border: 0; border-radius: 0; overflow: visible;
   }
   .thread-card:has(.reading-links) > .thread-question,
-  .thread-card:has(.reading-links) > .playground-answer,
-  .thread-card .rank-strip-mid { display: none; }
+  .thread-card:has(.reading-links) > .playground-answer { display: none; }
   .thread-card:has(.reading-links) > .card-details { margin-inline: 0; }
   .thread-card:has(.reading-links) > .card-details > :is(summary, .card-details-body) { padding-inline: 0; }
   .home-hero:has([data-tool]) .phone-answer strong { color: var(--ink); }
@@ -1598,7 +1597,6 @@ a.term-link { padding-block: 12px; }
   .reading-links:has([data-tool]) + :is(.flow-more, .card-details) { margin-top: 20px; }
   .thread-card:has(.reading-links) > .card-details > summary { color: var(--muted); font-size: 15px; }
   .thread-card:has(.reading-links) > .flow-more > summary { color: var(--ink); }
-  .thread-card .rank-strip.is-homes { max-width: 390px; margin-inline: auto; }
   .home-hero .thread-card:has(.reading-links) > .chart-panel { margin-top: 0; }
   /* Il nome e la cifra restano interi, anche nelle classifiche con molte righe. */
   .thread-card .scale-bars.is-tight:not(.is-cover) { gap: 7px; }
@@ -2721,6 +2719,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scale-bar-note > span { flex: 0 1 auto; }
 .scale-bar-note > b { flex: none; font-weight: 700; white-space: nowrap; }
 .scale-bars.is-share:not(.is-pair) .scale-bar-note { justify-content: flex-end; }
+/* Tre parti di 100 in fila nella stessa barra, con la cifra sotto ognuna (/ricchezza, domanda 5). */
+.scale-bars.has-parts .scale-bar-track { gap: 2px; background: none; }
+.scale-bars.has-parts .scale-bar-fill { flex: 0 1 auto; }
+.scale-bar-parts { margin: 2px 0 0; display: flex; gap: 2px; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.scale-bar-parts > span { flex: 0 1 auto; min-width: 0; }
+.scale-bar-parts > span:first-child { color: var(--primary); font-weight: 700; }
+.parts-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 @media (min-width: 768px) {
   .scale-bar-track { height: 36px; }
   .scale-bars.is-tight .scale-bar-track { height: 26px; }
@@ -2822,6 +2827,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bars { --rank-name: 5.75rem; --rank-value: 3rem; --rank-gap: 8px; margin: 12px 0 0; }
 .rank-bars-body { position: relative; }
 .rank-bars:is(.is-signed, .has-wide-values) { --rank-value: 3.75rem; }
+.rank-bars.has-amounts { --rank-value: 4.5rem; }
 .rank-bars-list { margin: 0; padding: 0; list-style: none; display: grid; }
 .rank-bars.has-reference { --rank-label-height: 20px; }
 .rank-bars.has-reference .rank-bars-list { padding-top: var(--rank-label-height); }
@@ -2995,8 +3001,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    dell'Italia, fra le due griglie. */
 .unit-gap { color: var(--ink-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 /* Gruppo F (/ricchezza): la fila delle 100 famiglie fatta di case, una per famiglia, dieci per
-   quadratino (due per riga, cinque righe), la stessa casa che sta sotto le pile della terza domanda.
-   Sotto la fila, la mediana sul confine fra le due metà e, dopo la ricerca, i tratti con le famiglie che
+   quadratino (due per riga, cinque righe), la stessa casa che sta sotto le pile della seconda domanda.
+   Sotto la fila, le due metà con la mediana e, dopo la ricerca, i tratti con le famiglie che
    hanno meno, quelle dell'intervallo e quelle che hanno di più. */
 .rank-strip.is-homes .rank-strip-cells { gap: 4px; }
 .rank-strip.is-homes .rank-cell { aspect-ratio: 2 / 5; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E") 0 0 / 50% 20% repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E") 0 0 / 50% 20% repeat; }
@@ -3005,16 +3011,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media (min-width: 1100px) {
   .question-thread .rank-strip.is-homes .rank-cell { aspect-ratio: 5 / 2; -webkit-mask-size: 20% 50%; mask-size: 20% 50%; }
 }
-/* Sul telefono dieci colonne di dieci famiglie. Il varco centrale e la tacca
-   separano le due metà anche per chi non distingue i colori. */
-@media (max-width: 520px) {
-  .thread-card .rank-strip.is-homes .rank-strip-cells { gap: 0; }
-  .thread-card .rank-strip.is-homes .rank-cell { aspect-ratio: 1 / 6; -webkit-mask-size: 100% 10%; mask-size: 100% 10%; }
-  .thread-card .rank-strip.is-homes .rank-cell:nth-child(6) { margin-left: 12px; }
-}
-.rank-strip-mid { position: relative; margin: 0; padding-top: 12px; color: var(--primary); text-align: center; font-size: 24px; font-weight: 700; line-height: 30px; font-variant-numeric: tabular-nums; }
-.rank-strip-mid > span { display: block; color: var(--muted); font: 600 14px/1.4 var(--font-sans); }
-.rank-strip-mid::before { content: ""; position: absolute; top: -8px; left: 50%; width: 2px; height: 14px; translate: -1px 0; background: var(--ink); }
 .rank-strip-split { margin: 0; display: grid; column-gap: 4px; font-size: 12px; line-height: 16px; text-align: center; }
 .rank-strip-split[hidden] { display: none; }
 .rank-split { min-width: 0; padding-top: 4px; border-top: 2px solid var(--line-strong); color: var(--ink-secondary); overflow-wrap: anywhere; }

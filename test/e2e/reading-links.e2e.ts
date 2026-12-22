@@ -77,7 +77,6 @@ for (const lang of LANGS) {
       if (path === "/ricchezza") {
         assert.equal(await answer.locator("strong").textContent(), await page.locator('[data-lead="wealth-median-value"]').textContent());
         assert.ok(action.y + action.height < 844);
-        assert.equal(await page.locator(".rank-strip-mid").isVisible(), false);
       }
       if (slug === "index" || slug === "previsto-e-speso" || comparison) {
         const amounts = chart.locator(".scale-bars.is-cover .scale-bar-amount:visible");

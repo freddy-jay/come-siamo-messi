@@ -163,8 +163,8 @@ check(run, "SITO-80", "/debito-pubblico: la tastiera sceglie un anno sui due gra
   }
 });
 
-// /ricchezza sul modello A2: la risposta della seconda domanda segue l'anno scelto sulla linea.
-check(run, "SITO-80", "/ricchezza a 390 px: scegliendo un anno sulla linea della seconda domanda, la risposta passa a quell'anno", async ({ open }) => {
+// /ricchezza sul modello A2: la risposta della quarta domanda segue l'anno scelto sulla linea.
+check(run, "SITO-80", "/ricchezza a 390 px: scegliendo un anno sulla linea della quarta domanda, la risposta passa a quell'anno", async ({ open }) => {
   const page = await open("/ricchezza", { width: 390, height: 844 });
   const card = page.locator("#storia");
   const slider = card.locator("[role=slider]").first();
@@ -217,7 +217,7 @@ for (const [path, scene, id] of MOVED_CARDS) {
 // L'indirizzo con un confronto (?da.<chiave>=…&a.<chiave>=…) riapre il grafico con i suoi dettagli aperti e
 // il pannello del confronto in vista: il pannello sta lì dentro (D38). Dal modello A2 di /ricchezza (29
 // ottobre 2026) nessuna pagina pubblicata ha più «Condividi»: l'indirizzo è quello che il grafico scrive.
-check(run, "SITO-75", "/ricchezza: un indirizzo con un confronto apre i dettagli del grafico della seconda domanda col pannello in vista", async ({ open }) => {
+check(run, "SITO-75", "/ricchezza: un indirizzo con un confronto apre i dettagli del grafico della quarta domanda col pannello in vista", async ({ open }) => {
   const first = await open("/ricchezza", { width: 1280, height: 800 });
   const card = first.locator("#storia");
   await card

@@ -30,7 +30,7 @@ for (const width of LAYOUT_WIDTHS) {
 // Il link con cui l'anteprima mostrava il difetto era la scheda del finanziamento di /pensioni con i
 // contributi scelti. Dal modello A2 nessuna pagina pubblicata ha più schede con ?scene= e voci da scegliere
 // (/ricchezza è stata l'ultima, 29 ottobre 2026): lo stesso indirizzo profondo, con una scelta del lettore e
-// l'ancora, si prova sulla seconda domanda di /ricchezza con il 2015 scelto.
+// l'ancora, si prova sulla quarta domanda di /ricchezza con il 2015 scelto.
 for (const width of [390, 1280, 1440] as const) {
   check(run, "SITO-75", `/ricchezza?anno=2015#storia a ${width} px apre la domanda con l'anno scelto, senza difetti di impaginazione`, async ({ open }) => {
     const page = await open("/ricchezza?anno=2015#storia", { width, height: HEIGHTS[width] });
