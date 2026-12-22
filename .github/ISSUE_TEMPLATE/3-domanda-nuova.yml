@@ -1,0 +1,29 @@
+name: Una domanda nuova / A new question
+description: Una domanda sui conti pubblici a cui il sito potrebbe rispondere con dati ufficiali.
+title: "[Domanda] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ogni pagina risponde a una domanda con dati ufficiali, senza opinioni. Prima di proporre,
+        guarda [le analisi già fatte o in programma](https://github.com/freddy-jay/come-siamo-messi/blob/main/docs/analyses.md).
+  - type: input
+    id: domanda
+    attributes:
+      label: La domanda / The question
+      description: Come la farebbe una persona qualsiasi.
+      placeholder: Quanto spendiamo per la scuola?
+    validations:
+      required: true
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Fonte ufficiale / Official source
+      description: Il dataset o la pubblicazione che risponde, con un link. Senza una fonte ufficiale la domanda non può diventare una pagina.
+    validations:
+      required: true
+  - type: textarea
+    id: perche
+    attributes:
+      label: Perché interessa / Why it matters

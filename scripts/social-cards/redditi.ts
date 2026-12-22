@@ -5,6 +5,7 @@ import { distributionFigures, type DistributionFigures } from "../../src/site/in
 import { INCOME_RANGES } from "../../src/site/income-classes.ts";
 import { isIncomeSnapshot, type IncomeSnapshot } from "../../src/site/types.ts";
 import { SnapshotShapeError } from "../errors.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const CORAL = "#ff5349";
@@ -99,7 +100,7 @@ function body(context: CardContext): string {
 </g>
 <rect x="0" y="${String(BASE - 2)}" width="1200" height="5" fill="${NAVY}"/>
 ${ticks}
-<text x="48" y="80" class="site">comesiamomessi.it</text>
+<text x="48" y="80" class="site">${SITE_DOMAIN}</text>
 </svg>
 <div class="head">
   <div class="hero"><b>${figure(context, share, 1)}</b><span>${pick(context, "su 100", "in 100")}</span></div>

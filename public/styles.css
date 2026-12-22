@@ -384,6 +384,8 @@
   --callout-rule: var(--it-border-thick); /* il filo a sinistra di ciò che risponde all'ultimo gesto del
                           lettore: la risposta di /europa, il confronto trascinato, il dettaglio
                           della barra, la frase in evidenza */
+  --header-bar: 70px; /* l'altezza della barra in cima sotto i 992px, dove resta appiccicosa */
+  --anchor-gap: 24px; /* lo spazio sopra una sezione raggiunta con un'ancora (#…) o con scrollIntoView */
   --section-pad: 110px; /* il ritmo delle sezioni: lo spazio sopra e sotto ogni sezione della pagina
                           (64px sul telefono, nel blocco :root della media query) */
   --measure: 65ch; /* il sistema chiede al massimo 75 caratteri per riga; in Titillium l'avanzo
@@ -723,6 +725,14 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+/* Lo spazio sopra ciò che si raggiunge con un'ancora o con scrollIntoView, una volta per tutto il
+   sito: sotto i 992px la barra resta appiccicosa in cima (vedi .site-header nella sua media query) e
+   senza questo spazio il titolo ci finiva sotto. Sta sulle destinazioni e non in scroll-padding su
+   html: con quello, premere un pulsante della barra spostava la pagina. */
+main :is([id], .thread-step, .page-detail, .playground-split) { scroll-margin-top: var(--anchor-gap); }
+@media (max-width: 991px) {
+  main :is([id], .thread-step, .page-detail, .playground-split) { scroll-margin-top: calc(var(--header-bar) + var(--anchor-gap)); }
+}
 body {
   margin: 0;
   overflow-x: hidden;
@@ -996,8 +1006,6 @@ html.nav-locked body { overflow-x: clip; }
 .detail-breakdown > p { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
 /* Sotto il diagramma, che cosa vuol dire «Da finanziare» (o l'avanzo). Prima qui c'erano tre
    tessere che ripetevano in grande le cifre della frase in cima alla scheda. */
-/* Chi arriva con un link a una voce (/?detail=…) vede il bordo della scheda, non il testo a filo. */
-#sankey-detail { scroll-margin-top: 24px; }
 
 /* Il pannello resta scuro nei due temi: il negativo scritto a parole prende qui il gradino chiaro,
    come i link prendono --primary-light. La regola che lo usa resta «un valore sotto zero è
@@ -1213,11 +1221,6 @@ a.term-link { padding-block: 12px; }
 .playground-readout:empty { display: none; }
 /* La scelta della misura sta nel palco, sotto il grafico e la fila degli anni: allineata a
    sinistra come il suggerimento, non centrata come la tela. */
-.playground-split, .page-detail { scroll-margin-top: 96px; }
-#da-finanziare, #da-dove-arrivano { scroll-margin-top: 96px; }
-/* Le due schede dentro «Altre domande sul debito», raggiunte da un link di prima: un respiro sopra il
-   titolo, che altrimenti finisce a filo del bordo (o mezzo pixel oltre, con le altezze frazionarie). */
-#debt-instruments, #debt-maturity { scroll-margin-top: 16px; }
 /* /redditi: la riga sotto le fasce non tocca la riga dei dettagli. */
 .playground-split .playground-controls:empty { display: none; }
 /* Il piede su una riga dove ci sta: «Metodo e limiti», la fonte e «Condividi». Aperto, il metodo
@@ -1388,10 +1391,6 @@ a.term-link { padding-block: 12px; }
 @media (hover: hover) and (pointer: fine) {
   .reading-links a[data-tool]:hover { background: var(--primary-hover); }
   .reading-links a:not([data-tool]):hover, .answer-jump:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
-}
-.thread-step, .journey-prices { scroll-margin-top: 24px; }
-@media (max-width: 991px) {
-  .thread-step, .journey-prices { scroll-margin-top: 86px; }
 }
 @media (min-width: 992px) {
   /* A due colonne Tab segue prima il testo e la fonte, poi il grafico. In una colonna
@@ -1899,7 +1898,7 @@ dialog h3 { margin-top: 32px; }
    Prima i gruppi partivano tutti aperti: dodici voci, e il pannello scorreva dentro se stesso. */
 @media (max-width: 991px) {
   .site-header {
-    width: 100%; height: 70px; padding: 0 16px;
+    width: 100%; height: var(--header-bar); padding: 0 16px;
     position: sticky; top: 0; z-index: 90;
     background: var(--page); transition: transform .2s var(--ease-out);
   }
@@ -2125,8 +2124,6 @@ dialog h3 { margin-top: 32px; }
 
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
   [data-ledger-row] b { flex-shrink: 0; font-size: 14px; }
-
-  #sankey-detail { scroll-margin-top: 64px; }
 }
 
 /* /redditi: la ricerca della classe (e /ricchezza, che usa lo stesso riquadro del risultato). Le
@@ -2393,12 +2390,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    così la prima cosa che si legge è quanto debito c'è. La scrive app.js dai dati. */
 #debito-intro-answer:empty { display: none; }
 
-/* Il collegamento "come stiamo rispetto agli altri paesi UE" salta qui dentro la pagina: senza
-   margine il titolo della sezione finiva sotto l'intestazione appiccicosa. */
-@media (max-width: 991px) {
-  #confronto-europeo { scroll-margin-top: 64px; }
-}
-
 /* L'unità di misura sotto il nome della colonna, su una riga sua: nella didascalia sparisce
    dopo dieci righe di scorrimento e "1250" si legge come milleduecentocinquanta persone invece
    che come un milione e duecentocinquantamila. A capo, perché "Occupati (migliaia)" su una
@@ -2491,7 +2482,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 }
 .vocabulary-group { margin-top: 48px; }
 .vocabulary-group h2, .vocabulary-method h2 { margin: 0 0 8px; }
-.vocabulary-entry { padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 88px; }
+.vocabulary-entry { padding: 24px 0; border-top: 1px solid var(--line); }
 /* La voce cercata: :target quando il lettore tocca un'ancora nella pagina, .is-target quando
    arriva da una glossa di un'altra pagina (le voci si disegnano dopo che il browser ha già
    risolto l'ancora, e :target resterebbe vuoto). Una fascia tenue con il filo blu in alto. */
@@ -3624,7 +3615,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .button.is-primary { border-color: var(--primary); color: var(--on-primary); background: var(--primary); }
 .not-found .language-note { margin: 16px 0 0; }
 .language-note { color: var(--muted); }
-.not-found-groups { margin-top: 32px; scroll-margin-top: 96px; }
+.not-found-groups { margin-top: 32px; }
 .not-found-groups .page-detail { margin-top: 0; }
 .not-found-groups summary small { margin-left: 8px; color: var(--muted); }
 .next-grid.is-compact { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
@@ -3653,7 +3644,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
 /* «Pagina per pagina»: una riga chiusa per pagina (nome e fonti), aperta i dataset e il file. */
 .sources-map { margin: 16px 0 0; display: grid; }
-.sources-page { border-top: 1px solid var(--line-soft); scroll-margin-top: 96px; }
+.sources-page { border-top: 1px solid var(--line-soft); }
 .sources-page:last-child { border-bottom: 1px solid var(--line-soft); }
 .sources-page > summary { position: relative; min-height: 44px; padding: 10px 28px 10px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; }
 .sources-page > summary b { color: var(--ink); }

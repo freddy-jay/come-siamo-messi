@@ -1,10 +1,11 @@
 // L'anteprima di /regioni: la domanda e una bilancia di colonne. La trave è lo zero, i tondi sono i
-// territori, le colonne il residuo per abitante (su: versano di più; giù: ricevono di più), lunghezze
+// territori, le colonne il residuo per abitante (su: più entrate; giù: più spese), lunghezze
 // calcolate dallo snapshot sulla stessa scala. Due colori senza giudizio, sfondo e colonne a graniglia.
 import { must } from "../../src/site/errors.ts";
 import { euroFigure, latestYear, rankPerHead, shortName, type PerHeadRow } from "../../src/site/regioni-model.ts";
 import { escapeHtml } from "../../src/site/text.ts";
 import { isTerritorialAccountsSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const PAPER = "#f4ecdf";
@@ -103,17 +104,17 @@ function body(context: CardContext): string {
   const end = (row: PerHeadRow): string =>
     `<span>${escapeHtml(shortName(context.t, row.name))}</span> <b>${euroFigure(context.t, context.locale, row.residual)}</b>`;
   return `${drawing(rows, above)}
-<h1 class="${context.lang}">${pick(context, "Chi versa più<br>di quanto riceve?", "Who pays in more<br>than they get?")}</h1>
+<h1 class="${context.lang}">${pick(context, "Dove le entrate<br>superano le spese?", "Where is revenue<br>above spending?")}</h1>
 <div class="end first">${end(first)}</div>
-<p class="side up ${context.lang}"><b>${figure(context, above)}</b> ${pick(context, "versano di più", "pay in more")}</p>
-<p class="side down ${context.lang}"><b>${figure(context, below)}</b> ${pick(context, "ricevono di più", "get more")}</p>
+<p class="side up ${context.lang}"><b>${figure(context, above)}</b> ${pick(context, "con più entrate", "with more revenue")}</p>
+<p class="side down ${context.lang}"><b>${figure(context, below)}</b> ${pick(context, "con più spese", "with more spending")}</p>
 <p class="note">${pick(
     context,
-    `euro a testa, ${String(year)}<br>senza interessi sul debito<br>${String(above + below - 2)} regioni più Trento e Bolzano`,
-    `euros per resident, ${String(year)}<br>debt interest excluded<br>${String(above + below - 2)} regions plus Trento and Bolzano`
+    `entrate meno spese pubbliche<br>euro a testa, ${String(year)}, senza interessi sul debito<br>${String(above + below - 2)} regioni più Trento e Bolzano`,
+    `public revenue minus spending<br>euros per resident, ${String(year)}, debt interest excluded<br>${String(above + below - 2)} regions plus Trento and Bolzano`
   )}</p>
 <div class="end last">${end(last)}</div>
-<p class="sign">comesiamomessi.it</p>`;
+<p class="sign">${SITE_DOMAIN}</p>`;
 }
 
 export const card: Readonly<SocialCard> = {
@@ -123,8 +124,8 @@ export const card: Readonly<SocialCard> = {
     const down = figure(context, below);
     return pick(
       context,
-      `Chi versa più di quanto riceve? Colonne per regioni e province autonome nel ${String(year)}: ${up} versano di più, ${down} ricevono di più, interessi sul debito esclusi.`,
-      `Who pays in more than they get? Columns for regions and autonomous provinces in ${String(year)}: ${up} pay in more, ${down} get more, debt interest excluded.`
+      `Dove le entrate pubbliche superano le spese? Colonne per regioni e province autonome nel ${String(year)}: in ${up} sono più alte le entrate, in ${down} le spese, interessi sul debito esclusi.`,
+      `Where does public revenue exceed spending? Columns for regions and autonomous provinces in ${String(year)}: revenue is higher in ${up}, spending in ${down}, debt interest excluded.`
     );
   },
   css: `

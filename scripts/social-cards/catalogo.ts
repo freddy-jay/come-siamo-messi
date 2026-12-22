@@ -1,6 +1,7 @@
 import { must } from "../../src/site/errors.ts";
 import { SOURCE_FAMILIES, sourceFamily } from "../../src/site/sources-model.ts";
 import { isDebtSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { type CardContext, type SocialCard, figure, pick, readSnapshot } from "./card.ts";
 
 // Il tovagliolo del bar: la cifra scritta a pennarello, la fonte «mio cugino» cancellata e quella vera
@@ -66,7 +67,7 @@ ${wood()}
 <div class="value"><b>${billions}</b> <span>${pick(context, "miliardi €", "billion €")}</span></div>
 <div class="from">${pick(context, "fonte", "source")}: <s>${pick(context, "mio cugino", "my cousin")}${STRIKE}</s></div>
 <div class="real">${source}<svg viewBox="0 0 400 140" preserveAspectRatio="none"><path d="M70 18C190 -4 390 14 392 66S270 134 160 130S6 108 10 74S60 22 230 10"/></svg></div>
-<div class="sign">comesiamomessi.it</div>
+<div class="sign">${SITE_DOMAIN}</div>
 </div></div>
 <svg class="stain" viewBox="0 0 160 160"><path d="M38 34C70 6 128 18 142 68S118 146 70 142S10 96 24 56" stroke-width="10"/><path d="M30 44C58 14 112 10 138 50M146 88C134 132 90 154 50 134" stroke-width="3"/><path d="M140 140h1M154 122h1" stroke-width="9"/></svg>
 ${cup()}

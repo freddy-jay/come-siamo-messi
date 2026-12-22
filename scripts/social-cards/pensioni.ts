@@ -3,6 +3,7 @@
 import { must } from "../../src/site/errors.ts";
 import { pensionsWords, weightFigures, type WeightFigures } from "../../src/site/pensions-model.ts";
 import { isPensionsSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const TEAL = "#175e5c";
@@ -145,6 +146,6 @@ svg { display: block; }
   <p class="big">${money(context, italy)}</p>
   <p class="end">${pick(context, `vanno in pensioni.`, `went to pensions.`)}</p>
 </div>
-<p class="sign">comesiamomessi.it</p>`;
+<p class="sign">${SITE_DOMAIN}</p>`;
   }
 };

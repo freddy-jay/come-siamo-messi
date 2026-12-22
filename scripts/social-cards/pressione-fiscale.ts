@@ -3,6 +3,7 @@
 import { countryRanking, levelFigures } from "../../src/site/tax-burden-model.ts";
 import { must } from "../../src/site/errors.ts";
 import { isComeVaSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { CARD_HEIGHT, CARD_WIDTH, figure, pick, readSnapshot, type SocialCard } from "./card.ts";
 
 const ORANGE = "#ff5a0a";
@@ -101,6 +102,6 @@ div { position: absolute; white-space: nowrap; line-height: 1; }
 <div class="what">${pick(context, `Tasse e contributi, Italia ${year}`, `Taxes and contributions, Italy ${year}`)}</div>
 <div class="rank">${pick(context, `Solo ${count} paesi UE ne raccolgono di più`, `Only ${count} EU countries collect more`)}</div>
 <div class="of">${pick(context, "ogni 100 € che l’Italia produce in un anno", "of every €100 Italy produces in a year")}</div>
-<div class="sign">comesiamomessi.it</div>`;
+<div class="sign">${SITE_DOMAIN}</div>`;
   }
 };

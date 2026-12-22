@@ -2,7 +2,7 @@
   "taxYear": 2024,
   "declarationYear": 2025,
   "sourceUpdatedAt": "2026-04-23",
-  "fetchedAt": "2026-10-29T22:01:23.688Z",
+  "fetchedAt": "2026-12-22T22:10:49.558Z",
   "source": "MEF · Dipartimento delle Finanze (fonte distinta da BDAP)",
   "sources": {
     "distribution": "https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/cla_anno_calcolo_irpef_2025.csv?d=1615465800",

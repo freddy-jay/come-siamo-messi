@@ -2,6 +2,7 @@ import { comeVaWords, quarterPeriod } from "../../src/site/come-va-model.ts";
 import { must } from "../../src/site/errors.ts";
 import { countryRanking, EU, ITALY, pairGrowth } from "../../src/site/growth-model.ts";
 import { isComeVaSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 // Il riquadro del grafico: il tempo va da sinistra a destra fino a RIGHT; la cifra più alta delle due linee
@@ -120,6 +121,6 @@ h1 .big { font-size: 140px; line-height: 1.04; color: #caff33; }
 <h1><span>${first}</span><span class="big">${second}</span></h1>
 <p class="end" style="top:${(euEnd.y - 62).toFixed(0)}px"><b>${pick(context, "UE", "EU")}</b>${eu}</p>
 <p class="end it" style="top:${(italyEnd.y - 62).toFixed(0)}px"><b>${pick(context, "Italia", "Italy")}</b>${italy}</p>
-<p class="site">comesiamomessi.it</p>`;
+<p class="site">${SITE_DOMAIN}</p>`;
   }
 };

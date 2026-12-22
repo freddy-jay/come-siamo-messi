@@ -4,6 +4,7 @@ import { must } from "../../src/site/errors.ts";
 import { GLOSSARY_IDS } from "../../src/site/glossary.ts";
 import { isWealthSnapshot } from "../../src/site/types.ts";
 import { wealthPeriodLabel } from "../../src/site/leads.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const PAPER = "#cbb5ff";
@@ -85,7 +86,7 @@ function body(context: CardContext): string {
   <path d="M${String(middle - 15)} 478L${String(middle)} 458L${String(middle + 15)} 478" stroke="${BLUE}" stroke-width="7" fill="none"/>
 </svg>
 <h1 class="${context.lang}">${pick(context, "Quanto ha una<br>famiglia normale?", "How much does a<br>normal family have?")}</h1>
-<p class="words">${pick(context, `<b>Media o mediana?</b><br>Glossario: ${words} parole`, `<b>Average or median?</b><br>Glossary: ${words} words`)}<br><span>comesiamomessi.it</span></p>
+<p class="words">${pick(context, `<b>Media o mediana?</b><br>Glossario: ${words} parole`, `<b>Average or median?</b><br>Glossary: ${words} words`)}<br><span>${SITE_DOMAIN}</span></p>
 <p class="mean ${context.lang}"><b>${money(context, mean)}</b> ${pick(context, "la media", "the average")}</p>
 <p class="median ${context.lang}" style="left:${String(middle - 250)}px"><b>${money(context, median)}</b> ${pick(context, "la mediana: a metà fila", "the median: middle of the line")}</p>
 <p class="half">${pick(context, `prime 5: ${money(context, half)} in media`, `first 5: ${money(context, half)} on average`)}</p>

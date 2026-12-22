@@ -197,14 +197,14 @@ check(run, "REG-01", "la domanda del menu apre la pagina e la fonte segue il pri
     const page = await open(REG_PATH, { lang });
     await assertOpener(
       page,
-      lang === "it" ? "Quali territori versano più di quanto ricevono?" : "Which territories contribute more than they receive?",
+      lang === "it" ? "In quali territori le entrate pubbliche superano le spese?" : "In which territories does public revenue exceed spending?",
       /Conti Pubblici Territoriali/
     );
   }
 });
 
 check(run, "REG-23", "la prima frase conta i territori dove le entrate superano le spese, già nell'HTML", async ({ open }) => {
-  const expected = `Nel ${String(REG_YEAR)}, in ${String(REG_ABOVE)} territori su 21 le entrate pubbliche superano le spese pubbliche.`;
+  const expected = `Nel ${String(REG_YEAR)}, in ${String(REG_ABOVE)} territori su 21 le entrate pubbliche superano le spese, senza contare gli interessi sul debito.`;
   const page = await open(REG_PATH);
   assert.equal(plain(await page.locator("#regions-answer").innerText()), expected);
   const staticHtml = await readFile(new URL("../../public/regioni.html", import.meta.url), "utf8");
