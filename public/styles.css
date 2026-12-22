@@ -1388,9 +1388,9 @@ a.term-link { padding-block: 12px; }
   .reading-links a[data-tool]:hover { background: var(--primary-hover); }
   .reading-links a:not([data-tool]):hover, .answer-jump:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
 }
-.thread-step { scroll-margin-top: 24px; }
+.thread-step, .journey-prices { scroll-margin-top: 24px; }
 @media (max-width: 991px) {
-  .thread-step { scroll-margin-top: 86px; }
+  .thread-step, .journey-prices { scroll-margin-top: 86px; }
 }
 @media (min-width: 992px) {
   /* A due colonne Tab segue prima il testo e la fonte, poi il grafico. In una colonna
@@ -3086,9 +3086,14 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .journey-groups { margin: 12px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6px; }
 .journey-groups > p { margin: 0; padding-bottom: 6px; border-bottom: 3px solid var(--tone, var(--line-strong)); text-align: center; font-size: 14px; line-height: 20px; }
 .journey-groups > p > b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.journey-groups small { display: block; color: var(--muted); font-size: 13px; line-height: 18px; }
+/* Le due somme sono la risposta della domanda: in primario, come in testa alla scheda. */
+.journey-groups > .is-answer > b { color: var(--primary); }
 .journey-groups + .coin-stacks { margin-top: 4px; }
-/* La nuova base della quarta domanda apre la scheda, prima della risposta: da qui i 100 euro sono spesi in negozio. */
-.journey-new-base { margin-bottom: 8px; }
+/* Le tasse dentro i prezzi, nei dettagli della domanda sugli altri euro (#prezzi). */
+.journey-prices { padding-top: 16px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.journey-prices > :is(h3, p, ol) { margin: 0; }
+.journey-prices > p:empty { display: none; }
 /* I nomi delle pile vanno a capo con il trattino della lingua della pagina, mai a metà parola senza. */
 .journey-piles .coin-name { overflow-wrap: normal; hyphens: auto; }
 @media (min-width: 768px) {

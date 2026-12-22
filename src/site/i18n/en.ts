@@ -91,8 +91,6 @@ export const EN: Readonly<Record<string, string>> = {
   "In Italia nel {0} il 20% più ricco ha ricevuto questa cifra per ogni euro del 20% più povero.":
     "In Italy in {0}, the richest 20% received this much for each euro received by the poorest 20%.",
   "Circa {0}": "About {0}",
-  "È il valore dei beni e servizi acquistati con {0} netti nell’esempio del portale per lo stipendio medio del {1}.":
-    "This is what {0} in take-home pay buys in goods and services in our example for the average salary in {1}.",
   "Per famiglia, dividendo in parti uguali i depositi stimati {0}.": "Per household if all estimated deposits were shared equally {0}.",
   "È la quota di contribuenti che nel {0} hanno dichiarato un reddito annuo {1}.": "This share of taxpayers reported annual income of {1} for {0}.",
   "È l’IRPEF ogni 100\u00a0€ di reddito dichiarato nel {0}.": "This is IRPEF, the income tax, per €100 of income reported for {0}.",
@@ -825,7 +823,47 @@ export const EN: Readonly<Record<string, string>> = {
   "Stipendio medio": "Average wage",
   "Pane e latte": "Bread and milk",
   "Bar e ristorante": "Café and restaurant",
-  "Vestiti e telefono": "Clothes and a phone",
+  "Vestiti e scarpe": "Clothes and shoes",
+  "Pensioni e anziani": "Pensions and older people",
+  "Trasporti, energia, imprese e lavoro": "Transport, energy, business and jobs",
+  "Famiglie, invalidità, disoccupazione e povertà": "Families, disability, unemployment and poverty",
+  "Scuola e università": "Schools and universities",
+  "Interessi e costi del debito pubblico": "Interest and costs of public debt",
+  "È il valore di quello che si compra con {0} netti, per una persona single con lo stipendio medio del {1}.":
+    "This is the value of what {0} of take-home pay buys, for a single person on the average wage in {1}.",
+  "Esempio di Eurostat, {0}: una persona single senza figli con lo stipendio medio. Il calcolo suppone che spenda tutto, nelle stesse cose che comprano in media le famiglie. Cifre arrotondate all’euro.":
+    "Eurostat example, {0}: a single person without children on the average wage. The calculation assumes they spend all of it, on the same things households buy on average. Figures rounded to the euro.",
+  "Contributi e tasse, {0}": "Contributions and taxes, {0}",
+  "ogni 100\u00a0euro spesi dall’azienda.": "in every 100\u00a0euros spent by the company.",
+  "Contributi e tasse pagano la spesa pubblica: per che cosa?": "Contributions and taxes pay for public spending: on what?",
+  "ogni 100\u00a0euro spesi da Stato, Regioni, Comuni ed enti di previdenza.":
+    "in every 100\u00a0euros spent by the State, regions, municipalities and social security bodies.",
+  "100\u00a0euro di spesa pubblica, {0}": "100\u00a0euros of public spending, {0}",
+  "Basso, un terzo sotto il medio: {0} lordi l’anno": "Low, a third below the average: {0} gross a year",
+  "Alto, due terzi sopra il medio: {0} lordi l’anno": "High, two thirds above the average: {0} gross a year",
+  "Gli altri {0}\u00a0euro: quanti in contributi e quanti in tasse?": "The other {0}\u00a0euros: how much in contributions and how much in taxes?",
+  "{0}: la voce più grande, {1}": "{0}: the largest item, {1}",
+  "Netto in busta paga in Italia su 100 euro spesi dall’azienda, {0}": "Take-home pay in Italy per 100 euros the company spends, {0}",
+  "Nell’UE {0}, sempre per una persona single con lo stipendio medio del suo paese. L’Italia è {1}ª su {2}.":
+    "In the EU {0}, always for a single person on the average wage of their country. Italy ranks {1} out of {2}.",
+  "In busta paga su 100 euro spesi dall’azienda, {0}: stipendio basso contro stipendio alto":
+    "Take-home pay per 100 euros the company spends, {0}: low wage against high wage",
+  "{0} contro {1}": "{0} against {1}",
+  "In un anno però con lo stipendio alto arriva di più: circa {0} netti, contro {1}.":
+    "Over a year, though, the high wage brings in more: about {0} net, against {1}.",
+  "Sui {0} netti dello stipendio medio sono circa {1}.": "On the average wage’s {0} of take-home pay they come to about {1}.",
+  "La spesa di tutte le amministrazioni pubbliche italiane, {0}: milioni di euro (Eurostat) e parte di ogni 100 euro spesi (calcolo del portale)":
+    "Spending by all Italian general government, {0}: millions of euros (Eurostat) and share of every 100 euros spent (portal calculation)",
+  "A che cosa serve": "What it is for",
+  "Su 100 euro di spesa": "Per 100 euros of spending",
+  "Tutto il resto": "Everything else",
+  "Una persona single senza figli con lo stipendio medio del suo paese, {0}: importi annui (Eurostat) e netto su 100 euro di costo del lavoro (calcolo del portale)":
+    "A single person without children on their country’s average wage, {0}: annual amounts (Eurostat) and net pay per 100 euros of labour cost (portal calculation)",
+  "Netto su 100": "Net per 100",
+  "Unione europea": "European Union",
+  "IVA ordinaria al {0}% (vestiti e scarpe), {1}": "Standard VAT at {0}% (clothes and shoes), {1}",
+  "Spesa di tutte le amministrazioni pubbliche per funzione, riportata a 100 euro": "Spending by all general government by function, scaled to 100 euros",
+  "Lo stesso lavoratore single con lo stipendio medio negli altri paesi dell’UE": "The same single worker on the average wage in the other EU countries",
   "{0}\u00a0euro": "{0}\u00a0euros",
   "Il grafico non è disponibile: i valori sono nella tabella qui sotto.": "The chart is not available: the values are in the table below.",
   "Euro l’anno": "Euros a year",
@@ -1353,7 +1391,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Un litro di benzina nel {0} costava in media {1}, senza tasse {2}: accisa e IVA erano {3}, {4}{5} del prezzo, e {6} erano IVA pagata sull’accisa. Medie annue dei prezzi settimanali del Bollettino petrolifero; la divisione fra accisa e IVA è del portale.":
     "In {0} a litre of petrol cost {1} on average, {2} without taxes: excise and VAT came to {3}, {4}{5} of the price, and {6} of it was VAT paid on the excise. Annual averages of the Weekly Oil Bulletin’s prices; the split between excise and VAT is the portal’s.",
   "dal {0}": "from {0}",
-  "IVA ordinaria al {0}% (vestiti e telefono), {1}": "Standard VAT at {0}% (clothes and a phone), {1}",
   "IVA ridotta al {0}% (bar e ristorante)": "Reduced VAT at {0}% (café and restaurant)",
   "IVA minima al {0}% (pane e latte)": "Super-reduced VAT at {0}% (bread and milk)",
   "Il Bollettino petrolifero non ha ancora la media di quest’anno: la sola benzina non ha il dato.":
@@ -1760,34 +1797,19 @@ export const EN: Readonly<Record<string, string>> = {
     "{0} reaches the payslip: {1} of employee contributions and {2} of income tax come out of gross pay.",
   "Spendendo tutti i {0} netti, {1} sono IVA e accise dentro i prezzi: restano beni e servizi per circa {2}.":
     "Spending all {0} of take-home pay, {1} is VAT and excise inside prices: what remains is about {2} of goods and services.",
-  "Caso modello Eurostat, {0}: una persona single senza figli con lo stipendio medio, che spende tutto il netto nel paniere medio. Cifre arrotondate all’euro.":
-    "Eurostat model case, {0}: a single person without children on the average wage, who spends all take-home pay in the average basket. Figures rounded to the euro.",
-  "Caso modello Eurostat, {0}: una persona single senza figli con lo stipendio medio, che spende tutto il netto nel paniere medio. Cifre arrotondate all’euro; il netto comprende {1} di piccoli trasferimenti.":
-    "Eurostat model case, {0}: a single person without children on the average wage, who spends all take-home pay in the average basket. Figures rounded to the euro; take-home pay includes {1} of small transfers.",
   "Senza arrotondare le uscite, i beni nel carrello sono {0} su 100.": "Without rounding the outflows, the goods in the basket are {0} per 100.",
   "Contributi versati dall’azienda": "Contributions paid by the company",
   "Contributi versati dal dipendente": "Contributions paid by the employee",
-  "Imposta sul reddito del dipendente": "The employee’s income tax",
-  "Tasse dentro i prezzi, come l’IVA": "Taxes inside prices, such as VAT",
-  "Dove vanno gli altri {0}\u00a0euro?": "Where do the other {0}\u00a0euros go?",
-  "{0}: la parte più grande, {1}": "{0}: the largest part, {1}",
-  "Basso: {0} lordi l’anno": "Low: {0} gross a year",
   "Medio: {0} lordi l’anno": "Average: {0} gross a year",
-  "Alto: {0} lordi l’anno": "High: {0} gross a year",
-  "Nel carrello su 100 euro spesi dall’azienda, {0}: dallo stipendio più basso al più alto":
-    "In the basket per 100 euros the company spends, {0}: from the lowest wage to the highest",
   "Fra i tre casi cambia soprattutto l’imposta sul reddito: {0}\u00a0euro su 100 con lo stipendio basso, {1} con il medio, {2} con l’alto.":
     "Among the three cases it is mostly income tax that changes: {0}\u00a0euros per 100 on the low wage, {1} on the average one, {2} on the high one.",
   "Tasse dentro 100 euro spesi in negozio, in media, {0}": "Taxes inside 100 euros spent in a shop, on average, {0}",
-  "Sui {0} netti della prima domanda fanno circa {1}.": "On the {0} of take-home pay in question 1 they come to about {1}.",
-  "su 100 euro di costo. In euro l’anno restano circa {0} con lo stipendio basso e {1} con l’alto.":
-    "per 100 euros of cost. In euros a year about {0} stay in the basket on the low wage and {1} on the high one.",
   "Tasse dentro i prezzi: IVA e accise, stima del portale": "Taxes inside prices: VAT and excise, portal estimate",
   "Il viaggio dello stipendio medio, {0}: euro l’anno, quote su 100 euro di costo del lavoro con un decimale e cifre del disegno":
     "The journey of the average wage, {0}: euros a year, shares per 100 euros of labour cost with one decimal and the figures in the drawing",
   "Nel disegno": "In the drawing",
-  "I tre single del modello Eurostat, {0}: importi annui, imposta sul reddito e beni e servizi per 100 euro di costo del lavoro con la spesa media":
-    "The three single-person cases of the Eurostat model, {0}: annual amounts, income tax and goods and services per 100 euros of labour cost with average spending",
+  "I tre single del modello Eurostat, {0}: importi annui, imposta sul reddito, netto e beni e servizi per 100 euro di costo del lavoro con la spesa media":
+    "The three single-person cases of the Eurostat model, {0}: annual amounts, income tax, net pay and goods and services per 100 euros of labour cost with average spending",
   "Imposta sul reddito su 100": "Income tax per 100",
   "Cinque tipi di spesa, {0}: IVA e accise dentro 100 euro spesi; poi, se tutto il netto dello stipendio medio andasse in quella spesa, IVA e accise e beni su 100 euro di costo del lavoro":
     "Five kinds of spending, {0}: VAT and excise inside 100 euros spent; then, if all the net pay of the average wage went on that spending, VAT and excise and goods per 100 euros of labour cost",
@@ -1853,7 +1875,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Le 50 famiglie meno ricche": "The 50 least wealthy households",
   "{0}: alle 10 famiglie più ricche su 100": "{0}: to the 10 richest households out of 100",
   "ogni 100\u00a0euro di patrimonio.": "in every 100\u00a0euros of wealth.",
-  "ogni 100\u00a0euro spesi dall’azienda.": "in every 100\u00a0euros spent by the company.",
   "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised",
   "In mezzo è salita e scesa: il valore più alto è {0}, nel {1}.": "In between it rose and fell: the highest value was {0}, in {1}.",
   "Le 20 medio-basse": "The 20 lower-middle",

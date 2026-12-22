@@ -1684,11 +1684,42 @@ export interface EuroJourneyCoverage {
   readonly breakYears: readonly number[];
 }
 
+// La spesa di tutte le amministrazioni pubbliche italiane per funzione (Eurostat gov_10a_exp, S13, TE),
+// in milioni di euro, nell'ultimo anno in cui ci sono tutte le voci che la pagina legge. oldAge, survivors
+// sono parti di socialProtection (GF10); debt (GF0107) è una parte dei servizi generali.
+export interface EuroJourneySpending {
+  readonly year: number;
+  readonly total: number;
+  readonly oldAge: number;
+  readonly survivors: number;
+  readonly socialProtection: number;
+  readonly health: number;
+  readonly economy: number;
+  readonly education: number;
+  readonly debt: number;
+}
+
+// Lo stesso single con lo stipendio medio del suo paese (P1_NCH_AW100): costo del lavoro e netto annui in
+// euro, come pubblicati.
+export interface EuroJourneyCountry {
+  readonly geo: string;
+  readonly labourCost: number;
+  readonly net: number;
+}
+
+export interface EuroJourneyCountries {
+  readonly year: number;
+  readonly eu: EuroJourneyCountry;
+  readonly rows: readonly EuroJourneyCountry[];
+}
+
 export interface EuroJourneySnapshot {
   readonly source: EuroJourneySource;
   readonly coverage: EuroJourneyCoverage;
   readonly cases: readonly EuroJourneyCase[];
   readonly consumption: readonly EuroJourneyConsumption[];
+  readonly spending: EuroJourneySpending;
+  readonly countries: EuroJourneyCountries;
   readonly fuel: EuroJourneyFuel;
   readonly bondYields: readonly EuroJourneyYield[];
   readonly rates: EuroJourneyRates;
@@ -1714,6 +1745,12 @@ function isJourneyRate(value: unknown): boolean {
   return (
     isRecord(value) && (value["since"] === null || typeof value["since"] === "string") && hasNumbers(value, ["rate"]) && hasStrings(value, ["reference", "url"])
   );
+}
+
+const EURO_JOURNEY_SPENDING_KEYS = ["year", "total", "oldAge", "survivors", "socialProtection", "health", "economy", "education", "debt"] as const;
+
+function isJourneyCountry(value: unknown): boolean {
+  return isRecord(value) && hasStrings(value, ["geo"]) && hasNumbers(value, ["labourCost", "net"]);
 }
 
 // Le regole di legge della fonte: le due attese, ciascuna con norma e indirizzo.
@@ -1751,6 +1788,12 @@ export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnaps
   // diventerebbe un NaN a valle invece di un errore sullo snapshot.
   if (!rowsHaveNumbers(value["consumption"], ["year", "vat", "excise", "householdSpending"])) return false;
   if (!rowsHaveNumbers(value["bondYields"], ["year", "value"])) return false;
+  const spending = recordAt(value, "spending");
+  if (spending === undefined || !hasNumbers(spending, EURO_JOURNEY_SPENDING_KEYS)) return false;
+  const countries = recordAt(value, "countries");
+  if (countries === undefined || !hasNumbers(countries, ["year"]) || !hasRecordArrays(countries, ["rows"])) return false;
+  const countryRows = countries["rows"];
+  if (!isJourneyCountry(countries["eu"]) || !Array.isArray(countryRows) || !countryRows.every(isJourneyCountry)) return false;
   const fuel = recordAt(value, "fuel");
   if (fuel === undefined || !rowsHaveNumbers(fuel["years"], ["year", "weeks"])) return false;
   const fuelYears = fuel["years"];

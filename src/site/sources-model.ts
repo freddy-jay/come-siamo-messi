@@ -600,6 +600,12 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         about: t => t`Gettito annuo di IVA e accise nei conti nazionali, per la parte di tasse nel carrello stimata dal portale`
       },
       { file: "euro-journey.json", keys: ["consumption"], about: t => t`Spesa per consumi delle famiglie, l’altra metà della stessa stima` },
+      {
+        file: "euro-journey.json",
+        keys: ["spending"],
+        about: t => t`Spesa di tutte le amministrazioni pubbliche per funzione, riportata a 100 euro`
+      },
+      { file: "euro-journey.json", keys: ["countries"], about: t => t`Lo stesso lavoratore single con lo stipendio medio negli altri paesi dell’UE` },
       { file: "euro-journey.json", keys: ["oilBulletin"], about: t => t`Prezzo della benzina in Italia con e senza tasse, settimana per settimana` },
       { file: "euro-journey.json", keys: ["vatStandard", "vatReduced", "vatSuperReduced"], about: t => t`Aliquote IVA ordinaria, ridotta e minima` },
       { file: "euro-journey.json", keys: ["petrolVat"], about: t => t`La benzina paga l’aliquota IVA ordinaria` },

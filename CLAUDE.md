@@ -220,7 +220,7 @@ URLs found in fetched data. Every sync script is reachable from `npm run sync`
 | `sync-irpef` | `irpef.json` | MEF Finanze «Calcolo dell'IRPEF»; amounts in **thousands of euros**; a hidden «***» cell in a read column stops the sync. |
 | `sync-come-va` | `come-va.json` | Eurostat labour, GDP index, tax burden, corporate taxes. |
 | `sync-tax-items` | `tax-items.json` | Eurostat `gov_10a_taxag`: total taxes and contributions and four items, Italy and EU-27 (`/pressione-fiscale`). Same dataset as the tax burden of `come-va.json`: refresh both together. |
-| `sync-euro-journey` | `euro-journey.json` | Eurostat earnings and taxes, Weekly Oil Bulletin (host exactly `energy.ec.europa.eu`), hand-curated legal rates each with article and official URL. |
+| `sync-euro-journey` | `euro-journey.json` | Eurostat earnings and taxes, public spending by function, net pay in the 27 EU countries, Weekly Oil Bulletin (host exactly `energy.ec.europa.eu`), hand-curated legal rates each with article and official URL. |
 | `sync-inequality` | `inequality.json` | Eurostat EU-SILC from 2004. |
 | `sync-savings-debt` | `savings-debt.json` | Eurostat sector accounts; the four sector balances must add up to zero. |
 | `sync-wages` | `wages.json` | Eurostat average full-time-equivalent gross wage (`nama_10_fte`) and HICP (`prc_hicp_aind`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
