@@ -104,6 +104,8 @@ function renderHistory(ctx: AppContext, data: TerritorialAccountsSnapshot, state
     valueLabel: t`Entrate meno spese per abitante`,
     missingNote: () => t`abitanti non pubblicati da Eurostat per quell’anno`,
     anatomy: true,
+    centredLastYear: true,
+    firstValue: false,
     zeroBased: true
   });
   const box = panel?.querySelector(":scope > .card-details .card-table");

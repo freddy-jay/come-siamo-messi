@@ -76,8 +76,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Da finanziare nel bilancio dello Stato per il {0}.": "Left to finance in Italy’s {0} State budget.",
   "Pagati entro fine {0} per ogni 100 euro che lo Stato era autorizzato a spendere quell’anno.":
     "Paid by the end of {0} for every €100 the State was authorised to spend that year.",
-  "Nel {0} le entrate degli enti pubblici superano le spese in questi territori, interessi esclusi.":
-    "In these areas, public revenue exceeded public spending excluding interest in {0}.",
+  "Nel {0} in questi territori le entrate pubbliche superano le spese pubbliche.": "In {0} public revenue exceeded public spending in these territories.",
   "La quota di persone tra 15 e 64 anni al lavoro in Italia nel trimestre {0}.": "Share of people aged 15 to 64 who worked in Italy from {0}.",
   "Così è cambiato quanto produce l’Italia dal {0} al {1}, tolti gli aumenti dei prezzi.":
     "This is how much Italy’s total output changed from {0} to {1}, adjusted for inflation.",
@@ -1627,12 +1626,11 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, {1}: per ogni abitante, spese più alte delle entrate di": "{0}, {1}: per resident, spending higher than revenue by",
   "{0}, {1}: per ogni abitante, entrate e spese": "{0}, {1}: per resident, revenue and spending",
   pari: "equal",
-  "{0}, per abitante: entrate più alte delle spese, {1}": "{0}, per resident: revenue higher than spending, {1}",
-  "{0}, per abitante: entrate meno spese, {1}": "{0}, per resident: revenue minus spending, {1}",
+  "{0}, anni dal {1} al {2} con entrate più alte delle spese": "{0}, years from {1} to {2} with revenue higher than spending",
+  "{0}, anni dal {1} al {2} con spese più alte delle entrate": "{0}, years from {1} to {2} with spending higher than revenue",
   "Entrate meno spese per abitante del territorio scelto, anno per anno": "Revenue minus spending per resident of the selected territory, year by year",
   "Entrate meno spese per abitante": "Revenue minus spending per resident",
   "Sotto lo zero: spese più alte delle entrate.": "Below zero: spending higher than revenue.",
-  "Da {0}{1} a {2}{3}\u00a0€": "From {0}€{1} to {2}€{3}",
   "Nel {0}, su 100 euro che lo Stato era autorizzato a spendere, ne ha pagati {1} entro l’anno.":
     "In {0}, out of every 100 euros the State was authorised to spend, it paid {1} within the year.",
   "Il bilancio iniziale, approvato prima dell’inizio dell’anno, autorizzava {0}: durante l’anno l’autorizzazione cambia, e quella definitiva è l’ultima.":
@@ -1831,7 +1829,14 @@ export const EN: Readonly<Record<string, string>> = {
   "Crescita fra {0} e {1}, tolti gli aumenti dei prezzi": "Growth between {0} and {1}, with price increases removed",
   "Prov. {0}": "Prov. {0}",
   "Entrate meno spese, euro per abitante, {0}": "Revenue minus spending, euros per resident, {0}",
-  "In blu {0}, il territorio della domanda 2.": "In blue {0}, the territory of question 2.",
+  "In blu {0}, il territorio della domanda 3.": "In blue {0}, the territory of question 3.",
+  "Fra {0} e {1} cambiano le entrate o le spese?": "Between {0} and {1}, does revenue or spending differ?",
+  "Per ogni abitante, nel {0}, la differenza nelle entrate è di": "Per resident, in {0}, revenue differs by",
+  "Per ogni abitante, nel {0}, la differenza nelle spese è di": "Per resident, in {0}, spending differs by",
+  "{0} in più": "{0} more",
+  "{0} in meno": "{0} less",
+  "Euro per abitante, {0}": "Euros per resident, {0}",
+  "Dal {0} al {1}: spese {2}, entrate {3}.": "{0} to {1}: spending {2}, revenue {3}.",
   "{0} in più delle spese": "{0} more than spending",
   "{0} in meno delle spese": "{0} less than spending",
   "Euro per abitante, {0}: la stessa scala per tutti i territori": "Euros per resident, {0}: the same scale for every territory",
