@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { debtColumns, growthLines, type ItalyData } from "../src/site/italy-model.ts";
+import { debtLines, growthLines, type ItalyData } from "../src/site/italy-model.ts";
 import { wageLines } from "../src/site/wages-model.ts";
 import { italyData, leadContext } from "./build-leads.ts";
 import type { PageLanguage } from "./build-preloads.ts";
@@ -16,7 +16,7 @@ export const ITALY_PAGES = ["italia-in-numeri.html", "en/italia-in-numeri.html"]
 
 export function withItaly(html: string, lang: PageLanguage, data: ItalyData): string {
   const { t, locale } = leadContext(lang);
-  const blocks = { debito: debtColumns(locale, data.debt), crescita: growthLines(t, locale, data.comeVa), stipendi: wageLines(t, locale, data.wages) };
+  const blocks = { debito: debtLines(t, locale, data.debt), crescita: growthLines(t, locale, data.comeVa), stipendi: wageLines(t, locale, data.wages) };
   return Object.entries(blocks).reduce((page, [name, content]) => {
     const pattern = new RegExp(`(<!-- numeri:${name}:inizio[^>]*-->)[\\s\\S]*?(<!-- numeri:${name}:fine -->)`);
     if (!pattern.test(page)) throw new ScriptError(`manca il segnaposto numeri:${name} in /italia-in-numeri`);

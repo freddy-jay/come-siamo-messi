@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.comesiamomessi.it/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -50,13 +50,13 @@
   </url>
   <url>
     <loc>https://www.comesiamomessi.it/catalogo</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.comesiamomessi.it/en</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -104,7 +104,7 @@
   </url>
   <url>
     <loc>https://www.comesiamomessi.it/en/catalogo</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -126,43 +126,43 @@
   <url><loc>https://www.comesiamomessi.it/en/redditi</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/disuguaglianza</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.comesiamomessi.it/en/disuguaglianza</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.comesiamomessi.it/italia-in-numeri</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.comesiamomessi.it/en/italia-in-numeri</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.comesiamomessi.it/italia-in-numeri</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.comesiamomessi.it/en/italia-in-numeri</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/regioni</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.comesiamomessi.it/en/regioni</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.comesiamomessi.it/mappa-italia</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.comesiamomessi.it/en/mappa-italia</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.comesiamomessi.it/italiani-nel-mondo</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://www.comesiamomessi.it/en/italiani-nel-mondo</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.comesiamomessi.it/mappa-italia</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.comesiamomessi.it/en/mappa-italia</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.comesiamomessi.it/italiani-nel-mondo</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.comesiamomessi.it/en/italiani-nel-mondo</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/lavoro</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.comesiamomessi.it/en/lavoro</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/crescita</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.comesiamomessi.it/en/crescita</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.comesiamomessi.it/pressione-fiscale</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.comesiamomessi.it/en/pressione-fiscale</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.comesiamomessi.it/vocabolario</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://www.comesiamomessi.it/en/vocabolario</loc><lastmod>2026-12-18</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://www.comesiamomessi.it/vocabolario</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.comesiamomessi.it/en/vocabolario</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url>
     <loc>https://www.comesiamomessi.it/privacy</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://www.comesiamomessi.it/note-legali</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://www.comesiamomessi.it/en/privacy</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://www.comesiamomessi.it/en/note-legali</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>

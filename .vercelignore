@@ -240,6 +240,7 @@
 
 # Risparmio e debito (/risparmio-e-debito): pagine, modulo, modello e snapshot dei conti per settore.
 !/public/data/savings-debt.json
+!/public/data/public-spending.json
 !/public/data/wages.json
 !/public/en/risparmio-e-debito.html
 !/public/risparmio-e-debito.html

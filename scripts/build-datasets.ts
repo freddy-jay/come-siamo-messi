@@ -61,7 +61,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] },
   "italia-in-numeri": {
     sources: [EUROSTAT],
-    files: ["come-va.json", "debt.json", "europe-debt.json", "europe.json", "pensions.json", "wages.json"]
+    files: ["come-va.json", "debt.json", "europe-debt.json", "europe.json", "pensions.json", "wages.json", "public-spending.json"]
   }
 };
 
