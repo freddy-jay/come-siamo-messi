@@ -428,7 +428,7 @@ async function answerYearOf(card: Locator): Promise<string> {
   return [...label.matchAll(/\d{4}/g)].at(-1)?.[0] ?? `etichetta senza anno: «${label}»`;
 }
 
-// SITO-13: le scelte del lettore dopo un cambio di tema. Si prova sulla seconda domanda di /ricchezza
+// SITO-13: le scelte del lettore dopo un cambio di tema. Si prova sulla quarta domanda di /ricchezza
 // (sul modello A2 dal 29 ottobre 2026: l'anno si sceglie sulla linea e la risposta lo segue).
 check(run, "SITO-13", "/ricchezza: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
   const page = await open("/ricchezza", { ...sizeFor(1280) });
@@ -646,7 +646,7 @@ for (const lang of ALL_LANGS) {
   }
 }
 
-// SITO-17 e SITO-19 con una scelta fatta: l'anno della seconda domanda di /ricchezza (fino al 29 ottobre 2026
+// SITO-17 e SITO-19 con una scelta fatta: l'anno della quarta domanda di /ricchezza (fino al 29 ottobre 2026
 // /pensioni, poi la prima scheda di /ricchezza prima del modello A2).
 check(run, "SITO-17", "/ricchezza: l'anno scelto nella seconda domanda arriva sulla pagina inglese, che resta sul titolo", async ({ open }) => {
   const page = await open("/ricchezza", { ...sizeFor(1280) });
@@ -951,7 +951,7 @@ toConfirm(
 for (const group of [
   { id: "nav-group-stato", label: "Lo Stato" },
   { id: "nav-group-tu", label: "Dove ti collochi?" },
-  { id: "nav-group-confronti", label: "E rispetto agli altri?" }
+  { id: "nav-group-confronti", label: "L’Italia e gli altri" }
 ] as const) {
   check(
     run,
@@ -1156,9 +1156,11 @@ for (const entry of SITE_PAGES) {
 const SOURCE_HOSTS: Readonly<Record<string, RegExp>> = {
   mef: /(^|\.)rgs\.mef\.gov\.it$/,
   eurostat: /(^|\.)ec\.europa\.eu$/,
+  istat: /^www\.istat\.it$/,
   bancaditalia: /(^|\.)bancaditalia\.it$/,
   finanze: /(^|\.)finanze\.gov\.it$/,
-  cpt: /(^|\.)politichecoesione\.governo\.it$/
+  cpt: /(^|\.)politichecoesione\.governo\.it$/,
+  siope: /(^|\.)siope\.it$/
 };
 
 const EXPECTED_SOURCE: Readonly<Record<string, string>> = {
@@ -1174,6 +1176,7 @@ const EXPECTED_SOURCE: Readonly<Record<string, string>> = {
   "/le-mie-tasse": "finanze",
   "/redditi": "finanze",
   "/ricchezza": "bancaditalia",
+  "/comuni": "siope",
   "/viaggio-di-un-euro": "eurostat",
   "/catalogo": "mef",
   "/vocabolario": "mef"
@@ -1240,8 +1243,8 @@ for (const lang of ALL_LANGS) {
   const prefix = lang === "en" ? "/en" : "";
   const expectedGroups = [
     ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/risparmio-e-debito", "/pensioni", "/lavoro"],
-    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/risparmi", "/disuguaglianza"],
-    ["/regioni", "/europa", "/crescita", "/pressione-fiscale"]
+    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/risparmi", "/comuni", "/disuguaglianza"],
+    ["/italia-in-numeri", "/regioni", "/mappa-italia", "/italiani-nel-mondo", "/europa", "/crescita", "/pressione-fiscale"]
   ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
   for (const entry of SITE_PAGES) {
     check(run, ["SITO-26", "SITO-27"], `${entry.path} (${lang}): piè di pagina, domande, fonti, link interni e asset completi`, async ({ open }) => {
@@ -1262,7 +1265,7 @@ for (const lang of ALL_LANGS) {
         .evaluateAll(groups => groups.map(group => [...group.querySelectorAll("a")].map(anchor => anchor.getAttribute("href") ?? "")));
       assert.equal(nav.length, 3, "tre gruppi nel piè di pagina");
       assert.deepEqual(nav, expectedGroups, "le pagine del menu, per gruppo e in ordine");
-      assert.equal(expectedGroups.flat().length, 16);
+      assert.equal(expectedGroups.flat().length, 20);
       const headerQuestions = await page
         .locator("#primary-nav .nav-group-links a")
         .evaluateAll(anchors => anchors.map(anchor => (anchor.querySelector("span")?.textContent ?? "").trim()));

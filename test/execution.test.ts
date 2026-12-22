@@ -179,12 +179,12 @@ void test("le spese finali del 2025: iniziale, definitivo e pagato senza il rimb
   const widths = must(executionWidths(await snapshot()), "larghezze");
   assert.equal(widths["exec-paid-fill"], "89.6%");
   assert.equal(widths["exec-paid-rest"], "10.4%");
-  // Sotto il tratteggio, il non pagato nelle due misure: la stessa coppia chiude lo scontrino della terza domanda.
+  // Sotto il tratteggio, il non pagato nelle due misure: la stessa coppia chiude lo scontrino della seconda domanda.
   assert.equal(texts["exec-paid-rest"], "10,4\u00a0€ non pagati entro l’anno: 97,7\u00a0mld\u00a0€");
   for (const text of Object.values(texts)) assert.doesNotMatch(text, /ha speso|ha incassato|evasion/i, text);
 });
 
-void test("la seconda domanda: la quota pagata è sul definitivo, ogni anno, sui valori pieni", async () => {
+void test("la quarta domanda: la quota pagata è sul definitivo, ogni anno, sui valori pieni", async () => {
   const data = await snapshot();
   const history = must(historyFigures(data), "storia");
   assert.equal(history.rows.length, data.budgetExecution.length);
@@ -193,7 +193,7 @@ void test("la seconda domanda: la quota pagata è sul definitivo, ogni anno, sui
   assert.ok(history.lowest.share <= history.latest.share && history.latest.share <= history.highest.share);
   assert.equal(history.first.year, 2011);
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
-  assert.equal(texts["exec-history-value"], "Da 87,3 a 89,6\u00a0€");
+  assert.equal(texts["exec-history-value"], "Fra 81,6 e 90,2\u00a0€");
   assert.match(must(texts["exec-history-range"], "estremi"), /più basso è del 2020, 81,6\u00a0euro.*più alto del 2024, 90,2/);
 });
 
@@ -208,14 +208,35 @@ void test("i pagamenti per impegni precedenti cambiano l’esclusione visibile, 
   };
   const before = must(executionTexts(it, "it-IT", data), "frasi originali");
   const after = must(executionTexts(it, "it-IT", changed), "frasi con residui diversi");
-  assert.match(must(after["exec-paid-residuals"], "residui"), /ha pagato 1,0\u00a0mld\u00a0€ di impegni presi negli anni precedenti/);
-  assert.notEqual(after["exec-paid-residuals"], before["exec-paid-residuals"]);
+  assert.equal(before["exec-later-value"], "40,3\u00a0mld\u00a0€");
+  assert.equal(after["exec-later-value"], "1,0\u00a0mld\u00a0€");
   assert.equal(after["exec-lead"], before["exec-lead"], "i residui non entrano nella risposta");
   assert.equal(after["exec-paid-value"], before["exec-paid-value"], "i residui non entrano nel pagato in conto competenza");
   assert.equal(after["exec-history-value"], before["exec-history-value"], "la quota mantiene il numeratore in conto competenza");
 });
 
-void test("la terza domanda: il non pagato entro l’anno per categoria, tutte tranne la 61, in righe di scontrino che tornano al totale", async () => {
+void test("la terza domanda: i pagamenti dell’anno per le spese dell’anno e per quelle degli anni prima, su una scala da zero", async () => {
+  const data = await snapshot();
+  const spending = must(spendingFigures(data), "spese");
+  const texts = must(executionTexts(it, "it-IT", data), "frasi");
+  assert.equal(texts["exec-later-own"], texts["exec-paid-paid"], "la stessa cifra della prima domanda");
+  assert.equal(texts["exec-later"], texts["exec-later-value"]);
+  assert.equal(texts["exec-later-scale-high"], "900\u00a0mld\u00a0€");
+  const widths = must(executionWidths(data), "larghezze");
+  for (const [key, value] of [
+    ["exec-later-own", spending.paid],
+    ["exec-later", spending.paidResiduals]
+  ] as const) {
+    assert.ok(Math.abs(parseFloat(must(widths[key], key)) - (value / (900 * BILLION)) * 100) < 0.06, key);
+  }
+  // Quanto del non pagato di quest'anno si pagherà dopo non lo dice nessuna cifra: lo dice la riga.
+  assert.match(must(texts["exec-later-aside"], "avvertenza"), /non i 97,7\u00a0mld\u00a0€ del 2025: .* prossimi rendiconti/);
+  const { later } = must(executionTables(it, "it-IT", data), "tabelle");
+  assert.equal(later.rows.length, data.budgetExecution.length);
+  assert.deepEqual(later.rows[0], ["2025", "843,9", "40,3"]);
+});
+
+void test("la seconda domanda: il non pagato entro l’anno per categoria, tutte tranne la 61, in righe di scontrino che tornano al totale", async () => {
   const data = await snapshot();
   const categories = must(categoryFigures(data), "categorie");
   const spending = must(spendingFigures(data), "spese");
@@ -243,7 +264,7 @@ void test("la terza domanda: il non pagato entro l’anno per categoria, tutte t
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
   // Lo scontrino è in euro ogni 100 autorizzati, la misura della prima domanda: il totale è quello che lì manca a 100.
   assert.equal(texts["exec-unpaid-value"], "4,0\u00a0€");
-  assert.equal(texts["exec-unpaid-note"], "del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.");
+  assert.equal(texts["exec-unpaid-note"], "non pagati entro l’anno, ogni 100\u00a0euro autorizzati.");
   assert.equal(texts["exec-unpaid-total"], "10,4\u00a0€");
   assert.equal(texts["exec-unpaid-total-amount"], "97,7\u00a0mld\u00a0€");
   assert.equal(texts["exec-paid-rest"], "10,4\u00a0€ non pagati entro l’anno: 97,7\u00a0mld\u00a0€");
@@ -321,10 +342,10 @@ void test("la quarta domanda: i titoli I, II e III, prestiti esclusi, con riscos
   const widths = must(executionWidths(data), "larghezze");
   assert.equal(widths["exec-rev-fill"], "96.5%");
   assert.equal(widths["exec-rev-rest"], "3.5%");
-  assert.equal(texts["exec-rev-rest"], "3,5\u00a0€ non riscossi: 26,2\u00a0mld\u00a0€");
+  assert.equal(texts["exec-rev-rest"], "3,5\u00a0€ in meno del previsto: 26,2\u00a0mld\u00a0€");
 });
 
-void test("la quinta domanda: le due imposte con il riscosso più alto, ognuna sui suoi 100 euro previsti; tredici in tabella", async () => {
+void test("la sesta domanda: le due imposte con il riscosso più alto, ognuna sui suoi 100 euro previsti; tredici in tabella", async () => {
   const data = await snapshot();
   const taxes = must(taxTypeFigures(data), "tipologie");
   const gap = (official: string): number =>
@@ -351,11 +372,8 @@ void test("la quinta domanda: le due imposte con il riscosso più alto, ognuna s
     "nessuna imposta fuori dal disegno ha riscosso di più"
   );
   for (const item of taxes.shown) assert.ok(Math.abs(item.share - (item.collected / item.definitive) * 100) < 1e-9, item.official);
-  assert.equal(taxes.headline.official, "Imposta sul valore aggiunto");
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
-  assert.equal(texts["exec-tax-label"], "2025, IVA, l’imposta su quello che si compra: riscossi, ogni 100 euro previsti");
-  assert.equal(texts["exec-tax-value"], "92,0\u00a0€");
-  assert.equal(texts["exec-tax-key"], "Le 2 imposte che rendono di più.");
+  assert.equal(texts["exec-tax-key"], "2025, le 2 imposte che rendono di più.");
   assert.equal(texts["exec-tax-1-value"], "92,0 su 100 previsti");
   assert.equal(texts["exec-tax-2-name"], "IRPEF, l’imposta sul reddito delle persone");
   assert.equal(texts["exec-tax-2-value"], "95,8 su 100 previsti");
@@ -369,8 +387,8 @@ void test("la quinta domanda: le due imposte con il riscosso più alto, ognuna s
   const widths = must(executionWidths(data), "larghezze");
   assert.deepEqual([widths["exec-tax-1-fill"], widths["exec-tax-1-rest"]], ["92%", "8%"]);
   assert.deepEqual([widths["exec-tax-2-fill"], widths["exec-tax-2-rest"]], ["95.8%", "4.2%"]);
-  assert.equal(texts["exec-tax-1-rest"], "8,0\u00a0€ non riscossi");
-  assert.equal(texts["exec-tax-2-rest"], "4,2\u00a0€ non riscossi");
+  assert.equal(texts["exec-tax-1-rest"], "8,0\u00a0€ in meno del previsto");
+  assert.equal(texts["exec-tax-2-rest"], "4,2\u00a0€ in meno del previsto");
   const classes = must(executionClasses(data), "classi");
   assert.equal(classes["exec-tax-1"], "scale-bar is-answer");
   assert.equal(classes["exec-tax-2"], "scale-bar is-answer");
@@ -474,8 +492,8 @@ void test("l'esempio del vocabolario: su 100 euro accertati, quanti riscossi; st
   const texts = must(assessedTexts(it, "it-IT", data), "frasi");
   assert.equal(texts["voc-collected-label"], "2025: riscossi, ogni 100 euro accertati");
   assert.equal(texts["voc-collected-value"], "93,0\u00a0€");
-  assert.equal(texts["voc-assessed"], "783,2\u00a0miliardi di euro accertati");
-  assert.equal(texts["voc-collected"], "728,4 riscossi");
+  // I miliardi stanno nei dettagli: accanto a una scala di 100 euro i lettori li confondevano.
+  assert.match(must(texts["voc-collected-detail"], "dettaglio"), /783,2\smld\s€ accertati, 728,4\smld\s€ riscossi/);
   assert.match(must(texts["voc-collected-detail"], "dettaglio"), /titoli I, II e III, senza i nuovi prestiti/);
   assert.match(must(texts["voc-collected-detail"], "dettaglio"), /calcolo del portale/);
   const english = must(assessedTexts(en, "en-GB", data), "English");
@@ -486,6 +504,11 @@ void test("l'esempio del vocabolario: su 100 euro accertati, quanti riscossi; st
   assert.deepEqual([widths["voc-collected-fill"], widths["voc-collected-rest"]], ["93%", "7%"]);
   assert.equal(texts["voc-collected-rest"], "7,0\u00a0€ non riscossi");
   assert.equal(english["voc-collected-rest"], "€7.0 not collected");
+  // La scheda riprende la cifra della barra: la domanda e il segno fra accertato e riscosso.
+  assert.equal(texts["voc-missing-question"], "E i 7,0\u00a0€ non riscossi?");
+  assert.equal(texts["voc-missing-mark"], "I 7,0\u00a0€ si fermano qui");
+  assert.equal(english["voc-missing-question"], "And the €7.0 not collected?");
+  assert.equal(english["voc-missing-mark"], "The €7.0 is still here");
 });
 
 void test("l'esempio del vocabolario senza un accertato positivo non scrive nulla; con un riscosso più alto la barra resta di 100", async () => {
@@ -502,5 +525,8 @@ void test("l'esempio del vocabolario senza un accertato positivo non scrive null
   const over = withCategories(item => ({ ...item, assessed: item.collected / 2 }));
   const widths = must(assessedWidths(over), "larghezze oltre 100");
   assert.deepEqual([widths["voc-collected-fill"], widths["voc-collected-rest"]], ["100%", "0%"]);
-  assert.equal(must(assessedTexts(it, "it-IT", over), "frasi oltre 100")["voc-collected-rest"], "");
+  const overTexts = must(assessedTexts(it, "it-IT", over), "frasi oltre 100");
+  assert.equal(overTexts["voc-collected-rest"], "");
+  assert.equal(overTexts["voc-missing-question"], "E quello che non è ancora riscosso?");
+  assert.equal(overTexts["voc-missing-mark"], "");
 });

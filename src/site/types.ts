@@ -61,6 +61,7 @@ export type PlaygroundId =
   | "accounts"
   | "execution"
   | "regions"
+  | "comuni"
   | "pensions"
   | "debt"
   | "growth"
@@ -70,7 +71,9 @@ export type PlaygroundId =
   | "wealth"
   | "inequality"
   | "savings"
-  | "savingsDebt";
+  | "abroad"
+  | "savingsDebt"
+  | "map";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -964,14 +967,17 @@ export type PensionCountry = "IT" | "FR" | "DE" | "ES";
 
 // Un paese in un anno: i beneficiari di almeno una pensione al 31 dicembre, contati una volta sola
 // (ESSPROS, spr_pns_ben, totale, persone, compresi i residenti all'estero) e gli occupati da 15 a 64
-// anni, media dell'anno (lfsi_emp_a, già portati da migliaia a persone). Il rapporto non sta qui: è un
-// calcolo del portale, e la pagina lo dichiara. null quando una serie quell'anno non c'è; i flag di
-// Eurostat per colonna ("beneficiaries", "employed"), solo dove ce n'è uno.
+// anni, media dell'anno (lfsi_emp_a, già portati da migliaia a persone), e la spesa per tutte le pensioni,
+// prima delle tasse, in euro (spr_exp_pens, totale). I rapporti (pensionati ogni 100 occupati, euro al
+// mese per pensionato) non stanno qui: sono calcoli del portale, e la pagina li dichiara. null quando una
+// serie quell'anno non c'è; i flag di Eurostat per colonna ("beneficiaries", "employed", "expenditure"),
+// solo dove ce n'è uno.
 export interface PensionCountryRow {
   readonly geo: PensionCountry;
   readonly year: number;
   readonly beneficiaries: number | null;
   readonly employed: number | null;
+  readonly expenditure: number | null;
   readonly flags?: EurostatFlags;
 }
 
@@ -1679,11 +1685,42 @@ export interface EuroJourneyCoverage {
   readonly breakYears: readonly number[];
 }
 
+// La spesa di tutte le amministrazioni pubbliche italiane per funzione (Eurostat gov_10a_exp, S13, TE),
+// in milioni di euro, nell'ultimo anno in cui ci sono tutte le voci che la pagina legge. oldAge, survivors
+// sono parti di socialProtection (GF10); debt (GF0107) è una parte dei servizi generali.
+export interface EuroJourneySpending {
+  readonly year: number;
+  readonly total: number;
+  readonly oldAge: number;
+  readonly survivors: number;
+  readonly socialProtection: number;
+  readonly health: number;
+  readonly economy: number;
+  readonly education: number;
+  readonly debt: number;
+}
+
+// Lo stesso single con lo stipendio medio del suo paese (P1_NCH_AW100): costo del lavoro e netto annui in
+// euro, come pubblicati.
+export interface EuroJourneyCountry {
+  readonly geo: string;
+  readonly labourCost: number;
+  readonly net: number;
+}
+
+export interface EuroJourneyCountries {
+  readonly year: number;
+  readonly eu: EuroJourneyCountry;
+  readonly rows: readonly EuroJourneyCountry[];
+}
+
 export interface EuroJourneySnapshot {
   readonly source: EuroJourneySource;
   readonly coverage: EuroJourneyCoverage;
   readonly cases: readonly EuroJourneyCase[];
   readonly consumption: readonly EuroJourneyConsumption[];
+  readonly spending: EuroJourneySpending;
+  readonly countries: EuroJourneyCountries;
   readonly fuel: EuroJourneyFuel;
   readonly bondYields: readonly EuroJourneyYield[];
   readonly rates: EuroJourneyRates;
@@ -1709,6 +1746,12 @@ function isJourneyRate(value: unknown): boolean {
   return (
     isRecord(value) && (value["since"] === null || typeof value["since"] === "string") && hasNumbers(value, ["rate"]) && hasStrings(value, ["reference", "url"])
   );
+}
+
+const EURO_JOURNEY_SPENDING_KEYS = ["year", "total", "oldAge", "survivors", "socialProtection", "health", "economy", "education", "debt"] as const;
+
+function isJourneyCountry(value: unknown): boolean {
+  return isRecord(value) && hasStrings(value, ["geo"]) && hasNumbers(value, ["labourCost", "net"]);
 }
 
 // Le regole di legge della fonte: le due attese, ciascuna con norma e indirizzo.
@@ -1746,6 +1789,12 @@ export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnaps
   // diventerebbe un NaN a valle invece di un errore sullo snapshot.
   if (!rowsHaveNumbers(value["consumption"], ["year", "vat", "excise", "householdSpending"])) return false;
   if (!rowsHaveNumbers(value["bondYields"], ["year", "value"])) return false;
+  const spending = recordAt(value, "spending");
+  if (spending === undefined || !hasNumbers(spending, EURO_JOURNEY_SPENDING_KEYS)) return false;
+  const countries = recordAt(value, "countries");
+  if (countries === undefined || !hasNumbers(countries, ["year"]) || !hasRecordArrays(countries, ["rows"])) return false;
+  const countryRows = countries["rows"];
+  if (!isJourneyCountry(countries["eu"]) || !Array.isArray(countryRows) || !countryRows.every(isJourneyCountry)) return false;
   const fuel = recordAt(value, "fuel");
   if (fuel === undefined || !rowsHaveNumbers(fuel["years"], ["year", "weeks"])) return false;
   const fuelYears = fuel["years"];
@@ -1783,7 +1832,9 @@ export type EuropeMetric =
   | "GF07"
   | "GF08"
   | "GF09"
-  | "GF10";
+  | "GF10"
+  // Le operazioni sul debito pubblico (interessi e costi dei prestiti), un gruppo dentro GF01: solo in % del PIL.
+  | "GF0107";
 
 // Quota sul PIL, quota sul totale della spesa, milioni di euro, numero di persone.
 export type EuropeUnit = "PC_GDP" | "PC_TOT" | "MIO_EUR" | "NR";
@@ -2022,6 +2073,226 @@ export function isTerritorialAccountsSnapshot(value: unknown): value is Territor
 }
 
 // ---------------------------------------------------------------------------
+// public/data/comuni.json, comuni-elenco.json e comuni-voci-<regione>.json — pagamenti dei comuni
+// (SIOPE), residenti (ISTAT, Eurostat)
+// ---------------------------------------------------------------------------
+
+// Un file della fonte, con la data che il server dichiara (Last-Modified): gli indirizzi «last» di
+// SIOPE cambiano contenuto, e la data dice quale copia è stata letta.
+export interface ComuniSourceFile {
+  readonly label: string;
+  readonly url: string;
+  readonly lastModified: string;
+}
+
+export interface ComuniSource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly license: { readonly name: string; readonly url: string };
+  readonly retrievedAt: string;
+  readonly files: readonly ComuniSourceFile[];
+  // Gli incassi dell'ultimo anno, dallo stesso archivio SIOPE.
+  readonly receipts: ComuniSourceFile;
+  // I residenti di ogni comune al 1° gennaio dell'anno (ISTAT, POSAS) e l'elenco dei comuni con
+  // nome e sigla della provincia (ISTAT).
+  readonly residents: ComuniSourceFile;
+  readonly registry: ComuniSourceFile;
+  // I residenti dell'Italia al 1° gennaio di ogni anno della serie (Eurostat, demo_pjan, che pubblica
+  // i dati ISTAT).
+  readonly nationalResidents: { readonly label: string; readonly code: string; readonly url: string };
+}
+
+// Una parte dei pagamenti per gestione e investimenti: un macroaggregato SIOPE (1.03, 2.02…) con il
+// nome del piano dei conti, o «altro», la somma di tutti gli altri. Euro con i centesimi.
+export interface ComuniGroup {
+  readonly code: string;
+  readonly name: string;
+  readonly euros: number;
+}
+
+// Un titolo fuori dal perimetro della pagina (rimborsi di prestiti, partite di giro…), in euro.
+export interface ComuniExcludedTitle {
+  readonly title: string;
+  readonly name: string;
+  readonly euros: number;
+}
+
+// Un anno chiuso: pagamenti dei titoli 1 e 2 dei comuni, in euro, e residenti al 1° gennaio
+// (Eurostat), senza le regioni di seriesWithout in nessun anno: ogni anno conta gli stessi comuni.
+export interface ComuniYear {
+  readonly year: number;
+  readonly core: number;
+  readonly residents: number;
+}
+
+export interface ComuniLeftOut {
+  readonly region: string;
+  readonly missingIn: readonly number[];
+}
+
+// Una voce SIOPE di un comune: il codice gestionale e gli euro pagati.
+export type ComuniItemRow = readonly [code: string, euros: number];
+
+// Le voci di un comune: le dodici più alte e la somma di tutte le altre, in euro. Poi gli incassi dei
+// titoli 0-4 e 6 per fonte, in euro, nell'ordine di INCOME_SOURCES (src/site/comuni-size.ts).
+export interface ComuniItems {
+  readonly items: readonly ComuniItemRow[];
+  readonly rest: number;
+  readonly income: readonly number[];
+}
+
+// Una classe di grandezza (residenti da from, compreso, a to, escluso; null: senza limite): quanti comuni
+// con pagamenti ha e la mediana dei loro euro per residente.
+export interface ComuniSize {
+  readonly from: number;
+  readonly to: number | null;
+  readonly count: number;
+  readonly median: number;
+}
+
+// Per codice SIOPE, la mediana degli euro per residente dei comuni di una classe di grandezza, al
+// centesimo: un comune senza pagamenti con quel codice conta 0. Calcolo del portale.
+export type ComuniPeerItems = Readonly<Record<string, number>>;
+
+// Il comune d'esempio dello scontrino quando chi legge non ne ha scelto uno.
+export interface ComuniExample extends ComuniItems {
+  readonly istat: string;
+  readonly name: string;
+  readonly province: string;
+  readonly residents: number;
+  readonly euros: number;
+  // I nomi ufficiali SIOPE delle voci dell'esempio, per codice.
+  readonly names: Readonly<Record<string, string>>;
+  // Le stesse voci nel comune di mezzo fra quelli della sua grandezza.
+  readonly peers: ComuniPeerItems;
+}
+
+export interface ComuniSnapshot {
+  readonly source: ComuniSource;
+  // L'ultimo anno completo, quello di tutte le domande tranne la storia.
+  readonly year: number;
+  // Un anno più recente pubblicato ma ancora aperto, lasciato fuori; null se non c'è.
+  readonly partialYear: number | null;
+  // Euro pagati da tutti i comuni nell'anno: titoli 1 e 2 (core) e tutti i titoli (all).
+  readonly core: number;
+  readonly all: number;
+  // Residenti in Italia al 1° gennaio dell'anno (Eurostat; uguale alla somma dei comuni ISTAT).
+  readonly residents: number;
+  // Quanti comuni hanno pagamenti nell'anno, e la mediana dei loro euro per residente (non
+  // arrotondata): calcolo del portale.
+  readonly count: number;
+  readonly median: number;
+  // Le classi di grandezza, dalla più piccola alla più grande.
+  readonly sizes: readonly ComuniSize[];
+  readonly groups: readonly ComuniGroup[];
+  readonly excluded: readonly ComuniExcludedTitle[];
+  // Gli incassi di tutti i comuni per fonte, come in ComuniItems.
+  readonly income: readonly number[];
+  readonly series: readonly ComuniYear[];
+  // Le regioni tolte da tutti gli anni della serie: quelle che il file SIOPE di qualche anno non ha
+  // (nel 2023 la Sardegna), con quegli anni. Vuoto se ogni anno ha tutte le regioni.
+  readonly seriesWithout: readonly ComuniLeftOut[];
+  readonly example: ComuniExample;
+}
+
+export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["year", "core", "all", "residents", "count", "median"])) return false;
+  if (value["partialYear"] !== null && typeof value["partialYear"] !== "number") return false;
+  const sizes = value["sizes"];
+  if (
+    !Array.isArray(sizes) ||
+    !sizes.every(row => isRecord(row) && hasNumbers(row, ["from", "count", "median"]) && (row["to"] === null || typeof row["to"] === "number"))
+  )
+    return false;
+  if (!hasRecordArrays(value, ["groups", "excluded", "series"]) || !hasRecordArrays(value, ["seriesWithout"])) return false;
+  const without = value["seriesWithout"];
+  if (
+    !Array.isArray(without) ||
+    !without.every(
+      row => isRecord(row) && hasStrings(row, ["region"]) && Array.isArray(row["missingIn"]) && row["missingIn"].every(year => typeof year === "number")
+    )
+  )
+    return false;
+  const series = value["series"];
+  if (!Array.isArray(series) || !series.every(row => isRecord(row) && hasNumbers(row, ["year", "core", "residents"]))) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "note", "url", "retrievedAt"]) || !hasRecordArrays(source, ["files"])) return false;
+  if (!hasRecords(source, ["license", "receipts", "residents", "registry", "nationalResidents"]) || !isIncome(value["income"])) return false;
+  const example = recordAt(value, "example");
+  return (
+    example !== undefined &&
+    hasStrings(example, ["istat", "name", "province"]) &&
+    hasNumbers(example, ["residents", "euros", "rest"]) &&
+    isItemRows(example["items"]) &&
+    isIncome(example["income"]) &&
+    isRecord(example["names"]) &&
+    isRecord(example["peers"]) &&
+    Object.values(example["peers"]).every(peer => typeof peer === "number")
+  );
+}
+
+function isItemRows(value: unknown): value is readonly ComuniItemRow[] {
+  return Array.isArray(value) && value.every(row => Array.isArray(row) && row.length === 2 && typeof row[0] === "string" && typeof row[1] === "number");
+}
+
+function isIncome(value: unknown): value is readonly number[] {
+  return Array.isArray(value) && value.length > 0 && value.every(euros => typeof euros === "number");
+}
+
+// Un comune nell'elenco: codice ISTAT, nome, sigla della provincia, codice ISTAT della regione,
+// residenti al 1° gennaio (null se ISTAT non li pubblica per quel codice) ed euro pagati (titoli 1 e 2).
+export type ComuneRow = readonly [istat: string, name: string, province: string, region: string, residents: number | null, euros: number];
+
+export interface ComuniListSnapshot {
+  readonly year: number;
+  // La stessa lettura di comuni.json: quando la sync ha scritto i tre file.
+  readonly retrievedAt: string;
+  readonly rows: readonly ComuneRow[];
+}
+
+function isComuneRow(value: unknown): value is ComuneRow {
+  return (
+    Array.isArray(value) &&
+    value.length === 6 &&
+    typeof value[0] === "string" &&
+    typeof value[1] === "string" &&
+    typeof value[2] === "string" &&
+    typeof value[3] === "string" &&
+    (value[4] === null || typeof value[4] === "number") &&
+    typeof value[5] === "number"
+  );
+}
+
+export function isComuniListSnapshot(value: unknown): value is ComuniListSnapshot {
+  if (!isRecord(value) || typeof value["year"] !== "number" || typeof value["retrievedAt"] !== "string") return false;
+  const rows = value["rows"];
+  return Array.isArray(rows) && rows.every(isComuneRow);
+}
+
+// Le voci dei comuni di una regione: per codice ISTAT del comune le voci, e i nomi ufficiali SIOPE di
+// tutti i codici che compaiono.
+export interface ComuniItemsSnapshot {
+  readonly year: number;
+  readonly retrievedAt: string;
+  readonly region: string;
+  readonly names: Readonly<Record<string, string>>;
+  // Per codice, la mediana di ogni classe di grandezza, nell'ordine di ComuniSnapshot.sizes.
+  readonly peers: Readonly<Record<string, readonly number[]>>;
+  readonly comuni: Readonly<Record<string, ComuniItems>>;
+}
+
+export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnapshot {
+  if (!isRecord(value) || typeof value["year"] !== "number" || typeof value["retrievedAt"] !== "string" || typeof value["region"] !== "string") return false;
+  const names = recordAt(value, "names");
+  const comuni = recordAt(value, "comuni");
+  const peers = recordAt(value, "peers");
+  if (names === undefined || comuni === undefined || peers === undefined) return false;
+  if (!Object.values(peers).every(row => Array.isArray(row) && row.every(peer => typeof peer === "number"))) return false;
+  return Object.values(comuni).every(entry => isRecord(entry) && typeof entry["rest"] === "number" && isItemRows(entry["items"]) && isIncome(entry["income"]));
+}
+
+// ---------------------------------------------------------------------------
 // Lo stato dell'applicazione e i nodi della pagina
 // ---------------------------------------------------------------------------
 
@@ -2232,4 +2503,429 @@ export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnaps
     area !== undefined &&
     hasNumbers(area, assets)
   );
+}
+
+// ---------------------------------------------------------------------------
+// public/data/population-grid.json: gli abitanti d'Italia in quadrati di 1 km (scripts/sync-population-grid.ts)
+// ---------------------------------------------------------------------------
+
+export interface PopulationGridSource {
+  readonly label: string;
+  readonly note: string;
+  // L'archivio Eurostat (GISCO) e il file letto dentro l'archivio.
+  readonly url: string;
+  readonly file: string;
+  readonly retrievedAt: string;
+  readonly license: string;
+  readonly licenseUrl: string;
+}
+
+export interface PopulationGridSnapshot {
+  readonly source: PopulationGridSource;
+  // L'anno del censimento.
+  readonly year: number;
+  // L'angolo a nord-ovest della griglia, in chilometri della proiezione EPSG:3035: east è il bordo
+  // sinistro della prima colonna, north il bordo inferiore della prima riga.
+  readonly origin: { readonly east: number; readonly north: number };
+  readonly width: number;
+  readonly height: number;
+  // Una riga per chilometro da nord a sud. Un numero da zero in su sono gli abitanti di un quadrato, da
+  // ovest a est; un numero negativo -n salta n quadrati che non sono in Italia.
+  readonly rows: readonly (readonly number[])[];
+  readonly totals: {
+    readonly squares: number;
+    // La terra emersa dei quadrati, in km² (un quadrato sulla costa ne ha meno di uno).
+    readonly land: number;
+    readonly residents: number;
+    // Gli abitanti che la fonte non colloca in un quadrato e quelli dei quadrati di confine, che contano
+    // anche chi abita oltre: non sono disegnati.
+    readonly unallocated: number;
+    readonly border: { readonly squares: number; readonly residents: number };
+  };
+  // Quanti quadrati e quanta terra bastano per arrivare a questa parte degli abitanti, dai più abitati.
+  readonly shares: readonly { readonly share: number; readonly squares: number; readonly land: number; readonly threshold: number }[];
+  // I quadrati senza residenti.
+  readonly empty: { readonly squares: number; readonly land: number };
+}
+
+export function isPopulationGridSnapshot(value: unknown): value is PopulationGridSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["year", "width", "height"]) || !hasRecordArrays(value, ["shares"])) return false;
+  const source = recordAt(value, "source");
+  const origin = recordAt(value, "origin");
+  const totals = recordAt(value, "totals");
+  const empty = recordAt(value, "empty");
+  if (source === undefined || !hasStrings(source, ["label", "note", "url", "file", "retrievedAt", "license", "licenseUrl"])) return false;
+  if (origin === undefined || !hasNumbers(origin, ["east", "north"]) || empty === undefined || !hasNumbers(empty, ["squares", "land"])) return false;
+  if (totals === undefined || !hasNumbers(totals, ["squares", "land", "residents", "unallocated"])) return false;
+  const border = recordAt(totals, "border");
+  const rows = value["rows"];
+  return (
+    border !== undefined &&
+    hasNumbers(border, ["squares", "residents"]) &&
+    Array.isArray(rows) &&
+    rows.every(row => Array.isArray(row) && row.every(cell => typeof cell === "number"))
+  );
+}
+
+// public/data/income-map.json: reddito e stipendio medio dichiarati in ogni comune e a quale comune
+// appartiene ogni quadrato della griglia (scripts/sync-income-map.ts)
+
+// Nome, sigla della provincia, chi dichiara un reddito, reddito complessivo medio, chi ha un reddito da
+// lavoro dipendente e assimilati, il suo importo medio. Gli importi sono in euro, lordi, arrotondati.
+export type IncomeMapComune = readonly [name: string, province: string, taxpayers: number, income: number, employees: number, salary: number];
+
+export interface IncomeMapSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly url: string;
+    readonly catalog: string;
+    readonly bordersLabel: string;
+    readonly bordersUrl: string;
+    readonly retrievedAt: string;
+  };
+  readonly taxYear: number;
+  // La griglia è quella di population-grid.json: stesso angolo, stesse misure.
+  readonly origin: { readonly east: number; readonly north: number };
+  readonly width: number;
+  readonly height: number;
+  readonly comuni: readonly IncomeMapComune[];
+  // Una riga per chilometro da nord a sud: coppie «comune, quanti quadrati» sui soli quadrati italiani, da
+  // ovest a est. Il comune è l'indice in `comuni`, -1 per un isolotto che non ne ha.
+  readonly rows: readonly (readonly number[])[];
+  // Le medie nazionali, su tutto il file, anche i contribuenti senza un comune.
+  readonly italy: { readonly taxpayers: number; readonly income: number; readonly employees: number; readonly salary: number };
+  // I comuni troppo piccoli per avere il centro di un quadrato: non si vedono sulla mappa.
+  readonly hidden: number;
+}
+
+export function isIncomeMapSnapshot(value: unknown): value is IncomeMapSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["taxYear", "width", "height", "hidden"])) return false;
+  const source = recordAt(value, "source");
+  const origin = recordAt(value, "origin");
+  const italy = recordAt(value, "italy");
+  const { comuni, rows } = value;
+  return (
+    source !== undefined &&
+    hasStrings(source, ["label", "url", "catalog", "bordersLabel", "bordersUrl", "retrievedAt"]) &&
+    origin !== undefined &&
+    hasNumbers(origin, ["east", "north"]) &&
+    italy !== undefined &&
+    hasNumbers(italy, ["taxpayers", "income", "employees", "salary"]) &&
+    Array.isArray(comuni) &&
+    comuni.every(
+      item => Array.isArray(item) && item.length === 6 && item.every((cell, index) => (index < 2 ? typeof cell === "string" : typeof cell === "number"))
+    ) &&
+    Array.isArray(rows) &&
+    rows.every(row => Array.isArray(row) && row.length % 2 === 0 && row.every(cell => typeof cell === "number"))
+  );
+}
+
+// --- Italiani all'estero (/italiani-nel-mondo, scripts/sync-italians-abroad.ts) ---
+
+// Codice ISO del paese, 1 se è in Europa, il punto sulla carta, i residenti a fine anno e, regione per
+// regione, gli iscritti al 1° gennaio.
+export type AbroadCountry = readonly [iso: string, europe: number, longitude: number, latitude: number, residents: number, byRegion: readonly number[]];
+
+// Le forme dei paesi per il rilievo di /italiani-nel-mondo (scripts/build-world-shapes.ts).
+export interface WorldRaster {
+  readonly width: number;
+  readonly height: number;
+  // Coppie «paese, quanti quadrati di fila», riga dopo riga da nord: 0 è il mare, gli altri numeri sono il
+  // posto del paese in `ids` contando da uno.
+  readonly runs: readonly number[];
+}
+
+export interface WorldShapes {
+  readonly source: { readonly label: string; readonly url: string; readonly retrievedAt: string };
+  // I codici ISO dei paesi e dei territori disegnati.
+  readonly ids: readonly string[];
+  readonly world: WorldRaster;
+  readonly europe: WorldRaster;
+}
+
+function isWorldRaster(value: unknown): value is WorldRaster {
+  if (!isRecord(value) || !hasNumbers(value, ["width", "height"])) return false;
+  const { width, height, runs } = value;
+  if (typeof width !== "number" || typeof height !== "number" || !Array.isArray(runs) || runs.length % 2 !== 0) return false;
+  let cells = 0;
+  for (const [index, run] of runs.entries()) {
+    if (typeof run !== "number") return false;
+    if (index % 2 === 1) cells += run;
+  }
+  return cells === width * height;
+}
+
+export function isWorldShapes(value: unknown): value is WorldShapes {
+  if (!isRecord(value)) return false;
+  const source = recordAt(value, "source");
+  const { ids, world, europe } = value;
+  return (
+    source !== undefined &&
+    hasStrings(source, ["label", "url", "retrievedAt"]) &&
+    Array.isArray(ids) &&
+    ids.every(id => typeof id === "string") &&
+    isWorldRaster(world) &&
+    isWorldRaster(europe)
+  );
+}
+
+export interface ItaliansAbroadSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly url: string;
+    readonly balanceUrl: string;
+    readonly regionsUrl: string;
+    readonly bornUrl: string;
+    readonly placesUrl: string;
+    readonly residentsUrl: string;
+    readonly graduatesUrl: string;
+    readonly residentGraduatesUrl: string;
+    readonly retrievedAt: string;
+  };
+  readonly year: number;
+  // Al 31 dicembre e al 1° gennaio dell'anno.
+  readonly total: number;
+  readonly start: number;
+  // Chi si è trasferito dall'Italia all'estero e chi è tornato, anno per anno; l'ultimo è l'anno dello snapshot.
+  readonly moves: readonly { readonly year: number; readonly left: number; readonly returned: number }[];
+  // Chi è partito nell'anno, per età: il posto nell'elenco è l'età in anni compiuti.
+  readonly leaversByAge: readonly number[];
+  // Dove è andato chi è partito nell'anno: codice ISO e persone, dal paese con più arrivi.
+  readonly leaversTo: readonly (readonly [iso: string, people: number])[];
+  // Laureati ogni 100 cittadini italiani della stessa età (da from a to anni): chi è partito nell'anno (ISTAT)
+  // e chi vive in Italia (Eurostat).
+  readonly graduates: {
+    readonly from: number;
+    readonly to: number;
+    readonly leavers: readonly { readonly year: number; readonly share: number }[];
+    readonly residents: readonly { readonly year: number; readonly share: number }[];
+  };
+  readonly born: { readonly year: number; readonly italy: number; readonly abroad: number };
+  readonly regions: readonly string[];
+  // Gli abitanti di ogni regione al 1° gennaio dell'anno (Eurostat), nell'ordine di regions.
+  readonly regionResidents: readonly number[];
+  // Dal paese con più italiani.
+  readonly countries: readonly AbroadCountry[];
+}
+
+export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroadSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["year", "total", "start"])) return false;
+  const source = recordAt(value, "source");
+  const born = recordAt(value, "born");
+  const { regions, countries, moves, leaversByAge, leaversTo, regionResidents } = value;
+  const graduates = recordAt(value, "graduates");
+  const shares = (list: unknown): boolean =>
+    Array.isArray(list) && list.length > 0 && list.every((item: unknown) => isRecord(item) && hasNumbers(item, ["year", "share"]));
+  const allNumbers = (list: unknown): list is readonly number[] => Array.isArray(list) && list.length > 0 && list.every(cell => typeof cell === "number");
+  return (
+    source !== undefined &&
+    hasStrings(source, [
+      "label",
+      "url",
+      "balanceUrl",
+      "regionsUrl",
+      "bornUrl",
+      "placesUrl",
+      "residentsUrl",
+      "graduatesUrl",
+      "residentGraduatesUrl",
+      "retrievedAt"
+    ]) &&
+    born !== undefined &&
+    hasNumbers(born, ["year", "italy", "abroad"]) &&
+    graduates !== undefined &&
+    hasNumbers(graduates, ["from", "to"]) &&
+    shares(graduates["leavers"]) &&
+    shares(graduates["residents"]) &&
+    Array.isArray(moves) &&
+    moves.length > 0 &&
+    moves.every((item: unknown) => isRecord(item) && hasNumbers(item, ["year", "left", "returned"])) &&
+    allNumbers(leaversByAge) &&
+    Array.isArray(leaversTo) &&
+    leaversTo.length > 0 &&
+    leaversTo.every((item: unknown) => Array.isArray(item) && item.length === 2 && typeof item[0] === "string" && typeof item[1] === "number") &&
+    Array.isArray(regions) &&
+    allNumbers(regionResidents) &&
+    regionResidents.length === regions.length &&
+    regions.every(region => typeof region === "string") &&
+    Array.isArray(countries) &&
+    countries.length > 0 &&
+    countries.every((item: unknown) => {
+      if (!Array.isArray(item) || item.length !== 6) return false;
+      const iso: unknown = item[0];
+      const numbers: readonly unknown[] = item.slice(1, 5);
+      const parts: unknown = item[5];
+      return (
+        typeof iso === "string" &&
+        numbers.every(cell => typeof cell === "number") &&
+        Array.isArray(parts) &&
+        parts.length === regions.length &&
+        parts.every(cell => typeof cell === "number")
+      );
+    })
+  );
+}
+
+// ---------------------------------------------------------------------------
+// public/data/wages.json — stipendi medi e prezzi al consumo (Eurostat), scripts/sync-wages.ts
+// ---------------------------------------------------------------------------
+
+export interface YearPoint {
+  readonly year: number;
+  readonly value: number;
+  readonly flag: string;
+}
+
+export interface YearPair {
+  readonly italy: readonly YearPoint[];
+  readonly eu27: readonly YearPoint[];
+}
+
+export interface WagesSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: string; readonly code: string; readonly label: string; readonly apiUrl: string; readonly updated: string }[];
+  };
+  // Euro lordi l'anno per dipendente, equivalente a tempo pieno.
+  readonly wages: YearPair;
+  // Indice, 2015 = 100.
+  readonly prices: YearPair;
+}
+
+export function isWagesSnapshot(value: unknown): value is WagesSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const wages = recordAt(value, "wages");
+  const prices = recordAt(value, "prices");
+  return wages !== undefined && prices !== undefined && hasRecordArrays(wages, ["italy", "eu27"]) && hasRecordArrays(prices, ["italy", "eu27"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/public-spending.json — la spesa pubblica per funzione (Eurostat), scripts/sync-public-spending.ts
+// ---------------------------------------------------------------------------
+
+// Il totale, poi le voci: la vecchiaia e i superstiti, insieme, sono la voce delle pensioni.
+export const SPENDING_SERIES = ["total", "oldAge", "survivors", "health", "school", "interest"] as const;
+export type SpendingSeries = (typeof SPENDING_SERIES)[number];
+
+export interface PublicSpendingSnapshot {
+  readonly source: WagesSnapshot["source"];
+  // Milioni di euro, tutte le amministrazioni pubbliche.
+  readonly series: Readonly<Record<SpendingSeries, YearPair>>;
+}
+
+export function isPublicSpendingSnapshot(value: unknown): value is PublicSpendingSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const series = recordAt(value, "series");
+  if (series === undefined) return false;
+  return SPENDING_SERIES.every(id => {
+    const pair = recordAt(series, id);
+    return pair !== undefined && hasRecordArrays(pair, ["italy", "eu27"]);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// public/data/tax-items.json — tasse e contributi per voce, Italia e UE-27, in % del PIL (Eurostat
+// gov_10a_taxag, S13), scripts/sync-tax-items.ts
+// ---------------------------------------------------------------------------
+
+export const TAX_ITEM_KEYS = ["total", "contributions", "personal", "vat", "corporate"] as const;
+export type TaxItemKey = (typeof TAX_ITEM_KEYS)[number];
+
+export interface TaxItemPoint {
+  readonly year: number;
+  readonly value: number;
+  // Il flag della fonte (p = provvisorio), "" se non c'è.
+  readonly flag: string;
+}
+
+export interface TaxItemPair {
+  readonly italy: readonly TaxItemPoint[];
+  readonly eu27: readonly TaxItemPoint[];
+}
+
+export interface TaxItemsSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: string; readonly code: string; readonly label: string; readonly apiUrl: string; readonly updated: string }[];
+  };
+  readonly items: Readonly<Record<TaxItemKey, TaxItemPair>>;
+}
+
+export function isTaxItemsSnapshot(value: unknown): value is TaxItemsSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const items = recordAt(value, "items");
+  return (
+    items !== undefined &&
+    TAX_ITEM_KEYS.every(key => {
+      const pair = recordAt(items, key);
+      return pair !== undefined && hasRecordArrays(pair, ["italy", "eu27"]);
+    })
+  );
+}
+
+// ---------------------------------------------------------------------------
+// public/data/growth-rates.json — PIL reale per abitante e per ora lavorata (Eurostat), scripts/sync-growth-rates.ts
+// ---------------------------------------------------------------------------
+
+// Un valore per anno di years (null dove manca) e i flag della fonte solo dove ci sono.
+export interface AnnualSeries {
+  readonly values: readonly (number | null)[];
+  readonly flags: Readonly<Record<string, string>>;
+}
+
+export interface GrowthRatesSnapshot {
+  readonly source: WagesSnapshot["source"];
+  readonly years: readonly number[];
+  // Euro a prezzi del 2020 per abitante: i 27 paesi e l'UE-27.
+  readonly perPerson: Readonly<Record<string, AnnualSeries>>;
+  // Indice, 2020 = 100: Italia e UE-27.
+  readonly perHour: Readonly<Record<string, AnnualSeries>>;
+}
+
+export function isGrowthRatesSnapshot(value: unknown): value is GrowthRatesSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !Array.isArray(value["years"])) return false;
+  return ["perPerson", "perHour"].every(name => {
+    const block = recordAt(value, name);
+    return block !== undefined && Object.values(block).every(item => isRecord(item) && Array.isArray(item["values"]) && isRecord(item["flags"]));
+  });
+}
+
+// ---------------------------------------------------------------------------
+// public/data/inactivity.json — perché le persone inattive non lavorano (ISTAT) e tasso di
+// disoccupazione (Eurostat), scripts/sync-inactivity.ts
+// ---------------------------------------------------------------------------
+
+export const INACTIVITY_REASONS = ["study", "family", "retired", "waiting", "discouraged", "other"] as const;
+export type InactivityReason = (typeof INACTIVITY_REASONS)[number];
+
+// Migliaia di persone da 15 a 64 anni per motivo dichiarato, non destagionalizzate.
+export interface InactivityQuarter {
+  readonly quarter: string;
+  readonly women: Readonly<Record<InactivityReason, number>>;
+  readonly men: Readonly<Record<InactivityReason, number>>;
+}
+
+export interface InactivitySnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: "reasons" | "unemploymentRate"; readonly code: string; readonly apiUrl: string; readonly updated?: string }[];
+  };
+  readonly quarters: readonly InactivityQuarter[];
+  // Il tasso per trimestre («2026-Q2»), in % delle forze di lavoro da 15 a 74 anni, destagionalizzato.
+  readonly unemployment: Readonly<Record<string, number>>;
+}
+
+export function isInactivitySnapshot(value: unknown): value is InactivitySnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["quarters"])) return false;
+  const rates = recordAt(value, "unemployment");
+  return rates !== undefined && hasNumbers(rates, Object.keys(rates));
 }

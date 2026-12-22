@@ -108,6 +108,12 @@ export interface TimeLineOptions {
   readonly anatomy?: boolean | undefined;
   // Perché un anno è un buco della serie, per il riquadro del confronto (facoltativo).
   readonly missingNote?: ((year: number) => string) | undefined;
+  // L'ultimo anno scritto al centro sotto il suo punto invece che allineato al bordo: su una linea che salta
+  // alla fine, «2023» sembrava stare sotto il 2022 (/regioni, lettura alla cieca del 22 dicembre 2026).
+  readonly centredLastYear?: boolean | undefined;
+  // La cifra del primo anno scritta sulla linea. Si spegne dove la risposta non la cita e cade sulla linea
+  // stessa (/regioni, letta sopra la linea da sette lettori su sette).
+  readonly firstValue?: boolean | undefined;
   // Nella scheda leggera (D38, quando il palco ha i suoi dettagli in ctx.cardDetails): la colonna dei
   // valori nella tabella dei dettagli, con il suo titolo. Senza, valgono formatValue e «Valore».
   readonly tableFormat?: ((value: number) => string) | undefined;
@@ -413,6 +419,8 @@ export function renderEchartsTimeLine(
     breakLabel = t`interruzione di serie`,
     anatomy = false,
     missingNote = null,
+    centredLastYear = false,
+    firstValue = true,
     tableFormat = formatValue,
     valueLabel = t`Valore`,
     annotation = null,
@@ -460,11 +468,13 @@ export function renderEchartsTimeLine(
   // solo su una tela larga almeno --chart-narrow (endNames). Sotto, i nomi vanno nella legenda sopra il
   // grafico (lineKey) e il disegno prende tutta la larghezza.
   const keyNames = [...(seriesName ? [{ name: seriesName, reference: false }] : []), ...(reference?.name ? [{ name: reference.name, reference: true }] : [])];
-  const { inKey: namesInKey, room: endRoom } = endNames(
+  const { inKey: namesInKey, room: nameRoom } = endNames(
     theme,
     keyNames.map(item => item.name),
     container.clientWidth
   );
+  // L'ultimo anno centrato sporge di mezza scritta oltre il punto: la tela gli lascia il posto.
+  const endRoom = Math.max(nameRoom, centredLastYear ? tickTextWidth(theme, String(years.at(-1) ?? "")) / 2 : 0);
   lineKey(container, namesInKey ? keyNames : [], dark);
   // La chiave del confronto nell'URL: quella che la scheda dichiara sul palco
   // (data-chart-state-key), altrimenti l'id del grafico o del suo palco, più la scena.
@@ -665,6 +675,7 @@ export function renderEchartsTimeLine(
   // sotto passerebbe sulla cifra (il «76,6» della home), sempre che sopra non ci sia l'unità dell'asse.
   // Non c'è quando il punto scelto è proprio quello.
   const firstMarker = (): readonly EChartsMarkPointItem[] => {
+    if (!firstValue) return [];
     const index = points.findIndex(item => isFiniteValue(item.value));
     const value = points[index]?.value;
     if (index < 0 || !isFiniteValue(value) || points[index]?.year === selectedYear) return [];
@@ -722,7 +733,7 @@ export function renderEchartsTimeLine(
       axisLine: axisLine(theme, dark),
       axisTick: { show: false },
       // Il primo anno, i decenni, l'ultimo (chart-theme.ts, yearLabels).
-      axisLabel: { ...yearAxisLabel(theme, dark), interval: (index: number): boolean => shownYear(index) }
+      axisLabel: { ...yearAxisLabel(theme, dark, centredLastYear), interval: (index: number): boolean => shownYear(index) }
     },
     // Con serie lontane dallo zero (tassi, quote sul PIL) l'asse si adatta ai dati; per gli importi
     // di bilancio invece lo zero resta il riferimento (zeroBased, nella scala).

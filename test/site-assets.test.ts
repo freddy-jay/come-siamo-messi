@@ -29,7 +29,7 @@ void test("ogni pagina HTML e ogni asset che carica stanno nel manifest di pubbl
   for (const page of await publicFiles(".html")) {
     assert.ok(files.includes(page), `${page} manca in site-assets.json`);
     const html = await readText(`public/${page}`);
-    for (const match of html.matchAll(/(?:href|src)="\/([^"#?]+\.(?:css|js|png|json|xml|txt|svg|ico))(?:\?[^"]*)?"/g)) {
+    for (const match of html.matchAll(/(?:href|src)="\/([^"#?]+\.(?:css|js|png|webp|json|xml|txt|svg|ico))(?:\?[^"]*)?"/g)) {
       const asset = must(match[1], "gruppo href/src dell'asset");
       if (asset.startsWith("_vercel/")) continue;
       assert.ok(files.includes(asset), `${page} carica /${asset}, che manca in site-assets.json`);
@@ -78,12 +78,12 @@ void test("ogni file del manifest esiste ed è escluso dall'ignore di Vercel", a
   }
 });
 
-// Il deploy esegue scripts/build-site.ts: ogni file che quello script importa deve essere
+// Il deploy esegue scripts/build-site.ts e scripts/version-modules.ts: ogni file che quello script importa deve essere
 // caricato insieme a lui, altrimenti la build muore con ERR_MODULE_NOT_FOUND. È successo:
 // scripts/errors.ts non era nell'allowlist e ogni deploy si fermava lì.
 void test("gli script eseguiti dal deploy importano solo file caricati su Vercel", async () => {
   const ignore = (await readText(".vercelignore")).split(/\r?\n/).map(line => line.trim());
-  const uploaded = ["scripts/build-site.ts"];
+  const uploaded = ["scripts/build-site.ts", "scripts/version-modules.ts"];
   for (const entry of uploaded) {
     const seen = new Set<string>();
     const queue = [entry];

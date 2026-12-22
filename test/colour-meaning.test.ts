@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { glob, readFile } from "node:fs/promises";
 import { cssRules, declarations, selectorList } from "../scripts/css-rules.ts";
 
 // Un colore, un significato. La risposta di una scheda è una sola ed è primaria (sui pannelli scuri
@@ -70,4 +70,15 @@ void test("il rosso del negativo scrive un valore sotto zero, mai una variazione
     .filter(({ body }) => declarations(body).some(([property, value]) => property === "color" && value === "var(--negative-ink)"))
     .flatMap(({ selector }) => selectorList(selector));
   assert.deepEqual(writers.sort(), [...NEGATIVE_VALUES].sort(), "--negative-ink colora solo i valori sotto zero elencati qui");
+});
+
+void test("ogni classe tone-* usata nelle pagine e nei moduli ha la sua regola", async () => {
+  const rules = cssRules(await stylesheet());
+  const used = new Set<string>();
+  for await (const file of glob(["public/*.html", "public/en/*.html", "src/site/**/*.ts"], { cwd: root })) {
+    for (const [name] of (await readFile(new URL(file, root), "utf8")).matchAll(/\btone-[a-z0-9-]+/g)) used.add(name);
+  }
+  // Senza regola il gruppo prende il grigio di «tutti gli altri» e due parti diverse sembrano la stessa.
+  assert.ok(used.size > 0);
+  for (const name of used) assert.equal(valuesOf(rules, `.${name}`, "--tone").length, 1, `.${name} non ha una regola in styles.css`);
 });

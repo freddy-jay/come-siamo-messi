@@ -231,8 +231,7 @@
      gruppi, tutti in questo blu, che regge 3:1 sulla scheda in tutti e due i temi (3,27:1 su --card,
      3,03:1 su --surface-soft). Revisione dell'anteprima, 14 dicembre 2026: la scala di prima partiva da
      blue-77 e blue-67, 1,8 e 2,5:1, e i primi gruppi quasi sparivano; nessun blu più chiaro di questo
-     arriva a 3:1, quindi la scala non può avere quattro passi. Lo stesso blu è la seconda tinta di
-     /le-mie-tasse (tone-soft). */
+     arriva a 3:1, quindi la scala non può avere quattro passi. */
   --group-other: var(--it-color-blue-57);
   --aggregate-grey: var(--it-color-gray-32);    /* gray-32: UE-27, area euro e le barre "altri paesi". Su --card
                                    7,81:1, su --paper 7,17:1, su --surface-soft 7,25:1, su
@@ -411,6 +410,8 @@
   --chart-point-focus: 7px;       /* i punti della linea dell'Italia */
   --chart-point-peer: 5px;        /* i punti degli altri paesi */
   --chart-point-aggregate: 9px;   /* la UE-27 nel grafico a punti di /europa: più piccola dell'Italia */
+  --chart-point-scatter: 14px;    /* un paese nel grafico a punti di /risparmio-e-debito: il punto è il dato, senza linea, e si tocca */
+  --chart-point-scatter-marked: 20px; /* lì, l'Italia e il paese scelto */
   --chart-ring: 2px;              /* il filo intorno al punto scelto o segnalato dalla fonte */
   --chart-bar: 22px;
   --chart-bar-compact: 18px;      /* sotto --chart-narrow */
@@ -1388,9 +1389,9 @@ a.term-link { padding-block: 12px; }
   .reading-links a[data-tool]:hover { background: var(--primary-hover); }
   .reading-links a:not([data-tool]):hover, .answer-jump:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
 }
-.thread-step { scroll-margin-top: 24px; }
+.thread-step, .journey-prices { scroll-margin-top: 24px; }
 @media (max-width: 991px) {
-  .thread-step { scroll-margin-top: 86px; }
+  .thread-step, .journey-prices { scroll-margin-top: 86px; }
 }
 @media (min-width: 992px) {
   /* A due colonne Tab segue prima il testo e la fonte, poi il grafico. In una colonna
@@ -1476,6 +1477,9 @@ a.term-link { padding-block: 12px; }
 .gap-row-half:last-child .gap-row-bar { border-radius: 0 var(--radius) var(--radius) 0; }
 .gap-scale { color: var(--muted); font-size: 14px; line-height: 20px; }
 .gap-scale-ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+/* Gli estremi larghi uguale: lo zero sta a metà anche quando «−2» e «+2 €» sono lunghi diversi. */
+.gap-scale-ticks > span:is(:first-child, :last-child) { flex: 1 1 0; }
+.gap-scale-ticks > span:last-child { text-align: right; }
 /* I confronti di quantità su una scala che parte da zero (consegna «Regole dei grafici di
    confronto»): sotto le barre gli estremi della scala, «0» e il limite arrotondato con l'unità. */
 .bar-scale { margin: -12px 0 16px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
@@ -1584,12 +1588,13 @@ a.term-link { padding-block: 12px; }
     line-height: 1.05; font-weight: 700; letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums;
   }
   .reading-notes .home-source { margin-top: 16px; }
+  /* La frase sul telefono sta già sotto la cifra grande: qui sotto sarebbe la seconda volta. */
+  .said-above { display: none; }
   .home-hero .thread-card:has(.reading-links) {
     padding: 0; margin-top: 24px; background: transparent; border: 0; border-radius: 0; overflow: visible;
   }
   .thread-card:has(.reading-links) > .thread-question,
-  .thread-card:has(.reading-links) > .playground-answer,
-  .thread-card .rank-strip-mid { display: none; }
+  .thread-card:has(.reading-links) > .playground-answer { display: none; }
   .thread-card:has(.reading-links) > .card-details { margin-inline: 0; }
   .thread-card:has(.reading-links) > .card-details > :is(summary, .card-details-body) { padding-inline: 0; }
   .home-hero:has([data-tool]) .phone-answer strong { color: var(--ink); }
@@ -1598,7 +1603,6 @@ a.term-link { padding-block: 12px; }
   .reading-links:has([data-tool]) + :is(.flow-more, .card-details) { margin-top: 20px; }
   .thread-card:has(.reading-links) > .card-details > summary { color: var(--muted); font-size: 15px; }
   .thread-card:has(.reading-links) > .flow-more > summary { color: var(--ink); }
-  .thread-card .rank-strip.is-homes { max-width: 390px; margin-inline: auto; }
   .home-hero .thread-card:has(.reading-links) > .chart-panel { margin-top: 0; }
   /* Il nome e la cifra restano interi, anche nelle classifiche con molte righe. */
   .thread-card .scale-bars.is-tight:not(.is-cover) { gap: 7px; }
@@ -2631,7 +2635,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    dal computer, accanto a lui, così il disegno sotto prende tutta la larghezza. */
 .step-intro.has-field > .playground-answer { margin-top: 12px; }
 @media (min-width: 1100px) {
-  .step-intro.has-field > .field-box { grid-column: 1; }
+  .step-intro.has-field > :is(.field-box, .place-search) { grid-column: 1; }
   .step-intro.has-field > .playground-answer { grid-column: 2; grid-row: 1; margin-top: 0; align-self: center; }
 }
 .driver-list { grid-template-columns: minmax(0, 1fr); }
@@ -2706,11 +2710,30 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scale-bar-rest, .scale-bar-gap { background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
 .scale-bar-rest, .scale-bar-gap { flex: none; }
 .scale-bars.is-pair:not(.is-below) .scale-bar-gap { border-left: 3px solid var(--surface-soft); background: var(--primary); box-shadow: none; }
+/* La distanza è la risposta (.is-gap-answer, /regioni): in primario solo il suo pezzo, attaccato alla barra
+   grigia. .is-gap-quiet è la coppia accanto, dove la distanza non è la risposta: il pezzo resta scuro. */
+.scale-bars:is(.is-gap-answer, .is-gap-quiet) .scale-bar.is-answer .scale-bar-fill { background: var(--aggregate-grey); }
+.scale-bars.is-pair:is(.is-gap-answer, .is-gap-quiet):not(.is-below) .scale-bar-gap { border-left: 0; }
+.scale-bars.is-pair.is-gap-quiet:not(.is-below) .scale-bar-gap { background: var(--ink); }
+.scale-bars.is-gap-quiet.is-below .scale-bar-gap { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--ink); }
+/* La barra della risposta tutta intera, dove il taglio si leggeva come un errore (src/site/europe-page-model.ts). */
+.scale-bars.is-joined:not(.is-below) .scale-bar-gap { border-left: 0; box-shadow: -1px 0 var(--primary); }
 .scale-bar-note { margin: 4px 0 0; display: flex; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
 .scale-bar-note:empty { display: none; }
+.scale-bars.has-marks > .scale-bar:not(.is-answer) > .scale-bar-note { color: var(--ink-secondary); font-weight: 600; }
+.scale-bars.is-gap-quiet .scale-bar-note { color: var(--ink); }
+/* Due coppie nella stessa scheda: il titolo della seconda sta staccato dalla prima. */
+.chart-panel > .scale-bars.is-pair + h3 { margin-top: 24px; }
 .scale-bar-note > span { flex: 0 1 auto; }
 .scale-bar-note > b { flex: none; font-weight: 700; white-space: nowrap; }
 .scale-bars.is-share:not(.is-pair) .scale-bar-note { justify-content: flex-end; }
+/* Tre parti di 100 in fila nella stessa barra, con la cifra sotto ognuna (/ricchezza, domanda 5). */
+.scale-bars.has-parts .scale-bar-track { gap: 2px; background: none; }
+.scale-bars.has-parts .scale-bar-fill { flex: 0 1 auto; }
+.scale-bar-parts { margin: 2px 0 0; display: flex; gap: 2px; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.scale-bar-parts > span { flex: 0 1 auto; min-width: 0; }
+.scale-bar-parts > span:first-child { color: var(--primary); font-weight: 700; }
+.parts-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 @media (min-width: 768px) {
   .scale-bar-track { height: 36px; }
   .scale-bars.is-tight .scale-bar-track { height: 26px; }
@@ -2720,15 +2743,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    più basso. Quello della risposta è in primario, con il nome sotto; i due estremi sono scritti sopra.
    L'ordine è il dato: i quadratini sono tutti uguali e non dicono quanto distano i valori. */
 .rank-strip { margin-top: 12px; }
-.rank-strip-ends, .rank-strip-pick { display: flex; margin: 0; font-size: 14px; line-height: 20px; }
+.rank-strip-ends { display: flex; margin: 0; font-size: 14px; line-height: 20px; }
 .rank-strip-ends { justify-content: space-between; gap: 12px; }
-.rank-strip-ends b, .rank-pick-label b { font-variant-numeric: tabular-nums; }
+.rank-strip-ends b { font-variant-numeric: tabular-nums; }
 .rank-strip-cells { display: flex; gap: 2px; margin: 6px 0; padding: 0; list-style: none; }
 .rank-cell { flex: 1 1 0; aspect-ratio: 1; background: var(--tone, var(--aggregate-grey)); }
 .rank-cell.is-answer { background: var(--tone, var(--primary)); }
-.rank-strip-pick > span:first-child { flex: none; }
-.rank-strip-pick.is-end { flex-direction: row-reverse; }
-.rank-pick-label { color: var(--primary); font-weight: 700; white-space: nowrap; }
 /* Le colonne in ordine (.rank-strip.is-columns): la fila diventa una colonna per voce, alta quanto il suo
    valore su una scala che parte da zero (altezze da src/site/rank-columns.ts), così si vedono il posto e
    le distanze. I due capi e la voce scelta hanno nome e cifra, la linea tratteggiata è il riferimento
@@ -2743,10 +2763,61 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-strip.is-signed .rank-strip-cells.is-down { align-items: flex-start; }
 .rank-strip.is-signed .rank-columns.has-years { margin-bottom: 26px; }
 .rank-strip.is-signed .rank-strip-cells.is-years { position: absolute; top: 100%; right: 0; left: 0; height: 16px; margin-top: 4px; align-items: flex-start; color: var(--ink-secondary); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+/* La cifra sulla colonna (gapColumnsMarkup con «label»): la più alta sta sopra il riquadro, che le lascia il posto. */
+.rank-columns:has(.rank-cell > b) { margin-top: 24px; }
+.rank-cell:has(> b) { position: relative; overflow: visible; }
+.rank-cell > b { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; padding-bottom: 2px; color: var(--ink); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Sul telefono, agli estremi, la cifra parte dal bordo della sua colonna: non finisce su quella accanto. */
+@media (max-width: 767px) { .rank-cell:is(:first-child, :last-child) > b { left: 0; translate: none; } }
 .rank-year { position: relative; flex: 1 1 0; min-width: 0; }
 .rank-year > span { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; }
 .rank-year.is-first > span { left: 0; translate: none; }
 .rank-year.is-last > span { right: 0; left: auto; translate: none; }
+/* La classifica dei comuni (.rank-bars.is-places, /comuni): nomi lunghi con la sigla e, sotto, i
+   residenti; cifre fino ai miliardi. Una riga vuota (.is-gap) separa i primi dieci dal comune scelto. */
+.rank-bars.is-places { --rank-name: 8rem; --rank-value: 5.25rem; }
+.rank-bars.is-places .rank-bar { min-height: 40px; }
+.rank-bars.is-places .rank-bar-name small { display: block; color: var(--ink-secondary); font-size: 12px; font-weight: 400; }
+.rank-bar.is-gap { min-height: 16px; color: var(--ink-secondary); }
+@media (min-width: 768px) {
+  .rank-bars.is-places { --rank-name: 13rem; }
+}
+/* Il disegno della sesta domanda di /comuni arriva con l'elenco dei comuni: tiene il suo posto. */
+.comuni-rank[aria-busy="true"] { min-height: 520px; }
+/* L'istogramma dei comuni (.comuni-histogram, /comuni domanda 3): quanti comuni in ogni fascia, dalla più
+   bassa alla più alta; la fascia del comune scelto in primo piano, le altre in un tono solo. Sopra, il
+   nome del comune con la punta verso la sua colonna; sotto, le soglie e chi ha pagato meno o di più. */
+.comuni-histogram { margin-bottom: 28px; }
+.comuni-histogram-most { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; color: var(--ink-secondary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
+.comuni-histogram-mark { position: absolute; left: 50%; translate: -50% 0; padding-bottom: 10px; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; white-space: nowrap; }
+.comuni-histogram-mark::after { content: ""; position: absolute; bottom: 0; left: 50%; translate: -50% 0; border-top: 8px solid var(--primary); border-right: 6px solid transparent; border-left: 6px solid transparent; }
+.comuni-histogram-mark.is-start { left: 0; translate: none; }
+.comuni-histogram-mark.is-start::after { left: 0; translate: none; }
+.comuni-histogram-mark.is-end { right: 0; left: auto; translate: none; }
+.comuni-histogram-mark.is-end::after { right: 0; left: auto; translate: none; }
+.comuni-histogram-columns { height: clamp(150px, 26vw, 240px); margin: 32px 0 0; padding: 0; display: flex; align-items: flex-end; gap: 2px; list-style: none; border-bottom: 1px solid var(--axis-line); }
+.comuni-histogram-columns.is-raised { margin-top: 56px; }
+.comuni-histogram-columns > li { height: 100%; flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; }
+.comuni-histogram-columns > li > i { width: 100%; display: block; border-radius: 3px 3px 0 0; background: var(--axis-line); }
+.comuni-histogram-columns > li.is-answer > i { background: var(--primary); }
+.comuni-histogram-columns > li > span { position: absolute; top: calc(100% + 6px); left: 0; color: var(--ink-secondary); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 16px; white-space: nowrap; }
+.comuni-histogram-columns > li:last-child > span { right: 0; left: auto; }
+.comuni-histogram-unit { margin: 30px 0 0; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
+.comuni-histogram-split { margin: 14px 0 0; display: flex; justify-content: space-between; gap: 16px; font-size: 14px; line-height: 20px; }
+.comuni-histogram-split > span:last-child { text-align: right; }
+.comuni-histogram-split b { font-variant-numeric: tabular-nums; }
+/* Un campo di testo dentro la scatola con l'etichetta (.field-box): la ricerca di /comuni. */
+.field-box input { width: 100%; min-width: 0; min-height: 32px; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: 16px; font-weight: 700; }
+.field-box input::placeholder { color: var(--muted); font-weight: 400; }
+.field-box input:disabled { color: var(--muted); }
+.field-status { color: var(--ink-secondary); font-size: 13px; font-weight: 600; }
+.field-status:empty { display: none; }
+/* La ricerca di un comune con i suoi suggerimenti (.place-search, src/site/place-search.ts): la lista copre
+   quello che sta sotto il campo, senza spostarlo. */
+.place-search { position: relative; min-width: 0; }
+.place-search-list { position: absolute; z-index: 3; top: calc(100% + 4px); right: 0; left: 0; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--elevation-medium); }
+.place-search-list > [role="option"] { min-height: 44px; padding: 8px; display: flex; align-items: center; border-radius: var(--radius); color: var(--ink); font-size: 16px; line-height: 20px; cursor: pointer; }
+.place-search-list > [role="option"]:is(:hover, [aria-selected="true"]) { background: var(--track-fill); }
 .gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
 /* Quando sotto il nome c'è che cosa contiene la voce (/europa), la spiegazione ha la sua riga. */
 .gap-rows.has-gloss .gap-row-name small { display: block; margin-left: 0; }
@@ -2763,34 +2834,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .unit-key-item { display: block; }
 .unit-row.is-empty { display: none; }
 
-/* Strisce nel tempo (/crescita, il ritorno al 2008): una striscia per serie dal primo all'ultimo
-   trimestre, piena fino al trimestre che la pagina nomina sotto. La larghezza del tratto pieno e il
-   posto della data vengono dai dati (data-lead-width, data-lead-class). Il colore dice la stessa cosa
-   in tutte le strisce, come i quadratini aggiunti della prima domanda. */
-.time-strips { margin: 12px 0 0; padding: 0; display: grid; gap: 12px; list-style: none; }
-.time-strip { display: grid; gap: 4px; font-size: 14px; line-height: 20px; }
-.time-strip-head { display: flex; gap: 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
-.time-strip-track { height: var(--chart-list-bar); display: flex; overflow: hidden; background: var(--track-fill); }
-.time-fill { flex: none; display: block; background: var(--primary); }
-.time-strip-mark { display: flex; }
-.time-strip-mark > span:first-child { flex: none; }
-.time-strip-mark.is-end { flex-direction: row-reverse; }
-.time-strip-mark.is-empty { display: none; }
-.time-strip-label { padding-left: 6px; border-left: 1px solid var(--axis-line); color: var(--ink-secondary); white-space: nowrap; }
-.time-strip-mark.is-end .time-strip-label { padding: 0 6px 0 0; border-left: 0; border-right: 1px solid var(--axis-line); }
-.time-strip.is-answer .time-strip-label { color: var(--primary); font-weight: 700; }
-.time-scale { display: flex; border-top: 1px solid var(--axis-line); color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
-.time-tick { flex: none; padding: 4px 0 0 4px; border-left: 1px solid var(--axis-line); }
-.time-tick.is-last { flex: 1; display: flex; justify-content: space-between; }
-.time-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--primary); }
-/* La fila corta (/crescita, i dodici periodi di governo): gli stessi quadratini della fila dei paesi,
-   ma pochi, quindi non larghi quanto la scheda; i due estremi hanno il nome e sotto gli anni; la legenda
-   mostra i due colori. Un periodo senza dato non è né grigio né blu: resta un contorno. */
+/* La fila corta (/ricchezza): pochi quadratini, quindi non larghi quanto la scheda; i due estremi hanno il
+   nome e sotto gli anni. */
 .rank-strip.is-short .rank-strip-ends small { display: block; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
 .rank-strip:is(.is-short, .is-signed) .rank-strip-ends > span:last-child { text-align: right; }
-.rank-strip.is-short .rank-pick-label { color: var(--ink); }
-.rank-strip.is-short .rank-pick-label small { font-size: 12px; font-weight: 400; }
-.rank-strip-pick.is-empty { display: none; }
 /* La regola della larghezza, una per tutti i disegni (14 dicembre 2026). Dal computer il disegno sta
    sotto la risposta e prende tutta la larghezza della scheda; sul telefono e sul tablet anche. Nessun
    disegno ha una larghezza massima sua e nessuna pagina la cambia per id: dove un disegno allargato
@@ -2798,10 +2845,20 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    accanto alla risposta lasciava vuota una delle due colonne (SITO-73). La verifica visiva fallisce
    quando un disegno lascia vuoto più del 30% del suo posto su una scheda larga (drawingFill in
    scripts/card-checks.ts, SITO-95). */
-.rank-strip.is-short .rank-cell.is-pick { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--surface-soft), 0 0 0 4px var(--ink); }
 .rank-cell.is-missing { box-sizing: border-box; border: 1px dashed var(--axis-line); background: none; }
 .rank-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--tone, var(--aggregate-grey)); }
 .rank-swatch.is-answer { background: var(--tone, var(--primary)); }
+/* Una riga per periodo di governo (/crescita): il quadratino della legenda, il nome con gli anni e le due
+   crescite in colonna. Nessuna lunghezza: i periodi durano diversamente. */
+.period-rows { margin: 0; padding: 0; list-style: none; }
+.period-row { margin: 0; padding: 6px 0; display: grid; grid-template-columns: minmax(0, 1fr) 3.75rem 3.75rem; gap: 8px; align-items: baseline; border-top: 1px solid var(--line); font-size: 14px; line-height: 20px; }
+.period-row.is-head { margin-top: 8px; border-top: 0; color: var(--ink-secondary); }
+.period-row .rank-swatch { margin-right: 8px; }
+.period-row.is-answer .rank-swatch { background: var(--primary); }
+.period-row.is-missing .rank-swatch { border: 1px dashed var(--axis-line); background: none; }
+.period-name small { color: var(--ink-secondary); font-size: 12px; white-space: nowrap; }
+.period-figure { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.period-figure.is-italy { font-weight: 700; }
 
 /* D · La classifica con i nomi (.rank-bars, src/site/rank-bars.ts): /europa, /pressione-fiscale,
    /crescita e /regioni. Una riga per voce: il nome, una barra sulla scala comune, la cifra. La domanda
@@ -2812,11 +2869,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bars { --rank-name: 5.75rem; --rank-value: 3rem; --rank-gap: 8px; margin: 12px 0 0; }
 .rank-bars-body { position: relative; }
 .rank-bars:is(.is-signed, .has-wide-values) { --rank-value: 3.75rem; }
+.rank-bars.has-amounts { --rank-value: 4.5rem; }
 .rank-bars-list { margin: 0; padding: 0; list-style: none; display: grid; }
 .rank-bars.has-reference { --rank-label-height: 20px; }
 .rank-bars.has-reference .rank-bars-list { padding-top: var(--rank-label-height); }
 .rank-bar, .rank-bars-sides { display: grid; grid-template-columns: var(--rank-name) minmax(0, 1fr) var(--rank-value); align-items: center; gap: var(--rank-gap); font-size: 13px; line-height: 16px; }
-.rank-bar { min-height: 22px; }
+.rank-bar { min-height: 22px; padding-block: 3px; }
 .rank-bar-name { min-width: 0; overflow-wrap: anywhere; }
 .rank-bar-value { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-bar-track { display: flex; height: 12px; }
@@ -2825,6 +2883,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bar.is-negative .rank-bar-fill { border-radius: var(--radius) 0 0 var(--radius); }
 .rank-bar.is-answer :is(.rank-bar-name, .rank-bar-value) { color: var(--primary); font-weight: 700; }
 .rank-bar.is-answer .rank-bar-fill { background: var(--primary); }
+.rank-bar.is-picked :is(.rank-bar-name, .rank-bar-value) { font-weight: 700; }
+.rank-bar.is-picked .rank-bar-fill { background: var(--selected); }
 .rank-bars-guide { position: absolute; top: 0; bottom: 0; left: calc(var(--rank-name) + var(--rank-gap)); right: calc(var(--rank-value) + var(--rank-gap)); pointer-events: none; }
 .rank-bars-guide > span { position: absolute; top: 0; bottom: 0; left: 0; display: block; border-right: 2px dashed var(--ink); }
 .rank-bars-guide > span.is-zero { top: var(--rank-label-height, 0); border-right: 2px solid var(--zero-line); }
@@ -2836,7 +2896,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bars-sides > span > span + span { flex: 1 1 auto; padding-left: 6px; white-space: nowrap; }
 @media (min-width: 768px) {
   .rank-bars { --rank-name: 9rem; }
+  .rank-bars.has-long-names { --rank-name: 13rem; }
   .rank-bar, .rank-bars-sides { font-size: 14px; line-height: 18px; }
+  .rank-bar { padding-block: 2px; }
   .rank-bars-sides { font-size: 12px; }
   .rank-bar { min-height: 24px; }
 }
@@ -2863,7 +2925,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .gap-rows.has-zero-line.has-gloss { --gap-figure: 4.75rem; }
 .gap-rows.has-zero-line .gap-row { position: relative; }
 .gap-rows.has-zero-line .gap-row::before { content: ""; position: absolute; z-index: 1; top: -4px; bottom: -4px; left: calc((100% - var(--gap-figure) - 12px) / 2 - 1px); border-left: 2px solid var(--zero-line); pointer-events: none; }
-.gap-rows.has-zero-line .gap-row-name > * { position: relative; z-index: 2; width: fit-content; background: var(--surface-soft); }
+.gap-rows.has-zero-line .gap-row-name > * { position: relative; z-index: 2; width: fit-content; background: var(--card); }
 .gap-rows.has-zero-line .gap-row-half:first-child { border-right: 0; }
 .gap-sides { display: grid; grid-template-columns: minmax(0, 1fr) var(--gap-figure); gap: 12px; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
 .gap-sides > span { display: grid; grid-template-columns: 1fr 1fr; }
@@ -2966,10 +3028,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Cinque pile in ordine (/disuguaglianza, dal gruppo più ricco al più povero): su una riga anche sul
    telefono, così la scala si vede; cifre e nomi più piccoli per starci. */
 .coin-stacks.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; }
+/* Una sesta e una settima pila (/comuni, i prestiti e gli incassi non ancora classificati), solo per chi ne ha:
+   altrimenti .is-absent. Sei stanno su una riga; sette, sul telefono, vanno su due righe da quattro. */
+.coin-stacks.is-six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.coin-stacks.is-seven { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.coin-stack.is-absent { display: none; }
 .coin-stacks.is-five > .coin-stack:not(.is-answer) { --coin-fill: var(--tone, var(--group-other)); }
 @media (max-width: 767px) {
   .coin-stacks.is-five .coin-count { font-size: 14px; }
   .coin-stacks:is(.is-four, .is-five) .coin-name { font-size: 12px; line-height: 16px; }
+  .coin-stacks.is-five .coin-name { hyphens: auto; }
+  .coin-stacks.is-six > :last-child > .coin-name { margin-inline: -5px; }
 }
 /* Chi sta sotto la pila (.has-who): fra la pila e il nome le persone o le famiglie del gruppo, una figura
    per ciascuna, sopra una linea che fa da terra: venti persone in quattro righe da cinque, le famiglie
@@ -2984,8 +3053,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    dell'Italia, fra le due griglie. */
 .unit-gap { color: var(--ink-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 /* Gruppo F (/ricchezza): la fila delle 100 famiglie fatta di case, una per famiglia, dieci per
-   quadratino (due per riga, cinque righe), la stessa casa che sta sotto le pile della terza domanda.
-   Sotto la fila, la mediana sul confine fra le due metà e, dopo la ricerca, i tratti con le famiglie che
+   quadratino (due per riga, cinque righe), la stessa casa che sta sotto le pile della seconda domanda.
+   Sotto la fila, le due metà con la mediana e, dopo la ricerca, i tratti con le famiglie che
    hanno meno, quelle dell'intervallo e quelle che hanno di più. */
 .rank-strip.is-homes .rank-strip-cells { gap: 4px; }
 .rank-strip.is-homes .rank-cell { aspect-ratio: 2 / 5; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E") 0 0 / 50% 20% repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E") 0 0 / 50% 20% repeat; }
@@ -2994,16 +3063,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media (min-width: 1100px) {
   .question-thread .rank-strip.is-homes .rank-cell { aspect-ratio: 5 / 2; -webkit-mask-size: 20% 50%; mask-size: 20% 50%; }
 }
-/* Sul telefono dieci colonne di dieci famiglie. Il varco centrale e la tacca
-   separano le due metà anche per chi non distingue i colori. */
-@media (max-width: 520px) {
-  .thread-card .rank-strip.is-homes .rank-strip-cells { gap: 0; }
-  .thread-card .rank-strip.is-homes .rank-cell { aspect-ratio: 1 / 6; -webkit-mask-size: 100% 10%; mask-size: 100% 10%; }
-  .thread-card .rank-strip.is-homes .rank-cell:nth-child(6) { margin-left: 12px; }
-}
-.rank-strip-mid { position: relative; margin: 0; padding-top: 12px; color: var(--primary); text-align: center; font-size: 24px; font-weight: 700; line-height: 30px; font-variant-numeric: tabular-nums; }
-.rank-strip-mid > span { display: block; color: var(--muted); font: 600 14px/1.4 var(--font-sans); }
-.rank-strip-mid::before { content: ""; position: absolute; top: -8px; left: 50%; width: 2px; height: 14px; translate: -1px 0; background: var(--ink); }
 .rank-strip-split { margin: 0; display: grid; column-gap: 4px; font-size: 12px; line-height: 16px; text-align: center; }
 .rank-strip-split[hidden] { display: none; }
 .rank-split { min-width: 0; padding-top: 4px; border-top: 2px solid var(--line-strong); color: var(--ink-secondary); overflow-wrap: anywhere; }
@@ -3011,7 +3070,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-split.is-band { border-top-color: var(--primary); color: var(--primary); font-weight: 700; }
 .rank-split.is-band > b { color: var(--primary); }
 @media (min-width: 768px) {
-  .coin-stacks, .coin-stacks.is-four, .coin-stacks.is-five { --coin: 5px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .coin-stacks, .coin-stacks.is-four, .coin-stacks.is-five, .coin-stacks.is-six, .coin-stacks.is-seven { --coin: 5px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
   .coin-stacks.has-who { grid-template-rows: auto auto auto auto; }
   .coin-name { font-size: 14px; line-height: 20px; }
   .coin-who { --who: 16px; }
@@ -3083,9 +3142,14 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .journey-groups { margin: 12px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6px; }
 .journey-groups > p { margin: 0; padding-bottom: 6px; border-bottom: 3px solid var(--tone, var(--line-strong)); text-align: center; font-size: 14px; line-height: 20px; }
 .journey-groups > p > b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.journey-groups small { display: block; color: var(--muted); font-size: 13px; line-height: 18px; }
+/* Le due somme sono la risposta della domanda: in primario, come in testa alla scheda. */
+.journey-groups > .is-answer > b { color: var(--primary); }
 .journey-groups + .coin-stacks { margin-top: 4px; }
-/* La nuova base della quarta domanda apre la scheda, prima della risposta: da qui i 100 euro sono spesi in negozio. */
-.journey-new-base { margin-bottom: 8px; }
+/* Le tasse dentro i prezzi, nei dettagli della domanda sugli altri euro (#prezzi). */
+.journey-prices { padding-top: 16px; border-top: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.journey-prices > :is(h3, p, ol) { margin: 0; }
+.journey-prices > p:empty { display: none; }
 /* I nomi delle pile vanno a capo con il trattino della lingua della pagina, mai a metà parola senza. */
 .journey-piles .coin-name { overflow-wrap: normal; hyphens: auto; }
 @media (min-width: 768px) {
@@ -3113,12 +3177,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    Le linee di riferimento sulle due barre (.scale-bars.has-marks): la barra dell'Italia resta piena fino
    in fondo, senza il taglio bianco che sembrava separare due prestatori, e dove finisce la barra dell'UE
    la attraversa una linea tratteggiata che scende fino alla frase della distanza («55,2 € in più
-   dell'UE»). Una seconda linea, piena e a due toni perché si veda sul pieno e sul vuoto, segna 100 su
-   tutte e due le barre e sulla scala: lì il debito è pari a un anno di PIL. Le posizioni sono larghezze
-   (data-lead-width), come le barre. */
+   dell'UE»). Su /debito-pubblico 100 è una tacca della scala: lì il debito è pari a un anno di PIL. Le
+   posizioni sono larghezze (data-lead-width), come le barre. */
 .scale-bars.has-marks:not(.is-below) .scale-bar-gap { border-left: 0; background: linear-gradient(var(--card) 60%, transparent 0) 0 0 / 2px 6px repeat-y, var(--primary); }
 .scale-bars.has-marks:not(.is-below) .scale-bar-note > b { padding: 2px 0 0 6px; border-left: 2px dashed var(--primary); }
-.scale-bar-mark { position: absolute; top: 0; bottom: 0; left: 0; border-right: 2px solid var(--card); box-shadow: 2px 0 0 var(--ink); pointer-events: none; }
+.scale-bars.is-note-before .scale-bar-note > span { flex: none; }
+.scale-bars.is-note-before.has-marks .scale-bar-note > b { padding: 2px 6px 0 0; border-right: 2px dashed var(--primary); border-left: 0; transform: translateX(calc(-100% + 2px)); }
 .chart-scale .bar-scale.has-mark { position: relative; }
 .chart-scale .bar-scale.has-mark > .bar-scale-mark:not(:first-child) { position: absolute; top: 8px; left: 0; text-align: right; }
 .chart-scale .bar-scale.has-mark > .bar-scale-mark > b { display: inline-block; transform: translateX(50%); color: var(--ink); font-weight: 700; }
@@ -3172,10 +3236,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .crowd-bracket.is-below > b { padding: 6px 0 0; }
 .crowd-bracket.is-below > b::after { top: 0; bottom: auto; border: 2px solid var(--tone, var(--primary)); border-top: 0; }
 .crowd-bracket.is-start > b { justify-content: flex-start; }
-/* La metà: una linea dritta a metà della griglia, con il suo nome sopra. */
-.crowd-half { position: relative; }
-.crowd-half::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: calc(50% - 1px); border-left: 2px dashed var(--ink); }
-.crowd-half-label { width: max-content; margin: 0 0 6px; position: relative; left: 50%; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; transform: translateX(-50%); }
 /* La chiave: un segno per gruppo, uguale al suo tratto nella griglia, la cifra esatta e il nome. */
 .crowd-key { max-width: 560px; margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; line-height: 20px; }
 .crowd-key > li { min-width: 0; display: grid; grid-template-columns: 14px 3.2em minmax(0, 1fr); align-items: baseline; column-gap: 6px; }
@@ -3217,17 +3277,118 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-bar-gap b { color: var(--ink-secondary); font-weight: 600; }
 /* Variante con il nome del riferimento nella riga del titolo (/risparmio-e-debito): la linea resta sulla barra. */
 .ref-bars.is-inline-ref .ref-bar-line { top: -4px; }
+.ref-bars.is-inline-ref .ref-bar-head { margin-bottom: 6px; }
+/* /italia-in-numeri: sei misure, una riga ciascuna, con la linea dell’UE allo stesso punto. Il nome della
+   misura porta alla sua pagina (alto 44px, si tocca col pollice); sotto la barra, periodo e fonte. */
+.ref-bars.is-overview { gap: 24px; }
+.ref-bars.is-overview .ref-bar-name { min-height: 44px; display: inline-flex; align-items: center; }
+.ref-bar-meta { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+/* Le colonne in fila da zero (.column-chart, src/site/column-chart.ts): una o due per gruppo, la scritta
+   sotto, la cifra sopra. */
+.column-chart { position: relative; height: 208px; margin: 32px 0 0; padding: 0; display: flex; gap: 2px; list-style: none; }
+.column-chart > li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.column-bars { position: relative; flex: 1; display: flex; align-items: flex-end; gap: 2px; border-bottom: 2px solid var(--zero-line); }
+.column-bar { position: relative; flex: 1 1 0; background: var(--aggregate-grey); border-radius: var(--radius) var(--radius) 0 0; }
+.column-bar.is-answer { background: var(--primary); }
+.column-bar b { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.column-chart small { position: relative; height: 24px; padding-top: 4px; display: flex; justify-content: center; color: var(--ink-secondary); font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.column-chart.is-pairs { gap: 16px; }
+.column-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.column-key > span { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; }
+.column-key i { width: 12px; height: 12px; background: var(--aggregate-grey); }
+.column-key .is-answer i { background: var(--primary); }
+/* Due linee dallo stesso zero (.line-pair, src/site/line-pair.ts): a sinistra il posto per la
+   scala, a destra per nome e cifra. */
+.line-pair { position: relative; height: 240px; margin: 36px 80px 28px 48px; }
+.line-pair svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.line-pair path { fill: none; stroke: var(--aggregate-grey); stroke-width: 3px; stroke-linejoin: round; }
+.line-pair .is-answer { stroke: var(--primary); }
+.line-pair .is-zero { stroke: var(--zero-line); stroke-width: 2px; }
+.line-pair .is-grid { stroke: var(--line); stroke-width: 1px; }
+.line-pair em { position: absolute; margin-right: 10px; translate: 0 -100%; color: var(--ink); font-size: 14px; font-style: normal; line-height: 20px; white-space: nowrap; }
+.line-pair .is-level { stroke: var(--ink); stroke-width: 2px; stroke-dasharray: 4 4; }
+.line-pair i { position: absolute; width: 10px; height: 10px; margin: -5px; border: 2px solid var(--card); border-radius: var(--radius-round); background: var(--ink); }
+.line-pair-scale { position: absolute; right: 100%; margin-right: 8px; translate: 0 -50%; color: var(--ink-secondary); font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.line-pair-note { position: absolute; margin-top: -8px; translate: -50% -100%; font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.line-pair-note.is-under { margin-top: 0; translate: -50% 0; }
+.line-pair-end { position: absolute; left: 100%; margin-left: 8px; translate: 0 -50%; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.line-pair-end.is-answer { color: var(--primary); }
+.line-pair-end span { display: block; font-variant-numeric: tabular-nums; }
+.line-pair small { position: absolute; top: 100%; margin-top: 6px; translate: -50% 0; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
+.line-pair small:last-of-type { translate: -20% 0; }
+/* /mappa-italia: il rilievo degli abitanti (src/site/population-relief.ts). L'immagine della prima vista e
+   il canvas stanno uno sull'altra nello stesso riquadro quadrato: all'arrivo dei dati si scambiano senza
+   salti. I nomi delle città poggiano sulla cima della colonna più alta; il dito che scorre in verticale
+   muove la pagina, in orizzontale gira la carta. */
+.relief { position: relative; container-type: inline-size; aspect-ratio: 1; }
+.relief-image, .relief-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.relief-canvas { visibility: hidden; touch-action: pan-y; cursor: grab; }
+.relief-canvas:active { cursor: grabbing; }
+.relief-image.is-dark { display: none; }
+:root[data-theme="dark"] .relief-image.is-dark { display: block; }
+:root[data-theme="dark"] .relief-image.is-light { display: none; }
+.relief[data-relief="ready"] .relief-canvas { visibility: visible; }
+.relief[data-relief="ready"] .relief-image { visibility: hidden; }
+/* La carta piatta della terza domanda: un puntino per chilometro quadrato, alta e stretta come l'Italia. Su
+   schermo largo il riquadro è quadrato e la carta sta al centro. */
+.relief.is-flat { margin-top: 12px; aspect-ratio: 994 / 1280; }
+.relief.is-flat .relief-image { object-fit: contain; }
+@media (min-width: 768px) {
+  .relief.is-flat { aspect-ratio: 5 / 4; }
+}
+.relief-names { position: absolute; inset: 0; pointer-events: none; }
+.relief-names span {
+  position: absolute; color: var(--ink);
+  text-shadow: 0 0 2px var(--card), 0 0 2px var(--card), 0 0 3px var(--card), 0 0 4px var(--card), 0 0 6px var(--card);
+  font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; transform: translate(-50%, -100%);
+}
+.relief-names span::after { content: ""; position: absolute; top: 100%; left: 50%; height: var(--stem); border-left: 1px dotted var(--ink); }
+/* /italiani-nel-mondo: lo stesso rilievo con un blocco per paese (src/site/world-relief.ts). Nome e
+   cifra stanno sulla cima del paese o accanto, con un filo. */
+.relief-key + .unit-key { margin-top: 8px; }
+.world-views { width: fit-content; margin: 16px 0; }
+.relief.is-world { aspect-ratio: 4 / 3; }
+.relief.is-world .relief-names span { padding: 0 4px; border-radius: 4px; background: var(--card); text-shadow: none; line-height: 15px; text-align: center; transform: translate(-50%, -50%); }
+.relief.is-world .relief-names span::after { content: none; }
+.relief.is-world .relief-names small { display: block; font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.relief-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.relief-lines line { stroke: var(--ink); stroke-width: 1px; }
+.relief-lines circle { fill: var(--ink); stroke: var(--card); stroke-width: 1px; }
+.chart-panel:has(> .relief) { container-type: inline-size; }
+.relief-key { margin: 0; display: flex; align-items: flex-end; gap: 8px; color: var(--ink-secondary); font-size: 14px; line-height: 1.3; }
+.relief-key-bar { flex: none; width: 6px; background: var(--primary); }
+.relief-readout { min-height: 1.4em; margin: 12px 0 0; font-weight: 600; line-height: 1.4; }
+.relief-turn { min-height: 44px; margin: 8px 0; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; }
+.relief-ask { margin: 16px 0 0; font-size: 16px; font-weight: 600; }
+.relief-ask + .relief-views { margin-top: 8px; }
+.relief-ask + .relief-turn { margin-top: 0; font-weight: 400; }
+.relief-turn span { flex: none; }
+.relief-turn input { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--primary); cursor: pointer; }
+.relief-finding { margin: 16px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.relief-turn[hidden], .relief-ask:has(+ [hidden]) { display: none; }
+.relief-turns { min-height: 44px; margin: 8px 0; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.relief-turns span { margin-right: 4px; }
+.relief-turns button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-round); background: var(--card); color: var(--ink); cursor: pointer; }
+.relief-turns button:disabled { opacity: .5; cursor: default; }
+.relief-turns svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.relief-turns [data-relief-turn="right"] svg { transform: scaleX(-1); }
+.relief-views { width: fit-content; max-width: 100%; margin-bottom: 24px; }
+.relief[aria-busy="true"] { opacity: .5; }
+@media (max-width: 767px) {
+  .relief-views { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+  .home-hero.is-wide-drawing { grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); }
+  /* Con il canvas dentro la scheda Chromium 158 ignora reading-flow: l'ordine va detto alla scheda. */
+  .home-hero.is-wide-drawing .thread-card { reading-order: 1; }
+}
 /* La legenda delle due misure di .ref-bars, scritta una volta sopra le righe (/risparmio-e-debito):
    il pieno è il primo paese, la linea tratteggiata il riferimento. */
 .ref-key { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .ref-key-fill { width: 16px; height: 12px; background: var(--primary); }
 .ref-key-line { width: 0; height: 16px; margin-left: 8px; border-right: 2px dashed var(--ink); }
 /* Un menu dentro il pannello del disegno, dopo la risposta (il paese accanto all'Italia). */
-.chart-panel > .field-box { margin: 16px 0 0; max-width: 360px; }
-/* Le caselle uguali, una per anno (.rank-strip.is-tiles): contano gli anni, non la loro misura, quindi
-   bastano due file basse; la scritta di ogni lato sta accanto alla sua fila. */
-.rank-strip.is-tiles .rank-columns { height: 96px; }
-.rank-strip.is-tiles .rank-strip-ends b { font-weight: 700; }
+.chart-panel > :is(.field-box, .place-search) { margin: 16px 0 0; max-width: 360px; }
 /* Una tabella dei dettagli con la prima colonna ferma quando scorre di lato (l'anno, il paese). */
 .card-table.has-sticky-first th[scope="row"] { position: sticky; left: 0; background: var(--card); }
 .card-table.has-sticky-first thead th:first-child { left: 0; z-index: 2; }
@@ -3262,19 +3423,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .crowd-run.is-empty { background: transparent; }
 .crowd-key.is-inline { margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .crowd-key.is-inline > li { display: flex; align-items: center; gap: 6px; }
-/* Gruppo C: una barra di 100 divisa in due (.split-bars; /redditi, «Come cambia il reddito dichiarato con
-   l'età?»): da sinistra la parte fino alla soglia, in primario come nella prima domanda, da destra quella
+/* Gruppo C: una barra di 100 divisa in due (.split-bars; /redditi, «E come cambia il reddito con l'età?»): da sinistra la parte fino alla soglia, in primario come nella prima domanda, da destra quella
    oltre, nel grigio degli aggregati: sono le quattro fasce più alte insieme, e nessuna di loro ha il grigio
-   nella prima domanda; fra le due resta vuoto solo quello che il MEF non pubblica. Una linea tratteggiata
-   segna la metà su ogni barra. */
+   nella prima domanda; fra le due resta vuoto solo quello che il MEF non pubblica. */
 .split-bars { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .split-bar { min-width: 0; }
 .split-bar-head { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 20px; }
 .split-bar-name { font-weight: 700; }
 .split-bar-value { font-variant-numeric: tabular-nums; }
 .split-bar.is-answer .split-bar-value { color: var(--primary); font-weight: 700; }
-.split-bar-track { position: relative; height: 20px; display: flex; justify-content: space-between; background: var(--track-fill); }
-.split-bar-track::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: calc(50% - 1px); border-left: 2px dashed var(--ink); }
+.split-bar-track { height: 20px; display: flex; justify-content: space-between; background: var(--track-fill); }
 .split-bar-fill { flex: none; background: var(--primary); }
 .split-bar-rest { flex: none; background: var(--aggregate-grey); }
 .split-bars + .dot-strip-scale { margin-top: 8px; }
@@ -3284,9 +3442,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    della scheda sotto una chiave corta (14 dicembre 2026, «può riempire di più la pagina»). */
 @media (min-width: 1100px) {
   .crowd-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 56px; align-items: center; }
-  .crowd-layout > :is(.crowd-figure, .crowd-pair) { grid-row: span 2; }
-  .crowd-layout > .crowd-key { margin-top: 0; align-self: end; font-size: 16px; line-height: 24px; }
-  .crowd-layout > .crowd-note { align-self: start; }
+  .crowd-layout > .crowd-key { margin-top: 0; font-size: 16px; line-height: 24px; }
 }
 
 /* Due griglie una sotto l'altra (/le-mie-tasse, «Da chi viene l'IRPEF?»): stessa larghezza, stesse
@@ -3338,6 +3494,11 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .receipt.has-amounts .receipt-line > b { grid-row: 1; grid-column: 2; justify-self: end; }
 .receipt.has-amounts .receipt-bar { grid-column: 1 / -1; grid-row: 3; }
 .receipt-amount { grid-column: 2; grid-row: 2; justify-self: end; align-self: start; color: var(--muted); font: 400 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Lo scontrino di /comuni: sotto la cifra di ogni riga la mediana dei comuni della stessa grandezza, e
+   sulla barra un segno alla sua altezza; il binario vuoto dice che la scala è una sola. Il segno è a due toni perché si veda sul pieno e sul vuoto. */
+.receipt-key { margin: -2px 0 6px; color: var(--ink-secondary); font-size: 13px; line-height: 18px; }
+.receipt.has-peers .receipt-line:not(.is-rest)::before { content: ""; grid-column: 1 / -1; grid-row: 3; height: 6px; margin-top: 4px; border-radius: 0 3px 3px 0; background: var(--track-fill); }
+.receipt-peer { grid-column: 1 / -1; grid-row: 3; justify-self: start; align-self: end; box-sizing: border-box; height: 14px; margin-bottom: -4px; border-right: 2px solid var(--ink); background: linear-gradient(var(--card), var(--card)) 100% 0 / 2px 100% no-repeat; }
 .receipt-line.is-rest { margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line-strong); }
 .receipt-more li > small { grid-column: 2; grid-row: 2; justify-self: end; color: var(--muted); font: 400 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .receipt.has-amounts .receipt-total { flex-wrap: wrap; }
@@ -3426,7 +3587,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch, .coin-pile, .coin-pile::before, .coin-pile::after, .coin-who > i, .crowd-line, .crowd-run, .receipt, .receipt::before, .receipt::after, .receipt-bar { print-color-adjust: exact; }
+.scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .coin-pile, .coin-pile::before, .coin-pile::after, .coin-who > i, .crowd-line, .crowd-run, .receipt, .receipt::before, .receipt::after, .receipt-bar { print-color-adjust: exact; }
 
 /* I disegni si vedono interi dal primo pixel che entra nello schermo: niente si nasconde e niente
    cresce (14 dicembre 2026: prima un disegno sotto il primo schermo aspettava nascosto finché non si
@@ -3436,7 +3597,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    leggere; "pending" non nasconde niente. Mai in stampa e mai con «riduci movimento». */
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-reveal] { --reveal: .8s; }
-  [data-reveal="in"] :is(.scale-bar-gap, .scale-bar-rest, .ref-bar-gap, .split-bar-rest, .scale-bar.is-answer .scale-bar-fill, .unit-block.is-answer .unit-fill, .ratio-block.is-answer .ratio-fill:not(.is-base), .rank-cell.is-answer, .rank-bar.is-answer .rank-bar-fill, .gap-row-bar.is-answer, .time-strip.is-answer .time-fill, .crowd-run.is-answer, .coin-stack.is-answer .coin-pile, .receipt-line.is-answer .receipt-bar) { animation: mark-emphasis var(--reveal) ease-out .1s 1; }
+  [data-reveal="in"] :is(.scale-bar-gap, .scale-bar-rest, .ref-bar-gap, .split-bar-rest, .scale-bar.is-answer .scale-bar-fill, .unit-block.is-answer .unit-fill, .ratio-block.is-answer .ratio-fill:not(.is-base), .rank-cell.is-answer, .rank-bar.is-answer .rank-bar-fill, .gap-row-bar.is-answer, .period-row.is-answer .rank-swatch, .crowd-run.is-answer, .coin-stack.is-answer .coin-pile, .receipt-line.is-answer .receipt-bar) { animation: mark-emphasis var(--reveal) ease-out .1s 1; }
 }
 @keyframes mark-emphasis { 0%, 100% { filter: none; } 35% { filter: brightness(1.3) saturate(1.2); } }
 
@@ -3468,8 +3629,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .source-matrix tbody th { padding-right: 12px; border-top: 1px solid var(--line-soft); text-align: left; font-weight: 600; }
 .source-matrix tbody th a { min-height: 44px; display: flex; align-items: center; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
 .source-matrix tbody td { height: 44px; border-top: 1px solid var(--line-soft); text-align: center; vertical-align: middle; }
-.source-matrix tbody td.is-used::before { content: ""; width: 14px; height: 14px; display: inline-block; border-radius: var(--radius-round); background: var(--primary); vertical-align: middle; }
-.source-matrix tbody td.is-reference.is-used::before { box-sizing: border-box; border: 2px solid var(--ink-secondary); background: transparent; }
+.source-matrix-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.source-matrix-key .is-used { display: inline-flex; align-items: center; gap: 6px; }
+:is(.source-matrix tbody td, .source-matrix-key span).is-used::before { content: ""; width: 14px; height: 14px; display: inline-block; border-radius: var(--radius-round); background: var(--primary); vertical-align: middle; }
+:is(.source-matrix tbody td, .source-matrix-key span).is-reference.is-used::before { box-sizing: border-box; border: 2px solid var(--ink-secondary); background: transparent; }
 .source-matrix :is(th, td).is-reference:not(.is-reference + .is-reference) { border-left: 1px dashed var(--line); }
 .source-matrix tfoot :is(th, td) { padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; }
 .source-matrix tfoot th { text-align: left; }
@@ -3478,8 +3641,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .sources-map { margin: 16px 0 0; display: grid; }
 .sources-page { border-top: 1px solid var(--line-soft); scroll-margin-top: 96px; }
 .sources-page:last-child { border-bottom: 1px solid var(--line-soft); }
-.sources-page > summary { min-height: 44px; padding: 10px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; }
+.sources-page > summary { position: relative; min-height: 44px; padding: 10px 28px 10px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; }
 .sources-page > summary b { color: var(--ink); }
+.sources-page > summary::after { content: "+"; position: absolute; top: 12px; right: 0; font-size: 20px; line-height: 1; }
+.sources-page[open] > summary::after { content: "−"; }
 .sources-page > summary span { color: var(--ink-secondary); font-size: 14px; }
 .sources-page:target, .sources-page.is-target { background: var(--surface-soft); }
 .sources-page-body { padding: 0 0 16px; }
@@ -3488,7 +3653,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .sources-page-body li p { margin: 0; color: var(--ink); }
 .sources-page-body li .sources-map-meta { color: var(--ink-secondary); }
 .sources-page-body code { font-family: var(--font-mono); font-size: 13px; }
-.source-path a { white-space: nowrap; }
+.sources-report { margin: 16px 0; color: var(--ink); }
+.sources-report a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
 
 /* Il catalogo BDAP: un ingresso a parte, dopo le fonti del sito, perché non è quello che il sito usa. */
 .catalog-entrance { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); }
@@ -3501,7 +3667,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .vocabulary-opening { margin-top: 20px; }
 .vocabulary-opening-key { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; color: var(--ink-secondary); font-size: 14px; font-weight: 700; }
 .vocabulary-opening-key b { color: var(--primary); font: 700 var(--type-title-3)/1.1 var(--font-sans); }
-.word-steps { margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; counter-reset: word-step; }
+.word-steps { margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; counter-reset: word-step; }
 .word-steps li { position: relative; padding: 28px 8px 0 0; display: grid; align-content: start; gap: 4px; font-size: 14px; line-height: 1.3; counter-increment: word-step; }
 .word-steps li::before { content: ""; position: absolute; top: 7px; left: 0; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--ink-secondary); border-radius: var(--radius-round); background: var(--card); }
 .word-steps li::after { content: ""; position: absolute; top: 13px; left: 18px; right: 4px; height: 2px; background: var(--line); }
@@ -3509,10 +3675,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .word-steps li.is-current::before { border-color: var(--primary); background: var(--primary); }
 .word-steps li > :first-child { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
 .word-steps li > span { color: var(--ink-secondary); }
-.word-steps-spans { margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 0; font-size: 12px; font-weight: 700; color: var(--ink-secondary); }
-.word-steps-spans span { padding-top: 6px; border-top: 2px solid var(--line); }
-.word-steps-spans .is-assessed { grid-column: 2 / 4; border-top-color: var(--primary); color: var(--ink); }
-.word-steps-spans .is-forecast { grid-column: 1 / 4; }
+/* Il tratto fra accertato e riscosso, dove si fermano gli euro non riscossi, è tratteggiato. */
+.word-steps li.is-current::after { height: 0; border-top: 2px dashed var(--primary); background: none; }
+.word-steps-mark { margin: 0 0 0 33.33%; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 1.3; }
+.word-steps-mark:empty { display: none; }
 .vocabulary-back { margin: 12px 0 0; }
 .vocabulary-back a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
 .vocabulary-jump { position: sticky; bottom: 16px; z-index: 2; margin: 24px 0 0; display: flex; justify-content: flex-end; pointer-events: none; }
@@ -3524,7 +3690,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
   .source-matrix thead th[scope="col"] { width: 26px; }
   .catalog-entrance { padding: 16px; }
-  .source-path a { min-height: 44px; display: inline-flex; align-items: center; }
   /* Le tabelle delle fonti a righe sovrapposte: il nome sopra, la spiegazione sotto, a tutta larghezza. */
   .sources-case :is(thead) { display: none; }
   .sources-case, .sources-case :is(tbody, tr, th, td) { display: block; width: auto; }

@@ -25,12 +25,13 @@ import {
 } from "../src/site/types.ts";
 import {
   MIX_PILES,
+  averageFigures,
+  countryFlagNote,
   fundingFigures,
   historyFigures,
   mixFigures,
   mixPiles,
   peopleFigures,
-  peopleFlagNote,
   pensionsClasses,
   pensionsTables,
   pensionsTexts,
@@ -100,6 +101,7 @@ function plausible(id: string): number {
   if (id.startsWith("employed")) return 20_000;
   if (id.startsWith("beneficiaries")) return 14_000_000;
   if (id.startsWith("gdpShare")) return 15;
+  if (id.startsWith("expenditure")) return 200_000;
   return 100;
 }
 
@@ -176,18 +178,27 @@ void test("buildCountries porta gli occupati in persone e commonCountryYear sceg
     beneficiariesDE: [{ year: 2024, value: 23_544_875, flag: "e" }],
     employedDE: [{ year: 2024, value: 40_808, flag: null }],
     beneficiariesES: [{ year: 2024, value: 10_380_547, flag: null }],
-    employedES: [{ year: 2024, value: 21_300, flag: "d" }]
+    employedES: [{ year: 2024, value: 21_300, flag: "d" }],
+    expenditureTotal: [
+      { year: 1990, value: 90_000, flag: null },
+      { year: 2024, value: 350_367, flag: null }
+    ],
+    expenditureFR: [{ year: 2024, value: 439_728.86, flag: null }],
+    expenditureDE: [{ year: 2024, value: 511_927.63, flag: "p" }],
+    expenditureES: [{ year: 2024, value: 210_875.25, flag: null }]
   };
   const rows = buildCountries(series);
   assert.deepEqual(
     rows.find(row => row.geo === "FR" && row.year === 2024),
-    { geo: "FR", year: 2024, beneficiaries: 20_827_881, employed: 28_420_000, flags: { employed: "d" } }
+    { geo: "FR", year: 2024, beneficiaries: 20_827_881, employed: 28_420_000, expenditure: 439_728_860_000, flags: { employed: "d" } }
   );
   assert.deepEqual(
     rows.find(row => row.geo === "FR" && row.year === 2025),
-    { geo: "FR", year: 2025, beneficiaries: null, employed: 28_786_000, flags: { employed: "d" } },
+    { geo: "FR", year: 2025, beneficiaries: null, employed: 28_786_000, expenditure: null, flags: { employed: "d" } },
     "un anno senza beneficiari è null, non zero"
   );
+  assert.deepEqual(rows.find(row => row.geo === "DE")?.flags, { beneficiaries: "e", expenditure: "p" });
+  assert.ok(!rows.some(row => row.year === 1990), "un anno con la sola spesa non fa una riga");
   assert.equal(commonCountryYear(rows), 2024, "il 2025 manca dei beneficiari francesi, tedeschi e spagnoli");
 });
 
@@ -197,6 +208,14 @@ void test("buildSnapshot si ferma se beneficiari e occupati non sono sulla stess
   assert.throws(
     () => buildSnapshot(seriesFor([2023, 2024], id => (id.startsWith("employed") ? 0.02 : plausible(id)))),
     (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("fuori scala")
+  );
+});
+
+// Una spesa rimasta in milioni darebbe pochi centesimi al mese per pensionato.
+void test("buildSnapshot si ferma se la spesa per pensionato è fuori scala", () => {
+  assert.throws(
+    () => buildSnapshot(seriesFor([2023, 2024], id => (id === "expenditureDE" ? 0.2 : plausible(id)))),
+    (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("Euro al mese per pensionato fuori scala per DE")
   );
 });
 
@@ -287,20 +306,21 @@ void test("beneficiari per 100 occupati: i casi 2024 della consegna, stesso anno
   );
   const texts = must(pensionsTexts(IT, "it-IT", data), "le scritte");
   assert.equal(texts["pens-people-value"], "68,3");
-  // Accanto alla cifra, in parole di tutti i giorni: il rapporto è un calcolo del portale e non parla
-  // di finanziamento. Che i due conteggi possano contare la stessa persona lo dicono i dettagli.
+  // Accanto alla cifra, in parole di tutti i giorni: i due conteggi, e il rapporto è un calcolo del
+  // portale. Che una persona possa stare in tutti e due, e che il rapporto non dica come si finanziano le
+  // pensioni, lo dicono i dettagli.
   assert.equal(
     texts["pens-people-note"],
-    "Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni."
+    "15,8\u00a0milioni di pensionati e 23,2\u00a0milioni di persone fra 15 e 64\u00a0anni che lavorano. Calcolo di questo sito."
   );
   for (const index of [1, 2, 3, 4]) assert.match(must(texts[`pens-people-${String(index)}-value`], "la cifra del paese"), /^[\d,]+\u00a0pensionati$/);
   // Le note di Eurostat dell'anno stanno in cima ai dettagli della scheda, per esteso: senza, il
   // confronto fra paesi sembrerebbe fra dati omogenei. Le definizioni dei due conteggi le seguono.
   assert.equal(
-    peopleFlagNote(IT, "it-IT", people),
+    countryFlagNote(IT, "it-IT", people, ["employed", "beneficiaries"]),
     "Note di Eurostat per il 2024: occupati: Francia e Spagna, definizione diversa da quella europea; beneficiari: Germania, dato stimato."
   );
-  assert.equal(texts["pens-people-flags"], peopleFlagNote(IT, "it-IT", people));
+  assert.equal(texts["pens-people-flags"], countryFlagNote(IT, "it-IT", people, ["employed", "beneficiaries"]));
   assert.deepEqual(
     [1, 2, 3, 4].map(index => must(pensionsClasses(data), "le classi")[`pens-people-${String(index)}`]),
     ["scale-bar", "scale-bar is-answer", "scale-bar", "scale-bar"]
@@ -424,7 +444,10 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   assert.ok(!piles.some(pile => pile.keys.includes("partial")), "una categoria non pubblicata non ha pila");
   assert.equal(texts["pens-mix-value"], `${((must(mix.values.oldAge, "vecchiaia") / mix.total) * 100).toFixed(1).replace(".", ",")}\u00a0€`);
   assert.equal(texts["pens-mix-1-value"], texts["pens-mix-value"], "accanto alla barra la stessa cifra della risposta");
-  assert.match(must(texts["pens-mix-note"], "la frase"), /^ogni 100\u00a0euro di pensioni\. Calcolo di questo sito: [\d,]+\u00a0miliardi di euro su [\d,]+\./);
+  assert.match(
+    must(texts["pens-mix-note"], "la frase"),
+    /^ogni 100\u00a0euro di pensioni, la parte più grande\. Calcolo di questo sito: [\d,]+\u00a0miliardi di euro su [\d,]+\./
+  );
   // Le barre portano il nome di chi riceve la pensione, non la parola della fonte: nessuna glossa
   // sotto il disegno. Il nome ufficiale resta nella tabella dei dettagli, con il codice di Eurostat.
   assert.equal(texts["pens-mix-1-name"], "A chi ha raggiunto l’età della pensione");
@@ -461,6 +484,27 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
     assert.equal(row.perHundred, (must(source.beneficiaries, "beneficiari") / must(source.employed, "occupati")) * 100);
   }
   assert.deepEqual(new Set(people.rows.map(row => row.geo)), new Set(["IT", "FR", "DE", "ES"]));
+
+  // La media al mese: la spesa dell'anno divisa per i pensionati e per 12, stesso anno per i quattro paesi,
+  // e per l'Italia la stessa spesa della prima domanda.
+  const average = must(averageFigures(data), "la media");
+  for (const row of average.rows) {
+    const source = must(
+      data.countries.find(item => item.geo === row.geo && item.year === average.year),
+      `${row.geo} ${average.year}`
+    );
+    assert.ok(Math.abs(row.monthly * 12 * must(source.beneficiaries, "beneficiari") - must(source.expenditure, "spesa")) < 1, row.geo);
+  }
+  assert.equal(average.italy.expenditure, data.expenditure.find(row => row.year === average.year)?.total);
+  assert.deepEqual(
+    average.rows.map(row => row.monthly),
+    average.rows.map(row => row.monthly).sort((left, right) => right - left)
+  );
+  assert.equal(must(texts["pens-average-value"], "la media").replace(/[^\d]/g, ""), String(Math.round(average.italy.monthly)));
+  assert.match(
+    must(texts["pens-average-note"], "la nota"),
+    /^È una media, con la tredicesima divisa fra i 12\u00a0mesi: .* l’anno per [\d,]+\u00a0milioni di pensionati\. .*Calcolo di questo sito\.$/
+  );
 
   const funding = must(fundingFigures(data), "il finanziamento");
   assert.ok(Math.abs(funding.shares.contributions + funding.shares.generalGovernment + funding.shares.other - 100) < 0.5);
@@ -546,25 +590,25 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 });
 
 // La pagina sul modello A2: la domanda del menu, la risposta, poi le quattro domande nell'ordine della
-// consegna e «Altre domande» chiuso, con il finanziamento. Nessun commutatore degli euro: la pagina
+// consegna, la quinta (quanto riceve in media un pensionato, dal 22 dicembre 2026) e «Altre domande» chiuso, con il finanziamento. Nessun commutatore degli euro: la pagina
 // non ha cifre da rivalutare.
-void test("la pagina delle pensioni apre con la risposta e segue le quattro domande della consegna", async () => {
+void test("la pagina delle pensioni apre con la risposta e segue le cinque domande", async () => {
   for (const page of ["../public/pensioni.html", "../public/en/pensioni.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.match(html, /<b id="pensioni-intro-answer" data-lead="pens-lead">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta, con la cifra, sta già nell'HTML`);
     assert.match(html, /ESSPROS, [^)]+\)/, `${page}: ESSPROS spiegato fra parentesi la prima volta`);
     assert.doesNotMatch(html, /id="value-mode-switch"|data-value-mode/, `${page}: nessun «Come pubblicato / Rivalutato a oggi»`);
     assert.equal(html.split("<h1").length - 1, 1, `${page}: un h1`);
-    const order = ["pensioni-intro-answer", "peso", "storia", "composizione", "persone", "pensioni-altre", "finanziamento"].map(id =>
+    const order = ["pensioni-intro-answer", "peso", "storia", "composizione", "persone", "media", "pensioni-altre", "finanziamento"].map(id =>
       html.indexOf(`id="${id}"`)
     );
     assert.ok(!order.includes(-1), `${page}: tutte le ancore`);
     assert.deepEqual(
       order,
       [...order].sort((left, right) => left - right),
-      `${page}: peso, storia, composizione, persone, poi «Altre domande» con il finanziamento`
+      `${page}: peso, storia, composizione, persone, media, poi «Altre domande» con il finanziamento`
     );
-    assert.equal(html.split('class="thread-question"').length - 1, 4, `${page}: quattro domande`);
+    assert.equal(html.split('class="thread-question"').length - 1, 5, `${page}: cinque domande`);
     assert.doesNotMatch(html, /analysis-card-dark/, `${page}: nessuna scheda scura`);
     // «Il dato parla da sé»: una forma diversa per ogni domanda, nell'ordine,
     // e nessuna barra orizzontale nelle quattro domande (restano solo in «Altre domande»).
@@ -596,11 +640,12 @@ void test("la pagina delle pensioni apre con la risposta e segue le quattro doma
     );
     assert.doesNotMatch(thread, /treemap/, `${page}: nessun riquadro di tasselli`);
     assert.equal(thread.split('data-lead-width="pens-people-').length - 1, 4, `${page}: una barra per paese, sulla stessa scala`);
+    assert.equal(thread.split('data-lead-width="pens-average-').length - 1, 4, `${page}: una barra per paese, in euro al mese`);
     assert.equal(thread.split('class="unit-grid"').length - 1, 0, `${page}: nessun riquadro di quadratini`);
     assert.match(thread, /<p class="chart-axis-title">[^<]*100[^<]*<\/p>/, `${page}: la scala dice che cosa vale 100`);
     assert.doesNotMatch(thread, /class="card-caption"/, `${page}: nessuna didascalia sotto i grafici`);
-    // I disegni entrano allo scorrimento: le due barre, la linea, i tasselli, le barre dei paesi.
-    assert.equal(thread.split(" data-reveal ").length - 1, 4, `${page}: quattro disegni con data-reveal`);
+    // I disegni entrano allo scorrimento: le due barre, la linea, le barre delle parti, le due file di barre dei paesi.
+    assert.equal(thread.split(" data-reveal ").length - 1, 5, `${page}: cinque disegni con data-reveal`);
   }
   // Le definizioni dei due conteggi restano nella pagina, nei dettagli della quarta domanda.
   const italian = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
@@ -690,7 +735,7 @@ void test("i tasselli della composizione seguono gli importi pubblicati, e il fi
   );
   assert.deepEqual(
     [1, 2, 3, 4, 5].map(index => texts[`pens-mix-${String(index)}-name`]),
-    ["A chi ha raggiunto l’età della pensione", "Ai familiari di chi è morto", "A chi va in pensione prima dell’età", "Invalidità", "Altre pensioni"]
+    ["A chi ha raggiunto l’età della pensione", "Ai familiari di chi è morto", "A chi va in pensione in anticipo", "Invalidità", "Altre pensioni"]
   );
   assert.equal(texts["pens-mix-value"], "40,0\u00a0€");
   assert.deepEqual(

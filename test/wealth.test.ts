@@ -11,7 +11,7 @@ import {
   type Workbook,
   type ThresholdCode
 } from "../scripts/sync-wealth.ts";
-import { isInflationSnapshot, isWealthSnapshot, type WealthSnapshot } from "../src/site/types.ts";
+import { isInflationSnapshot, isWealthSnapshot, type InflationSnapshot, type WealthSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 import { SITE_DOMAIN, SITE_ORIGIN } from "../scripts/site.ts";
@@ -20,17 +20,22 @@ import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import { escapeHtml, numberFormat } from "../src/site/text.ts";
 import {
+  assetParts,
   concentrationOf,
+  historyLine,
   historySeries,
   latestConcentration,
   latestMedianRow,
   latestThresholds,
   placementText,
+  topShareSpan,
   placeWealth,
+  realHistory,
   wealthHeights,
   wealthPanel,
   wealthTables,
-  wealthTexts
+  wealthTexts,
+  wealthWidths
 } from "../src/site/wealth-model.ts";
 
 // La pagina della Banca d'Italia usa apici singoli e va a capo dentro l'href:
@@ -114,6 +119,12 @@ void test("validateSnapshot rifiuta identità contabili violate e soglie non cre
     validateSnapshot(brokenThresholds);
   }, /Soglie/);
 });
+
+async function readPrices(): Promise<InflationSnapshot> {
+  const parsed: unknown = JSON.parse(await readFile(new URL("../public/data/inflation.json", import.meta.url), "utf8"));
+  assert.ok(isInflationSnapshot(parsed));
+  return parsed;
+}
 
 async function readWealthSnapshot(): Promise<WealthSnapshot> {
   const path = fileURLToPath(new URL("../public/data/wealth.json", import.meta.url));
@@ -207,10 +218,11 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 });
 
 // /ricchezza sul modello A2 (consegna «Ricchezza»): la domanda del menu come h1, la risposta con la
-// mediana già nell'HTML, poi quattro domande in quest'ordine con le ancore della consegna, senza
+// mediana già nell'HTML, poi cinque domande nell'ordine chiesto dai lettori alla cieca, con le ancore della consegna, senza
 // commutatore degli euro, senza mazzo né «Altre domande» e senza la vecchia scheda «Dove ti collochi?».
-void test("la pagina della ricchezza apre con la risposta e quattro domande in ordine, già scritte nell'HTML", async () => {
+void test("la pagina della ricchezza apre con la risposta e sei domande in ordine, già scritte nell'HTML", async () => {
   const data = await readWealthSnapshot();
+  const prices = await readPrices();
   for (const [page, lang] of [
     ["../public/ricchezza.html", "it"],
     ["../public/en/ricchezza.html", "en"]
@@ -218,7 +230,7 @@ void test("la pagina della ricchezza apre con la risposta e quattro domande in o
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     const t = lang === "it" ? translator({}) : translator(EN);
     const locale = lang === "it" ? "it-IT" : "en-GB";
-    const texts = must(wealthTexts(t, locale, data), "frasi della pagina");
+    const texts = must(wealthTexts(t, locale, data, prices), "frasi della pagina");
     const heights = must(wealthHeights(data), "altezze della pagina");
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${page}: un h1`);
     assert.match(
@@ -233,20 +245,19 @@ void test("la pagina della ricchezza apre con la risposta e quattro domande in o
       assert.ok(html.includes(`data-lead-height="${name}" style="height:${height}"`), `${page}: ${name} ${height}`);
     // «Il dato parla da sé»: nessun richiamo e nessuna didascalia sotto un disegno, nessuna riga di barre.
     assert.doesNotMatch(html, /card-callout|card-caption|class="bar-row/, `${page}: niente richiami, didascalie o righe di barre`);
-    assert.equal(
-      (html.match(/class="rank-cell is-answer tone-1"/g) ?? []).length,
-      5,
-      `${page}: cinque quadratini pieni, le 50 famiglie con meno patrimonio, nell'arancio della loro pila`
-    );
-    assert.equal((html.match(/class="rank-cell(?: is-answer tone-1)?"/g) ?? []).length, 20, `${page}: due file di dieci quadratini`);
-    const order = ["mediana", "storia", "concentrazione", "soglie"].map(id => html.indexOf(`id="${id}"`));
-    assert.ok(!order.includes(-1), `${page}: le quattro ancore della consegna`);
+    for (const [name, width] of Object.entries(must(wealthWidths(data), "larghezze della pagina")))
+      assert.ok(html.includes(`data-lead-width="${name}" style="width:${width}"`), `${page}: ${name} ${width}`);
+    assert.equal((html.match(/<li class="rank-bar(?: is-answer)?"/g) ?? []).length, 7, `${page}: sette famiglie, una per soglia pubblicata`);
+    assert.equal((html.match(/<li class="rank-bar is-answer"/g) ?? []).length, 1, `${page}: accesa solo quella di mezzo`);
+    assert.equal((html.match(/class="rank-cell"/g) ?? []).length, 10, `${page}: una fila di dieci quadratini, nella ricerca`);
+    const order = ["mediana", "concentrazione", "quota-2010", "storia", "casa", "soglie"].map(id => html.indexOf(`id="${id}"`));
+    assert.ok(!order.includes(-1), `${page}: le ancore delle sei domande`);
     assert.deepEqual(
       order,
       [...order].sort((a, b) => a - b),
-      `${page}: le domande nell'ordine della consegna`
+      `${page}: le domande nell'ordine dei lettori`
     );
-    for (const n of [1, 2, 3, 4]) assert.match(html, lang === "it" ? new RegExp(`Domanda ${n} di 4`) : new RegExp(`Question ${n} of 4`));
+    for (const n of [1, 2, 3, 4, 5, 6]) assert.match(html, lang === "it" ? new RegExp(`Domanda ${n} di 6`) : new RegExp(`Question ${n} of 6`));
     assert.doesNotMatch(
       html,
       /id="value-mode-switch"|class="page-detail"|id="wealth-locator"|analysis-card-dark/,
@@ -280,7 +291,7 @@ void test("ricchezza: mediana e media con lo stesso valore delle soglie, quote c
   assert.equal(thresholds.p50, row.medianWealth, "p50 è la mediana pubblicata");
   const texts = must(wealthTexts(translator({}), "it-IT", data), "frasi");
   const median = must(texts["wealth-median-value"], "mediana");
-  // La mediana sta una volta sola nella scheda: sul confine fra le due metà della fila.
+  // La mediana sta una volta sola nella scheda: sulla riga della 50ª famiglia.
   assert.equal(texts["wealth-median-low"], undefined);
   assert.equal(texts["wealth-median-label"], undefined);
   assert.equal(`${numberFormat("it-IT").format(thresholds.p50)}\u00a0€`, median, "la soglia p50 e la mediana della prima domanda sono la stessa cifra");
@@ -297,15 +308,15 @@ void test("ricchezza: mediana e media con lo stesso valore delle soglie, quote c
     const computed = concentrationOf(item);
     if (computed !== null) assert.ok(computed.middle40 > 0 && computed.middle40 < 100, `${item.year}: il 40% in mezzo`);
   }
-  // La seconda domanda dice i due capi della serie pubblicata, in euro dell'anno.
+  // Senza l'indice dei prezzi la quarta domanda dice i due capi della serie pubblicata, in euro dell'anno.
   const points = historySeries(data);
   const first = must(points[0], "primo anno");
   const last = must(points.at(-1), "ultimo anno");
   assert.equal(first.year, 2010);
-  assert.match(must(texts["wealth-history-label"], "etichetta"), /^Metà delle famiglie aveva fino a: dal 2010 al /);
+  assert.match(must(texts["wealth-history-label"], "etichetta"), /^La famiglia di mezzo: dal 2010 al /);
   assert.equal(
     texts["wealth-history-value"],
-    `Da ${numberFormat("it-IT").format(must(first.value, "mediana 2010"))} a ${numberFormat("it-IT").format(must(last.value, "ultima mediana"))}\u00a0€`
+    `Da ${numberFormat("it-IT", { maximumFractionDigits: 0 }).format(must(first.value, "mediana 2010") / 1000)} a ${numberFormat("it-IT", { maximumFractionDigits: 0 }).format(must(last.value, "ultima mediana") / 1000)}\u00a0mila\u00a0€`
   );
   assert.deepEqual(
     wealthPanel(data, null).nominal,
@@ -313,6 +324,79 @@ void test("ricchezza: mediana e media con lo stesso valore delle soglie, quote c
     "la linea disegna la serie pubblicata"
   );
   assert.equal(wealthPanel(data, null).real, null, "senza indice dei prezzi nessuna serie rivalutata");
+});
+
+// Lettura alla cieca del 22 dicembre 2026: la prima domanda mostra sette famiglie sulle soglie pubblicate,
+// la terza la quota del 10% più ricco nel primo e nell'ultimo periodo.
+void test("ricchezza: sette famiglie sulle soglie pubblicate e la quota del 10% più ricco dal 2010", async () => {
+  const data = await readWealthSnapshot();
+  const row = must(latestThresholds(data), "ultime soglie");
+  const texts = must(wealthTexts(translator({}), "it-IT", data), "frasi");
+  const widths = must(wealthWidths(data), "larghezze");
+  const integer = numberFormat("it-IT");
+  for (const key of ["p20", "p40", "p60", "p70", "p80", "p90"] as const) assert.equal(texts[`wealth-line-${key}-value`], `${integer.format(row[key])}\u00a0€`);
+  assert.equal(widths["wealth-line-bar-7"], "100%", "la 90ª famiglia è la barra più lunga");
+  assert.ok(Math.abs(Number.parseFloat(must(widths["wealth-line-bar-3"], "barra")) - (row.p50 / row.p90) * 100) < 0.1, "la 50ª in proporzione");
+  const span = must(topShareSpan(data), "quote");
+  assert.equal(span.first.year, 2010);
+  assert.equal(span.first.top10, data.series[0]?.top10Share, "la quota pubblicata del primo anno");
+  assert.equal(span.last.top10, data.series.at(-1)?.top10Share, "la quota pubblicata dell'ultimo periodo");
+  const one = numberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  assert.equal(texts["wealth-share-value"], `Da ${one.format(span.first.top10)} a ${one.format(span.last.top10)}\u00a0€`);
+  assert.equal(topShareSpan({ ...data, series: data.series.slice(-1) }), null, "con un periodo solo non c'è confronto");
+});
+
+void test("ricchezza: con l'indice dei prezzi la linea e la risposta sono in euro dell'ultimo anno coperto", async () => {
+  const data = await readWealthSnapshot();
+  const prices = await readPrices();
+  const line = historyLine(data, prices);
+  const real = must(realHistory(data, prices), "serie rivalutata");
+  assert.equal(line.at(-1)?.year, real.baseYear, "la linea si ferma all'ultimo anno con l'indice");
+  const integer = numberFormat("it-IT", { maximumFractionDigits: 0 });
+  const texts = must(wealthTexts(translator({}), "it-IT", data, prices), "frasi");
+  assert.equal(
+    texts["wealth-history-value"],
+    `Da ${integer.format(must(line[0]?.value, "primo anno") / 1000)} a ${integer.format(must(line.at(-1)?.value, "ultimo anno") / 1000)}\u00a0mila\u00a0€`
+  );
+  assert.deepEqual(historyLine(data, null), historySeries(data), "senza indice la serie pubblicata");
+});
+
+void test("ricchezza: casa, conti e resto sommano 100 in ogni gruppo, dalle attività pubblicate", async () => {
+  const data = await readWealthSnapshot();
+  const year = must(latestMedianRow(data), "ultima mediana").year;
+  for (const [tile, key] of [
+    ["bottom", "b50"],
+    ["top", "d10"]
+  ] as const) {
+    const parts = must(assetParts(data, tile, year), tile);
+    const row = must(data.groups.find(group => group.key === key)?.years.find(item => item.year === year)?.perHousehold, key);
+    assert.ok(Math.abs(parts.home - (must(row.housing, "case") / row.totalAssets) * 100) <= 0.051, `${key}: la casa`);
+  }
+  for (const tile of ["bottom", "middle", "top"] as const) {
+    const parts = must(assetParts(data, tile, year), tile);
+    assert.ok(Math.abs(parts.home + parts.deposits + parts.other - 100) < 0.001 && parts.other > 0, tile);
+  }
+  assert.equal(assetParts(data, "top", 1999), null, "un anno senza dati non ha parti");
+});
+
+void test("ricchezza: se manca la casa di un decimo la quinta scheda resta com'era e le altre si aggiornano", async () => {
+  const data = await readWealthSnapshot();
+  const year = must(latestMedianRow(data), "ultima mediana").year;
+  const groups = data.groups.map(group =>
+    group.key === "d9"
+      ? { ...group, years: group.years.map(item => (item.year === year ? { ...item, perHousehold: { ...item.perHousehold, housing: null } } : item)) }
+      : group
+  );
+  const texts = must(wealthTexts(translator({}), "it-IT", { ...data, groups }), "frasi");
+  assert.ok(texts["wealth-lead"], "la frase d'apertura c'è");
+  assert.equal(texts["wealth-home-value"], undefined);
+  const widths = must(wealthWidths({ ...data, groups }), "larghezze");
+  assert.ok(widths["wealth-share-last-fill"], "le barre della terza domanda ci sono");
+  assert.equal(
+    Object.keys(widths).some(name => name.startsWith("wealth-home-")),
+    false,
+    "nessuna barra a zero al posto di un dato che manca"
+  );
 });
 
 void test("ricchezza: la ricerca dà l'intervallo ufficiale fra due soglie, mai un percentile interpolato", async () => {
@@ -439,7 +523,7 @@ void test("ricchezza: le tre pile dei 100 euro hanno le monete delle quote, con 
   }
 });
 
-void test("ricchezza: la tabella della seconda domanda affianca la serie pubblicata e quella tolti gli aumenti dei prezzi", async () => {
+void test("ricchezza: la tabella della quarta domanda affianca la serie pubblicata e quella tolti gli aumenti dei prezzi", async () => {
   const data = await readWealthSnapshot();
   const prices: unknown = JSON.parse(await readFile(new URL("../public/data/inflation.json", import.meta.url), "utf8"));
   assert.ok(isInflationSnapshot(prices));

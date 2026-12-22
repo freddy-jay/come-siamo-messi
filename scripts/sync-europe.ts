@@ -20,7 +20,15 @@ const OUTPUT = fileURLToPath(new URL("../public/data/europe.json", import.meta.u
 
 // Le grandezze che lo snapshot pubblica: le quattro serie dirette più le funzioni COFOG.
 // È l'elenco che il validatore usava scritto a mano dentro la condizione.
-const METRICS = ["debt", "pensions", "populationAverage", "populationJanuary", ...FUNCTIONS] as const;
+const METRICS = ["debt", "pensions", "populationAverage", "populationJanuary", ...FUNCTIONS, "GF0107"] as const;
+
+// Il gruppo degli interessi dentro GF01: /europa lo separa dal resto dei servizi generali. Lo legge
+// solo per l'Italia e l'UE-27 e solo in % del PIL, quindi solo quello entra nello snapshot.
+const INTEREST_GEOS: readonly string[] = ["IT", "EU27_2020"];
+
+function isPublishedSpending(metric: string, geo: string, unit: EuropeUnit | undefined): boolean {
+  return FUNCTIONS.some(code => code === metric) || (metric === "GF0107" && unit === "PC_GDP" && INTEREST_GEOS.includes(geo));
+}
 
 // Le grandezze di cui si pretende una copertura comune a tutti i paesi: la popolazione serve
 // solo come denominatore, quindi non entra.
@@ -281,7 +289,7 @@ export function buildSnapshot(datasets: Readonly<Record<string, unknown>>): Euro
       flags
     });
     for (const { metric, geo, year, value, flag } of rows) {
-      if (!GEOS.includes(geo) || year < 2000 || (spec.code === "gov_10a_exp" && !FUNCTIONS.some(code => code === metric))) continue;
+      if (!GEOS.includes(geo) || year < 2000 || (spec.code === "gov_10a_exp" && !isPublishedSpending(metric, geo, spec.filters.unit))) continue;
       // Le grandezze fuori elenco si fermavano più avanti, dentro validateSnapshot: si
       // fermano qui, con lo stesso esito.
       if (!isEuropeMetric(metric)) throw new SnapshotShapeError(OUTPUT, "Invalid snapshot observation");
@@ -353,6 +361,7 @@ export function validateSnapshot(snapshot: unknown): void {
       if (!availableYears(snapshot, metric, unit, GEOS).length) throw new SnapshotShapeError(OUTPUT, `No common EU coverage: ${metric}/${unit}`);
     }
   }
+  if (!availableYears(snapshot, "GF0107", "gdp", INTEREST_GEOS).length) throw new SnapshotShapeError(OUTPUT, "No coverage for Italy and the EU: GF0107/gdp");
 }
 
 // La fetta di europe.json che legge il confronto dentro /debito-pubblico ([data-europe="debt"]):

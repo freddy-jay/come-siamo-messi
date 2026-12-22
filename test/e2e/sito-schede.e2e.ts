@@ -1,7 +1,7 @@
 // «Tutto il sito», terza parte (docs/comportamento-atteso.md): i grafici a serie storica e le
 // schede che li contengono (SITO-42…62, SITO-72). Si provavano su /pensioni, /debito-pubblico e /ricchezza; dal
 // modello A2 (29 ottobre 2026) nessuna pagina pubblicata ha più le schede con ?scene= e «Condividi»: i
-// controlli del grafico girano sulla linea della seconda domanda di /ricchezza (la mediana dal 2010, «Tutti
+// controlli del grafico girano sulla linea della quarta domanda di /ricchezza (la mediana dal 2010, «Tutti
 // gli anni» e il confronto nei dettagli del grafico, la risposta che segue l'anno), quelli della
 // rivalutazione sulla scheda scura della home, l'unica con «Come pubblicato / Rivalutato a oggi».
 // Ritirati con il modello A2 di /ricchezza: SITO-48 (nessuna serie in euro con anni fuori dall'indice
@@ -174,11 +174,11 @@ interface Timeline {
 }
 
 // La serie su cui si provano i controlli di una sola pagina: la mediana del patrimonio di /ricchezza, dal
-// 2010, come pubblicata (la pagina non rivaluta).
+// 2010, ai prezzi del 2025 (senza il commutatore degli euro).
 const SERIES = { path: "/ricchezza", card: "#storia" } as const;
 
 const TIMELINES: readonly Timeline[] = [
-  { name: "la mediana di /ricchezza", path: "/ricchezza", card: "#storia", far: 2012, pair: [2012, 2020], last: 2026, money: false }
+  { name: "la mediana di /ricchezza", path: "/ricchezza", card: "#storia", far: 2012, pair: [2012, 2020], last: 2025, money: false }
 ];
 
 // La serie in euro con «Come pubblicato / Rivalutato a oggi»: lo «Da finanziare» della scheda scura della home.
