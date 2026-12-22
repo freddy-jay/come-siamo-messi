@@ -3116,12 +3116,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    Le linee di riferimento sulle due barre (.scale-bars.has-marks): la barra dell'Italia resta piena fino
    in fondo, senza il taglio bianco che sembrava separare due prestatori, e dove finisce la barra dell'UE
    la attraversa una linea tratteggiata che scende fino alla frase della distanza («55,2 € in più
-   dell'UE»). Una seconda linea, piena e a due toni perché si veda sul pieno e sul vuoto, segna 100 su
-   tutte e due le barre e sulla scala: lì il debito è pari a un anno di PIL. Le posizioni sono larghezze
-   (data-lead-width), come le barre. */
+   dell'UE»). Su /debito-pubblico 100 è una tacca della scala: lì il debito è pari a un anno di PIL. Le
+   posizioni sono larghezze (data-lead-width), come le barre. */
 .scale-bars.has-marks:not(.is-below) .scale-bar-gap { border-left: 0; background: linear-gradient(var(--card) 60%, transparent 0) 0 0 / 2px 6px repeat-y, var(--primary); }
 .scale-bars.has-marks:not(.is-below) .scale-bar-note > b { padding: 2px 0 0 6px; border-left: 2px dashed var(--primary); }
-.scale-bar-mark { position: absolute; top: 0; bottom: 0; left: 0; border-right: 2px solid var(--card); box-shadow: 2px 0 0 var(--ink); pointer-events: none; }
 .chart-scale .bar-scale.has-mark { position: relative; }
 .chart-scale .bar-scale.has-mark > .bar-scale-mark:not(:first-child) { position: absolute; top: 8px; left: 0; text-align: right; }
 .chart-scale .bar-scale.has-mark > .bar-scale-mark > b { display: inline-block; transform: translateX(50%); color: var(--ink); font-weight: 700; }

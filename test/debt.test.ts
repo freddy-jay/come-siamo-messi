@@ -226,38 +226,46 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 // /debito-pubblico sul modello A2: l'apertura con la risposta, poi le quattro domande in fila, e la
 // forma e la durata del debito dentro «Altre domande», prima del confronto europeo. Frasi, cifre e
 // barre stanno già nell'HTML (scripts/build-leads.ts da src/site/debt-model.ts).
-void test("la pagina del debito apre con la risposta e quattro domande che si seguono, sul modello A2", async () => {
+void test("la pagina del debito apre con la risposta e cinque domande che si seguono, sul modello A2", async () => {
   for (const page of ["../public/debito-pubblico.html", "../public/en/debito-pubblico.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.match(html, /<b id="debito-intro-answer" data-lead="debt">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta con la cifra già nell'HTML`);
     assert.match(html, /(?:PIL|GDP) \([^)]+\)/, `${page}: il PIL spiegato fra parentesi nei dettagli`);
     assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: tutte le cifre sono come pubblicate, nessun interruttore della rivalutazione`);
-    const order = ["debito-intro-answer", "quanto-debito", "sempre-cosi", "chi-lo-detiene", "interessi", "debt-more", "confronto-europeo"].map(id =>
+    const order = ["debito-intro-answer", "quanto-debito", "chi-lo-detiene", "interessi", "tanto", "sempre-cosi", "debt-more", "confronto-europeo"].map(id =>
       html.indexOf(`id="${id}"`)
     );
     assert.ok(!order.includes(-1), `${page}: ${JSON.stringify(order)}`);
     assert.deepEqual(
       order,
       [...order].sort((left, right) => left - right),
-      `${page}: le quattro domande in ordine, poi le altre, poi l'Europa`
+      `${page}: le cinque domande in ordine, poi le altre, poi l'Europa`
     );
-    assert.equal((html.match(/class="thread-question"/g) ?? []).length, 4, `${page}: quattro domande numerate`);
+    assert.equal((html.match(/class="thread-question"/g) ?? []).length, 5, `${page}: cinque domande numerate`);
     assert.equal((html.match(/analysis-card-dark/g) ?? []).length, 1, `${page}: al più una scheda scura`);
-    for (const name of ["debt-stock-key", "debt-holders-value", "debt-interest-value", "debt-history-value", "debt-interest-state"])
+    for (const name of [
+      "debt-stock-key",
+      "debt-holders-value",
+      "debt-interest-value",
+      "debt-history-value",
+      "debt-interest-state",
+      "italy-cost-value",
+      "italy-cost-year"
+    ])
       assert.match(html, new RegExp(`data-lead="${name}">[^<]*\\d`), `${page}: ${name} già nell'HTML`);
     // «Il dato parla da sé» (13 dicembre 2026): una forma per domanda, nell'ordine delle domande: due
-    // barre sulla stessa scala (dal 14 dicembre, al posto dei due punti), una linea, pile di monete (dal 14 dicembre, al posto dei tasselli), una linea. Nessuna barra in vista nelle
-    // quattro domande (le righe dei detentori sono il dettaglio delle pile), nessuna avvertenza e
+    // barre sulla stessa scala (dal 14 dicembre, al posto dei due punti), pile di monete (dal 14 dicembre, al posto dei tasselli), una linea, tre barre, una linea. Nessuna riga a barre in vista nelle
+    // cinque domande (le righe dei detentori sono il dettaglio delle pile), nessuna avvertenza e
     // nessuna didascalia sotto i disegni: quello che serve sta nel disegno, il resto nei dettagli.
     const thread = html.slice(html.indexOf('id="quanto-debito"'), html.indexOf('id="debt-more"'));
-    const forms = ['class="scale-bars is-pair', 'id="debt-history-ratio"', 'class="coin-stacks has-rolls"', 'id="debt-interest-pa"'].map(mark =>
-      thread.indexOf(mark)
+    const forms = ['class="scale-bars is-pair', 'class="coin-stacks has-rolls"', 'id="debt-interest-pa"', 'class="scale-bars"', 'id="debt-history-ratio"'].map(
+      mark => thread.indexOf(mark)
     );
     assert.ok(!forms.includes(-1), `${page}: ${JSON.stringify(forms)}`);
     assert.deepEqual(
       forms,
       [...forms].sort((left, right) => left - right),
-      `${page}: le quattro forme nell'ordine delle domande`
+      `${page}: le cinque forme nell'ordine delle domande`
     );
     for (const id of ["debt-history-ratio", "debt-interest-pa"])
       assert.match(
@@ -266,7 +274,7 @@ void test("la pagina del debito apre con la risposta e quattro domande che si se
         `${page}: il grafico #${id} nel suo riquadro, entra allo scorrimento`
       );
     assert.doesNotMatch(html, /id="debt-history-euro"|id="debt-interest-state"/, `${page}: un solo grafico per domanda`);
-    assert.equal(thread.split('class="card-callout"').length - 1, 0, `${page}: nessuna avvertenza in vista nelle quattro domande`);
+    assert.equal(thread.split('class="card-callout"').length - 1, 0, `${page}: nessuna avvertenza in vista nelle cinque domande`);
     // La sola didascalia è dentro i dettagli della scheda scura: dice che la nota sul grafico è un calcolo del portale.
     const captions = [...thread.matchAll(/class="card-caption"/g)].map(match => match.index);
     assert.equal(captions.length, 1, `${page}: una didascalia sola, quella della nota sul grafico`);
@@ -275,7 +283,7 @@ void test("la pagina del debito apre con la risposta e quattro domande che si se
       thread.lastIndexOf('<div class="card-details-body">', noteCaption) > thread.lastIndexOf("</details>", noteCaption),
       `${page}: la didascalia sta nei dettagli, non sotto il disegno`
     );
-    assert.equal(thread.split(" data-reveal ").length - 1, 4, `${page}: quattro disegni con data-reveal`);
+    assert.equal(thread.split(" data-reveal ").length - 1, 5, `${page}: cinque disegni con data-reveal`);
     assert.match(thread, /<b data-lead="debt-ratio-gap-value">[^<]*\d[^<]*<\/b>/, `${page}: la distanza dall'UE ha la sua cifra sotto la barra dell'Italia`);
     // Le pile portano le parti del totale come euro ogni 100 di debito, senza un secondo totale: quello
     // della composizione è di un'altra pubblicazione Eurostat e in vista sembrava un altro debito.
@@ -283,11 +291,11 @@ void test("la pagina del debito apre con la risposta e quattro domande che si se
     assert.match(thread, /data-lead="debt-pile-2-value">(?:[\d.,]+\u00a0€|€[\d.,]+)</, `${page}: sopra ogni pila le sue monete, in euro ogni 100`);
     assert.match(thread, /data-lead-height="debt-pile-1" style="height:calc\([\d.]+ \* var\(--coin\)\)"/, `${page}: una pila è alta quante monete ha`);
     assert.doesNotMatch(thread, /treemap/, `${page}: nessun riquadro a fasce`);
-    // Le righe dei detentori, con chi fa parte di ogni gruppo, restano nei dettagli della terza domanda.
+    // Le righe dei detentori, con chi fa parte di ogni gruppo, restano nei dettagli della seconda domanda.
     const holders = thread.slice(thread.indexOf('id="chi-lo-detiene"'), thread.indexOf('id="interessi"'));
     assert.ok(holders.indexOf('class="bar-rows answer-bars"') > holders.indexOf('<details class="card-details">'), `${page}: le righe stanno nei dettagli`);
     assert.equal(holders.split('class="bar-row-more"').length - 1, 6, `${page}: sei gruppi, ognuno con la sua riga che si apre`);
-    assert.match(html, /data-debt-table="stock"/, `${page}: il debito in euro di ogni anno nei dettagli della seconda domanda`);
+    assert.match(html, /data-debt-table="stock"/, `${page}: il debito in euro di ogni anno nei dettagli della quinta domanda`);
     const moreStart = html.indexOf('<details class="page-detail" id="debt-more">');
     for (const id of ["debt-instruments", "debt-maturity"]) {
       const at = html.indexOf(`id="${id}"`);
@@ -390,7 +398,7 @@ void test("la pagina del debito: stesso anno per Italia e UE-27, quote dei deten
   assert.equal(must(debtClasses(t, formatters, data), "classi")["debt-ratio-strip"], "scale-bars is-pair has-marks");
   // La linea a 100, un anno di PIL: la scala ci arriva sempre, e la linea sta dove sta 100 su quella scala.
   assert.ok(stock.limit >= YEAR_OF_GDP, "la scala arriva almeno a 100");
-  assert.ok(Math.abs(at("debt-ratio-year") - (YEAR_OF_GDP / stock.limit) * 100) < 0.051, "la linea a 100 sulla stessa scala delle barre");
+  assert.ok(Math.abs(at("debt-ratio-year") - (YEAR_OF_GDP / stock.limit) * 100) < 0.051, "la tacca a 100 sulla stessa scala delle barre");
   assert.equal(must(debtTexts(t, formatters, "it", data), "scritte")["debt-ratio-scale-mid"], "100 = PIL", "la linea dice che è il PIL");
 
   const holders = must(debtHolders(t, formatters, data.debt), "domanda 3");

@@ -331,6 +331,10 @@ function debtCostTexts(t: Translate, locale: string, cost: DebtCost): Readonly<R
   return {
     "italy-cost-label": t`Interessi pagati sul debito nel ${cost.year}`,
     "italy-cost-value": billions(cost.interest),
+    // Le due righe della quarta domanda di /debito-pubblico, che usa le stesse tre barre: lì la domanda
+    // prima dice gli interessi di un anno più recente, e l'anno diverso va spiegato accanto alla cifra.
+    "italy-cost-scope": t`Interessi sul debito, ${cost.year}`,
+    "italy-cost-year": t`Il ${cost.year} è l’ultimo anno con le cifre di sanità e istruzione.`,
     "italy-cost-context": t`Sono ${each}\u00a0€ per abitante.`,
     "italy-cost-health": billions(cost.health),
     "italy-cost-school": billions(cost.school),

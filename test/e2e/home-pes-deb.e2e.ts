@@ -578,14 +578,15 @@ check(run, "DEB-04", "a 390 px il primo schermo ha h1 e frase, e prima della fra
 check(
   run,
   "DEB-05",
-  "in ordine: le quattro domande, «Altre domande sul debito» chiuso, il confronto europeo, poi le altre domande del gruppo",
+  "in ordine: le cinque domande, «Altre domande sul debito» chiuso, il confronto europeo, poi le altre domande del gruppo",
   async ({ open }) => {
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
     const order = [
       "#quanto-debito",
-      "#sempre-cosi",
       "#chi-lo-detiene",
       "#interessi",
+      "#tanto",
+      "#sempre-cosi",
       "#debt-more",
       "#confronto-europeo",
       ".related-questions",
@@ -600,9 +601,14 @@ check(
     // La prima domanda è il titolo della pagina: la sua scheda non lo ripete.
     assert.equal(await page.locator("#quanto-debito > h2").count(), 0, "la prima scheda non ripete la domanda del titolo");
     const questions = await page.locator("main .thread-step > h2").evaluateAll(list => list.map(node => node.textContent.trim()));
-    assert.deepEqual(questions, ["È sempre stato così?", "Chi detiene il debito?", "Quanto costano gli interessi?"]);
+    assert.deepEqual(questions, [
+      "Chi detiene il debito?",
+      "Quanto costano gli interessi?",
+      "È tanto, rispetto a sanità e istruzione?",
+      "Il debito è sempre stato così?"
+    ]);
     const steps = await page.locator("main .thread-question").evaluateAll(list => list.map(node => node.textContent.trim()));
-    assert.deepEqual(steps, ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+    assert.deepEqual(steps, ["Domanda 1 di 5", "Domanda 2 di 5", "Domanda 3 di 5", "Domanda 4 di 5", "Domanda 5 di 5"]);
     const more = page.locator("#debt-more");
     assert.equal(await more.evaluate(details => details instanceof HTMLDetailsElement && details.open), false, "«Altre domande sul debito» parte chiuso");
     assert.equal(await textOf(more.locator("> summary")), "Altre domande sul debito");
@@ -656,12 +662,12 @@ check(
       (await card.locator(".scale-bars").getAttribute("class")) ?? "",
       italy < eu ? "scale-bars is-pair is-below has-marks" : "scale-bars is-pair has-marks"
     );
-    // La linea a 100 attraversa le due barre e ha la sua tacca sulla scala, nello stesso punto.
+    // Il riferimento a 100 è una tacca della scala, al suo posto; sulle barre resta la sola linea dell'UE.
     assert.ok(ticks.includes(100), `la tacca a 100 sulla scala: ${ticks.join(", ")}`);
-    const marks = await card.locator(".scale-bar-mark").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().right));
+    assert.equal(await card.locator(".scale-bar-mark").count(), 0, "nessuna seconda linea sulle barre");
+    const scale = must(await card.locator(".dot-strip-scale .bar-scale").boundingBox(), "scala");
     const tick = await card.locator(".bar-scale-mark").evaluate(node => node.getBoundingClientRect().right);
-    assert.equal(marks.length, 2, "una linea per barra");
-    for (const right of marks) assert.ok(Math.abs(right - tick) <= 2, `la linea a 100 e la sua tacca: ${String(right)} e ${String(tick)}`);
+    assert.ok(Math.abs(tick - (scale.x + (100 / limit) * scale.width)) <= 2, `la tacca a 100 al suo posto: ${String(tick)}`);
     assert.ok(italyBar.answer && !euBar.answer, "solo l'Italia in primario");
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
   }
@@ -670,7 +676,7 @@ check(
 check(
   run,
   "DEB-07",
-  "domanda 2: la scheda scura dice la quota del primo e dell'ultimo anno, il salto più grande sta sul grafico, uno solo",
+  "domanda 5: la scheda scura dice la quota del primo e dell'ultimo anno, il salto più grande sta sul grafico, uno solo",
   async ({ open }) => {
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#sempre-cosi .analysis-card-dark");
@@ -696,7 +702,7 @@ check(
   }
 );
 
-check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti gli anni dello snapshot, con gli stessi valori", async ({ open }) => {
+check(run, "DEB-10", "domanda 5: la tabella dei valori di ogni grafico ha tutti gli anni dello snapshot, con gli stessi valori", async ({ open }) => {
   const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
   const panel = page.locator("#debt-history-ratio").locator("xpath=..");
   await panel.locator("> details > summary").click();
@@ -713,7 +719,7 @@ check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti 
 check(
   run,
   "DEB-28",
-  "domanda 3 sul telefono: le sei pile diventano file di monete coricate, tutte dalla stessa linea a sinistra, lunghe quanto le loro monete",
+  "domanda 2 sul telefono: le sei pile diventano file di monete coricate, tutte dalla stessa linea a sinistra, lunghe quanto le loro monete",
   async ({ open }) => {
     const page = await open(DEB_PATH, { width: 390, height: 844, reducedMotion: "reduce" });
     const card = page.locator("#chi-lo-detiene");
@@ -746,7 +752,7 @@ check(
 check(
   run,
   "DEB-12",
-  "domanda 3: sei pile di monete, 100 in tutto, ognuna alta quanto la parte del gruppo; nei dettagli le sei righe con gli importi, che si aprono",
+  "domanda 2: sei pile di monete, 100 in tutto, ognuna alta quanto la parte del gruppo; nei dettagli le sei righe con gli importi, che si aprono",
   async ({ open }) => {
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#chi-lo-detiene");
@@ -763,8 +769,8 @@ check(
         `ogni 100${NBSP}euro di debito. Calcolo di questo sito sugli importi Eurostat.`
       )
     );
-    // Sopra le pile, che cosa vale una moneta; nessun secondo totale: quello della composizione resta nei dettagli.
-    assert.equal(await textOf(card.locator(".unit-key")), `Una moneta: 1${NBSP}euro ogni 100 di debito.`);
+    // Le cifre dicono già gli euro ogni 100: nessuna riga sulla moneta, nessun secondo totale (sta nei dettagli).
+    assert.equal(await card.locator(".unit-key").count(), 0, "nessuna riga che spiega la moneta");
     assert.equal(await card.locator(".treemap").count(), 0, "nessun riquadro a fasce");
     // Le pile: una per gruppo, dalla più grande, la prima in primario, alta quante monete ha.
     const piles = await coinPilesShape(card.locator(".coin-stacks"));
@@ -807,7 +813,7 @@ check(
 check(
   run,
   "DEB-13",
-  "domanda 4: gli interessi di tutta la PA (Eurostat) in un grafico; nei dettagli, separati, quelli autorizzati dallo Stato, mai sottratti",
+  "domanda 3: gli interessi di tutta la PA (Eurostat) in un grafico; nei dettagli, separati, quelli autorizzati dallo Stato, mai sottratti",
   async ({ open }) => {
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#interessi");
@@ -819,7 +825,7 @@ check(
     );
     assert.equal(
       await textOf(card.locator('[data-lead="debt-interest-note"]')),
-      `Maturati sul debito di tutti gli enti pubblici, non solo dello Stato. Il debito accumulato negli anni, a fine ${LATEST_INTEREST.year}: ${billions(stockAtYear.euro)}.`
+      `Sul debito di Stato, Regioni, Comuni e altri enti pubblici. Il debito accumulato negli anni, a fine ${LATEST_INTEREST.year}: ${billions(stockAtYear.euro)}.`
     );
     const chart = card.locator("#debt-interest-pa");
     await chart.scrollIntoViewIfNeeded();
@@ -838,6 +844,35 @@ check(
     assert.ok(!(await pageText(page)).includes(difference), `nessuna differenza fra le due cifre (${difference})`);
   }
 );
+
+check(run, "DEB-29", "domanda 4: gli interessi accanto a sanità e istruzione, stesso anno e stessi enti, tre barre sulla stessa scala", async ({ open }) => {
+  const page = await open(DEB_PATH, { width: 390, height: 844, reducedMotion: "reduce" });
+  const card = page.locator("#tanto");
+  const label = await textOf(card.locator('[data-lead="italy-cost-scope"]'));
+  const year = Number(must(/\d{4}/.exec(label), "l'anno nell'etichetta")[0]);
+  const interest = must(
+    debt.interest.find(row => row.year === year),
+    "gli interessi di quell'anno"
+  ).euro;
+  assert.equal(await textOf(card.locator('[data-lead="italy-cost-value"]')), `${num(interest / 1e9, 1)}${NBSP}miliardi${NBSP}€`);
+  if (year < LATEST_INTEREST.year) assert.ok((await textOf(card.locator('[data-lead="italy-cost-year"]'))).includes(String(year)), "l'anno diverso è detto");
+  const bars = await card.locator(".scale-bar").evaluateAll(nodes =>
+    nodes.map(node => ({
+      figure: node.querySelector(".scale-bar-value")?.textContent ?? "",
+      width: node.querySelector(".scale-bar-fill")?.getBoundingClientRect().width ?? 0,
+      answer: node.classList.contains("is-answer")
+    }))
+  );
+  assert.equal(bars.length, 3);
+  assert.deepEqual(
+    bars.map(bar => bar.answer),
+    [false, false, true],
+    "solo gli interessi in primario"
+  );
+  const perUnit = bars.map(bar => bar.width / figureOf(normalizeText(bar.figure)));
+  const first = must(perUnit[0], "prima barra");
+  for (const unit of perUnit) assert.ok(Math.abs(unit - first) / first <= 0.01, "lunghezze sulla stessa scala da zero");
+});
 
 check(run, "DEB-14", "aperto «Altre domande sul debito»: la forma dalla più grande, la durata in ordine di durata", async ({ open }) => {
   const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
