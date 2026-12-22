@@ -1,7 +1,7 @@
 // /mappa-italia, «Dove vivono gli italiani?»: il rilievo degli abitanti in quadrati di 1 km
-// (src/site/population-relief.ts) e le frasi che lo accompagnano. Il lettore sceglie quale parte degli
-// abitanti accendere (metà, tre quarti, nove su dieci) o i quadrati dove non risiede nessuno; la prima
-// vista, la metà, è già nell'HTML.
+// (src/site/population-relief.ts) e le frasi che lo accompagnano. Un cursore dice quanti abitanti su dieci
+// colorare, dai quadrati più affollati; con tutti e dieci il grigio è il territorio disabitato. La prima
+// vista, cinque su dieci, è già nell'HTML e la risposta della pagina parla sempre di quella.
 //
 // Una fonte sola: la griglia del censimento 2021 (population-grid.json). Le quote di territorio sono
 // calcoli del portale: si sommano i quadrati dal più abitato, e il territorio è la terra emersa dei
@@ -14,105 +14,64 @@ import { widthStyle } from "./answer-bars.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { PopulationGridSnapshot, Translate } from "./types.ts";
 
-export const MAP_FOCUSES = ["half", "threeQuarters", "nineTenths", "empty"] as const;
-export type MapFocus = (typeof MAP_FOCUSES)[number];
+// Quanti abitanti su dieci sono in blu.
+export const FIRST_TENTHS = 5;
+const ALL_TENTHS = 10;
 
-export function isMapFocus(value: string | null | undefined): value is MapFocus {
-  return MAP_FOCUSES.some(focus => focus === value);
+export function tenthsFrom(value: string | null): number {
+  const tenths = Number(value);
+  return Number.isInteger(tenths) && tenths >= 1 && tenths <= ALL_TENTHS ? tenths : FIRST_TENTHS;
 }
 
 // Quanti abitanti vale la colonna di riferimento accanto al disegno.
 export const KEY_RESIDENTS = 10_000;
 
-type Numbers = Pick<PopulationGridSnapshot, "year" | "totals" | "shares" | "empty">;
+type Numbers = Pick<PopulationGridSnapshot, "year" | "totals" | "shares">;
 
-// La parte degli abitanti di una vista, null per i quadrati vuoti.
-function residentShare(focus: MapFocus): number | null {
-  switch (focus) {
-    case "half":
-      return 0.5;
-    case "threeQuarters":
-      return 0.75;
-    case "nineTenths":
-      return 0.9;
-    case "empty":
-      return null;
+function shareRow(data: Numbers, tenths: number): Numbers["shares"][number] {
+  return must(
+    data.shares.find(item => Math.round(item.share * ALL_TENTHS) === tenths),
+    `${String(tenths)} abitanti su dieci`
+  );
+}
+
+// Da quanti abitanti in su un quadrato è in blu.
+export function tenthsThreshold(data: Numbers, tenths: number): number {
+  return shareRow(data, tenths).threshold;
+}
+
+const landShare = (locale: string, data: Numbers, tenths: number): string =>
+  numberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(shareRow(data, tenths).land / data.totals.land);
+
+// La frase sotto la mappa, che cambia con il cursore e fa da legenda.
+export function blueText(t: Translate, locale: string, data: Numbers, tenths: number): string {
+  const share = landShare(locale, data, tenths);
+  // Il resto degli abitanti vive nel grigio: la frase dice anche quello, o il grigio sembrerebbe vuoto.
+  switch (tenths) {
+    case 1:
+      return t`1 abitante su 10 vive nel blu: ${share} del territorio. Gli altri 9 vivono nel grigio.`;
+    case ALL_TENTHS - 1:
+      return t`9 abitanti su 10 vivono nel blu: ${share} del territorio. L’altro vive nel grigio.`;
+    case ALL_TENTHS:
+      return t`Tutti gli abitanti vivono nel blu: ${share} del territorio. Nel grigio non vive nessuno.`;
     default:
-      return assertNever(focus, "vista della mappa");
+      return t`${tenths} abitanti su 10 vivono nel blu: ${share} del territorio. Gli altri ${ALL_TENTHS - tenths} vivono nel grigio.`;
   }
 }
 
-function shareRow(data: Numbers, focus: MapFocus): Numbers["shares"][number] | null {
-  const share = residentShare(focus);
-  return share === null
-    ? null
-    : must(
-        data.shares.find(item => item.share === share),
-        `la parte ${String(share)} degli abitanti`
-      );
-}
-
-// Da quanti abitanti in su un quadrato si accende; null accende i quadrati vuoti.
-export function focusThreshold(data: Numbers, focus: MapFocus): number | null {
-  return shareRow(data, focus)?.threshold ?? null;
-}
-
-export function mapTexts(t: Translate, locale: string, data: Numbers, focus: MapFocus = "half"): Readonly<Record<string, string>> {
+export function mapTexts(t: Translate, locale: string, data: Numbers, tenths: number = FIRST_TENTHS): Readonly<Record<string, string>> {
   const integer = numberFormat(locale, { maximumFractionDigits: 0 });
-  const percent = numberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const land = shareRow(data, focus)?.land ?? data.empty.land;
-  const share = percent.format(land / data.totals.land);
-  const area = integer.format(land);
+  const share = landShare(locale, data, FIRST_TENTHS);
+  const area = integer.format(shareRow(data, FIRST_TENTHS).land);
   const total = integer.format(data.totals.land);
   const year = String(data.year);
-  const [context, answer, legend] = ((): readonly [string, string, string] => {
-    switch (focus) {
-      case "half":
-        return [
-          t`del territorio italiano: qui, in blu, vive metà della popolazione (censimento ${year}).`,
-          t`Metà della popolazione italiana vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
-          t`In blu i chilometri quadrati più affollati: ci vive metà degli abitanti.`
-        ];
-      case "threeQuarters":
-        return [
-          t`del territorio, in blu: ci vivono tre abitanti su quattro (censimento ${year}).`,
-          t`Tre abitanti su quattro vivono in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
-          t`In blu i chilometri quadrati più affollati: ci vivono tre abitanti su quattro.`
-        ];
-      case "nineTenths":
-        return [
-          t`del territorio, in blu: ci vivono nove abitanti su dieci (censimento ${year}).`,
-          t`Nove abitanti su dieci vivono in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
-          t`In blu i chilometri quadrati più affollati: ci vivono nove abitanti su dieci.`
-        ];
-      case "empty":
-        return [
-          t`del territorio, in blu: non ci risiede nessuno (censimento ${year}).`,
-          t`In ${area} chilometri quadrati su ${total} non risiede nessuno: ${share} del territorio (censimento ${year}).`,
-          t`In blu i chilometri quadrati dove non vive nessuno.`
-        ];
-      default:
-        return assertNever(focus, "vista della mappa");
-    }
-  })();
   return {
     "map-title": t`Dove vivono gli italiani?`,
     "map-phone-value": share,
-    "map-phone-context": context,
-    "map-lead": answer,
-    "map-legend": legend,
-    "map-key": t`Una colonna alta così: ${integer.format(KEY_RESIDENTS)} abitanti in un chilometro quadrato`,
-    "map-people-value": numberFormat(locale, { style: "percent" }).format(residentShare(focus) ?? 0),
-    "map-land-value": share
-  };
-}
-
-// Le due barre sotto la scelta: quanti abitanti sono in blu e quanto territorio, sulla stessa scala di 100.
-export function mapWidths(data: Numbers, focus: MapFocus = "half"): Readonly<Record<string, string>> {
-  const land = shareRow(data, focus)?.land ?? data.empty.land;
-  return {
-    "map-people-fill": widthStyle((residentShare(focus) ?? 0) * 100),
-    "map-land-fill": widthStyle(Math.round((land / data.totals.land) * 1000) / 10)
+    "map-phone-context": t`del territorio italiano: qui vive metà della popolazione (censimento ${year}).`,
+    "map-lead": t`Metà della popolazione italiana vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
+    "map-legend": blueText(t, locale, data, tenths),
+    "map-key": t`Una colonna alta così: ${integer.format(KEY_RESIDENTS)} abitanti in un chilometro quadrato`
   };
 }
 

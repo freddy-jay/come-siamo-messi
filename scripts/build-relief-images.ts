@@ -8,7 +8,7 @@
 import { writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { abroadScene } from "../src/site/abroad-model.ts";
-import { focusThreshold } from "../src/site/map-model.ts";
+import { FIRST_TENTHS, tenthsThreshold } from "../src/site/map-model.ts";
 import { decodeGrid, fitView, paintRelief, type ReliefGrid, reliefPalette } from "../src/site/population-relief.ts";
 import { countryGrid, heightsOf, WORLD_FRAME, WORLD_TURN } from "../src/site/world-relief.ts";
 import { readItaliansAbroad, readWorld } from "./build-abroad.ts";
@@ -34,7 +34,7 @@ const drawings: readonly Drawing[] = [
   {
     files: { light: "mappa-italia.webp", dark: "mappa-italia-scuro.webp" },
     grid: decodeGrid(residents),
-    threshold: focusThreshold(residents, "half"),
+    threshold: tenthsThreshold(residents, FIRST_TENTHS),
     ratio: 1,
     turn: 0
   },

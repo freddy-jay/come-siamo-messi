@@ -21,7 +21,7 @@ import { type BodyReader, fetchOfficialBody } from "./official-fetch.ts";
 export const OFFICIAL_HOST = /^gisco-services\.ec\.europa\.eu$/i;
 export const ARCHIVE_URL = "https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V3.zip";
 export const CSV_FILE = "Eurostat_Census-GRID_2021_V3/ESTAT_Census_2021_V3.csv";
-export const SHARES = [0.5, 0.75, 0.9] as const;
+export const SHARES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] as const;
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/population-grid.json");
 // L'indice dello ZIP sta negli ultimi byte: 64 KB bastano anche con un commento lungo.

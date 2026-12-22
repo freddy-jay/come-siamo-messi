@@ -102,6 +102,11 @@ export class ReliefCanvas {
   private turnTo(turn: number): void {
     this.angle = turn;
     this.host.turn.value = String(Math.round(turn));
+    this.soon();
+  }
+
+  // Un disegno leggero al prossimo fotogramma, e quello nitido quando i comandi si fermano.
+  soon(): void {
     window.clearTimeout(this.settle);
     this.settle = window.setTimeout(() => {
       this.still();

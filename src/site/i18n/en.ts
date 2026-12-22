@@ -2080,24 +2080,17 @@ export const EN: Readonly<Record<string, string>> = {
   "Banche dati ISTAT": "ISTAT databases",
   "La mappa": "The map",
   "Dove vivono gli italiani?": "Where do people live in Italy?",
-  "del territorio italiano: qui, in blu, vive metà della popolazione (censimento {0}).":
-    "of Italy’s territory: half the population lives here, in blue ({0} census).",
+  "del territorio italiano: qui vive metà della popolazione (censimento {0}).": "of Italy’s territory: half the population lives here ({0} census).",
   "Metà della popolazione italiana vive in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
     "Half of Italy’s population lives in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
-  "del territorio, in blu: ci vivono tre abitanti su quattro (censimento {0}).": "of the territory, in blue, is home to three in four residents ({0} census).",
-  "Tre abitanti su quattro vivono in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
-    "Three in four residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
-  "del territorio, in blu: ci vivono nove abitanti su dieci (censimento {0}).": "of the territory, in blue, is home to nine in ten residents ({0} census).",
-  "Nove abitanti su dieci vivono in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
-    "Nine in ten residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
-  "del territorio, in blu: non ci risiede nessuno (censimento {0}).": "of the territory, in blue, has no residents at all ({0} census).",
-  "In blu i chilometri quadrati più affollati: ci vive metà degli abitanti.": "In blue the most crowded square kilometres, home to half the residents.",
-  "In blu i chilometri quadrati più affollati: ci vivono tre abitanti su quattro.":
-    "In blue the most crowded square kilometres, home to three in four residents.",
-  "In blu i chilometri quadrati più affollati: ci vivono nove abitanti su dieci.": "In blue the most crowded square kilometres, home to nine in ten residents.",
-  "In blu i chilometri quadrati dove non vive nessuno.": "In blue the square kilometres where nobody lives.",
-  "In {0} chilometri quadrati su {1} non risiede nessuno: {2} del territorio (censimento {3}).":
-    "Nobody lives in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
+  "1 abitante su 10 vive nel blu: {0} del territorio. Gli altri 9 vivono nel grigio.":
+    "1 resident in 10 lives in the blue: {0} of the territory. The other 9 live in the grey.",
+  "9 abitanti su 10 vivono nel blu: {0} del territorio. L’altro vive nel grigio.":
+    "9 residents in 10 live in the blue: {0} of the territory. The other one lives in the grey.",
+  "{0} abitanti su 10 vivono nel blu: {1} del territorio. Gli altri {2} vivono nel grigio.":
+    "{0} residents in 10 live in the blue: {1} of the territory. The other {2} live in the grey.",
+  "Tutti gli abitanti vivono nel blu: {0} del territorio. Nel grigio non vive nessuno.":
+    "All residents live in the blue: {0} of the territory. Nobody lives in the grey.",
   Roma: "Rome",
   Milano: "Milan",
   Napoli: "Naples",

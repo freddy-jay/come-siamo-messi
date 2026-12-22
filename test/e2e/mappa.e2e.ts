@@ -31,25 +31,29 @@ for (const lang of LANG_LIST) {
   );
 }
 
-check(run, "MAP-02", "/mappa-italia: la parte scelta cambia la risposta e sta nell'indirizzo", async ({ open }) => {
+check(run, "MAP-02", "/mappa-italia: il cursore degli abitanti cambia la frase e sta nell'indirizzo", async ({ open }) => {
   const page = await open("/mappa-italia");
   await page.locator('[data-relief="ready"]').waitFor();
   const answer = page.locator("#mappa-answer");
-  const first = await answer.textContent();
-  const button = page.locator('[data-map-focus="nineTenths"]');
-  await button.click();
-  assert.equal(await button.getAttribute("aria-pressed"), "true");
-  assert.equal(new URL(page.url()).searchParams.get("abitanti"), "nineTenths");
-  const second = await answer.textContent();
-  assert.notEqual(second, first);
+  const finding = page.locator('[data-lead="map-legend"]');
+  const slider = page.locator("[data-map-tenths]");
+  const before = [await answer.textContent(), await finding.textContent()];
+  await slider.focus();
+  for (let step = 0; step < 4; step += 1) await page.keyboard.press("ArrowRight");
+  assert.match((await finding.textContent()) ?? "", /^9 abitanti su 10 .*12,1%/);
+  assert.equal(new URL(page.url()).searchParams.get("abitanti"), "9");
+  await page.keyboard.press("End");
+  assert.match((await finding.textContent()) ?? "", /^Tutti .*nessuno/);
+  assert.equal(await answer.textContent(), before[0], "la risposta della pagina non cambia");
 
-  const linked = await open("/mappa-italia?abitanti=nineTenths");
+  const linked = await open("/mappa-italia?abitanti=9");
   await linked.locator('[data-relief="ready"]').waitFor();
-  assert.equal(await linked.locator("#mappa-answer").textContent(), second);
+  assert.match((await linked.locator('[data-lead="map-legend"]').textContent()) ?? "", /^9 abitanti/);
+  assert.equal(await linked.locator("[data-map-tenths]").inputValue(), "9");
 
-  await page.locator('[data-map-focus="half"]').click();
+  await slider.fill("5");
   assert.equal(new URL(page.url()).searchParams.get("abitanti"), null);
-  assert.equal(await answer.textContent(), first);
+  assert.equal(await finding.textContent(), before[1]);
 });
 
 check(run, "MAP-03", "/mappa-italia: un tocco sulla terra dice gli abitanti, sul mare no; il cursore gira con le frecce", async ({ open }) => {
@@ -80,7 +84,7 @@ check(run, "MAP-04", "/mappa-italia: redditi e stipendi cambiano titolo, rispost
   assert.equal(new URL(page.url()).searchParams.get("mappa"), "income");
   assert.match((await answer.textContent()) ?? "", /25\.816/);
   assert.notEqual(await title.textContent(), before[0]);
-  assert.equal(await page.locator("[data-map-focus-group]").isVisible(), false);
+  assert.equal(await page.locator("[data-map-tenths-row]").isVisible(), false);
   const canvas = page.locator(".relief-canvas");
   const box = must(await canvas.boundingBox(), "il riquadro della mappa");
   await canvas.click({ position: { x: box.width * 0.4, y: box.height * 0.3 } });

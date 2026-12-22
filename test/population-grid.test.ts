@@ -8,7 +8,7 @@ import { deflateRawSync } from "node:zlib";
 import { MAP_PAGES, readIncomeMap, readPopulationGrid, withMap } from "../scripts/build-map.ts";
 import { ARCHIVE_URL, buildGrid, CSV_FILE, OFFICIAL_HOST, parseItalianSquares, syncPopulationGrid, validateGrid } from "../scripts/sync-population-grid.ts";
 import { translator } from "../src/site/leads.ts";
-import { cityPeaks, focusThreshold, MAP_FOCUSES, mapTexts, touchedText } from "../src/site/map-model.ts";
+import { blueText, cityPeaks, tenthsFrom, tenthsThreshold, touchedText } from "../src/site/map-model.ts";
 import { decodeGrid, fitView, OUTSIDE, paintRelief, projectColumn, reliefPalette, type ReliefPaint } from "../src/site/population-relief.ts";
 
 const t = translator({});
@@ -73,7 +73,7 @@ void test("sync-population-grid: tiene i soli quadrati italiani e conta a parte 
     [-1, 10]
   ]);
   assert.deepEqual(built.totals, { squares: 3, land: 2.5, residents: 100, unallocated: 3, border: { squares: 1, residents: 7 } });
-  assert.deepEqual(built.shares[0], { share: 0.5, squares: 1, land: 1, threshold: 90 });
+  assert.deepEqual(built.shares[0], { share: 0.1, squares: 1, land: 1, threshold: 90 });
   assert.throws(() => parseItalianSquares(Buffer.from(`${HEADER}\n${square(1, 1, -8888)}\n`)), /non pubblicati/);
 });
 
@@ -131,11 +131,22 @@ void test("rilievo: in ogni verso l'Italia sta tutta nel riquadro", () => {
   }
 });
 
-void test("mappa: ogni vista ha la sua quota, dalla più piccola alla più grande", () => {
-  const shares = MAP_FOCUSES.map(focus => mapTexts(t, "it-IT", data, focus)["map-phone-value"]);
-  assert.deepEqual(shares, ["1,8%", "5,3%", "12,1%", "43,3%"]);
-  assert.equal(focusThreshold(data, "empty"), null);
-  assert.equal(focusThreshold(data, "half"), data.shares[0]?.threshold);
+void test("mappa: ogni passo del cursore ha la sua quota, e con tutti gli abitanti resta grigio il territorio disabitato", () => {
+  const land = data.shares.map(row => row.land);
+  assert.deepEqual(
+    data.shares.map(row => Math.round(row.share * 10)),
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  );
+  assert.deepEqual(
+    [...land].sort((a, b) => a - b),
+    land
+  );
+  assert.ok(Math.abs((land.at(-1) ?? 0) + data.empty.land - data.totals.land) < 0.2);
+  assert.equal(tenthsThreshold(data, 10), 1);
+  assert.equal(blueText(t, "it-IT", data, 5), "5 abitanti su 10 vivono nel blu: 1,8% del territorio. Gli altri 5 vivono nel grigio.");
+  assert.equal(blueText(t, "it-IT", data, 9), "9 abitanti su 10 vivono nel blu: 12,1% del territorio. L’altro vive nel grigio.");
+  assert.match(blueText(t, "it-IT", data, 10), /^Tutti .*56,7%/);
+  assert.deepEqual([null, "", "0", "11", "2.5", "nineTenths", "9"].map(tenthsFrom), [5, 5, 5, 5, 5, 5, 9]);
 });
 
 void test("mappa: il quadrato più abitato d'Italia è di una città elencata, e il tocco lo dice", () => {

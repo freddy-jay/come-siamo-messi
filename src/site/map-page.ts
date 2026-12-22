@@ -1,7 +1,7 @@
 // /mappa-italia: il rilievo della prima vista è un'immagine già nell'HTML, con i nomi delle città e le
 // frasi (scripts/build-map.ts, scripts/build-leads.ts). Qui, arrivata la griglia del censimento, l'immagine
-// lascia il posto a un canvas uguale che si può girare (trascinando o con il cursore), accendere per parte
-// degli abitanti e toccare per leggere un quadrato. Niente si muove da solo.
+// lascia il posto a un canvas uguale che si può girare (trascinando o con il cursore) e toccare per leggere un
+// quadrato. Un secondo cursore allarga il blu, da un abitante su dieci a tutti. Niente si muove da solo.
 //
 // Le viste in euro (src/site/income-map.ts) usano lo stesso disegno con un blocco per comune: i loro dati
 // si scaricano solo quando il lettore ne sceglie una.
@@ -12,13 +12,13 @@ import { mustBe } from "./errors.ts";
 import { fetchSnapshot } from "./fetch-snapshot.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { isMapView, KEY_EUROS, type MapView, type MoneyMeasure, moneyThreshold, moneyGrid, moneyTexts, touchedMoneyText } from "./income-map.ts";
-import { focusThreshold, isMapFocus, keyHeight, labelPlaces, type MapFocus, mapTexts, mapWidths, touchedText } from "./map-model.ts";
+import { blueText, FIRST_TENTHS, keyHeight, labelPlaces, mapTexts, tenthsFrom, tenthsThreshold, touchedText } from "./map-model.ts";
 import { decodeGrid, type ReliefGrid, type ReliefPaint, type ReliefView } from "./population-relief.ts";
 import { ReliefCanvas, siteReliefPalette, toggled } from "./relief-canvas.ts";
 import { SNAPSHOTS } from "./snapshots.ts";
 import type { IncomeMapSnapshot, PopulationGridSnapshot } from "./types.ts";
 
-const FOCUS_PARAM = "abitanti";
+const TENTHS_PARAM = "abitanti";
 const VIEW_PARAM = "mappa";
 
 interface ReliefNodes {
@@ -27,9 +27,8 @@ interface ReliefNodes {
   readonly turn: HTMLInputElement;
   readonly key: HTMLElement;
   readonly readout: HTMLElement;
-  readonly buttons: readonly HTMLButtonElement[];
-  readonly focusGroup: HTMLElement;
-  readonly share: HTMLElement;
+  readonly tenths: HTMLInputElement;
+  readonly tenthsRow: HTMLElement;
   readonly views: readonly HTMLButtonElement[];
 }
 
@@ -41,16 +40,14 @@ function reliefNodes(): ReliefNodes {
     turn: mustBe(document.querySelector("[data-relief-turn]"), HTMLInputElement, "il cursore che gira la carta"),
     key: mustBe(document.querySelector("[data-relief-key]"), HTMLElement, "la colonna di riferimento"),
     readout: mustBe(document.querySelector("[data-relief-readout]"), HTMLElement, "la lettura del quadrato"),
-    buttons: [...document.querySelectorAll("[data-map-focus]")].map(button => mustBe(button, HTMLButtonElement, "una parte degli abitanti")),
-    focusGroup: mustBe(document.querySelector("[data-map-focus-group]"), HTMLElement, "le parti degli abitanti"),
-    share: mustBe(document.querySelector("[data-map-share]"), HTMLElement, "le barre di abitanti e territorio"),
+    tenths: mustBe(document.querySelector("[data-map-tenths]"), HTMLInputElement, "il cursore degli abitanti in blu"),
+    tenthsRow: mustBe(document.querySelector("[data-map-tenths-row]"), HTMLElement, "la riga del cursore degli abitanti"),
     views: [...document.querySelectorAll("[data-map-view]")].map(button => mustBe(button, HTMLButtonElement, "una vista della mappa"))
   };
 }
 
-function focusFromUrl(): MapFocus {
-  const asked = new URLSearchParams(window.location.search).get(FOCUS_PARAM);
-  return isMapFocus(asked) ? asked : "half";
+function tenthsFromUrl(): number {
+  return tenthsFrom(new URLSearchParams(window.location.search).get(TENTHS_PARAM));
 }
 
 function viewFromUrl(): MapView {
@@ -86,7 +83,7 @@ class Relief {
   private readonly data: PopulationGridSnapshot;
   private readonly grid: ReliefGrid;
   private readonly drawing: ReliefCanvas;
-  private focus = focusFromUrl();
+  private tenths = tenthsFromUrl();
   private money: MoneyScene | null = null;
   // La vista chiesta per ultima: se i dati di una precedente arrivano dopo, non la sostituiscono.
   private asked: MapView = "residents";
@@ -113,16 +110,19 @@ class Relief {
 
   // Tutto da capo: la prima volta e al cambio di tema.
   render(): void {
-    const { buttons, views, focusGroup, share, readout } = this.nodes;
-    const { money } = this;
-    if (money === null) writeLeads({ texts: mapTexts(t, LOCALE_TAG, this.data, this.focus), widths: mapWidths(this.data, this.focus) });
-    else writeLeads({ texts: moneyTexts(t, LOCALE_TAG, money.data, money.measure) });
-    press(buttons, button => button.dataset["mapFocus"] === this.focus);
-    press(views, button => button.dataset["mapView"] === (money?.measure ?? "residents"));
-    focusGroup.hidden = money !== null;
-    share.hidden = money !== null;
-    readout.textContent = this.reading();
+    this.write();
     this.drawing.still();
+  }
+
+  private write(): void {
+    const { tenths, tenthsRow, views, readout } = this.nodes;
+    const { money } = this;
+    writeLeads({ texts: money === null ? mapTexts(t, LOCALE_TAG, this.data, this.tenths) : moneyTexts(t, LOCALE_TAG, money.data, money.measure) });
+    tenths.value = String(this.tenths);
+    tenths.setAttribute("aria-valuetext", blueText(t, LOCALE_TAG, this.data, this.tenths));
+    press(views, button => button.dataset["mapView"] === (money?.measure ?? "residents"));
+    tenthsRow.hidden = money !== null;
+    readout.textContent = this.reading();
   }
 
   // Quello che si legge sotto la mappa: il quadrato o il comune toccato, o l'invito a toccare.
@@ -164,15 +164,17 @@ class Relief {
   }
 
   bind(): void {
-    const { root, buttons, views } = this.nodes;
-    for (const button of buttons)
-      button.addEventListener("click", () => {
-        const asked = button.dataset["mapFocus"];
-        if (!isMapFocus(asked) || asked === this.focus) return;
-        this.focus = asked;
-        storeChoice(FOCUS_PARAM, asked, "half");
-        this.render();
-      });
+    const { root, tenths, views } = this.nodes;
+    // Mentre il dito si muove il disegno è leggero; fermo il cursore torna nitido.
+    tenths.addEventListener("input", () => {
+      this.tenths = tenthsFrom(tenths.value);
+      this.write();
+      this.drawing.soon();
+    });
+    tenths.addEventListener("change", () => {
+      storeChoice(TENTHS_PARAM, String(this.tenths), String(FIRST_TENTHS));
+    });
+    tenths.disabled = false;
     for (const button of views) {
       button.disabled = false;
       button.addEventListener("click", () => {
@@ -191,7 +193,7 @@ class Relief {
   private paint(): ReliefPaint {
     return {
       palette: siteReliefPalette(),
-      threshold: this.money === null ? focusThreshold(this.data, this.focus) : moneyThreshold(this.money.data, this.money.measure),
+      threshold: this.money === null ? tenthsThreshold(this.data, this.tenths) : moneyThreshold(this.money.data, this.money.measure),
       touched: this.touched
     };
   }
@@ -229,7 +231,8 @@ export function startPage(context: AppContext): void {
 }
 
 export function showUnavailable(): void {
-  const { readout, buttons, views } = reliefNodes();
-  for (const button of [...buttons, ...views]) button.disabled = true;
+  const { readout, tenths, views } = reliefNodes();
+  tenths.disabled = true;
+  for (const button of views) button.disabled = true;
   readout.textContent = t`La mappa non si può girare in questo momento: i dati non sono arrivati. Riprova ricaricando la pagina.`;
 }
