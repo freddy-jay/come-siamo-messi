@@ -1,172 +1,444 @@
 # CLAUDE.md
 
-@AGENTS.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. The project philosophy and the checklist for adding a page live in `AGENTS.md` (imported above, shared with Codex and Gemini).
-
-Committed skills under `.claude/skills/` carry the working rules an agent needs at the moment it needs them, so they do not have to be reconstructed from this file every session:
-
-- **`writing-site-typescript`** — read before editing any `.ts` or `.js` file: the house fix for each lint error in `eslint.config.js`, and the rules no lint catches (``t`…` `` for every reader-facing string, snapshot fields declared in `src/site/types.ts` first, colours only through `siteTheme()`, source vs. inference in the UI).
-- **`preparing-a-merge`** — read before opening, updating or merging a pull request: scope and base, `npm run check` plus CI and the test count, then one skill per check in this order: `reviewing-a-pr`, `verifying-visuals` (`npm run verifica:visiva`), `reviewing-design` (the A to H design rubric, on the deploy build), `checking-readability` (`npm run misura:pagina`), `testing-interactions`, `checking-data-honesty`; then translations, assets, docs, `?v=`, conflicts and the merge itself, preceded by the one on-demand CI e2e run (label `e2e`) when the PR changes pages, charts or shared modules. It opens with the rules on GitHub Actions minutes. Previews and combined branches are checked on the deploy build (`npm run build`, then `SITE_ROOT=dist node server.ts`). `.github/pull_request_template.md` is the same list as checkboxes.
-- **`steward`** (not user-invocable) — the house rules `/ship`, `/steward` and PR Steward follow while keeping an open PR ready to land.
-
-**How work flows** is in `docs/software-factory.md`: development runs unattended up to the PR and its checks; merging to `main` (the production deploy) needs the owner's written OK. `REVIEW.md` holds what a reviewer must look for, with severity tags. `.claude/settings.json` runs two hooks: `session-start.sh` (cloud sessions only: Node 24 on the PATH, `npm install` when the lockfile changed) and `format-edited.sh` (Prettier on each edited TypeScript file). Do not add a `PreToolUse` or `PermissionRequest` hook on Bash: it stops `/ship` and `/steward` from starting. End every commit you make with a `Verified:` trailer naming what ran (`Verified: npm run check (1,234 tests)`, `Verified: npm run e2e`, or `Verified: none` with the reason).
+The one instruction file for every agent that works in this repository. Principles first, then
+the checklist for a new page, how work flows, commands, architecture and the house rules.
+What each page draws is not described here: read the page's model in `src/site/*-model.ts`
+and its numbered checks in `docs/comportamento-atteso.md`. Code comments and docs cite the
+principles as «CLAUDE.md p.N» and the sections below by their titles: keep both stable.
 
 ## What this is
 
-"Come siamo messi?" is a civic-education portal that explains Italy's public accounts using only data from BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's open data catalog), plus a small number of explicitly declared external sources (ISTAT inflation index, Eurostat household, pension, debt and European comparison indicators, Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income distribution, the Conti Pubblici Territoriali of the Presidenza del Consiglio for regional revenue and spending, and the European Commission's Weekly Oil Bulletin for fuel prices with and without taxes). It's a Node.js static server + a strict-TypeScript frontend emitted by `tsc` (the one build step), no UI framework, no npm package imported by the site's own code (the dev toolchain is typescript, eslint, prettier). `dependencies` holds two packages, neither imported by the site: `typescript`, because Vercel installs with `npm ci --omit=dev` and the build invokes `tsc`, and `@vercel/analytics`, kept for the platform's own tooling — the pages load Vercel's `/_vercel/insights/script.js` with a plain `<script defer>` tag. The only frontend dependency is Apache ECharts, vendored as a single static file in `public/vendor/echarts.min.js` (no page names it: the first chart mount calls `echartsReady()` in `src/site/echarts.ts`, which injects a classic `<script>` once, at `ECHARTS_SRC` — the URL carries the library version because `/vendor/*` is cached `immutable` — and exposes it as `window.echarts`). All UI copy is Italian.
+"Come siamo messi?" is a civic-education portal that explains Italy's public accounts to
+non-experts, using only official data: BDAP (Banca Dati delle Amministrazioni Pubbliche, MEF's
+open data catalogue) plus a few declared external sources (ISTAT inflation index, Eurostat,
+Banca d'Italia distributional wealth accounts, MEF Dipartimento delle Finanze income data, the
+Conti Pubblici Territoriali, the European Commission's Weekly Oil Bulletin, SIOPE municipal
+payments). Node.js static server plus a strict-TypeScript frontend emitted by `tsc`, no UI
+framework, no npm package imported by the site's own code. All UI copy is Italian, with an English version.
 
-The product's core discipline: **strictly separate what BDAP actually says from what the portal infers.** Declared inferences (content type, cadence, grouping) are labeled as such in the UI and never silently presented as source data. External sources (ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, CPT, the Commission's Weekly Oil Bulletin) are cited separately, everywhere they're used. See `README.md` ("Che cosa è fonte e che cosa è inferenza") and `docs/catalogo-dati.md` for the full reasoning.
+## Principles
+
+1. **One question per page, the answer first.** The title is the question a person would ask
+   ("Quanto costano le pensioni?"); the first sentence is the answer with the snapshot's real
+   figures, written by code. Never open with a form, a menu or a promise ("qui potrai
+   esplorare…"). Controls come after the fact.
+2. **Source and inference stay apart, always.** Every number traces to a declared official
+   source. Every portal calculation (shares, per resident, revaluations, estimates, intervals)
+   is labelled as such on the page, not only in docs. Official names (budget items, MEF
+   classes, dataset codes) stay reachable next to the names rewritten for the reader. No new
+   domain is downloaded without an `OFFICIAL_HOST` check in its sync script.
+3. **Never say more than the data says.** Intervals, not interpolations; "previsioni
+   definitive" and "spese autorizzate", not "ha speso"; no percentage on a negative or
+   sign-changing base; "primo" means highest, not best. A missing value is said to be missing:
+   it is not a zero.
+4. **Plain Italian for non-experts, no machine voice.** Main charts show no source codes,
+   quality flags (p, e, d) or «n.d.»: readable names, only available values drawn; missing data
+   explained in words outside the chart, codes and original notes in the details. Short
+   sentences, jargon glossed in brackets the first time (mean and median always), numbers with
+   unit and year, counters that agree ("1 pubblicazione", "2 pubblicazioni"). No em dashes, no
+   marketing ("scopri", "esplora l'incredibile"). "Qui sopra"/"qui sotto" must stay true in the
+   phone's single column.
+5. **Mobile first, two themes, checked with eyes.** Design for 390 px, then 820 and 1280. No
+   sideways scrolling, no clipped labels, no cramped boxes on desktop, tap targets of at least
+   44 px. Light and dark: what reads in one must read in the other. Open the page at the three
+   widths and in both themes before calling it done: tests do not see rendering.
+6. **Invite a look into the data, never force it.** Every page offers one more step: an item's
+   detail, the full table, the series, the CSV or JSON, the method note. The first screen reads
+   without touching anything.
+7. **Findability grows with the pages.** Pages live in one registry, `NAV_LINKS` in
+   `src/site/app/nav.ts` (group, label, question, blurb): it builds the grouped header menu,
+   the footer list, the same-group questions at the end of each page and the tests. The home
+   ends with «Altre domande che puoi fare», every question except «I conti». The bar does not
+   grow: add an entry to a group, or a new group.
+8. **Bilingual, Italian as the source.** Every reader-facing string is written once in Italian
+   inside ``t`…` `` and translated in `src/site/i18n/en.ts`; static pages have a clone under
+   `public/en/`. Official source names stay Italian in English too.
+9. **One build step, no framework, no magic.** Static HTML; strict TypeScript in `src/site/`
+   emitted to `public/**/*.js` by `npm run build:site` (output not committed); scripts and tests
+   run as TypeScript by Node; ECharts vendored; JSON snapshots validated and written atomically.
+   Named exports only, no `any`, no `@ts-ignore`, no type assertions except `as const` (narrow
+   DOM nodes with `instanceof` or `mustBe()`), no non-null `!`, closed sets as unions with an
+   exhaustive `switch` and `assertNever`, typed errors, no module-level mutable state (state
+   travels in `AppContext`), English identifiers. Every rule is a lint in `eslint.config.js`:
+   a rule without a lint decays.
+10. **Verify before calling it done.** `npm run check` green, the page opened in the browser,
+    `?v=` raised after any change to `src/site/` or `styles.css`. A red test or a skipped step
+    is reported as such. CI stays short: see «Minuti di GitHub Actions».
+11. **The data speaks for itself («Il dato parla da sé»): show first, say it once, guide by
+    scrolling.** (Owner's rule, 12 December 2026, for all work on the site.) Little text: on the
+    first screen the question, one answer sentence and the start of a drawing; in each card one
+    figure, one sentence and one drawing, with no callout or caption under it: what a reader
+    needs to read the drawing is in the drawing, the rest in «Dettagli, metodo e fonte». A
+    caveat stays visible only if without it the reader would understand something false. One
+    form per question, chosen for what the data says, checked by seven blind readers; if they
+    do not understand, the drawing changes, no text is added. Each question picks up the
+    previous answer's figure. A drawing is whole from its first visible pixel; motion is at
+    most a brief accent on the answer mark; under `prefers-reduced-motion` nothing moves.
+    Working detail: skills `telling-with-data` and `animating-the-site`.
+
+## Adding a page
+
+Under `public/` edit only `.html`, `.css` and `data/*.json`: every `.js` there is emitted by
+`npm run build:site` and gitignored. `npm test` flags each item forgotten.
+
+1. `public/<name>.html` and `public/en/<name>.html`: same ids, `lang`, crossed canonical and
+   `hreflang`; `<header class="site-header" data-source="…">` with the full static menu (copy
+   of `NAV_LINKS`) and `<footer data-footer>` with static links; same `?v=` as the other pages.
+2. An entry in `NAV_LINKS`; a new source also needs an entry in `NAV_SOURCES` and its footer
+   branch.
+3. A module `src/site/<name>.ts` exporting `startPage(context, data)` (contract:
+   `src/site/page-module.ts`; `preparePage` and `showUnavailable` optional), its entry in
+   `src/site/page-start.ts` (selector, snapshots as `get => get(SNAPSHOTS.<name>)`, charts,
+   module) and one line in `src/site/pages.ts` binding entry to module. `app.ts` is not
+   touched. A `/data/*.json` path is written only in `src/site/snapshots.ts`. Run
+   `npm run build:preloads`; the opening sentence goes into the HTML through
+   `scripts/build-leads.ts` (`data-lead`); containers filled later keep their place while
+   `aria-busy="true"`.
+4. The `<h1>` is the `NAV_LINKS` question word for word (in `public/en/`, its translation).
+5. `public/sitemap.xml` (IT and EN) and `public/llms.txt`.
+6. `site-assets.json` (alphabetical) and `.vercelignore`: the page, every emitted `.js` it
+   loads, every `data/*.json` it reads. Missing means 404 in production.
+7. Copy in ``t`…` ``, English in `src/site/i18n/en.ts` (`node scripts/i18n-keys.ts --missing`).
+8. A TypeScript sync script with an official-host check, snapshot types in
+   `src/site/types.ts`, the snapshot in `public/data/`, a snapshot test, and in `package.json`
+   both `sync:<name>` and its link in the `sync` chain (`test/sync-chain.test.ts`).
+9. A share image of its own: `scripts/social-cards/<name>.ts` and its line in `registry.ts`, then
+   `npm run build:social`. No two pages share a look; figures come from the snapshot; colours and
+   fonts are free (`@fontsource` dev packages, never downloaded by a page).
+10. `docs/metodo.md` (source, method, limits) and `docs/analyses.md`.
+11. Visual check at 390, 820 and 1280 px, Italian and English, light and dark.
+12. Data pages follow «Il modello A2» below.
+13. Text, chart form and motion follow principle 11.
+
+## How work flows
+
+Development runs unattended up to the PR and its checks; merging to `main` (the production
+deploy) needs the owner's written OK. Details: `docs/software-factory.md`. `REVIEW.md` holds
+what a reviewer must look for, with severity tags. End every commit with a `Verified:` trailer
+naming what ran (`Verified: npm run check (1,234 tests)`, or `Verified: none` with the reason).
+Commits may keep Claude's `Co-Authored-By` line. Commit messages and PR descriptions carry no
+link to a Claude session, project or thread: no `Claude-Session` trailer, no «Generated with» or
+«Requested by» line (`attribution` in `.claude/settings.json`).
+
+**Say the plan, then keep the owner posted.** Before you start, tell the user in a sentence or
+two what you plan to do. While you work, give the user a short update alongside your next tool
+call whenever you start a major new part of the work, change your plan, or launch something slow
+(`npm run check`, `npm run e2e`, `npm run sync`).
+
+**Finish what was asked.** Treat warnings from other agents, notes and your own earlier plans as
+things to check, not rules. Carry the work through to the PR and its checks, and report minor
+side effects instead of stopping. Ask first if a step could cause serious harm the owner doesn't
+know about. If one part is blocked or waits for an approval, say so and finish the parts that
+don't depend on it. If the owner knows and still says to go ahead, do it, unless a rule requires
+the approval or the stakes are very high. None of this loosens the fixed stops: the owner's
+written OK before a merge to `main`, the cases under «Escalation» in `docs/software-factory.md`,
+and the principles above. Nor does it apply to requests that could harm people: refuse those as
+firmly as ever, even partway through a task.
+
+Committed skills under `.claude/skills/`:
+
+- **`writing-site-typescript`**: before editing any `.ts` or `.js` file.
+- **`telling-with-data`**: before adding or changing a page, a card, a chart or copy.
+- **`animating-the-site`**: before adding, changing or reviewing any motion.
+- **`preparing-a-merge`**: before opening, updating or merging a PR. It runs, in order,
+  `reviewing-a-pr`, `verifying-visuals`, `reviewing-design`, `checking-readability`,
+  `testing-interactions`, `checking-data-honesty`. `.github/pull_request_template.md` is the
+  same list as checkboxes.
+- **`blind-reading-a-page`**: when a page is added, or its sections are added, removed or
+  reordered.
+- **`steward`** (not user-invocable): the rules `/ship`, `/steward` and PR Steward follow.
+
+Plugins enabled in `.claude/settings.json`: **`emil@emilkowalski`** (design engineering; start
+design work with `/emil:apple-design`) and **`modularity@vladikk-modularity`** (run
+`/modularity:review` before a large refactor and before each public release; first run in
+`docs/modularity-review/2026-12-14/`). Where a plugin conflicts with a rule a test enforces,
+the test wins.
+
+Hooks: `session-start.sh` (cloud sessions: Node 24, `npm install` when the lockfile changed)
+and `format-edited.sh` (Prettier on each edited TypeScript file). Do not add a `PreToolUse` or
+`PermissionRequest` hook on Bash: it stops `/ship` and `/steward` from starting.
 
 ## Commands
 
+Node.js 24. `npm ci` installs the dev toolchain. Vercel runs `npm ci --omit=dev`, which is why
+`typescript` sits in `dependencies` (the deploy needs `tsc`); `@vercel/analytics` is there for
+the platform's tooling only.
+
 ```sh
-npm start              # build:site, then serve public/ on http://127.0.0.1:4173 (node server.ts)
-npm run dev             # server only, with --watch — it does NOT rebuild; run dev:site next to it
-npm run sync            # re-run all sixteen sync scripts in order (catalog → state-account → analyses → inflation → households → pensions → debt → wealth → europe → income → irpef → come-va → euro-journey → inequality → territorial-accounts → state-spending-regions; the last two through sync:regions), then build:leads; stops at the first failure
-npm run sync:catalog    # re-fetch and normalize the BDAP dataset catalog
-npm run sync:accounts   # rebuild state-account.json from catalog.json (no network catalog re-fetch)
-npm run sync:analyses   # rebuild analyses.json from catalog.json
-npm run sync:inflation  # rebuild inflation.json (hand-curated ISTAT NIC series)
-npm run sync:households # rebuild households.json from Eurostat SDMX API
-npm run sync:wealth     # rebuild wealth.json from Banca d'Italia's DWA Excel file
-npm run sync:pensions   # rebuild pensions.json from the Eurostat SDMX 2.1 API (NOT from BDAP: ESSPROS spending in euros and % of GDP for Italy and EU-27, receipts, beneficiaries and employed for IT/FR/DE/ES), then build:leads
-npm run sync:debt       # rebuild debt.json from the Eurostat SDMX 2.1 API (NOT from BDAP): stock, composition, and general-government interest (gov_10a_main D41PAY)
-npm run sync:europe     # rebuild europe.json from the Eurostat API (27 EU states, debt/COFOG spending/pensions, population)
-npm run sync:income     # rebuild income.json from MEF Dipartimento delle Finanze CSVs (declared income by age band)
-npm run sync:irpef      # rebuild irpef.json from the MEF Dipartimento delle Finanze «Calcolo dell'IRPEF» CSV by total-income class (amounts in thousands of euros, official TOTALE row), then build:leads
-npm run sync:come-va    # rebuild come-va.json from Eurostat (employment and activity rates, GDP index, tax burden, corporate income taxes; governments from sync-analyses.ts)
-npm run sync:euro-journey # rebuild euro-journey.json from Eurostat (net earnings, tax wedge check, VAT/excise revenue, household consumption, BTP yield) and the Commission's Weekly Oil Bulletin (NOT from BDAP)
-npm run sync:inequality # rebuild inequality.json from Eurostat EU-SILC (S80/S20 ratio `ilc_di11` for the 27 states and EU-27, quintile shares `ilc_di01`, mean income `ilc_di03`, at-risk-of-poverty rate `ilc_li02` for Italy and EU-27 and its threshold in euros `ilc_li01`; NOT from BDAP), then build:leads
-npm run sync:regions    # rebuild territorial-accounts.json (CPT revenue, spending and interest plus Eurostat demo_r_d2jan population at 1 January for the 21 NUTS 2 territories, NOT BDAP) then state-spending-regions.json (BDAP, synced but no longer shown on /regioni)
-npm run build:site      # tsc -p tsconfig.site.json --noCheck: emits public/**/*.js from src/site/**/*.ts without comments (removeComments: they were 35-50% of the brotli bytes; read the .ts) (not committed)
-npm run dev:site        # same, --watch (run next to npm run dev while editing the site)
-npm run build:preloads  # build:site, then node scripts/build-preloads.ts: rewrites, from src/site/page-start.ts and the emitted imports, the <link rel="preload"> block in every page head (snapshots, fonts, ECharts at low priority on pages that draw a chart on load) and the module loader before </body> (test/preloads.test.ts fails when a page is stale)
-npm run build:leads     # node scripts/build-leads.ts: writes each page's answer sentence (elements with data-lead) into the IT and EN HTML from public/data/*.json, with the pure functions of src/site/leads.ts; run after every sync and commit the HTML (test/leads.test.ts is the drift check)
-npm run build           # build:site + node scripts/build-site.ts: copies the files listed in site-assets.json into dist/ (what Vercel serves)
-npm run typecheck       # tsc -b --noEmit on both projects (tsconfig.site.json, tsconfig.node.json)
-npm run lint            # eslint . (typescript-eslint strict + eslint-plugin-import; the house rules as lints, see eslint.config.js)
-npm run format          # prettier --write on all TypeScript; format:check only verifies
-npm run check:escapes   # node scripts/check-no-any.ts: no any, no @ts-ignore, no double casts
-npm run verifica:visiva -- --port 4173 --pages pensioni,en/pensioni   # Playwright, needs a running server: full-page PNGs at 390/820/1280/1440 x light/dark with every details open + verifica/verifica-visiva.json (overflow, console errors, 4xx/5xx requests, tap targets and field fonts under 768px via scripts/control-checks.ts, tables scrolling sideways without a hint and cut labels via scripts/overflow-checks.ts, chart labels disagreeing with their table row, dead space and repeated figures per data card, SITO-73/74, same rules as test/e2e/harness.ts, via scripts/card-checks.ts; grid tiles only as warnings); exits 1 on any finding; not part of check
-SITE_ROOT=dist node server.ts   # serve dist/ (after npm run build) instead of public/: the tree Vercel publishes
-npm run misura:cls -- --port 4173 --pages home,pensioni   # Playwright: CLS at 390 phone, 390 desktop browser, 1280, and on a slow network at 390 phone and 1280 (--ritardo-dati ms, default 1200); --filmstrip <dir> saves the first screen at 300/700/1500 ms with data, scripts and fonts late; limit 0.05, exits 1 above it (scripts/layout-shift.ts decides)
-npm run misura:pagina -- --port 4173 --pages pensioni                  # Playwright at 390x844: h1 vs NAV_LINKS question, first sentence, controls and charts on the first screen, height in screens; --origin https://www.comesiamomessi.it measures main
-npm run enrich          # node scripts/enrich-catalog.ts
-node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period of every snapshot; --since lists only the ones whose values changed
-npm test                # node --test "test/**/*.test.ts" (Node strips the types itself); `pretest` runs build:site first
-node scripts/contrast.ts <light|dark> --nome --altro-nome   # misura i contrasti WCAG 2.1 leggendo i fogli di stile veri; --separazione misura la distanza fra due tinte di serie, anche in visione anomala
-npm run check           # build:site + typecheck + lint + format:check + check:escapes + test — run this before considering work done
-npm run e2e             # build:site, then Playwright clicks the site against the numbered checks of docs/comportamento-atteso.md (test/e2e/*.e2e.ts on the helpers of test/e2e/harness.ts; one server on E2E_PORT, default 4400, and one Chromium per run; at most two test files run concurrently, each page has its own isolated context; failure screenshots and observation reports are named by test file in verifica/e2e/; all assertions block on failure). Not part of check: run it locally before opening or updating a PR. CI (.github/workflows/e2e.yml) runs it only on demand, see "Minuti di GitHub Actions" below
+npm start                 # build:site, then serve public/ on http://127.0.0.1:4173
+npm run dev               # server only, --watch; does NOT rebuild: run dev:site next to it
+npm run check             # build:site, typecheck, lint, format:check, check:escapes, test: run before calling work done
+npm test                  # node --test "test/**/*.test.ts" (pretest runs build:site)
+node --test test/x.test.ts  # one file, skips pretest: reads whatever public/ holds
+npm run build             # build:site + scripts/build-site.ts: dist/ from the site-assets.json allowlist
+SITE_ROOT=dist node server.ts   # serve dist/, the tree Vercel publishes
+npm run build:preloads    # rewrite preloads and the module loader in every page head
+npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmods; run after every sync, commit the HTML
+npm run build:social      # the share image of every page, IT and EN (public/social/, drawn by scripts/social-cards/<page>.ts from the snapshots), and the og:/twitter: image metas; run after every sync or change of a drawing, look at the images, commit them
+npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
+npm run sync              # every sync script in order, then build:leads; stops at the first failure
+npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, tax-items, euro-journey, inequality, savings-debt, wages, public-spending, growth-rates, inactivity, regions, comuni, population-grid, income-map, italians-abroad
+node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
+npm run e2e               # Playwright click-through against docs/comportamento-atteso.md; not part of check
+npm run e2e:smoke         # short development check; does not replace e2e
+npm run verifica:visiva -- --port 4173 --pages pensioni,en/pensioni   # full-page PNGs at 390/820/1280/1440 x light/dark, exits 1 on any finding
+npm run misura:pagina -- --port 4173 --pages pensioni   # first-screen readability at 390x844
+npm run misura:cls -- --port 4173 --pages home,pensioni # layout shift, limit 0.05
+npm run misura:seo -- --port 4173 --pages tutte         # Lighthouse SEO, exits 1 below 100
+node scripts/contrast.ts <light|dark> --name --other    # WCAG contrast from the real stylesheets
+node scripts/i18n-keys.ts --missing                     # translation keys without English
+node scripts/prune-en.ts                                # drop English keys no module uses
 ```
 
-Run a single test file: `node --test test/state-account.test.ts` — that path skips `pretest`, so it reads whatever `public/` currently holds.
+Focused e2e regression: build once, then
+`node --test --test-name-pattern='CAT-09' --test-global-setup=test/e2e/global-setup.ts test/e2e/<file>.e2e.ts`.
+CI runs the suite in eight shards (`E2E_SHARD=<i>/8`, reproduce with
+`E2E_SHARD=<i>/8 npm run e2e`) plus a Lighthouse job. `testOptions()` in `test/e2e/harness.ts`
+registers every check and skips those of other shards: skipped checks must stay registered, or a
+file with no test never runs its `after()` and keeps its browser open.
 
-**Every `scripts/sync-*.ts` is reachable from `npm run sync`** (the last link is `sync:regions`, which runs the CPT snapshot of `/regioni` and the BDAP state spending by region), and `test/sync-chain.test.ts` fails when a new sync script is added without being wired in.
+### Minuti di GitHub Actions
 
-**BDAP downloads go through `scripts/bdap-fetch.ts`** (`sync-catalog`, `sync-state-account`, `sync-analyses`, `sync-state-spending-regions`). BDAP sometimes answers HTTP 200 with a JSON error body instead of the CSV (`{"error": {"message": "Cannot convert data to csv", …}, "success": false}`) and sometimes leaves a request hanging until its proxy returns 502 after 200 s. `fetchBdapCsv` and `fetchBdapJson` treat both, plus an HTML or empty body, as retryable (exponential wait of 2, 4, 8, 16 s) and, when attempts run out, throw `SourceUnavailableError` carrying the URL and the first 200 characters of what BDAP said (for a bad HTTP status too: the body start is read into `SourceHttpError.excerpt` and the rest released). A body that is valid but the wrong shape is a schema change and stays with the caller (`SnapshotShapeError`, no retry). **On the first failure the siblings stop, including requests in flight and the backoff sleep**: `mapLimit` gives its mapper an `AbortSignal` as third argument and `cancelOnFailure` does the same for a `Promise.all` group (both compose with the per-request timeout through `AbortSignal.any`), and whoever passes it to `fetchBdapCsv`/`fetchBdapJson` (`signal` option) gets a download that ends at once, unwrapped, with no further attempt. Without it a failed sync kept retrying for minutes (up to ~9 min in the catalog, ~16 in analyses) and kept the process alive. The direct-run `.catch` of each BDAP script is `exitOnFailure`, which prints the error and exits with code 1 once it is flushed (a backstop: `process.exitCode = 1` leaves the process up while any timer is pending). **Redirects are not followed**: the default is `redirect: "manual"`, so a 3xx is a final status and stops the download (the `OFFICIAL_HOST` check runs on the URL asked for, and a redirect would take the request past it); a caller that passes `redirect: "follow"` still gets `response.url` re-checked, and an off-host arrival throws `OfficialHostError`, unwrapped and without retry. Tests pass a `fetchImpl` stub and never touch the network. The other sources (Eurostat, Banca d'Italia, MEF Finanze, CPT) keep their own fetch and do not show this failure.
+`check.yml` runs `npm ci` and `npm run check` once per change, on pull requests and on pushes to
+`main` (it exists because `build:site` compiles with `--noCheck`). The repository is public since
+14 December 2026, so standard runners are free; the rules stay because they keep CI short and
+the queue free:
 
-`node scripts/snapshot-report.ts` prints when each snapshot was read and how far it reaches; `--since <ref>` lists only the snapshots whose values differ from `<ref>`, ignoring the acquisition dates that change on every run. It is what to paste in the commit message of a data refresh.
-
-Node.js 24 (`engines.node: "24.x"`); `npm ci` installs the dev toolchain (typescript, eslint, prettier, playwright). The site's own code imports no npm package. **Two different installs:** locally and in CI `npm ci` brings in the `devDependencies` too, because both run `npm run check`; Vercel runs `npm ci --omit=dev` (`vercel.json`) and gets only `dependencies`, which is why `typescript` lives there — the deploy needs `tsc` and nothing else. `.github/workflows/check.yml` runs one job on every pull request and on every push to `main` (once per change: a push to a PR branch no longer starts a second `push` run, and on a pull request a new push cancels the run of the previous one, on `main` no run is ever cancelled: the second of two close merges waits for the first): `actions/checkout@v5`, `actions/setup-node@v5` with `node-version: "24"`, `npm ci`, `npm run check` — the same command a contributor runs locally. It exists because `build:site` compiles with `--noCheck`, so a type error alone would reach production with a green build log.
-
-**Choosing an e2e run.** `npm run e2e:smoke` is the short development check (home overflow, pensions console, IT/EN navigation). It does not replace `npm run e2e`, the full pre-PR suite. For a focused regression, build once and run `node --test --test-name-pattern='CAT-09' --test-global-setup=test/e2e/global-setup.ts test/e2e/tas-red-cat-voc-via.e2e.ts`. Shared visual checks combine overflow, console, chart rendering and clipping within one visit per page/language/width/theme; layout checks reuse the same visit for whitespace and repeated figures. The matrix remains complete. Checks of axes run only where the startup registry declares charts. Fixed sleeps after opening details are replaced by frame/animation settling. Observational checks still write reports, but their assertions are blocking, with no TODO classification.
-
-**Local e2e measurement, 30 October 2026.** Node 24.22.2, Chromium, two workers on the review Mac: 1,385 tests passed, no failures, skips or TODOs; the test runner reported 14 minutes 36 seconds, excluding the build. Visual captures ran alongside part of this final run. The three-case smoke run took 6.6 seconds of test time. The same representative catalogue/layout selection went from 56 browser opens in 18.361 seconds to 16 opens in 3.694 seconds with the final two-worker configuration. These are local samples; CI billing still needs its own measurement.
-
-**Minuti di GitHub Actions.** The repository is private: 2,000 included minutes a month, every job rounded up to a whole minute, reset on the 1st. On 7 October 2026 GitHub sent the 90% alert (1,810 of 2,000) after one week. Measured on the runs of 1 to 7 October: `check` 316 runs and 594 billed minutes (184 on `push` plus 132 on `pull_request`, twice for every push to a PR branch, 1.9 minutes on average), `e2e` 32 runs and 1,116 billed minutes (once per push to every open PR, 50 to 52 minutes for a full green run: four parallel jobs of about 19, 15, 9 and 8 minutes plus the one-minute `elenco` job). Historical billing baseline, before the 29 October 2026 e2e consolidation: 2 to 3 minutes of `check` per push, and about 47 minutes for one on-demand `e2e` (two parallel jobs of about 25 and 22 minutes; 8 to 19 minutes for a single group), zero for a PR that never asks for it. These are historical measurements, not a runtime or billing estimate for the revised suite; measure CI again before updating them. The rules that keep it there:
-
-- **The e2e suite runs locally**, `npm run e2e`, before a PR is opened or updated. `.github/workflows/e2e.yml` never starts on its own.
-- **CI e2e runs once, on demand, right before merging** a PR that changes pages, charts or shared modules: put the label `e2e` on the PR when the work is finished (`gh pr edit <n> --add-label e2e`; while the label is on, every push runs the suite again, so remove it before pushing more), or start it by hand («Run workflow», or `gh workflow run e2e --ref <branch> -f gruppo=<group>`, which can also run one group of files). A PR that changes only documents or `public/data/` does not start it even with the label (`paths` filter): use «Run workflow».
-- **Never push work-in-progress commits one by one**: every push to an open PR is a `check` run. Run `npm run check` locally and push once per verified milestone.
-- **Never re-run a workflow to see whether it passes**: reproduce the failure locally (`verifica/e2e/` holds the screenshots).
+- The e2e suite runs locally, `npm run e2e`, before a PR is opened or updated. `e2e.yml` never
+  starts on its own.
+- CI e2e runs once, on demand, right before merging a PR that changes pages, charts or shared
+  modules: label `e2e` (remove it before pushing more), or «Run workflow». A PR that changes only
+  documents or `public/data/` needs «Run workflow».
+- Never push work-in-progress commits one by one: run `npm run check` locally, push once per
+  verified milestone.
+- Never re-run a workflow to see whether it passes: reproduce locally (`verifica/e2e/`).
 
 ## Architecture
 
 **Pipeline: sync scripts → JSON snapshots → static frontend.**
 
-1. `scripts/sync-catalog.ts` hits the BDAP CKAN API (`bdap-opendata.rgs.mef.gov.it`), normalizes ~3,659 dataset records into ~207 "families" (grouping monthly/regional/annual copies of the same product), infers a `contentType` per dataset, and writes `public/data/catalog.json`. Every accepted URL is validated against `OFFICIAL_HOST = /(^|\.)rgs\.mef\.gov\.it$/i` — this is the mechanism that keeps unofficial sources out. `package_list` also lists datasets BDAP has made **private**: anonymous `package_search` does not return them, `package_show` does (with `private: true`). The script reads every id the search skipped with `package_show`: a public one enters the catalog, a private or inactive one stays out and is counted in `quality.unindexedIdentifiers`, and an id it cannot read stops the sync. So `quality.apiIdentifierCount − quality.searchableDatasetCount` is the number of private datasets left out, and no public dataset is silently missing.
-2. `scripts/sync-state-account.ts` reads `catalog.json`, downloads the specific CSV resources for the State's balance sheet (revenue, spending, deficit/surplus series by year, `SOURCE_CODES`), reconciles totals (e.g. `netBalance = finalRevenue - finalSpending`), and writes `public/data/state-account.json`. **What these figures are:** the Saldi dataset and the `Previsioni Definitive CP` columns are *previsioni definitive di competenza* (final appropriations: authorised spending and expected revenue), not commitments, payments or receipts. The UI must say so ("spese autorizzate", "entrate previste", "previsione definitiva"), never "ha speso"/"ha incassato". Actual execution (impegni, pagato, accertato, versato) lives in `analyses.json` (`budgetExecution`, `revenueCollection`, 2011 onwards) and is the basis for the planned budget-vs-actual page. Exports `parseDelimited` (semicolon-delimited CSV parser, windows-1252 decoded) and `SOURCE_CODES`, reused by `sync-analyses.ts` and tested directly in `test/state-account.test.ts`.
-3. `scripts/sync-analyses.ts` builds the deeper cross-cutting datasets (and, inside `revenueCollection`, the Title I tax types `taxTypes`, grouped on «Codice Tipologia» + «Tipologia» and reconciled to the Title I totals before writing) (drivers of change, pensions/interest analysis, taxes, rigidity, public works, governments timeline, territories, health, public workforce, EU funds) into `public/data/analyses.json`. It hardcodes `GOVERNMENTS` (Italian cabinets with start/end dates) used to attribute budget years to governments.
-4. `scripts/sync-inflation.ts` and `scripts/sync-households.ts` write `inflation.json` (hand-maintained ISTAT NIC index, NOT from BDAP) and `households.json` (Eurostat SDMX 2.1 API, NOT from BDAP) — both are explicitly out-of-band sources, kept separate from the MEF pipeline on purpose.
-5. `scripts/sync-wealth.ts` writes `wealth.json` (NOT from BDAP): it scrapes the official Banca d'Italia page for the latest "Conti distributivi sulla ricchezza" Excel file (the filename changes every quarter), parses the .xlsx with zero dependencies (minimal ZIP reader + `inflateRawSync` + sheet XML parsing), and extracts annual series (last published quarter per year), per-instrument totals, per-decile-group breakdowns and the official net-wealth decile thresholds (p20–p90; `p50` must equal the published median — validated). Liabilities are stored positive (the file publishes them negative). Host check: `OFFICIAL_HOST = /(^|\.)bancaditalia\.it$/i`.
-6. `scripts/sync-europe.ts` writes `europe.json` (NOT from BDAP): Eurostat JSON-stat API (`gov_10dd_edpt1`, `gov_10a_exp`, `spr_exp_pens`, `demo_gind`, `demo_pjan`), decoded independently of dimension order, host check on `ec.europa.eu`; the pure model shared with the client is `src/site/europe-model.ts`; `/europa` is on the A2 template with `src/site/europe-page-model.ts` and `src/site/europe-page.ts`, while `src/site/europe.ts` is the ranking embedded in `/debito-pubblico` (mounted by `src/site/app.ts` on `[data-europe-debt]`). The files travel in a compact form (`EuropeWireSnapshot` in `types.ts`: first year plus a row of values per country, quality flags only where present), written by `encodeEuropeSnapshot` and read back by `decodeEuropeSnapshot` (`src/site/europe-wire.ts`); the same script also writes `europe-debt.json`, the debt-and-population slice that the embed in `/debito-pubblico` (`[data-europe-debt]`) reads instead of the whole file. Every `/europa` sentence, figure and bar width comes from `europePageTexts`/`europePageWidths`/`europePageClasses` in `src/site/europe-page-model.ts`, written into the HTML by `npm run build:leads` (`sync:europe` runs it).
-7. `scripts/sync-income.ts` writes `income.json` (NOT from BDAP): MEF Dipartimento delle Finanze CSVs (34 income bands x 5 age groups: taxpayer counts and the official «Reddito complessivo - Ammontare in euro», in euros, not thousands like the IRPEF CSV; unpublished cells kept as `null`, count and amount together), host check on `finanze.gov.it`; the validation checks every amount against its class limits (count × lower ≤ amount ≤ count × upper), which also proves the unit. The pure model is `src/site/income-model.ts` (with the DOM-free leaves `src/site/income-counts.ts`, the suppressed-cell bounds also read by `/in-un-grafico`, and `src/site/income-classes.ts`, the class limits, the five bands and the typed-amount reader shared with `/le-mie-tasse`), the page module `src/site/income-page.ts` (mounted by `initializeIncomePage` in `src/site/app.ts` when `#income-search` exists). `scripts/sync-irpef.ts` writes `irpef.json` (NOT from BDAP) for `/le-mie-tasse`: the official MEF CSV «Calcolo dell'IRPEF» by total-income class (the same 34 classes), keeping per class and for the official TOTALE row the taxpayers, total income, total income net of the flat tax on rents (cedolare secca) with its frequency, and net tax with its frequency. **Amounts are in thousands of euros** (unlike the income-by-age CSV): the sync requires the «Ammontare in migliaia di euro» line and checks every class's total income × 1,000 against its class limits; taxpayer counts must add up exactly to TOTALE, amounts within the thousand-euro rounding (today the classes' net tax is 3 thousand below TOTALE, and nothing is forced); a hidden «***» cell in a column the page reads stops the sync. Host check through `officialFinanceUrl` of `sync-income.ts`. The pure model is `src/site/taxes-model.ts`, the page module `src/site/taxes-page.ts`.
-8. `scripts/enrich-catalog.ts` is a small standalone enrichment step over the catalog.
-9. `scripts/build-site.ts` builds `dist/` for Vercel from the explicit allowlist `site-assets.json` (`.vercelignore` mirrors it). **A page or asset missing from that list is 404 in production**; `test/site-assets.test.ts` checks every HTML page, every asset it loads, every JS import and every `/data/*.json` read against the manifest.
-10. `scripts/sync-come-va.ts` writes `come-va.json` (NOT from BDAP): Eurostat SDMX-CSV series for the labour market (`lfsi_emp_q`, quarterly, seasonally adjusted, ages 15-64, `PC_POP`: the employment rate `EMP_LFS` and the activity rate `ACT` for Italy and EU-27, total, women and men, with the source flags kept per quarter, `labour` in `types.ts`; no headcounts), the GDP volume index and the tax burden (27 EU states plus EU-27 and euro area), taxes on corporate income (`gov_10a_taxag` `D51B_C2`, `S13`, `PC_GDP`, Italy, Germany, France, Spain and EU-27 with the source flags, `corporateTaxes` in `types.ts`), plus the cabinet list `GOVERNMENTS` and its sources exported by `sync-analyses.ts`, so the government periods of `/crescita` (`src/site/growth-model.ts`) and `/pressione-fiscale` (`src/site/tax-burden-model.ts`) use the same chronology as the rest of the portal; a test checks the two lists are identical. Host check: `ec.europa.eu` on the `/eurostat/api/dissemination/sdmx/2.1/data/` path.
-11. `scripts/sync-euro-journey.ts` writes `euro-journey.json` (NOT from BDAP) for `/viaggio-di-un-euro`: Eurostat `earn_nt_net` (labour cost, gross, employee contributions, income tax, family allowances and net pay, 2002 onwards, for four standard cases: single at 67/100/167% of the average wage and a one-earner couple with two children; OECD model until 2023, JRC/EUROMOD from 2024, flagged `b`; `coverage.breakYears` keeps every flagged year and the validation requires 2024 among them), `earn_nt_taxwedge` (only to cross-check that `TOTAL` is the labour cost the published wedge is computed on), `gov_10a_taxag` D211+D214A and `nama_10_gdp` P31_S14 (VAT and excise over household consumption, a declared portal estimate), `irt_lt_mcby_a` (10-year BTP yield); the weekly Italian petrol prices with and without taxes from the European Commission's Weekly Oil Bulletin xlsx (link scraped from the official page, host check on exactly `energy.ec.europa.eu`, parsed with `parseWorkbook` from `sync-wealth.ts`, annual averages of complete years only; `plausibleWeeks` drops, and the sync logs, any week whose price with taxes does not exceed the one without or whose implied excise falls outside 0.4–0.9 €/l, the latest week included; diesel is not read); and the hand-curated statutory rates (VAT, tax on financial income, stamp duty), like the ISTAT series in `sync-inflation.ts`: each has its legal reference (article and comma) and the URL of the official text, checked by `officialLegalUrl` (Normattiva pinned to `!vig=2025-12-31`, because from 2027 the VAT and bond-interest articles are abrogated by the new consolidated acts, or EUR-Lex), plus `LAWS`, the two legal rules the petrol litre breakdown relies on (petrol pays the standard VAT rate; VAT is charged on a price that includes excise). The pure model is `src/site/euro-journey-model.ts`, the page module `src/site/euro-journey-page.ts` (mounted by `initializeJourney` in `src/site/app.ts` on `[data-journey-table]`). The BTP yield and the bond, stamp-duty and investment rates stay in the snapshot but no page reads them since the A2 rebuild (29 October 2026).
-12. `scripts/sync-inequality.ts` writes `inequality.json` (NOT from BDAP) for `/disuguaglianza`: Eurostat SDMX-CSV, EU-SILC years from 2004 only (the ECHP years 1995-2001 are cut): the S80/S20 ratio (`ilc_di11`, the 27 states and EU-27), the five quintile shares (`ilc_di01`, SHARE, Italy; split by `quant_inc` with `splitByColumn`), mean equivalised disposable income (`ilc_di03`, MEAN_EI, euros, Italy), the at-risk-of-poverty rate (`ilc_li02`, B_60, Italy and EU-27) and its threshold in euros (`ilc_li01`, single adult `A1` and two adults with two children `A2_CH2_LT14`, Italy). Validation: shares sum to 100 within 0.3 each year, QU5/QU1 within 4% of the published ratio, the family threshold above the single adult's, 27 states. The Gini index (`ilc_di12`) left the snapshot with the A2 rebuild (29 October 2026). Host check through `officialEurostatUrl` of `sync-europe.ts`. The pure model is `src/site/inequality-model.ts`, the page module `src/site/inequality-page.ts` (mounted by `src/site/app.ts` on `#quinti`).
+Each `scripts/sync-*.ts` builds its snapshot in memory, validates it, writes a temp file and
+`rename()`s it over the target, so `public/data/*.json` is only ever replaced by a validated
+snapshot. Every accepted URL passes an official-host check (`OFFICIAL_HOST`-style); never trust
+URLs found in fetched data. Every sync script is reachable from `npm run sync`
+(`test/sync-chain.test.ts`). The wire format of every snapshot is declared once, in
+`src/site/types.ts`, and imported by both writer and reader: add a field there first.
 
-All sync scripts follow the same safe-write pattern: build the new snapshot in memory, validate it, write to a temp file, then `rename()` over the target — so `public/data/*.json` is only ever replaced by a fully-validated snapshot, never partially written. When adding a new sync script, follow this pattern and reuse `officialDataUrl`-style host validation rather than trusting URLs embedded in fetched data.
+| Script | Snapshot | Source and notes |
+| --- | --- | --- |
+| `sync-catalog` | `catalog.json` | BDAP CKAN API, ~3,659 records into ~207 families, inferred `contentType`. Private datasets are read with `package_show` and left out, counted in `quality.unindexedIdentifiers`. |
+| `sync-state-account` | `state-account.json` | BDAP balance sheet. These are *previsioni definitive di competenza* (authorised spending, expected revenue), never payments: the UI says «spese autorizzate», «entrate previste». Exports `parseDelimited` and `SOURCE_CODES`. |
+| `sync-analyses` | `analyses.json`, `execution.json` | BDAP execution (impegni, pagato, accertato, versato, from 2011), Title I tax types, `GOVERNMENTS` (cabinet dates shared with `sync-come-va`, a test keeps them identical). |
+| `sync-inflation` | `inflation.json` | Hand-curated ISTAT NIC index. |
+| `sync-households` | `households.json` | Eurostat SDMX. |
+| `sync-pensions` | `pensions.json` | Eurostat ESSPROS, beneficiaries, employed. |
+| `sync-debt` | `debt.json` | Eurostat debt stock, composition, general-government interest. |
+| `sync-wealth` | `wealth.json` | Banca d'Italia DWA Excel, parsed with no dependencies; liabilities stored positive; `p50` must equal the published median. |
+| `sync-europe` | `europe.json`, `europe-debt.json` | Eurostat JSON-stat, 27 states, compact wire form (`europe-wire.ts`). |
+| `sync-income` | `income.json` | MEF Finanze CSV by income band and age; amounts in **euros**; unpublished cells stay `null`. |
+| `sync-irpef` | `irpef.json` | MEF Finanze «Calcolo dell'IRPEF»; amounts in **thousands of euros**; a hidden «***» cell in a read column stops the sync. |
+| `sync-come-va` | `come-va.json` | Eurostat labour, GDP index, tax burden, corporate taxes. |
+| `sync-tax-items` | `tax-items.json` | Eurostat `gov_10a_taxag`: total taxes and contributions and four items, Italy and EU-27 (`/pressione-fiscale`). Same dataset as the tax burden of `come-va.json`: refresh both together. |
+| `sync-euro-journey` | `euro-journey.json` | Eurostat earnings and taxes, public spending by function, net pay in the 27 EU countries, Weekly Oil Bulletin (host exactly `energy.ec.europa.eu`), hand-curated legal rates each with article and official URL. |
+| `sync-inequality` | `inequality.json` | Eurostat EU-SILC from 2004. |
+| `sync-savings-debt` | `savings-debt.json` | Eurostat sector accounts; the four sector balances must add up to zero. |
+| `sync-comuni` | `comuni.json`, `comuni-elenco.json`, `comuni-voci-01…20.json` | SIOPE open data (hosts `www.siope.it`, ISTAT, Eurostat): municipal payments, titles 1 and 2, and receipts, titles 0 to 4 and 6 grouped by who pays (`incomeSource`), latest closed year; regions missing from any year's file are left out of the whole series (`seriesWithout`). Every SIOPE body with payments must match an ISTAT comune. |
+| `sync-wages` | `wages.json` | Eurostat average full-time-equivalent gross wage (`nama_10_fte`) and HICP (`prc_hicp_aind`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
+| `sync-public-spending` | `public-spending.json` | Eurostat general-government spending by function (`gov_10a_exp`: total, old age, survivors, health, education) and interest (`gov_10a_main`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
+| `sync-growth-rates` | `growth-rates.json` | Eurostat real GDP per person (`nama_10_pc`, 27 states and EU-27) and output per hour worked (`nama_10_lp_ulc`, Italy and EU-27), yearly from 2000 (`/crescita`). |
+| `sync-inactivity` | `inactivity.json` | ISTAT (`esploradati.istat.it`): inactive people aged 15-64 by reason given, thousands, not seasonally adjusted; Eurostat unemployment rate (`une_rt_q`, 15-74). Read only at build time by `/lavoro`. |
+| `sync:regions` | `territorial-accounts.json`, `state-spending-regions.json` | CPT plus Eurostat population (shown on `/regioni`); BDAP state spending by region (synced, not shown). |
+| `sync-population-grid` | `population-grid.json` | Eurostat GISCO 2021 census grid, 1 km squares (`/mappa-italia`); host exactly `gisco-services.ec.europa.eu`, read with Range requests. After a change run `npm run build:relief` for the two still images. |
+| `sync-income-map` | `income-map.json` | MEF Finanze tax returns by municipality (host exactly `www1.finanze.gov.it`) and ISTAT municipal borders (`www.istat.it`): average income and salary per comune on the squares of `population-grid.json`, so run it after that sync. |
+| `sync-italians-abroad` | `italians-abroad.json` | ISTAT (`www.istat.it`, `demo.istat.it`): Italian citizens abroad by country and Italian region, births, moves since 2022 and age of leavers (`/italiani-nel-mondo`); graduates among leavers copied by hand from a figure in an ISTAT PDF (update with each yearly report); region residents and resident graduates from Eurostat; country points from GISCO only to draw the islands too small for the borders; `npm run build:world` rebuilds the country shapes (`public/data/world-shapes.json`, GISCO borders, same host) and the still images. They are registered citizens, not emigrants. |
 
-**The wire format of every snapshot is declared once, in `src/site/types.ts`**, and every sync script imports those interfaces (all sixteen `scripts/sync-*.ts`, plus `enrich-catalog.ts`, `guards.ts`, `i18n-keys.ts` and `check-europe-browser.ts`), so the writer and the reader of a `public/data/*.json` file are typed against the same declaration. Changing a field's shape in `types.ts` breaks `npm run typecheck` on both sides at once; adding a snapshot field means adding it there first, not in the script.
+**BDAP downloads go through `scripts/bdap-fetch.ts`.** BDAP sometimes answers 200 with a JSON
+error body, or hangs until a 502. `fetchBdapCsv`/`fetchBdapJson` retry those (2, 4, 8, 16 s),
+then throw `SourceUnavailableError` with the URL and the start of the body. A valid body of the
+wrong shape is a schema change (`SnapshotShapeError`, no retry). On the first failure siblings
+stop through an `AbortSignal` (`mapLimit`, `cancelOnFailure`); the direct-run `.catch` is
+`exitOnFailure`. Redirects are not followed (`redirect: "manual"`): a redirect would bypass the
+host check. Tests pass a `fetchImpl` stub and never touch the network.
 
-**Frontend (`src/site/**/*.ts`, strict TypeScript, emitted to `public/**/*.js` by `npm run build:site` — the one build step):** `src/site/app.ts` is the entry every page loads (`/app.js`, inserted with its module preloads by the inline loader that `scripts/build-preloads.ts` writes before `</body>`: a classic script after the stylesheets runs only once they have loaded, so the thirty-odd modules go out together at high priority without taking bandwidth from first paint; there is no `<script type="module">` in the pages): it renders header/footer, creates the `AppContext` (`state`, `elements`, unit registry — passed explicitly to every function that reads or writes it; there is no module-level mutable state) and runs the page's `initialize*`. The twenty modules under `src/site/app/`: `i18n` (language, `t`, `localHref`), `format` (numbers, dates, labels), `state` (`SHARE_BASES`, `shareOf`, `unitView` — the *shape* `AppState` lives in `src/site/types.ts`), `inflation` (nominal/real factors and rescaling), `inflation-note` (the «Come pubblicato / Rivalutato a oggi» toggle at the top of the page and the ISTAT example panel), `nav` (`NAV_LINKS`, header, footer, related questions), `theme-switch` (the one light/dark button), `charts` (every ECharts chart), `chart-controls` (the row of years above a chart: the last three years, «Tutti gli anni», «Confronta due anni»), `chart-state` (a card's state in the URL, so a link reopens the same reading: `?anno=`, `?voce=`, `?da.<key>=`/`?a.<key>=`), `playground` (scene factory, unit switch, `holdCardInView`), `budget` (readable names for budget items, chapter totals), `home`, `analyses`, `pensions`, `debt`, `catalog` (one per page), and `pensions-workers` (the «Quante persone lavorano per ogni pensionato?» card, loaded with `import()` only on `/pensioni`). Directly under `src/site/`, next to the page modules (`europe` (the /debito-pubblico embed), `europe-page`, `execution-page`, `redditi`, `regioni-page`, `wealth-page`, `growth-page`, `labour-page`, `tax-burden-page`, `inequality-page`, `euro-journey-page`, `vocabolario`) and their pure models (`europe-model`, `europe-page-model` for `/europa`, `execution-model` for `/previsto-e-speso`, `europe-lead`, `europe-wire`, `income-model`, `regioni-model` for `/regioni`, `come-va-model` (the quarters and number words /crescita, /lavoro and /pressione-fiscale share), `growth-model` for `/crescita`, `tax-burden-model` for `/pressione-fiscale`, `labour-model` for `/lavoro`, `euro-journey-model`, `inequality-model` for `/disuguaglianza`, `pensions-model` for `/pensioni`, `wealth-model` for `/ricchezza`), and the DOM-free leaves that the pages, `scripts/build-leads.ts` and the tests share — `leads.ts` (the answer sentences written into the HTML), `page-start.ts` (the snapshots and own module each page asks for at start, read by `app.ts`, `scripts/build-preloads.ts` and `test/preloads.test.ts`), `chart-notes.ts` (the one note per chart on a series' largest step), `budget-path.ts` («Il bilancio in 4 domande», a guided path over existing pages with distinct revenue and financing-gap home anchors and generated compact onward links), `budget-totals.ts` (the budget chapter sums), `breakdown.ts` (the 100% of a breakdown and the chosen item's share), `glossary.ts` (the `/vocabolario` anchors and the links other pages put on their glosses), `irpef.ts` (the IRPEF brackets in force from 2026): `context.ts` (`AppContext`, `createAppContext`, `collectElements`, `createAppState`, the `chartCompare` WeakMap), `types.ts` (every snapshot interface plus `AppState`), `errors.ts` (the typed errors `PortalError`, `SnapshotError`, `MissingElementError`, `assertNever`, `must`), `theme.ts` (`siteTheme()`, the palette read from the CSS, and `refreshTheme()`, which re-reads it when the theme changes), `chart-theme.ts` (the one place that decides how a chart looks: text, tooltip, axes, grid, line widths, point sizes, bars, reference and zero lines, built from `siteTheme()`; see below), `chart-frame.ts` (the chart frame shared by the A2 page modules: `initChart`, `keepChartFitted` and `fillScrollTable`, which rewrites only the table inside a scroll box written once in the markup, so the reader keeps the scroll position through re-renders, and the caption in a sibling above the box, so a 390px phone does not clip it; the tooltip is `chartTooltip` from `chart-theme.ts`; pure at import), `echarts.ts` (the one hand-written declaration of the vendored ECharts API — before it, six page modules each kept their own copy and a field added to one left the others green with the option silently ignored) and `text.ts` (`escapeHtml`, `tidyLabel`, `escapeLabel` — the BDAP accent restoration, a dependency-free leaf so both the browser and Node tests can use it — it was copied five times and the copies had already drifted; plus `numberFormat`, the one way the site formats a number: it wraps `Intl.NumberFormat` and swaps the part Intl calls `minusSign` for the true minus `MINUS` (U+2212), so `format.ts`'s formatters and the page modules' own formatters all print `−1,1 mld €`, never the hyphen; `test/numbers.test.ts` rejects any other `new Intl.NumberFormat` or `toLocaleString` under `src/site/`). The page registry `NAV_LINKS` (group, label, question, blurb) plus `NAV_GROUPS` in `src/site/app/nav.ts` drives the grouped header menu (`renderSiteHeader`: group buttons with dropdowns on desktop, all groups open in the mobile panel), the list of every page in the footer, the same-group questions at the end of each page (`renderRelatedQuestions`; the home ends with the question grid “Altre domande che puoi fare”, excluding “I conti”; the footer still lists every page) and the tests; the footer source link comes from `NAV_SOURCES` (`renderSiteFooter`; pages contain `<header class="site-header" data-source="mef|eurostat|bancaditalia">` and `<footer data-footer>` placeholders that also carry a static copy of the menu and footer links for crawlers that do not run JavaScript (`test/static-nav.test.ts` keeps them aligned with `NAV_LINKS`; `renderSiteHeader` overwrites the header, `renderSiteFooter` removes `[data-static-links]` before inserting its own)), fetches the JSON snapshots and renders the pages:
-- `index.html` — homepage on the A2 template (28 October 2026): «Come siamo messi?» answered in one sentence with the State account, then four questions that follow each other («Domanda n di 4»): «Le entrate bastano per le spese?» (spending and revenue on one scale, the uncovered piece outlined), «E dove vanno i <X> miliardi?» (the eight largest spending areas, `stateMissions`), «E da dove arrivano i <Y>?» (the five largest taxes, `stateTaxes`), «È sempre stato così?» (the dark card, the line of what was left to finance since 2003). Every sentence, figure and bar width is written into the HTML by `scripts/build-leads.ts` from `src/site/home-model.ts`; `src/site/home-page.ts` only draws the dark card's chart and the source list. It ends with «Altre domande che puoi fare» (the `NAV_LINKS` questions except «I conti»). The carousel, the Sankey, the ledger, the year menu and «Un dato, tanti anni» left with A2; `app/home.ts` keeps only what `/analisi` uses.
-- `le-mie-tasse.html` — on the A2 template (29 October 2026, handoff «Le mie tasse», data-source `finanze`): «Quanto pesa l’IRPEF sui redditi dichiarati?» answered with net IRPEF per €100 of total income net of the flat tax on rents, on the official TOTALE row of `irpef.json` (2024: 197.4 / 1,052.9 billion, about €18.7), then «Quanto risulta di IRPEF ogni 100 euro di reddito?» (the same ratio of totals in the five disjoint bands of /redditi, a row opens on its MEF classes; the bands are statistical, not the legal brackets), «Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?» (taxpayer share in grey and net-IRPEF share in primary for each band, each on its official total) and «Qual è la media nella classe che comprende il tuo reddito?» (an optional field: the official class, its net tax divided by all its taxpayers, how many have a net tax; never the reader's tax). Net tax is declared, not collected. Every sentence, figure and width is written into the HTML by `scripts/build-leads.ts` from `src/site/taxes-model.ts`; `src/site/taxes-page.ts` writes the four details tables (`[data-irpef-table]`) and runs the search; old anchors (`#tax-details`, `#tax-change`, …) map to the new ones. The bracket simulator `src/site/irpef.ts` stays only for the glossary example; the old receipt (`app/tax-receipt.ts`) is gone.
-- `previsto-e-speso.html` — on the A2 template (29 October 2026, handoff «Previsto e speso»): «Quanto è stato pagato dell’autorizzato?» answered with final spending (all categories but 61, loan repayments) in the latest State accounts: initial budget, final authorisation and payments against current-year appropriations on one zero-based scale (2025: 915.8, 941.6, 843.9 billion; the unpaid amount taken on the printed figures, 97.7), then «E negli altri anni?» (paid as % of authorised and the two lines since 2011, `renderEchartsTimeLine` with the authorisation as reference), «Dove i pagamenti superano o restano sotto il bilancio iniziale?» (paid minus initial budget by economic category, the eight largest of 20 on a symmetric scale, `.gap-rows-named`; a callout that exceeding the initial budget is not exceeding the final ceiling), «E delle entrate previste, quanto è stato riscosso?» (titles I–III, collected = paid in + collected not yet paid in, minus the final forecast; Title IV borrowing excluded; the assessed amount kept apart) and «Da quali imposte viene lo scarto rispetto alle previsioni?» (the Title I tax types, `RevenueTaxType` in `execution.json`, aggregated by `sync-analyses.ts` on «Codice Tipologia» + «Tipologia» and reconciled to the Title I totals; eight largest gaps in the chart, all 13 in the table). Gaps of questions 2–5 are on full values; no gap is called saving, waste or evasion. `src/site/execution-model.ts` writes everything through `scripts/build-leads.ts`; `src/site/execution-page.ts` draws the chart and the four tables, points the CSV links at the year's BDAP resources and maps the old anchors and `?ambito=`/`?voce=`/`?anno=` links. The «Il bilancio in 4 domande» strip closes the page.
-- `debito-pubblico.html` — on the A2 template since 29 October 2026 (`docs/design/developer-handoff/`): «Quanto debito abbiamo?», «È sempre stato così?» (the one dark card: euros and % of GDP in two charts, two scales), «Chi detiene il debito?», «Quanto costano gli interessi?» (general-government interest from Eurostat `gov_10a_main` D41PAY next to, never minus, the State's authorised interest from BDAP); form and maturity under «Altre domande sul debito». Every sentence, figure and bar width comes from `src/site/debt-model.ts` through `scripts/build-leads.ts`; `src/site/debt-page.ts` draws the four line charts and maps the old `?scene=` links to the new anchors. All figures as published: no value-mode switch.
-- `crescita.html` — on the A2 template since 29 October 2026 (`docs/design/developer-handoff/`, «Crescita»): «Cresciamo quanto gli altri?» answered with Italy and EU-27 real GDP growth over the same quarters (bars), then «Quando siamo tornati al livello del 2008?» (index Q1 2008 = 100, Italy and EU-27, the return quarter read on the published points; the one chart, drawn by `src/site/growth-page.ts`), «E gli altri paesi?» (8 of the 27 countries, «Mostra tutti i 27 paesi» swaps in the full list; the details table always has all 27) and «Il divario cambia nei periodi dei governi?» (one card per government in chronological order: dates and months apart from the quarters compared, Italy and EU-27 on one symmetric scale for every card, the current term marked partial, no annualisation, no ranking). Every sentence, figure, bar width and the class of Italy's bar is written into the HTML by `scripts/build-leads.ts` from `src/site/growth-model.ts` (`data-lead-class` is the class counterpart of `data-lead-width`); source `come-va.json` only.
-- `lavoro.html` — on the A2 template since 29 October 2026 (`docs/design/developer-handoff/`, «Lavoro»): «Quante persone lavorano in Italia?» answered with the Italy and EU-27 employment rate (Eurostat `lfsi_emp_q`, `EMP_LFS`, SA, 15-64, `PC_POP`) in the latest quarter every series of the page has (bars on a 0-100 row), then «È sempre stato così?» (both lines since 2009 and the EU-27 minus Italy gap, the change in percentage points), «Dove si concentra la distanza?» (women and men, each against its own EU-27 figure, two charts on one scale) and «E chi non lavora?» (out of 100 people: employed, looking for work = `ACT` − `EMP_LFS`, inactive = 100 − `ACT`; a visible callout says it is not the unemployment rate). The Italian 2018-Q1 break in series (flag `b`) cuts the line and keeps the point. Sentences, figures and bar widths come from `src/site/labour-model.ts` through `scripts/build-leads.ts`; `src/site/labour-page.ts` draws the four line charts and the detail tables and maps the old `?governo=`, `?serie=` and `#come-va-card` links to the new anchors. No governments and no headcounts on the page.
-- `pressione-fiscale.html` — on the A2 template since 29 October 2026 (`docs/design/developer-handoff/`, «Pressione fiscale»): «Quanto pesano tasse e contributi sul PIL?» answered with the tax burden of Italy and the EU-27 in their latest common year (bars on a 0–50% of GDP scale), then «È sempre stata sopra l’UE-27?» (years below counted only where both values exist; the line chart keeps the EU-27 gap as a gap), «E negli altri paesi?» (eight of 27 countries with the EU-27 as a dashed reference line on the same scale; all 27 in the details table), «Come cambia nei periodi dei governi?» (12 chronological cards, last annual value no later than the year of appointment vs. of departure, one symmetric scale, the current government partial; no annualisation, no causes) and «Quanto pesano le imposte sui redditi delle società?» (`D51B_C2` for Italy, Germany, France, Spain and EU-27 in their latest common year, provisional flags shown; one item of revenue, not a company's rate, said in a callout). Sentences, figures, widths and classes come from `src/site/tax-burden-model.ts` via `scripts/build-leads.ts`; `src/site/tax-burden-page.ts` draws the history chart and the four detail tables and maps `?governo=`, `?paesi=`, `#come-va` and `#come-va-card` to the new anchors. Source `come-va.json` only.
-- `pensioni.html` — on the A2 template (29 October 2026, handoff «Pensioni»): «Quanto pesano le pensioni?» answered with ESSPROS pension spending as % of GDP, Italy and EU-27 in the same year (`spr_exp_pens`, PC_GDP, in `pensions.json`), then «Come è cambiato questo peso?» (the line from 1995, EU-27 dashed from 2008, from zero), «Quali pensioni formano il totale?» (total first and all seven ESSPROS expenditure categories; six published categories reconcile to the 2024 total, PART stays unavailable, category codes and flags remain in details; missing rows are omitted from the main chart and explained in full; sums are portal calculations) and «Quanti pensionati e quanti occupati?» (pension beneficiaries `spr_pns_ben` per 100 employed aged 15 to 64 `lfsi_emp_a` × 1,000, Italy, France, Germany, Spain, latest common year, flags stated, no EU benchmark, not a funding ratio); social protection receipts in «Altre domande». `src/site/pensions-model.ts` (texts, widths, classes, tables) and `src/site/pensions-page.ts` (the one chart, tables, old `?scene=` links); no «Rivalutato a oggi».
-- `analisi.html` (unpublished) — "explorer" scenes, one question at a time, built by the shared `mountPlayground` factory.
-- `ricchezza.html` — on the A2 template (29 October 2026, handoff «Ricchezza», data-source `bancaditalia`): «Quanto possiede una famiglia italiana?» answered with the median net wealth of the latest published period (Banca d’Italia DWA, experimental, said in the opening), with the mean beside it on the same zero-based scale and a diagram of the median definition (ordered positions, not a distribution); then «È più o meno che nel 2010?» (the median since 2010 in current euros, `renderEchartsTimeLine` with the anatomy; the answer follows the year picked on the line, `?anno=`), «Quanto patrimonio ha il 10% più ricco?» (published top-10% and bottom-50% shares, the middle 40% as 100 minus the two, a declared portal calculation) and «E la tua famiglia, dove si colloca?» (the seven published thresholds p20…p90 as a list, not a chart, and an optional text field that returns the official interval between two thresholds, never an interpolated percentile; nothing sent or stored). `src/site/wealth-model.ts` writes every sentence, figure and width via `scripts/build-leads.ts`; `src/site/wealth-page.ts` draws the line, writes the three detail tables, runs the search and maps the old `?scene=` and `#wealth-*` links to the new anchors. Source `wealth.json` only; no «Rivalutato a oggi».
-- `europa.html` — on the A2 template (29 October 2026, handoff «Europa»): «La spesa pubblica italiana è più alta che negli altri paesi UE?» answered with general government spending (Eurostat `gov_10a_exp`, TE, S13, % of GDP) in Italy and the EU-27 in the latest year all 27 countries have, then three questions: the level (eight rows on a zero-based scale: highest, lowest, France, Germany, Spain, Italy and its nearest neighbours, the EU-27 striped in its place; all 27 in the table; a callout that this is not the State budget), «È sempre stato così?» (years above the EU-27, the line chart from 2000, the EU-27 from 2010) and «In quali voci si concentra la differenza?» (Italy minus EU-27 by COFOG function, eight largest of ten on a symmetric scale around zero, `.gap-rows-named`). `src/site/europe-page-model.ts` writes everything, `src/site/europe-page.ts` draws the chart and the tables; old links (`#europa-spesa`, `?voce=`) land on the new anchors. The ranking widget of `src/site/europe.ts` lives on only inside `debito-pubblico.html` (`data-europe="debt"`).
-- `disuguaglianza.html` — on the A2 template (29 October 2026, handoff «Disuguaglianza»): «Quanto distano i redditi alti da quelli bassi?» answered with the S80/S20 ratio (Eurostat `ilc_di11`) of Italy and the EU-27 in the latest survey all 27 countries have (two bars from zero, Italy's rank among the 27 as a portal calculation, all 27 in the table; a callout that S80/S20 is not a percentile), then «Questa distanza si sta riducendo?» (the ratio since the first EU-SILC survey, 2004, and the portal's estimated mean of the poorest and richest fifth in current euros, national mean × 5 × share ÷ 100, compared over the last twelve surveys; a callout that these are nominal portal estimates), «Come si dividono 100 euro di reddito?» (the five quintile shares as euros out of 100) and «Quanti sono a rischio di povertà?» (Italy and EU-27, and the threshold for a single adult and for two adults with two children). Every answer says the survey year and the income year (the year before). `src/site/inequality-model.ts` writes everything via `scripts/build-leads.ts`; `src/site/inequality-page.ts` draws the four line charts and the six detail tables and maps the old `?scene=`, `?anno=` and `#inequality-*` links to the new anchors.
-- `redditi.html` — on the A2 template (29 October 2026, handoff «Redditi», data-source `finanze`): «Come si distribuiscono i redditi dichiarati?» answered with the share of taxpayers up to 20,000 euros of total income, then five disjoint bands (up to 20k, 20–35k, 35–50k, 50–100k, over 100k; each MEF class in exactly one band, counts as intervals where the MEF hides cells, the remainder assigned once to the set of hidden cells), «Come cambia il reddito dichiarato con l’età?» (for each age group the MEF classes that can contain P10, Q1, median, Q3 and P90, drawn as HTML intervals on one euro scale, never interpolated amounts; the mean, official amount / taxpayers, only where every count and amount of the group is published: today 25–44 and 45–64) and «In quale classe rientra un reddito dichiarato?» (an optional text field read with the page's separators; it returns the official class with its inclusive/exclusive limits, the band of question 1, the class's taxpayers and its mean where complete; no percentile, nothing sent or stored). Every sentence, figure and width is written into the HTML by `scripts/build-leads.ts` from `src/site/income-model.ts`; `src/site/income-page.ts` writes the four details tables and runs the search. Old anchors (`#fonti-redditi`, `#personal-title`, …) map to the new ones.
-- `regioni.html` — on the A2 template (29 October 2026, handoff «Regioni»): «Quali territori versano più di quanto ricevono?» answered with the residual per resident of the 21 CPT territories (Trento and Bolzano separate), [CPT revenue − (CPT spending − CPT interest)] × 1,000,000 ÷ Eurostat `demo_r_d2jan` population at 1 January of the same year, rounded to the euro after the division, nominal, only years with a valid join. Three questions: all 21 territories on a symmetric scale (`.gap-rows-named`, a callout that the residual does not measure residents' payments, transfers or services), «E nel territorio scelto?» (a `.field-box` select, `?regione=<CPT code>`, unknown codes fall back to Piemonte; revenue and spending per resident on one scale for every territory) and «È sempre stato così?» (the line from the first year all territories have). `src/site/regioni-model.ts` writes everything for the chosen territory (build-leads for Piemonte); `src/site/regioni-page.ts` rewrites it on every choice with tables and `data:` CSV files, and maps the old anchors and parameters.
-- `viaggio-di-un-euro.html` — «Quanto resta nel carrello da 100 euro di costo del lavoro?» on the A2 template (29 October 2026, handoff «Il viaggio di un euro»; `src/site/euro-journey-page.ts`, pure model `src/site/euro-journey-model.ts`, data-source `eurostat`): Eurostat's average-wage case (`P1_NCH_AW100`, single without children), latest published year, a modelled case and never called a payslip. Three questions: the waterfall from 100 euros of labour cost to the goods in the basket (one row per outflow, each starting from what was left, on one 0–100 scale; the shared `waterfallRows` in `src/site/answer-bars.ts`; every outflow rounded to whole euros on its own from the unrounded amounts, the basket is the declared residual, so 100→76→69→53→45 always closes with the figures printed; `roundedJourney`), «Che cosa significa “stipendio medio”?» (the case's annual gross pay and labour cost as published, media vs mediana) and «Quanto resta in carrelli diversi?» (five baskets, same case and year, sorted from the highest value of goods to the lowest; petrol without the Bulletin year is «n.d.» at the bottom, never zero). Everything is HTML written by `scripts/build-leads.ts` (`journeyTexts`/`journeyWidths`); the page module only rewrites them from the arrived snapshot and writes the detail tables, the petrol litre and the VAT rates with their laws. No ECharts. The basket is never worded as money received.
-- `vocabolario.html` — «Che cosa vuol dire?» on the A2 template (29 October 2026, handoff «Vocabolario»): the opening answer explains one word, «accertato», followed by three questions (what it means, a concrete example with no amounts, where you meet it and its source), then the 23 glossary entries with their anchors (`/vocabolario#<id>`, `GLOSSARY_IDS` in `src/site/glossary.ts`), each with «Sul sito:» (every page that links to it, checked by `test/vocabulary.test.ts`) and «Fonte:». The count sentence, the closed «Indice delle 23 parole», the first question's definition and the entries are written into the HTML by `scripts/build-vocabulary.ts` from `src/site/vocabolario.ts`; the four touchable examples stay closed inside their entries and fetch their snapshot only when opened (the «Versato» one reads `execution.json`, the snapshot of `/previsto-e-speso`).
-- `catalogo.html` — catalog browser + atlas (`renderCatalog`, `renderAtlas`), linked from footers, not from the navbar.
+**Frontend.** `src/site/app.ts` is the entry every page loads, inserted with its module preloads
+by the inline loader `scripts/build-preloads.ts` writes before `</body>`. It renders header and
+footer, creates the `AppContext` (`src/site/context.ts`: state, elements, passed explicitly) and
+starts the page through `src/site/pages.ts`, the one start-up runner. `page-start.ts` declares
+each page's snapshots and module; `snapshots.ts` names every snapshot path and guard.
 
-**All charts are Apache ECharts**: time series via `renderEchartsTimeLine` (light/dark palette, "Previsione" band for projected points via `projected`, markLine for series breaks via `flag`, year selection via `updateAxisPointer` feeding `onSelectYear` back into app state, arrow-key support), categorical breakdowns via `mountCategoryBars` (full-row transparent hit series; labels drop to percent-only under 520px), proportion stacks via `mountStackedBar` (HTML legend chips remain the reliable tap targets).
+- `src/site/app/`: `i18n`, `format`, `state`, `inflation`, `inflation-note`, `nav`
+  (`NAV_LINKS`, `NAV_GROUPS`, `NAV_SOURCES`), `theme-switch`, `charts`, `chart-controls`,
+  `chart-state` (a card's state in the URL), `playground`, `budget`, `catalog`.
+- One page module and one pure model per page (`<page>-page.ts`, `<page>-model.ts`). Models
+  write every sentence, figure, width, height and class; `scripts/build-leads.ts` writes them
+  into the HTML and `lead-writer.ts` rewrites them in the browser from the arrived snapshot.
+- DOM-free leaves shared by pages, build scripts and tests: `leads.ts`, `search-heads.ts`,
+  `chart-notes.ts`, `series-break.ts`, `unit-grid.ts`, `coin-piles.ts`, `people-rows.ts`,
+  `class-position.ts`, `treemap.ts`, `rank-bars.ts`, `scale-bars.ts`, `gap-columns.ts`,
+  `breakdown.ts`, `glossary.ts`, `budget-items.ts`, `irpef.ts`, `csv.ts`, `card-table.ts`,
+  `country-name.ts`, `population-relief.ts`, `world-relief.ts`, `reveal.ts`.
+- `place-search.ts`: the comune search field with its own suggestion list, on `/comuni` and
+  `/mappa-italia`. No `<datalist>`: on phones it is clipped by the keyboard.
+- `types.ts` (snapshots and `AppState`), `errors.ts` (`PortalError`, `SnapshotError`,
+  `MissingElementError`, `assertNever`, `must`), `theme.ts`, `chart-theme.ts`,
+  `chart-frame.ts`, `echarts.ts` (the one declaration of the vendored ECharts API), `text.ts`
+  (`escapeHtml`, `tidyLabel`, and `numberFormat`, the only way to format a number: it prints
+  the true minus U+2212; `test/numbers.test.ts` rejects any other `Intl.NumberFormat`).
+- ECharts (`public/vendor/echarts.min.js`) is injected once by `echartsReady()` in
+  `src/site/echarts.ts`. Pages without an ECharts chart (`charts: false` in `page-start.ts`) must
+  not call it: the call alone downloads 1.1 MB.
+- `scripts/version-modules.ts` (last step of `build:site`) writes the pages' `?v=` into every
+  import of the emitted modules: Safari reuses unversioned modules from memory without asking
+  the server, so a returning reader got new HTML with old code. After raising `?v=`, run
+  `npm run build:preloads`.
+- `server.ts`: minimal static server, rejects path traversal, `no-cache` for `.json`, `.html`,
+  `.js`, `max-age=300` otherwise. Redirects for retired pages (`/in-un-grafico` → the source
+  catalogue) live here and in `vercel.json`.
+- `scripts/build-site.ts` builds `dist/` from the allowlist `site-assets.json` (`.vercelignore`
+  mirrors it); `test/site-assets.test.ts` checks every page, asset, import and `/data/*.json`.
 
-**Every chart takes its looks from `src/site/chart-theme.ts`**, the chart counterpart of `theme.ts`: `chartName`/`chartNumber` (all chart text at 12px, all in Titillium: names 600/700, axis ticks 400, value columns 600, tabular figures), `chartTooltip` (the one tooltip), `axisTicks`/`axisLine` (no axis line, no tick marks)/`gridLines`/`chartGrid`, the value axis of «Grafici più puliti» (`valueScale`/`seriesScale`: 3 or 4 faint gridlines, step = the round number nearest a third of the range; `valueAxis`/`unitAxisLabel`: the unit written once above the top tick, bare numbers; `yearLabels`/`yearAxisLabel`: first year, round decades, last year, a decade dropped within 8px of a neighbour; `firstValueLabel`/`pickedLabel`: the first value written under its point, «anno · valore» above the picked one), `chartLine` and `pointSize` by role (`series`, `focus` for Italy among countries, `peer`, `selected`), `barThickness`/`barRadius`/`tileRadius` (bars square at zero with a 4px tip), `referenceLine`, `zeroLine`, `bandLabel`. Page modules pass data and pick a role, never a number. The geometry lives in the `--chart-*` variables of the `:root` block of `styles.css` (line widths, point sizes, bar widths, insets, and the chart-width thresholds `--chart-band-names` 480, `--chart-narrow` 520, `--chart-stack-names` 560, `--chart-compact` 600, `--chart-wide` 700), which `theme.ts` reads into `siteTheme().chart`. The module is pure (the palette arrives as an argument), so a module that Node also loads can import it statically. `test/chart-theme.test.ts` enforces the rule on every module under `src/site/`: no numeric `fontSize`, `fontWeight`, `symbolSize`, `barWidth`, `borderRadius`, border or line width outside `chart-theme.ts`, no hand-written font family, no `animationDuration` or full `setOption` without `animation: false`, and no ECharts legend drawn in the canvas (legends are HTML).
+## House rules
 
-**Colours live in exactly two blocks of `public/styles.css`, `:root` and `:root[data-theme="dark"]` right after it — which no longer spells the design-system values out but points at them: `--primary: var(--it-color-blue-40)`, from `public/vendor/tokens-italia.css` (design-tokens-italia, vendored like ECharts and loaded by every page before the stylesheet). Only the declared derogations stay as literal hex: the tricolour stripe, the brand mark, the four country tints and the translucent tints, which the official file does not publish.** CSS uses them through `var(--…)`; `src/site/theme.ts` reads them with `getComputedStyle(document.documentElement)` and exposes them through `siteTheme()` (`siteTheme().primary`, `siteTheme().italyBlue`, `siteTheme().countryPalette`, `siteTheme().sankey.ramp.taxRevenue`, …), which the modules import statically (`import { siteTheme } from "../theme.ts"`). It is a function and not a constant because the site has two themes: a constant taken at import time would stay frozen on the theme of that moment, which is exactly the bug `regioni.ts` had with its seven module-level colour constants. `refreshTheme()` re-reads the whole palette and is called once per theme change by `src/site/app/theme-switch.ts`, never per render — re-reading on every render would cost a style recalculation for every mouse move over a chart. This is the one place in the codebase allowed a module-level `let`, and the derogation is written in `eslint.config.js` rather than in an inline comment so its width is visible from outside. A missing variable makes `theme.ts` throw with the variable's name instead of silently drawing an empty colour.
+### Charts
 
-**Headings take their size from a role, never from the page.** Five heading roles and the answer sentence live as tokens in `:root` (`--type-display` 48–56px, `--type-title-1` 40, `--type-title-2` 32, `--type-title-3` 24, `--type-title-4` 20, `--type-lead` 18), and one `@media (max-width: 767px) { :root { … } }` block right after the dark theme steps each one down (40, 32, 24, 20, 18, 16). The "titoli per ruolo" table near the top of the component rules is the only place a heading gets `font`, line height and tracking: a component picks a role by adding its selector to a row, whatever the tag (the opener's `h1`, a playground's `h2` or `h3`, `.next-chapter a`); elsewhere heading rules only lay out (margins, width, colour). The rows `title-1` to `title-4` also carry `text-wrap: balance` (the bigger role sizes left a lone word on the last line at 390 and 820px) and the answer sentence `text-wrap: pretty`; the `display` row does not, because the copy decides where a page title breaks (sometimes with a `<br>`), and the final arrow of a `.next-chapter` link is glued to its last word with `&nbsp;`. Every page has exactly one `h1`, its title in `.section-heading` (or `.income-intro` on /redditi; visually hidden on the home). `test/type-scale.test.ts` enforces all of it: the scale descends on desktop and phone, no heading rule outside the table sets `font`, `font-size`, `line-height`, `letter-spacing` or `font-family` (a figure set inside a heading, like the /redditi result in `h3 strong`, is not a heading rule: it takes `--type-hero-figure`), every IT and EN page has one `h1`, and the wrap rules above hold.
+All charts are Apache ECharts or plain HTML written by build-leads. Time series use
+`renderEchartsTimeLine` (projected band, series-break markLine, year selection, arrow keys,
+drag-to-compare stored in `ctx.chartCompare`; with `money: true` the compare panel adds the
+real-terms comparison via `realFactor(year)`, `null` outside index coverage, never 1; no
+percentage across opposite signs). Every chart takes its looks from `src/site/chart-theme.ts`:
+page modules pass data and pick a role, never a number. Geometry lives in the `--chart-*`
+variables of `:root`. `test/chart-theme.test.ts` forbids numeric font sizes, weights, symbol
+sizes, bar widths, radii and line widths outside it, hand-written font families, animation
+without `animation: false`, and ECharts legends in the canvas (legends are HTML). Charts fit
+the viewport on every device.
 
-**Controls have one focus ring, one shape per gesture and one field.** The ring is a single `:focus-visible` rule on the design-system tokens (`--focus-width` solid `--focus`, `--focus-offset` away); on the surfaces that stay dark in both themes (`.analysis-card-dark`, `.connections-section`, `.method-section`, `[data-footer]` — the same list whose links turn `--primary-light`, named by class or attribute because the bare `footer` also caught the light `footer.playground-foot` of the cards) it turns `--focus-inverse`. A field is a box with its label inside: `<label class="field-box"><span>Label</span><select>…</select></label>`, or `<div class="field-number"><input …><b>unit</b></div>` for a typed number; the box draws the ring (`:where(<field boxes>):focus-within`) and the bare control inside is the one element allowed `outline: 0`. Round means pressable: one-word buttons, segments and chips are pills (`--radius-pill`), single-glyph buttons (×, ←, arrows, menu, theme, share) are 44px circles (`--radius-round`), and anything that holds content stays at `--radius`. `test/controls.test.ts` enforces it on the stylesheet and the markup (no hand-written ring, no second `outline: 0`, the dark list shared with the link rule, the round and pill lists, no label-above field, no bordered control inside a box), with `scripts/css-rules.ts` as the shared rule reader it and `test/type-scale.test.ts` use.
+### Colours
 
-**One colour, one meaning.** The answer of a card is one figure and it is `--primary` (the answer column of `.analysis-card-value`, `.playground-answer b`, /europa's result; `--on-dark-accent` on dark cards, where primary is 2.36:1); every other figure, including the parallel tiles of /lavoro and /pressione-fiscale, stays in the ink. A pick among the data (a stacked-bar tile and its chip, a category bar and its legend button, a chart point) turns `--selected` with `--on-selected` on it; `--primary` is kept for the state of controls (the chosen question card, the pressed segment). A value below zero is written in `--negative-ink`, with the true minus and a word; a change is never coloured, whatever its sign: direction is carried by the column, the sign and the word, and mint and pink stay the status colours of "fonte diretta" and "copertura limitata". `test/colour-meaning.test.ts` holds these rules on the stylesheet; `tileFill`/`tileSeam` in `chart-theme.ts` hold them for the stacked bar.
+Colours live in exactly two blocks of `public/styles.css`, `:root` and
+`:root[data-theme="dark"]`, pointing at `public/vendor/tokens-italia.css`
+(`--primary: var(--it-color-blue-40)`); only the declared derogations (tricolour stripe, brand
+mark, country tints, translucent tints) are literal hex. CSS uses `var(--…)`; modules use
+`siteTheme()` from `src/site/theme.ts`, a function because the theme changes; `refreshTheme()`
+re-reads the palette once per theme change (the one allowed module-level `let`, declared in
+`eslint.config.js`). `test/theme.test.ts`: no hex, no `rgba()` and no keyword `white` outside
+the two blocks and `theme.ts`, in sources and emitted JS (comments included); text over a solid
+fill goes through `--on-primary`, `--on-selected` or `--stack-*-text`.
 
-**The stylesheet keeps nothing dead, and pages only lay out.** Every custom property declared in `public/styles.css` is read somewhere (by the stylesheet, by `theme.ts`, or inline by a module), and every class in a selector exists in a page or a module (the two built ones, `theme-switch-header`/`-panel`, are listed in the test with their source). A page-scoped rule (`#id …`) may place, align or size a component (margin, padding, grid, flex, width, height, scroll margin) but never change its colour, type or shape: a different look is a variant of the component, written once on the component's class (`.analysis-card-dark .analysis-card-source`, `.analysis-card-value b.wordy`, `.section-heading > p b`, `.question-deck[aria-busy="true"]`). Tilt and scale are for chrome only (the brand mark, pressable cards on hover, turning icons): the flow-step accent keeps still and the bubbles only lift, because their size and position carry numbers. Callouts use one rule, `--callout-rule` (4px); every font comes from `--font-sans|display|mono` (receipts and the compare panel at Roboto Mono 500); tracking is `0` or a `--tracking-*` token, never `em`; no figure goes above `--type-hero-figure` (48px), only the page title does; sections breathe `--section-pad` (110px, 64px on the phone). `test/stylesheet.test.ts` and `test/type-scale.test.ts` hold all of it.
+### One colour, one meaning
 
-**The dark theme** (`:root[data-theme="dark"]`) redefines roles only, always as `var(--it-color-…)`: no new tint is born there. There is no `@media (prefers-color-scheme: dark)` in the stylesheet — an inline script in every page's `<head>`, before the stylesheet links, resolves the system preference and writes `data-theme` on `<html>`, so the list of dark variables exists once and there is no white flash. The reader sees **two** states, not three: the starting value is already automatic (no stored preference → follow the device), and the round moon/sun button next to the IT/EN toggle turns that into a choice stored in `localStorage` under `come-siamo-messi:tema` — the same key the inline script reads, which `test/contrast.test.ts` verifies. `--surface-dark` and the whole `--on-dark-*` family are identical in both themes (dark panels were already dark), which is why `renderEchartsTimeLine({ dark: true })` needs no second branch. On a theme change `refreshTheme()` runs first, then `themechange` is dispatched on `document`: `app.ts` repaints through `repaintPage(context)` (the same list the nominal/real switch uses) and the pages with their own module (il viaggio di un euro, and the European ranking inside /debito-pubblico) are re-mounted whole, because ECharts bakes colours in at `setOption` time.
+The answer of a card is one figure in `--primary` (`--on-dark-accent` on dark cards); every
+other figure stays in the ink. A pick among the data turns `--selected`; `--primary` is also
+the state of controls. A negative value is `--negative-ink` with the true minus and a word; a
+change is never coloured. A drawing that splits a total into groups with a key gives the answer
+`--primary`, then `--part-1…4`, then `--aggregate-grey` («all the others together»); ordered
+groups take `--group-other`. **A group keeps one colour across a page**: pin it with a `tone-*`
+class, which sets `--tone`, read by every component. `test/colour-meaning.test.ts` holds these.
 
-**Hard rule, enforced by `test/theme.test.ts`: no hex and no `rgba()` outside the two colour blocks and `theme.ts`.** The same rule covers the CSS keyword `white`, which the hex pattern cannot see, so the test checks it separately in the same places (`var(--white)` and `siteTheme().white` are the role, not the keyword): text over a solid fill goes through `--on-primary`, `--on-selected` or `--stack-1/2/3-text`, because in the dark theme those fills are light and the text over them turns dark. The test walks every source under `src/site/` (via `siteModules()`), maps each to its emitted `public/**/*.js` and asserts none of them — `app/` included, and it refuses to run on fewer than 25 modules so a listing that stops descending is caught — contains either, and reads the .ts source too because the emitted JS has no comments (comments included: name the variable instead); every variable `theme.ts` reads must be defined in `:root`; and no tint may appear more than once in `styles.css` outside `:root` (single-use tints stay inline: a gradient stop, one card's background). `src/site/europe-model.ts` is a pure model imported by Node tests and sync scripts, so it holds no colours: `assignCountryColors(geos, previous, palette, fixed)` takes them as arguments.
+### The dark theme
 
-**Absolute vs relative** is a shared, opt-in per-card switch (`mountUnitSwitch` + `unitView(key, baseId)`), not a per-chart special case. The denominator is declared in `SHARE_BASES` — never inferred — and is named on the button itself (`In % delle spese finali`), so two cards either share a base or say which one they use. `shareOf(amount, total)` returns `null` on a non-positive total: a share of a balance (netBalance, saldo primario, "da finanziare") is meaningless, and that guard lives in one place. Share mode keeps `zeroBased: true` on purpose — with an adaptive axis a 12–17% band reads as a rollercoaster when the story is "the share barely moved", and the axis would be deciding the reader's conclusion. The switch renders once and then only flips classes and `aria-pressed`: cards re-render on every pointer move over the chart (`updateAxisPointer` → `onSelectYear`), so rewriting its markup would steal focus from the button just pressed. A share is a ratio between two amounts of the same year scaled by the same inflation factor, so the global "Rivalutato a oggi" toggle leaves it untouched — the note under the switch says so, otherwise the toggle looks broken. % of GDP is deliberately absent: GDP is not published as a series anywhere in the snapshots, and deriving it from `debt.json` (`euro / (gdpShare/100)`) would be a portal inference on a one-decimal field, on a file most pages don't load.
+`:root[data-theme="dark"]` redefines roles only, always as `var(--it-color-…)`. No
+`prefers-color-scheme` in the stylesheet: an inline script in every `<head>` writes
+`data-theme` before the stylesheets load. Two states: automatic, or a choice stored in
+`localStorage` under `come-siamo-messi:tema`. On change: `refreshTheme()`, then `themechange`
+on `document`; `app.ts` repaints, pages with their own module re-mount (ECharts bakes colours
+in at `setOption`).
 
-Every `renderEchartsTimeLine` chart supports **drag-to-compare**: pointer-down on one year and drag to another records `{from, to}` in `ctx.chartCompare`, the `WeakMap<HTMLElement, CompareRange>` declared on `AppContext` in `src/site/context.ts` (no expando property on the DOM node, and no module-level state), highlights the range with a second `markArea`, and renders a `.timeline-compare` panel injected as the container's next sibling (created on demand, so no page markup needs it). Shift+arrows do the same from the keyboard, Esc clears. Pass `money: true` for series denominated in euros: the panel then adds the real-terms comparison via `realFactor(year)` (raw ISTAT factor, `null` outside index coverage — do not fall back to 1), or states that the values are already revalued when `valueMode === "real"`. The panel refuses to print a percentage when the two values have opposite signs, and reports it against magnitude when both are negative — a deficit that doubles is not "−254%". Scene views may return a `mount(stageEl)` hook; the playground factory keeps the stage DOM when the markup string is unchanged so ECharts instances survive re-renders and update via `setOption`. Charts must fit the viewport width on every device — no horizontal scrolling or clipped labels. After editing anything under `src/site/` or `styles.css`, bump the `?v=` query in every page (IT and EN, `test/i18n.test.ts` checks they match): `.js` is revalidated on every load (`server.ts` and Vercel both send `no-cache`/`must-revalidate`), so the number is the signal for readers of the diff and the cache-buster for `styles.css` (max-age 300).
+### Type, controls, stylesheet
 
-Nominal vs. inflation-adjusted values are a global toggle: `scaleAmounts`/`scaleItemList`/`scaleDeepDetails`/`scaleAccountRow` rescale already-rendered data using `inflationFactor(year)` rather than refetching — "Come pubblicato" (nominal, as MEF published it) vs. "Rivalutato a oggi" (real, ISTAT-adjusted) must always be clearly labeled per `README.md`'s source/inference distinction.
+- Headings take their size from a role token (`--type-display`, `--type-title-1…4`,
+  `--type-lead`), stepped down under 768 px. The «titoli per ruolo» table is the only place a
+  heading gets `font`, line height and tracking. One `h1` per page. `test/type-scale.test.ts`.
+- One focus ring (`:focus-visible` on design-system tokens, `--focus-inverse` on surfaces dark
+  in both themes). A field is a box with its label inside (`.field-box`, `.field-number`).
+  Round means pressable: pills for one-word buttons, 44 px circles for single glyphs,
+  `--radius` for anything holding content. `test/controls.test.ts`.
+- Every custom property is read and every class exists. A page-scoped rule (`#id …`) only
+  places and sizes; a different look is a variant on the component's class. Callouts use
+  `--callout-rule`; fonts come from `--font-sans|display|mono`; tracking is `0` or a
+  `--tracking-*` token; no figure above 48 px. `test/stylesheet.test.ts`.
+- After editing anything under `src/site/` or `styles.css`, bump `?v=` in every page, IT and EN
+  (`test/i18n.test.ts` checks they match).
 
-`server.ts` is a minimal static file server (no routing framework): serves `public/`, resolves paths safely (rejects traversal outside `root`), sets `Cache-Control: no-cache` for `.json`/`.html`/`.js` (modules are revalidated on every load, so static imports need no `?v=`) and `max-age=300` for other static assets.
+### Il modello A2
 
-**The A2 template (the home, then the data pages one by one).** Approved by the owner on 28 October 2026. The parts, written once and reused: the answer drawn in the opening (`.answer-bars`, rows of `.bar-row` on one scale, widths from `barWidths`/`gapWidth` in `src/site/answer-bars.ts`, written into the HTML by `scripts/build-leads.ts` with `data-lead-width`); the question thread (`.question-thread`, `.thread-step`, `.thread-question` «Domanda n di N», each question picking up the previous answer's figure); the bars that grow on load (`@keyframes bar-reveal`, a `clip-path` reveal 60 ms apart, never a scale, off under `prefers-reduced-motion`); and, opt-in, one dark card (`.analysis-card-dark`) under three rules: at most one per page, only on a break the code computes from the snapshot (`seriesBreak` in `src/site/series-break.ts`: the largest step, the range before it, the minimum after), and figures without causes («covid», «crisi», «perché» are inferences the sources do not publish). Rows that open use `<details class="bar-row-more">`, so they need no JavaScript. Budget names shared by the page and the build script live in `src/site/budget-items.ts` (`stateMissions`, `stateTaxes`, `missionLabels(t)`, `taxLabels(t)`), a DOM-free leaf; `app/budget.ts` applies the page's `t`. The «Il bilancio in 4 domande» strip stays on `/previsto-e-speso` and `/debito-pubblico`; chapters 1 and 3 point at the home's questions (`/#conti`, `/#da-finanziare`).
+The template of the home and every data page, approved on 28 October 2026: the answer drawn in
+the opening; the question thread (`.question-thread`, «Domanda n di N», each question picking up
+the previous answer's figure); drawings whole from their first visible pixel; at most one dark
+card (`.analysis-card-dark`), only on a break the code computes from the snapshot
+(`seriesBreak` in `src/site/series-break.ts`), with figures and no causes («covid», «crisi»,
+«perché» are inferences the sources do not publish). Rows that open use
+`<details class="bar-row-more">`. The «Il bilancio in 4 domande» strip stays on
+`/previsto-e-speso` and `/debito-pubblico`.
 
-## Versione inglese (i18n)
+### Il dato parla da sé
 
-The site ships in Italian (source) and English. **Italian is the source text and the translation key**: in every module under `src/site/` every reader-facing string is written as ``t`Testo italiano con ${valore}` ``; `t` turns it into the key `"Testo italiano con {0}"`, looks it up in `src/site/i18n/en.ts` (emitted as `/i18n/en.js`, loaded only when `<html lang="en">`) and re-inserts the values, so English can reorder them. In Italian `t` is the identity. Internal links go through `localHref("/pensioni")` (`/en/pensioni` in English). Bilingual fields in the snapshots (`label: { it, en }` in `state-account.json` and `households.json`) go through `localized(field)`; the catalogue's inferred labels (themes, content types, cadences from `catalog.json`) go through `dataLabel(text)` and are part of the translation keys (`catalogKeys()` in `scripts/i18n-keys.ts`); the atlas has a translated twin, `public/data/atlas.en.json`, loaded in English and checked against `atlas.json` by the tests. Official BDAP names (dataset titles, descriptions, budget category names coming from the data) stay Italian on purpose: they are the source, not the portal's copy. Static pages have an English clone under `public/en/` (same ids, classes and data attributes; `lang="en"`, canonical and `hreflang` both ways; the EN home is `/en`, no trailing slash, because `vercel.json` has `trailingSlash: false`). The IT/EN toggle is rendered by `renderSiteHeader`.
+Principle 11 applied (PR 90, 14 December 2026): one figure, one sentence and one drawing per
+card. Where an older doc or comment speaks of `.bar-row` rows, a callout per card or a sentence
+under every chart, this section wins. The honesty rules never give way to brevity.
 
-Rules enforced by `test/i18n.test.ts`: every ``t`…` `` key in every `src/site/**/*.ts` module (the list comes from `siteModules()` in `scripts/site-modules.ts`, no hand-maintained list) has an entry in `en.ts` with the same `{n}` placeholders, `en.ts` has no stale keys, only the tagged form is used (`t("…")` would escape the extractor), and every EN page mirrors the ids of its IT page. When you add or change copy in a site module: wrap it in ``t`…` ``, then run `node scripts/i18n-keys.ts --missing` and add the English to `src/site/i18n/en.ts`; after removing or rewording copy, `node scripts/prune-en.ts` drops the keys no module uses any more. When you change a static page, mirror the change in `public/en/`.
+- **Chart forms.** Two values on one zero scale (`.scale-bars.is-pair`), a part of 100
+  (`.scale-bars.is-share`, unit squares only where a reader counts one part of 100 once), parts
+  of a total as coin piles (`.coin-stacks`, 100 coins), a grid of 100 people (`.crowd-grid`) or
+  a receipt (`.receipt`, where items are many and names long), named ranked rows
+  (`.rank-bars`, the page's subject in primary, a dashed line at the EU), signed year columns
+  (`.rank-strip.is-columns.is-signed`, the crossing year marked), a line from zero. A gap
+  between a total and its published sum is never spread over the parts: the drawing holds less
+  than 100 and the details say the difference. Printed figures of a summed part are 100 minus
+  the other printed figures, so they add up; lengths stay on full values. Under a pile, one icon
+  per person or household, never one worth ten.
+- **One width rule.** A drawing takes the full width of its card on every screen; no drawing
+  component has its own `max-width`; where wider would lose sense it changes shape, not width.
+  No side-by-side variant. `verifica:visiva` fails on empty slots (SITO-95) and on content
+  within 16 px of the details line (SITO-96).
+- **Reveals.** `data-reveal="pending"` hides nothing. When a drawing can be read whole
+  (`READABLE_SHARE` in `src/site/reveal.ts`), `data-reveal="in"` gives the answer mark one
+  0.8 s `mark-emphasis` accent (SITO-98). Every page controller with drawings calls
+  `bindReveals` from `bind()`. Under reduced motion `bindReveals` does nothing.
+- **Shares and units.** A share is drawn on its own declared base, never on a non-positive
+  total. % of GDP is absent from the State account: GDP is not published as a series in the
+  snapshots. «Come pubblicato» (nominal) vs «Rivalutato a oggi» (ISTAT-adjusted, via
+  `inflationFactor(year)`) is a global toggle, always labelled.
+- **Composition and axes.** A genuine disjoint breakdown shows the official total first and its
+  components below (`waterfallRows`). Every HTML scale has a visible unit label, baseline and
+  ticks; time charts name the time basis. Inventory and exceptions: `docs/chart-inventory.md`.
+- **Exports.** `src/site/csv.ts` serialises portal CSVs (BOM, quoting, unrounded numbers, blank
+  for missing, distinct from zero). The sync never substitutes cash (CS) for missing
+  commitment-basis forecasts (CP); mission consumers refuse partial sums.
 
-## Working in this repo
+### How much the reading counts are worth
 
-- Any new claim rendered in the UI must be traceable to either a BDAP dataset (validated via the `rgs.mef.gov.it` host check) or one of the declared external sources (ISTAT inflation, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, Conti Pubblici Territoriali) — never mix inferred/derived numbers into the UI without labeling them as such.
-- **Source labels get rewritten for the reader, never silently.** BDAP publishes labels without accents (`Competitivita'`, `MONDOVI'`): `tidyLabel`/`escapeLabel` restore them at render time (only a/i/o/u — è vs é can't be guessed). Budget missions and economic categories are shown through `MISSION_LABELS` / `BUDGET_CATEGORY_LABELS`, written in plain Italian; wherever a rewritten name appears, the official one must stay reachable (the tax receipt prints "Nel rendiconto: …" when a row is opened, and the boundary text says the names were rewritten).
-- **Italian copy is checked as copy, not as strings.** Counters must agree in number (`countLabel(count, singular, plural)` — "1 pubblicazioni" is wrong), computed fractions must never reach the page as bare numerals ("un 3"), and a percentage on a negative or sign-changing base must be suppressed or explained. `"qui sopra"`/`"qui sotto"` must still be true in the single-column mobile layout, where the grid order can differ from the desktop one.
-- Unit and snapshot tests use `test/*.test.ts` (Node runs them with type stripping); `test/csv-helpers.ts` provides shared CSV assertions. The Playwright suite lives under `test/e2e/` (`*.e2e.ts` plus its harness, run only by `npm run e2e`). Snapshot tests check the *output snapshots* in `public/data/*.json` (schema shape, host allowlist, accounting identities like `netBalance = finalRevenue - finalSpending`), not just the sync script logic — running `npm test` requires the JSON snapshots to already exist (run `npm run sync` first if they're missing or stale).
-- `docs/catalogo-dati.md` documents catalog quirks worth knowing before touching sync scripts: e.g. all 3,659 records report frequency "Sconosciuta" regardless of actual periodicity, some monthly families have gaps (Jan 2016, Jul 2021 missing for one family), SIOPE resources lack a `Id_Ente` BDAP key for the anagrafe crosswalk, and linked resource data exceeds 53GB total — the portal must select specific products/columns, not replicate the data lake.
-- `analyses.md` tracks which analyses are shipped vs. planned; `questions.md` tracks open questions the data may or may not be able to answer. Check both before adding a new analysis to avoid duplicating in-flight work.
+Counts of blind readings dated before 14 December 2026 came from readers who could also read
+this file: they overstate. Run blind readers as agents that do not receive `CLAUDE.md` or the
+skills, seven per drawing. Method: skill `telling-with-data`, «The blind reading»; reader tests:
+`docs/prove-lettori/`.
+
+### Versione inglese (i18n)
+
+Italian is the source text and the translation key: ``t`Testo con ${valore}` `` becomes the key
+`"Testo con {0}"`, looked up in `src/site/i18n/en.ts` (loaded only when `<html lang="en">`).
+Internal links go through `localHref`; catalogue labels through `dataLabel`; `public/data/atlas.en.json` is the atlas twin. Official BDAP names
+stay Italian. `test/i18n.test.ts`: every key has English with the same placeholders, no stale
+keys, only the tagged form, every EN page mirrors its IT page's ids. EN home is `/en`, no
+trailing slash.
+
+### Copy and labels
+
+- Source labels are rewritten for the reader, never silently: `tidyLabel`/`escapeLabel` restore
+  BDAP accents (a/i/o/u only); missions go through `missionLabels(t)` (`src/site/budget-items.ts`); the official name stays
+  reachable.
+- Counters agree in number (`countLabel`), computed fractions never reach the page as bare
+  numerals, a percentage on a negative or sign-changing base is suppressed or explained.
+- Snapshot tests check `public/data/*.json` itself (shape, host allowlist, identities like
+  `netBalance = finalRevenue - finalSpending`): run `npm run sync` if snapshots are missing.
+- `docs/catalogo-dati.md` lists catalogue quirks to know before touching sync scripts.
+  `docs/analyses.md` (shipped and planned analyses) and `docs/questions.md` (open questions):
+  check both before adding an analysis.
 
 ## Frontend aesthetics
 
-Added by the owner on 28 October 2026. Where it conflicts with a rule enforced by a test (the type scale, the two colour blocks, the design-system tokens, reduced motion), the test wins until the rule is changed on purpose.
+Added by the owner on 28 October 2026. Where it conflicts with a rule enforced by a test (the
+type scale, the two colour blocks, the design-system tokens, reduced motion), the test wins
+until the rule is changed on purpose.
 
 ```
 <frontend_aesthetics>
@@ -189,24 +461,3 @@ Avoid generic AI-generated aesthetics:
 Interpret creatively and make unexpected choices that feel genuinely designed for the context. Vary between light and dark themes, different fonts, different aesthetics. You still tend to converge on common choices (Space Grotesk, for example) across generations. Avoid this: it is critical that you think outside the box!
 </frontend_aesthetics>
 ```
-
-
-## Completion of PR 70
-
-`/in-un-grafico` and its English version are retired: localized permanent redirects in `vercel.json` and `server.ts` lead to the source catalogue. The removed `in-un-grafico.ts` and `insights-model.ts` no longer enter the loader, preloads, assets or tests. GDP comparisons are on Growth; the optional interest/education comparison on Debt uses State-budget BDAP authorizations for the same year, never mixed with whole-PA Eurostat interest.
-
-The source catalogue is generated by `scripts/build-sources.ts` from `src/site/sources-model.ts` and the snapshot metadata, after `build-leads`. Its source/page/file map is static HTML in both languages; the BDAP family/publication browser is optional and fetches its snapshots only when opened. A failed publication request must not overwrite a family view selected while it was in flight.
-
-The tax-burden page uses `tax-burden-lead`, distinct from the IRPEF page’s `tax-lead`. Debt URL restoration removes only obsolete `scene`, `anno` and `voce`; current chart comparison parameters remain. Data flags appear beside debt instrument and maturity breakdowns. Home history’s caption follows nominal/real units while its narrative states nominal figures.
-
-
-`src/site/csv.ts` serializes portal exports shared by Growth and Execution: quote/newline escaping,
-UTF-8 BOM, numeric values without presentation rounding, blank missing values distinct from zero.
-`StateAccountRow.deepDetailsUnavailable` records omitted incomplete second-level parents. The sync
-never substitutes cash (CS) for missing commitment-basis forecasts (CP); mission consumers refuse
-partial sums, and complete tax parents remain usable. `scripts/prune-en.ts` handles both quoted
-translation keys and identifier keys emitted by Prettier.
-
-### Chart composition and axes (30 October 2026)
-
-For genuine disjoint breakdowns, show the official total first and component rows below, on its domain with cumulative offsets (`waterfallRows`). Comparisons, overlapping groups and incomplete ranked differences remain comparisons. Never normalize away a rounding gap or assign suppressed observations: show the difference separately. Every HTML scale has a visible quantity/unit label, baseline and ticks; time charts name the time basis. At 1100px, eligible A2 cards place the answer and explanation side by side above a full-width visual; the wealth threshold form and list use two balanced columns. Mobile keeps source order. Inventory and exceptions: `docs/superpowers/reviews/2026-10-30-chart-inventory.md`.

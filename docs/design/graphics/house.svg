@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <g id="house" fill="currentColor">
+    <path d="M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z"/>
+  </g>
+</svg>

@@ -161,9 +161,23 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   const resized = (): void => {
     if (String(innerWidth) !== host.dataset["openWidth"]) closePicker();
   };
+  // Il riquadro si apre sotto il pulsante e resta dentro la finestra: la posizione si calcola dal
+  // pulsante, che è l'unica cosa che il foglio di stile non può sapere, e dalla misura del riquadro, che
+  // esiste solo dopo che si è aperto. Si ricalcola finché è aperto, a ogni scorrimento e a ogni cambio
+  // d'altezza della pagina: un grafico più su che finisce di disegnarsi sposta il pulsante, e il
+  // riquadro restava dov'era, staccato (SITO-52, a 768 px con la rete lenta).
+  const place = (): void => {
+    if (!popoverOpen(popover)) return;
+    const box = opener.getBoundingClientRect();
+    popover.style.left = `${Math.max(8, Math.min(box.left, innerWidth - popover.offsetWidth - 8))}px`;
+    popover.style.top = `${Math.max(8, Math.min(box.bottom + 8, innerHeight - popover.offsetHeight - 8))}px`;
+  };
+  const follow = new ResizeObserver(place);
   const close = (): void => {
     document.removeEventListener("pointerdown", outside);
     window.removeEventListener("resize", resized);
+    window.removeEventListener("scroll", place);
+    follow.disconnect();
     opener.setAttribute("aria-expanded", "false");
     delete host.dataset["openWidth"];
     returnFocus();
@@ -183,13 +197,10 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
       dialog.showModal();
       active = dialog;
     } else {
-      // Il riquadro si apre sotto il pulsante e resta dentro la finestra: la posizione si calcola
-      // dal pulsante, che è l'unica cosa che il foglio di stile non può sapere, e dalla misura
-      // del riquadro, che esiste solo dopo che si è aperto.
       popover.showPopover();
-      const box = opener.getBoundingClientRect();
-      popover.style.left = `${Math.max(8, Math.min(box.left, innerWidth - popover.offsetWidth - 8))}px`;
-      popover.style.top = `${Math.max(8, Math.min(box.bottom + 8, innerHeight - popover.offsetHeight - 8))}px`;
+      place();
+      window.addEventListener("scroll", place, { passive: true });
+      follow.observe(document.body);
       active = popover;
       document.addEventListener("pointerdown", outside);
     }

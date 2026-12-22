@@ -20,7 +20,7 @@ import type { ExecutionSnapshot, InflationSnapshot, Translate, WealthSnapshot } 
 // il modulo si carica dopo un document finto con la lingua della pagina italiana, come fa
 // income-page.test.ts. Un file di test gira in un processo suo, quindi il finto non esce da qui.
 Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true, enumerable: true });
-const { collectionExample, glossaryDefinition, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyCount } =
+const { collectionExample, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyCount } =
   await import("../src/site/vocabolario.ts");
 
 const root = new URL("../", import.meta.url);
@@ -99,7 +99,7 @@ void test("ogni parola del vocabolario ha la definizione in due frasi, una fonte
 
 void test("i gruppi seguono l'ordine di lettura e le parole di un gruppo stanno una accanto all'altra", () => {
   const groups = glossaryGroups(it).map(group => group.id);
-  assert.deepEqual(groups, ["bilancio", "tasse", "debito", "famiglie"]);
+  assert.deepEqual(groups, ["bilancio", "debito", "tasse", "famiglie"]);
   const order = glossaryEntries(it, "it-IT").map(entry => groups.indexOf(entry.group));
   assert.ok(!order.includes(-1), "ogni voce appartiene a uno dei quattro gruppi");
   assert.deepEqual(
@@ -144,8 +144,6 @@ void test("ogni collegamento al vocabolario, nei moduli e nelle pagine statiche,
 // posto a cui non porta nessuno. Ogni pagina italiana ha il suo clone inglese con lo stesso link.
 void test("le glosse delle pagine principali portano alla loro parola, in italiano e in inglese", async () => {
   const modules: readonly (readonly [string, string])[] = [
-    ["app/home.ts", "previsione-definitiva"],
-    ["app/home.ts", "saldo-netto-da-finanziare"]
     // Con #40 la definizione del residuo fiscale non la scrive più regioni.ts: è statica in
     // regioni.html (e nel clone inglese), e la riga di regioni.html qui sotto la controlla.
   ];
@@ -188,10 +186,10 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
   }
 });
 
-// Il modello A2 (consegna «Vocabolario»): la risposta d'apertura è una parola, «accertato», spiegata in
-// tre domande; la frase sotto conta le parole e gli esempi del registro, e la prima domanda ripete la
-// definizione della voce, scritta dalla stessa funzione.
-void test("l'apertura: la frase su «accertato», i conteggi del registro, la definizione della voce e tre domande", async () => {
+// Il modello A2 (consegna «Vocabolario»): la risposta d'apertura è una parola d'esempio, «accertato»;
+// la frase sotto conta le parole e gli esempi del registro, e una scheda sola dice che fine fanno gli euro
+// non riscossi.
+void test("l'apertura: la frase su «accertato», i conteggi del registro e una scheda sola", async () => {
   for (const [lang, t, locale, page] of [
     ["it", it, "it-IT", "public/vocabolario.html"],
     ["en", en, "en-GB", "public/en/vocabolario.html"]
@@ -200,23 +198,22 @@ void test("l'apertura: la frase su «accertato», i conteggi del registro, la de
     const entries = glossaryEntries(t, locale);
     const count = vocabularyCount(t, entries);
     assert.ok(html.includes(`<p class="home-source" data-vocabulary-count>${count}</p>`), `${lang}: la frase con i conteggi non è quella del registro`);
-    assert.match(count, lang === "it" ? /tutte le 23 parole/ : /all 23 public-accounts words/);
-    assert.match(count, lang === "it" ? /Per 4 c’è anche un esempio/ : /For 4 of them/);
-    assert.ok(
-      html.includes(`<small data-vocabulary-definition="accertato">${glossaryDefinition(t, locale, "accertato")}</small>`),
-      `${lang}: la prima domanda ripete la definizione della voce «accertato»`
-    );
-    assert.match(html, /<b data-vocabulary-lead>[^<]*(Accertato|Accertato”)/, `${lang}: la risposta d'apertura parla di «accertato»`);
-    const questions = [...html.matchAll(/<p class="thread-question">([^<]+)<\/p>/g)].map(match => match[1]);
+    assert.match(count, lang === "it" ? /tutte le 24 parole/ : /all 24 words/);
+    assert.match(count, lang === "it" ? /4 hanno un esempio/ : /4 have an example/);
+    assert.match(html, /<b data-vocabulary-lead>(Per esempio, «accertato»|For example, “accertato”)/, `${lang}: la risposta d'apertura parla di «accertato»`);
+    // Una scheda sola prima delle voci, senza «Domanda n di N»: la definizione e la fonte di «accertato»
+    // stanno nella sua voce, non in due schede in più.
     assert.deepEqual(
-      questions,
-      lang === "it" ? ["Domanda 1 di 3", "Domanda 2 di 3", "Domanda 3 di 3"] : ["Question 1 of 3", "Question 2 of 3", "Question 3 of 3"]
+      [...html.matchAll(/<article class="analysis-card[^"]*" id="([^"]+)"/g)].map(match => match[1]),
+      ["passi"],
+      `${lang}: una scheda sola`
     );
+    assert.doesNotMatch(html, /class="thread-question"/);
     assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${lang}: un h1 solo`);
     assert.equal((html.match(/class="analysis-card-dark/g) ?? []).length, 0, `${lang}: nessuna scheda scura, non c'è una serie da spezzare`);
-    // L'indice sta chiuso nell'apertura: 23 pillole, una per voce, e il primo schermo resta la risposta.
+    // L'indice sta chiuso nell'apertura: una pillola per voce, e il primo schermo resta la risposta.
     const index = must(
-      /<details class="page-detail"><summary>[^<]+<\/summary><nav class="vocabulary-index"[\s\S]*?<\/nav><\/details>/.exec(html),
+      /<details class="page-detail" id="indice"><summary>[^<]+<\/summary><nav class="vocabulary-index"[\s\S]*?<\/nav><\/details>/.exec(html),
       `${lang}: indice`
     )[0];
     assert.deepEqual(
@@ -227,12 +224,12 @@ void test("l'apertura: la frase su «accertato», i conteggi del registro, la de
 });
 
 // «Sul sito:» dice dove si incontra la parola: ogni pagina pubblicata che porta a una voce con un link
-// deve essere fra le pagine della voce (la home è /#conti; /analisi non è pubblicata).
+// deve essere fra le pagine della voce (la home è /#conti).
 void test("ogni pagina che porta a una parola compare fra le pagine «Sul sito» di quella parola", async () => {
   const entries = new Map<string, readonly string[]>(glossaryEntries(it, "it-IT").map(entry => [entry.id, entry.pages]));
   let checked = 0;
   for (const page of await htmlPages()) {
-    if (page.startsWith("en/") || page === "analisi.html" || page === "vocabolario.html") continue;
+    if (page.startsWith("en/") || page === "vocabolario.html") continue;
     const path = page === "index.html" ? "/#conti" : `/${page.replace(/\.html$/, "")}`;
     for (const match of (await readText(`public/${page}`)).matchAll(/href="\/vocabolario#([\w-]+)"/g)) {
       const id = must(match[1], "ancora");

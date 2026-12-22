@@ -2,13 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
+import { SITE_DOMAIN, SITE_ORIGIN } from "../scripts/site.ts";
 
 // Che cosa serve a Google per indicizzare una pagina: un URL nella sitemap nella forma che il
 // server risponde senza redirect (https, www, senza barra finale, senza .html: vercel.json ha
 // cleanUrls e trailingSlash false), un canonical uguale a quell'URL, gli hreflang incrociati e
 // nessun link interno che passi da un redirect. Search Console segnalava "Page with redirect" e
 // pagine scoperte ma non indicizzate: questi controlli tolgono le cause che stanno nel repo.
-const ORIGIN = "https://www.comesiamomessi.it";
+const ORIGIN = SITE_ORIGIN;
 const root = new URL("../", import.meta.url);
 const readText = (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
 
@@ -61,8 +62,8 @@ void test("nonCanonicalReason riconosce le forme che il server risponde con un r
   assert.equal(nonCanonicalReason(`${ORIGIN}/`), null);
   assert.equal(nonCanonicalReason(`${ORIGIN}/en`), null);
   assert.equal(nonCanonicalReason(`${ORIGIN}/en/pensioni`), null);
-  assert.notEqual(nonCanonicalReason("https://comesiamomessi.it/"), null, "senza www");
-  assert.notEqual(nonCanonicalReason("http://www.comesiamomessi.it/"), null, "http");
+  assert.notEqual(nonCanonicalReason(`https://${SITE_DOMAIN}/`), null, "senza www");
+  assert.notEqual(nonCanonicalReason(`http://www.${SITE_DOMAIN}/`), null, "http");
   assert.notEqual(nonCanonicalReason(`${ORIGIN}/en/`), null, "barra finale");
   assert.notEqual(nonCanonicalReason(`${ORIGIN}/pensioni/`), null, "barra finale");
   assert.notEqual(nonCanonicalReason(`${ORIGIN}/pensioni.html`), null, ".html");

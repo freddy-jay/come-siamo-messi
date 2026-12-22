@@ -2,7 +2,7 @@
 // («2020: +20,5 punti in un anno»). Tutte qui, con il calcolo, le parole e la fonte, così chi le
 // verifica le trova in un file solo.
 //
-// Regola del contenuto (AGENTS.md, «mai dire più di quanto dicono i dati»): la nota dice che cosa fa
+// Regola del contenuto (CLAUDE.md p.3, «mai dire più di quanto dicono i dati»): la nota dice che cosa fa
 // il dato, calcolato qui dallo snapshot, e non nomina una causa. Una causa si potrebbe nominare solo
 // se la scrive la fonte ufficiale nel dataset stesso o nelle sue note ufficiali, con il collegamento
 // nei dettagli; oggi nessuna delle serie qui sotto la porta (spr_exp_pens e gov_10dd_edpt1 non hanno
@@ -64,7 +64,7 @@ export function denseYears<Row extends { readonly year: number }>(
   return { years, values: years.map(year => byYear.get(year) ?? null) };
 }
 
-// La riga sotto il grafico che dice chi ha calcolato la nota (AGENTS.md: ogni elaborazione è
+// La riga sotto il grafico che dice chi ha calcolato la nota (CLAUDE.md p.2: ogni elaborazione è
 // etichettata nella pagina, accanto al numero).
 export function chartNoteCaption(t: Translate): string {
   return t`Nota sul grafico: calcolo del portale.`;
@@ -90,10 +90,10 @@ export function debtShareNote(t: Translate, formatters: MoneyFormatters, data: D
   return {
     key: String(year),
     year,
-    text: t`${year}: ${sign}${points}\u00a0punti in un anno`,
+    text: t`${year}: ${sign}${points}\u00a0€ in un anno`,
     aria:
       rounded > 0
-        ? t`Nota sul grafico: dal ${year - 1} al ${year} la quota sale di ${points}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).`
-        : t`Nota sul grafico: dal ${year - 1} al ${year} la quota scende di ${points}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).`
+        ? t`Nota sul grafico: dal ${year - 1} al ${year} il debito ogni 100\u00a0euro prodotti sale di ${points}\u00a0euro, la variazione più ampia fra due anni della serie (calcolo del portale).`
+        : t`Nota sul grafico: dal ${year - 1} al ${year} il debito ogni 100\u00a0euro prodotti scende di ${points}\u00a0euro, la variazione più ampia fra due anni della serie (calcolo del portale).`
   };
 }

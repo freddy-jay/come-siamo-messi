@@ -74,8 +74,7 @@ const LAYOUT: ReadonlySet<string> = new Set([
   "max-width",
   "min-height",
   "overflow-x",
-  "white-space",
-  "scroll-margin-top"
+  "white-space"
 ]);
 
 void test("le regole di pagina (#id) dispongono i componenti, non li vestono", async () => {
@@ -85,6 +84,20 @@ void test("le regole di pagina (#id) dispongono i componenti, non li vestono", a
     for (const [property] of declarations(body)) if (!LAYOUT.has(property)) found.push(`${selector} { ${property} }`);
   }
   assert.deepEqual(found, [], `regole di pagina che cambiano l'aspetto di un componente: diventano una variante del componente\n${found.join("\n")}`);
+});
+
+// Una regola sola tiene i titoli fuori da sotto la barra appiccicosa, per ogni ancora di main. Uno
+// spazio scritto sezione per sezione lasciava fuori quelle nuove; scroll-padding su html muoveva la
+// pagina quando si premeva un pulsante della barra (SITO-97).
+void test("lo spazio sopra un'ancora sta in una regola sola, su ogni id di main", async () => {
+  const css = withoutComments(await stylesheet());
+  const rules = [...css.matchAll(/([^{}]+)\{[^{}]*scroll-margin-top: ([^;]+);/g)].map(([, selector, value]) => [selector?.trim(), value]);
+  const targets = "main :is([id], .thread-step, .page-detail, .playground-split)";
+  assert.deepEqual(rules, [
+    [targets, "var(--anchor-gap)"],
+    [targets, "calc(var(--header-bar) + var(--anchor-gap))"]
+  ]);
+  assert.doesNotMatch(css, /scroll-padding/);
 });
 
 // L'inclinazione è della cornice: il marchio, le schede che si premono, le icone che girano. Niente
@@ -100,7 +113,7 @@ const CHROME = [
   "from",
   // Lo stato premuto dei comandi compatti (HIG Buttons, «Always include a press state»): sono
   // bottoni, non dati, e si stringono appena per il tempo del tocco.
-  ":where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle):not(:disabled):active"
+  ":where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle, .reset-button):not(:disabled):active"
 ] as const;
 
 void test("si inclinano e si ingrandiscono solo le cose della cornice, mai i dati", async () => {

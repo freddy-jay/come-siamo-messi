@@ -1,0 +1,36 @@
+# Aggiornamenti di versione. Gli aggiornamenti di sicurezza sono già attivi nelle impostazioni
+# del repository; qui si aggiungono quelli ordinari, una volta al mese e raggruppati, per non
+# riempire la lista delle pull request.
+version: 2
+updates:
+  # Le azioni dei workflow (actions/checkout, actions/setup-node, …).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  # Solo la catena di sviluppo: il sito non importa pacchetti npm.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+    # Restano fuori dagli aggiornamenti ordinari (quelli di sicurezza arrivano comunque):
+    # - @types/node segue engines.node (24.x), non l'ultima versione di Node;
+    # - eslint 10 finché eslint-plugin-import non lo accetta (npm ci fallisce con ERESOLVE);
+    # - playwright, perché le sessioni cloud hanno un Chromium preinstallato legato alla 1.63
+    #   (la CI scarica il suo, ma un agente che fa `npm run e2e` in cloud non lo trova più).
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "playwright"

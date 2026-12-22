@@ -1,11 +1,13 @@
-// /redditi sul modello A2 (CLAUDE.md, «Il modello A2»): «Come si distribuiscono i redditi dichiarati?»
-// risposto con cinque fasce disgiunte del reddito complessivo, poi due domande che si seguono
-// (consegna in docs/design/developer-handoff, «Redditi»): come cambia il reddito dichiarato con l'età
-// (le classi MEF che possono contenere P10, primo quartile, mediana, terzo quartile e P90, e la media
-// solo dove gli importi sono completi) e in quale classe ufficiale rientra un reddito scritto dal
-// lettore. Frasi, cifre, larghezze e classi delle barre escono da qui: le scrive nell'HTML
-// scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati (src/site/income-page.ts) e
-// test/income.test.ts controlla che dicano quello che dice lo snapshot. Foglia senza DOM.
+// /redditi sul modello A2 (CLAUDE.md, «Il modello A2»), dal 14 dicembre 2026 su «Il dato parla da sé»:
+// «Come si distribuiscono i redditi dichiarati?» risposto con cinque fasce disgiunte del reddito
+// complessivo, disegnate come 100 contribuenti in fila; poi due domande che si seguono: dove si colloca
+// un reddito scritto dal lettore (la sua classe ufficiale) e come cambia il reddito dichiarato con l'età
+// (per ogni età dai 15 anni, su 100 contribuenti, quanti hanno dichiarato fino alla soglia della prima
+// fascia: una barra per età; le classi MEF che possono contenere P10, quartili, mediana e P90 e le medie
+// stanno nella tabella dei dettagli). Frasi, cifre, larghezze, altezze e classi
+// escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il browser all'arrivo dei
+// dati (src/site/income-page.ts) e test/income.test.ts controlla che dicano quello che dice lo
+// snapshot. Foglia senza DOM.
 //
 // Una fonte sola, income.json: le statistiche sulle dichiarazioni dei redditi del MEF, Dipartimento
 // delle Finanze, anno d'imposta 2024 (dichiarazioni 2025). Sono contribuenti, non tutti i residenti; il
@@ -15,11 +17,14 @@
 // Sono calcoli del portale, e la pagina lo dice dove li mostra: le cinque fasce e le loro quote, le
 // classi dei quantili, le medie (ammontare ufficiale diviso per i contribuenti).
 
-import { waterfallRows, roundedLimit, widthStyle } from "./answer-bars.ts";
+import type { CardTable } from "./card-table.ts";
 import { must } from "./errors.ts";
 import { INCOME_RANGES, classLimits, locateIncome, rangeClasses, rangeOf, type IncomeBandBounds, type IncomeRange } from "./income-classes.ts";
 import { countBounds, nationalBounds, type CountBounds, type IncomeCounts } from "./income-counts.ts";
+import { classPosition, placeLabels, type ClassPosition } from "./class-position.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
+import { apportion, gridWidths } from "./people-rows.ts";
+import { scaleBarWidth } from "./scale-bars.ts";
 import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types.ts";
 
 // --- Conteggi con le celle nascoste -----------------------------------------------------------------
@@ -135,13 +140,53 @@ export function ageRows(data: IncomeSnapshot): readonly AgeRow[] | null {
   return rows.length ? rows : null;
 }
 
-// L'età con la classe della mediana più alta (a pari classe, la prima): la cifra della seconda domanda.
-function highestMedian(rows: readonly AgeRow[]): AgeRow {
-  return rows.reduce((best, row) =>
-    row.spans.median.last > best.spans.median.last || (row.spans.median.last === best.spans.median.last && row.spans.median.first > best.spans.median.first)
-      ? row
-      : best
-  );
+// Per ogni età, su 100 contribuenti, quanti stanno sopra la prima fascia (oltre la soglia della
+// risposta): la terza domanda. Più quadratini pieni, più reddito dichiarato. Con le celle nascoste il
+// conteggio è un intervallo, e la quota ha due estremi; il disegno conta solo le celle pubblicate
+// (known), come le fasce della prima domanda: una cella nascosta non si assegna e non si stima.
+export interface AgeShare {
+  readonly key: string;
+  readonly total: number;
+  readonly share: readonly [number, number];
+  readonly known: number;
+  // Fino alla soglia: i due estremi e i soli conteggi pubblicati, su 100 contribuenti della stessa età.
+  readonly below: readonly [number, number];
+  readonly belowKnown: number;
+}
+
+export function ageShares(data: IncomeSnapshot): readonly AgeShare[] | null {
+  const classes = rangeClasses(data.bands);
+  if (classes === null || data.groups.length === 0 || data.groups.some(group => group.total <= 0)) return null;
+  const above = classes.flatMap((members, index) => (index === ANSWER_RANGE ? [] : members));
+  const below = must(classes[ANSWER_RANGE], "classi della prima fascia");
+  const published = (group: IncomeGroup, members: readonly number[]): number => members.reduce((sum, member) => sum + (group.counts[member] ?? 0), 0);
+  return data.groups.map(group => {
+    const [low, high] = countBounds(group, above);
+    const [lowBelow, highBelow] = countBounds(group, below);
+    return {
+      key: group.key,
+      total: group.total,
+      share: [(low / group.total) * 100, (high / group.total) * 100],
+      known: (published(group, above) / group.total) * 100,
+      below: [(lowBelow / group.total) * 100, (highBelow / group.total) * 100],
+      belowKnown: (published(group, below) / group.total) * 100
+    };
+  });
+}
+
+// Le età disegnate partono dai 15 anni: letti accanto agli altri, i contribuenti bambini fermavano tutti
+// i lettori (lettura alla cieca del 22 dicembre 2026). I dettagli dicono quanti sono e le tabelle li tengono.
+const CHILDREN = "0 - 14";
+
+export function drawnAgeShares(data: IncomeSnapshot): readonly AgeShare[] | null {
+  const rows = ageShares(data)?.filter(row => row.key !== CHILDREN) ?? [];
+  return rows.length ? rows : null;
+}
+
+// L'età in cui più contribuenti stanno nella prima fascia (a pari quota, la prima): la cifra della terza
+// domanda. La quota più bassa andava letta al contrario (meno redditi bassi, quindi redditi più alti).
+function highestShare(rows: readonly AgeShare[]): AgeShare {
+  return rows.reduce((best, row) => (row.belowKnown > best.belowKnown ? row : best));
 }
 
 // La media di una classe su tutte le età: ammontari diviso contribuenti, solo se nessuna delle cinque
@@ -203,17 +248,11 @@ export function incomeWords(t: Translate, locale: string): IncomeWords {
   };
 }
 
-// Il nome di una fascia d'età della fonte, in riga («25–44 anni») e dentro una frase («fra 25 e 44 anni»).
+// Il nome di una fascia d'età della fonte: «25–44 anni».
 export function ageName(t: Translate, key: string): string {
   if (key === "oltre 64") return t`65 anni e oltre`;
   const [from = key, to = key] = key.split(" - ");
   return t`${from}–${to} anni`;
-}
-
-function agePhrase(t: Translate, key: string): string {
-  if (key === "oltre 64") return t`oltre i 64 anni`;
-  const [from = key, to = key] = key.split(" - ");
-  return t`fra ${from} e ${to} anni`;
 }
 
 // Il nome di una fascia della prima domanda.
@@ -221,6 +260,36 @@ export function rangeName(t: Translate, words: IncomeWords, range: IncomeRange):
   if (range.lower === null) return t`Fino a ${words.money(must(range.upper, "limite della prima fascia"))}`;
   if (range.upper === null) return t`Oltre ${words.money(range.lower)}`;
   return t`Oltre ${words.integer.format(range.lower)}, fino a ${words.money(range.upper)}`;
+}
+
+// Il nome corto di una fascia, dentro il disegno: «20.000–35.000 €». I limiti esatti (inferiore escluso,
+// superiore incluso) li dicono il nome lungo della tabella e i dettagli.
+export function rangeShort(t: Translate, words: IncomeWords, range: IncomeRange): string {
+  if (range.lower === null || range.upper === null) return rangeName(t, words, range);
+  return t`${words.integer.format(range.lower)}–${words.integer.format(range.upper)}\u00a0€`;
+}
+
+// Lo stesso nome dopo la cifra del gruppo, senza maiuscola e a parole: «47,1 fino a 20.000 €», «34,1 fra
+// 20.000 e 35.000 €». Con il trattino due cifre di seguito («34,1 20.000–35.000 €») non si leggevano.
+function rangeInline(t: Translate, words: IncomeWords, range: IncomeRange): string {
+  if (range.lower === null) return t`fino a ${words.money(must(range.upper, "limite della prima fascia"))}`;
+  if (range.upper === null) return t`oltre ${words.money(range.lower)}`;
+  return t`fra ${words.integer.format(range.lower)} e ${words.money(range.upper)}`;
+}
+
+// Quanti su 100, con i due estremi: una cifra sola se arrotondate coincidono, altrimenti l'intervallo.
+function perHundred(t: Translate, words: IncomeWords, [low, high]: readonly [number, number]): string {
+  const a = words.one.format(low);
+  const b = words.one.format(high);
+  return a === b ? a : t`${a}–${b}`;
+}
+
+// Quanti su 100 arrotondati all'unità, come i quadratini che si contano: una cifra sola se i due
+// estremi arrotondati coincidono, altrimenti l'intervallo.
+function unitsPerHundred(t: Translate, words: IncomeWords, [low, high]: readonly [number, number]): string {
+  const a = words.integer.format(Math.round(low));
+  const b = words.integer.format(Math.round(high));
+  return a === b ? a : t`${a}–${b}`;
 }
 
 // Una quota con i due estremi: una cifra sola se arrotondate coincidono, altrimenti l'intervallo.
@@ -235,10 +304,6 @@ function countCell(t: Translate, words: IncomeWords, [low, high]: CountBounds): 
   return low === high ? words.integer.format(low) : t`${words.integer.format(low)}–${words.integer.format(high)}`;
 }
 
-function countText(t: Translate, words: IncomeWords, [low, high]: CountBounds): string {
-  return low === high ? words.integer.format(low) : t`fra ${words.integer.format(low)} e ${words.integer.format(high)}`;
-}
-
 // Le classi che possono contenere un quantile, come cifra: «15.000–20.000 €», «zero», «oltre 300.000 €».
 export function spanText(t: Translate, words: IncomeWords, span: ClassSpan): string {
   const { lower, upper } = span;
@@ -250,56 +315,30 @@ export function spanText(t: Translate, words: IncomeWords, span: ClassSpan): str
   return t`${words.integer.format(lower)}–${words.integer.format(upper)}\u00a0€`;
 }
 
-// Le stesse classi come cifra nuda, per le righe del grafico: l'unità («euro l’anno») la dice il titolo,
-// come negli assi dei grafici del sito.
-function spanFigure(t: Translate, words: IncomeWords, span: ClassSpan): string {
-  const { lower, upper } = span;
-  if (lower === null && upper === null) return t`qualsiasi importo`;
-  if (lower === null) return t`meno di ${words.integer.format(must(upper, "limite superiore"))}`;
-  if (upper === null) return t`oltre ${words.integer.format(lower)}`;
-  if (lower === upper) return words.integer.format(lower);
-  if (lower < 0) return t`da ${words.integer.format(lower)} a ${words.integer.format(upper)}`;
-  return t`${words.integer.format(lower)}–${words.integer.format(upper)}`;
-}
-
 function joinList(items: readonly string[]): string {
   return items.join("; ");
 }
 
 // --- Le scritte della pagina ----------------------------------------------------------------------
-function distributionTexts(t: Translate, words: IncomeWords, data: IncomeSnapshot, figures: DistributionFigures): Record<string, string> {
-  const answer = must(figures.rows[ANSWER_RANGE], "prima fascia");
-  const threshold = words.money(must(answer.range.upper, "soglia della prima fascia"));
-  const [low, high] = answer.share;
-  const half = high < 50 ? t`meno della metà` : low > 50 ? t`più della metà` : null;
+// I conteggi pubblicati di una fascia su 100 contribuenti del totale ufficiale: le figure del gruppo nel
+// disegno, arrotondate all'unità. Il residuo delle celle nascoste non si assegna a nessun gruppo.
+function knownShare(figures: DistributionFigures, row: DistributionRow): number {
+  return (row.known / figures.total) * 100;
+}
+
+function distributionTexts(t: Translate, words: IncomeWords, figures: DistributionFigures): Record<string, string> {
+  const first = must(figures.rows[ANSWER_RANGE], "prima fascia");
   const texts: Record<string, string> = {
-    "inc-share-label": t`Contribuenti con un reddito complessivo fino a ${threshold}, anno d’imposta ${figures.taxYear}`,
-    "inc-share-value": shareText(t, words, answer.share),
-    "inc-share-note":
-      half === null
-        ? t`Su ${words.integer.format(figures.total)} contribuenti. Le dichiarazioni sono state presentate nel ${figures.declarationYear}.`
-        : t`Su ${words.integer.format(figures.total)} contribuenti: ${half}. Le dichiarazioni sono state presentate nel ${figures.declarationYear}.`,
-    "inc-bands-title": t`Contribuenti per fascia di reddito complessivo, ${figures.taxYear}, persone nei conteggi pubblicati`,
-    "inc-bands-scale-high": t`${words.integer.format(figures.total)} contribuenti`,
-    "inc-total-name": t`Totale dei contribuenti`,
-    "inc-total-value": words.integer.format(figures.total),
-    "inc-unallocated-note": t`${words.integer.format(figures.unallocated)} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.`,
-    "inc-bands-caption": t`Le barre mostrano i conteggi pubblicati. Per una piccola parte dei contribuenti non conosciamo la fascia precisa: il totale li comprende. Apri una fascia per vedere i limiti possibili.`
+    "inc-phone-value": t`${perHundred(t, words, first.share)} su 100`,
+    "inc-phone-context": t`È la quota di contribuenti che nel ${figures.taxYear} hanno dichiarato un reddito annuo ${rangeInline(t, words, first.range)}.`,
+    "inc-total-note": t`I contribuenti sono ${words.integer.format(figures.total)}. Le dichiarazioni sono quelle presentate nel ${figures.declarationYear}.`,
+    "inc-unallocated-note": t`${words.integer.format(figures.unallocated)} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.`
   };
+  // Ogni gruppo: quanti su 100, con un decimale come la risposta, e la fascia a parole.
   figures.rows.forEach((row, index) => {
     const n = String(index + 1);
-    const first = must(data.bands[must(row.classes[0], "prima classe della fascia")], "classe MEF");
-    const last = must(data.bands[must(row.classes.at(-1), "ultima classe della fascia")], "classe MEF");
-    texts[`inc-band-${n}-name`] = rangeName(t, words, row.range);
-    texts[`inc-band-${n}-known-value`] = words.integer.format(row.known);
-    texts[`inc-band-${n}-range`] =
-      row.known === row.count[1]
-        ? t`Quota della fascia: ${shareText(t, words, row.share)}.`
-        : t`Totale nella fascia: ${countText(t, words, row.count)} contribuenti. Quota possibile: ${shareText(t, words, row.share)}.`;
-    texts[`inc-band-${n}-official`] =
-      row.count[0] === row.count[1]
-        ? t`Classi MEF comprese: da «${first.label}» a «${last.label}» (${row.classes.length} classi). Contribuenti: ${countText(t, words, row.count)}.`
-        : t`Classi MEF comprese: da «${first.label}» a «${last.label}» (${row.classes.length} classi). Contribuenti: ${countText(t, words, row.count)}, perché il MEF non pubblica alcune celle con pochi contribuenti.`;
+    texts[`inc-band-${n}-name`] = rangeInline(t, words, row.range);
+    texts[`inc-band-${n}-value`] = perHundred(t, words, row.share);
   });
   return texts;
 }
@@ -310,49 +349,41 @@ function leadSentence(t: Translate, words: IncomeWords, figures: DistributionFig
   const low = words.one.format(answer.share[0]);
   const high = words.one.format(answer.share[1]);
   return low === high
-    ? t`Nel ${figures.taxYear} circa ${low} contribuenti su 100 hanno dichiarato fino a ${threshold} di reddito complessivo. Le dichiarazioni sono quelle presentate nel ${figures.declarationYear}.`
-    : t`Nel ${figures.taxYear} fra ${low} e ${high} contribuenti su 100 hanno dichiarato fino a ${threshold} di reddito complessivo. Le dichiarazioni sono quelle presentate nel ${figures.declarationYear}.`;
+    ? t`Nel ${figures.taxYear}, su 100 contribuenti, ${low} hanno dichiarato fino a ${threshold} di reddito.`
+    : t`Nel ${figures.taxYear}, su 100 contribuenti, fra ${low} e ${high} hanno dichiarato fino a ${threshold} di reddito.`;
 }
 
-function ageTexts(t: Translate, words: IncomeWords, data: IncomeSnapshot, rows: readonly AgeRow[]): Record<string, string> {
-  const best = highestMedian(rows);
+function ageTexts(t: Translate, words: IncomeWords, data: IncomeSnapshot, rows: readonly AgeRow[], shares: readonly AgeShare[]): Record<string, string> {
+  const best = highestShare(shares);
+  const threshold = words.money(must(INCOME_RANGES[ANSWER_RANGE]?.upper, "soglia della prima fascia"));
   const means = rows.flatMap(row => (row.mean === null ? [] : [t`${ageName(t, row.key)}, ${words.money(row.mean)}`]));
-  // La nota dice dove la media c'è e dove no: le classi delle altre età stanno già nel grafico.
+  // La frase dei dettagli dice dove la media c'è e dove no.
   const meanSentence =
     means.length === rows.length
       ? t`Media: ${joinList(means)}.`
       : means.length
         ? t`La media si può calcolare solo dove il MEF pubblica tutti gli importi: ${joinList(means)}.`
         : t`La media non si può calcolare per nessuna età: il MEF non pubblica tutti gli importi.`;
-  const limit = agesLimit(rows);
   const texts: Record<string, string> = {
-    "inc-age-label": t`Classe della mediana ${agePhrase(t, best.key)}, anno d’imposta ${data.taxYear}`,
-    "inc-age-value": spanText(t, words, best.spans.median),
-    "inc-age-note": meanSentence,
-    "inc-ages-title": t`Classi del reddito complessivo per età, ${data.taxYear}, euro l’anno`,
-    "inc-age-scale-mid": words.integer.format(limit / 2),
-    "inc-age-scale-high": words.money(limit)
+    "inc-age-label": t`${ageName(t, best.key)}, nel ${data.taxYear}`,
+    "inc-age-value": t`${unitsPerHundred(t, words, best.below)} su 100`,
+    // «Più che nelle età successive» vale solo se l'età della risposta è la prima disegnata.
+    "inc-age-note":
+      best === shares[0]
+        ? t`contribuenti hanno dichiarato fino a ${threshold}, più che nelle età successive.`
+        : t`contribuenti hanno dichiarato fino a ${threshold}: è la quota più alta.`,
+    "inc-age-means": meanSentence
   };
-  rows.forEach((row, index) => {
+  const children = data.groups.find(group => group.key === CHILDREN);
+  if (children !== undefined)
+    texts["inc-age-children"] =
+      t`Il disegno parte dai 15 anni. I contribuenti fra 0 e 14 anni sono ${words.integer.format(children.total)}, lo ${words.one.format((children.total / data.total) * 100)}% del totale: i loro conteggi sono nelle tabelle.`;
+  shares.forEach((row, index) => {
     const n = String(index + 1);
     texts[`inc-age-${n}-name`] = ageName(t, row.key);
-    texts[`inc-age-${n}-value`] = t`mediana ${spanFigure(t, words, row.spans.median)}`;
-    texts[`inc-age-${n}-mean`] =
-      row.mean === null
-        ? t`Media non disponibile: il MEF non pubblica tutti gli importi di questa età.`
-        : t`Media ${words.money(row.mean)} (calcolo del portale).`;
+    texts[`inc-age-${n}-value`] = t`${unitsPerHundred(t, words, row.below)} su 100`;
   });
   return texts;
-}
-
-function searchTexts(t: Translate, data: IncomeSnapshot): Record<string, string> {
-  const first = must(data.bands[0], "prima classe MEF");
-  const last = must(data.bands.at(-1), "ultima classe MEF");
-  return {
-    "inc-search-label": t`Le classi ufficiali del reddito complessivo, anno d’imposta ${data.taxYear}`,
-    "inc-search-value": t`${data.bands.length} classi`,
-    "inc-search-note": t`Da «${first.label}» a «${last.label}» euro, di ampiezze diverse; l’ultima non ha un limite superiore.`
-  };
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e le
@@ -361,86 +392,58 @@ export function incomeTexts(t: Translate, locale: string, data: IncomeSnapshot):
   const words = incomeWords(t, locale);
   const figures = distributionFigures(data);
   const rows = ageRows(data);
-  if (figures === null || rows === null) return null;
+  const shares = drawnAgeShares(data);
+  if (figures === null || rows === null || shares === null) return null;
   return {
     "inc-lead": leadSentence(t, words, figures),
-    ...distributionTexts(t, words, data, figures),
-    ...ageTexts(t, words, data, rows),
-    ...searchTexts(t, data)
+    ...distributionTexts(t, words, figures),
+    ...ageTexts(t, words, data, rows, shares)
   };
 }
 
-// --- Le larghezze e le classi ---------------------------------------------------------------------
-// La scala delle età, da zero: contiene il limite superiore di ogni P90 e ogni media. Una classe aperta in
-// alto non ha limite: conta il suo limite inferiore, e la sua linea arriva in fondo alla scala.
-function agesLimit(rows: readonly AgeRow[]): number {
-  return roundedLimit(rows.flatMap(row => [row.spans.p90.upper ?? row.spans.p90.lower ?? 0, row.mean ?? 0]));
+// --- Le larghezze e le classi ----------------------------------------------------------------------
+// Domanda 1: 100 contribuenti in una griglia sola (people-rows.ts), le cinque fasce da sinistra in ordine
+// di reddito e, se le celle nascoste sommano almeno mezza figura, un sesto gruppo di figure vuote che non
+// si assegna a nessuna fascia. Le figure di ogni fascia sono i suoi conteggi pubblicati su 100 del totale
+// ufficiale, con i resti più grandi: sempre 100 in tutto.
+export function incomeFigures(figures: DistributionFigures): readonly number[] | null {
+  return apportion([...figures.rows.map(row => knownShare(figures, row)), (figures.unallocated / figures.total) * 100]);
 }
 
-// La posizione di un importo sulla scala delle età, in percentuale: sotto zero si ferma a zero (le classi
-// negative non entrano negli intervalli di queste età), una classe aperta arriva in fondo.
-function at(value: number | null, limit: number, open: "start" | "end"): number {
-  if (value === null) return open === "start" ? 0 : 100;
-  return Math.round(Math.min(100, Math.max(0, (value / limit) * 100)) * 10) / 10;
-}
-
-// Un tratto dell'intervallo come due larghezze affiancate: il vuoto da zero all'inizio del tratto e il
-// tratto. Così l'HTML lo scrive con le sole larghezze (data-lead-width), senza posizioni.
-function segment(from: number, to: number): readonly [string, string] {
-  return [widthStyle(from), widthStyle(Math.round(Math.max(0, to - from) * 10) / 10)];
-}
-
+// Domanda 3: per ogni età la parte fino alla soglia (da sinistra, in primario come la prima fascia della
+// domanda 1) e la parte oltre (da destra, in grigio), sui soli conteggi pubblicati arrotondati all'unità:
+// dove il MEF nasconde delle celle fra le due resta un tratto vuoto.
 export function incomeWidths(data: IncomeSnapshot): Readonly<Record<string, string>> | null {
+  const shares = drawnAgeShares(data);
   const figures = distributionFigures(data);
-  const rows = ageRows(data);
-  if (figures === null || rows === null) return null;
-  const widths: Record<string, string> = {};
-  const composition = waterfallRows(
-    figures.total,
-    figures.rows.map(row => row.known),
-    figures.total
-  );
-  widths["inc-total"] = "100%";
-  for (const [index, key] of figures.rows.map((_, index) => `inc-band-${String(index + 1)}`).entries()) {
-    widths[key] = widthStyle(composition[index + 1]?.width ?? 0);
-    widths[`${key}-gap`] = widthStyle(composition[index + 1]?.offset ?? 0);
+  const counts = figures === null ? null : incomeFigures(figures);
+  const grid = counts === null ? null : gridWidths("inc-grid", counts);
+  if (shares === null || grid === null) return null;
+  const widths: Record<string, string> = { ...grid };
+  for (const [index, row] of shares.entries()) {
+    const fill = scaleBarWidth(Math.round(row.belowKnown), 100);
+    const rest = scaleBarWidth(Math.round(row.known), 100);
+    if (fill === null || rest === null) return null;
+    widths[`inc-age-${String(index + 1)}-fill`] = fill;
+    widths[`inc-age-${String(index + 1)}-rest`] = rest;
   }
-  const limit = agesLimit(rows);
-  rows.forEach((row, index) => {
-    const n = String(index + 1);
-    const { p10, q1, median, q3, p90 } = row.spans;
-    const parts: readonly (readonly [string, ClassSpan, ClassSpan])[] = [
-      ["whisker", p10, p90],
-      ["box", q1, q3],
-      ["median", median, median]
-    ];
-    for (const [name, from, to] of parts) {
-      const [gap, width] = segment(at(from.lower, limit, "start"), at(to.upper, limit, "end"));
-      widths[`inc-age-${n}-${name}-gap`] = gap;
-      widths[`inc-age-${n}-${name}`] = width;
-    }
-    widths[`inc-age-${n}-mean-gap`] = widthStyle(row.mean === null ? 0 : at(row.mean, limit, "start"));
-  });
   return widths;
 }
 
-// Il segno della media, per nome di data-lead-class: nascosto dove la media non si può calcolare.
+// L'età della risposta prende il segno della risposta.
 export function incomeClasses(data: IncomeSnapshot): Readonly<Record<string, string>> | null {
-  const rows = ageRows(data);
-  if (rows === null) return null;
+  const shares = drawnAgeShares(data);
+  if (shares === null) return null;
+  const best = highestShare(shares);
   const classes: Record<string, string> = {};
-  rows.forEach((row, index) => {
-    classes[`inc-age-${String(index + 1)}-mean`] = row.mean === null ? "interval-layer interval-mean is-missing" : "interval-layer interval-mean";
+  shares.forEach((row, index) => {
+    classes[`inc-age-${String(index + 1)}-block`] = row === best ? "split-bar is-answer" : "split-bar";
   });
   return classes;
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface IncomeTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type IncomeTable = CardTable;
 
 export interface IncomeTables {
   readonly bands: IncomeTable;
@@ -462,7 +465,7 @@ export function incomeTables(t: Translate, locale: string, data: IncomeSnapshot)
       rows: [
         ...figures.rows.map(row => [
           rangeName(t, words, row.range),
-          String(row.classes.length),
+          t`da «${must(data.bands[must(row.classes[0], "prima classe della fascia")], "classe MEF").label}» a «${must(data.bands[must(row.classes.at(-1), "ultima classe della fascia")], "classe MEF").label}» (${row.classes.length} classi)`,
           words.integer.format(row.known),
           countCell(t, words, row.count),
           shareText(t, words, row.share)
@@ -504,25 +507,56 @@ export function incomeTables(t: Translate, locale: string, data: IncomeSnapshot)
 export interface PlacementText {
   readonly title: string;
   readonly lines: readonly string[];
+  // I due limiti della classe da disegnare come intervallo (il primo escluso, il secondo incluso), solo
+  // per le classi positive con tutti e due i limiti.
+  readonly limits: readonly [string, string] | null;
+  // Dove sta la classe fra 100 contribuenti (class-position.ts), con la fascia della prima domanda.
+  readonly position: ClassPosition | null;
+  readonly band: string;
+  readonly official: string;
+  readonly description: string;
+}
+
+// I soli conteggi pubblicati di un insieme di classi, tutte le età insieme.
+function publishedCount(data: IncomeSnapshot, indices: readonly number[]): number {
+  return data.groups.reduce((sum, group) => sum + indices.reduce((part, index) => part + (group.counts[index] ?? 0), 0), 0);
 }
 
 export function placementText(t: Translate, locale: string, data: IncomeSnapshot, value: number): PlacementText {
   const words = incomeWords(t, locale);
   const place = placeIncome(data, value);
-  const range = must(INCOME_RANGES[place.range], "fascia dell'importo");
   const count =
     place.count[0] === place.count[1]
-      ? t`Nell’anno d’imposta ${data.taxYear} questa classe conta ${words.integer.format(place.count[0])} contribuenti, di tutte le età.`
-      : t`Nell’anno d’imposta ${data.taxYear} questa classe conta fra ${words.integer.format(place.count[0])} e ${words.integer.format(place.count[1])} contribuenti, di tutte le età: il MEF non pubblica alcune celle con pochi contribuenti.`;
+      ? t`Nel ${data.taxYear} in questa classe: ${words.integer.format(place.count[0])} contribuenti, di tutte le età.`
+      : t`Nel ${data.taxYear} in questa classe: fra ${words.integer.format(place.count[0])} e ${words.integer.format(place.count[1])} contribuenti, di tutte le età.`;
+  const { lower, upper } = place.band;
+  const bands = rangeClasses(data.bands);
+  const members = bands?.find(group => group.includes(place.classIndex)) ?? null;
+  const range = members === null ? null : (INCOME_RANGES[must(bands, "fasce").indexOf(members)] ?? null);
+  const position =
+    members === null
+      ? null
+      : classPosition(data.bands.length, place.classIndex, members, data.total, {
+          bounds: indices => nationalBounds(data, indices),
+          known: indices => publishedCount(data, indices)
+        });
+  const names =
+    range === null ? { band: "", official: "", description: "" } : placeLabels(t, value => words.integer.format(value), words.money, range, place.band.label);
+  const limits: readonly [string, string] | null =
+    lower !== null && upper !== null && lower >= 0 && upper > lower ? [t`${words.money(lower)} escluso`, t`${words.money(upper)} incluso`] : null;
+  const classes = t`È una delle ${data.bands.length} classi, cioè gruppi di importo, in cui il fisco conta i redditi.`;
   return {
-    title: t`${words.amount(place.value)}: classe MEF «${place.band.label}»`,
+    title: t`${words.amount(place.value)}: classe «${place.band.label}»`,
     lines: [
-      classLimits(t, words.money, place.band),
-      t`Nella prima domanda sta nella fascia «${rangeName(t, words, range)}».`,
+      // I limiti disegnati come intervallo non si ripetono in una frase.
+      limits === null ? `${classLimits(t, words.money, place.band)} ${classes}` : classes,
       count,
       place.mean === null
-        ? t`Il reddito medio della classe non si può calcolare: il MEF non pubblica tutti i suoi importi.`
-        : t`Reddito medio della classe: ${words.money(place.mean)} (ammontare MEF diviso per i contribuenti, calcolo del portale).`
-    ]
+        ? t`Quanto hanno dichiarato in media non si può calcolare: il MEF non pubblica tutti gli importi della classe.`
+        : t`In media hanno dichiarato ${words.money(place.mean)}.`
+    ],
+    limits,
+    position,
+    ...names
   };
 }

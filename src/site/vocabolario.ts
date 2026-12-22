@@ -1,13 +1,13 @@
-// Pagina "Che cosa vuol dire?" (/vocabolario): le parole dei conti pubblici che il sito usa,
+// Pagina "Che cosa vogliono dire le parole dei conti pubblici?" (/vocabolario): le parole dei conti pubblici che il sito usa,
 // spiegate in due righe, con i collegamenti alle pagine dove si incontrano. Per quattro parole
 // c'è un esempio da toccare, costruito solo su quello che il portale ha già: gli snapshot
 // inflation.json, wealth.json ed execution.json (lo stesso di /previsto-e-speso), e gli scaglioni
-// IRPEF di irpef.ts. In cima, sul modello A2 (consegna «Vocabolario»), una parola spiegata in tre
-// domande: quella parte è HTML statico, tranne la definizione e i conteggi, scritti da
-// scripts/build-vocabulary.ts con le funzioni di qui.
+// IRPEF di irpef.ts. In cima una parola fa da esempio, «accertato», con la sua barra e una scheda
+// su quello che non è ancora riscosso: quella parte è HTML statico, tranne le cifre (build-leads.ts)
+// e i conteggi, scritti da scripts/build-vocabulary.ts con le funzioni di qui.
 //
 // Montata da app.ts su [data-vocabulary], come le altre pagine con un modulo proprio: riceve
-// t, la località, il registro delle pagine e fetchJson come parametri. L'articolo davanti a una
+// t, la località, il registro delle pagine e fetchSnapshot come parametri. L'articolo davanti a una
 // percentuale e gli indirizzi nella lingua della pagina vengono da numberArticle e localHref,
 // gli stessi del resto del sito: leggono <html lang> all'import, quindi test/vocabulary.test.ts
 // carica questo modulo dopo aver messo un document finto, come fa income-page.test.ts.
@@ -26,8 +26,8 @@ import { GLOSSARY_IDS, type GlossaryId } from "./glossary.ts";
 import { IRPEF_BRACKETS_SINCE, irpefBracketList, irpefSlices } from "./irpef.ts";
 import { escapeHtml, numberFormat, type NumberFormat } from "./text.ts";
 import { wealthPeriodLabel } from "./leads.ts";
-import { isExecutionSnapshot, isInflationSnapshot, isWealthSnapshot } from "./types.ts";
-import type { ExecutionSnapshot, InflationSnapshot, SnapshotGuard, Translate, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
+import { type GetSnapshot, SNAPSHOTS } from "./snapshots.ts";
+import type { ExecutionSnapshot, InflationSnapshot, Translate, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 // Solo il tipo: il registro delle pagine lo passa app.ts. La riga sparisce dal codice emesso.
 import type { NAV_LINKS } from "./app/nav.ts";
 import { numberArticle } from "./app/format.ts";
@@ -38,7 +38,7 @@ import { localHref } from "./app/i18n.ts";
 // ---------------------------------------------------------------------------
 
 // I quattro gruppi, nell'ordine in cui un lettore incontra le parole: il conto dello Stato
-// in home, le tasse, il debito e l'economia, le famiglie.
+// in home, il debito e l'economia, le tasse, le famiglie.
 export type GlossaryGroupId = "bilancio" | "tasse" | "debito" | "famiglie";
 
 // Gli esempi da toccare: uno per parola, solo dove uno snapshot regge una scena onesta.
@@ -95,8 +95,8 @@ function eurostatSource(page: string): GlossarySource {
 export function glossaryGroups(t: Translate): readonly GlossaryGroup[] {
   return [
     { id: "bilancio", title: t`Il bilancio dello Stato` },
-    { id: "tasse", title: t`Le tasse` },
     { id: "debito", title: t`Debito, prezzi e lavoro` },
+    { id: "tasse", title: t`Le tasse` },
     { id: "famiglie", title: t`Le famiglie` }
   ];
 }
@@ -124,7 +124,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Saldo netto da finanziare`,
       official: "saldo netto da finanziare",
-      definition: t`Entrate finali meno spese finali, cioè senza i prestiti che lo Stato accende o rimborsa. Quando è negativo il sito lo chiama «da finanziare»: la parte delle spese autorizzate non coperta dalle entrate previste, che non è automaticamente nuovo debito.`,
+      definition: t`Entrate previste meno spese autorizzate dello Stato, prestiti esclusi. Se il risultato è negativo è quello che manca, e il sito lo chiama «da finanziare»: il debito non cresce per forza della stessa cifra.`,
       pages: ["/#conti", "/debito-pubblico"],
       source: rgsSource("saldo netto da finanziare"),
       example: null
@@ -142,7 +142,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Impegno`,
       official: "impegno",
-      definition: t`Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Se a fine anno non è ancora pagata, resta fra i residui (spese impegnate e non pagate: un debito dello Stato).`,
+      definition: t`Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Quello che a fine anno non è ancora pagato resta da pagare negli anni dopo.`,
       pages: ["/previsto-e-speso"],
       source: rgsSource("impegno"),
       example: null
@@ -151,7 +151,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Pagato`,
       official: "pagamenti",
-      definition: t`I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quanto si paga sui residui (impegni degli anni precedenti non ancora saldati) è indicato a parte.`,
+      definition: t`I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quello che si paga per spese decise negli anni precedenti (i «residui») è indicato a parte.`,
       pages: ["/previsto-e-speso"],
       source: rgsSource("contabilità finanziaria"),
       example: null
@@ -160,7 +160,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Accertato`,
       official: "accertamenti",
-      definition: t`Il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È il diritto a incassare maturato nell’anno, non ancora l’incasso, e può superare la previsione.`,
+      definition: t`Lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto: da quel momento ha il diritto di incassarla, ma non l’ha ancora incassata. La cifra può essere più alta di quella prevista nel bilancio.`,
       pages: ["/previsto-e-speso"],
       source: rgsSource("accertamento"),
       example: null
@@ -169,7 +169,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Riscosso`,
       official: "riscossioni",
-      definition: t`Il secondo passo: la somma accertata viene incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.`,
+      definition: t`La parte dell’accertato che è stata incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.`,
       pages: ["/previsto-e-speso"],
       source: rgsSource("riscossione"),
       example: null
@@ -199,7 +199,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "tasse",
       term: t`Scaglione`,
       official: "scaglione",
-      definition: t`Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia: non è una classe delle statistiche MEF sulle dichiarazioni. Dal ${IRPEF_BRACKETS_SINCE}: ${irpefBracketList(t, locale)}.`,
+      definition: t`Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia. Dal ${IRPEF_BRACKETS_SINCE}: ${irpefBracketList(t, locale)}.`,
       pages: ["/le-mie-tasse"],
       source: {
         publisher: "agenzia-entrate",
@@ -220,7 +220,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "tasse",
       term: t`Pressione fiscale`,
       official: "pressione fiscale",
-      definition: t`Entrate da imposte e contributi sociali registrate in un anno dalle amministrazioni pubbliche, divise per il PIL. Dice quanta parte del reddito del paese passa dal fisco, non quanto paga una singola persona.`,
+      definition: t`Imposte e contributi sociali registrati in un anno dalle amministrazioni pubbliche, divisi per il PIL (il valore di quello che il paese produce in un anno). Dice quanto pesa il fisco su tutto il paese, non quanto paga una singola persona.`,
       pages: ["/pressione-fiscale"],
       source: { publisher: "eurostat", url: "https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_taxag_esms.htm" },
       example: null
@@ -229,7 +229,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "tasse",
       term: t`Residuo fiscale`,
       official: "residuo fiscale",
-      definition: t`Entrate pubbliche attribuite a un territorio meno spese dello stesso territorio e anno. In Regioni il portale usa i Conti Pubblici Territoriali, esclude gli interessi e divide per gli abitanti al 1° gennaio: non misura quanto pagano e ricevono i residenti.`,
+      definition: t`Le entrate pubbliche attribuite a un territorio meno la spesa pubblica nello stesso territorio (interessi sul debito esclusi), divise per gli abitanti. È una media calcolata da questo sito: non dice quanto paga o riceve ogni persona.`,
       pages: ["/regioni"],
       source: {
         publisher: "cpt",
@@ -246,6 +246,15 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       source: eurostatSource("Government_debt"),
       example: null
     },
+    deficit: {
+      group: "debito",
+      term: t`Deficit`,
+      official: "deficit",
+      definition: t`Quanto le amministrazioni pubbliche (Stato, enti locali, enti di previdenza) spendono in un anno più di quello che entra. Il deficit è quello che manca in un anno solo; il debito è tutto quello che resta da restituire.`,
+      pages: ["/#conti"],
+      source: eurostatSource("Public_balance"),
+      example: null
+    },
     interessi: {
       group: "debito",
       term: t`Interessi`,
@@ -260,7 +269,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`PIL`,
       official: "prodotto interno lordo (PIL)",
       definition: t`Il prodotto interno lordo è il valore dei beni e servizi finali prodotti in un paese in un anno, senza contare due volte i prodotti usati per farne altri. Serve da metro per confrontare debito e tasse fra paesi e anni diversi.`,
-      pages: ["/crescita", "/debito-pubblico", "/pressione-fiscale", "/europa"],
+      pages: ["/crescita", "/debito-pubblico", "/pressione-fiscale", "/europa", "/risparmio-e-debito"],
       source: eurostatSource("Gross_domestic_product_(GDP)"),
       example: null
     },
@@ -268,7 +277,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "debito",
       term: t`Inflazione`,
       official: "inflazione",
-      definition: t`La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo (NIC), che segue il paniere medio delle famiglie italiane.`,
+      definition: t`La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo, che segue i prezzi di quello che le famiglie comprano di solito.`,
       pages: ["/#conti", "/disuguaglianza"],
       source: { publisher: "istat", url: ISTAT_PRICES },
       example: "inflation"
@@ -296,7 +305,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Media`,
       official: "media",
       definition: t`Il totale diviso per il numero di famiglie, o di persone. Bastano pochi patrimoni molto grandi per tirarla su: per questo, con la ricchezza, la media sta molto sopra la mediana.`,
-      pages: ["/ricchezza", "/viaggio-di-un-euro"],
+      pages: ["/ricchezza", "/risparmi", "/viaggio-di-un-euro"],
       source: eurostatSource("Average"),
       example: null
     },
@@ -305,7 +314,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Mediana`,
       official: "mediana",
       definition: t`Il valore della famiglia a metà classifica: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà arriva fino a quel valore, l’altra metà da lì in su. Più famiglie possono avere lo stesso valore.`,
-      pages: ["/ricchezza", "/redditi", "/disuguaglianza", "/viaggio-di-un-euro"],
+      pages: ["/ricchezza", "/risparmi", "/redditi", "/disuguaglianza", "/viaggio-di-un-euro"],
       source: eurostatSource("Median"),
       example: "median"
     },
@@ -384,11 +393,11 @@ export interface VocabularyOptions {
   readonly t: Translate;
   readonly locale: string;
   readonly pages: readonly VocabularyPage[];
-  readonly fetchJson: <T>(path: string, guard: SnapshotGuard<T>) => Promise<T>;
+  readonly fetchSnapshot: GetSnapshot;
 }
 
-// La frase sotto la risposta d'apertura (modello A2, consegna «Vocabolario»): la risposta è una parola,
-// «accertato», spiegata in tre domande; questa frase dice che cos'altro c'è nella pagina, con il
+// La frase sotto la risposta d'apertura (modello A2, consegna «Vocabolario»): la risposta è una parola
+// d'esempio, «accertato»; questa frase dice che cos'altro c'è nella pagina, con il
 // numero vero delle parole e degli esempi. scripts/build-vocabulary.ts la scrive nell'HTML dentro
 // [data-vocabulary-count]; i testi sono tutti del portale.
 export function vocabularyCount(t: Translate, entries: readonly GlossaryEntry[]): string {
@@ -396,14 +405,9 @@ export function vocabularyCount(t: Translate, entries: readonly GlossaryEntry[])
   const examples = entries.filter(entry => entry.example !== null).length;
   const words =
     count === 1
-      ? t`Prima una parola in tre domande, poi la ${count} parola del sito: definizione, pagine dove la usiamo e fonte ufficiale.`
-      : t`Prima una parola in tre domande, poi tutte le ${count} parole del sito: definizione, pagine dove le usiamo e fonte ufficiale.`;
-  const withExamples =
-    examples === 0
-      ? ""
-      : examples === 1
-        ? ` ${t`Per una c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`
-        : ` ${t`Per ${examples} c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`;
+      ? t`Sotto, la ${count} parola del sito, con le pagine dove la usiamo e la fonte.`
+      : t`Sotto, tutte le ${count} parole del sito, con le pagine dove le usiamo e la fonte.`;
+  const withExamples = examples === 0 ? "" : examples === 1 ? ` ${t`Una ha un esempio da provare.`}` : ` ${t`${examples} hanno un esempio da provare.`}`;
   return escapeHtml(`${words}${withExamples}`);
 }
 
@@ -412,7 +416,7 @@ export function vocabularyCount(t: Translate, entries: readonly GlossaryEntry[])
 export function vocabularyIndex(t: Translate, locale: string): string {
   const entries = glossaryEntries(t, locale);
   const count = entries.length;
-  return `<details class="page-detail"><summary>${escapeHtml(t`Indice delle ${count} parole`)}</summary><nav class="vocabulary-index" aria-label="${escapeHtml(t`Indice delle parole`)}">${glossaryGroups(
+  return `<details class="page-detail" id="indice"><summary>${escapeHtml(t`Indice delle ${count} parole`)}</summary><nav class="vocabulary-index" aria-label="${escapeHtml(t`Indice delle parole`)}">${glossaryGroups(
     t
   )
     .map(
@@ -423,17 +427,6 @@ export function vocabularyIndex(t: Translate, locale: string): string {
           .join("")}</ul></div>`
     )
     .join("")}</nav></details>`;
-}
-
-// La definizione di una parola, come testo: la prima domanda della pagina la ripete dentro
-// [data-vocabulary-definition="<parola>"], scritta da scripts/build-vocabulary.ts dalla stessa voce.
-export function glossaryDefinition(t: Translate, locale: string, id: GlossaryId): string {
-  return escapeHtml(
-    must(
-      glossaryEntries(t, locale).find(entry => entry.id === id),
-      `voce ${id}`
-    ).definition
-  );
 }
 
 // Che cosa serve per scrivere le voci: la lingua (t e località), i nomi delle pagine del
@@ -530,7 +523,42 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
     root.querySelectorAll(".vocabulary-entry.is-target").forEach(node => {
       node.classList.remove("is-target");
     });
+    openIndexFor(window.location.hash);
   });
+
+  // «Indice delle parole» in fondo allo schermo (la pillola che resta mentre si scorrono le voci)
+  // porta a #indice: l'indice si apre, così la parola dopo è a un tocco.
+  const openIndexFor = (hash: string): void => {
+    if (hash !== "#indice") return;
+    const index = document.getElementById("indice");
+    if (index instanceof HTMLDetailsElement) index.open = true;
+  };
+  openIndexFor(window.location.hash);
+  document.addEventListener("click", event => {
+    const link = event.target instanceof Element ? event.target.closest('a[href="#indice"]') : null;
+    if (link) openIndexFor("#indice");
+  });
+
+  // Chi arriva da una parola sottolineata di un'altra pagina torna al grafico da cui è partito: sotto la
+  // voce, «Torna a Pensioni», che riporta indietro nella cronologia (la pagina ritrova lo scorrimento e la
+  // scheda aperta). Solo da una pagina del sito, nella lingua della pagina, e solo sulla voce richiesta.
+  if (target && root.contains(target) && target.classList.contains("vocabulary-entry")) {
+    const from = sameSiteReferrer(document.referrer);
+    if (from !== null && from.path !== "/vocabolario") {
+      const page = options.pages.find(item => item.href === from.path || (from.path === "/" && item.href === "/#conti"));
+      const label = page ? t`Torna a ${page.label}` : t`Torna alla pagina di prima`;
+      const back = document.createElement("p");
+      back.className = "vocabulary-back";
+      back.innerHTML = `<a href="${escapeHtml(from.href)}">← ${escapeHtml(label)}</a>`;
+      back.addEventListener("click", event => {
+        if (window.history.length > 1) {
+          event.preventDefault();
+          window.history.back();
+        }
+      });
+      target.append(back);
+    }
+  }
 
   // Gli esempi aperti: il disegno di ciascuno, dopo che i suoi dati sono arrivati. Vive qui
   // dentro, non a livello di modulo: è lo stato di questa pagina montata, non del file.
@@ -607,6 +635,20 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
   });
 }
 
+// La pagina del sito da cui si è arrivati, senza il prefisso della lingua: null se si arriva da fuori.
+function sameSiteReferrer(referrer: string): { readonly href: string; readonly path: string } | null {
+  if (referrer === "") return null;
+  try {
+    const url = new URL(referrer);
+    if (url.origin !== window.location.origin) return null;
+    const path = url.pathname.replace(/\.html$/, "").replace(/^\/en(?=\/|$)/, "") || "/";
+    // Una sola barra in testa: «//altro.sito/x» come href sarebbe un indirizzo senza schema verso un altro sito.
+    return { href: `/${url.pathname.replace(/^[/\\]+/, "")}${url.search}`, path };
+  } catch {
+    return null;
+  }
+}
+
 const EXAMPLE_IDS = ["inflation", "irpef", "median", "collection"] as const satisfies readonly GlossaryExampleId[];
 
 // data-example arriva dall'HTML scritto qui sopra: lo si restringe all'insieme chiuso invece
@@ -660,13 +702,13 @@ async function loadExample(kind: GlossaryExampleId, options: VocabularyOptions):
   const { t, locale } = options;
   switch (kind) {
     case "inflation":
-      return inflationExample(t, locale, await options.fetchJson("/data/inflation.json", isInflationSnapshot));
+      return inflationExample(t, locale, await options.fetchSnapshot(SNAPSHOTS.inflation));
     case "irpef":
       return irpefExample(t, locale);
     case "median":
-      return medianExample(t, locale, await options.fetchJson("/data/wealth.json", isWealthSnapshot));
+      return medianExample(t, locale, await options.fetchSnapshot(SNAPSHOTS.wealth));
     case "collection":
-      return collectionExample(t, locale, await options.fetchJson("/data/execution.json", isExecutionSnapshot));
+      return collectionExample(t, locale, await options.fetchSnapshot(SNAPSHOTS.execution));
     default:
       return assertNever(kind, "esempio del vocabolario");
   }

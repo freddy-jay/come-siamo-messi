@@ -8,7 +8,7 @@
 // Foglia senza DOM e senza stato: la caricano il browser, lo script di Node e i test. Per questo
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
-import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
+import { numberFormat, type NumberFormat } from "./text.ts";
 import type { DebtHoldersRow, DebtSnapshot, EuropeObservation, StateAccountSnapshot, Translate, WealthCoverage } from "./types.ts";
 
 // Il t`…` del sito sopra una tabella di traduzioni: la chiave è il testo italiano con {0}, {1}
@@ -23,6 +23,15 @@ export function translator(table: Readonly<Record<string, string>>): Translate {
       return String(value);
     });
   };
+}
+
+// Il titolo e la descrizione di una pagina nei risultati di ricerca: <title>, meta description e i due
+// og:* che le copiano. Li scrive scripts/build-leads.ts dallo stesso snapshot della frase d'apertura,
+// perché chi cerca «a quanto ammonta il debito pubblico» legga la cifra già nel risultato, e la cifra
+// non resti quella dell'anno prima dopo una sincronizzazione.
+export interface SearchHead {
+  readonly title: string;
+  readonly description: string;
 }
 
 export interface MoneyFormatters {
@@ -71,10 +80,16 @@ export function percentArticle(lang: string, value: number | null | undefined): 
 // /debito-pubblico: l'ultimo anno con lo stock sia in euro sia in quota del PIL, come Eurostat lo
 // pubblica. Come su /pensioni non segue «Rivalutato a oggi», che vale per le schede. null se
 // nessun anno ha le due misure.
-export function debtLead(t: Translate, formatters: MoneyFormatters, lang: LeadLanguage, data: DebtSnapshot): string | null {
+export function debtLead(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): string | null {
   const row = [...data.stock].reverse().find(item => Number.isFinite(item.euro) && Number.isFinite(item.gdpShare));
   if (row === undefined) return null;
-  return t`A fine ${row.year} il debito pubblico italiano vale ${compactMoney(t, formatters, row.euro)}, ${percentArticle(lang, row.gdpShare)}${formatters.decimal.format(row.gdpShare)}% del PIL.`;
+  return t`A fine ${row.year} il debito pubblico italiano è ${longBillions(t, formatters, row.euro)}: ${formatters.decimal.format(row.gdpShare)}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL).`;
+}
+
+// Un importo in miliardi con l'unità per esteso: «3.097,1 miliardi di euro». La frase d'apertura lo
+// scrive così una volta, e «mld €» nei disegni si capisce da lì.
+export function longBillions(t: Translate, formatters: MoneyFormatters, value: number): string {
+  return t`${formatters.decimal.format(value / 1_000_000_000)}\u00a0miliardi di euro`;
 }
 
 // Il trimestre di un anno della serie della ricchezza quando non è il quarto: per ogni anno la fonte
@@ -109,11 +124,6 @@ export function quarterName(t: Translate, quarter: string): string {
   return year !== undefined && part !== undefined ? t`T${part} ${year}` : quarter;
 }
 
-// Gli euro di una famiglia, non di un paese: "178.112 €".
-export function euroAmount(t: Translate, formatters: MoneyFormatters, value: number): string {
-  return t`${formatters.integer.format(Math.round(value))}\u00a0€`;
-}
-
 // --- la risposta della prima scheda --------------------------------------------------------------
 // La cifra grande in cima alla prima scheda di una pagina (etichetta, cifra, nota), scritta
 // nell'HTML da scripts/build-leads.ts per la scelta di partenza (l'ultimo anno, come pubblicato) e
@@ -132,56 +142,12 @@ export function publishedEuroNote(t: Translate): string {
   return t`euro come pubblicati dalla fonte, senza rivalutazione`;
 }
 
-// /debito-pubblico: la nota di un valore che Eurostat segna come provvisorio («p»).
-export function debtProvisionalNote(t: Translate, flags: Readonly<Record<string, string>> | undefined, keys: readonly string[]): string {
-  return keys.some(key => flags?.[key] === "p") ? t` · dato provvisorio, Eurostat può ancora rivederlo` : "";
-}
-
-// La quota del debito sul PIL dell'anno scelto: la risposta della prima scheda. Nella scheda leggera
-// (D38) l'etichetta dice anno e misura insieme; la nota resta solo per un dato provvisorio.
-export function debtShareFigure(t: Translate, formatters: MoneyFormatters, year: number, share: number, provisional: string): CardFigure {
-  return { label: t`${year}, debito in % del PIL`, value: `${formatters.decimal.format(share)}%`, note: provisional.replace(/^ · /, "") };
-}
-
-// La quota sul PIL cambiata dal primo anno del grafico all'anno scelto (calcolo del portale, e la nota
-// lo dice): punti percentuali, perché una quota fra due anni si confronta in punti, non in percentuale
-// di se stessa.
-export function debtChangeFigure(t: Translate, formatters: MoneyFormatters, firstYear: number, year: number, delta: number): CardFigure {
-  const sign = delta > 0 ? "+" : delta < 0 ? MINUS : "";
-  return {
-    label: t`Dal ${firstYear} al ${year}, debito in % del PIL`,
-    value: t`${sign}${formatters.decimal.format(Math.abs(delta))}\u00a0punti`,
-    note: t`variazione della quota sul PIL, calcolo del portale`
-  };
-}
-
-export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
-  const rows = data.stock.filter(item => Number.isFinite(item.gdpShare));
-  const first = rows[0];
-  const row = rows.at(-1);
-  if (first === undefined || row === undefined) return null;
-  return first.year === row.year
-    ? debtShareFigure(t, formatters, row.year, row.gdpShare, debtProvisionalNote(t, row.flags, ["gdpShare"]))
-    : debtChangeFigure(t, formatters, first.year, row.year, row.gdpShare - first.gdpShare);
-}
-
 // Il periodo di un anno della serie nell'etichetta di una risposta: l'anno, oppure il trimestre
 // quando l'anno più recente si ferma prima del quarto («1° trimestre 2026»).
 export function wealthPeriodLabel(t: Translate, coverage: WealthCoverage, year: number): string {
   return year === coverage.latestYear && coverage.latestQuarter !== null && coverage.latestQuarter < 4
     ? t`${coverage.latestQuarter}° trimestre ${year}`
     : `${year}`;
-}
-
-// /debito-pubblico, «Quanto ci costano gli interessi?»: la spesa per interessi che il bilancio dello
-// Stato autorizza nell'anno scelto (previsione definitiva, BDAP), come pubblicata.
-export function debtInterestFigure(t: Translate, formatters: MoneyFormatters, year: number, value: number, valueNote: string): CardFigure {
-  return { label: t`${year}, spesa per interessi nel bilancio dello Stato`, value: billions(t, formatters, value), note: valueNote };
-}
-
-export function debtInterestCardFigure(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): CardFigure | null {
-  const row = data.series.filter(item => Number.isFinite(item.actual.interestSpending) && item.actual.interestSpending > 0).at(-1);
-  return row === undefined ? null : debtInterestFigure(t, formatters, row.year, row.actual.interestSpending, "");
 }
 
 // /debito-pubblico, «Chi possiede il debito?»: i sei detentori che Eurostat pubblica, con il nome corto
@@ -221,23 +187,6 @@ export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, lan
     label: t`${row.year}, ${inSentence}: il gruppo più grande`,
     value: `${formatters.decimal.format((row[largest] / total) * 100)}%`,
     note: ""
-  };
-}
-
-export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters, lang: string, data: DebtSnapshot): CardFigure | null {
-  const row = data.holders.filter(item => DEBT_HOLDER_KEYS.every(key => Number.isFinite(item[key]))).at(-1);
-  return row === undefined ? null : debtHoldersFigure(t, formatters, lang, row);
-}
-
-// La home, «Da dove arrivano i soldi e dove finiscono?»: la risposta della scheda del conto (D38), le
-// spese che il bilancio dello Stato autorizza nell'anno. Sono previsioni definitive di competenza, non
-// pagamenti né incassi. valueNote: la nota della rivalutazione. Le entrate previste non stanno più nella
-// nota (D38: una cifra sola nella risposta): sono nel conto dei dettagli, «Entrate previste».
-export function accountCardFigure(t: Translate, formatters: MoneyFormatters, year: number, spending: number, valueNote: string): CardFigure {
-  return {
-    label: t`${year}, spese autorizzate dal bilancio dello Stato`,
-    value: billions(t, formatters, spending),
-    note: valueNote
   };
 }
 

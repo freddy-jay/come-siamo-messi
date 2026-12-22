@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { csvDownloadMarkup, serializeCsv } from "../src/site/csv.ts";
+import { csvDownloadMarkup, inertCsvText, serializeCsv } from "../src/site/csv.ts";
 import { csvRows } from "./csv-helpers.ts";
 
 void test("CSV: virgole, virgolette e a capo non spostano le colonne; zero resta zero e null resta vuoto", () => {
@@ -25,4 +25,11 @@ void test("il link CSV conserva Unicode e caratteri HTML nel file, senza inserir
   const href = /href="([^"]+)"/.exec(html)?.[1] ?? "";
   assert.match(href, /^data:text\/csv;charset=utf-8,/);
   assert.deepEqual(csvRows(decodeURIComponent(href.slice(href.indexOf(",") + 1))), [["Voce"], ["L’Italia & <UE>"]]);
+});
+
+void test("CSV: un testo che un foglio di calcolo leggerebbe come formula resta testo, i numeri restano numeri", () => {
+  for (const formula of ['=HYPERLINK("https://example.com")', "+SUM(A1)", "-2+3 voce", "@cmd", "\tvoce"]) assert.equal(inertCsvText(formula), `'${formula}`);
+  for (const plain of ["Lazio", "−1.441", "-1.441", "+3,5", ""]) assert.equal(inertCsvText(plain), plain);
+  const text = serializeCsv({ filename: "x.csv", head: ["Voce", "EUR"], rows: [["=1+1", -5]] });
+  assert.equal(text, "Voce,EUR\r\n'=1+1,-5\r\n");
 });

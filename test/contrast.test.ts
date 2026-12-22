@@ -44,7 +44,6 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--negative-ink", background: "--paper", minimum: 4.5, why: "il negativo scritto a parole fuori da una scheda" },
   { foreground: "--success-ink", background: "--success-bg", minimum: 4.5, why: "la pastiglia «fonte diretta»" },
   { foreground: "--warning-ink", background: "--warning-bg", minimum: 4.5, why: "la pastiglia «derivata»" },
-  { foreground: "--error-ink", background: "--error-bg", minimum: 4.5, why: "la pastiglia «copertura limitata»" },
   { foreground: "--error-ink", background: "--card", minimum: 4.5, why: "la richiesta della ricerca di /redditi quando il testo non è un importo" },
   { foreground: "--ink", background: "--row-italy", minimum: 4.5, why: "la riga dell'Italia nelle tabelle di confronto" },
   { foreground: "--aggregate-grey", background: "--card", minimum: 4.5, why: "l'etichetta «UE-27» sulla linea di riferimento" },
@@ -71,7 +70,9 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--sankey-current", background: "--card", minimum: 3, why: "la corsia della spesa corrente" },
   { foreground: "--sankey-capital", background: "--card", minimum: 3, why: "la corsia della spesa in conto capitale" },
   { foreground: "--sankey-gap", background: "--card", minimum: 3, why: "il nodo «Da finanziare»" },
-  { foreground: "--sankey-surplus", background: "--card", minimum: 3, why: "il nodo dell'avanzo nel sankey" }
+  { foreground: "--sankey-surplus", background: "--card", minimum: 3, why: "il nodo dell'avanzo nel sankey" },
+  { foreground: "--group-other", background: "--card", minimum: 3, why: "i gruppi che non sono la risposta su /disuguaglianza, il primo compreso" },
+  { foreground: "--group-other", background: "--surface-soft", minimum: 3, why: "gli stessi gruppi dentro la scheda" }
 ];
 
 const THEMES: readonly ThemeName[] = ["light", "dark"];

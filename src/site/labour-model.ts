@@ -1,6 +1,6 @@
 // /lavoro sul modello A2 (CLAUDE.md, «Il modello A2»): «Quante persone lavorano in Italia?» risposto con
-// il tasso di occupazione dell'Italia e dell'UE-27 nello stesso trimestre, poi tre domande che si
-// seguono (consegna in docs/design/developer-handoff, «Lavoro»): la storia dal 2009, donne e uomini
+// il tasso di occupazione dell'Italia e dell'UE-27 nello stesso trimestre, poi quattro domande che
+// si seguono (consegna in docs/design/developer-handoff, «Lavoro»): la storia dal 2009, donne e uomini
 // confrontati ognuno con il proprio dato UE-27, e chi non lavora su 100 persone. Frasi, cifre e
 // larghezze delle barre escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il
 // browser all'arrivo dei dati (src/site/labour-page.ts) e test/leads.test.ts controlla che dicano
@@ -10,11 +10,16 @@
 // per le persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP).
 // Occupati = EMP_LFS; forze di lavoro = ACT. Sulla stessa base, su 100 persone: disoccupate =
 // ACT − EMP_LFS, inattive = 100 − ACT (calcoli del portale, detti nella pagina). Non è il tasso di
-// disoccupazione, che si calcola sulle sole forze di lavoro. Le differenze fra due tassi sono in punti
+// disoccupazione, che si calcola sulle sole forze di lavoro: quello e la quinta domanda (i motivi di chi è
+// inattivo) vengono da inactivity.json, src/site/inactivity-model.ts. Le differenze fra due tassi sono in punti
 // percentuali, mai in percentuale.
 
-import { widthStyle, barWidths, waterfallRows } from "./answer-bars.ts";
-import { comeVaWords, quarterName, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
+import type { CardTable } from "./card-table.ts";
+import { widthStyle } from "./answer-bars.ts";
+import { comeVaWords, quarterMonths, quarterPeriod, type Period } from "./come-va-model.ts";
+import type { SearchHead } from "./leads.ts";
+import { numberFormat } from "./text.ts";
+import { apportion, gridOffset, gridWidths } from "./people-rows.ts";
 import type { ComeVaLabour, ComeVaRateSeries, ComeVaSnapshot, LabourGeo, LabourSex, Translate } from "./types.ts";
 
 export const ITALY: LabourGeo = "IT";
@@ -155,34 +160,93 @@ function period(snapshot: ComeVaSnapshot, index: number): Period | null {
   return key === undefined ? null : quarterPeriod(key);
 }
 
-// «8,0 punti» con il segno solo quando serve: le distanze qui hanno già la direzione nelle parole.
-function points(t: Translate, words: ComeVaWords, value: number): string {
-  return t`${words.one.format(Math.abs(value))}\u00a0punti`;
-}
-
-function signedPoints(t: Translate, words: ComeVaWords, value: number): string {
-  return t`${words.sign(value)}${words.one.format(Math.abs(value))}\u00a0punti`;
-}
-
-// La distanza UE-27 meno Italia: il segno solo quando è negativa (l'Italia sopra), come nel grafico.
-function gapPoints(t: Translate, words: ComeVaWords, value: number): string {
-  return value < 0 ? signedPoints(t, words, value) : points(t, words, value);
-}
-
-// Dove sta l'Italia rispetto all'UE-27, per un gruppo: «sotto l’UE-27 di», «sopra l’UE-27 di», o
-// «alla pari con l’UE-27». La distanza in punti la scrive chi chiama.
-function relation(t: Translate, italy: number, eu: number): string {
-  const gap = round1(italy - eu);
-  return gap < 0 ? t`Italia sotto l’UE-27 di` : gap > 0 ? t`Italia sopra l’UE-27 di` : t`Italia alla pari con l’UE-27:`;
-}
-
 // La frase d'apertura: il tasso di occupazione dell'Italia e dell'UE-27 nello stesso trimestre.
 export function labourLead(t: Translate, locale: string, snapshot: ComeVaSnapshot): string | null {
   const figures = labourFigures(snapshot);
   const last = figures && period(snapshot, figures.last);
   if (figures === null || last === null) return null;
   const words = comeVaWords(t, locale);
-  return t`Nel ${quarterName(t, last)} in Italia lavorava ${words.thePercent(figures.italy)} delle persone fra 15 e 64 anni; nell’UE-27 ${words.thePercent(figures.eu)}.`;
+  return t`Nel trimestre ${quarterMonths(t, last)} in Italia lavorava ${words.thePercent(figures.italy)} delle persone fra 15 e 64 anni. Nell’Unione europea (UE) ${words.thePercent(figures.eu)}.`;
+}
+
+// Dove sta l'UE-27 rispetto all'Italia in tutti i trimestri che hanno tutti e due i tassi, dal primo
+// comune all'ultimo: sempre sopra, sempre sotto, o né l'uno né l'altro (e allora la pagina non lo dice).
+export function euSide(snapshot: ComeVaSnapshot, figures: LabourFigures): "above" | "below" | "mixed" {
+  const italy = rateSeries(snapshot.labour, "employment", ITALY, "T").values;
+  const eu = rateSeries(snapshot.labour, "employment", EU, "T").values;
+  let above = 0;
+  let below = 0;
+  let other = 0;
+  for (let index = figures.first; index <= figures.last; index += 1) {
+    const a = eu[index];
+    const b = italy[index];
+    if (a == null || b == null) continue;
+    if (a > b) above += 1;
+    else if (a < b) below += 1;
+    else other += 1;
+  }
+  return other === 0 && below === 0 && above > 0 ? "above" : other === 0 && above === 0 && below > 0 ? "below" : "mixed";
+}
+
+// --- Domanda 4: le stesse 100 persone, divise in tre gruppi ------------------------------------------
+// Una griglia sola di 100 figure (src/site/people-rows.ts, .crowd-grid): chi lavora in grigio, chi cerca
+// lavoro in azzurro, chi non lavora e non cerca (la risposta) in primario. Le figure sono le persone su
+// 100 arrotondate con i resti più grandi, così sono sempre 100; le cifre esatte stanno nella chiave.
+// Fino al 14 dicembre 2026 erano tre gruppi separati di figure, e prima tre fasce di un riquadro.
+export type LabourGroup = "employed" | "inactive" | "looking";
+// L'ordine dei gruppi nella griglia di 100, da sinistra: chi lavora, chi cerca lavoro (insieme sono le
+// forze di lavoro), chi non lavora e non cerca. Chi non lavora sta tutto a destra, sotto una parentesi.
+export const GROUP_ORDER: readonly LabourGroup[] = ["employed", "looking", "inactive"];
+
+// Le figure di ogni gruppo nella griglia, nell'ordine di GROUP_ORDER: 100 in tutto (people-rows.ts).
+export function groupFigures(mix: Composition): readonly number[] | null {
+  return apportion(GROUP_ORDER.map(group => mix[group]));
+}
+
+// Una barra con il suo riferimento (.ref-bars): la barra dell'Italia, la linea dell'UE sulla stessa
+// scala e la parentesi fra le due. «span» è il più lontano dei due valori, dove finisce la parentesi; la
+// parentesi è larga la distanza, in % di quel tratto, così sta tutta dentro e finisce sulla linea o
+// sulla barra.
+export interface RefBar {
+  readonly fill: string;
+  readonly reference: string;
+  readonly span: string;
+  readonly gap: string;
+}
+
+export function refBar(answer: number, reference: number): RefBar | null {
+  if (!(answer >= 0) || !(reference >= 0) || answer > 100 || reference > 100) return null;
+  const far = Math.max(answer, reference);
+  const gap = far > 0 ? Math.round((Math.abs(answer - reference) / far) * 1000) / 10 : 0;
+  return { fill: widthStyle(answer), reference: widthStyle(reference), span: widthStyle(far), gap: widthStyle(gap) };
+}
+
+// Tasso e fascia d’età nel titolo. La descrizione apre con quante persone lavorano, se il numero
+// annuale degli occupati è noto (pensions.json, lo stesso della pagina), poi il tasso del trimestre
+// e il confronto con l’UE. Il numero ha il suo anno, il tasso il suo trimestre: mai confusi.
+export interface EmployedCount {
+  readonly year: number;
+  readonly count: number;
+}
+
+// Milioni con un decimale: 23.251.000 diventa «23,3».
+function millions(count: number, locale: string): string {
+  return numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(count / 1_000_000);
+}
+
+export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapshot, employed: EmployedCount | null = null): SearchHead | null {
+  const figures = labourFigures(snapshot);
+  const last = figures && period(snapshot, figures.last);
+  const first = figures && period(snapshot, figures.first);
+  if (figures === null || last === null || first === null) return null;
+  const words = comeVaWords(t, locale);
+  return {
+    title: t`Quante persone lavorano in Italia? Il ${words.percent(figures.italy)} fra 15 e 64 anni`,
+    description:
+      employed === null
+        ? t`Tasso di occupazione nel trimestre ${quarterMonths(t, last)}. Il confronto con l’UE (${words.percent(figures.eu)}), i dati per donne e uomini e la serie dal ${first.year}. Fonte Eurostat.`
+        : t`Nel ${employed.year} in Italia lavoravano ${millions(employed.count, locale)}\u00a0milioni di persone fra 15 e 64 anni. Il tasso di occupazione nel trimestre ${quarterMonths(t, last)} è ${words.percent(figures.italy)}, nell’UE ${words.percent(figures.eu)}. Donne, uomini e la serie dal ${first.year}. Fonte Eurostat.`
+  };
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e le
@@ -194,93 +258,92 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
   const first = figures && period(snapshot, figures.first);
   if (figures === null || lead === null || last === null || first === null) return null;
   const words = comeVaWords(t, locale);
-  const lastLabel = words.periodLabel(last);
-  const firstLabel = words.periodLabel(first);
-  const gap = round1(figures.eu - figures.italy);
-  const change = round1(figures.italy - figures.italyFirst);
-  const gapFirst = round1(figures.euFirst - figures.italyFirst);
+  const quarter = quarterMonths(t, last);
   const italyMix = figures.composition.IT;
   const notWorking = round1(italyMix.looking + italyMix.inactive);
   const breaks = breakIndices(snapshot.labour, rateSeries(snapshot.labour, "employment", ITALY, "T"));
   const breakPeriods = breaks.map(index => period(snapshot, index)).filter((item): item is Period => item !== null);
   const breakLabel = breakPeriods.map(item => words.periodLabel(item)).join(", ");
-  const levelNote =
-    gap > 0
-      ? t`Nell’UE-27 ${words.thePercent(figures.eu)}: ${words.one.format(Math.abs(gap))}\u00a0punti percentuali in più.`
-      : gap < 0
-        ? t`Nell’UE-27 ${words.thePercent(figures.eu)}: ${words.one.format(Math.abs(gap))}\u00a0punti percentuali in meno.`
-        : t`Nell’UE-27 la stessa quota, ${words.percent(figures.eu)}.`;
-  const historyMove =
-    change === 0
-      ? t`Dal ${firstLabel} al ${lastLabel} il tasso italiano è rimasto fermo ${words.toPercent(figures.italy)}.`
-      : t`Dal ${firstLabel} al ${lastLabel} il tasso italiano è passato ${words.fromPercent(figures.italyFirst)} ${words.toPercent(figures.italy)}.`;
+  const side = euSide(snapshot, figures);
+  // La distanza fra l'Italia e l'UE-27 scritta sotto il tratto fra i due punti: la direzione la dicono
+  // le parole, non un segno. «Punti» (percentuali) non si scrive, perché chi legge non lo conosce: «su 100»
+  // dice la stessa unità con le parole della scala.
+  const gap = (italy: number, eu: number): string => {
+    const value = round1(italy - eu);
+    const distance = words.one.format(Math.abs(value));
+    return value === 0 ? t`come l’UE` : value < 0 ? t`${distance} su 100 in meno dell’UE` : t`${distance} su 100 in più dell’UE`;
+  };
+  const womenGap = Math.abs(round1(figures.womenItaly - figures.womenEu));
+  const menGap = Math.abs(round1(figures.menItaly - figures.menEu));
   return {
     "labour-lead": lead,
+    "labour-phone-value": words.percent(figures.italy),
+    "labour-phone-context": t`La quota di persone tra 15 e 64 anni al lavoro in Italia nel trimestre ${quarter}.`,
+    "labour-rate-scale-mid": "50",
     "labour-rate-scale-high": "100%",
-    "labour-groups-scale-high": t`100 persone`,
-    "labour-level-label": t`Persone fra 15 e 64 anni che lavorano in Italia, ${lastLabel}`,
-    "labour-level-value": words.percent(figures.italy),
-    "labour-level-note": levelNote,
     "labour-level-it-value": words.percent(figures.italy),
-    "labour-level-eu-value": words.percent(figures.eu),
-    "labour-history-label": t`Tasso di occupazione in Italia, dal ${firstLabel} al ${lastLabel}`,
-    "labour-history-value": change === 0 ? t`invariato` : signedPoints(t, words, change),
-    "labour-history-note": `${historyMove} ${t`UE-27 meno Italia: ${gapPoints(t, words, gapFirst)} nel ${firstLabel}, ${gapPoints(t, words, gap)} nel ${lastLabel}.`}`,
-    "labour-history-caption": breakLabel
-      ? t`Tassi Eurostat corretti per gli effetti stagionali. Variazioni e differenze in punti percentuali: calcoli del portale. Nel ${breakLabel} la serie italiana ha una rottura segnalata da Eurostat: la linea si interrompe lì e il valore resta.`
-      : t`Tassi Eurostat corretti per gli effetti stagionali. Variazioni e differenze in punti percentuali: calcoli del portale.`,
-    "labour-sex-label": t`Donne, ${lastLabel}: ${relation(t, figures.womenItaly, figures.womenEu)}`,
-    "labour-sex-value": points(t, words, round1(figures.womenItaly - figures.womenEu)),
-    "labour-sex-note": t`Uomini: ${relation(t, figures.menItaly, figures.menEu)} ${points(t, words, round1(figures.menItaly - figures.menEu))}. Ognuno è confrontato con il dato UE-27 dello stesso sesso.`,
+    "labour-level-eu-value": t`UE ${words.percent(figures.eu)}`,
+    "labour-level-gap-value": gap(figures.italy, figures.eu),
+    "labour-history-label": t`Italia, persone fra 15 e 64 anni che lavorano: dal ${first.year} al ${last.year}`,
+    "labour-history-value": t`Da ${words.one.format(figures.italyFirst)} a ${words.percent(figures.italy)}`,
+    "labour-history-note":
+      side === "above"
+        ? t`La distanza dall’UE è passata da ${words.one.format(round1(figures.euFirst - figures.italyFirst))} a ${words.one.format(round1(figures.eu - figures.italy))} su 100.`
+        : side === "below"
+          ? t`L’Italia è sopra l’UE in ogni trimestre.`
+          : "",
+    "labour-history-break": breakLabel
+      ? t`Nel ${breakLabel} Eurostat segnala un’interruzione di serie (b) per l’Italia: i valori prima e dopo non sono del tutto confrontabili.`
+      : "",
+    "labour-sex-label": t`Italia, ${quarter}: donne e uomini fra 15 e 64 anni che lavorano`,
+    "labour-sex-value": t`${words.one.format(figures.womenItaly)} e ${words.percent(figures.menItaly)}`,
+    "labour-sex-note":
+      womenGap > menGap
+        ? t`Le donne sono più lontane dall’UE degli uomini.`
+        : womenGap < menGap
+          ? t`Gli uomini sono più lontani dall’UE delle donne.`
+          : t`Donne e uomini sono alla stessa distanza dall’UE.`,
     "labour-sex-women-it-value": words.percent(figures.womenItaly),
-    "labour-sex-women-eu-value": words.percent(figures.womenEu),
+    "labour-sex-women-eu-value": t`UE ${words.percent(figures.womenEu)}`,
+    "labour-sex-women-gap-value": gap(figures.womenItaly, figures.womenEu),
     "labour-sex-men-it-value": words.percent(figures.menItaly),
-    "labour-sex-men-eu-value": words.percent(figures.menEu),
-    "labour-groups-total-name": t`Tutte le persone fra 15 e 64 anni`,
-    "labour-groups-total-value": "100",
-    "labour-groups-label": t`Su 100 persone fra 15 e 64 anni in Italia, ${lastLabel}, non lavorano`,
+    "labour-sex-men-eu-value": t`UE ${words.percent(figures.menEu)}`,
+    "labour-sex-men-gap-value": gap(figures.menItaly, figures.menEu),
+    // Revisione dell'anteprima, 14 dicembre 2026: la cifra grande è chi non lavora, tutti; poi le due parti.
+    "labour-groups-label": t`Italia, ${quarter}: su 100 persone fra 15 e 64 anni, non lavorano`,
     "labour-groups-value": words.one.format(notWorking),
-    "labour-groups-note": t`${words.one.format(italyMix.looking)} sono disoccupate e ${words.one.format(italyMix.inactive)} sono fuori dalle forze di lavoro (inattive); le altre ${words.one.format(italyMix.employed)} lavorano.`,
+    "labour-groups-note": t`Di queste, ${words.one.format(italyMix.looking)} sono disoccupate e ${words.one.format(italyMix.inactive)} inattive.`,
+    "labour-groups-out-value": words.one.format(notWorking),
     "labour-groups-employed-value": words.one.format(italyMix.employed),
-    "labour-groups-looking-value": words.one.format(italyMix.looking),
-    "labour-groups-inactive-value": words.one.format(italyMix.inactive)
+    "labour-groups-inactive-value": words.one.format(italyMix.inactive),
+    "labour-groups-looking-value": words.one.format(italyMix.looking)
   };
 }
 
-// Le larghezze di tutte le barre della pagina, per nome di data-lead-width (vedi labourTexts). Tutte su
-// 100: sono quote di persone, e la riga intera è la popolazione da 15 a 64 anni.
 export function labourWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const figures = labourFigures(snapshot);
   if (figures === null) return null;
-  const italyMix = figures.composition.IT;
-  const names = [
-    "labour-level-it",
-    "labour-level-eu",
-    "labour-sex-women-it",
-    "labour-sex-women-eu",
-    "labour-sex-men-it",
-    "labour-sex-men-eu",
-    "labour-groups-employed",
-    "labour-groups-looking",
-    "labour-groups-inactive"
-  ] as const;
-  const widths = barWidths(
-    [figures.italy, figures.eu, figures.womenItaly, figures.womenEu, figures.menItaly, figures.menEu, italyMix.employed, italyMix.looking, italyMix.inactive],
-    100
-  );
-  const result = Object.fromEntries(names.map((name, index) => [name, widthStyle(widths[index] ?? 0)]));
-  const groups = waterfallRows(100, [italyMix.employed, italyMix.looking, italyMix.inactive], 100);
-  result["labour-groups-total"] = "100%";
-  for (const [index, key] of ["employed", "looking", "inactive"].entries()) {
-    result[`labour-groups-${key}`] = widthStyle(groups[index + 1]?.width ?? 0);
-    result[`labour-groups-${key}-gap`] = widthStyle(groups[index + 1]?.offset ?? 0);
+  const bars: Record<string, string> = {};
+  const pairs: readonly (readonly [string, number, number])[] = [
+    ["labour-level", figures.italy, figures.eu],
+    ["labour-sex-women", figures.womenItaly, figures.womenEu],
+    ["labour-sex-men", figures.menItaly, figures.menEu]
+  ];
+  for (const [name, answer, reference] of pairs) {
+    const bar = refBar(answer, reference);
+    if (bar === null) return null;
+    bars[`${name}-it`] = bar.fill;
+    bars[`${name}-eu`] = bar.reference;
+    bars[`${name}-span`] = bar.span;
+    bars[`${name}-gap`] = bar.gap;
   }
-  return result;
+  const counts = groupFigures(figures.composition.IT);
+  const grid = counts === null ? null : gridWidths("labour-grid", counts);
+  if (counts === null || grid === null) return null;
+  // La parentesi di chi non lavora parte dove finiscono le figure di chi lavora.
+  return { ...bars, ...grid, "labour-grid-out-start": gridOffset(counts[0] ?? 0) };
 }
 
-// --- Le serie dei grafici --------------------------------------------------------------------------
-// Una linea di un pannello: i valori allineati ai trimestri, null dove manca il dato, e le rotture di
-// serie (la linea si interrompe prima di quel trimestre, il punto resta).
 export interface LabourLine {
   readonly id: string;
   readonly values: readonly (number | null)[];
@@ -291,8 +354,6 @@ export interface LabourPanels {
   readonly quarters: readonly string[];
   readonly total: { readonly italy: LabourLine; readonly eu: LabourLine };
   readonly gap: LabourLine;
-  readonly women: { readonly italy: LabourLine; readonly eu: LabourLine };
-  readonly men: { readonly italy: LabourLine; readonly eu: LabourLine };
 }
 
 function line(labour: ComeVaLabour, geo: LabourGeo, sex: LabourSex): LabourLine {
@@ -318,18 +379,12 @@ export function labourPanels(snapshot: ComeVaSnapshot): LabourPanels {
   return {
     quarters: labour.quarters,
     total: { italy, eu },
-    gap,
-    women: { italy: line(labour, ITALY, "F"), eu: line(labour, EU, "F") },
-    men: { italy: line(labour, ITALY, "M"), eu: line(labour, EU, "M") }
+    gap
   };
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface LabourTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type LabourTable = CardTable;
 
 export interface LabourTables {
   readonly history: LabourTable;

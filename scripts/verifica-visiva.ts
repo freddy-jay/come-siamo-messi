@@ -14,7 +14,8 @@
 // Valori di partenza: --widths 390,820,1280,1440, --themes light,dark, --out verifica, --port 4173.
 // Esce con 1 se una vista scorre di lato, scrive un errore in console, risponde con un codice
 // HTTP di errore, chiede un file che risponde 4xx o 5xx, non prende il tema chiesto, ha una scheda
-// con una fascia vuota o una cifra ripetuta, o (sotto i 768 px) un comando più piccolo di 44×44
+// con una fascia vuota o una cifra ripetuta, un disegno che dal computer lascia vuoto più del 30%
+// del suo posto (SITO-95), il contenuto a meno di 16 px dalla riga dei dettagli (SITO-96), o (sotto i 768 px) un comando più piccolo di 44×44
 // px o un campo che scrive sotto i 16 px (scripts/control-checks.ts). Per la build del deploy: npm run build, poi
 // SITE_ROOT=dist node server.ts, poi questo script sulla stessa porta.
 import { mkdir, writeFile } from "node:fs/promises";
@@ -26,6 +27,8 @@ import {
   CARD_SELECTOR,
   chartTableMismatches,
   deadSpace,
+  detailsGap,
+  drawingFill,
   halfEmptyBlocks,
   narrowRun,
   OPENER_GAP_WARN_PX,
@@ -36,6 +39,9 @@ import {
   type CardGeometry,
   type ChartLabel,
   type DeadSpaceFinding,
+  type DetailsGapFinding,
+  type DrawingFillFinding,
+  type DrawingSample,
   type RepeatedFigure,
   type TableRow,
   type ValueMismatch
@@ -51,6 +57,10 @@ interface DeadSpaceReport extends DeadSpaceFinding {
   readonly details: DetailsState;
 }
 
+interface DrawingFillReport extends DrawingFillFinding {
+  readonly details: DetailsState;
+}
+
 interface ViewReport {
   readonly page: string;
   readonly url: string;
@@ -63,6 +73,10 @@ interface ViewReport {
   readonly failedRequests: readonly string[];
   readonly deadSpace: readonly DeadSpaceReport[];
   readonly repeatedFigures: readonly RepeatedFigure[];
+  // SITO-95: disegni che lasciano vuoto più del 30% del loro posto su una scheda larga.
+  readonly drawingFill: readonly DrawingFillReport[];
+  // SITO-96: contenuto a meno di 16 px dalla riga dei dettagli, o sotto.
+  readonly detailsGap: readonly DetailsGapFinding[];
   // Le schede-vetrina in griglia con una fascia vuota: avvisi, da giudicare a occhio.
   readonly tileWarnings: readonly DeadSpaceReport[];
   // Sotto i 768 px: comandi più piccoli di 44×44 e campi che scrivono sotto i 16 px (E17).
@@ -88,6 +102,9 @@ interface CardSample {
   readonly innerRight: number;
   readonly chartLabels: readonly ChartLabel[];
   readonly tableRows: readonly TableRow[];
+  // I disegni della scheda ([data-reveal]) con il loro posto, e dove comincia la riga dei dettagli.
+  readonly drawings: readonly DrawingSample[];
+  readonly detailsTop: number | null;
   // true per una scheda di CARD_SELECTOR, false per una scheda-vetrina in griglia.
   readonly checked: boolean;
 }
@@ -145,7 +162,8 @@ function collectCards(cardSelector: string): CardSample[] {
     return hasBackground || style.backgroundImage !== "none" || hasBorder;
   };
   const page = (rect: DOMRect): Box => ({ top: rect.top + scrollY, bottom: rect.bottom + scrollY, left: rect.left, right: rect.right });
-  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object";
+  // Una colonna piena (.column-bar) porta dentro la sua cifra: è disegno anche se ha un figlio.
+  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object, .column-bar";
   const blockOf = (element: Element, card: Element): Element => {
     const svgText = element.closest("text");
     if (svgText !== null && card.contains(svgText)) return svgText;
@@ -220,7 +238,41 @@ function collectCards(cardSelector: string): CardSample[] {
         if (value !== undefined) chartLabels.push({ name: label.text, value: value.text });
       }
     }
+    const inner = (element: Element): { readonly left: number; readonly right: number } => {
+      const box = element.getBoundingClientRect();
+      const own = getComputedStyle(element);
+      return {
+        left: box.left + Number.parseFloat(own.paddingLeft) + Number.parseFloat(own.borderLeftWidth),
+        right: box.right - Number.parseFloat(own.paddingRight) - Number.parseFloat(own.borderRightWidth)
+      };
+    };
+    const drawings: DrawingSample[] = [];
+    for (const drawing of card.querySelectorAll("[data-reveal]")) {
+      if (!visible(drawing) || clippedAway(drawing, card)) continue;
+      const slotElement = drawing.closest(".step-visual") ?? card;
+      const slot = inner(card.contains(slotElement) ? slotElement : card);
+      const name = `${drawing.tagName.toLowerCase()}${[...drawing.classList]
+        .slice(0, 2)
+        .map(className => `.${className}`)
+        .join("")}`;
+      let extentLeft = Number.POSITIVE_INFINITY;
+      let extentRight = Number.NEGATIVE_INFINITY;
+      for (const part of drawing.querySelectorAll("*")) {
+        const hasText = [...part.childNodes].some(node => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "");
+        if (!hasText && !part.matches(graphic) && !paints(part)) continue;
+        if (!visible(part) || clippedAway(part, card)) continue;
+        const box = part.getBoundingClientRect();
+        if (box.width < 1 || box.height < 1) continue;
+        extentLeft = Math.min(extentLeft, box.left);
+        extentRight = Math.max(extentRight, box.right);
+      }
+      if (extentRight <= extentLeft) continue;
+      drawings.push({ label: name, box: page(drawing.getBoundingClientRect()), extentLeft, extentRight, slotLeft: slot.left, slotRight: slot.right });
+    }
+    const details = [...card.querySelectorAll(".card-details")].find(element => element.parentElement?.closest("details") === null && visible(element));
     return {
+      drawings,
+      detailsTop: details === undefined ? null : details.getBoundingClientRect().top + scrollY,
       geometry: {
         label: describe(card),
         box: page(rect),
@@ -385,7 +437,8 @@ function collectPage(): PageSample {
       (style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent") ||
       style.backgroundImage !== "none" ||
       [style.borderTopWidth, style.borderBottomWidth].some(width => Number.parseFloat(width) > 0);
-    if (!element.matches("img, svg, canvas, video, iframe, input, select, textarea, button, hr") && (element.children.length > 0 || !paints)) continue;
+    if (!element.matches("img, svg, canvas, video, iframe, input, select, textarea, button, hr, .column-bar") && (element.children.length > 0 || !paints))
+      continue;
     if (!visible(element) || tiny(element)) continue;
     const box = element.getBoundingClientRect();
     if (box.width >= 2 && box.height >= 2) content.push(page(box));
@@ -431,6 +484,8 @@ function fileSlug(page: string): string {
 
 interface CardResults {
   readonly cards: readonly DeadSpaceReport[];
+  readonly fills: readonly DrawingFillReport[];
+  readonly gaps: readonly DetailsGapFinding[];
   readonly tiles: readonly DeadSpaceReport[];
   readonly repeated: readonly RepeatedFigure[];
   // Avvisi: blocchi vuoti per più del 40% sommando le fasce, contenuto stretto a sinistra.
@@ -460,8 +515,19 @@ async function checkCards(tab: Page, details: DetailsState, lang: "it" | "en"): 
           `${sample.geometry.label}, dettagli ${details}: per ${Math.round(narrow.height)} px, da ${Math.round(narrow.from - top)} px, il contenuto occupa solo il ${Math.round(narrow.usedShare * 100)}% della larghezza`
         ];
   });
+  const fills = checked.flatMap(sample =>
+    sample.drawings
+      .map(drawing => drawingFill(sample.geometry, sample.innerRight - sample.innerLeft, drawing))
+      .filter((finding): finding is DrawingFillFinding => finding !== null && !finding.ok)
+      .map(finding => ({ ...finding, details }))
+  );
+  const gaps = checked
+    .map(sample => detailsGap(sample.geometry, sample.detailsTop))
+    .filter((finding): finding is DetailsGapFinding => finding !== null && !finding.ok);
   return {
     cards: failing(true),
+    fills,
+    gaps,
     tiles: failing(false),
     repeated: checked.flatMap(sample => repeatedFigures(sample.geometry.label, sample.blocks)),
     layoutWarnings,
@@ -549,6 +615,8 @@ async function captureView(browser: Browser, origin: string, page: string, width
       failedRequests,
       deadSpace: [...closed.cards, ...open.cards],
       repeatedFigures: open.repeated,
+      drawingFill: [...closed.fills, ...open.fills],
+      detailsGap: closed.gaps,
       tileWarnings: [...closed.tiles, ...open.tiles],
       controls,
       overflow,
@@ -575,6 +643,8 @@ function problemsOf(view: ViewReport): string[] {
   if (view.failedRequests.length > 0) problems.push(countOf(view.failedRequests.length, "richiesta fallita", "richieste fallite"));
   if (view.deadSpace.length > 0) problems.push(`${countOf(view.deadSpace.length, "fascia vuota", "fasce vuote")} in una scheda`);
   if (view.repeatedFigures.length > 0) problems.push(countOf(view.repeatedFigures.length, "cifra ripetuta", "cifre ripetute"));
+  if (view.drawingFill.length > 0) problems.push(countOf(view.drawingFill.length, "disegno stretto nel suo posto", "disegni stretti nel loro posto"));
+  if (view.detailsGap.length > 0) problems.push(countOf(view.detailsGap.length, "scheda con i dettagli attaccati", "schede con i dettagli attaccati"));
   if (view.controls.length > 0) problems.push(countOf(view.controls.length, "comando troppo piccolo", "comandi troppo piccoli"));
   if (view.overflow.length > 0) problems.push(countOf(view.overflow.length, "contenuto tagliato o nascosto di lato", "contenuti tagliati o nascosti di lato"));
   if (view.mismatches.length > 0)
@@ -630,6 +700,11 @@ async function runVisualCheck(): Promise<void> {
     for (const request of view.failedRequests) console.log(`      richiesta: ${request}`);
     for (const finding of view.deadSpace) console.log(`      fascia vuota: ${describeDeadSpace(finding)}`);
     for (const figure of view.repeatedFigures) console.log(`      cifra ripetuta: ${figure.card}: «${figure.figure}» ${figure.count} volte`);
+    for (const found of view.drawingFill)
+      console.log(
+        `      disegno stretto: ${found.card}, ${found.drawing}, dettagli ${found.details}: ${Math.round(found.share * 100)}% di ${Math.round(found.slotWidth)} px`
+      );
+    for (const found of view.detailsGap) console.log(`      dettagli attaccati: ${found.card}: ${Math.round(found.gap)} px sopra la riga dei dettagli`);
     for (const finding of view.controls) console.log(`      comando: ${finding.label}: ${finding.problem}`);
     for (const finding of view.overflow) console.log(`      di lato: ${finding.label}: ${finding.problem}`);
     for (const found of view.mismatches)

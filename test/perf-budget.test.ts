@@ -24,7 +24,21 @@ const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "
 // tetto o toglie la riga. Una pagina nuova non entra qui: o sta nel limite, o la riga la scrive chi
 // la aggiunge, con la ragione.
 const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
-  "analisi.html": { ceilingKb: 477, reason: "pagina non pubblicata (fuori dal menu), legge analyses.json intero" }
+  // /comuni (21 dicembre 2026): comuni-elenco.json, i 7.896 comuni con nome, sigla, residenti e pagato al
+  // centesimo, 116,4 KB brotli. Arriva dopo il primo disegno (later) e serve alla ricerca e al posto di
+  // ogni comune fra tutti; le cifre al centesimo comprimono poco. All'avvio la pagina chiede 2,5 KB.
+  "comuni.html": { ceilingKb: 120, reason: "l'elenco dei 7.896 comuni per la ricerca e la classifica, chiesto dopo il primo disegno" },
+  "en/comuni.html": { ceilingKb: 120, reason: "l'elenco dei 7.896 comuni per la ricerca e la classifica, chiesto dopo il primo disegno" },
+  // 231,0 KB il 21 dicembre 2026. La prima vista è un'immagine già nell'HTML e la griglia non è nei
+  // precarichi: arriva dopo, per girare la mappa e leggere un chilometro quadrato.
+  "mappa-italia.html": {
+    ceilingKb: 435,
+    reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine, e i redditi dei comuni, chiesti solo da chi li sceglie"
+  },
+  "en/mappa-italia.html": {
+    ceilingKb: 435,
+    reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine, e i redditi dei comuni, chiesti solo da chi li sceglie"
+  }
 };
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
@@ -49,11 +63,16 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // «Grafici più puliti» (3 ottobre 2026): chart-theme.js prende scala, unità in cima, anni ed etichette
 // sulla linea per tutti i grafici (3,8 KB), charts.js le usa (10,1 KB): grafo di app.js 81,0 KB.
 // «I grafici partono prima» (3 ottobre 2026): app/home.ts e app/analyses.ts escono dal grafo di
-// app.js e arrivano con import() solo sulla home, su /previsto-e-speso e su /analisi. Grafo di app.js
+// app.js e arrivano con import() solo sulla home e su /previsto-e-speso (/analisi è stata tolta il 14 dicembre 2026). Grafo di app.js
 // da 81,0 a 54,6 KB. I moduli che prima venivano con loro (budget.js, budget-path.js, glossary.js,
 // chart-notes.js, pensions-model.js) ora li porta il modulo della pagina che li usa, quindi i margini
 // dei moduli di pagina salgono: ognuno è la sua parte fuori dal grafo condiviso, misurata, più il 3%.
-const SHARED_JS_CEILING = 57 * KB;
+// /risparmio-e-debito (14 dicembre 2026) aggiunge al grafo condiviso la sua voce di NAV_LINKS, il suo
+// ramo in app.js, la sua riga in page-start.js e la guardia del suo snapshot in types.js: 337 byte
+// brotli misurati su /risparmi, che stava a 57,0 KB meno 291 byte. Il tetto sale di mezzo KB.
+// 58 dal 22 dicembre 2026: /comuni nel registro delle pagine e la fonte SIOPE nel piè di pagina.
+// 58,5 lo stesso giorno: il ?v= in ogni import (scripts/version-modules.ts), che costa qualche decina di byte.
+const SHARED_JS_CEILING = 58.5 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
   // /debito-pubblico sul modello A2 (29 ottobre 2026): debt-page.js con debt-model.js, chart-notes.js e
@@ -73,14 +92,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // budget-items.js, budget-totals.js, chart-frame.js e answer-bars.js, 10,9 KB (prima app/execution.js e
   // app/analyses.js, tetti 3 e 14 KB).
   "/execution-page.js": 11 * KB,
-  // Le schede di /analisi: 13,5 KB con budget.js.
-  "/app/analyses.js": 14 * KB,
-  // La home: il conto dello Stato, con analyses.js, budget.js, budget-path.js e glossary.js, 26,6 KB.
-  // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js
-  // e budget.js arrivano una volta sola: lì il tetto è più largo del 3%, e va bene così.
-  "/app/home.js": 28 * KB,
-  // La home A2 (28 ottobre 2026): home-page.js con home-model.js, budget-items.js, answer-bars.js e
-  // series-break.js, 6,1 KB; il conto dello Stato di prima (app/home.js) resta solo su /analisi.
+  // La home A2 (28 ottobre 2026) e poi su «Il dato parla da sé» (14 dicembre 2026): home-page.js con
+  // home-model.js, budget-items.js, answer-bars.js, unit-grid.js, treemap.js, reveal.js e series-break.js;
+  // il conto dello Stato di prima (app/home.js) è stato tolto con /analisi il 14 dicembre 2026.
   "/home-page.js": 7 * KB,
   // /disuguaglianza sul modello A2 (29 ottobre 2026): inequality-page.js con inequality-model.js,
   // europe-model.js (l'elenco dei 27 paesi), come-va-model.js, chart-frame.js e answer-bars.js, 10,5 KB
@@ -89,9 +103,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /pensioni sul modello A2 (29 ottobre 2026): pensions-page.js con pensions-model.js, chart-frame.js
   // e answer-bars.js, 8,7 KB (prima app/pensions-workers.js con pensions.js, tetto 16 KB).
   "/pensions-page.js": 9 * KB,
-  // /viaggio-di-un-euro sul modello A2 (29 ottobre 2026): euro-journey-page.js con euro-journey-model.js,
-  // answer-bars.js e chart-frame.js, 7,7 KB (prima euro-journey.js con il modello e i grafici dei dettagli,
-  // tetto 14 KB).
+  // /viaggio-di-un-euro sul modello A2 (29 ottobre 2026) e poi su «Il dato parla da sé» (14 dicembre 2026):
+  // euro-journey-page.js con euro-journey-model.js, answer-bars.js, treemap.js e reveal.js
+  // (prima euro-journey.js con il modello e i grafici dei dettagli, tetto 14 KB).
   "/euro-journey-page.js": 8 * KB,
   "/europe.js": 14 * KB,
   // /europa sul modello A2 (29 ottobre 2026): europe-page.js con europe-page-model.js, europe-lead.js e
@@ -112,7 +126,31 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // (la lettura dell'importo scritto), chart-frame.js e answer-bars.js, 7,8 KB (prima la pagina caricava
   // app/wealth.js, tetto 16 KB).
   "/wealth-page.js": 8 * KB,
-  "/vocabolario.js": 10 * KB
+  "/vocabolario.js": 10 * KB,
+  // /risparmio-e-debito (14 dicembre 2026): savings-debt-page.js con savings-debt-model.js, gap-columns.js
+  // e rank-columns.js, 7,1 KB.
+  "/savings-debt-page.js": 8 * KB,
+  // /comuni (21 dicembre 2026): comuni-page.js con comuni-model.js, coin-piles.js, scale-bars.js,
+  // rank-bars.js, card-table.js e csv.js, 4,8 KB oltre il tetto condiviso; 6,3 KB con l'istogramma e il
+  // confronto fra comuni della stessa grandezza della sesta domanda, 7,3 KB con i mesi del comune scelto
+  // accanto all'Italia nella quarta (revisione del proprietario, 21 dicembre 2026).
+  // Il 22 dicembre, dopo le pagine nuove di main, la pagina intera pesa 66,0 KB.
+  // Il 22 dicembre 2026 la mediana dei comuni simili accanto a ogni voce dello scontrino: 66,4 KB in tutto.
+  // Con le guardie dei quattro snapshot delle 21 riletture (PR 152) in types.js arriva a 67,0 KB: mezzo KB in più.
+  // Con la domanda «Da dove vengono i soldi del tuo comune?» (22 dicembre 2026) la pagina pesa 68,1 KB: un KB in più.
+  "/comuni-page.js": 10 * KB,
+  // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
+  // pagina intera pesa 59,9 KB, due e mezzo più del grafo condiviso. Il 22 dicembre la ricerca del proprio
+  // comune fra le regioni, con province-regions.js, la porta a 61,5 KB; le frasi e le classifiche che non
+  // cambiano (map-steps.ts) sono uscite dal browser. Il tetto sale di un KB e mezzo. Lo stesso giorno, unite
+  // le 21 riletture delle pagine, le guardie dei quattro snapshot nuovi in types.js la portano a 62,1 KB:
+  // un decimo sopra il tetto, che sale di mezzo KB.
+  // Lo stesso giorno la lista dei suggerimenti della pagina (place-search.js) al posto del <datalist>, che su
+  // iPhone mostrava pochi nomi tagliati: 64,1 KB in tutto.
+  "/map-page.js": 6 * KB,
+  // /italiani-nel-mondo (22 dicembre 2026): abroad-page.js con abroad-model.js, world-relief.js, relief-canvas.js
+  // e population-relief.js, lo stesso disegno di /mappa-italia.
+  "/abroad-page.js": 8 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 

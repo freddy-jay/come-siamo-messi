@@ -18,6 +18,9 @@ import type {
 import { countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberFormatter } from "./format.ts";
 import { dataLabel, t } from "./i18n.ts";
 import { pageSize } from "./state.ts";
+import { fetchSnapshot } from "../fetch-snapshot.ts";
+import { scrollToHash } from "../page-module.ts";
+import { SNAPSHOTS } from "../snapshots.ts";
 
 function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount[]): void {
   select.insertAdjacentHTML(
@@ -379,7 +382,7 @@ const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly Catal
 
 // I comandi del catalogo: ricerca e filtri, «Mostra altre», temi, famiglie e pubblicazioni, la
 // finestra di dettaglio, il tasto «/». Stanno qui e non in app.ts perché questo modulo lo carica solo /catalogo
-// (import() dinamico, precaricato da page-start.ts). loadFullCatalog arriva da app.ts, che ha fetchJson.
+// (import() dinamico, precaricato da page-start.ts). loadFullCatalog è qui sotto, in startPage.
 export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) => Promise<CatalogSnapshot>): void {
   const { elements, state } = ctx;
   const grid = must(elements.grid, "#dataset-grid");
@@ -493,7 +496,7 @@ export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) 
 }
 
 // Quello che il catalogo chiede quando si apre: l'indice delle famiglie e l'atlante (start), e il catalogo
-// completo delle pubblicazioni quando il lettore lo vuole (full). Arrivano da app.ts, che ha fetchJson.
+// completo delle pubblicazioni quando il lettore lo vuole (full). Li passa startPage, qui sotto.
 export interface CatalogLoaders {
   readonly start: () => Promise<readonly [CatalogIndexSnapshot, AtlasSnapshot]>;
   readonly full: (ctx: AppContext) => Promise<CatalogSnapshot>;
@@ -521,6 +524,10 @@ export function mountCatalog(ctx: AppContext, loaders: CatalogLoaders): void {
         renderCatalog(ctx, { resetVisible: true });
         renderAtlas(ctx);
         bindCatalog(ctx, loaders.full);
+        // Arrivati con #catalogo o #atlante, la pagina era già scesa all'ancora prima che le schede
+        // arrivassero e la spingessero più giù: ci si torna, ora che il contenuto sopra è al suo posto.
+        const anchor = window.location.hash === "#atlante" ? atlas : window.location.hash === "#catalogo" ? outer : null;
+        if (anchor?.open) anchor.scrollIntoView({ block: "start" });
       },
       () => {
         // Si può riprovare richiudendo e riaprendo il dettaglio: la richiesta riparte.
@@ -534,19 +541,61 @@ export function mountCatalog(ctx: AppContext, loaders: CatalogLoaders): void {
   outer.addEventListener("toggle", () => {
     if (outer.open) load();
   });
+  // Una riga di «Pagina per pagina» (#fonte-<pagina>, dalla tabella pagine × fonti in cima) si apre
+  // quando la si raggiunge: chi tocca «Pensioni» vede subito i dataset e il file della pagina.
   const openFor = (hash: string): void => {
     if (hash === "#atlante") {
       outer.open = true;
       atlas.open = true;
     } else if (hash === "#catalogo") outer.open = true;
+    else if (hash.startsWith("#fonte-")) {
+      const row = document.getElementById(hash.slice(1));
+      if (row instanceof HTMLDetailsElement && row.classList.contains("sources-page")) row.open = true;
+    }
   };
   openFor(window.location.hash);
   window.addEventListener("hashchange", () => {
     openFor(window.location.hash);
   });
   document.addEventListener("click", event => {
-    const link = event.target instanceof Element ? event.target.closest('a[href$="#atlante"], a[href$="#catalogo"]') : null;
+    const link = event.target instanceof Element ? event.target.closest('a[href$="#atlante"], a[href$="#catalogo"], a[href^="#fonte-"]') : null;
     if (link) openFor(new URL(link.getAttribute("href") ?? "", window.location.href).hash);
   });
   if (outer.open) load();
+}
+
+// Il catalogo completo (catalog.json, 6,4 MB, 330 KB compresso) serve solo a chi apre le
+// pubblicazioni: la vista «Pubblicazioni» e la finestra di una famiglia. La richiesta è una sola
+// anche se il lettore tocca due volte; se fallisce si può riprovare, e la pagina lo dice invece
+// di restare in attesa.
+function loadFullCatalog(ctx: AppContext): Promise<CatalogSnapshot> {
+  const { state } = ctx;
+  if (state.catalog !== null) return Promise.resolve(state.catalog);
+  if (state.catalogRequest !== null) return state.catalogRequest;
+  const request = fetchSnapshot(SNAPSHOTS.catalog).then(
+    catalog => {
+      state.catalog = catalog;
+      state.catalogRequest = null;
+      return catalog;
+    },
+    (error: unknown) => {
+      state.catalogRequest = null;
+      throw error;
+    }
+  );
+  state.catalogRequest = request;
+  return request;
+}
+
+// /catalogo, «Da dove vengono i numeri?» (src/site/pages.ts): la risposta, le tre domande e la mappa delle
+// fonti sono HTML statico (scripts/build-sources.ts), e all'avvio non si chiede nessuno snapshot. Il
+// catalogo BDAP sta chiuso in fondo: catalog-families.json (il catalogo senza le 3.659 pubblicazioni, 18 KB
+// compressi) e l'atlante arrivano quando il lettore lo apre, o quando arriva con #catalogo o #atlante.
+export function startPage(ctx: AppContext): void {
+  mountCatalog(ctx, {
+    // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta (SNAPSHOTS.atlas).
+    start: () => Promise.all([fetchSnapshot(SNAPSHOTS.catalogFamilies), fetchSnapshot(SNAPSHOTS.atlas)]),
+    full: loadFullCatalog
+  });
+  scrollToHash();
 }

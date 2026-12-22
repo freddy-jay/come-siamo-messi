@@ -1,21 +1,25 @@
-// /crescita sul modello A2 (CLAUDE.md, «Il modello A2»): «Cresciamo quanto gli altri?» risposto con
-// la crescita del PIL reale dell'Italia e dell'UE-27 nello stesso periodo, poi quattro domande che si
-// seguono (consegna in docs/design/developer-handoff, «Crescita»). Frasi, cifre, larghezze e classi
-// delle barre escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il browser
+// /crescita sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»:
+// «Cresciamo quanto gli altri?» risposto con la crescita del PIL reale dell'Italia e dell'UE nello stesso
+// periodo (due barre), i 27 paesi in ordine, il ritorno al livello del 2008 e una riga per periodo di
+// governo. Le due domande per abitante e per ora lavorata stanno in src/site/growth-rates-model.ts. Frasi,
+// cifre, larghezze e classi escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il browser
 // all'arrivo dei dati (src/site/growth-page.ts) e test/leads.test.ts controlla che dicano quello che
-// dice lo snapshot. Foglia senza DOM.
+// dice lo snapshot. Le due linee nel tempo le disegna scripts/build-italy.ts. Foglia senza DOM.
 //
 // Una fonte sola, come-va.json: il PIL trimestrale in volume di Eurostat (namq_10_gdp, CLV_I15, SCA:
 // indice 2015 = 100, corretto per la stagione e i giorni lavorativi) per i 27 paesi e l'UE-27, e la
-// cronologia dei governi della Presidenza del Consiglio. Ogni variazione, ogni indice riportato a 100
-// e ogni attribuzione di un periodo a un governo sono calcoli del portale, e la pagina lo dice.
+// cronologia dei governi della Presidenza del Consiglio. Ogni variazione, ogni confronto con il livello
+// del 2008 e ogni attribuzione di un periodo a un governo sono calcoli del portale, e la pagina lo dice.
 
-import { barWidths, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
-import { comeVaWords, date, DAY, quarterName, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
+import { countryName as regionName } from "./country-name.ts";
+import type { CardTable } from "./card-table.ts";
+import { roundedLimit, widthStyle } from "./answer-bars.ts";
+import { comeVaWords, date, DAY, quarterMonths, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import { assertNever } from "./errors.ts";
 import type { CsvFile } from "./csv.ts";
-import { MINUS } from "./text.ts";
+import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
+import { scaleBarWidth } from "./scale-bars.ts";
 
 // L'aggregato europeo del confronto: i 27 Stati di oggi, anche negli anni in cui l'Unione ne contava
 // meno. EA21, l'area euro, resta fuori dalla pagina.
@@ -25,10 +29,6 @@ export const ITALY = "IT";
 // Il livello di confronto della seconda domanda, scelto dalla consegna («Recupero rispetto al T1
 // 2008»): l'ultimo trimestre prima del calo del 2008. È una scelta della pagina, non un dato.
 export const RECOVERY_BASE = "2008-Q1";
-
-// Quanti paesi mostra la prima vista della classifica (la consegna: «8 paesi su 27»); gli altri sono
-// nell'elenco completo che si apre, e la tabella dei dettagli li ha tutti.
-export const SHOWN_COUNTRIES = 8;
 
 // I paesi sono le sigle di due lettere; EU27_2020 ed EA21 sono aggregati.
 const isCountry = (geo: string): boolean => /^[A-Z]{2}$/.test(geo);
@@ -81,7 +81,7 @@ export function pairGrowth(snapshot: ComeVaSnapshot): PairGrowth | null {
   return italy === null || eu === null ? null : { range, italy, eu };
 }
 
-// --- Domanda 2: il ritorno al livello del T1 2008 ------------------------------------------------
+// --- Domanda 4: il ritorno al livello del T1 2008 ------------------------------------------------
 // L'indice riportato a 100 sul trimestre base: calcolo del portale, che non cambia le variazioni.
 export function rebased(values: readonly (number | null)[], base: number): readonly (number | null)[] {
   const start = values[base];
@@ -125,6 +125,38 @@ export function recoveryFigures(snapshot: ComeVaSnapshot): RecoveryFigures | nul
   return { base, last, italyNow, italy: recovery(italy, base), eu: recovery(seriesOf(snapshot, EU), base) };
 }
 
+// I trimestri di fila in cui si produce meno che nel trimestre di confronto (below) e quelli in cui no.
+// values è quanto si produce in più o in meno di allora, in % (recoverySeries): un trimestre senza
+// dato non è «sotto».
+export interface RecoveryRun {
+  readonly below: boolean;
+  readonly quarters: number;
+}
+
+export function recoveryRuns(values: readonly (number | null)[]): readonly RecoveryRun[] {
+  const runs: RecoveryRun[] = [];
+  for (const value of values) {
+    const below = value !== null && value < 0;
+    const last = runs.at(-1);
+    if (last?.below === below) runs[runs.length - 1] = { below, quarters: last.quarters + 1 };
+    else runs.push({ below, quarters: 1 });
+  }
+  return runs;
+}
+
+// I tratti «sotto» che cominciano dopo il trimestre del ritorno (back, −1 se non c'è): dove cominciano e
+// quanti trimestri durano, contando dal trimestre di confronto. Nei dettagli la pagina li dice a parole.
+function laterBelow(values: readonly (number | null)[], back: number): readonly { readonly start: number; readonly quarters: number }[] {
+  if (back < 0) return [];
+  const later: { readonly start: number; readonly quarters: number }[] = [];
+  let start = 0;
+  for (const run of recoveryRuns(values)) {
+    if (run.below && start > back) later.push({ start, quarters: run.quarters });
+    start += run.quarters;
+  }
+  return later;
+}
+
 // --- Domanda 3: i 27 paesi -------------------------------------------------------------------------
 export interface CountryGrowth {
   readonly geo: string;
@@ -154,18 +186,7 @@ export function countryRanking(snapshot: ComeVaSnapshot): CountryRanking | null 
   return { range, rows, italyRank };
 }
 
-// La prima vista: gli otto paesi con la crescita più bassa, dal più basso; se l'Italia non è fra loro,
-// i sette più bassi e l'Italia, perché la domanda è sull'Italia.
-export function shownCountries(ranking: CountryRanking): { readonly rows: readonly CountryGrowth[]; readonly bottom: boolean } {
-  const ascending = [...ranking.rows].reverse();
-  const lowest = ascending.slice(0, SHOWN_COUNTRIES);
-  if (lowest.some(row => row.geo === ITALY)) return { rows: lowest, bottom: true };
-  const italy = ascending.find(row => row.geo === ITALY);
-  const rows = [...ascending.slice(0, SHOWN_COUNTRIES - 1), ...(italy ? [italy] : [])];
-  return { rows, bottom: false };
-}
-
-// --- Domanda 4: i periodi dei governi --------------------------------------------------------------
+// --- Domanda 6: i periodi dei governi --------------------------------------------------------------
 export interface GovernmentChange {
   readonly government: Government;
   // I trimestri confrontati: l'ultimo concluso prima dell'insediamento e l'ultimo concluso prima della
@@ -219,26 +240,11 @@ export function governmentChanges(snapshot: ComeVaSnapshot): readonly Government
 }
 
 // --- Le parole ------------------------------------------------------------------------------------
-function language(locale: string): "it" | "en" {
-  return locale.startsWith("it") ? "it" : "en";
-}
-
-// La posizione in classifica: «27ª» (l'Italia), «27th».
-export function ordinal(locale: string, rank: number): string {
-  if (language(locale) === "it") return `${String(rank)}ª`;
-  const tens = rank % 100;
-  const suffix = tens >= 11 && tens <= 13 ? "th" : rank % 10 === 1 ? "st" : rank % 10 === 2 ? "nd" : rank % 10 === 3 ? "rd" : "th";
-  return `${String(rank)}${suffix}`;
-}
-
 // Il nome di un paese nella lingua della pagina (EL è la Grecia per Eurostat, GR per lo standard).
+// L'aggregato europeo nelle schede è «UE»; «UE-27» resta nelle tabelle dei dettagli.
 export function countryName(t: Translate, locale: string, geo: string): string {
   if (geo === EU) return t`UE-27`;
-  return new Intl.DisplayNames([locale], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
-}
-
-function longDate(locale: string, time: number): string {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(time));
+  return regionName(locale, geo);
 }
 
 // «è cresciuto del 14,6%», «è calato dello 0,4%», «è rimasto fermo».
@@ -261,137 +267,212 @@ function period(snapshot: ComeVaSnapshot, index: number): Period | null {
   return key === undefined ? null : quarterPeriod(key);
 }
 
-// La frase d'apertura: la crescita dei due PIL nello stesso periodo, con i trimestri per esteso.
+// Il trimestre con i suoi mesi, «aprile-giugno 2022»: «T2» e «secondo trimestre» chiedevano al lettore
+// quali mesi fossero.
+function monthsOf(t: Translate, snapshot: ComeVaSnapshot, index: number): string {
+  const found = period(snapshot, index);
+  return found === null ? "" : quarterMonths(t, found);
+}
+
+// La frase d'apertura: la crescita nello stesso periodo, in Italia e nell'UE, con gli anni dei due
+// trimestri confrontati (i trimestri, con i loro mesi, sono nei dettagli della prima scheda). Il PIL
+// reale è detto con le parole delle altre pagine: quello che il paese produce, tolti gli aumenti dei prezzi.
 export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapshot): string | null {
   const pair = pairGrowth(snapshot);
   const first = pair && period(snapshot, pair.range.start);
   const last = pair && period(snapshot, pair.range.end);
   if (pair === null || first === null || last === null) return null;
   const words = comeVaWords(t, locale);
-  const from = quarterName(t, first);
-  const to = quarterName(t, last);
   return pair.italy > 0 && pair.eu > 0
-    ? t`Tra il ${from} e il ${to} il prodotto interno lordo (PIL) reale italiano è cresciuto ${words.ofArticle(pair.italy)}${words.percent(pair.italy)}; nell’UE-27 ${words.ofArticle(pair.eu)}${words.percent(pair.eu)}.`
-    : t`Tra il ${from} e il ${to} il prodotto interno lordo (PIL) reale italiano ${grew(t, words, pair.italy)}; nell’UE-27 ${grew(t, words, pair.eu)}.`;
+    ? t`Dal ${first.year} al ${last.year} quello che l’Italia produce in un anno (il PIL) è cresciuto ${words.ofArticle(pair.italy)}${words.percent(pair.italy)}, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) ${words.ofArticle(pair.eu)}${words.percent(pair.eu)}.`
+    : t`Dal ${first.year} al ${last.year} quello che l’Italia produce in un anno (il PIL) ${grew(t, words, pair.italy)}, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) ${grew(t, words, pair.eu)}.`;
 }
 
-function recoveryTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot, figures: RecoveryFigures): Record<string, string> | null {
-  const base = period(snapshot, figures.base);
-  const last = period(snapshot, figures.last);
-  if (base === null || last === null) return null;
-  const baseLabel = words.periodLabel(base);
-  const lastLabel = words.periodLabel(last);
-  const level = (index: number): string => {
-    const found = period(snapshot, index);
-    return found === null ? "" : words.periodLabel(found);
+// La risposta della quarta domanda, a parole e in anni: la usa anche /italia-in-numeri. Il primo anno in cui
+// l'Italia è tornata a produrre più che nel trimestre di confronto, e quello dell'UE.
+export function recoveryAnswer(
+  t: Translate,
+  snapshot: ComeVaSnapshot,
+  figures: RecoveryFigures
+): { readonly label: string; readonly value: string; readonly context: string } {
+  const eu = figures.eu.kind === "recovered" ? period(snapshot, figures.eu.index) : null;
+  const context = eu === null ? "" : t`L’Unione europea ci era riuscita nel ${eu.year}.`;
+  const base = monthsOf(t, snapshot, figures.base);
+  switch (figures.italy.kind) {
+    case "recovered":
+      return {
+        label: t`L’Italia è tornata a produrre più che a inizio 2008 solo nel`,
+        value: String(period(snapshot, figures.italy.index)?.year ?? ""),
+        context
+      };
+    case "below":
+      return { label: t`Italia, rispetto a ${base}`, value: t`Non ancora tornata`, context };
+    case "neverBelow":
+      return { label: t`Italia, rispetto a ${base}`, value: t`Mai scesa sotto`, context };
+    default:
+      return assertNever(figures.italy, "ritorno dell'Italia");
+  }
+}
+
+// Da quando la crescita dell'Italia contata dal primo trimestre comune è sempre sotto quella dell'UE: il
+// trimestre dopo l'ultimo in cui non lo era. null se oggi l'Italia non è sotto.
+export function behindSince(snapshot: ComeVaSnapshot): number | null {
+  const range = commonRange(snapshot, [ITALY, EU]);
+  if (range === null) return null;
+  const italy = seriesOf(snapshot, ITALY);
+  const eu = seriesOf(snapshot, EU);
+  for (let index = range.end; index >= range.start; index -= 1) {
+    const own = change(italy, range.start, index);
+    const union = change(eu, range.start, index);
+    if (own === null || union === null || own < union) continue;
+    return index === range.end ? null : index + 1;
+  }
+  return null;
+}
+
+// La risposta a «Quando siamo rimasti indietro?»: l'anno da cui l'Italia è sempre sotto, poi il ritorno al
+// livello di inizio 2008. Senza l'uno o l'altro la scheda risponde solo con il ritorno.
+function gapAnswer(
+  t: Translate,
+  snapshot: ComeVaSnapshot,
+  figures: RecoveryFigures
+): { readonly label: string; readonly value: string; readonly context: string } {
+  const since = behindSince(snapshot);
+  const opened = since === null ? null : period(snapshot, since);
+  const start = period(snapshot, commonRange(snapshot, [ITALY, EU])?.start ?? -1);
+  const italy = figures.italy.kind === "recovered" ? period(snapshot, figures.italy.index) : null;
+  const eu = figures.eu.kind === "recovered" ? period(snapshot, figures.eu.index) : null;
+  if (opened === null || start === null || italy === null || eu === null) return recoveryAnswer(t, snapshot, figures);
+  return {
+    label: t`Contando dal ${start.year}, siamo sempre dietro all’UE dal`,
+    value: String(opened.year),
+    context: t`L’Italia è tornata a produrre più che a inizio 2008 solo nel ${italy.year}, l’UE già nel ${eu.year}.`
   };
+}
+
+function recoveryTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot, figures: RecoveryFigures): Record<string, string> {
+  const base = monthsOf(t, snapshot, figures.base);
+  const last = monthsOf(t, snapshot, figures.last);
   const gap = Math.abs(figures.italyNow);
   const now =
     figures.italyNow >= 0
-      ? t`Nel ${lastLabel} il PIL reale italiano supera quel livello ${words.ofArticle(gap)}${words.percent(gap)}.`
-      : t`Nel ${lastLabel} il PIL reale italiano è sotto quel livello ${words.ofArticle(gap)}${words.percent(gap)}.`;
-  const eu = ((): string => {
-    switch (figures.eu.kind) {
-      case "recovered":
-        return t`L’UE-27 c’era tornata nel ${level(figures.eu.index)}.`;
-      case "below":
-        return t`L’UE-27 non ci è ancora tornata.`;
-      case "neverBelow":
-        return t`L’UE-27 non è mai scesa sotto quel livello.`;
-      default:
-        return assertNever(figures.eu, "ritorno dell'UE-27");
-    }
-  })();
-  const answer = ((): { readonly label: string; readonly value: string } => {
-    switch (figures.italy.kind) {
-      case "recovered":
-        return { label: t`Il PIL reale italiano torna sopra il livello del ${baseLabel} nel`, value: level(figures.italy.index) };
-      case "below":
-        return { label: t`Il PIL reale italiano, rispetto al livello del ${baseLabel}`, value: t`Non ancora tornato` };
-      case "neverBelow":
-        return { label: t`Il PIL reale italiano, rispetto al livello del ${baseLabel}`, value: t`Mai sceso sotto` };
-      default:
-        return assertNever(figures.italy, "ritorno dell'Italia");
-    }
-  })();
+      ? t`Nel trimestre ${last} l’Italia produce ${words.thePercent(gap)} in più che nel trimestre ${base}.`
+      : t`Nel trimestre ${last} l’Italia produce ${words.thePercent(gap)} in meno che nel trimestre ${base}.`;
+  const series = recoverySeries(snapshot);
+  const again = [
+    { italian: true, values: series?.italy ?? [], found: figures.italy },
+    { italian: false, values: series?.eu ?? [], found: figures.eu }
+  ].flatMap(({ italian, values, found }) =>
+    laterBelow(values, found.kind === "recovered" ? found.index - figures.base : -1).map(run => {
+      const from = monthsOf(t, snapshot, figures.base + run.start);
+      const when = run.quarters === 1 ? t`nel trimestre ${from}` : t`per ${run.quarters} trimestri, da ${from}`;
+      return italian
+        ? t`Dopo il ritorno, l’Italia ha prodotto di nuovo meno di allora ${when}.`
+        : t`Dopo il ritorno, l’UE ha prodotto di nuovo meno di allora ${when}.`;
+    })
+  );
+  const back =
+    figures.italy.kind === "recovered" && figures.eu.kind === "recovered"
+      ? t`L’Italia ci è tornata nel trimestre ${monthsOf(t, snapshot, figures.italy.index)}, l’UE nel trimestre ${monthsOf(t, snapshot, figures.eu.index)}.`
+      : "";
+  const answer = gapAnswer(t, snapshot, figures);
+  const since = behindSince(snapshot);
+  const opened =
+    since === null
+      ? ""
+      : t`L’Italia è sempre sotto l’UE dal trimestre ${monthsOf(t, snapshot, since)}: è un calcolo del portale, contando dal primo trimestre del confronto.`;
   return {
     "growth-recovery-label": answer.label,
     "growth-recovery-value": answer.value,
-    "growth-recovery-note": `${now} ${eu}`
+    "growth-recovery-context": answer.context,
+    "growth-recovery-now": [opened, back, now, ...again].filter(text => text !== "").join(" ")
   };
+}
+
+// La crescita dell'UE-27 fra gli stessi trimestri della fila dei paesi: la linea di riferimento delle
+// colonne. null se la serie dell'UE non ha quei trimestri: la linea non si disegna.
+function rankingUnion(snapshot: ComeVaSnapshot, ranking: CountryRanking): number | null {
+  return change(seriesOf(snapshot, EU), ranking.range.start, ranking.range.end);
 }
 
 function rankingTexts(t: Translate, locale: string, words: ComeVaWords, snapshot: ComeVaSnapshot, ranking: CountryRanking): Record<string, string> | null {
+  const union = rankingUnion(snapshot, ranking);
   const first = period(snapshot, ranking.range.start);
   const last = period(snapshot, ranking.range.end);
-  const top = ranking.rows[0];
-  if (first === null || last === null || top === undefined) return null;
+  if (first === null || last === null || !ranking.rows.length) return null;
   const count = ranking.rows.length;
-  const shown = shownCountries(ranking);
-  const texts: Record<string, string> = {
-    "growth-rank-label": t`Posizione dell’Italia fra i ${count} paesi UE, dal ${words.periodLabel(first)} al ${words.periodLabel(last)}`,
-    "growth-rank-value": t`${ordinal(locale, ranking.italyRank)} su ${count}`,
-    "growth-rank-note": t`In ordine dalla crescita più alta, che non vuol dire migliore. In testa: ${countryName(t, locale, top.geo)}, ${words.percentDelta(top.value)}.`,
-    "growth-rank-shown-title": shown.bottom
-      ? t`La parte bassa della classifica: ${shown.rows.length} paesi su ${count}`
-      : t`I ${shown.rows.length - 1} paesi cresciuti meno e l’Italia, su ${count}`,
-    "growth-rank-all-summary": t`Mostra tutti i ${count} paesi`,
-    "growth-rank-shown-summary": t`Mostra solo ${shown.rows.length} paesi`,
-    "growth-rank-all-title": t`Tutti i ${count} paesi UE, dalla crescita più bassa alla più alta`
+  return {
+    "growth-rank-label": t`Posto dell’Italia per crescita di tutto il paese fra i ${count} paesi dell’UE, dal ${first.year} al ${last.year}`,
+    "growth-rank-value": t`${ranking.italyRank}º su ${count}`,
+    "growth-rank-eu-label": union === null ? "" : t`UE ${words.percentDelta(union)}`,
+    ...Object.fromEntries(
+      ranking.rows.flatMap((row, index) => [
+        [`growth-rank-name-${String(index + 1)}`, countryName(t, locale, row.geo)],
+        [`growth-rank-value-${String(index + 1)}`, words.percentDelta(row.value)]
+      ])
+    ),
+    "growth-rank-quarters": t`I trimestri confrontati sono ${quarterMonths(t, first)} e ${quarterMonths(t, last)}.`
   };
-  shown.rows.forEach((row, index) => {
-    texts[`growth-low-${String(index + 1)}-name`] = countryName(t, locale, row.geo);
-    texts[`growth-low-${String(index + 1)}-value`] = words.percentDelta(row.value);
-  });
-  [...ranking.rows].reverse().forEach((row, index) => {
-    texts[`growth-all-${String(index + 1)}-name`] = countryName(t, locale, row.geo);
-    texts[`growth-all-${String(index + 1)}-value`] = words.percentDelta(row.value);
-  });
-  return texts;
 }
 
-function governmentTexts(t: Translate, locale: string, words: ComeVaWords, snapshot: ComeVaSnapshot): Record<string, string> | null {
+// Gli anni in cui un governo è stato in carica, dalle sue date: i trimestri confrontati sono nei dettagli.
+function governmentYears(item: GovernmentChange): string {
+  if (item.to <= item.from) return "";
+  const from = new Date(date(item.government.start)).getUTCFullYear();
+  // Per il governo in carica until è il primo giorno dopo l'ultimo trimestre: l'anno è quello del giorno prima.
+  const to = new Date(item.partial ? item.until - 1 : item.until).getUTCFullYear();
+  return from === to ? String(from) : `${String(from)}-${String(to)}`;
+}
+
+// Le righe della sesta domanda: una per periodo di governo, in ordine di tempo, con il nome, gli anni e le due
+// crescite. Il quadratino davanti al nome dice se l'Italia è cresciuta meno dell'UE (lower), no (other: di
+// più o uguale) o se manca un dato (missing: non è né l'uno né l'altro). Una fila di dodici quadratini con
+// tre nomi, fino al 22 dicembre 2026, lasciava ai lettori le domande «quali governi?» e «di quanto?».
+type GovernmentState = "lower" | "other" | "missing";
+
+function governmentState(item: GovernmentChange): GovernmentState {
+  if (item.italy === null || item.eu === null) return "missing";
+  return item.italy < item.eu ? "lower" : "other";
+}
+
+function governmentTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot): Record<string, string> | null {
   const changes = governmentChanges(snapshot);
-  const measured = changes.filter(item => item.italy !== null && item.eu !== null);
+  const measured = changes.filter(item => governmentState(item) !== "missing");
   if (!measured.length) return null;
-  const lower = measured.filter(item => item.italy !== null && item.eu !== null && item.italy < item.eu);
-  const others = measured.filter(item => !lower.includes(item)).map(item => item.government.name);
-  const limit = symmetricLimit(measured.flatMap(item => [item.italy ?? 0, item.eu ?? 0]));
-  const texts: Record<string, string> = {
-    "growth-gov-label": t`Periodi in cui la variazione del PIL italiano è stata più bassa di quella dell’UE-27`,
+  const lower = measured.filter(item => governmentState(item) === "lower");
+  const others = measured.filter(item => governmentState(item) === "other").map(item => item.government.name);
+  const years = (item: GovernmentChange): string => {
+    const found = governmentYears(item);
+    return found && item.partial ? t`${found}, in carica` : found;
+  };
+  const figure = (value: number | null): string => (value === null ? t`n.d.` : words.percentDelta(value));
+  return {
+    "growth-gov-label": t`Periodi di governo in cui l’Italia è cresciuta meno dell’UE`,
     "growth-gov-value": t`${lower.length} su ${measured.length}`,
     "growth-gov-note":
       others.length === 0
-        ? t`In tutti i periodi la variazione italiana è stata più bassa.`
+        ? t`In tutti i periodi l’Italia è cresciuta meno.`
         : others.length === 1
           ? t`L’eccezione è il periodo del governo ${others.join(", ")}.`
           : t`Le eccezioni sono i periodi dei governi ${others.join(", ")}.`,
-    "growth-gov-scale-low": `${MINUS}${words.tick.format(limit)}`,
-    "growth-gov-scale-high": `+${words.tick.format(limit)}`
+    ...Object.fromEntries(
+      changes.flatMap((item, index) => {
+        const name = `growth-gov-${String(index + 1)}`;
+        return [
+          [`${name}-name`, item.government.name],
+          [`${name}-years`, years(item)],
+          [`${name}-italy`, figure(item.italy)],
+          [`${name}-eu`, figure(item.eu)]
+        ];
+      })
+    )
   };
-  changes.forEach((item, index) => {
-    const key = `growth-gov-${String(index + 1)}`;
-    const start = longDate(locale, date(item.government.start));
-    const from = period(snapshot, item.from);
-    const to = period(snapshot, item.to);
-    texts[`${key}-name`] = item.government.name;
-    texts[`${key}-dates`] = item.partial
-      ? t`${start} → in carica · ${months(t, item.months)} fino al ${longDate(locale, item.until - DAY)}`
-      : t`${start} → ${longDate(locale, item.until)} · ${months(t, item.months)}`;
-    texts[`${key}-quarters`] =
-      from === null || to === null || item.to <= item.from
-        ? t`Periodo troppo breve per un confronto fra trimestri.`
-        : item.partial
-          ? t`Confronto fra il ${words.periodLabel(from)} e il ${words.periodLabel(to)} · periodo parziale`
-          : t`Confronto fra il ${words.periodLabel(from)} e il ${words.periodLabel(to)}`;
-    texts[`${key}-italy`] = item.italy === null ? "" : words.percentDelta(item.italy);
-    texts[`${key}-eu`] = item.eu === null ? "" : words.percentDelta(item.eu);
-    texts[`${key}-gap`] =
-      item.italy === null || item.eu === null
-        ? t`Il confronto non è disponibile: manca una variazione per questo periodo.`
-        : t`Italia meno UE-27: ${points(t, words, item.italy - item.eu)}`;
-  });
-  return texts;
+}
+
+// La scala delle due barre della prima domanda: da zero alla cifra tonda che contiene la crescita più
+// alta. Un calo non entra nella scala: la sua barra non si disegna.
+function pairLimit(pair: PairGrowth): number {
+  return roundedLimit([pair.italy, pair.eu].filter(value => value > 0));
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e
@@ -406,136 +487,83 @@ export function growthTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
   const first = period(snapshot, pair.range.start);
   const last = period(snapshot, pair.range.end);
   if (first === null || last === null) return null;
-  const recoveryPart = recoveryTexts(t, words, snapshot, figures);
   const rankingPart = rankingTexts(t, locale, words, snapshot, ranking);
-  const governmentPart = governmentTexts(t, locale, words, snapshot);
-  if (recoveryPart === null || rankingPart === null || governmentPart === null) return null;
+  const governmentPart = governmentTexts(t, words, snapshot);
+  if (rankingPart === null || governmentPart === null) return null;
   return {
     "growth-lead": lead,
-    "growth-pair-label": t`Italia, dal ${words.periodLabel(first)} al ${words.periodLabel(last)}`,
-    "growth-pair-value": words.percentDelta(pair.italy),
-    "growth-pair-note": t`crescita totale del PIL reale nel periodo: calcolo del portale`,
+    "growth-phone-value": words.percentDelta(pair.italy),
+    "growth-phone-context": t`Così è cambiato quanto produce l’Italia dal ${first.year} al ${last.year}, tolti gli aumenti dei prezzi.`,
+    "growth-pair-axis": t`Crescita fra ${quarterMonths(t, first)} e ${quarterMonths(t, last)}, tolti gli aumenti dei prezzi`,
     "growth-pair-1-value": words.percentDelta(pair.italy),
     "growth-pair-2-value": words.percentDelta(pair.eu),
-    ...comparisonScales(words, "growth-pair", [pair.italy, pair.eu]),
-    ...comparisonScales(
-      words,
-      "growth-low",
-      shownCountries(ranking).rows.map(row => row.value)
-    ),
-    ...comparisonScales(
-      words,
-      "growth-all",
-      ranking.rows.map(row => row.value)
-    ),
-    ...recoveryPart,
+    "growth-pair-scale-mid": words.tick.format(pairLimit(pair) / 2),
+    "growth-pair-scale-high": `${words.tick.format(pairLimit(pair))}%`,
+    "growth-pair-missing":
+      pair.italy < 0 || pair.eu < 0 ? t`Un calo non si può disegnare come una barra che parte da zero: la sua barra non c’è, e la cifra resta scritta.` : "",
+    "growth-pair-quarters": t`I trimestri confrontati sono ${quarterMonths(t, first)} e ${quarterMonths(t, last)}.`,
+    ...recoveryTexts(t, words, snapshot, figures),
     ...rankingPart,
     ...governmentPart
   };
 }
 
-// Ogni confronto dichiara la sua scala. Con un calo, lo zero è al centro e le barre negative
-// vanno a sinistra; con soli aumenti, la scala parte da zero e usa tutta la larghezza.
-function comparisonDomain(values: readonly number[]): { readonly low: number; readonly high: number } {
-  if (values.some(value => value < 0)) {
-    const limit = symmetricLimit(values);
-    return { low: -limit, high: limit };
-  }
-  return { low: 0, high: roundedLimit(values) };
+// Le cifre che servono solo al titolo di ricerca (search-heads.ts): l'anno da cui parte il confronto.
+export function growthHeadFigures(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
+  const pair = pairGrowth(snapshot);
+  const first = pair && period(snapshot, pair.range.start);
+  return first === null ? null : { "growth-pair-since": `${first.year}` };
 }
 
-function comparisonScales(words: ComeVaWords, prefix: string, values: readonly number[]): Record<string, string> {
-  const domain = comparisonDomain(values);
-  return {
-    [`${prefix}-scale-low`]: domain.low < 0 ? `${MINUS}${words.tick.format(-domain.low)}%` : "0",
-    [`${prefix}-scale-high`]: `${words.tick.format(domain.high)}%`
-  };
-}
-
-function comparisonWidths(prefix: string, values: readonly number[]): Record<string, string> {
-  const domain = comparisonDomain(values);
-  const span = domain.high - domain.low;
-  const at = (value: number): number => barWidths([value - domain.low], span)[0] ?? 0;
-  const zero = at(0);
-  const widths: Record<string, string> = {};
-  values.forEach((value, index) => {
-    const key = `${prefix}-${String(index + 1)}`;
-    const point = at(value);
-    widths[key] = widthStyle(Math.round(Math.abs(point - zero) * 10) / 10);
-    widths[`${key}-offset`] = widthStyle(Math.min(point, zero));
-  });
-  return widths;
-}
-
-function comparisonClass(values: readonly number[]): string {
-  return `bar-row-track waterfall-track${comparisonDomain(values).low < 0 ? " signed-comparison-track" : ""}`;
-}
-
-// Le larghezze di tutte le barre della pagina, per nome di data-lead-width (vedi growthTexts).
+// Le larghezze della pagina, per nome di data-lead-width: le due barre della prima domanda (la crescita
+// dell'Italia e quella dell'UE sulla stessa scala da zero; zero per un calo, che non si disegna) e la
+// classifica dei paesi.
 export function growthWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const pair = pairGrowth(snapshot);
   const ranking = countryRanking(snapshot);
   if (pair === null || ranking === null) return null;
-  const widths: Record<string, string> = {
-    ...comparisonWidths("growth-pair", [pair.italy, pair.eu]),
-    ...comparisonWidths(
-      "growth-low",
-      shownCountries(ranking).rows.map(row => row.value)
-    ),
-    ...comparisonWidths(
-      "growth-all",
-      [...ranking.rows].reverse().map(row => row.value)
-    )
+  const limit = pairLimit(pair);
+  return {
+    ...rankingWidths(snapshot, ranking),
+    "growth-pair-1-fill": scaleBarWidth(pair.italy, limit) ?? widthStyle(0),
+    "growth-pair-2-fill": scaleBarWidth(pair.eu, limit) ?? widthStyle(0)
   };
-  const changes = governmentChanges(snapshot);
-  const limit = symmetricLimit(changes.flatMap(item => [item.italy ?? 0, item.eu ?? 0]));
-  changes.forEach((item, index) => {
-    const key = `growth-gov-${String(index + 1)}`;
-    for (const [part, value] of [
-      ["italy", item.italy],
-      ["eu", item.eu]
-    ] as const) {
-      const half = halfWidths(value, limit);
-      widths[`${key}-${part}-negative`] = widthStyle(half.negative);
-      widths[`${key}-${part}-positive`] = widthStyle(half.positive);
-    }
-  });
-  return widths;
 }
 
-// Le classi delle barre dei paesi, per nome di data-lead-class: l'Italia in primario (la risposta), gli
-// altri paesi in grigio. La posizione dell'Italia dipende dai dati, quindi la classe la scrive lo
-// script come le larghezze.
+// Le barre della classifica dei paesi e la linea dell'UE, tutte sulla stessa scala; un paese sotto lo
+// zero ha la sua barra a sinistra della linea dello zero. Senza la crescita dell'UE fra gli stessi
+// trimestri la linea tratteggiata sta sullo zero e la sua scritta è vuota.
+function rankingWidths(snapshot: ComeVaSnapshot, ranking: CountryRanking): Readonly<Record<string, string>> {
+  const bars = rankBars(
+    ranking.rows.map(row => row.value),
+    rankingUnion(snapshot, ranking)
+  );
+  return bars === null ? {} : { [`growth-rank-ref`]: widthStyle(bars.zero), ...rankBarWidths("growth-rank", bars) };
+}
+
+// Le classi che dipendono dai dati, per nome di data-lead-class: le due barre della prima domanda (una
+// crescita sotto zero non ha barra), la riga dell'Italia nella classifica dei paesi, e per ogni governo
+// il colore del suo quadratino.
 export function growthClasses(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const ranking = countryRanking(snapshot);
   const pair = pairGrowth(snapshot);
   if (ranking === null || pair === null) return null;
-  const role = (row: CountryGrowth): string => `bar-row-bar ${row.geo === ITALY ? "is-answer" : "is-context"}`;
   const classes: Record<string, string> = {
-    "growth-pair-track": comparisonClass([pair.italy, pair.eu]),
-    "growth-low-track": comparisonClass(shownCountries(ranking).rows.map(row => row.value)),
-    "growth-all-track": comparisonClass(ranking.rows.map(row => row.value))
+    "growth-pair-1-block": pair.italy < 0 ? "scale-bar is-missing-row" : "scale-bar is-answer",
+    "growth-pair-2-block": pair.eu < 0 ? "scale-bar is-missing-row" : "scale-bar"
   };
-  shownCountries(ranking).rows.forEach((row, index) => {
-    classes[`growth-low-${String(index + 1)}`] = role(row);
-  });
-  [...ranking.rows].reverse().forEach((row, index) => {
-    classes[`growth-all-${String(index + 1)}`] = role(row);
+  ranking.rows.forEach((row, index) => {
+    classes[`growth-rank-row-${String(index + 1)}`] = rankBarClass(row.value, row.geo === ITALY);
   });
   governmentChanges(snapshot).forEach((item, index) => {
-    for (const country of ["italy", "eu"] as const) {
-      classes[`growth-gov-${index + 1}-${country}-row`] = `gap-row${item[country] === null ? " is-missing-row" : ""}`;
-    }
+    const state = governmentState(item);
+    classes[`growth-gov-${String(index + 1)}-row`] = `period-row${state === "lower" ? " is-answer" : state === "missing" ? " is-missing" : ""}`;
   });
   return classes;
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
-export interface GrowthTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type GrowthTable = CardTable;
 
 export interface GrowthTables {
   readonly recovery: GrowthTable;
@@ -543,31 +571,30 @@ export interface GrowthTables {
   readonly governments: GrowthTable;
 }
 
-// Le tre tabelle, con gli stessi numeri dei grafici: tutti i trimestri dell'indice T1 2008 = 100 (dal
-// più recente), tutti i 27 paesi in classifica, tutti i periodi dei governi in ordine di tempo.
+// Le tre tabelle, con gli stessi numeri dei disegni: dal trimestre di confronto in poi quanto si produce
+// in più o in meno di allora (dal più recente), tutti i 27 paesi in classifica, tutti i periodi dei
+// governi in ordine di tempo. Qui restano «UE-27», i punti del divario e la durata in mesi.
 export function growthTables(t: Translate, locale: string, snapshot: ComeVaSnapshot): GrowthTables | null {
   const words = comeVaWords(t, locale);
-  const figures = recoveryFigures(snapshot);
+  const series = recoverySeries(snapshot);
   const ranking = countryRanking(snapshot);
-  const base = figures && period(snapshot, figures.base);
-  if (figures === null || ranking === null || base === null) return null;
-  const italy = rebased(seriesOf(snapshot, ITALY), figures.base);
-  const eu = rebased(seriesOf(snapshot, EU), figures.base);
-  const index = (value: number | null | undefined): string => (value == null ? t`n.d.` : words.one.format(value));
-  const quarters = snapshot.gdp.quarters.map((key, position) => ({ key, position })).reverse();
+  const base = series && period(snapshot, series.base);
+  if (series === null || ranking === null || base === null) return null;
+  const versus = (value: number | null | undefined): string => (value == null ? t`n.d.` : words.percentDelta(value));
+  const quarters = series.quarters.map((key, position) => ({ key, position })).reverse();
   const first = period(snapshot, ranking.range.start);
   const last = period(snapshot, ranking.range.end);
   return {
     recovery: {
-      caption: t`PIL reale, indice ${words.periodLabel(base)} = 100: calcolo del portale sull’indice Eurostat. Dal trimestre più recente.`,
+      caption: t`PIL reale rispetto al trimestre ${quarterMonths(t, base)}, in %: calcolo del portale sull’indice Eurostat. Dal trimestre più recente.`,
       head: [t`Trimestre`, t`Italia`, t`UE-27`],
-      rows: quarters.map(({ key, position }) => [words.periodLabel(quarterPeriod(key)), index(italy[position]), index(eu[position])])
+      rows: quarters.map(({ key, position }) => [quarterMonths(t, quarterPeriod(key)), versus(series.italy[position]), versus(series.eu[position])])
     },
     countries: {
       caption:
         first === null || last === null
           ? t`Variazione del PIL reale, %: calcolo del portale.`
-          : t`Variazione del PIL reale dal ${words.periodLabel(first)} al ${words.periodLabel(last)}, %: calcolo del portale. Dalla più alta.`,
+          : t`Variazione del PIL reale fra ${quarterMonths(t, first)} e ${quarterMonths(t, last)}, %: calcolo del portale. Dalla più alta.`,
       head: [t`Paese`, t`Posizione`, t`Variazione`],
       rows: ranking.rows.map((row, position) => [countryName(t, locale, row.geo), String(position + 1), words.percentDelta(row.value)])
     },
@@ -579,7 +606,7 @@ export function growthTables(t: Translate, locale: string, snapshot: ComeVaSnaps
         const to = period(snapshot, item.to);
         return [
           item.partial ? t`${item.government.name} (in carica)` : item.government.name,
-          from === null || to === null || item.to <= item.from ? t`n.d.` : `${words.periodLabel(from)} → ${words.periodLabel(to)}`,
+          from === null || to === null || item.to <= item.from ? t`n.d.` : `${quarterMonths(t, from)} → ${quarterMonths(t, to)}`,
           months(t, item.months),
           item.italy === null ? t`n.d.` : words.percentDelta(item.italy),
           item.eu === null ? t`n.d.` : words.percentDelta(item.eu),
@@ -590,8 +617,10 @@ export function growthTables(t: Translate, locale: string, snapshot: ComeVaSnaps
   };
 }
 
-// La serie del grafico della seconda domanda: tutti i trimestri, Italia e UE-27 riportate a 100 sul T1
-// 2008, e il trimestre del ritorno dell'Italia (−1 se non c'è).
+// La serie della quarta domanda (tabella e CSV): dal trimestre di confronto (T1 2008) in poi, quanto
+// producono Italia e UE-27 in più o in meno di allora, in % (lo zero è il livello di quel trimestre), e
+// il trimestre del ritorno dell'Italia (−1 se non c'è). base è la posizione del trimestre di confronto
+// in gdp.quarters: quarters[0] è quel trimestre, e back è una posizione in quarters.
 export interface RecoverySeries {
   readonly quarters: readonly string[];
   readonly italy: readonly (number | null)[];
@@ -603,17 +632,21 @@ export interface RecoverySeries {
 export function recoverySeries(snapshot: ComeVaSnapshot): RecoverySeries | null {
   const figures = recoveryFigures(snapshot);
   if (figures === null) return null;
+  const versus = (geo: string): readonly (number | null)[] =>
+    rebased(seriesOf(snapshot, geo), figures.base)
+      .slice(figures.base)
+      .map(value => (value === null ? null : value - 100));
   return {
-    quarters: snapshot.gdp.quarters,
-    italy: rebased(seriesOf(snapshot, ITALY), figures.base),
-    eu: rebased(seriesOf(snapshot, EU), figures.base),
+    quarters: snapshot.gdp.quarters.slice(figures.base),
+    italy: versus(ITALY),
+    eu: versus(EU),
     base: figures.base,
-    back: figures.italy.kind === "recovered" ? figures.italy.index : -1
+    back: figures.italy.kind === "recovered" ? figures.italy.index - figures.base : -1
   };
 }
 
 // Gli stessi elenchi completi delle tabelle: cifre non arrotondate, trimestri ISO e unità nelle colonne.
-// Un valore mancante resta una cella vuota, mai zero. Non si esporta la selezione di otto paesi.
+// Un valore mancante resta una cella vuota, mai zero.
 export interface GrowthCsvFiles {
   readonly recovery: CsvFile;
   readonly countries: CsvFile;
@@ -630,8 +663,8 @@ export function growthCsvFiles(t: Translate, locale: string, snapshot: ComeVaSna
   return {
     recovery: {
       filename: "crescita-recupero-2008.csv",
-      head: [t`Trimestre`, t`Italia, indice T1 2008 = 100`, t`UE-27, indice T1 2008 = 100`],
-      rows: snapshot.gdp.quarters.map((quarter, index) => [quarter, recovery.italy[index] ?? null, recovery.eu[index] ?? null]).reverse()
+      head: [t`Trimestre`, t`Italia, % rispetto al T1 2008`, t`UE-27, % rispetto al T1 2008`],
+      rows: recovery.quarters.map((quarter, index) => [quarter, recovery.italy[index] ?? null, recovery.eu[index] ?? null]).reverse()
     },
     countries: {
       filename: `crescita-paesi-${from}-${to}.csv`,

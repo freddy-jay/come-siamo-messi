@@ -1,67 +1,65 @@
-// Una sola visita per lingua: la risposta in grande segue l'intera sequenza della ricerca,
-// anche quando il cambio di tema ridisegna la pagina. Il riquadro piccolo da solo non basta.
+// Una sola visita per lingua: il risultato della ricerca segue l'intera sequenza (reddito, errore,
+// campo vuoto), anche quando il cambio di tema ridisegna la pagina. La scheda non ha un esempio in
+// grande: si apre con il campo, e l'invito dice che il reddito scritto resta nella pagina.
 import assert from "node:assert/strict";
 import { LANGS, check, settle, startE2E } from "./harness.ts";
 
 const run = await startE2E();
 
 for (const lang of LANGS) {
-  check(run, "TAS-31", `la risposta in grande segue reddito, errori, campo vuoto e tema (${lang})`, async ({ open }) => {
+  check(run, "TAS-31", `il risultato segue reddito, errori, campo vuoto e tema (${lang})`, async ({ open }) => {
     const page = await open("/le-mie-tasse", { lang, width: 1280, theme: "light" });
     const field = page.locator("#tax-search-amount");
     const card = page.locator("#fascia");
-    const headline = card.locator(".playground-answer");
-    const value = card.locator('[data-lead="tax-class-value"]');
-    const label = card.locator('[data-lead="tax-class-label"]');
-    const note = card.locator('[data-lead="tax-class-note"]');
+    const result = page.locator("#tax-search-result");
+    // Il gruppo di cui la cifra è la media sta sopra la cifra (gruppo C, 14 dicembre 2026).
+    const label = result.locator(".income-search-label");
+    const title = result.locator(".income-search-title");
     const normalized = (text: string): string => text.replaceAll("\u00a0", " ");
-    const expected = (amount: number): string =>
+    const money = (amount: number): string =>
       lang === "it"
         ? `${new Intl.NumberFormat("it-IT", { useGrouping: "always" }).format(amount)} €`
         : `€${new Intl.NumberFormat("en-GB", { useGrouping: "always" }).format(amount)}`;
-    assert.equal(normalized(await value.innerText()), expected(5341));
-    assert.match(await label.innerText(), lang === "it" ? /Esempio.*anno d’imposta 2024/ : /Example.*tax year 2024/);
+    const hint =
+      lang === "it"
+        ? /^Vedrai l’IRPEF media di chi ha dichiarato un reddito simile.*non viene inviato né salvato\.$/
+        : /^You will see the average IRPEF.*not sent or saved\.$/;
+    assert.equal(await card.locator(".playground-answer").count(), 0, "nessun esempio in grande");
+    assert.match(normalized(await result.innerText()), hint);
 
     await field.fill("30000");
     await field.press("Enter");
-    assert.equal(normalized(await value.innerText()), expected(5341));
+    assert.match(normalized(await label.innerText()), lang === "it" ? /tra 29\.000 e 35\.000 euro/ : /between 29,000 and 35,000 euros/);
+    assert.ok(normalized(await result.innerText()).includes(money(5341)), "la media della classe");
     await field.fill("0");
-    await page.waitForFunction(() => document.querySelector("#tax-search-result .income-search-title")?.textContent.includes("«zero»"));
-    assert.equal(normalized(await value.innerText()), expected(0), "la cifra grande deve seguire la classe zero");
-    assert.match(await label.innerText(), /«zero»/);
-    assert.match(await label.innerText(), /2024/);
-    assert.doesNotMatch(await headline.innerText(), /30[.,]000|5[.,]341/);
+    await page.waitForFunction(() => document.querySelector("#tax-search-result .income-search-label")?.textContent.includes("zero"));
+    assert.ok(normalized(await result.innerText()).includes(money(0)), "il risultato segue la classe zero");
+    assert.doesNotMatch(await result.innerText(), /5[.,]341/);
 
     await page.locator(".theme-switch-header").click();
     await settle(page);
     assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
-    assert.equal(normalized(await value.innerText()), expected(0), "il tema non ripristina l'esempio");
-    assert.match(await label.innerText(), /«zero»/);
+    assert.match(await label.innerText(), /zero/, "il tema non toglie il risultato");
 
     await field.fill("abc");
     await field.press("Enter");
     assert.equal(await field.getAttribute("aria-invalid"), "true");
-    assert.equal(await headline.isVisible(), false, "nessuna vecchia risposta accanto all'errore");
-    assert.equal(await value.textContent(), "");
-    assert.equal(await note.textContent(), "");
+    assert.equal(await title.count(), 0, "nessuna vecchia risposta accanto all'errore");
     await page.locator(".theme-switch-header").click();
     await settle(page);
-    assert.equal(await headline.isVisible(), false, "il tema non ripristina una risposta non valida");
+    assert.equal(await title.count(), 0, "il tema non ripristina una risposta non valida");
 
     await field.fill("");
     await field.press("Enter");
     assert.equal(await field.getAttribute("aria-invalid"), "false");
-    assert.equal(await headline.isVisible(), false, "svuotare non ripristina l'esempio iniziale");
-    assert.equal(await value.textContent(), "");
-    assert.match(await page.locator("#tax-search-result").innerText(), lang === "it" ? /^Scrivi un reddito/ : /^Type an annual total income/);
+    assert.equal(await title.count(), 0, "svuotare toglie il risultato");
+    assert.match(normalized(await result.innerText()), hint);
 
     await field.fill("35001");
     await field.press("Enter");
-    assert.equal(await headline.isVisible(), true);
-    assert.equal(normalized(await value.innerText()), expected(7330));
-    assert.match(await label.innerText(), /«da 35\.000 a 40\.000»/);
-    assert.match(await note.innerText(), lang === "it" ? /calcolo del portale/ : /portal calculation/);
-    assert.doesNotMatch(await headline.innerText(), /30[.,]000|5[.,]341/);
+    assert.match(normalized(await label.innerText()), lang === "it" ? /tra 35\.000 e 40\.000 euro/ : /between 35,000 and 40,000 euros/);
+    assert.ok(normalized(await result.innerText()).includes(money(7330)));
+    assert.match(await result.innerText(), lang === "it" ? /non è il calcolo della tua imposta/ : /not the calculation of your tax/);
     assert.equal(new URL(page.url()).search, "", "il reddito non entra nell'indirizzo");
   });
 }

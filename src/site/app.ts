@@ -1,53 +1,25 @@
-// Punto d'ingresso di ogni pagina del sito. Qui si mettono insieme i moduli, si disegna
-// l'intestazione condivisa, si costruisce il contesto e si carica lo snapshot che serve:
-// ogni pagina ha la sua funzione initialize*, chiamata in fondo al file.
+// Punto d'ingresso di ogni pagina del sito. Qui si disegnano l'intestazione e il piè di pagina condivisi,
+// si costruisce il contesto, si legano menu, tema e «Come pubblicato / Rivalutato a oggi», e si avvia la
+// pagina. Come parte ogni pagina non sta più qui: lo dicono src/site/page-start.ts (che cosa chiede) e
+// src/site/pages.ts (il giro di avvio, uguale per tutte), e ogni modulo di pagina fa il resto nel suo
+// startPage (src/site/page-module.ts).
 //
-// I moduli stanno in src/site/app/ e si importano staticamente: il browser scarica tutto
-// il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
-// non serve propagare il ?v= della pagina fin dentro ogni file. Fanno eccezione i moduli di una
-// pagina sola (app/home.ts, app/analyses.ts, app/catalog.ts, e quelli di
-// previsto e speso, debito, ricchezza, le mie tasse, redditi, europa, regioni, crescita, lavoro,
-// pressione fiscale, vocabolario e del viaggio di un euro): entrano con import() dalla funzione che carica la pagina, e
-// src/site/page-start.ts li fa precaricare solo lì, così le altre pagine non ne scaricano il codice.
-// Quello che il ridisegno e i comandi condivisi chiedono a quei moduli passa da ctx.playgrounds,
-// dove la pagina li registra appena arrivano (repaintPage, bindEvents).
+// I moduli condivisi stanno in src/site/app/ e si importano staticamente: il browser scarica tutto il
+// grafo in parallelo. Ogni import porta il ?v= della pagina, scritto dopo tsc da scripts/version-modules.ts:
+// Safari non rivalida i moduli che ha in memoria e userebbe codice vecchio con l'HTML nuovo. I moduli di una pagina sola entrano con import() da pages.ts,
+// e page-start.ts li fa precaricare solo lì. Quello che il ridisegno e i comandi condivisi chiedono a
+// quei moduli passa da ctx.playgrounds, dove la pagina li registra appena arrivano (repaintPage).
 
-import { type AppContext, createAppContext, playground } from "./context.ts";
-import {
-  type CatalogSnapshot,
-  type EuropeWireSnapshot,
-  type SnapshotGuard,
-  type UnitKey,
-  type UnitMode,
-  type ValueMode,
-  isAnalysesSnapshot,
-  isAtlasSnapshot,
-  isCatalogIndexSnapshot,
-  isCatalogSnapshot,
-  isComeVaSnapshot,
-  isDebtSnapshot,
-  isEuroJourneySnapshot,
-  isEuropeDebtSnapshot,
-  isEuropeWireSnapshot,
-  isExecutionSnapshot,
-  isHouseholdsSnapshot,
-  isIncomeSnapshot,
-  isInequalitySnapshot,
-  isIrpefSnapshot,
-  isInflationSnapshot,
-  isPensionsSnapshot,
-  isStateAccountSnapshot,
-  isTerritorialAccountsSnapshot,
-  isWealthSnapshot
-} from "./types.ts";
-import { SnapshotError, assertNever, must, mustBe, mustBeOneOf } from "./errors.ts";
+import { type AppContext, createAppContext } from "./context.ts";
+import type { UnitKey, UnitMode, ValueMode } from "./types.ts";
+import { must, mustBe, mustBeOneOf } from "./errors.ts";
 import { mainPage } from "./page-start.ts";
-import { echartsReady } from "./echarts.ts";
+import { PAGES, startEuropeDebt } from "./pages.ts";
 import { writeValueModeUrl } from "./app/chart-state.ts";
 import { renderInflationNote } from "./app/inflation-note.ts";
-import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
+import { t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { NAV_LINKS, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
+import { renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 
@@ -74,13 +46,6 @@ const ctx = createAppContext(document);
 // Un link con ?euro=oggi apre la pagina già rivalutata a oggi: è lo stato che Condividi porta dalle
 // schede con il commutatore «Come pubblicato / Rivalutato a oggi».
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
-// I pannelli interattivi vivono nel contesto, in ctx.playgrounds. Nascono tutti con il loro modulo,
-// che arriva con import() solo sulla pagina che li mostra: il conto dello Stato della home
-// (initializeHome), le schede di /analisi (initializeAnalysis), previsto e speso, pensioni, debito,
-// ricchezza e disuguaglianza. repaintPage e bindEvents li
-// cercano con ctx.playgrounds.get, che sulle altre pagine non trova niente. Fino a ottobre 2026 la
-// home e le analisi stavano nel grafo di app.js e ogni pagina ne scaricava il codice.
-
 // Ridisegna tutto quello che la pagina corrente ha davvero. Serve a due cose che chiedono la
 // stessa identica lista: l'interruttore «Come pubblicato / Rivalutato a oggi», che cambia i
 // numeri, e il cambio di tema, che cambia i colori. Prima la lista stava dentro il gestore del
@@ -107,63 +72,23 @@ function applyValueMode(context: AppContext, mode: ValueMode): void {
 }
 
 function repaintPage(context: AppContext): void {
-  const { elements } = context;
   renderInflationNote(context);
-  // La scheda scura della home (src/site/home-page.ts) e il pannello dei movimenti di /analisi: i loro
-  // moduli arrivano con import() solo lì (initializeHome, initializeAnalysis).
-  context.playgrounds.get("accounts")?.render();
-  if (elements.analysisDeck) {
-    context.playgrounds.get("drivers")?.render();
-    context.playgrounds.get("analysis")?.render();
-  }
-  // /pensioni (src/site/pensions-page.ts): il tema cambia i colori del grafico della quota sul PIL.
-  context.playgrounds.get("pensions")?.render();
-  // /debito-pubblico (src/site/debt-page.ts): il tema cambia i colori dei suoi quattro grafici.
-  context.playgrounds.get("debt")?.render();
-  // /previsto-e-speso (src/site/execution-page.ts): il tema cambia i colori del grafico della storia.
-  context.playgrounds.get("execution")?.render();
-  // /regioni (src/site/regioni-page.ts): il tema cambia i colori del grafico della storia.
-  context.playgrounds.get("regions")?.render();
-  // /crescita (src/site/growth-page.ts): il tema cambia i colori del grafico del ritorno al 2008.
-  context.playgrounds.get("growth")?.render();
-  // /lavoro (src/site/labour-page.ts): il tema cambia i colori dei suoi quattro grafici.
-  context.playgrounds.get("labour")?.render();
-  // /pressione-fiscale (src/site/tax-burden-page.ts): il tema cambia i colori del grafico della storia.
-  context.playgrounds.get("taxBurden")?.render();
-  // /europa (src/site/europe-page.ts): il tema cambia i colori del grafico della storia.
-  context.playgrounds.get("europe")?.render();
-  // /ricchezza (src/site/wealth-page.ts): il tema cambia i colori del grafico della mediana.
-  context.playgrounds.get("wealth")?.render();
-  // /disuguaglianza (src/site/inequality-page.ts): il tema cambia i colori dei suoi quattro grafici.
-  context.playgrounds.get("inequality")?.render();
-}
-
-// L'elemento nominato dall'ancora dell'indirizzo, o null. querySelector con l'ancora «2024» lancia (un id
-// non può iniziare con una cifra, come selettore), e l'errore finiva nel catch di initialize():
-// la home mostrava il riquadro d'errore e il catalogo «non disponibile» a dati arrivati.
-// getElementById accetta qualunque id; decodeURIComponent lancia su un % spaiato.
-function hashTarget(): HTMLElement | null {
-  try {
-    return document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-  } catch {
-    return null;
-  }
+  // Ogni pagina registra in ctx.playgrounds quello che va ridisegnato (il suo startPage): il tema cambia
+  // i colori dei grafici, «Rivalutato a oggi» i numeri. Prima qui c'era un elenco a mano di dodici pagine,
+  // e /risparmi non c'era.
+  for (const page of context.playgrounds.values()) page.render();
 }
 
 function bindEvents(context: AppContext): void {
-  // Una volta sola per pagina: si chiama a dati arrivati e, se i dati non arrivano, dal catch di
-  // initialize(), che prima lasciava menu e tema senza ascoltatori (sul telefono non si usciva
-  // dalla pagina). L'attributo sull'elemento html è lo stato, non una variabile di modulo.
+  // Una volta sola per pagina, prima dei dati: menu e tema funzionano anche mentre lo snapshot viaggia o
+  // se non arriva. L'attributo sull'elemento html è lo stato, non una variabile di modulo.
   if (document.documentElement.hasAttribute("data-events-bound")) return;
   document.documentElement.setAttribute("data-events-bound", "");
   const { elements } = context;
-  // L'interruttore del tema e il ridisegno che ne consegue si legano qui, non al caricamento del
-  // modulo: bindEvents() gira dopo che lo snapshot e' arrivato, e repaintPage() disegna con i dati
-  // in mano. Legarlo prima vorrebbe dire un ridisegno su uno stato ancora vuoto.
+  // Prima che i dati arrivino ctx.playgrounds è vuoto e repaintPage non ridisegna niente: il tema
+  // cambia lo stesso. L'errore di un ridisegno resta in console invece di interrompere gli altri
+  // ascoltatori del cambio di tema.
   bindThemeSwitch();
-  // Se i dati non sono arrivati (bindEvents dal catch di initialize) non c'è niente da ridisegnare:
-  // il tema cambia lo stesso, e l'errore del ridisegno resta in console invece di interrompere gli
-  // altri ascoltatori del cambio di tema.
   onThemeChange(() => {
     try {
       repaintPage(context);
@@ -183,11 +108,21 @@ function bindEvents(context: AppContext): void {
   // Sotto i 992px il pannello copre la pagina: mentre è aperto la pagina sotto non scorre e non
   // prende il fuoco (inert), così Tab e il lettore di schermo restano nel menu invece di perdersi
   // dietro il foglio. L'intestazione è figlia diretta di <body> e resta viva.
+  let lastScrollY = window.scrollY;
+  let menuScrollY: number | null = null;
   const lockPage = (locked: boolean): void => {
+    if (locked) menuScrollY = window.scrollY;
     document.documentElement.classList.toggle("nav-locked", locked);
     header?.classList.toggle("menu-open", locked);
     for (const node of document.body.children) {
       if (node !== header && node instanceof HTMLElement) node.inert = locked;
+    }
+    // Il browser può scorrere per portare a fuoco il pulsante anche a pagina bloccata.
+    // Alla chiusura si torna alla riga di lettura senza far ritirare la barra.
+    if (!locked && menuScrollY !== null) {
+      window.scrollTo({ top: menuScrollY, behavior: "instant" });
+      lastScrollY = window.scrollY;
+      menuScrollY = null;
     }
   };
   const closeNav = (): void => {
@@ -227,6 +162,17 @@ function bindEvents(context: AppContext): void {
     }
     if (target.closest("a")) closeNav();
   });
+  // Su schermo largo un gruppo aperto si chiude quando il fuoco ne esce (Tab oltre l'ultima pagina, o
+  // indietro oltre il pulsante): prima restava aperto sopra il grafico mentre il lettore era già oltre.
+  // Nel pannello del telefono no: lì i gruppi si piegano uno per uno e il pannello si chiude da sé.
+  elements.primaryNav?.addEventListener("focusout", event => {
+    if (must(elements.primaryNav, "#primary-nav").classList.contains("open")) return;
+    const group = event.target instanceof Element ? event.target.closest(".nav-group") : null;
+    const toggle = group?.querySelector(".nav-group-toggle");
+    if (toggle?.getAttribute("aria-expanded") !== "true") return;
+    if (event.relatedTarget instanceof Node && toggle.parentElement?.contains(event.relatedTarget)) return;
+    setNavGroup(toggle, false);
+  });
   // Il pannello esiste solo sotto i 992px: se la finestra si allarga con il menu aperto si chiude,
   // altrimenti la pagina resterebbe bloccata e i gruppi aperti finirebbero nella barra.
   window.matchMedia("(min-width: 992px)").addEventListener("change", event => {
@@ -239,7 +185,10 @@ function bindEvents(context: AppContext): void {
       must(elements.navToggle, ".nav-toggle").focus();
       return;
     }
-    closeGroups()?.focus();
+    // Il fuoco torna sul pulsante del gruppo solo se era dentro il gruppo: chi legge la pagina non
+    // viene riportato in cima.
+    const open = closeGroups();
+    if (open?.parentElement?.contains(document.activeElement)) open.focus();
   });
   document.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sulla pagina");
@@ -250,7 +199,6 @@ function bindEvents(context: AppContext): void {
   // Su mobile l'header è sticky ma si ritira scendendo, per non coprire i contenuti;
   // riappare appena si scrolla verso l'alto, così menu e navigazione restano a un tocco.
   if (header) {
-    let lastScrollY = window.scrollY;
     window.addEventListener(
       "scroll",
       () => {
@@ -289,569 +237,17 @@ function bindEvents(context: AppContext): void {
     if (!(event instanceof CustomEvent)) return;
     applyValueMode(context, mustBeOneOf(typeof event.detail === "string" ? event.detail : undefined, VALUE_MODES, "valuemodechange"));
   });
-  // I comandi del conto dello Stato (home) e dei movimenti (/analisi) stanno in app/home.ts, con i
-  // loro moduli: initializeHome e initializeAnalysis registrano i pannelli prima di chiamare
-  // bindEvents. Così le schede di /analisi (initializeAnalysis).
-  context.playgrounds.get("accounts")?.bind();
-  context.playgrounds.get("drivers")?.bind();
-  context.playgrounds.get("analysis")?.bind();
-  // Il debito esiste solo sulla sua pagina, dove initializeDebt lo crea prima di chiamare bindEvents.
-  context.playgrounds.get("debt")?.bind();
-  context.playgrounds.get("inequality")?.bind();
-  // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
-  // click, trascinamento e tooltip arrivano dagli eventi della libreria.
-}
-
-// Il confine dei dati: nessuno snapshot entra nel sito senza la sua guardia. La guardia
-// controlla le chiavi di primo livello (la validazione profonda l'ha già fatta lo script
-// di sync) e chi chiama riceve un valore già del tipo giusto, senza asserzioni.
-//
-// La richiesta è quella predefinita, senza opzioni di cache: è identica al <link rel="preload"
-// as="fetch" crossorigin> che la testata di ogni pagina apre per lo stesso indirizzo, e il browser
-// riusa la risposta già partita invece di scaricarla una seconda volta. Con cache: "no-store" il
-// precarico andava sprecato e ogni visita riscaricava il JSON intero; ora il server lo manda con
-// no-cache e il browser lo rivalida (un 304 di poche centinaia di byte se non è cambiato).
-//
-// Una richiesta che non risponde più lasciava le sagome accese per sempre, senza un messaggio: chi
-// aspetta deve sapere che cosa succede (Apple HIG, Loading: «Clearly communicate that content is
-// loading», https://developer.apple.com/design/human-interface-guidelines/loading). Dopo 15 secondi
-// senza risposta la richiesta si interrompe e arriva agli stessi rami d'errore di un HTTP 500 (il
-// toast con «Ricarica la pagina per riprovare»). Il limite vale fino all'arrivo della risposta, non
-// per tutto il download: analyses.json pesa 7 MB e su una rete lenta il corpo può impiegarne di più
-// senza essere appeso. Un segnale non cambia la richiesta agli occhi del precarico, che resta riusato.
-const RESPONSE_TIMEOUT_MS = 15_000;
-
-export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => {
-    controller.abort(new SnapshotError(path, `Nessuna risposta da ${path} in ${RESPONSE_TIMEOUT_MS / 1000} secondi`));
-  }, RESPONSE_TIMEOUT_MS);
-  const response = await fetch(path, { signal: controller.signal }).finally(() => {
-    clearTimeout(timer);
-  });
-  if (!response.ok) throw new SnapshotError(path, `HTTP ${response.status} da ${path}`);
-  const payload: unknown = await response.json();
-  if (!guard(payload)) throw new SnapshotError(path, `Struttura inattesa nello snapshot ${path}`);
-  return payload;
-}
-
-async function initializeHome(context: AppContext): Promise<void> {
-  const { state } = context;
-  // Il conto e l'inflazione e basta. Frase, cifre e barre sono già nell'HTML (scripts/build-leads.ts):
-  // il modulo della home (src/site/home-page.ts) disegna solo la scheda scura e le fonti, e arriva con
-  // import() insieme ai dati (page-start.ts lo precarica solo qui).
-  const [accounts, inflation, { createHomeController }] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    import("./home-page.ts")
-  ]);
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  const home = createHomeController(context);
-  context.playgrounds.set("accounts", home);
-  home.render();
-  // «Come pubblicato / Rivalutato a oggi» nella scheda scura segue la scelta arrivata con ?euro=oggi.
-  renderInflationNote(context);
-  bindEvents(context);
-  if (window.location.hash) {
-    const anchor = hashTarget();
-    if (anchor)
-      requestAnimationFrame(() => {
-        anchor.scrollIntoView({ block: "start" });
-      });
-  }
-}
-
-// Il catalogo completo (catalog.json, 6,4 MB, 330 KB compresso) serve solo a chi apre le
-// pubblicazioni: la vista «Pubblicazioni» e la finestra di una famiglia. La richiesta è una sola
-// anche se il lettore tocca due volte; se fallisce si può riprovare, e la pagina lo dice invece
-// di restare in attesa.
-function loadFullCatalog(context: AppContext): Promise<CatalogSnapshot> {
-  const { state } = context;
-  if (state.catalog !== null) return Promise.resolve(state.catalog);
-  if (state.catalogRequest !== null) return state.catalogRequest;
-  const request = fetchJson("/data/catalog.json", isCatalogSnapshot).then(
-    catalog => {
-      state.catalog = catalog;
-      state.catalogRequest = null;
-      return catalog;
-    },
-    (error: unknown) => {
-      state.catalogRequest = null;
-      throw error;
-    }
-  );
-  state.catalogRequest = request;
-  return request;
-}
-
-// /catalogo, «Da dove vengono i numeri?»: la risposta, le tre domande e la mappa delle fonti sono HTML
-// statico (scripts/build-sources.ts), e all'avvio non si chiede nessuno snapshot. Il catalogo BDAP sta
-// chiuso in fondo: catalog-families.json (il catalogo senza le 3.659 pubblicazioni, 18 KB compressi) e
-// l'atlante arrivano quando il lettore lo apre, o quando arriva con #catalogo o #atlante (mountCatalog).
-async function initializeCatalog(context: AppContext): Promise<void> {
-  bindEvents(context);
-  // Il modulo del catalogo lo carica solo questa pagina (page-start.ts lo precarica).
-  const { mountCatalog } = await import("./app/catalog.ts");
-  mountCatalog(context, {
-    start: () =>
-      Promise.all([
-        fetchJson("/data/catalog-families.json", isCatalogIndexSnapshot),
-        // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
-        fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot)
-      ]),
-    full: loadFullCatalog
-  });
-  if (window.location.hash) {
-    const anchor = hashTarget();
-    if (anchor)
-      requestAnimationFrame(() => {
-        anchor.scrollIntoView({ block: "start" });
-      });
-  }
-}
-
-// /previsto-e-speso sul modello A2, come /debito-pubblico: frasi e barre sono già nell'HTML
-// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) disegna il grafico della seconda
-// domanda e scrive le tabelle dei dettagli quando arriva execution.json, il ritaglio di analyses.json che
-// scrive sync-analyses.ts (circa 30 KB compressi invece di 557). Conto dello Stato, inflazione e famiglie
-// non servono a nessuna delle sue cifre.
-async function initializeExecution(context: AppContext): Promise<void> {
-  const data = fetchJson("/data/execution.json", isExecutionSnapshot);
-  const { createExecutionController, restoreExecutionLocation } = await import("./execution-page.ts");
-  const page = createExecutionController(context, await data);
-  context.playgrounds.set("execution", page);
-  bindEvents(context);
-  page.render();
-  restoreExecutionLocation();
-  // Il grafico della storia arriva con ECharts: allora la pagina si ridisegna, e la tabella dei valori
-  // che il grafico scrive nei dettagli prende il bordo che sfuma.
-  void echartsReady().then(() => {
-    page.render();
-  });
-}
-
-// /regioni sul modello A2, come /previsto-e-speso: frasi e barre sono già nell'HTML per il territorio di
-// partenza (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) le riscrive per il
-// territorio chiesto dall'indirizzo o dal menu, disegna la storia e scrive tabelle e file dei dettagli.
-async function initializeRegionsPage(context: AppContext): Promise<void> {
-  const data = fetchJson("/data/territorial-accounts.json", isTerritorialAccountsSnapshot);
-  const { createRegionsController, restoreRegionsLocation } = await import("./regioni-page.ts");
-  const page = createRegionsController(context, await data);
-  context.playgrounds.set("regions", page);
-  bindEvents(context);
-  page.render();
-  page.bind();
-  restoreRegionsLocation();
-  // La storia arriva con ECharts: allora la pagina si ridisegna.
-  void echartsReady().then(() => {
-    page.render();
-  });
-}
-
-// /analisi (non pubblicata): il pannello dei movimenti vive in app/home.ts, le schede del mazzo in
-// app/analyses.ts; arrivano entrambi con import() solo qui.
-async function initializeAnalysis(context: AppContext): Promise<void> {
-  const { elements, state } = context;
-  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
-  const [accounts, inflation, households, { createAnalysisPlayground, deepDiveQuestions, explorerQuestions }, { createDriversController, renderDriverPanel }] =
-    await Promise.all([
-      fetchJson("/data/state-account.json", isStateAccountSnapshot),
-      fetchJson("/data/inflation.json", isInflationSnapshot),
-      fetchJson("/data/households.json", isHouseholdsSnapshot),
-      import("./app/analyses.ts"),
-      import("./app/home.ts")
-    ]);
-  context.playgrounds.set("analysis", createAnalysisPlayground(context));
-  context.playgrounds.set("drivers", createDriversController(context));
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.households = households;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  const requestedAnalysis = new URLSearchParams(window.location.search).get("analysis");
-  const requestedQuestion = explorerQuestions.find(item => item.id === requestedAnalysis) ?? deepDiveQuestions.find(item => item.id === requestedAnalysis);
-  if (requestedQuestion) state.explorerId = requestedQuestion.id;
-  renderInflationNote(context);
-  renderDriverPanel(context);
-  bindEvents(context);
-  state.analyses = await analysesRequest;
-  playground(context, "analysis").render();
-  if (requestedAnalysis)
-    requestAnimationFrame(() => {
-      must(elements.analysisPlayground, "#analysis-playground").scrollIntoView({ block: "center" });
-    });
-}
-
-// /pensioni sul modello A2, come /disuguaglianza: frasi, barre e classi sono già nell'HTML
-// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) disegna il grafico della quota
-// sul PIL e scrive le tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva
-// ECharts. Nessun euro da rivalutare: la pagina non ha il commutatore «Come pubblicato / Rivalutato a
-// oggi» e non chiede l'indice dei prezzi.
-async function initializePensions(context: AppContext): Promise<void> {
-  try {
-    const data = fetchJson("/data/pensions.json", isPensionsSnapshot);
-    const { createPensionsController, restorePensionsLocation } = await import("./pensions-page.ts");
-    const snapshot = await data;
-    const page = createPensionsController(snapshot);
-    context.playgrounds.set("pensions", page);
-    bindEvents(context);
-    page.render();
-    restorePensionsLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
-    // accende initialize().
-    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
-    throw error;
-  }
-}
-
-// /debito-pubblico sul modello A2: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
-// modulo della pagina (import(), solo qui) disegna i quattro grafici a linee quando arrivano i dati.
-async function initializeDebt(context: AppContext): Promise<void> {
-  const { state } = context;
-  const data = Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/debt.json", isDebtSnapshot),
-    fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot)
-  ]);
-  const { createDebtController, restoreDebtLocation } = await import("./debt-page.ts");
-  const [account, debt, europe] = await data;
-  state.accounts = account;
-  state.debt = debt;
-  const page = createDebtController(context, { account, debt, europe });
-  context.playgrounds.set("debt", page);
-  bindEvents(context);
-  page.render();
-  restoreDebtLocation();
-}
-
-// /crescita sul modello A2: frasi, barre e schede dei governi sono già nell'HTML (scripts/build-leads.ts);
-// il modulo della pagina (import(), solo qui) disegna il grafico della seconda domanda e scrive le
-// tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts.
-async function initializeGrowth(context: AppContext): Promise<void> {
-  try {
-    const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
-    const { createGrowthController, restoreGrowthLocation } = await import("./growth-page.ts");
-    const snapshot = await data;
-    const page = createGrowthController(snapshot);
-    context.playgrounds.set("growth", page);
-    bindEvents(context);
-    page.render();
-    restoreGrowthLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
-    // accende initialize().
-    const chart = document.getElementById("growth-recovery-chart");
-    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-    chart?.closest(".chart-panel")?.removeAttribute("aria-busy");
-    throw error;
-  }
-}
-
-// /lavoro sul modello A2, come /crescita: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
-// modulo della pagina (import(), solo qui) disegna i quattro grafici a linee e scrive le tabelle dei
-// dettagli quando arrivano i dati, e ridisegna i grafici quando arriva ECharts.
-async function initializeLabour(context: AppContext): Promise<void> {
-  try {
-    const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
-    const { createLabourController, restoreLabourLocation } = await import("./labour-page.ts");
-    const snapshot = await data;
-    const page = createLabourController(snapshot);
-    context.playgrounds.set("labour", page);
-    bindEvents(context);
-    page.render();
-    restoreLabourLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; i riquadri dei grafici non aspettano più e
-    // dicono che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
-    // accende initialize().
-    for (const panel of document.querySelectorAll("#contenuto .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
-    throw error;
-  }
-}
-
-// /pressione-fiscale sul modello A2, come /crescita: frasi, barre e schede dei governi sono già nell'HTML
-// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) disegna il grafico della storia e
-// scrive le tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts.
-async function initializeTaxBurden(context: AppContext): Promise<void> {
-  try {
-    const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
-    const { createTaxBurdenController, restoreTaxBurdenLocation } = await import("./tax-burden-page.ts");
-    const snapshot = await data;
-    const page = createTaxBurdenController(snapshot);
-    context.playgrounds.set("taxBurden", page);
-    bindEvents(context);
-    page.render();
-    restoreTaxBurdenLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
-    // accende initialize().
-    const chart = document.getElementById("tax-history-chart");
-    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-    chart?.closest(".chart-panel")?.removeAttribute("aria-busy");
-    throw error;
-  }
-}
-
-// /europa sul modello A2, come /pressione-fiscale: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
-// il modulo della pagina (import(), solo qui) disegna il grafico della storia e scrive le tabelle dei
-// dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts. Il confronto europeo
-// dentro /debito-pubblico resta di src/site/europe.ts (initializeEuropeDebt).
-async function initializeEurope(context: AppContext): Promise<void> {
-  try {
-    const data = fetchJson("/data/europe.json", isEuropeWireSnapshot);
-    const { createEuropeController, restoreEuropeLocation } = await import("./europe-page.ts");
-    const snapshot = await data;
-    const page = createEuropeController(snapshot);
-    context.playgrounds.set("europe", page);
-    bindEvents(context);
-    page.render();
-    restoreEuropeLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
-    // accende initialize().
-    const chart = document.getElementById("europe-history-chart");
-    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-    chart?.closest(".chart-panel")?.removeAttribute("aria-busy");
-    throw error;
-  }
-}
-
-// /le-mie-tasse sul modello A2, come /redditi: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
-// il modulo della pagina (import(), solo qui) scrive le tabelle dei dettagli e accende la ricerca della
-// classe quando arriva irpef.json. Nessun grafico ECharts e nessun conto dello Stato.
-async function initializeTaxes(context: AppContext): Promise<void> {
-  bindEvents(context);
-  const pageModule = import("./taxes-page.ts");
-  try {
-    const data = fetchJson("/data/irpef.json", isIrpefSnapshot);
-    const { createTaxesController, restoreTaxesLocation } = await pageModule;
-    const page = createTaxesController(await data);
-    page.render();
-    page.bind();
-    restoreTaxesLocation();
-  } catch (error) {
-    // La ricerca dice che non può rispondere invece di restare spenta; il riquadro d'errore lo accende
-    // initialize().
-    const { showTaxesUnavailable } = await pageModule;
-    showTaxesUnavailable();
-    throw error;
-  }
-}
-
-// /ricchezza sul modello A2, come /regioni: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
-// modulo della pagina (import(), solo qui) disegna la mediana dal 2010, scrive le tabelle dei dettagli e
-// accende la ricerca dell’intervallo fra le soglie. L’indice ISTAT serve al confronto in euro costanti.
-async function initializeWealth(context: AppContext): Promise<void> {
-  const pageModule = import("./wealth-page.ts");
-  try {
-    const data = fetchJson("/data/wealth.json", isWealthSnapshot);
-    const prices = fetchJson("/data/inflation.json", isInflationSnapshot).catch(() => null);
-    const { createWealthController, restoreWealthLocation } = await pageModule;
-    // I link della pagina di prima si riscrivono prima che il grafico legga l'anno dall'indirizzo.
-    restoreWealthLocation();
-    const page = createWealthController(context, await data, await prices);
-    context.playgrounds.set("wealth", page);
-    bindEvents(context);
-    page.render();
-    page.bind();
-    // Il grafico arriva con ECharts: allora la pagina si ridisegna.
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // La ricerca e il grafico dicono che non possono rispondere invece di restare spenti; il riquadro
-    // d'errore lo accende initialize().
-    const { showWealthUnavailable } = await pageModule;
-    showWealthUnavailable();
-    throw error;
-  }
-}
-
-// /viaggio-di-un-euro sul modello A2, come /le-mie-tasse: frasi, waterfall e barre dei panieri sono già
-// nell'HTML (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) li riscrive se lo
-// snapshot arrivato dice altro e scrive le tabelle dei dettagli, il litro di benzina e le aliquote IVA.
-// Nessun grafico ECharts e nessun cambio di tema da ridisegnare: le barre sono HTML sui token del foglio.
-async function initializeJourney(context: AppContext): Promise<void> {
-  bindEvents(context);
-  const pageModule = import("./euro-journey-page.ts");
-  try {
-    const data = fetchJson("/data/euro-journey.json", isEuroJourneySnapshot);
-    const { renderJourneyPage, restoreJourneyLocation } = await pageModule;
-    restoreJourneyLocation();
-    renderJourneyPage(await data);
-  } catch (error) {
-    // Le tabelle dicono che non possono rispondere invece di restare vuote; il riquadro d'errore lo
-    // accende initialize().
-    const { showJourneyUnavailable } = await pageModule;
-    showJourneyUnavailable();
-    throw error;
-  }
-}
-
-// /disuguaglianza sul modello A2, come /europa: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
-// il modulo della pagina (import(), solo qui) disegna i quattro grafici e scrive le tabelle dei
-// dettagli quando arrivano i dati, e ridisegna i grafici quando arriva ECharts.
-async function initializeInequality(context: AppContext): Promise<void> {
-  try {
-    const data = fetchJson("/data/inequality.json", isInequalitySnapshot);
-    const { createInequalityController, restoreInequalityLocation } = await import("./inequality-page.ts");
-    const snapshot = await data;
-    const page = createInequalityController(snapshot);
-    context.playgrounds.set("inequality", page);
-    bindEvents(context);
-    page.render();
-    restoreInequalityLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; i riquadri dei grafici non aspettano più e
-    // dicono che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
-    // accende initialize().
-    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
-      const chart = panel.querySelector(".chart-panel-chart");
-      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-      panel.removeAttribute("aria-busy");
-    }
-    throw error;
-  }
-}
-
-// Pagina "Che cosa vuol dire?": il vocabolario ha un modulo suo, caricato solo qui come quelli
-// di redditi e regioni. Menu e tasti condivisi vivono in bindEvents; i dati degli esempi il
-// modulo li chiede da sé, e solo quando il lettore apre un esempio: la pagina si apre senza
-// scaricare nessuno snapshot.
-async function initializeVocabulary(context: AppContext): Promise<void> {
-  bindEvents(context);
-  const root = mustBe(document.querySelector("[data-vocabulary]"), HTMLElement, "[data-vocabulary]");
-  const { mountVocabulary } = await import("./vocabolario.ts");
-  mountVocabulary(root, { t, locale: LOCALE_TAG, pages: NAV_LINKS, fetchJson });
-}
-
-// /redditi sul modello A2, come /pensioni: frasi, barre e intervalli per età sono già nell'HTML
-// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) scrive le tabelle dei dettagli
-// e accende la ricerca della classe quando arrivano i dati. Nessun grafico ECharts.
-async function initializeIncomePage(context: AppContext): Promise<void> {
-  bindEvents(context);
-  const pageModule = import("./income-page.ts");
-  try {
-    const data = fetchJson("/data/income.json", isIncomeSnapshot);
-    const { createIncomeController, restoreIncomeLocation } = await pageModule;
-    const page = createIncomeController(await data);
-    page.render();
-    page.bind();
-    restoreIncomeLocation();
-  } catch (error) {
-    // La ricerca dice che non può rispondere invece di restare spenta; il riquadro d'errore lo accende
-    // initialize().
-    const { showIncomeUnavailable } = await pageModule;
-    showIncomeUnavailable();
-    throw error;
-  }
 }
 
 async function initialize(context: AppContext): Promise<void> {
   const { elements } = context;
   try {
     // La pagina si riconosce con i selettori di src/site/page-start.ts, gli stessi da cui
-    // scripts/build-preloads.ts ricava i precarichi della testata.
-    const page = mainPage(selector => document.querySelector(selector) !== null);
-    switch (page) {
-      case "income":
-        await initializeIncomePage(context);
-        break;
-      case "pensions":
-        await initializePensions(context);
-        break;
-      case "debt":
-        await initializeDebt(context);
-        break;
-      case "growth":
-        await initializeGrowth(context);
-        break;
-      case "labour":
-        await initializeLabour(context);
-        break;
-      case "taxBurden":
-        await initializeTaxBurden(context);
-        break;
-      case "europe":
-        await initializeEurope(context);
-        break;
-      case "wealth":
-        await initializeWealth(context);
-        break;
-      case "inequality":
-        await initializeInequality(context);
-        break;
-      case "execution":
-        await initializeExecution(context);
-        break;
-      case "regions":
-        await initializeRegionsPage(context);
-        break;
-      case "analysis":
-        await initializeAnalysis(context);
-        break;
-      case "taxes":
-        await initializeTaxes(context);
-        break;
-      case "catalog":
-        await initializeCatalog(context);
-        break;
-      case "vocabulary":
-        await initializeVocabulary(context);
-        break;
-      case "journey":
-        await initializeJourney(context);
-        break;
-      // Le pagine senza dati (static, la 404): menu, hamburger e tasti condivisi vivono in bindEvents,
-      // senza questa riga il menu resta muto; menu e piè di pagina e basta.
-      case "static":
-        bindEvents(context);
-        break;
-      case "home":
-        await initializeHome(context);
-        break;
-      default:
-        assertNever(page, "pagina");
-    }
+    // scripts/build-preloads.ts ricava i precarichi della testata; il giro di avvio è in pages.ts.
+    bindEvents(context);
+    await PAGES[mainPage(selector => document.querySelector(selector) !== null)].start(context);
   } catch (error) {
     console.error(error);
-    // Menu, hamburger, Esc e tema funzionano anche quando i dati non arrivano.
-    bindEvents(context);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
     // contatori sopra una griglia vuota: chi ha la connessione lenta non distingue "sta
     // caricando" da "è rotto", e il riquadro non dice cosa fare. Il messaggio va dentro la
@@ -872,45 +268,5 @@ async function initialize(context: AppContext): Promise<void> {
 
 void initialize(ctx);
 
-// Il confronto europeo dentro /debito-pubblico si carica per conto suo: se i dati Eurostat non arrivano,
-// la pagina del debito resta comunque utilizzabile con i soli dati italiani. Fermo sul debito, legge la
-// sua fetta di europe.json (europe-debt.json, 11 KB invece di 51), come in page-start.ts.
-async function initializeEuropeDebt(): Promise<void> {
-  const root = document.querySelector("[data-europe-debt]");
-  if (root) await mountEurope(root, fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot));
-}
-
-async function mountEurope(root: Element, data: Promise<EuropeWireSnapshot>): Promise<void> {
-  try {
-    // La risposta, la classifica in parole e le tabelle non aspettano la libreria dei grafici:
-    // europe.ts scrive tutto appena arrivano i dati e chiede ECharts al primo grafico, che si disegna
-    // quando la libreria è pronta (D35).
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([data, import("./europe.ts")]);
-    // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
-    // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
-    // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
-    const europeRoot = mustBe(root, HTMLElement, "[data-europe]");
-    // Il montaggio restituisce la sua pulizia (l'osservatore delle misure e le istanze ECharts): si
-    // chiama prima di rimontare, o a ogni cambio di tema restavano in memoria i grafici di prima.
-    let disposeEurope: (() => void) | null = null;
-    const drawEurope = (): void => {
-      disposeEurope?.();
-      disposeEurope = mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
-    };
-    drawEurope();
-    // I colori dei grafici ECharts sono cotti dentro setOption: cambiare il tema senza ridisegnare
-    // lascerebbe una pagina scura con dentro un grafico chiaro. Le pagine con un modulo proprio si
-    // rimontano per intero, che e' anche l'unico modo per cui non serve toccare quel modulo.
-    onThemeChange(drawEurope);
-  } catch (error) {
-    console.error(error);
-    root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-    root.setAttribute("role", "alert");
-  } finally {
-    // Disegnato o fallito, il riquadro non è più in attesa: main:has([aria-busy]) in styles.css
-    // smette di tenere uno schermo intero per lui.
-    root.removeAttribute("aria-busy");
-  }
-}
-
-void initializeEuropeDebt();
+// Il confronto europeo dentro /debito-pubblico si carica per conto suo (pages.ts).
+void startEuropeDebt();

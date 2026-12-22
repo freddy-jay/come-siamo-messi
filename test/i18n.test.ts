@@ -6,6 +6,7 @@ import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { isAtlasSnapshot } from "../src/site/types.ts";
 import { must } from "../src/site/errors.ts";
+import { SITE_ORIGIN } from "../scripts/site.ts";
 
 const placeholders = (text: string): string[] => (text.match(/\{\d+\}/g) ?? []).sort();
 
@@ -75,10 +76,10 @@ void test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonica
     const path = name === "index" ? "" : `/${name}`;
     assert.deepEqual(ids(en), ids(it), `${name}: app.js aggancia gli id, devono coincidere`);
     assert.match(en, /<html lang="en">/, `${name}: lang="en"`);
-    assert.ok(en.includes(`<link rel="canonical" href="https://www.comesiamomessi.it/en${path}">`), `${name}: canonical inglese senza barra finale`);
+    assert.ok(en.includes(`<link rel="canonical" href="${SITE_ORIGIN}/en${path}">`), `${name}: canonical inglese senza barra finale`);
     for (const html of [it, en]) {
-      assert.ok(html.includes(`hreflang="it" href="https://www.comesiamomessi.it${path || "/"}"`), `${name}: hreflang it`);
-      assert.ok(html.includes(`hreflang="en" href="https://www.comesiamomessi.it/en${path}"`), `${name}: hreflang en`);
+      assert.ok(html.includes(`hreflang="it" href="${SITE_ORIGIN}${path || "/"}"`), `${name}: hreflang it`);
+      assert.ok(html.includes(`hreflang="en" href="${SITE_ORIGIN}/en${path}"`), `${name}: hreflang en`);
     }
     // I link interni della pagina inglese restano in inglese: /en/pensioni, /en#conti, mai /pensioni.
     // Il solo link italiano ammesso è il selettore lingua statico (hreflang="it"). La home inglese con
@@ -98,7 +99,7 @@ void test("la sitemap elenca le pagine inglesi", async () => {
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   for (const name of EN_PAGES) {
     const path = name === "index" ? "" : `/${name}`;
-    assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it/en${path}</loc>`), `manca /en${path}`);
+    assert.ok(sitemap.includes(`<loc>${SITE_ORIGIN}/en${path}</loc>`), `manca /en${path}`);
   }
 });
 

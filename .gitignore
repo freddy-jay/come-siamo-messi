@@ -1,4 +1,4 @@
-node_modules/
+/node_modules
 
 # Emesso da tsc a partire da src/site/: si rigenera con npm run build
 /public/*.js

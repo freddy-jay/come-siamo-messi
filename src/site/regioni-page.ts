@@ -1,62 +1,48 @@
-// /regioni sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre e barre le scrive
-// scripts/build-leads.ts da src/site/regioni-model.ts per il territorio di partenza, e i dettagli si
-// aprono da soli (<details>). Qui resta quello che ha bisogno del browser: il menu del territorio, che
-// riscrive insieme risposta, barre, storia, tabelle e file (consegna: un aggiornamento solo, atomico);
-// il grafico della terza domanda; le tabelle e i file CSV dei dettagli; la scelta nell'indirizzo
-// (?regione=), così un link riapre lo stesso territorio. Tutte le cifre sono in euro correnti: la pagina
-// non rivaluta.
+// /regioni su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, larghezze e classi le
+// scrive scripts/build-leads.ts da src/site/regioni-model.ts per il territorio di partenza, e i dettagli
+// si aprono da soli (<details>). Qui resta quello che ha bisogno del browser: il menu del territorio, che
+// riscrive insieme risposta, punti, storia, tabelle e file (consegna: un aggiornamento solo, atomico);
+// il grafico della terza domanda; le tabelle e i file CSV dei dettagli; i disegni che entrano quando
+// arrivano sullo schermo; la scelta nell'indirizzo (?regione=), così un link riapre lo stesso territorio.
+// Tutte le cifre sono in euro correnti: la pagina non rivaluta.
 
 import { renderEchartsTimeLine } from "./app/charts.ts";
 import { moneyAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import type { AppContext } from "./context.ts";
+import { writeLeads } from "./lead-writer.ts";
 import {
   DEFAULT_TERRITORY,
   euroFigure,
   historySeries,
   rankingCsv,
+  regionsClasses,
   regionsTables,
   regionsTexts,
   regionsWidths,
   territoryCode,
   territoryCsv,
-  territoryCsvName,
-  type RegionsTable
+  territoryCsvName
 } from "./regioni-model.ts";
-import { escapeHtml } from "./text.ts";
+import { bindReveals } from "./reveal.ts";
 import type { PlaygroundController, TerritorialAccountsSnapshot } from "./types.ts";
+import { echartsReady } from "./echarts.ts";
 
 // Il parametro dell'indirizzo: lo stesso della pagina di prima, con gli stessi codici CPT, così i link
 // vecchi con ?regione= riaprono il territorio giusto.
 const PARAM = "regione";
 
-// Le scritte e le barre per il territorio scelto, con le stesse funzioni di scripts/build-leads.ts: se
-// l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello che dice lo snapshot (SITO-03).
+// Le scritte, i punti e i quadratini per il territorio scelto, con le stesse funzioni di
+// scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello che
+// dice lo snapshot (SITO-03).
 function renderTexts(data: TerritorialAccountsSnapshot, code: string): void {
-  const texts = regionsTexts(t, LOCALE_TAG, data, code);
-  const widths = regionsWidths(data, code);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
-}
-
-// Una tabella dei dettagli, come su /previsto-e-speso: la prima colonna nomina la riga, le altre sono le
-// cifre; la didascalia sta fuori dal riquadro che scorre, e chi usa un lettore di schermo la trova come nome.
-function tableMarkup(table: RegionsTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  writeLeads({
+    texts: regionsTexts(t, LOCALE_TAG, data, code),
+    widths: regionsWidths(data, code),
+    classes: regionsClasses(data, code)
+  });
 }
 
 // Le tabelle: la classifica non dipende dal territorio e si scrive una volta, così chi l'ha fatta
@@ -69,7 +55,7 @@ function renderTables(data: TerritorialAccountsSnapshot, code: string, ranking: 
     const kind = node.dataset["regionsTable"];
     const table = kind === "ranking" ? (ranking ? tables.ranking : null) : kind === "territory" ? tables.territory : kind === "history" ? tables.history : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more).
     const box = node.querySelector(".card-table");
@@ -114,10 +100,12 @@ function renderHistory(ctx: AppContext, data: TerritorialAccountsSnapshot, state
     formatValue: figure,
     tableFormat: figure,
     axis: moneyAxis(points.map(point => point.value)),
-    ariaTitle: t`Residuo per abitante del territorio scelto, anno per anno`,
-    valueLabel: t`Residuo per abitante`,
+    ariaTitle: t`Entrate meno spese per abitante del territorio scelto, anno per anno`,
+    valueLabel: t`Entrate meno spese per abitante`,
     missingNote: () => t`abitanti non pubblicati da Eurostat per quell’anno`,
     anatomy: true,
+    centredLastYear: true,
+    firstValue: false,
     zeroBased: true
   });
   const box = panel?.querySelector(":scope > .card-details .card-table");
@@ -155,7 +143,7 @@ export function createRegionsController(ctx: AppContext, data: TerritorialAccoun
   const state: RegionsState = { code: askedTerritory(data), year: null };
   let rankingWritten = false;
   let bound = false;
-  // Tutto quello che dipende dal territorio, insieme: frasi, barre, tabelle, file e storia.
+  // Tutto quello che dipende dal territorio, insieme: frasi, punti, tabelle, file e storia.
   const render = (): void => {
     renderTexts(data, state.code);
     renderTables(data, state.code, !rankingWritten);
@@ -168,6 +156,14 @@ export function createRegionsController(ctx: AppContext, data: TerritorialAccoun
     bind() {
       if (bound) return;
       bound = true;
+      // I disegni sotto il primo schermo si scoprono quando arrivano in vista, una volta sola.
+      bindReveals(document);
+      // Un link della pagina che porta a dei dettagli li apre: chiusi, non mostrerebbero la tabella promessa.
+      for (const link of document.querySelectorAll('main a[href="#residuo-dettagli"]'))
+        link.addEventListener("click", () => {
+          const details = document.getElementById("residuo-dettagli");
+          if (details instanceof HTMLDetailsElement) details.open = true;
+        });
       const select = document.getElementById("regions-territory");
       if (!(select instanceof HTMLSelectElement)) return;
       select.value = state.code;
@@ -218,4 +214,17 @@ export function restoreRegionsLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (legacyParams || asked !== id) window.history.replaceState(window.history.state, "", `${address}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): frasi e barre per il territorio chiesto, la storia, tabelle e file.
+export function startPage(context: AppContext, data: TerritorialAccountsSnapshot): void {
+  const page = createRegionsController(context, data);
+  context.playgrounds.set("regions", page);
+  page.render();
+  page.bind();
+  restoreRegionsLocation();
+  // La storia arriva con ECharts: allora la pagina si ridisegna.
+  void echartsReady().then(() => {
+    page.render();
+  });
 }

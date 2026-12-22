@@ -17,6 +17,7 @@ import { isEuropeDebtSnapshot, isEuropeWireSnapshot, type EuropeSnapshot, type E
 import { decodeEuropeSnapshot, encodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { readSiteModule } from "../scripts/site-modules.ts";
+import { escapeRegExp } from "./regexp-helpers.ts";
 
 void test("featured ranking shows five countries, preserving Italy's actual position", () => {
   const rows = ["FR", "DE", "EL", "BE", "AT", "IT", "ES"].map((geo, i) => ({ geo, rank: i + 1 }));
@@ -319,7 +320,7 @@ const titleOf = (html: string): string | undefined =>
 void test("il titolo di /europa è la domanda del menu, in italiano e in inglese", async () => {
   const question = "La spesa pubblica italiana è più alta che negli altri paesi UE?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
-  assert.match(nav, new RegExp(`href: "/europa",[\\s\\S]{0,120}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
+  assert.match(nav, new RegExp(`href: "/europa",[\\s\\S]{0,120}question: t\`${escapeRegExp(question)}\``), "la domanda è quella di NAV_LINKS");
   assert.equal(titleOf(await readFile(new URL("../public/europa.html", import.meta.url), "utf8")), question);
   assert.equal(titleOf(await readFile(new URL("../public/en/europa.html", import.meta.url), "utf8")), EN[question]);
 });

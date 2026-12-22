@@ -1,9 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { homeWidths, homeTexts, homeMissions, homeTaxes } from "../src/site/home-model.ts";
+import {
+  HOME_MISSIONS,
+  HOME_TAX_PILES,
+  homeClasses,
+  homeCoverage,
+  homeHeights,
+  homeWidths,
+  homeTexts,
+  homeMissions,
+  homeTaxes
+} from "../src/site/home-model.ts";
+import { stateMissions } from "../src/site/budget-items.ts";
 import { debtHolders, debtInstruments, debtMaturity, type DebtHolders, type DebtSplit } from "../src/site/debt-model.ts";
-import { labourWidths } from "../src/site/labour-model.ts";
+import { groupFigures, labourFigures, labourWidths } from "../src/site/labour-model.ts";
+import { GRID_COLUMNS } from "../src/site/people-rows.ts";
 import { isStateAccountSnapshot, isDebtSnapshot, isComeVaSnapshot, type DebtSnapshot } from "../src/site/types.ts";
 import { moneyFormatters, translator } from "../src/site/leads.ts";
 import { must } from "../src/site/errors.ts";
@@ -21,7 +33,7 @@ function closes(rows: readonly { readonly width: number; readonly offset: number
   assert.equal(right, 0, "parts exhaust the total");
 }
 
-void test("home compositions include all residuals and preserve surplus coverage", async () => {
+void test("home: the receipt, the piles and the tables close on the official totals, and a surplus fills the bar", async () => {
   const raw: unknown = JSON.parse(await readFile(new URL("../public/data/state-account.json", import.meta.url), "utf8"));
   assert.ok(isStateAccountSnapshot(raw));
   const row = must(raw.series.at(-1), "latest account");
@@ -30,20 +42,81 @@ void test("home compositions include all residuals and preserve surplus coverage
     [homeTaxes(t, formatters, row), row.actual.finalRevenue]
   ] as const) {
     const item = must(breakdown, "complete breakdown");
-    closes([...item.rows, ...item.remainders]);
     assert.equal(item.total, expected);
+    // La tabella dei dettagli: le righe e quello che resta sommano al totale ufficiale, sugli importi pieni.
+    const listed = [...item.rows, ...item.remainders].reduce((sum, part) => sum + part.amount, 0);
+    assert.ok(Math.abs(listed - expected) < 1, "the table rows exhaust the official total");
+    assert.ok(item.remainders.every(part => part.amount >= 0));
+    // Il disegno: le parti riempiono il totale sui valori pieni, e le cifre scritte sommano a 100.
+    assert.ok(Math.abs(item.parts.reduce((sum, part) => sum + part.amount, 0) - expected) < 1, "the parts exhaust the official total");
+    assert.ok(Math.abs(item.parts.reduce((sum, part) => sum + part.share, 0) - 100) < 1e-6, "the full shares make 100");
+    assert.equal(
+      item.parts.reduce((sum, part) => sum + Math.round(part.figure * 10), 0),
+      1000,
+      "the printed figures add up to 100.0"
+    );
+    assert.ok(
+      item.parts.every(part => Math.abs(part.figure - part.share) <= 0.25),
+      "a printed figure never moves more than the rounding of the others"
+    );
+    assert.ok(
+      item.parts.every(part => part.summed || Math.abs(part.figure - Math.round(part.share * 10) / 10) < 1e-9),
+      "only the summed part absorbs the rounding"
+    );
+    const [answer] = item.parts;
+    assert.ok(
+      item.parts.filter(part => !part.summed).every(part => part.amount <= must(answer, "answer").amount),
+      "the answer is the largest single item"
+    );
   }
+  const texts = must(homeTexts(t, formatters, raw), "home texts");
+  // Lo scontrino della domanda 2: otto righe e quella che somma le altre, barrette sulla missione più
+  // grande; la riga che somma gli altri capitoli è un totale parziale e non ha barretta.
   const widths = must(homeWidths(t, formatters, raw), "home widths");
-  assert.equal(widths["home-mission-total"], "100%");
-  assert.equal(widths["home-tax-total"], "100%");
+  const missions = must(homeMissions(t, formatters, row), "missions");
+  assert.equal(missions.parts.length, HOME_MISSIONS + 1);
+  const longest = Math.max(...missions.parts.filter(part => !part.summed).map(part => part.share));
+  assert.equal(widths["home-line-rest"], undefined, "the summed line has no bar");
+  for (const [index, part] of missions.parts.entries()) {
+    const key = part.summed ? "home-line-rest" : `home-line-${String(index + 1)}`;
+    if (!part.summed) assert.ok(Math.abs(parseFloat(must(widths[key], key)) - (part.share / longest) * 100) < 0.06, `${key}: the bar is as long as its share`);
+    assert.match(must(texts[`${key}-amount`], key), /mld/);
+    assert.match(must(texts[`${key}-value`], key), /^\d+,\d$/);
+  }
+  assert.equal(texts["home-receipt-total"], "100,0\u00a0€");
+  assert.match(must(texts["home-missions-value"], "answer"), /^\d+,\d\u00a0€$/);
+  assert.equal(missions.others.length, stateMissions(row).length - HOME_MISSIONS, "every other chapter is listed behind the last line");
+  // Le pile della domanda 3: ognuna alta quante monete dice la sua parte piena, senza minimo.
+  const heights = must(homeHeights(t, formatters, raw), "home heights");
+  const taxes = must(homeTaxes(t, formatters, row), "taxes");
+  assert.equal(taxes.parts.length, HOME_TAX_PILES);
+  for (const [index, part] of taxes.parts.entries()) {
+    assert.equal(heights[`home-tax-pile-${String(index + 1)}`], `calc(${String(Math.round(part.share * 100) / 100)} * var(--coin))`);
+  }
+  const classes = must(homeClasses(t, formatters, raw), "home classes");
+  assert.equal(classes["home-tax-pile-1"], "coin-stack is-answer");
+  assert.equal(classes["home-line-1"], "receipt-line is-answer");
+  assert.equal(classes["home-line-rest"], "receipt-line is-rest");
+  // La barra di 100: la parte piena sono le entrate ogni 100 euro di spese, con un decimale, e il
+  // tratteggio quello che resta da finanziare.
+  const coverage = must(homeCoverage(row), "coverage");
+  assert.equal(coverage.share, (row.actual.finalRevenue / row.actual.finalSpending) * 100);
+  const fill = parseFloat(must(widths["home-cover-fill"], "fill"));
+  assert.equal(fill, Math.round(coverage.share * 10) / 10);
+  assert.ok(Math.abs(fill + parseFloat(must(widths["home-cover-rest"], "rest")) - 100) < 1e-9, "filled and hatched make the whole bar");
+  assert.match(must(texts["home-cover-rest"], "rest"), /^\d+,\d\u00a0€ da prendere in prestito$/);
   const surplus = {
     ...raw,
     series: [...raw.series.slice(0, -1), { ...row, actual: { ...row.actual, finalRevenue: row.actual.finalSpending + 100_000_000_000 } }]
   };
   const surplusWidths = must(homeWidths(t, formatters, surplus), "surplus widths");
-  assert.equal(surplusWidths["home-coverage-total"], "100%");
-  assert.ok(parseFloat(must(surplusWidths["home-coverage-balance"], "balance")) > 0);
-  assert.equal(must(homeTexts(t, formatters, surplus), "surplus texts")["home-coverage-balance-name"], "Entrate oltre le spese autorizzate");
+  assert.deepEqual([surplusWidths["home-cover-fill"], surplusWidths["home-cover-rest"]], ["100%", "0%"], "a surplus fills the bar, never more than 100");
+  const surplusTexts = must(homeTexts(t, formatters, surplus), "surplus texts");
+  assert.match(must(surplusTexts["home-lead"], "lead"), /le entrate coprono le spese/);
+  assert.match(must(surplusTexts["home-cover-detail"], "detail"), /le entrate superano le spese di 100,0\u00a0mld\u00a0€/);
+  assert.doesNotMatch(must(surplusTexts["home-cover-detail"], "detail"), /restano da finanziare/);
+  assert.equal(surplusTexts["home-cover-rest"], "", "nothing is left to finance, so nothing is written under the bar");
+  assert.equal(homeCoverage({ ...row, actual: { ...row.actual, finalSpending: 0 } }), null, "no share on a zero base");
   const missing = { ...row, deepDetailsUnavailable: { currentSpending: { missing: "missing-source-values" as const } } };
   assert.equal(homeMissions(t, formatters, missing), null, "missing mission detail is not filled with a fabricated remainder");
 });
@@ -60,15 +133,23 @@ void test("debt parts use their own composition, independent of the historical s
   }
 });
 
-void test("labour composition has a total and three adjacent disjoint parts", async () => {
+void test("labour composition: one grid of 100 figures, three disjoint runs that exhaust it", async () => {
   const raw: unknown = JSON.parse(await readFile(new URL("../public/data/come-va.json", import.meta.url), "utf8"));
   assert.ok(isComeVaSnapshot(raw));
+  // Le tre quote sono una griglia di 100 figure, cinque righe da venti: sommando le corse di ogni gruppo
+  // riga per riga si riottengono le sue figure, e i tre gruppi insieme sono esattamente 100.
+  const counts = must(groupFigures(must(labourFigures(raw), "labour figures").composition.IT), "labour figures");
   const widths = must(labourWidths(raw), "labour widths");
-  assert.equal(widths["labour-groups-total"], "100%");
-  closes(
-    ["employed", "looking", "inactive"].map(key => ({
-      width: parseFloat(must(widths[`labour-groups-${key}`], "width")),
-      offset: parseFloat(must(widths[`labour-groups-${key}-gap`], "offset"))
-    }))
+  const parts = counts.map((_, group) => {
+    let cells = 0;
+    for (let line = 1; line <= 5; line += 1)
+      cells += (parseFloat(must(widths[`labour-grid-${String(line)}-${String(group + 1)}`], "run")) / 100) * GRID_COLUMNS;
+    return Math.round(cells * 1e6) / 1e6;
+  });
+  assert.deepEqual(parts, counts, "each group's runs add up to its figures");
+  assert.equal(
+    parts.reduce((sum, part) => sum + part, 0),
+    100,
+    "the groups exhaust the 100 people"
   );
 });

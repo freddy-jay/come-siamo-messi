@@ -12,10 +12,11 @@ import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { parseIncomeInput } from "../src/site/income-classes.ts";
 import { translator } from "../src/site/leads.ts";
+import { GRID_COLUMNS, apportion, gridRuns } from "../src/site/people-rows.ts";
 import { numberFormat } from "../src/site/text.ts";
 import {
-  EXAMPLE_INCOME,
   classMeanTax,
+  pairGroups,
   per100,
   placeTaxIncome,
   taxFigures,
@@ -23,7 +24,6 @@ import {
   taxesTables,
   taxesTexts,
   taxesWidths,
-  taxClassTexts,
   taxPlacementText
 } from "../src/site/taxes-model.ts";
 import { isIrpefSnapshot, type IrpefSnapshot } from "../src/site/types.ts";
@@ -35,7 +35,7 @@ const en = translator(EN);
 
 // Il CSV ufficiale scaricato il 29 ottobre 2026 (dichiarazioni 2025), conservato con la consegna: lo
 // stesso testo che legge la sincronizzazione.
-const FIXTURE = "mockups/arena-a2/evidence/mef-irpef-classes-2025.csv";
+const FIXTURE = "test/fixtures/mef-irpef-classes-2025.csv";
 
 async function fixture(): Promise<string> {
   return readFile(new URL(`../${FIXTURE}`, import.meta.url), "utf8");
@@ -159,11 +159,18 @@ void test("il rapporto nazionale usa la riga TOTALE e il reddito al netto della 
   assert.equal(figures.ratio, (197_394_111 / 1_052_889_309) * 100);
   assert.notEqual(figures.ratio, (data.total.netTax / data.total.income) * 100, "non il reddito con la cedolare secca");
   const texts = must(taxesTexts(it, "it-IT", data), "testi");
+  assert.equal(plain(texts["tax-lead"]), "Nel 2024, su 100 euro di reddito dichiarato, 18,7 sono di imposta sul reddito (IRPEF).");
+  // I due totali stanno nei dettagli, con i loro nomi ufficiali.
   assert.equal(
-    plain(texts["tax-lead"]),
-    "Per il 2024 risultano circa 18,7 euro di IRPEF netta dichiarata ogni 100 euro di reddito complessivo, esclusi gli affitti tassati a parte. Sono 197,4 miliardi di imposta su 1.052,9 miliardi di reddito: un rapporto fra totali, non la percentuale dovuta da ciascuno."
+    plain(texts["tax-totals-note"]),
+    "Nelle dichiarazioni presentate nel 2025 l’IRPEF netta è 197,4 miliardi di euro, su 1.052,9 miliardi di reddito complessivo al netto della cedolare secca."
   );
-  assert.equal(texts["tax-ratio-value"], "18,7\u00a0€");
+  // 100 quadratini, 19 pieni: 18,7 arrotondato all'unità, per colonne da sinistra.
+  const widths = must(taxesWidths(data), "larghezze");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(row => widths[`tax-all-row-${String(row)}`]),
+    ["20%", "20%", "20%", "16%"]
+  );
   assert.match(plain(texts["tax-totals-rounding"]), /197\.394\.108 migliaia di euro, 3 migliaia in meno del totale ufficiale/);
   assert.equal(per100(10, 0), null, "nessun rapporto su una base non positiva");
   assert.equal(per100(10, -5), null);
@@ -192,19 +199,111 @@ void test("le cinque fasce: rapporti di totali, quote sui totali ufficiali, ness
   assert.ok(Math.abs(figures.bands.reduce((sum, band) => sum + band.taxpayerShare, 0) - 100) < 1e-9);
   assert.ok(Math.abs(figures.bands.reduce((sum, band) => sum + band.taxShare, 0) - 100) < 0.001);
   const texts = must(taxesTexts(it, "it-IT", data), "testi");
-  assert.equal(texts["tax-bands-value"], "34,2\u00a0€");
-  assert.equal(
-    plain(texts["tax-bands-note"]),
-    "Il rapporto fra i totali dichiarati varia da 6,7 euro di imposta netta ogni 100 euro di reddito complessivo al netto della cedolare secca nella fascia fino a 20.000 euro a 34,2 euro nella fascia oltre 100.000 euro. Nelle tre fasce intermedie è 14,6, 21,2 e 26,9 euro."
+  assert.equal(plain(texts["tax-bands-label"]), "IRPEF ogni 100 euro di reddito nel 2024, dai redditi più bassi ai più alti");
+  assert.equal(plain(texts["tax-bands-value"]), "da 6,7 € a 30,2 €");
+  // I disegni hanno quattro gruppi, gli stessi della terza domanda; le cinque fasce restano nella tabella.
+  const groups = pairGroups(figures);
+  assert.equal(texts["tax-band-5-value"], undefined);
+  assert.deepEqual(
+    [1, 2, 3, 4].map(n => plain(texts[`tax-band-${String(n)}-name`])),
+    ["Fino a 20.000 €", "20.000–35.000 €", "35.000–50.000 €", "Oltre 50.000 €"]
   );
-  assert.equal(
-    plain(texts["tax-shares-note"]),
-    "Chi ha un reddito fino a 20.000 euro rappresenta il 47,1% di tutti i contribuenti e contribuisce al 6,2% dell’IRPEF totale dichiarata."
+  assert.deepEqual(
+    [1, 2, 3, 4].map(n => texts[`tax-band-${String(n)}-name`]),
+    [1, 2, 3, 4].map(n => texts[`tax-pair-${String(n)}-name`]),
+    "gli stessi nomi nelle due domande"
   );
-  assert.equal(taxesClasses(data)?.["tax-band-5"], "bar-row-bar is-answer", "la fascia con il rapporto più alto è la risposta");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(n => plain(texts[`tax-band-${String(n)}-value`])),
+    ["6,7 €", "14,6 €", "21,2 €", "30,2 €"]
+  );
+  assert.equal(texts["tax-bands-missing"], "", "tutte le fasce hanno un rapporto");
+  const classes = must(taxesClasses(data), "classi");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(n => classes[`tax-band-${String(n)}-block`]),
+    ["scale-bar tone-1", "scale-bar tone-2", "scale-bar tone-3", "scale-bar is-answer tone-primary"],
+    "ogni gruppo ha il colore che ha nella terza domanda, il più alto in primario"
+  );
+  // Una barra per fascia sulla stessa scala da zero: il limite è la cifra tonda che contiene il rapporto
+  // più alto (40), scritto in fondo alla scala con la sua metà, e ogni barra è il rapporto su quel limite.
+  assert.deepEqual([texts["tax-bands-scale-mid"], texts["tax-bands-scale-high"]], ["20", "40\u00a0€"]);
   const widths = must(taxesWidths(data), "larghezze");
-  assert.equal(widths["tax-band-5"], "85.4%", "34,18 € su una scala da 0 a 40 €");
-  assert.equal(widths["tax-share-1-people"], "94.3%", "47,13% su una scala da 0 a 50%");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(n => widths[`tax-band-${String(n)}-fill`]),
+    groups.map(band => `${String(Math.round(((band.ratio ?? NaN) / 40) * 1000) / 10)}%`)
+  );
+  assert.deepEqual(
+    [1, 2, 3, 4].map(n => widths[`tax-band-${String(n)}-fill`]),
+    ["16.7%", "36.5%", "53%", "75.4%"]
+  );
+});
+
+void test("una fascia senza reddito positivo non si disegna e non diventa uno zero", async () => {
+  const data = await readIrpef();
+  const first = must(taxFigures(data), "cifre").bands[0];
+  const members = new Set(must(first, "prima fascia").classes);
+  const changed = { ...data, classes: data.classes.map((item, index) => (members.has(index) ? { ...item, incomeNetOfFlatTax: 0 } : item)) };
+  assert.equal(must(taxFigures(changed), "cifre").bands[0]?.ratio, null);
+  const texts = must(taxesTexts(it, "it-IT", changed), "testi");
+  assert.equal(texts["tax-band-1-value"], "");
+  assert.match(must(texts["tax-bands-missing"], "nota"), /non compaiono nel disegno/);
+  assert.equal(must(taxesClasses(changed), "classi")["tax-band-1-block"], "scale-bar is-missing-row");
+  assert.equal(must(taxesWidths(changed), "larghezze")["tax-band-1-fill"], "0%", "nessuna barra per la fascia senza rapporto");
+  assert.doesNotMatch(Object.values(texts).join(" "), /n\.d\.|NaN|Infinity/);
+});
+
+void test("da chi viene l'IRPEF: su 100 persone e su 100 euro di IRPEF, la parte di chi ha dichiarato oltre 50.000 euro", async () => {
+  const data = await readIrpef();
+  const figures = must(taxFigures(data), "cifre");
+  // Il gruppo somma conteggi e importi delle due fasce più alte, non le quote arrotondate.
+  const { top } = figures;
+  assert.deepEqual([top.lower, top.upper], [50_000, null]);
+  const bands = figures.bands;
+  const share = (indexes: readonly number[], key: "taxpayers" | "netTax"): number =>
+    (indexes.reduce((sum, index) => sum + must(bands[index], "fascia")[key], 0) / figures.total[key]) * 100;
+  assert.equal(top.taxpayerShare, share([3, 4], "taxpayers"));
+  assert.equal(top.taxShare, share([3, 4], "netTax"));
+  const texts = must(taxesTexts(it, "it-IT", data), "testi");
+  assert.equal(plain(texts["tax-shares-label"]), "Su 100 euro di IRPEF nel 2024, vengono da chi ha dichiarato oltre 50.000 euro");
+  assert.equal(texts["tax-shares-value"], "44,8\u00a0€");
+  // La stessa persona di gruppo in due griglie allineate: 100 contribuenti e 100 euro di IRPEF.
+  assert.equal(plain(texts["tax-shares-note"]), "Sono 7,7 contribuenti su 100.");
+  // Tutte e due le parentesi portano il nome del gruppo, lo stesso della chiave.
+  assert.equal(plain(texts["tax-top-people-value"]), "Oltre 50.000 €");
+  assert.equal(plain(texts["tax-top-tax-value"]), "Oltre 50.000 €");
+  assert.equal(texts["tax-top-people-value"], texts["tax-pair-4-name"], "lo stesso nome della chiave");
+  // Quattro gruppi, gli stessi nelle due griglie e nella chiave: le tre fasce basse e il gruppo più alto,
+  // ognuno con le sue due quote sui totali ufficiali; le quote di ogni griglia fanno 100.
+  const groups = pairGroups(figures);
+  assert.equal(groups.length, 4);
+  assert.deepEqual(groups.at(-1), top);
+  for (const key of ["taxpayerShare", "taxShare"] as const)
+    assert.ok(Math.abs(groups.reduce((sum, group) => sum + group[key], 0) - 100) < 0.01, `${key}: le quattro parti fanno 100`);
+  groups.forEach((group, index) => {
+    assert.equal(texts[`tax-pair-${String(index + 1)}-people`], group.taxpayerShare.toFixed(1).replace(".", ","));
+    assert.equal(texts[`tax-pair-${String(index + 1)}-tax`], group.taxShare.toFixed(1).replace(".", ","));
+  });
+  // Due griglie di 100 segni, con i resti più grandi; il gruppo più alto a destra in tutte e due, e la
+  // parentesi parte dove finiscono gli altri.
+  const widths = must(taxesWidths(data), "larghezze");
+  for (const [prefix, key] of [
+    ["tax-people", "taxpayerShare"],
+    ["tax-euro", "taxShare"]
+  ] as const) {
+    const counts = must(apportion(groups.map(group => group[key])), prefix);
+    assert.equal(
+      counts.reduce((sum, count) => sum + count, 0),
+      100
+    );
+    must(gridRuns(counts), "righe").forEach((row, line) => {
+      row.forEach((cells, group) => {
+        assert.equal(widths[`${prefix}-${String(line + 1)}-${String(group + 1)}`], `${String((cells * 100) / GRID_COLUMNS)}%`);
+      });
+    });
+    assert.equal(widths[`${prefix}-top-start`], `${String(100 - (counts.at(-1) ?? 0))}%`);
+  }
+  assert.equal(figures.total.netTax - figures.classTaxSum, 3, "scarto ufficiale di 3.000 euro");
+  assert.match(must(texts["tax-shares-rounding"], "nota"), /3.000/);
 });
 
 void test("la media di classe divide l'imposta netta per tutti i contribuenti della classe", async () => {
@@ -218,34 +317,6 @@ void test("la media di classe divide l'imposta netta per tutti i contribuenti de
   assert.equal(Math.round(must(classMeanTax(item), "media") * 100) / 100, 5340.79);
   // Uno zero è un dato: la classe c'è e non ha imposta.
   assert.equal(classMeanTax(must(data.classes[2], "zero")), 0);
-  const texts = must(taxesTexts(it, "it-IT", data), "testi");
-  assert.equal(texts["tax-class-value"], "5.341\u00a0€");
-  assert.match(must(texts["tax-class-label"], "etichetta"), /^Esempio con 30\.000\u00a0€ di reddito:/);
-  assert.match(must(texts["tax-class-note"], "nota"), /^30\.000\u00a0€ di reddito dichiarato: classe MEF «da 29\.000 a 35\.000»\./);
-  assert.equal(placeTaxIncome(data, EXAMPLE_INCOME).item.label, "da 29.000 a 35.000");
-});
-
-void test("la risposta in grande usa la classe cercata e distingue una media assente dallo zero", async () => {
-  const data = await readIrpef();
-  for (const [income, label, mean] of [
-    [0, "zero", "0\u00a0€"],
-    [-2000, "minore di -1.000", "0\u00a0€"],
-    [35001, "da 35.000 a 40.000", "7.330\u00a0€"]
-  ] as const) {
-    const answer = taxClassTexts(it, "it-IT", data, income, "search");
-    assert.equal(answer["tax-class-label"], `IRPEF netta media nella classe MEF «${label}», anno d’imposta 2024`);
-    assert.equal(answer["tax-class-value"], mean);
-    assert.match(plain(answer["tax-class-note"]), /calcolo del portale/);
-    assert.doesNotMatch(Object.values(answer).join(" "), /Esempio|30\.000|5\.341/);
-  }
-  const missing = {
-    ...data,
-    classes: data.classes.map(item => (item.label === "da 29.000 a 35.000" ? { ...item, taxpayers: 0 } : item))
-  };
-  const unavailable = taxClassTexts(it, "it-IT", missing, 30000, "search");
-  assert.equal(unavailable["tax-class-value"], "Media non disponibile");
-  assert.match(plain(unavailable["tax-class-note"]), /La media della classe non è disponibile\./);
-  assert.doesNotMatch(plain(unavailable["tax-class-note"]), /divisa per tutti i 0/);
 });
 
 // I confini della consegna («Ricerca classe»): limiti inclusivi ed esclusivi come nella fonte.
@@ -272,17 +343,43 @@ void test("la ricerca: ogni confine cade nella classe giusta, con media e contri
     assert.equal(place.item.label, label, text);
     assert.equal(Math.round(must(place.mean, "media")), mean, text);
     const result = taxPlacementText(it, "it-IT", data, parsed.value);
-    assert.ok(result.title.endsWith(`classe MEF «${label}»`), result.title);
+    // Sopra la cifra il gruppo di cui è la media, poi la cifra: mai la propria imposta.
+    assert.match(result.label, /^Media di chi ha dichiarato /, result.label);
+    assert.equal(result.title, `${numberFormat("it-IT", { maximumFractionDigits: 0 }).format(Math.round(must(place.mean, "media")))}\u00a0€ di IRPEF`, text);
     const body = result.lines.join(" ");
-    assert.ok(body.includes(`tutti i ${numberFormat("it-IT", { maximumFractionDigits: 0 }).format(place.item.taxpayers)} contribuenti`), body);
-    assert.match(body, /non il calcolo della tua imposta/);
-    assert.doesNotMatch(body, /paghi|dovrai|la tua IRPEF è/, `${text}: nessuna imposta personale`);
+    assert.ok(body.includes(`sono ${numberFormat("it-IT", { maximumFractionDigits: 0 }).format(place.item.taxpayers)} persone`), body);
+    assert.match(body, /non è il calcolo della tua imposta/);
+    assert.equal(result.lines.length, 2, "quante persone, e che cosa è la media");
+    // La classe fra 100 contribuenti: parti fatte di classi intere, che sommano 100, dentro la sua fascia.
+    const position = must(result.position, `${text}: posizione`);
+    assert.ok(Math.abs(position.below.drawn + position.inside.drawn + position.above.drawn - 100) < 1e-6, text);
+    assert.ok(Math.abs(position.inside.drawn - (place.item.taxpayers / data.total.taxpayers) * 100) < 1e-9, text);
+    assert.ok(
+      position.bandStart <= position.below.drawn + 1e-9 && position.bandStart + position.bandWidth >= position.below.drawn + position.inside.drawn - 1e-9,
+      text
+    );
+    assert.ok(result.band.startsWith("Fascia più ampia: "), result.band);
+    assert.equal(result.official, `Classe ufficiale «${place.item.label}»`, text);
+    assert.doesNotMatch(`${result.title} ${body}`, /paghi|dovrai|la tua IRPEF è/, `${text}: nessuna imposta personale`);
   }
   assert.deepEqual(parseIncomeInput("", "it-IT"), { kind: "empty" });
   assert.equal(parseIncomeInput("abc", "it-IT").kind, "invalid");
   // In inglese le cifre si leggono con i separatori inglesi e il risultato è tradotto.
   const english = taxPlacementText(en, "en-GB", data, 30_000);
-  assert.match(english.title, /MEF class «da 29\.000 a 35\.000»/);
+  assert.equal(plain(`${english.label}: ${english.title}`), "Average for people who reported between 29,000 and 35,000 euros: €5,341 of IRPEF");
+  // L'etichetta dice la classe con i suoi due limiti, anche ai bordi.
+  const label = (value: number): string => plain(taxPlacementText(it, "it-IT", data, value).label);
+  assert.equal(label(30_000), "Media di chi ha dichiarato tra 29.000 e 35.000 euro");
+  assert.equal(label(0), "Media di chi ha dichiarato zero euro");
+  assert.equal(label(1_000_000), "Media di chi ha dichiarato oltre 300.000 euro");
+  assert.equal(label(-2000), "Media di chi ha dichiarato meno di −1.000 euro");
+  // Una classe senza contribuenti non ha una media, e non diventa zero.
+  const item = must(
+    data.classes.find(entry => entry.label === "da 29.000 a 35.000"),
+    "classe"
+  );
+  const empty = { ...data, classes: data.classes.map(entry => (entry === item ? { ...entry, taxpayers: 0, netTaxCount: 0 } : entry)) };
+  assert.equal(plain(taxPlacementText(it, "it-IT", empty, 30_000).title), "L’IRPEF media non si può calcolare");
 });
 
 void test("le tabelle dei dettagli tengono la riga TOTALE ufficiale e i nomi MEF delle 34 classi", async () => {
@@ -297,10 +394,9 @@ void test("le tabelle dei dettagli tengono la riga TOTALE ufficiale e i nomi MEF
   assert.equal(must(tables.totals.rows[3], "imposta netta")[2], "197.394.111");
   // In inglese ogni scritta della pagina ha la sua traduzione.
   const english = must(taxesTexts(en, "en-GB", data), "testi inglesi");
-  assert.equal(
-    plain(english["tax-lead"]),
-    "For tax year 2024, declared net IRPEF is about €18.7 per €100 of total income, excluding rents taxed separately. That is €197.4 billion of tax on €1,052.9 billion of income: a ratio of totals, not each person’s tax rate."
-  );
+  assert.equal(plain(english["tax-lead"]), "In 2024, out of 100 euros of reported income, 18.7 are income tax (IRPEF).");
+  // I nomi ufficiali delle classi di ogni fascia stanno nella tabella.
+  assert.equal(must(tables.bands.rows[0], "prima fascia")[1], "da «minore di -1.000» a «da 15.000 a 20.000» (17 classi)");
 });
 
 // ---------------------------------------------------------------------------------------------------
@@ -328,32 +424,5 @@ void test("il titolo di /le-mie-tasse è la domanda del menu, e la pagina segue 
     assert.match(html, /<label for="tax-search-amount" class="field-box"><span>[^<]+<\/span><div class="field-number"><input id="tax-search-amount"/);
     assert.doesNotMatch(html, /tax-receipt|tax-contrib|analysis-card-dark/, `${page}: niente scontrino né scheda scura`);
     assert.match(html, /data-source="finanze"/);
-  }
-});
-
-void test("IRPEF: le due percentuali usano la stessa scala senza rinormalizzare i totali", async () => {
-  const data = await readIrpef();
-  const figures = must(taxFigures(data), "cifre");
-  const widths = must(taxesWidths(data), "larghezze");
-  const texts = must(taxesTexts(it, "it-IT", data), "testi");
-  assert.equal(texts["tax-shares-scale-high"], "50%");
-  assert.equal(widths["tax-share-1-people"], "94.3%");
-  assert.equal(widths["tax-share-1-tax"], "12.3%");
-  assert.equal(widths["tax-share-5-people"], "3.5%");
-  assert.equal(widths["tax-share-5-tax"], "45.2%");
-  assert.equal(figures.total.netTax - figures.classTaxSum, 3, "scarto ufficiale di 3.000 euro");
-  assert.ok(figures.bands.reduce((total, band) => total + band.taxShare, 0) < 100, "le quote non sono rinormalizzate");
-  assert.match(must(taxesTexts(it, "it-IT", data)?.["tax-shares-rounding"], "nota"), /3.000/);
-});
-
-void test("la ricerca spiega il rapporto assente della fascia senza n.d. e conserva la media della classe", async () => {
-  const data = await readIrpef();
-  for (const income of [0, -1]) {
-    const changed = { ...data, classes: data.classes.map(item => ({ ...item, incomeNetOfFlatTax: income })) };
-    const result = taxPlacementText(it, "it-IT", changed, 25000);
-    const original = taxPlacementText(it, "it-IT", data, 25000);
-    assert.equal(result.lines[1], original.lines[1], "la media della classe non dipende dal rapporto della fascia");
-    assert.match(result.lines.join(" "), /Il rapporto della fascia non è calcolabile perché il reddito totale non è positivo/);
-    assert.doesNotMatch(result.lines.join(" "), /n\.d\.|n\/a|NaN|Infinity/);
   }
 });

@@ -1,6 +1,7 @@
 // Scrive le voci del vocabolario dentro public/vocabolario.html e public/en/vocabolario.html, con
-// quello che nell'apertura A2 viene dal registro: la frase con i conteggi, l'indice delle parole e
-// la definizione della prima domanda. Il resto dell'apertura e delle tre domande è HTML statico.
+// quello che nell'apertura A2 viene dal registro: la frase con i conteggi e l'indice delle parole.
+// Il resto dell'apertura è HTML statico, tranne i numeri (riscosso ogni 100 euro accertati), che scrive
+// scripts/build-leads.ts da execution.json.
 //
 // Le voci sono testo del portale e non dipendono da nessuno snapshot: se le disegnasse il
 // JavaScript, la pagina arriverebbe vuota, con il piè di pagina a metà schermo, e salterebbe di
@@ -22,8 +23,6 @@ export const VOCABULARY_START = "<!-- vocabolario:inizio (scritto da scripts/bui
 export const VOCABULARY_END = "<!-- vocabolario:fine -->";
 export const INDEX_START = "<!-- indice:inizio (scritto da scripts/build-vocabulary.ts) -->";
 export const INDEX_END = "<!-- indice:fine -->";
-// La parola della prima domanda (consegna «Vocabolario»: #meaning → accertato).
-export const FEATURED_WORD = "accertato";
 
 // Lo stesso t`…` del sito: in inglese la chiave si cerca in en.ts, in italiano è l'identità.
 function translator(lang: VocabularyLanguage): Translate {
@@ -93,7 +92,6 @@ export function canonicalHref(lang: VocabularyLanguage): (path: string) => strin
 export interface StaticVocabulary {
   readonly count: string;
   readonly index: string;
-  readonly definition: string;
   readonly body: string;
   readonly related: string;
 }
@@ -104,13 +102,12 @@ export async function staticVocabulary(lang: VocabularyLanguage): Promise<Static
   if (!("document" in globalThis)) {
     Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true, enumerable: true });
   }
-  const { glossaryDefinition, glossaryEntries, vocabularyCount, vocabularyIndex, vocabularyMarkup } = await import("../src/site/vocabolario.ts");
+  const { glossaryEntries, vocabularyCount, vocabularyIndex, vocabularyMarkup } = await import("../src/site/vocabolario.ts");
   const t = translator(lang);
   const locale = lang === "en" ? "en-GB" : "it-IT";
   return {
     count: vocabularyCount(t, glossaryEntries(t, locale)),
     index: vocabularyIndex(t, locale),
-    definition: glossaryDefinition(t, locale, FEATURED_WORD),
     body: vocabularyMarkup({ t, locale, pages: navPages(lang), href: canonicalHref(lang) }),
     related: relatedQuestions(lang, canonicalHref(lang))
   };
@@ -120,8 +117,7 @@ export function vocabularyPagePath(lang: VocabularyLanguage): URL {
   return new URL(lang === "en" ? "../public/en/vocabolario.html" : "../public/vocabolario.html", import.meta.url);
 }
 
-// Il contenuto dell'elemento che porta l'attributo (<p data-vocabulary-count>, <small
-// data-vocabulary-definition="accertato">), sostituito: l'elemento deve esserci una volta sola.
+// Il contenuto dell'elemento che porta l'attributo (<p data-vocabulary-count>), sostituito: l'elemento deve esserci una volta sola.
 function inside(html: string, attribute: string, content: string): string {
   const pattern = new RegExp(`(<(\\w+)[^>]*\\s${attribute}[^>]*>)[\\s\\S]*?(</\\2>)`, "g");
   const found = html.match(pattern)?.length ?? 0;
@@ -129,8 +125,8 @@ function inside(html: string, attribute: string, content: string): string {
   return html.replace(pattern, (_: string, open: string, _tag: string, close: string) => `${open}${content}${close}`);
 }
 
-// L'HTML con le voci, l'indice, le altre domande, la frase con i conteggi e la definizione della prima
-// domanda aggiornati: fra i segnaposto e dentro gli elementi marcati.
+// L'HTML con le voci, l'indice, le altre domande, la frase con i conteggi
+// aggiornati: fra i segnaposto e dentro gli elementi marcati.
 function between(html: string, start: string, end: string, content: string): string {
   const from = html.indexOf(start);
   const to = html.indexOf(end);
@@ -141,7 +137,7 @@ function between(html: string, start: string, end: string, content: string): str
 export function withVocabulary(html: string, content: StaticVocabulary): string {
   const withBody = between(between(html, VOCABULARY_START, VOCABULARY_END, content.body), RELATED_START, RELATED_END, content.related);
   const withIndex = between(withBody, INDEX_START, INDEX_END, content.index);
-  return inside(inside(withIndex, "data-vocabulary-count", content.count), `data-vocabulary-definition="${FEATURED_WORD}"`, content.definition);
+  return inside(withIndex, "data-vocabulary-count", content.count);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

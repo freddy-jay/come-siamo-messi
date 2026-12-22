@@ -448,11 +448,6 @@ export interface EChartsAxisPointerEvent {
   readonly axesInfo?: readonly { readonly value: number }[] | undefined;
 }
 
-// Il tooltip a "item" (un tassello): una serie sola.
-export interface EChartsItemTooltipParams {
-  readonly seriesIndex: number;
-}
-
 // Il tooltip ad "axis" su un asse di categorie: un elemento per serie, tutti sulla stessa
 // categoria (l'anno). Sull'asse dei tempi axisValue è invece un istante in millisecondi, e
 // quel formatter dichiara la propria forma dove viene scritto.

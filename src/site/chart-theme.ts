@@ -89,18 +89,6 @@ export function chartNumber(theme: Theme, column = false, color: string = column
   return { color, fontFamily: theme.fontSans, fontSize: theme.chart.fontSize, fontWeight: column ? WEIGHT.column : WEIGHT.number };
 }
 
-// Lo stesso testo scritto come il `font` di una tela o di un testo libero di ECharts: serve dove la
-// libreria vuole la scorciatoia (i nomi dei governi ruotati) e per misurare quanto è largo un nome.
-export function canvasFont(theme: Theme, strong = false): string {
-  return `${strong ? WEIGHT.strong : WEIGHT.name} ${theme.chart.fontSize}px ${theme.fontSans}`;
-}
-
-// Il carattere delle tacche degli assi (axisTicks) nella stessa scorciatoia: serve a misurare
-// quanto è larga l'etichetta più lunga di un asse quando il margine non lo calcola ECharts.
-export function canvasTickFont(theme: Theme): string {
-  return `${WEIGHT.number} ${theme.chart.fontSize}px ${theme.fontSans}`;
-}
-
 // Quanto è larga una tacca scritta in Titillium, senza tela: le cifre sono tabellari (0,56 em),
 // virgola, punto e spazio stretti. Serve dove la larghezza va decisa prima che ECharts disegni (il
 // posto dell'unità sopra la tacca più alta, la distanza fra due anni sull'asse) e anche in Node,
@@ -134,29 +122,6 @@ export interface TextHalo {
 
 export function textHalo(theme: Theme, color: string = theme.card): TextHalo {
   return { textBorderColor: color, textBorderWidth: HALO };
-}
-
-// Un testo libero di ECharts (graphic) nel carattere di un testo del grafico: graphic chiama il
-// colore riempimento. Serve alle scritte fuori dal disegno (le colonne dei valori di /europa).
-export interface GraphicFont {
-  readonly fill: string;
-  readonly fontFamily: string;
-  readonly fontSize: number;
-  readonly fontWeight: number;
-}
-
-export function graphicFont(font: ChartFont): GraphicFont {
-  return { fill: font.color, fontFamily: font.fontFamily, fontSize: font.fontSize, fontWeight: font.fontWeight };
-}
-
-// Lo stesso filo per un testo libero di ECharts (graphic), che lo chiama tratto.
-export interface GraphicHalo {
-  readonly stroke: string;
-  readonly lineWidth: number;
-}
-
-export function graphicHalo(color: string): GraphicHalo {
-  return { stroke: color, lineWidth: HALO };
 }
 
 // ---------------------------------------------------------------------------
@@ -451,8 +416,15 @@ export interface YearAxisLabel extends ChartFont {
   readonly showMaxLabel: boolean;
 }
 
-export function yearAxisLabel(theme: Theme, dark = false): YearAxisLabel {
-  return { ...axisTicks(theme, dark), margin: theme.chart.labelGap, alignMinLabel: "left", alignMaxLabel: "right", showMinLabel: true, showMaxLabel: true };
+export function yearAxisLabel(theme: Theme, dark = false, centredLast = false): YearAxisLabel {
+  return {
+    ...axisTicks(theme, dark),
+    margin: theme.chart.labelGap,
+    alignMinLabel: "left",
+    alignMaxLabel: centredLast ? "center" : "right",
+    showMinLabel: true,
+    showMaxLabel: true
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -624,8 +596,15 @@ export interface NoteMarks {
   readonly leader: EChartsMarkLineSegment | null;
 }
 
-export function noteMarks(theme: Theme, coord: readonly [number, number], color: string, text: string, placement: NotePlacement): NoteMarks {
-  const label = { show: true, ...chartName(theme), ...textHalo(theme), formatter: () => text };
+export function noteMarks(theme: Theme, coord: readonly [number, number], color: string, text: string, placement: NotePlacement, dark = false): NoteMarks {
+  // Sui pannelli scuri il testo è chiaro e l'alone è del pannello: con l'inchiostro e l'alone della
+  // scheda chiara la nota sembrava barrata.
+  const label = {
+    show: true,
+    ...chartName(theme, false, dark ? theme.onDark : theme.ink),
+    ...textHalo(theme, dark ? theme.surfaceDark : theme.card),
+    formatter: () => text
+  };
   const point = { coord, symbol: "circle", symbolSize: theme.chart.pointFocus, itemStyle: { color } };
   switch (placement.kind) {
     case "side":

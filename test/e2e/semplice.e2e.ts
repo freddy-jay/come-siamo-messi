@@ -145,11 +145,11 @@ for (const entry of SITE_PAGES) {
 // espandibili dei detentori. Non ripetiamo qui i controlli del vecchio playground.
 
 // Il grafico del debito seleziona l'anno; la frase editoriale continua a descrivere l'intera serie.
-check(run, "SITO-80", "/debito-pubblico: la tastiera sceglie un anno sui due grafici senza riscrivere la storia completa", async ({ open }) => {
+check(run, "SITO-80", "/debito-pubblico: la tastiera sceglie un anno sui due grafici senza riscrivere la risposta della scheda", async ({ open }) => {
   const page = await open("/debito-pubblico", { width: 390, height: 844 });
-  const story = page.locator('[data-lead="debt-history-answer"]');
+  const story = page.locator('[data-lead="debt-history-value"]');
   const narrative = await story.innerText();
-  for (const id of ["#debt-history-euro", "#debt-history-ratio"]) {
+  for (const id of ["#debt-history-ratio", "#debt-interest-pa"]) {
     const chart = page.locator(id);
     await chart.scrollIntoViewIfNeeded();
     await chart.locator("svg").first().waitFor();
@@ -159,12 +159,12 @@ check(run, "SITO-80", "/debito-pubblico: la tastiera sceglie un anno sui due gra
     await settle(page);
     assert.equal(Number(await chart.getAttribute("aria-valuenow")), before - 1, `${id}: la freccia sposta l'anno`);
     assert.match((await chart.getAttribute("aria-valuetext")) ?? "", new RegExp(`^${before - 1}:`));
-    assert.equal(await story.innerText(), narrative, "la frase continua a descrivere la serie intera");
+    assert.equal(await story.innerText(), narrative, "la risposta continua a descrivere la serie intera");
   }
 });
 
-// /ricchezza sul modello A2: la risposta della seconda domanda segue l'anno scelto sulla linea.
-check(run, "SITO-80", "/ricchezza a 390 px: scegliendo un anno sulla linea della seconda domanda, la risposta passa a quell'anno", async ({ open }) => {
+// /ricchezza sul modello A2: la risposta della quarta domanda segue l'anno scelto sulla linea.
+check(run, "SITO-80", "/ricchezza a 390 px: scegliendo un anno sulla linea della quarta domanda, la risposta passa a quell'anno", async ({ open }) => {
   const page = await open("/ricchezza", { width: 390, height: 844 });
   const card = page.locator("#storia");
   const slider = card.locator("[role=slider]").first();
@@ -217,7 +217,7 @@ for (const [path, scene, id] of MOVED_CARDS) {
 // L'indirizzo con un confronto (?da.<chiave>=…&a.<chiave>=…) riapre il grafico con i suoi dettagli aperti e
 // il pannello del confronto in vista: il pannello sta lì dentro (D38). Dal modello A2 di /ricchezza (29
 // ottobre 2026) nessuna pagina pubblicata ha più «Condividi»: l'indirizzo è quello che il grafico scrive.
-check(run, "SITO-75", "/ricchezza: un indirizzo con un confronto apre i dettagli del grafico della seconda domanda col pannello in vista", async ({ open }) => {
+check(run, "SITO-75", "/ricchezza: un indirizzo con un confronto apre i dettagli del grafico della quarta domanda col pannello in vista", async ({ open }) => {
   const first = await open("/ricchezza", { width: 1280, height: 800 });
   const card = first.locator("#storia");
   await card

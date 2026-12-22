@@ -1,7 +1,7 @@
 // «Tutto il sito», terza parte (docs/comportamento-atteso.md): i grafici a serie storica e le
 // schede che li contengono (SITO-42…62, SITO-72). Si provavano su /pensioni, /debito-pubblico e /ricchezza; dal
 // modello A2 (29 ottobre 2026) nessuna pagina pubblicata ha più le schede con ?scene= e «Condividi»: i
-// controlli del grafico girano sulla linea della seconda domanda di /ricchezza (la mediana dal 2010, «Tutti
+// controlli del grafico girano sulla linea della quarta domanda di /ricchezza (la mediana dal 2010, «Tutti
 // gli anni» e il confronto nei dettagli del grafico, la risposta che segue l'anno), quelli della
 // rivalutazione sulla scheda scura della home, l'unica con «Come pubblicato / Rivalutato a oggi».
 // Ritirati con il modello A2 di /ricchezza: SITO-48 (nessuna serie in euro con anni fuori dall'indice
@@ -58,6 +58,12 @@ async function chartYears(chart: Locator): Promise<ChartYears> {
 // vanno dati al grafico sul punto vero, non su una stima.
 async function pointFor(chart: Locator, year: number): Promise<{ readonly x: number; readonly y: number }> {
   await chart.scrollIntoViewIfNeeded();
+  // Un grafico che entra quando arriva in vista (data-reveal, src/site/reveal.ts) resta ritagliato finché
+  // non si è scoperto, e la parte ritagliata non riceve il tocco: si aspetta che sia entrato e fermo.
+  await chart
+    .page()
+    .waitForFunction(element => element instanceof HTMLElement && element.dataset["reveal"] !== "pending", await chart.elementHandle(), { timeout: 2000 });
+  await settle(chart.page());
   return chart.evaluate((element, wanted: number) => {
     const library: unknown = Reflect.get(window, "echarts");
     if (typeof library !== "object" || library === null) throw new Error("ECharts non c'è");
@@ -168,11 +174,11 @@ interface Timeline {
 }
 
 // La serie su cui si provano i controlli di una sola pagina: la mediana del patrimonio di /ricchezza, dal
-// 2010, come pubblicata (la pagina non rivaluta).
+// 2010, ai prezzi del 2025 (senza il commutatore degli euro).
 const SERIES = { path: "/ricchezza", card: "#storia" } as const;
 
 const TIMELINES: readonly Timeline[] = [
-  { name: "la mediana di /ricchezza", path: "/ricchezza", card: "#storia", far: 2012, pair: [2012, 2020], last: 2026, money: false }
+  { name: "la mediana di /ricchezza", path: "/ricchezza", card: "#storia", far: 2012, pair: [2012, 2020], last: 2025, money: false }
 ];
 
 // La serie in euro con «Come pubblicato / Rivalutato a oggi»: lo «Da finanziare» della scheda scura della home.
@@ -352,14 +358,16 @@ check(
 
 // SITO-47 (valori di segno opposto) girava su «Un dato, tanti anni» della home, uscito con la home A2: docs/comportamento-atteso.md.
 
-toConfirm(run, "SITO-49", "su una serie in quota la differenza è in punti, non in percentuale", async ({ open, observe }) => {
+toConfirm(run, "SITO-49", "su una serie in quota la differenza è nell'unità della linea, non in percentuale", async ({ open, observe }) => {
   const page = await open("/debito-pubblico", sizeFor(1280));
-  // Il grafico della quota sul PIL di /debito-pubblico, il secondo della scheda scura.
+  // Il grafico del debito ogni 100 euro di PIL di /debito-pubblico, quello della scheda scura: la quota
+  // è detta in euro ogni 100 euro prodotti, e la differenza fra due anni resta in quella unità.
   const chart = chartOf(page, "#sempre-cosi .chart-panel:last-child");
   await dragYears(page, chart, 2000, 2010);
   const panel = await compareText(chart);
   observe("pannello", panel);
-  assert.match(panel, /punti/);
+  assert.match(panel, /[+−]\d+[.,]\d+\s€/);
+  assert.match(panel, /calcolo del portale/);
   assert.doesNotMatch(panel, /[+−]\d+[.,]\d+\s?%/, "nessuna variazione percentuale della quota");
 });
 
@@ -415,10 +423,15 @@ for (const width of [390, 767, 768, 820, 1280] as const) {
       const card = page.locator(SERIES.card);
       await openDetails(card);
       const opener = card.locator("[data-all-years]");
+      // Il pulsante a metà schermo, non in cima: sotto i 992 px in cima lo copre l'intestazione, e il
+      // clic di Playwright fa scorrere la pagina per scoprirlo, con lo scorrimento morbido del foglio di
+      // stile, mentre il riquadro si apre (in CI il riquadro e il pulsante si misuravano a metà corsa).
       await opener.evaluate(element => {
-        element.scrollIntoView({ block: "start", behavior: "instant" });
+        element.scrollIntoView({ block: "center", behavior: "instant" });
       });
+      await settle(page);
       await opener.click();
+      await settle(page);
       const dialog = card.locator("dialog.year-picker");
       const popover = card.locator("[popover].year-picker");
       if (phone) {

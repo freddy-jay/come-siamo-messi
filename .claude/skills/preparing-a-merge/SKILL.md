@@ -6,14 +6,15 @@ description: Use when a pull request of "Come siamo messi?" is about to be opene
 # Preparing a merge
 
 Steps run in order. Each one passes, or the PR body says it failed or was skipped: a partial
-pass is not a pass. Why the rules exist: `AGENTS.md`. Commands are POSIX shell (Git Bash on
+pass is not a pass. Why the rules exist: `CLAUDE.md`, «Principles». Commands are POSIX shell (Git Bash on
 Windows). `<base>` is the PR's base branch (`main`, or the head branch of the PR it is
 stacked on), `<n>` the PR number, `<branch>` its head branch.
 
 ## CI minutes
 
-The repository is private: 2,000 GitHub Actions minutes a month, every job rounded up to a
-whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Three rules:
+The repository is public since 14 December 2026, so standard GitHub Actions runners are free;
+the rules stay because they keep CI short and the queue free. The numbers are in `CLAUDE.md`,
+«Minuti di GitHub Actions». Three rules:
 
 - **Batch the pushes.** Every push to an open PR runs `check` (2 to 3 minutes). Never push
   work-in-progress commits one by one: run `npm run check` locally, then push once per
@@ -52,7 +53,8 @@ whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Thre
    `npm run verifica:visiva` against it logs every request that answered 4xx or 5xx, with its
    path (`/_vercel/insights/script.js` is stubbed and never counts).
 5. **Design**: skill `reviewing-design`, on the same build.
-6. **Readability, the citizen test**: skill `checking-readability`.
+6. **Readability, the citizen test**: skill `checking-readability`. If the PR adds a page, or
+   adds, removes or reorders its sections, also skill `blind-reading-a-page`.
 7. **Interactions**: skill `testing-interactions`.
 8. **Data honesty**: skill `checking-data-honesty`.
 9. **Translations, assets, docs, cache.**
@@ -62,7 +64,7 @@ whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Thre
    git show origin/main:public/index.html | grep -oE '\?v=[0-9]+' | sort -u
    grep -rhoE '\?v=[0-9]+' public --include=*.html | sort | uniq -c
    ```
-   A new page follows the whole list in `AGENTS.md`, "Aggiungere una pagina". `npm test`
+   A new page follows the whole list in `CLAUDE.md`, «Adding a page». `npm test`
    checks `site-assets.json`, `.vercelignore`, the sitemap, the static menu and the EN ids;
    nothing checks `public/llms.txt`: `grep -c "<slug>" public/llms.txt`.
 10. **Conflicts.** Update with a merge, no force-push, then read every resolved hunk:
@@ -80,9 +82,10 @@ whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Thre
     gh pr edit <n> --remove-label e2e
     ```
     While the label is on, every push starts the suite again: remove it before pushing more
-    commits. `gh workflow run e2e --ref <branch> -f gruppo=<group>` runs one group of files
-    instead of the whole suite (the groups are listed in `.github/workflows/e2e.yml`), and is
-    the only way to run it on a PR that changes only documents or `public/data/`.
+    commits. The suite runs as eight parallel shards (`E2E_SHARD`, about 3 minutes each) plus
+    a Lighthouse SEO job. `gh workflow run e2e --ref <branch>` runs it by hand, and is the only
+    way to run it on a PR that changes only documents or `public/data/`;
+    `-f file=test/e2e/<file>.e2e.ts` runs one file instead of the whole suite.
     ```sh
     gh pr ready <n>
     gh pr merge <n> --squash --subject "<type>(<scope>): <title> (#<n>)" --match-head-commit <sha checked in step 2>
@@ -112,9 +115,9 @@ whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Thre
 - **Step 9**: `--missing` prints `{}`; every changed IT page has its `public/en/` twin changed
   the same way; after any change under `src/site/` or to `public/styles.css`, `uniq -c`
   prints one `?v=` line, higher than main's, raised again before merging if another PR merged
-  first with the same value; `README.md` (source, method, limits) covers every new claim,
-  `analyses.md` every shipped analysis, `CLAUDE.md` every added, removed or renamed module,
-  snapshot or npm script.
+  first with the same value; `docs/metodo.md` (source, method, limits) covers every new claim,
+  `docs/analyses.md` every shipped analysis, `CLAUDE.md` every added, removed or renamed
+  sync script, snapshot, npm script, shared module or house rule.
 - **Step 10**: check green again, every resolved hunk read, steps 4 to 7 green on the pages the
   conflict touched.
 - **Step 11**: for a PR that changes pages, charts or shared modules, the CI e2e run is green

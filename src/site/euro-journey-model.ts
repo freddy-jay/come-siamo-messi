@@ -1,38 +1,50 @@
-// /viaggio-di-un-euro sul modello A2 (CLAUDE.md, «Il modello A2»): «Quanto resta nel carrello da 100 euro
-// di costo del lavoro?» risposto con il waterfall del caso Eurostat dello stipendio medio, poi due domande
-// che si seguono (consegna in docs/design/developer-handoff, «Il viaggio di un euro»): che cosa vuol dire
-// «stipendio medio», e quanto resta in cinque panieri diversi. Frasi, cifre e larghezze delle barre escono
+// /viaggio-di-un-euro su «Il dato parla da sé» (CLAUDE.md): «Quanto resta nel carrello da 100 euro di costo
+// del lavoro?» risposto con il viaggio dei 100 euro, quattro binari larghi 100 euro (costo del lavoro,
+// lordo, netto, carrello) in cui ogni uscita resta nello stesso punto, nel caso Eurostat dello stipendio
+// medio; poi quattro domande che si seguono (ordine provato con le letture alla cieca, 22 dicembre 2026):
+// gli altri euro fra contributi e tasse (quattro pile, con le tasse dentro i prezzi nei dettagli), per che
+// cosa si spendono 100 euro pubblici (uno scontrino), quanto arriva in busta paga negli altri paesi dell'UE
+// (una classifica) e con uno stipendio più basso o più alto (tre barre). Frasi, cifre, larghezze e classi escono
 // da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati
 // (src/site/euro-journey-page.ts), e test/euro-journey.test.ts controlla che dicano quello che dice lo
 // snapshot. Foglia senza DOM e senza colori: la usano anche lo script di sincronizzazione e i test.
 //
 // Sono di Eurostat gli importi del modello fiscale (costo del lavoro, lordo, contributi del lavoratore,
 // imposta sul reddito, netto), il gettito di IVA e accise e i consumi delle famiglie; sono del Bollettino
-// petrolifero della Commissione europea i prezzi della benzina con e senza tasse. Sono calcoli del portale,
+// petrolifero della Commissione europea i prezzi della benzina con e senza tasse; sono di Eurostat anche la
+// spesa pubblica per funzione e lo stesso caso negli altri paesi. Sono calcoli del portale,
 // e la pagina lo dice dove li mostra: i contributi del datore (costo del lavoro meno lordo), la quota di IVA
-// e accise sul netto speso, le quote su 100 euro e il loro arrotondamento, l'ordine dei panieri.
+// e accise sul netto speso, le quote su 100 euro e il loro arrotondamento, l'ordine dei panieri, le voci
+// della spesa pubblica su 100 euro (nessuna fonte dice dove va il singolo euro) e il netto su 100 dei paesi.
 //
 // È un caso modellato, non la busta paga osservata di una persona: un single senza figli con il salario
 // medio (codice Eurostat P1_NCH_AW100), che spende tutto il netto in un paniere.
-import { barWidths, roundedLimit, waterfallRows, widthStyle, type WaterfallRow } from "./answer-bars.ts";
+import type { CardTable } from "./card-table.ts";
+import { waterfallRows, type WaterfallRow } from "./answer-bars.ts";
+import { pileHeight } from "./coin-piles.ts";
+import { countryName } from "./country-name.ts";
 import { assertNever, PortalError } from "./errors.ts";
 import { percentArticle } from "./leads.ts";
+import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
+import { scaleBarWidth } from "./scale-bars.ts";
 import type {
   EuroJourneyCase,
   EuroJourneyCaseId,
   EuroJourneyConsumption,
+  EuroJourneyCountry,
   EuroJourneyEarnings,
   EuroJourneyFuelPrice,
   EuroJourneyRate,
   EuroJourneySnapshot,
+  EuroJourneySpending,
   Translate
 } from "./types.ts";
 
 // Il caso della pagina: il single senza figli con lo stipendio medio. Gli altri due single (67% e 167%
-// del salario medio) stanno solo nella tabella dei dettagli della seconda domanda; la famiglia con due
-// figli resta nello snapshot ma non nella pagina, perché gli assegni per i figli non vengono dal costo del
-// lavoro e sugli stessi 100 euro la sua risposta non si confronta con le altre.
+// del salario medio) stanno nella quinta domanda; la famiglia con due figli resta nello snapshot ma non
+// nella pagina, perché gli assegni per i figli non vengono dal costo del lavoro e sugli stessi 100 euro la
+// sua risposta non si confronta con le altre.
 export const PAGE_CASE: EuroJourneyCaseId = "average";
 export const TABLE_CASE_IDS = ["low", "average", "high"] as const satisfies readonly EuroJourneyCaseId[];
 
@@ -341,39 +353,21 @@ function words(t: Translate, locale: string): Words {
   };
 }
 
-// Il nome di un paniere sulla riga del grafico e nella tabella.
+// Il nome di un paniere sopra la sua barra e nella tabella: quello che si compra.
 export function basketName(t: Translate, id: BasketId): string {
   switch (id) {
     case "average":
-      return t`Spesa media`;
+      return t`In media, su tutti gli acquisti`;
     case "fuel":
-      return t`Solo benzina`;
+      return t`Benzina`;
     case "food":
       return t`Pane e latte`;
     case "bar":
       return t`Bar e ristorante`;
     case "goods":
-      return t`Vestiti e telefono`;
+      return t`Vestiti e scarpe`;
     default:
       return assertNever(id, "basketName");
-  }
-}
-
-// Lo stesso paniere dentro una frase: «con pane e latte».
-function basketPhrase(t: Translate, id: BasketId): string {
-  switch (id) {
-    case "average":
-      return t`con la spesa media`;
-    case "fuel":
-      return t`con la sola benzina`;
-    case "food":
-      return t`con pane e latte`;
-    case "bar":
-      return t`al bar e al ristorante`;
-    case "goods":
-      return t`con vestiti e telefono`;
-    default:
-      return assertNever(id, "basketPhrase");
   }
 }
 
@@ -393,12 +387,108 @@ export function caseName(t: Translate, id: EuroJourneyCaseId): string {
   }
 }
 
-// Le righe del waterfall nell'ordine della pagina: il costo del lavoro, le quattro uscite, il carrello.
-export const WATERFALL_KEYS = ["labour", ...OUTFLOW_IDS, "goods"] as const;
-export type WaterfallKey = (typeof WATERFALL_KEYS)[number];
-
-// Il numero di righe del grafico dei panieri, una per paniere.
+// Le barre dei panieri, una per paniere, e quelle dei tre stipendi.
 export const BASKET_ROWS = BASKET_IDS.length;
+export const CASE_ROWS = TABLE_CASE_IDS.length;
+
+// Uno dei tre single del modello Eurostat con la spesa media: il lordo annuo pubblicato, e su 100 euro di
+// costo del lavoro i beni nel carrello e l'imposta sul reddito, il netto su 100 arrotondato all'euro come nella
+// classifica dei paesi, senza passare dalle uscite arrotondate: per differenza lo stipendio basso perdeva
+// un euro (61 invece di 61,8). Per lo stipendio medio è la cifra di «Netto», e un test lo controlla.
+interface CaseCart {
+  readonly id: (typeof TABLE_CASE_IDS)[number];
+  readonly gross: number;
+  readonly net: number;
+  readonly incomeTax: number;
+  // Il netto di un anno, non arrotondato: con lo stipendio alto è di più anche se su 100 è di meno.
+  readonly netPerYear: number;
+}
+
+// --- A che cosa servono gli euro usciti -------------------------------------------------------------
+
+// Le voci dello scontrino: la spesa di tutte le amministrazioni pubbliche per funzione, con le pensioni
+// staccate dal resto della protezione sociale e il debito staccato dai servizi generali. Quello che manca
+// al totale è l'ultima riga.
+export const USE_IDS = ["pensions", "health", "economy", "support", "education", "debt"] as const;
+export type UseId = (typeof USE_IDS)[number];
+
+export function useAmount(spending: EuroJourneySpending, id: UseId): number {
+  switch (id) {
+    case "pensions":
+      return spending.oldAge + spending.survivors;
+    case "support":
+      return spending.socialProtection - spending.oldAge - spending.survivors;
+    case "health":
+      return spending.health;
+    case "economy":
+      return spending.economy;
+    case "education":
+      return spending.education;
+    case "debt":
+      return spending.debt;
+    default:
+      return assertNever(id, "useAmount");
+  }
+}
+
+interface UseShare {
+  readonly id: UseId;
+  // La parte della spesa pubblica, da 0 a 1.
+  readonly share: number;
+  // Gli euro di quella voce su 100, al decimo stampato.
+  readonly euros: number;
+}
+
+// Le voci dalla più grande, su 100 euro di spesa pubblica.
+export function useShares(spending: EuroJourneySpending): readonly UseShare[] {
+  return USE_IDS.map(id => {
+    const share = useAmount(spending, id) / spending.total;
+    return { id, share, euros: Math.round(share * 1000) / 10 };
+  }).sort((left, right) => right.share - left.share);
+}
+
+// La riga che chiude lo scontrino: il totale meno le righe stampate, così le cifre sommano.
+function restEuros(uses: readonly UseShare[]): number {
+  return Math.round((100 - uses.reduce((sum, use) => sum + use.euros, 0)) * 10) / 10;
+}
+
+function useName(t: Translate, id: UseId): string {
+  switch (id) {
+    case "pensions":
+      return t`Pensioni e anziani`;
+    case "health":
+      return t`Sanità`;
+    case "economy":
+      return t`Trasporti, energia, imprese e lavoro`;
+    case "support":
+      return t`Famiglie, invalidità, disoccupazione e povertà`;
+    case "education":
+      return t`Scuola e università`;
+    case "debt":
+      return t`Interessi e costi del debito pubblico`;
+    default:
+      return assertNever(id, "useName");
+  }
+}
+
+// --- Lo stesso single negli altri paesi --------------------------------------------------------------
+
+export interface CountryShare {
+  readonly geo: string;
+  // Gli euro netti su 100 di costo del lavoro, non arrotondati.
+  readonly net: number;
+}
+
+const ITALY = "IT";
+
+function netShare(row: EuroJourneyCountry): number {
+  return (row.net / row.labourCost) * 100;
+}
+
+// I paesi dal netto più alto; a parità, per sigla.
+export function countryShares(rows: readonly EuroJourneyCountry[]): readonly CountryShare[] {
+  return rows.map(row => ({ geo: row.geo, net: netShare(row) })).sort((left, right) => right.net - left.net || (left.geo < right.geo ? -1 : 1));
+}
 
 // Le cifre della pagina: il caso dello stipendio medio nell'ultimo anno pubblicato, con la spesa media
 // per il carrello della prima domanda. null se lo snapshot non basta.
@@ -408,7 +498,12 @@ interface PageFigures {
   readonly earnings: EuroJourneyEarnings;
   readonly value: Journey;
   readonly rounded: RoundedJourney;
+  readonly cases: readonly CaseCart[];
   readonly baskets: BasketComparison;
+  readonly uses: readonly UseShare[];
+  readonly spendingYear: number;
+  readonly countries: readonly CountryShare[];
+  readonly eu: number;
 }
 
 function pageFigures(data: EuroJourneySnapshot): PageFigures | null {
@@ -416,8 +511,29 @@ function pageFigures(data: EuroJourneySnapshot): PageFigures | null {
   const item = data.cases.find(entry => entry.id === PAGE_CASE);
   const earnings = item?.years.find(row => row.year === year);
   if (item === undefined || earnings === undefined || !data.consumption.some(row => row.year === year)) return null;
-  const value = journeyFor(earnings, averageShare(basketTaxShare(data, "average", year)));
-  return { year, code: item.code, earnings, value, rounded: roundedJourney(value), baskets: basketComparison(data, PAGE_CASE, year) };
+  const share = averageShare(basketTaxShare(data, "average", year));
+  const value = journeyFor(earnings, share);
+  const cases = TABLE_CASE_IDS.flatMap(id => {
+    const row = data.cases.find(entry => entry.id === id)?.years.find(entry => entry.year === year);
+    if (row === undefined) return [];
+    const one = journeyFor(row, share);
+    const rounded = roundedJourney(one);
+    return [{ id, gross: one.gross, net: Math.round((one.net / one.labourCost) * 100), incomeTax: rounded.outflows.incomeTax, netPerYear: one.net }];
+  });
+  const rounded = roundedJourney(value);
+  return {
+    year,
+    code: item.code,
+    earnings,
+    value,
+    rounded,
+    cases,
+    baskets: basketComparison(data, PAGE_CASE, year),
+    uses: useShares(data.spending),
+    spendingYear: data.spending.year,
+    countries: countryShares(data.countries.rows),
+    eu: netShare(data.countries.eu)
+  };
 }
 
 // La spesa media ha sempre il dato quando c'è l'anno dei consumi: il null è dei soli panieri del Bollettino.
@@ -426,68 +542,218 @@ function averageShare(value: number | null): number {
   return value;
 }
 
-// La prima domanda: la frase d'apertura, la risposta e il waterfall.
+const STAGE_OUTFLOWS: readonly (readonly OutflowId[])[] = [[], ["employer"], ["employer", "employee", "incomeTax"], OUTFLOW_IDS];
+
+// Quanto resta in ogni tappa, sulle uscite stampate: 100, 100 − azienda, … , il carrello.
+function stageValues(rounded: RoundedJourney): readonly number[] {
+  return STAGE_OUTFLOWS.map(ids => 100 - ids.reduce((sum, id) => sum + rounded.outflows[id], 0));
+}
+
+// La prima domanda: la frase d'apertura e le cifre delle quattro tappe e delle uscite fra una tappa e
+// l'altra. Il carrello è il residuo delle uscite arrotondate (roundedJourney): per questo «circa».
 function journeyStepTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> {
-  const [, employer, employee, incomeTax, consumption] = f.rounded.rows;
-  const left = (row: WaterfallRow | undefined): number => row?.after ?? 0;
   const goods = f.rounded.residual;
+  const net = stageValues(f.rounded)[2] ?? 0;
+  const texts: Record<string, string> = {
+    // La frase d'apertura mette accanto le due cifre che il lettore confonde: gli euro che arrivano in
+    // busta paga e i beni che restano nel carrello, tolte le tasse dentro i prezzi.
+    "journey-lead": t`Nel ${f.year}, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, ${net} arrivano in busta paga e circa ${goods} restano nel carrello in beni e servizi.`,
+    "journey-phone-value": t`Circa ${w.figure(goods)}`,
+    "journey-phone-context": t`È il valore di quello che si compra con ${w.figure(net)} netti, per una persona single con lo stipendio medio del ${f.year}.`,
+    ...pickTexts(t, w, f),
+    "journey-cart-exact": t`Senza arrotondare le uscite, i beni nel carrello sono ${w.tenthsFigure((f.value.goods / f.value.labourCost) * 100)} su 100.`
+  };
+  stageValues(f.rounded).forEach((value, index) => {
+    texts[`journey-stage-${index + 1}-value`] = w.figure(value);
+  });
+  for (const id of OUTFLOW_IDS) texts[`journey-step-${id}`] = w.figure(-f.rounded.outflows[id]);
+  // La stessa cifra sotto il suo pezzo del binario, senza l'unità: il pezzo di 7 euro è largo poco più di
+  // venti pixel sul telefono, e l'unità è già nella riga sopra il binario.
+  for (const id of OUTFLOW_IDS)
+    texts[`journey-tick-${id}`] = `${f.rounded.outflows[id] < 0 ? "+" : MINUS}${w.integer.format(Math.abs(f.rounded.outflows[id]))}`;
+  return texts;
+}
+
+// I quattro bottoni della prima domanda (Azienda, Lordo, Netto, Acquisti) scelgono una tappa del viaggio
+// e mostrano una frase sola che la spiega, con le cifre stampate sul disegno. Netto è la scelta di
+// partenza: è la risposta alla domanda della scheda. Sotto il disegno, il caso del modello: chi è, come
+// spende e gli arrotondamenti.
+export const JOURNEY_PICKS = ["company", "gross", "net", "shopping"] as const;
+export type JourneyPick = (typeof JOURNEY_PICKS)[number];
+export const DEFAULT_PICK: JourneyPick = "net";
+
+function pickTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> {
+  const [cost, gross, net, goods] = stageValues(f.rounded).map(value => w.figure(value));
+  const out = (id: OutflowId): string => w.figure(f.rounded.outflows[id]);
+  const picks: Record<JourneyPick, string> = {
+    company: t`${cost ?? ""} è quello che spende l’azienda: lo stipendio lordo più ${out("employer")} di contributi che versa lei.`,
+    gross: t`${gross ?? ""} è lo stipendio lordo, quello del contratto: i ${out("employer")} di contributi dell’azienda non ne fanno parte.`,
+    net: t`${net ?? ""} arrivano in busta paga: dal lordo escono ${out("employee")} di contributi del dipendente e ${out("incomeTax")} di imposta sul reddito.`,
+    shopping: t`Spendendo tutti i ${net ?? ""} netti, ${out("consumption")} sono IVA e accise dentro i prezzi: restano beni e servizi per circa ${goods ?? ""}.`
+  };
   return {
-    "journey-lead": t`Nel ${f.year}, nel caso Eurostat di una persona single senza figli con lo stipendio medio, di ogni 100 euro di costo del lavoro restano circa ${goods}\u00a0euro di beni e servizi nel carrello, dopo contributi, imposta sul reddito, IVA e accise.`,
-    "journey-cart-label": t`Beni e servizi nel carrello per 100 euro di costo del lavoro, stipendio medio, ${f.year}`,
-    "journey-cart-value": t`Circa ${w.figure(goods)}`,
-    "journey-cart-note": t`Da 100 euro si passa a ${left(employer)} dopo i contributi del datore, a ${left(employee)} dopo i contributi del lavoratore, a ${left(incomeTax)} dopo l’imposta sul reddito e a ${left(consumption)} dopo IVA e accise.`,
-    "journey-steps-title": t`Da 100 euro di costo del lavoro ai beni nel carrello, stipendio medio, ${f.year}, euro arrotondati dal portale`,
-    "journey-step-labour": w.figure(100),
-    "journey-step-employer": w.figure(-f.rounded.outflows.employer),
-    "journey-step-employee": w.figure(-f.rounded.outflows.employee),
-    "journey-step-incomeTax": w.figure(-f.rounded.outflows.incomeTax),
-    "journey-step-consumption": w.figure(-f.rounded.outflows.consumption),
-    "journey-step-goods": w.figure(goods),
-    "journey-left-employer": t`Restano ${w.figure(left(employer))}, lo stipendio lordo`,
-    "journey-left-employee": t`Restano ${w.figure(left(employee))}`,
-    "journey-left-incomeTax": t`Restano ${w.figure(left(incomeTax))}, lo stipendio netto`,
-    "journey-left-consumption": t`Restano ${w.figure(left(consumption))}`
+    ...Object.fromEntries(JOURNEY_PICKS.map(id => [`journey-pick-${id}`, picks[id]])),
+    // La frase che il lettore vede: quella della scelta di partenza, riscritta dal browser a ogni scelta.
+    "journey-pick-note": picks[DEFAULT_PICK],
+    // I piccoli trasferimenti dentro il netto stanno nei dettagli e nella tabella della seconda domanda: qui
+    // fermavano sei lettori su sette.
+    "journey-case-note": t`Esempio di Eurostat, ${f.year}: una persona single senza figli con lo stipendio medio. Il calcolo suppone che spenda tutto, nelle stesse cose che comprano in media le famiglie. Cifre arrotondate all’euro.`
   };
 }
 
-// La seconda domanda: il caso Eurostat in importi annui.
+// Le pile della seconda domanda, nell'ordine del viaggio e quindi in due gruppi: i contributi (azienda e
+// dipendente) e le imposte (sul reddito e dentro i prezzi). Ogni pila ha il suo posto fisso, anche se
+// un'uscita fosse nulla (allora non si disegna); la più grande è la risposta. Quello che resta nel carrello
+// non ha pila: la domanda chiede degli altri euro, e le pile fanno quella cifra.
+export const OUTFLOW_GROUPS = {
+  contributions: ["employer", "employee"],
+  taxes: ["incomeTax", "consumption"]
+} as const satisfies Readonly<Record<string, readonly OutflowId[]>>;
+
+type OutflowGroup = keyof typeof OUTFLOW_GROUPS;
+
+const groupSum = (rounded: RoundedJourney, ids: readonly OutflowId[]): number => ids.reduce((sum, id) => sum + Math.max(0, rounded.outflows[id]), 0);
+
+// La seconda domanda: gli euro che non restano nel carrello, fra contributi e tasse. Il titolo ha la cifra,
+// 100 meno il carrello della prima domanda; le pile sono le uscite stampate, e la loro somma è quella cifra;
+// i due gruppi sommano le loro pile, e la risposta li dice tutti e due, con lo stesso peso. La cifra di
+// una pila sola ripeteva la prima pila e si leggeva come il totale (lettura alla cieca, 22 dicembre 2026).
+function outflowTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> {
+  const contributions = w.figure(groupSum(f.rounded, OUTFLOW_GROUPS.contributions));
+  const taxes = w.figure(groupSum(f.rounded, OUTFLOW_GROUPS.taxes));
+  const texts: Record<string, string> = {
+    "journey-out-title": t`Gli altri ${100 - f.rounded.residual}\u00a0euro: quanti in contributi e quanti in tasse?`,
+    "journey-out-label": t`Contributi e tasse, ${f.year}`,
+    "journey-out-value": t`${contributions} e ${taxes}`,
+    "journey-out-note": t`ogni 100\u00a0euro spesi dall’azienda.`,
+    "journey-group-contributions": contributions,
+    "journey-group-taxes": taxes
+  };
+  for (const id of OUTFLOW_IDS) texts[`journey-out-${id}-value`] = f.rounded.outflows[id] > 0 ? w.figure(f.rounded.outflows[id]) : "";
+  return texts;
+}
+
+// La terza domanda: per che cosa si spendono 100 euro pubblici. Mai «quei 55 euro» né «ogni 55»: i
+// contributi vanno soprattutto alle pensioni, nessuna fonte dice dove va il singolo euro, e sette lettori su
+// sette si fermavano a chiedersi se fossero gli stessi 55 (letture alla cieca, 22 dicembre 2026).
+function useTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> | null {
+  const [top] = f.uses;
+  if (top === undefined) return null;
+  const texts: Record<string, string> = {
+    "journey-uses-title": t`Contributi e tasse pagano la spesa pubblica: per che cosa?`,
+    "journey-uses-label": t`${useName(t, top.id)}: la voce più grande, ${f.spendingYear}`,
+    "journey-uses-value": w.tenthsFigure(top.euros),
+    "journey-uses-note": t`ogni 100\u00a0euro spesi da Stato, Regioni, Comuni ed enti di previdenza.`,
+    "journey-uses-head": t`100\u00a0euro di spesa pubblica, ${f.spendingYear}`,
+    "journey-use-rest-value": w.tenths.format(restEuros(f.uses)),
+    "journey-uses-total": w.tenthsFigure(100)
+  };
+  f.uses.forEach((use, index) => {
+    texts[`journey-use-${index + 1}-name`] = useName(t, use.id);
+    texts[`journey-use-${index + 1}-value`] = w.tenths.format(use.euros);
+  });
+  return texts;
+}
+
+// La quarta domanda: lo stesso single con lo stipendio medio del suo paese. Si confronta la busta paga, non
+// il carrello: IVA e accise degli altri paesi non sono nello snapshot.
+function countryTexts(t: Translate, locale: string, w: Words, f: PageFigures): Record<string, string> | null {
+  const italy = f.countries.find(row => row.geo === ITALY);
+  if (italy === undefined) return null;
+  const higher = f.countries.filter(row => row.net > italy.net).length;
+  const texts: Record<string, string> = {
+    "journey-countries-label": t`Netto in busta paga in Italia su 100 euro spesi dall’azienda, ${f.year}`,
+    "journey-countries-value": w.figure(Math.round(italy.net)),
+    "journey-countries-note": t`Nell’UE ${w.figure(Math.round(f.eu))}, sempre per una persona single con lo stipendio medio del suo paese. L’Italia è ${higher + 1}ª su ${f.countries.length}.`,
+    "journey-rank-eu-label": t`UE ${w.figure(Math.round(f.eu))}`
+  };
+  f.countries.forEach((row, index) => {
+    texts[`journey-rank-name-${index + 1}`] = countryName(locale, row.geo);
+    texts[`journey-rank-value-${index + 1}`] = w.figure(Math.round(row.net));
+  });
+  return texts;
+}
+
+// Il nome di uno dei tre stipendi sopra la sua barra, con il lordo annuo pubblicato.
+function caseBlockName(t: Translate, w: Words, item: CaseCart): string {
+  const gross = w.figure(item.gross);
+  switch (item.id) {
+    case "low":
+      return t`Basso, un terzo sotto il medio: ${gross} lordi l’anno`;
+    case "average":
+      return t`Medio: ${gross} lordi l’anno`;
+    case "high":
+      return t`Alto, due terzi sopra il medio: ${gross} lordi l’anno`;
+    default:
+      return assertNever(item.id, "caseBlockName");
+  }
+}
+
+// La quinta domanda: la busta paga, sugli stessi 100 euro, con lo stipendio basso, medio e alto del modello Eurostat. Nei
+// dettagli, l'imposta sul reddito dei tre casi: è lei che cambia.
+function caseTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> | null {
+  const first = f.cases[0];
+  const last = f.cases.at(-1);
+  if (first === undefined || last === undefined) return null;
+  const [low, average, high] = TABLE_CASE_IDS.map(id => f.cases.find(item => item.id === id));
+  const texts: Record<string, string> = {
+    "journey-cases-label": t`In busta paga su 100 euro spesi dall’azienda, ${f.year}: stipendio basso contro stipendio alto`,
+    "journey-cases-value": t`${w.figure(first.net)} contro ${w.figure(last.net)}`,
+    // Le barre sono quote su 100: con lo stipendio alto la quota è più piccola, ma in un anno arriva di
+    // più. Arrotondati al centinaio: «circa». «Da … a …» si leggeva come un calo nel tempo, e il carrello
+    // dopo la busta paga dei 27 paesi era un salto di misura (lettura alla cieca, 22 dicembre 2026).
+    "journey-cases-note": t`In un anno però con lo stipendio alto arriva di più: circa ${w.figure(Math.round(last.netPerYear / 100) * 100)} netti, contro ${w.figure(Math.round(first.netPerYear / 100) * 100)}.`,
+    "journey-cases-tax":
+      low === undefined || average === undefined || high === undefined
+        ? ""
+        : t`Fra i tre casi cambia soprattutto l’imposta sul reddito: ${low.incomeTax}\u00a0euro su 100 con lo stipendio basso, ${average.incomeTax} con il medio, ${high.incomeTax} con l’alto.`
+  };
+  for (let index = 0; index < CASE_ROWS; index += 1) {
+    const item = f.cases[index];
+    texts[`journey-case-${index + 1}-name`] = item === undefined ? "" : caseBlockName(t, w, item);
+    texts[`journey-case-${index + 1}-value`] = item === undefined ? "" : t`${w.figure(item.net)} su 100`;
+  }
+  return texts;
+}
+
+// I panieri dei prezzi, nei dettagli della seconda domanda: prima la media di tutti gli acquisti delle famiglie, che è la risposta,
+// poi gli altri dal prezzo con più tasse dentro a quello con meno. La misura è la quota di IVA e accise
+// nel prezzo, su 100 euro spesi.
+function pricedBaskets(baskets: BasketComparison): readonly BasketCart[] {
+  const sorted = [...baskets.carts].sort((left, right) => right.taxShare - left.taxShare);
+  return [...sorted.filter(cart => cart.basket === "average"), ...sorted.filter(cart => cart.basket !== "average")];
+}
+
+// Nei dettagli della seconda domanda: quante tasse ci sono dentro 100 euro spesi, in media e per quattro tipi di spesa; la
+// media è la quota che nella seconda domanda fa la fascia delle tasse dentro i prezzi. Un paniere senza dato è omesso dal
+// disegno e detto per esteso nei dettagli.
+function basketTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> | null {
+  const priced = pricedBaskets(f.baskets);
+  const [top] = priced;
+  if (top === undefined) return null;
+  const { missing } = f.baskets;
+  const texts: Record<string, string> = {
+    "journey-baskets-label": t`Tasse dentro 100 euro spesi in negozio, in media, ${f.year}`,
+    "journey-baskets-value": w.tenthsFigure(top.taxShare * 100),
+    // Il ponte con la seconda domanda: la stessa quota, sui soldi netti, fa la pila delle tasse nei prezzi.
+    "journey-baskets-note": t`Sui ${w.figure(stageValues(f.rounded)[2] ?? 0)} netti dello stipendio medio sono circa ${w.figure(f.rounded.outflows.consumption)}.`,
+    "journey-baskets-missing": missing.length === 0 ? "" : t`Dato non disponibile per il ${f.year}: ${missing.map(id => basketName(t, id)).join(", ")}.`
+  };
+  for (let index = 0; index < BASKET_ROWS; index += 1) {
+    const cart = priced[index];
+    texts[`journey-basket-${index + 1}-name`] = cart === undefined ? "" : basketName(t, cart.basket);
+    texts[`journey-basket-${index + 1}-value`] = cart === undefined ? "" : w.tenthsFigure(cart.taxShare * 100);
+  }
+  return texts;
+}
+
+// Il caso in importi annui, nella tabellina dei dettagli della prima domanda.
 function payTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> {
   return {
-    "journey-pay-label": t`Salario lordo annuo del caso «stipendio medio», ${f.year}`,
-    "journey-pay-value": w.figure(f.earnings.gross),
-    "journey-pay-note": t`Il costo per il datore di lavoro è ${w.centsFigure(f.earnings.labourCost)} l’anno: il salario lordo più i contributi a suo carico. Sono importi annui, non mensili.`,
     "journey-pay-gross": w.figure(f.earnings.gross),
     "journey-pay-cost": w.centsFigure(f.earnings.labourCost),
     "journey-pay-caption": t`Caso Eurostat, ${f.year}: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.`
   };
-}
-
-// La terza domanda: i cinque panieri, dal valore dei beni più alto al più basso; un paniere senza dato in
-// omesso dal grafico e spiegato nella nota.
-function basketTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> | null {
-  const { carts, missing } = f.baskets;
-  const fullest = carts[0];
-  const emptiest = carts.at(-1);
-  if (fullest === undefined || emptiest === undefined) return null;
-  const average = carts.find(cart => cart.basket === "average");
-  const averageSentence =
-    average === undefined
-      ? ""
-      : ` ${t`Con la spesa media ${w.tenthsFigure(average.goods)}: è il carrello della prima domanda senza l’arrotondamento a euro interi.`}`;
-  const missingSentence = missing.length === 0 ? "" : ` ${t`Dato non disponibile per il ${f.year}: ${missing.map(id => basketName(t, id)).join(", ")}.`}`;
-  const texts: Record<string, string> = {
-    "journey-baskets-label": t`Beni e servizi per 100 euro di costo del lavoro, stipendio medio, ${f.year}, cinque panieri`,
-    "journey-baskets-value": t`Da ${w.tenths.format(emptiest.goods)} a ${w.tenthsFigure(fullest.goods)}`,
-    "journey-baskets-note": t`Il valore più alto ${basketPhrase(t, fullest.basket)}, il più basso ${basketPhrase(t, emptiest.basket)}.${averageSentence}${missingSentence}`,
-    "journey-baskets-title": t`Beni e servizi rimasti per 100 euro di costo del lavoro, stipendio medio, ${f.year}, dal valore più alto al più basso`,
-    "journey-baskets-scale-high": w.figure(roundedLimit(carts.map(cart => cart.goods)))
-  };
-  const rows = [...carts.map(cart => ({ basket: cart.basket, value: w.tenthsFigure(cart.goods) })), ...missing.map(basket => ({ basket, value: "" }))];
-  rows.forEach((row, index) => {
-    texts[`journey-basket-${index + 1}-name`] = basketName(t, row.basket);
-    texts[`journey-basket-${index + 1}-value`] = row.value;
-  });
-  return texts;
 }
 
 // Tutte le frasi e le cifre della pagina, per nome di data-lead. null se lo snapshot non basta.
@@ -495,53 +761,115 @@ export function journeyTexts(t: Translate, locale: string, data: EuroJourneySnap
   const f = pageFigures(data);
   if (f === null) return null;
   const w = words(t, locale);
+  const outflows = outflowTexts(t, w, f);
+  const cases = caseTexts(t, w, f);
   const baskets = basketTexts(t, w, f);
-  if (baskets === null) return null;
-  return { ...journeyStepTexts(t, w, f), ...payTexts(t, w, f), ...baskets };
+  const uses = useTexts(t, w, f);
+  const countries = countryTexts(t, locale, w, f);
+  if (cases === null || baskets === null || uses === null || countries === null) return null;
+  return { ...journeyStepTexts(t, w, f), ...outflows, ...baskets, ...uses, ...countries, ...cases, ...payTexts(t, w, f) };
 }
 
-// Le larghezze delle barre, per nome di data-lead-width: il waterfall su 0–100, dove ogni uscita ha il
-// vuoto a sinistra (journey-gap-…) e la sua barra; i panieri sulla scala arrotondata che contiene il più
-// alto, nello stesso ordine delle righe.
+// Le classi che dipendono dai dati, per nome di data-lead-class: le pile delle uscite e i loro due gruppi (la
+// cifra del più grande è la risposta; una pila nulla non si disegna) e le barre; uno stipendio o un paniere senza dato non
+// si disegna.
+// Ogni uscita ha il colore del suo tipo in tutti i disegni della pagina (le tappe della prima domanda,
+// le pile della seconda, le barre dei prezzi nei suoi dettagli): i contributi, dell'azienda e del dipendente, in arancio;
+// le imposte, sul reddito e dentro i prezzi, in verde acqua, come le due famiglie scritte sopra le pile.
+// Il blu resta alla risposta: il carrello della prima domanda, la busta paga della quarta e della quinta. Le tappe della prima
+// domanda portano la stessa classe nell'HTML (public/viaggio-di-un-euro.html e la sua copia inglese).
+export function outflowTone(id: OutflowId): "tone-1" | "tone-2" {
+  switch (id) {
+    case "employer":
+    case "employee":
+      return "tone-1";
+    case "incomeTax":
+    case "consumption":
+      return "tone-2";
+  }
+}
+
 export function journeyClasses(data: EuroJourneySnapshot): Readonly<Record<string, string>> | null {
   const f = pageFigures(data);
   if (f === null) return null;
-  return Object.fromEntries(
-    Array.from({ length: BASKET_ROWS }, (_, index) => [
-      `journey-basket-${index + 1}-row`,
-      `bar-row bar-row-static${index >= f.baskets.carts.length ? " is-missing-row" : ""}`
-    ])
-  );
+  const pile = (id: OutflowId): string => (f.rounded.outflows[id] > 0 ? `coin-stack ${outflowTone(id)}` : "coin-stack is-missing-row");
+  // La risposta dice tutti e due i gruppi: tutte e due le somme nel suo colore.
+  const group = (id: OutflowGroup): string => `${outflowTone(OUTFLOW_GROUPS[id][0])} is-answer`;
+  const block = (present: boolean): string => (present ? "scale-bar is-answer" : "scale-bar is-missing-row");
+  // Nei prezzi «pieno» sono le tasse dentro i prezzi: tutte le barre nel colore delle imposte,
+  // la media è la risposta (la sua cifra in primario).
+  const prices = outflowTone("consumption");
+  const price = (index: number): string =>
+    index >= f.baskets.carts.length ? "scale-bar is-missing-row" : index === 0 ? `scale-bar is-answer ${prices}` : `scale-bar ${prices}`;
+  const classes: Record<string, string> = {};
+  for (const id of OUTFLOW_IDS) classes[`journey-out-${id}`] = pile(id);
+  classes["journey-group-contributions"] = group("contributions");
+  classes["journey-group-taxes"] = group("taxes");
+  f.uses.forEach((_use, index) => {
+    classes[`journey-use-${index + 1}`] = index === 0 ? "receipt-line is-answer" : "receipt-line";
+  });
+  f.countries.forEach((row, index) => {
+    classes[`journey-rank-row-${index + 1}`] = rankBarClass(row.net, row.geo === ITALY);
+  });
+  for (let index = 0; index < CASE_ROWS; index += 1) classes[`journey-case-${index + 1}`] = block(index < f.cases.length);
+  for (let index = 0; index < BASKET_ROWS; index += 1) classes[`journey-basket-${index + 1}`] = price(index);
+  return classes;
 }
 
+// Le altezze delle pile, per nome di data-lead-height: le monete di ognuna sono i suoi euro stampati, per
+// lo spessore di una moneta.
+export function journeyHeights(data: EuroJourneySnapshot): Readonly<Record<string, string>> | null {
+  const f = pageFigures(data);
+  if (f === null) return null;
+  const heights: Record<string, string> = {};
+  for (const id of OUTFLOW_IDS) heights[`journey-out-${id}`] = pileHeight(Math.max(0, f.rounded.outflows[id]));
+  return heights;
+}
+
+// Le larghezze, per nome di data-lead-width, tutte sulla scala da 0 a 100 euro. Le quattro tappe della
+// prima domanda: quello che resta (keep) e ogni uscita già tolta, larga quanto la sua cifra stampata, così
+// ogni binario somma a 100. Poi le barre dei tre stipendi e delle tasse dentro i prezzi. Una riga senza
+// dato resta vuota (e la sua classe la toglie dalla pagina).
 export function journeyWidths(data: EuroJourneySnapshot): Readonly<Record<string, string>> | null {
   const f = pageFigures(data);
   if (f === null) return null;
+  const priced = pricedBaskets(f.baskets);
   const widths: Record<string, string> = {};
-  f.rounded.rows.forEach((row, index) => {
-    const key = WATERFALL_KEYS[index];
-    if (key === undefined) return;
-    widths[`journey-bar-${key}`] = widthStyle(row.width);
-    if (row.kind === "step") widths[`journey-gap-${key}`] = widthStyle(row.offset);
+  const values = stageValues(f.rounded);
+  STAGE_OUTFLOWS.forEach((ids, index) => {
+    widths[`journey-stage-${index + 1}-keep`] = scaleBarWidth(Math.max(0, values[index] ?? 0), 100) ?? "0%";
+    for (const id of ids) widths[`journey-stage-${index + 1}-${id}`] = scaleBarWidth(Math.max(0, f.rounded.outflows[id]), 100) ?? "0%";
   });
-  const values = f.baskets.carts.map(cart => cart.goods);
-  const scaled = barWidths(values, roundedLimit(values));
-  for (let index = 0; index < BASKET_ROWS; index += 1) widths[`journey-basket-${index + 1}`] = widthStyle(scaled[index] ?? 0);
+  // Le barre dei tre stipendi e delle tasse dentro i prezzi, sulla scala da 0 a 100 euro: lunghe quanto
+  // la cifra stampata. Una riga senza dato resta vuota (e la sua classe la toglie dalla pagina).
+  const bar = (prefix: string, value: number | undefined): void => {
+    widths[`${prefix}-fill`] = scaleBarWidth(value ?? 0, 100) ?? "0%";
+  };
+  for (let index = 0; index < CASE_ROWS; index += 1) bar(`journey-case-${index + 1}`, f.cases[index]?.net);
+  for (let index = 0; index < BASKET_ROWS; index += 1) bar(`journey-basket-${index + 1}`, Math.round((priced[index]?.taxShare ?? 0) * 1000) / 10);
+  // Lo scontrino: barrette lunghe quanto la loro parte, tutte sulla riga più lunga.
+  const widest = f.uses[0]?.share ?? 0;
+  f.uses.forEach((use, index) => {
+    widths[`journey-use-${index + 1}`] = scaleBarWidth(use.share, widest) ?? "0%";
+  });
+  const ranked = rankBars(
+    f.countries.map(row => row.net),
+    f.eu
+  );
+  if (ranked !== null) Object.assign(widths, rankBarWidths("journey-rank", ranked));
   return widths;
 }
 
 // --- Le tabelle dei dettagli -------------------------------------------------------------------------
 
-export interface JourneyTable {
-  readonly caption: string;
-  readonly head: readonly string[];
-  readonly rows: readonly (readonly string[])[];
-}
+export type JourneyTable = CardTable;
 
 export interface JourneyTables {
   readonly steps: JourneyTable;
   readonly cases: JourneyTable;
   readonly baskets: JourneyTable;
+  readonly uses: JourneyTable;
+  readonly countries: JourneyTable;
 }
 
 // Il viaggio passaggio per passaggio: gli importi annui (Eurostat, tranne IVA e accise, stima del
@@ -553,9 +881,14 @@ function stepsTable(t: Translate, w: Words, f: PageFigures): JourneyTable {
   const drawn = (amount: number): string => `${amount < 0 ? MINUS : ""}${w.integer.format(Math.abs(amount))}`;
   const rows: string[][] = [
     [t`Costo del lavoro`, w.figure(value.labourCost), share(value.labourCost), drawn(100)],
-    [t`Contributi del datore`, w.figure(-value.employerContributions), signedShare(-value.employerContributions), drawn(-rounded.outflows.employer)],
+    [t`Contributi versati dall’azienda`, w.figure(-value.employerContributions), signedShare(-value.employerContributions), drawn(-rounded.outflows.employer)],
     [t`Salario lordo`, w.figure(value.gross), share(value.gross), drawn(100 - rounded.outflows.employer)],
-    [t`Contributi del lavoratore`, w.figure(-value.employeeContributions), signedShare(-value.employeeContributions), drawn(-rounded.outflows.employee)],
+    [
+      t`Contributi versati dal dipendente`,
+      w.figure(-value.employeeContributions),
+      signedShare(-value.employeeContributions),
+      drawn(-rounded.outflows.employee)
+    ],
     [t`Imposta sul reddito`, w.figure(-value.incomeTax), signedShare(-value.incomeTax), drawn(-rounded.outflows.incomeTax)]
   ];
   if (Math.abs(value.transfers) >= 0.01)
@@ -568,7 +901,7 @@ function stepsTable(t: Translate, w: Words, f: PageFigures): JourneyTable {
   rows.push(
     [t`Salario netto`, w.figure(value.net), share(value.net), drawn(100 - rounded.outflows.employer - rounded.outflows.employee - rounded.outflows.incomeTax)],
     [
-      t`IVA e accise nel carrello, stima del portale`,
+      t`Tasse dentro i prezzi: IVA e accise, stima del portale`,
       w.figure(-value.consumptionTaxes),
       signedShare(-value.consumptionTaxes),
       drawn(-rounded.outflows.consumption)
@@ -576,8 +909,8 @@ function stepsTable(t: Translate, w: Words, f: PageFigures): JourneyTable {
     [t`Beni e servizi nel carrello`, w.figure(value.goods), share(value.goods), t`${drawn(rounded.residual)}, il residuo`]
   );
   return {
-    caption: t`Il viaggio dello stipendio medio, ${f.year}: euro l’anno, quote su 100 euro di costo del lavoro con un decimale e cifre del grafico`,
-    head: [t`Passaggio`, t`Euro l’anno`, t`Su 100`, t`Nel grafico`],
+    caption: t`Il viaggio dello stipendio medio, ${f.year}: euro l’anno, quote su 100 euro di costo del lavoro con un decimale e cifre del disegno`,
+    head: [t`Passaggio`, t`Euro l’anno`, t`Su 100`, t`Nel disegno`],
     rows
   };
 }
@@ -595,30 +928,62 @@ function casesTable(t: Translate, w: Words, data: EuroJourneySnapshot, year: num
         w.figure(value.gross),
         w.figure(value.labourCost),
         w.figure(value.net),
+        w.tenths.format((value.incomeTax / value.labourCost) * 100),
+        w.tenths.format((value.net / value.labourCost) * 100),
         w.tenths.format((value.goods / value.labourCost) * 100)
       ]
     ];
   });
   return {
-    caption: t`I tre single del modello Eurostat, ${year}: importi annui e beni e servizi per 100 euro di costo del lavoro con la spesa media`,
-    head: [t`Caso`, t`Salario lordo`, t`Costo del lavoro`, t`Salario netto`, t`Beni su 100`],
+    caption: t`I tre single del modello Eurostat, ${year}: importi annui, imposta sul reddito, netto e beni e servizi per 100 euro di costo del lavoro con la spesa media`,
+    head: [t`Caso`, t`Salario lordo`, t`Costo del lavoro`, t`Salario netto`, t`Imposta sul reddito su 100`, t`Netto su 100`, t`Beni su 100`],
     rows
   };
 }
 
-// I panieri nell'ordine del grafico, con la quota di IVA e accise nel prezzo che li distingue.
+// I panieri nell'ordine del disegno, con la quota di IVA e accise nel prezzo che li distingue.
 function basketsTable(t: Translate, w: Words, f: PageFigures): JourneyTable {
-  const rows = f.baskets.carts.map(cart => [
+  const rows = pricedBaskets(f.baskets).map(cart => [
     basketName(t, cart.basket),
-    w.percent(cart.taxShare),
+    w.tenths.format(cart.taxShare * 100),
     w.tenths.format(cart.consumptionTaxes),
     w.tenths.format(cart.goods)
   ]);
   for (const basket of f.baskets.missing) rows.push([basketName(t, basket), t`n.d.`, t`n.d.`, t`n.d.`]);
   return {
-    caption: t`I cinque panieri, stipendio medio, ${f.year}: IVA e accise nel prezzo e quote su 100 euro di costo del lavoro`,
-    head: [t`Paniere`, t`IVA e accise nel prezzo`, t`IVA e accise su 100`, t`Beni su 100`],
+    caption: t`Cinque tipi di spesa, ${f.year}: IVA e accise dentro 100 euro spesi; poi, se tutto il netto dello stipendio medio andasse in quella spesa, IVA e accise e beni su 100 euro di costo del lavoro`,
+    head: [t`Che cosa si compra`, t`Tasse su 100 euro spesi`, t`Tasse su 100 di costo del lavoro`, t`Beni su 100 di costo del lavoro`],
     rows
+  };
+}
+
+// Le voci dello scontrino con gli importi pubblicati, in milioni, e la parte di 100 euro di spesa.
+function usesTable(t: Translate, w: Words, data: EuroJourneySnapshot): JourneyTable {
+  const { spending } = data;
+  const row = (name: string, amount: number): readonly string[] => [name, w.integer.format(amount), w.tenths.format((amount / spending.total) * 100)];
+  const uses = useShares(spending);
+  const rest = spending.total - USE_IDS.reduce((sum, id) => sum + useAmount(spending, id), 0);
+  return {
+    caption: t`La spesa di tutte le amministrazioni pubbliche italiane, ${spending.year}: milioni di euro (Eurostat) e parte di ogni 100 euro spesi (calcolo del portale)`,
+    head: [t`A che cosa serve`, t`Milioni di euro`, t`Su 100 euro di spesa`],
+    rows: [...uses.map(use => row(useName(t, use.id), useAmount(spending, use.id))), row(t`Tutto il resto`, rest), row(t`Totale`, spending.total)]
+  };
+}
+
+// I 27 paesi e l'UE con gli importi pubblicati e il netto su 100 con un decimale.
+function countriesTable(t: Translate, locale: string, w: Words, data: EuroJourneySnapshot): JourneyTable {
+  const { countries } = data;
+  const line = (name: string, item: EuroJourneyCountry): readonly string[] => [
+    name,
+    w.figure(item.labourCost),
+    w.figure(item.net),
+    w.tenths.format(netShare(item))
+  ];
+  const sorted = [...countries.rows].sort((left, right) => netShare(right) - netShare(left) || (left.geo < right.geo ? -1 : 1));
+  return {
+    caption: t`Una persona single senza figli con lo stipendio medio del suo paese, ${countries.year}: importi annui (Eurostat) e netto su 100 euro di costo del lavoro (calcolo del portale)`,
+    head: [t`Paese`, t`Costo del lavoro`, t`Salario netto`, t`Netto su 100`],
+    rows: [...sorted.map(item => line(countryName(locale, item.geo), item)), line(t`Unione europea`, countries.eu)]
   };
 }
 
@@ -626,10 +991,16 @@ export function journeyTables(t: Translate, locale: string, data: EuroJourneySna
   const f = pageFigures(data);
   if (f === null) return null;
   const w = words(t, locale);
-  return { steps: stepsTable(t, w, f), cases: casesTable(t, w, data, f.year), baskets: basketsTable(t, w, f) };
+  return {
+    steps: stepsTable(t, w, f),
+    cases: casesTable(t, w, data, f.year),
+    baskets: basketsTable(t, w, f),
+    uses: usesTable(t, w, data),
+    countries: countriesTable(t, locale, w, data)
+  };
 }
 
-// La frase del litro nei dettagli della terza domanda: perché la sola benzina lascia così poco. null se il
+// La frase del litro nei dettagli della seconda domanda: perché nella benzina ci sono tante tasse. null se il
 // Bollettino non ha l'anno della pagina.
 export function litreSentence(t: Translate, locale: string, data: EuroJourneySnapshot): string | null {
   const year = data.coverage.latestYear;

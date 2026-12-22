@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { siteSource } from "../scripts/site-modules.ts";
 import { must } from "../src/site/errors.ts";
+import { SITE_ORIGIN } from "../scripts/site.ts";
 import { EN } from "../src/site/i18n/en.ts";
 
 // Il menu e i link del piè di pagina esistono anche come HTML statico: il modulo del menu li
@@ -23,7 +24,10 @@ const PAGES = [
   "viaggio-di-un-euro",
   "catalogo",
   "vocabolario",
-  "disuguaglianza"
+  "disuguaglianza",
+  "italia-in-numeri",
+  "mappa-italia",
+  "italiani-nel-mondo"
 ] as const;
 
 function navTargets(): string[] {
@@ -33,13 +37,20 @@ function navTargets(): string[] {
   return [...list.matchAll(/href: "([^"]+)"/g)].map(entry => must(entry[1], "href in NAV_LINKS"));
 }
 
-function discoveryLinks(): readonly { readonly href: string; readonly label: string; readonly question: string; readonly blurb: string }[] {
+function discoveryLinks(): readonly {
+  readonly href: string;
+  readonly group: string;
+  readonly label: string;
+  readonly question: string;
+  readonly blurb: string;
+}[] {
   const block = must(/export const NAV_LINKS = \[([\s\S]*?)\] as const/.exec(siteSource())?.[1], "NAV_LINKS nel sorgente");
-  return [...block.matchAll(/href: "([^"]+)",\s*group: "[^"]+",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`,\s*blurb: t`([^`]+)`/g)].map(match => ({
+  return [...block.matchAll(/href: "([^"]+)",\s*group: "([^"]+)",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`,\s*blurb: t`([^`]+)`/g)].map(match => ({
     href: must(match[1], "destinazione"),
-    label: must(match[2], "etichetta"),
-    question: must(match[3], "domanda"),
-    blurb: must(match[4], "presentazione").replaceAll("\\u00a0", "\u00a0")
+    group: must(match[2], "gruppo"),
+    label: must(match[3], "etichetta"),
+    question: must(match[4], "domanda"),
+    blurb: must(match[5], "presentazione").replaceAll("\\u00a0", "\u00a0")
   }));
 }
 
@@ -65,7 +76,16 @@ void test("le schede statiche di home e 404 promettono la domanda e la misura co
         const translated = (source: string): string => (lang === "it" ? source : must(EN[source], `traduzione: ${source}`));
         assert.equal(decodedText(must(card[2], "etichetta")), translated(link.label), `${path}: etichetta ${href}`);
         assert.equal(decodedText(must(card[3], "domanda")), translated(link.question), `${path}: domanda ${href}`);
-        if (page === "404") assert.equal(decodedText(must(card[4], "presentazione")), translated(link.blurb), `${path}: misura ${href}`);
+        // La 404 serve a ripartire: le domande stanno nei gruppi del menu, senza la riga di presentazione
+        // (14 dicembre 2026, revisione grafica: la pagina era lunga 4.400 px sul telefono).
+        if (page === "404") {
+          assert.equal(card[4], undefined, `${path}: ${href} senza presentazione`);
+          const section = must(
+            new RegExp(`<details class="page-detail" id="gruppo-${link.group}">([\\s\\S]*?)</details>`).exec(html)?.[1],
+            `${path}: gruppo ${link.group}`
+          );
+          assert.ok(section.includes(`<a href="${href}">`), `${path}: ${href} nel gruppo ${link.group}`);
+        }
       }
     }
   }
@@ -122,8 +142,8 @@ void test("ogni pagina del registro sta nella sitemap, in entrambe le lingue, e 
   const pages = navTargets().filter(target => !target.startsWith("/#"));
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   for (const page of pages) {
-    assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it${page}</loc>`), `sitemap.xml: manca ${page}`);
-    assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it/en${page}</loc>`), `sitemap.xml: manca /en${page}`);
+    assert.ok(sitemap.includes(`<loc>${SITE_ORIGIN}${page}</loc>`), `sitemap.xml: manca ${page}`);
+    assert.ok(sitemap.includes(`<loc>${SITE_ORIGIN}/en${page}</loc>`), `sitemap.xml: manca /en${page}`);
   }
   const expected = ["/previsto-e-speso", ...pages.filter(page => page !== "/previsto-e-speso")];
   for (const [file, prefix] of [
@@ -153,7 +173,7 @@ void test("il conto della home si apre con la domanda del menu, in italiano e in
     const html = await readFile(new URL(file, import.meta.url), "utf8");
     const section = must(/<section class="home-hero" id="conti">([\s\S]*?)<\/section>/.exec(html)?.[1], `${file}: la sezione #conti`);
     assert.equal(/<h2 id="da-finanziare-title">([^<]*)<\/h2>/.exec(section)?.[1], expected, `${file}: la prima domanda della home è quella del menu`);
-    assert.match(section, /<b data-lead="home-gap-value">[^<]*\d/, `${file}: sotto la domanda la cifra (scripts/build-leads.ts)`);
+    assert.match(section, /<b[^>]* data-lead="home-gap-value">[^<]*\d/, `${file}: sotto la domanda la cifra (scripts/build-leads.ts)`);
   }
 });
 
@@ -203,4 +223,45 @@ void test("il selettore di lingua porta alla home inglese come /en, senza barra 
         /href="\/en\/(?:#[^"]*)?"/,
         `${file}: link alla home inglese con la barra finale`
       );
+});
+
+void test("dopo la risposta ogni pagina del menu collega una delle sue domande e una pagina affine nella stessa lingua", async () => {
+  const pages = discoveryLinks().map(link => (link.href.startsWith("/#") ? "index" : link.href.slice(1)));
+  for (const prefix of ["", "en/"]) {
+    for (const page of pages) {
+      const html = await readFile(new URL(`../public/${prefix}${page}.html`, import.meta.url), "utf8");
+      const links = must(/<div class="reading-links" data-reading="([^"]+)">([\s\S]*?)<\/div>/.exec(html), page);
+      assert.equal(links[1], page);
+      const more = must(/<div class="reading-links is-related" data-reading="([^"]+)">([\s\S]*?)<\/div>/.exec(html), page);
+      assert.equal(more[1], page);
+      const actions = [...(links[0] + more[0]).matchAll(/<a href="([^"]+)"( data-tool)?>([^<]+)/g)];
+      assert.equal(actions.length, 2);
+      const tool = ["ricchezza", "redditi", "le-mie-tasse", "regioni", "comuni"].includes(page);
+      assert.equal(Boolean(actions[0]?.[2]), tool, page);
+      assert.ok(!actions[1]?.[2], page);
+      for (const action of actions.slice(tool ? 1 : 0)) assert.match(must(action[3], page), /\?$/, page);
+      const step = must(actions[0]?.[1], page);
+      assert.ok(step.startsWith("#") && html.includes(`class="thread-step" id="${step.slice(1)}"`), page);
+      const related = must(actions[1]?.[1], page).split("#")[0];
+      assert.ok(
+        pages.some(slug => slug !== page && related === `/${prefix}${slug}`),
+        page
+      );
+      const answer = must(
+        /<p class="phone-answer"><strong data-lead="([\w-]+)-phone-value">[^<>]+<\/strong> <span data-lead="\1-phone-context">[^<>]+<\/span><\/p>/.exec(html),
+        page
+      );
+      const chart = html.indexOf('class="chart-panel"', answer.index);
+      const source = must(/<span class="chart-source" data-lead="[\w-]+-chart-source">[^<]+<\/span>/.exec(html), page);
+      assert.ok(answer.index < chart && chart < links.index && links.index < source.index && source.index < more.index, page);
+      assert.ok(more.index < html.indexOf('class="question-thread"'), page);
+      if (page === "index") {
+        const strip = must(/<nav class="cover-stories"[\s\S]*?<\/nav>/.exec(html)?.[0], page);
+        assert.deepEqual(
+          [...strip.matchAll(/<a href="([^"]+)">/g)].map(match => match[1]),
+          ["ricchezza", "debito-pubblico", "le-mie-tasse"].map(slug => `/${prefix}${slug}`)
+        );
+      }
+    }
+  }
 });

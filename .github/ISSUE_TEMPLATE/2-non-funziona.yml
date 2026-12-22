@@ -1,0 +1,41 @@
+name: Qualcosa non funziona / Something is broken
+description: Un grafico che non si vede, un testo tagliato, un comando che non risponde, una barriera di accessibilità.
+title: "[Pagina] "
+labels: [bug]
+body:
+  - type: input
+    id: pagina
+    attributes:
+      label: Pagina / Page
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: Che cosa succede / What happens
+      description: Che cosa hai fatto, che cosa ti aspettavi, che cosa è successo. Uno screenshot aiuta.
+    validations:
+      required: true
+  - type: dropdown
+    id: dispositivo
+    attributes:
+      label: Dispositivo / Device
+      options:
+        - Telefono / Phone
+        - Tablet
+        - Computer
+    validations:
+      required: true
+  - type: checkboxes
+    id: contesto
+    attributes:
+      label: Contesto / Context
+      options:
+        - label: Tema scuro / Dark theme
+        - label: Versione inglese / English version
+        - label: Lettore di schermo, tastiera o altra tecnologia assistiva / Screen reader, keyboard or other assistive technology
+  - type: input
+    id: browser
+    attributes:
+      label: Browser e sistema / Browser and OS
+      placeholder: Safari su iPhone

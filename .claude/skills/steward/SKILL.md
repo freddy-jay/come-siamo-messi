@@ -10,6 +10,10 @@ disable-model-invocation: true
 The watch keeps a PR mergeable; it never approves or merges. Merging to `main` deploys to
 production on Vercel, and that step belongs to the owner alone.
 
+Escalating or stopping on one item stops that item only: report it once, then carry on with the
+other findings, checks and conflicts that don't depend on it. A reviewer's or another agent's
+warning is something to check against the code, not a reason to stop.
+
 ## Before every push
 
 1. `npm run check` green (build, typecheck, lint, format, escapes, tests). Never push to see
@@ -23,8 +27,9 @@ production on Vercel, and that step belongs to the owner alone.
 
 - `check` failed: reproduce with `npm run check` locally, fix, push once. Never re-run the
   workflow.
-- `e2e` failed: reproduce with the same group locally (`npm run e2e`, or the files of the
-  group listed in `.github/workflows/e2e.yml`); `verifica/e2e/` holds the screenshots. Never
+- `e2e` failed: reproduce the failing shard locally (`E2E_SHARD=<i>/8 npm run e2e`, the shard
+  is in the job name «e2e (<i>)»), or the failing test alone with `--test-name-pattern`;
+  `verifica/e2e/` holds the screenshots (artifact `verifica-e2e-<i>`). Never
   re-run, never skip, sleep or retry a test. If the label `e2e` is on, remove it before
   pushing the fix and leave it off: the owner puts it back for the pre-merge run.
 - A test that fails without a root cause after three rounds: stop and report what was tried.
@@ -42,7 +47,7 @@ the newer acquisition, then `npm run build:leads` and commit the HTML it rewrite
 
 Fix Important findings in their own `fix(<area>): …` commit. A finding that does not hold
 gets a reply with the evidence. A redesign, a new data source, a change to a page's question
-or anything touching `.github/`, `vercel.json`, `CLAUDE.md`, `AGENTS.md`, `REVIEW.md` or
+or anything touching `.github/`, `vercel.json`, `CLAUDE.md`, `REVIEW.md` or
 `.claude/` is escalated to the owner, not fixed by the watch.
 
 ## Dependency PRs

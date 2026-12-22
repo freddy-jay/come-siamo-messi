@@ -9,6 +9,7 @@ import { siteSource } from "../scripts/site-modules.ts";
 import { isCatalogIndexSnapshot, isCatalogSnapshot, isAtlasSnapshot, type CatalogSnapshot, type AtlasSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError, SourceUnavailableError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { SITE_ORIGIN } from "../scripts/site.ts";
 
 const fixture: CkanDataset = {
   id: "dataset-1",
@@ -57,6 +58,14 @@ void test("mantiene solo collegamenti a domini ufficiali MEF e forza HTTPS", () 
   assert.match(dataset.apiUrl, /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it/);
 });
 
+// L'host giusto non basta: con uno schema javascript: o data: l'indirizzo resta eseguibile in un href,
+// perché assegnare "https:" a uno schema non speciale non ha effetto.
+void test("scarta i collegamenti con l'host ufficiale ma uno schema diverso da http e https", () => {
+  const hostile = ["javascript://bdap-opendata.rgs.mef.gov.it/%0aalert(1)", "data://bdap-opendata.rgs.mef.gov.it/x", "ftp://bdap-opendata.rgs.mef.gov.it/x"];
+  const dataset = normalizeDataset({ ...fixture, resources: hostile.map(url => ({ name: "Ostile", format: "csv", url })) });
+  assert.deepEqual(dataset.resources, []);
+});
+
 void test("lo snapshot locale non contiene duplicati o fonti dati esterne", async () => {
   const catalog = await readCatalogSnapshot();
   const ids = catalog.datasets.map(dataset => dataset.id);
@@ -71,7 +80,10 @@ void test("lo snapshot locale non contiene duplicati o fonti dati esterne", asyn
   );
   for (const dataset of catalog.datasets) {
     assert.match(dataset.apiUrl, /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it/);
-    for (const resource of dataset.resources) assert.match(new URL(resource.url).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
+    for (const resource of dataset.resources) {
+      assert.equal(new URL(resource.url).protocol, "https:");
+      assert.match(new URL(resource.url).hostname, /(^|\.)rgs\.mef\.gov\.it$/);
+    }
   }
 });
 
@@ -116,7 +128,7 @@ void test("il client non carica dati o asset da servizi esterni", async () => {
     for (const resource of resources) {
       const value = must(resource[1], "URL della risorsa");
       if (!value.startsWith("http")) continue;
-      assert.equal(new URL(value).hostname, "www.comesiamomessi.it", `${page}: ${value}`);
+      assert.equal(new URL(value).hostname, new URL(SITE_ORIGIN).hostname, `${page}: ${value}`);
     }
     // Il collegamento alla fonte ufficiale arriva dal componente condiviso (data-source).
     assert.match(html, /class="site-header" data-source="mef"/, `${page} deve dichiarare la fonte MEF`);

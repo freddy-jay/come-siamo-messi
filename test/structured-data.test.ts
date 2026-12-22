@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
+import { SITE_ORIGIN } from "../scripts/site.ts";
 
 // I dati strutturati (JSON-LD, schema.org) nell'head delle pagine li legge solo Google: un
 // blocco che non è JSON valido non rompe nulla in locale e nessun occhio lo vede, ma Search
@@ -75,6 +76,6 @@ void test("la home, in entrambe le lingue, dichiara WebSite e Organization coere
     assert.equal(website["description"], description, `${page}: WebSite.description deve coincidere con la meta description`);
     assert.equal(organization["name"], "Come siamo messi?", `${page}: Organization.name`);
     assert.equal(organization["url"], canonical, `${page}: Organization.url deve coincidere con il canonical`);
-    assert.equal(organization["logo"], "https://www.comesiamomessi.it/logo.png", `${page}: Organization.logo`);
+    assert.equal(organization["logo"], `${SITE_ORIGIN}/logo.png`, `${page}: Organization.logo`);
   }
 });

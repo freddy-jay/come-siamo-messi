@@ -22,12 +22,12 @@ agent automations") and the docs at code.claude.com.
 
 Everything above the merge row may run without anyone watching. The merge row is the only
 human gate, because Vercel deploys `main` to www.comesiamomessi.it. Changes to the rules
-themselves (`CLAUDE.md`, `AGENTS.md`, `REVIEW.md`, `.claude/`, `.github/`, `vercel.json`) are
+themselves (`CLAUDE.md`, `REVIEW.md`, `.claude/`, `.github/`, `vercel.json`) are
 always written by a PR the owner reads, never by the watch.
 
 ## The pieces
 
-- **`CLAUDE.md` / `AGENTS.md`**: conventions and architecture, read by every session.
+- **`CLAUDE.md`**: principles, conventions and architecture, read by every session.
 - **`.claude/skills/`**: one skill per check, run in order by `preparing-a-merge`;
   `writing-site-typescript` before editing code; `steward` holds the house rules for keeping
   a PR ready to land (not user-invocable).
@@ -41,8 +41,15 @@ always written by a PR the owner reads, never by the watch.
     TypeScript file, so a format slip never costs a CI run.
   - No `PreToolUse` or `PermissionRequest` hook on Bash: they stop `/ship` and `/steward`
     from starting.
-- **CI** (`.github/workflows/`): `check` once per change; `e2e` only on demand. Minutes are
-  counted (`CLAUDE.md`, «Minuti di GitHub Actions»).
+- **CI** (`.github/workflows/`): `check` once per change; `e2e` only on demand; `indexnow`
+  once per successful Vercel production deploy (`deployment_status`), a few seconds with no
+  `npm ci`: `scripts/indexnow.ts` sends IndexNow (Bing, Yandex) the pages whose HTML changed
+  since the previous production deploy. The rules on minutes are in `CLAUDE.md`, «Minuti di
+  GitHub Actions».
+- **Search reporting**: `npm run domanda:ricerca` (`scripts/search-demand.ts`) prints the weekly
+  report from Search Console (`GSC_SERVICE_ACCOUNT_JSON`) and Bing Webmaster Tools
+  (`BING_WEBMASTER_KEY`, `scripts/bing-webmaster.ts`); either source may be missing, the
+  report says why. Its figures never enter the repository.
 - **Commit stamp**: every commit made by Claude ends with a `Verified:` trailer saying what
   ran (`npm run check (1,234 tests)`, `npm run e2e`, `none`), so unverified commits can be
   found with `git log --grep 'Verified: none'`.
@@ -62,11 +69,12 @@ anything are removed. The skills and `REVIEW.md` are pruned when they grow, not 
 
 ## Settled decisions
 
-- **The merge gate is a written rule, not a lock** (owner, 12 December 2026). GitHub branch
-  protection and rulesets need GitHub Pro on a private repository; the owner chose to keep
-  the gate as a rule. So nothing technical stops a merge: Claude never merges, enables
-  auto-merge or pushes to `main` without the owner's written OK in the conversation, and a
-  comment on GitHub is never that OK.
+- **The merge gate is a written rule, and since 14 December 2026 a lock too.** The repository
+  went public that day and the owner added a ruleset on `main`: no deletion, no force-push, a
+  pull request for every change, and the `check` job green before merging (the repository
+  admin may bypass it only through a pull request). The written rule still holds: Claude never
+  merges, enables auto-merge or pushes to `main` without the owner's written OK in the
+  conversation, and a comment on GitHub is never that OK.
 
 - **One weekly scheduled job** (owner, 12 December 2026): every Monday at 07:47 Rome time a
   fresh cloud session runs `npm run sync`; if `node scripts/snapshot-report.ts --since

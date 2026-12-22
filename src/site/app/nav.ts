@@ -44,13 +44,13 @@ export interface NavSource {
 // il menu a gruppi dell'header, l'elenco delle pagine nel piè di pagina, le schede del
 // griglie di domande e i controlli dei test (menu statico, sitemap, manifest di
 // pubblicazione). Aggiungere una pagina = aggiungere una voce qui, poi allineare i file
-// elencati in AGENTS.md.
+// elencati in CLAUDE.md («Adding a page»).
 // Le pagine contengono solo <header class="site-header" data-source="…"> con il menu
 // statico per i crawler: app.js lo riscrive.
 export const NAV_GROUPS = [
   { id: "stato", label: t`Lo Stato` },
   { id: "tu", label: t`Dove ti collochi?` },
-  { id: "confronti", label: t`E rispetto agli altri?` }
+  { id: "confronti", label: t`L’Italia e gli altri` }
 ] as const satisfies readonly NavGroup[];
 
 // La riga di apertura e quella di chiusura di questo elenco vanno lasciate come sono:
@@ -79,6 +79,14 @@ export const NAV_LINKS = [
     blurb: t`Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.`
   },
   {
+    // Accanto al debito: chi presta allo Stato, e se dove il debito è alto si risparmia di più.
+    href: "/risparmio-e-debito",
+    group: "stato",
+    label: t`Risparmio e debito`,
+    question: t`Nei paesi con più debito pubblico si risparmia di più?`,
+    blurb: t`Debito e risparmio nei paesi UE, prestiti con l’estero e chi possiede il debito. Dati Eurostat.`
+  },
+  {
     href: "/pensioni",
     group: "stato",
     label: t`Pensioni`,
@@ -86,11 +94,32 @@ export const NAV_LINKS = [
     blurb: t`La spesa pensionistica in % del PIL contro l’UE-27, le pensioni che formano il totale e i beneficiari per 100 occupati in quattro paesi. Dati Eurostat.`
   },
   {
+    href: "/italia-in-numeri",
+    group: "confronti",
+    label: t`L’Italia in numeri`,
+    question: t`Come sta andando l’Italia?`,
+    blurb: t`Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, e come sono cambiati crescita, stipendi e debito. Dati Eurostat.`
+  },
+  {
     href: "/regioni",
     group: "confronti",
     label: t`Regioni`,
-    question: t`Quali territori versano più di quanto ricevono?`,
+    question: t`In quali territori le entrate pubbliche superano le spese?`,
     blurb: t`Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.`
+  },
+  {
+    href: "/mappa-italia",
+    group: "confronti",
+    label: t`La mappa`,
+    question: t`Dove vivono gli italiani?`,
+    blurb: t`La mappa 3D dell’Italia: gli abitanti chilometro per chilometro, il reddito e lo stipendio medio di ogni comune. Dati ISTAT, Eurostat e MEF.`
+  },
+  {
+    href: "/italiani-nel-mondo",
+    group: "confronti",
+    label: t`Nel mondo`,
+    question: t`Quanti italiani vivono all’estero?`,
+    blurb: t`Gli italiani all’estero paese per paese, anche per la tua regione: quanti sono nati in Italia, quanti partono, a che età e quanti tornano. Dati ISTAT.`
   },
   {
     href: "/europa",
@@ -125,7 +154,7 @@ export const NAV_LINKS = [
     group: "tu",
     label: t`Le mie tasse`,
     question: t`Quanto pesa l’IRPEF sui redditi dichiarati?`,
-    blurb: t`L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle cinque fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.`
+    blurb: t`L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle quattro fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.`
   },
   {
     href: "/viaggio-di-un-euro",
@@ -149,6 +178,22 @@ export const NAV_LINKS = [
     blurb: t`Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.`
   },
   {
+    // Accanto a ricchezza, sullo stesso snapshot: la domanda che le ricerche fanno di più sui soldi in banca.
+    href: "/risparmi",
+    group: "tu",
+    label: t`Risparmi`,
+    question: t`Quanti soldi hanno in banca le famiglie italiane?`,
+    blurb: t`I depositi medi per famiglia, dalla metà meno ricca al 10% più ricco e dal 2010, dove sta il resto del patrimonio e quanto resta senza la casa. Dati Banca d’Italia.`
+  },
+  {
+    // Accanto ai risparmi: dopo i soldi della famiglia, quelli del comune dove vive.
+    href: "/comuni",
+    group: "tu",
+    label: t`Comuni`,
+    question: t`Quanto spende il mio comune?`,
+    blurb: t`I pagamenti dei comuni per residente, per che cosa, il tuo comune voce per voce e il suo posto fra tutti gli altri. Dati SIOPE e ISTAT.`
+  },
+  {
     // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani
     // gli altri. Il confronto europeo c'è, ma la domanda della pagina è sulla distanza in Italia.
     href: "/disuguaglianza",
@@ -164,12 +209,18 @@ const NAV_SOURCES = {
   mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
   bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" },
+  istat: { href: "https://www.istat.it/dati/", label: "ISTAT" },
   // Conti Pubblici Territoriali: Presidenza del Consiglio, Dipartimento per le politiche di coesione.
   cpt: {
     href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
     label: "Palazzo Chigi"
-  }
+  },
+  // SIOPE, i pagamenti degli enti pubblici: MEF-RGS e Banca d'Italia.
+  siope: { href: "https://www.siope.it/", label: "SIOPE" }
 } as const satisfies Record<string, NavSource>;
+
+// Il repository del sito: codice MIT, testi e grafici CC BY 4.0 (LICENSE, LICENSE-CONTENT.md).
+const REPOSITORY_URL = "https://github.com/freddy-jay/come-siamo-messi";
 
 // Le fonti dichiarabili in data-source sono solo le chiavi della tabella qui sopra.
 export type NavSourceKey = keyof typeof NAV_SOURCES;
@@ -249,11 +300,22 @@ export function renderSiteHeader(): void {
     if (!(event.target instanceof Element) || !event.target.closest(".lang-toggle a")) return;
     document.dispatchEvent(new CustomEvent("capturepagestate"));
     const link = header.querySelector(".lang-toggle a");
-    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(languagePath()) + window.location.search + window.location.hash;
+    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(languagePath()) + window.location.search + readingAnchor();
   };
   header.addEventListener("click", updateLanguageLink, { capture: true });
   header.addEventListener("auxclick", updateLanguageLink, { capture: true });
   header.addEventListener("contextmenu", updateLanguageLink, { capture: true });
+}
+
+// La domanda che il lettore sta leggendo, come ancora per la pagina dell'altra lingua: la scheda con un
+// id che attraversa la metà dello schermo. Le pagine gemelle hanno gli stessi id (test/i18n.test.ts),
+// quindi la stessa ancora porta alla stessa domanda. Sulla prima scheda, o più su, resta l'ancora
+// dell'URL, se c'è: la pagina gemella si apre dall'inizio, con il titolo.
+function readingAnchor(): string {
+  const middle = window.innerHeight / 2;
+  const cards = [...document.querySelectorAll("main :is(.thread-card, .thread-step, .step-card)[id]")];
+  const reading = cards.filter(card => card.getBoundingClientRect().top <= middle).at(-1);
+  return reading && reading !== cards[0] ? `#${encodeURIComponent(reading.id)}` : window.location.hash;
 }
 
 // Il pulsante che dice «Link copiato»: basta il testo e il posto dove ricordare quello di prima.
@@ -364,11 +426,15 @@ export function renderSiteFooter(): void {
       ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
       : sourceKey === "eurostat"
         ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
-        : sourceKey === "bancaditalia"
-          ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
-          : sourceKey === "cpt"
-            ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
-            : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+        : sourceKey === "istat"
+          ? `<a href="${NAV_SOURCES.istat.href}" target="_blank" rel="noreferrer">${t`Banche dati ISTAT`} ↗</a>`
+          : sourceKey === "bancaditalia"
+            ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
+            : sourceKey === "cpt"
+              ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
+              : sourceKey === "siope"
+                ? `<a href="${NAV_SOURCES.siope.href}" target="_blank" rel="noreferrer">${t`Dati aperti SIOPE`} ↗</a>`
+                : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
   // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
   const path = pagePath();
   const pages = NAV_GROUPS.map(
@@ -392,6 +458,9 @@ export function renderSiteFooter(): void {
       <a href="${localHref("/catalogo")}">${t`Fonti dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
       <a href="${localHref("/catalogo#copertura")}">${t`Che cosa misurano i dati`}</a>
+      <a href="${localHref("/privacy")}">${t`Privacy`}</a>
+      <a href="${localHref("/note-legali")}">${t`Note legali`}</a>
+      <a class="footer-repo" href="${REPOSITORY_URL}" target="_blank" rel="noreferrer">${t`Codice su GitHub`} ↗</a>
       ${sourceLink}`
   );
 }

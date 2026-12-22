@@ -1,4 +1,4 @@
-// Le regole di casa come lint. Ogni regola scritta in AGENTS.md ("tipi stretti, niente
+// Le regole di casa come lint. Ogni regola scritta in CLAUDE.md ("tipi stretti, niente
 // any, insiemi chiusi come unioni, niente stato mutabile a livello di modulo, export con
 // nome, errori tipizzati") ha qui la riga che la fa rispettare: una regola senza lint
 // e' una frase che decade, un lint rosso no.
@@ -8,7 +8,8 @@ import importPlugin from "eslint-plugin-import";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["public/**", "dist/**", "node_modules/**", "docs/**", "marketing/**"] },
+  // .claude/skills/**/*.js sono flussi di Claude Code: JavaScript con `return` in cima al file, che qui non si legge.
+  { ignores: ["public/**", "dist/**", "node_modules/**", "docs/**", "marketing/**", ".arena/**", ".claude/skills/**/*.js"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

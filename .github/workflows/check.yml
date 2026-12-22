@@ -6,9 +6,9 @@
 # verde.
 #
 # Gira una volta per modifica: sulle pull request (qualunque ramo di base) e sui push a `main`.
-# Prima girava anche a ogni push su un ramo, cioè due volte per ogni push di una PR aperta, e il
-# repository è privato: i minuti di GitHub Actions sono contati (CLAUDE.md, «Minuti di GitHub
-# Actions»). Su una pull request un push nuovo ferma il controllo del push precedente, che non
+# Prima girava anche a ogni push su un ramo, cioè due volte per ogni push di una PR aperta, quando
+# il repository era privato e i minuti di GitHub Actions erano contati (CLAUDE.md, «Minuti di
+# GitHub Actions»). Su una pull request un push nuovo ferma il controllo del push precedente, che non
 # serve più a nessuno. Su `main` no: lì ogni commit è un merge e deve avere il suo controllo
 # finito, quindi il secondo di due merge ravvicinati aspetta il primo invece di fermarlo.
 name: check
@@ -30,8 +30,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           # La stessa versione dichiarata in engines.node di package.json.
           node-version: "24"

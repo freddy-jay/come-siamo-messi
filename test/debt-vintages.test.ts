@@ -59,7 +59,8 @@ void test("la pagina spiega la differenza fra pubblicazioni senza cambiare le qu
     const instruments = must(debtInstruments(t, formatters, snapshot), "strumenti");
     assert.match(must(instruments.bars[0], "titoli").value, /70[,.]0%/);
     const holders = must(debtHolders(t, formatters, snapshot), "detentori");
-    assert.match(holders.note, /50[,.]0%/);
+    assert.match(holders.value, /50[,.]0/);
+    assert.equal(holders.topShare, locale === "it-IT" ? "50,0%" : "50.0%");
     const sameRelease = { ...snapshot, stock: [{ year: 2025, euro: 1_000_000_000, gdpShare: 130 }] };
     assert.doesNotMatch(must(debtHolders(t, formatters, sameRelease), "stesso totale").caption, caveat);
   }

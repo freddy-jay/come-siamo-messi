@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100 € di PIL, famiglie e imprese hanno risparmiato 5,8 € in Grecia e 21,2 € in Italia. Calcoli del portale su dati Eurostat." data-lead-content="sd-head-description">
+    <link rel="canonical" href="https://www.comesiamomessi.it/risparmio-e-debito">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/risparmio-e-debito">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/risparmio-e-debito">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/risparmio-e-debito">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Debito pubblico e risparmio nell’UE: c’è un legame? Non è chiaro" data-lead-content="sd-head-title">
+    <meta property="og:description" content="Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100 € di PIL, famiglie e imprese hanno risparmiato 5,8 € in Grecia e 21,2 € in Italia. Calcoli del portale su dati Eurostat." data-lead-content="sd-head-description">
+    <meta property="og:url" content="https://www.comesiamomessi.it/risparmio-e-debito">
+    <meta property="og:image" content="https://www.comesiamomessi.it/social/risparmio-e-debito.png?d=31b958c1">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Due mani si contendono un pagherò scritto a mano: in Italia nel 2025 famiglie e imprese hanno prestato 88,6 miliardi di euro. A chi? Le firme sono coperte.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://www.comesiamomessi.it/social/risparmio-e-debito.png?d=31b958c1">
+    <meta name="twitter:image:alt" content="Due mani si contendono un pagherò scritto a mano: in Italia nel 2025 famiglie e imprese hanno prestato 88,6 miliardi di euro. A chi? Le firme sono coperte.">
+    <title data-lead="sd-head-title">Debito pubblico e risparmio nell’UE: c’è un legame? Non è chiaro</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=395">
+    <link rel="stylesheet" href="/styles.css?v=395">
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/savings-debt.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/vendor/echarts.min.js?echarts=6.1.0" as="script" fetchpriority="low">
+    <!-- precarichi:fine -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Nei paesi con più debito pubblico si risparmia di più?","description":"Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100 € di PIL, famiglie e imprese hanno risparmiato 5,8 € in Grecia e 21,2 € in Italia. Calcoli del portale su dati Eurostat.","url":"https://www.comesiamomessi.it/risparmio-e-debito","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/savings-debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/public-spending.json"}]}</script>
+    <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Come siamo messi?","item":"https://www.comesiamomessi.it/"},{"@type":"ListItem","position":2,"name":"Nei paesi con più debito pubblico si risparmia di più?","item":"https://www.comesiamomessi.it/risparmio-e-debito"}]}</script>
+  </head>
+    <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header" data-source="eurostat">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+
+        <a href="/#conti">I conti</a>
+        <a href="/previsto-e-speso">Previsto e speso</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/risparmio-e-debito">Risparmio e debito</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/risparmi">Risparmi</a>
+        <a href="/comuni">Comuni</a>
+        <a href="/italia-in-numeri">L’Italia in numeri</a>
+        <a href="/regioni">Regioni</a>
+        <a href="/mappa-italia">La mappa</a>
+        <a href="/italiani-nel-mondo">Nel mondo</a>
+        <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
+        <a href="/en/risparmio-e-debito" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <!-- /risparmio-e-debito: la domanda, la risposta in una frase, poi sei domande. Frasi, cifre, barre e
+           pile le scrive scripts/build-leads.ts da src/site/savings-debt-model.ts; src/site/savings-debt-page.ts
+           riscrive le due righe del paese scelto, scrive le caselle degli anni, il grafico dei paesi e le
+           tabelle. I disegni sono interi da subito: nessuna entrata allo scorrimento. -->
+      <section class="home-hero" id="risparmio-e-debito">
+        <div class="home-hero-copy">
+          <h1 id="risparmio-debito-title">Nei paesi con più debito pubblico si risparmia di più?</h1>
+          <p class="phone-answer"><strong data-lead="sd-phone-value">Non è chiaro</strong> <span data-lead="sd-phone-context">Il portale ha confrontato debito e risparmio in 26 paesi UE nel 2025, senza stabilire cause ed effetti.</span></p>
+          <p class="home-lead"><b id="risparmio-debito-answer" data-lead="sd-lead">Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100 € di PIL, famiglie e imprese hanno risparmiato 5,8 € in Grecia e 21,2 € in Italia.</b></p>
+        </div>
+        <article class="analysis-card thread-card" id="paesi" aria-labelledby="risparmio-debito-title">
+          <p class="thread-question">Domanda 1 di 6</p>
+          <div class="chart-panel">
+            <p class="unit-key" data-lead="sd-countries-key">Un punto per ciascuno dei 26 paesi. Debito e risparmio ogni 100 € di PIL. Tocca un punto per confrontarlo con l’Italia.</p>
+            <div class="stage-echart chart-panel-chart" id="sd-countries-chart" role="img" aria-label="I paesi UE come punti: in orizzontale il debito pubblico, in verticale il risparmio di famiglie e imprese, tutti e due in euro ogni 100 euro di PIL. I valori sono nella tabella dei dettagli."></div>
+            <label for="sd-compare" class="field-box"><span>Confronta l’Italia con</span><select id="sd-compare" disabled><option value="EL" selected>Grecia</option></select></label>
+            <p class="unit-key" data-lead="sd-pair-key">Risparmio di famiglie e imprese nel 2025, ogni 100 € prodotti dal paese (il PIL). Accanto al nome, il debito pubblico.</p>
+            <ol class="scale-bars is-cover is-tight" id="sd-pair" aria-live="polite" aria-label="Risparmio lordo di famiglie e imprese ogni 100 euro di PIL: il paese scelto, l’Italia e la media dei paesi, su una scala che parte da zero">
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="sd-pair-peer-name">Grecia</span> <span class="scale-bar-amount" data-lead="sd-pair-peer-debt">debito 145,4 €</span> <span class="scale-bar-value" data-lead="sd-pair-peer-value">5,8 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="sd-pair-peer" style="width:19.2%"></span></span></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="sd-pair-italy-name">Italia</span> <span class="scale-bar-amount" data-lead="sd-pair-italy-debt">debito 136,7 €</span> <span class="scale-bar-value" data-lead="sd-pair-italy-value">21,2 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="sd-pair-italy" style="width:70.7%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="sd-pair-mean-name">Media dei 26 paesi</span> <span class="scale-bar-value" data-lead="sd-pair-mean-value">21,0 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="sd-pair-mean" style="width:69.9%"></span></span></li>
+            </ol>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="sd-pair-half">15</span><span data-lead="sd-pair-limit">30 €</span></p><p class="chart-axis-title">Risparmio di famiglie e imprese, euro ogni 100 di PIL</p></div>
+          </div>
+          <div class="reading-links" data-reading="risparmio-e-debito"><a href="#chi-presta">Chi presta e chi prende in prestito in Italia?<span aria-hidden="true">↓</span></a></div>
+          <details class="card-details">
+            <summary>I valori, paese per paese</summary>
+            <div class="card-details-body" data-sd-table="countries"></div>
+          </details>
+          <details class="card-details">
+            <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="risparmio-e-debito-chart-source">Dati Eurostat</span></span></summary>
+            <div class="card-details-body"><p>Debito: Eurostat gov_10dd_edpt1, debito delle amministrazioni pubbliche in % del PIL, come pubblicato. Risparmio di famiglie e imprese: risparmio lordo di tutta l’economia (nasa_10_nf_tr, B8G, S1) meno quello delle amministrazioni pubbliche (S13), diviso per il PIL (nama_10_gdp): calcolo del portale sui valori pieni. La media dei paesi è semplice: ogni paese conta uno, grande o piccolo (calcolo del portale). «Lordo» vuol dire prima di togliere il consumo di macchinari ed edifici. L’anno è l’ultimo in cui tutti i paesi tranne al più uno hanno le quattro cifre. <span data-lead="sd-countries-missing">Senza dati nel 2025: Bulgaria. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.</span></p><p data-lead="sd-countries-groups">Media semplice del risparmio, ogni paese conta uno: 21,0 € negli 8 paesi con più debito e 23,0 € negli 8 con meno; dividendo i paesi a metà, 21,2 € nei 13 paesi con più debito e 20,7 € nei 13 con meno. L’ordine delle due medie cambia con i gruppi: anche per questo la pagina non ne trae una regola. La correlazione fra debito e risparmio è −0,15: vicino a zero vuol dire nessun legame lineare. Medie e correlazione sono calcoli del portale sui valori pieni.</p><p>Il debito è un accumulo di molti anni, il risparmio è di un anno solo: il confronto non misura una causa.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_edpt1&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/nasa_10_nf_tr/default/table" target="_blank" rel="noreferrer">Eurostat, nasa_10_nf_tr&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+          </details>
+        </article>
+        <div class="reading-notes">
+          <p class="home-source">Debito e risparmio ogni 100&nbsp;€ di <a class="term-link" href="/vocabolario#pil">PIL</a>. Il debito si accumula in molti anni, il risparmio è di un anno: il confronto non dice una causa.</p>
+          <div class="reading-links is-related" data-reading="risparmio-e-debito"><a href="/debito-pubblico#chi-lo-detiene">Chi detiene il debito italiano?<span aria-hidden="true">→</span></a></div>
+        </div>
+      </section>
+
+      <ol class="question-thread">
+        <li class="thread-step" id="chi-presta">
+          <p class="thread-question">Domanda 2 di 6</p>
+          <h2 id="chi-presta-title"><span data-lead="sd-italy-question">In Italia, chi ha prestato e chi ha preso in prestito nel 2025?</span></h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="chi-presta-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-italy-label">Famiglie e imprese insieme hanno prestato, nel 2025</span><b data-lead="sd-italy-value">88,6 mld €</b><small data-lead="sd-italy-note">Quello che resta del loro risparmio dopo gli investimenti.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">Ogni euro prestato è preso in prestito da qualcun altro: la somma è zero.</p>
+              <ul class="gap-rows gap-rows-named has-zero-line" aria-label="Italia: quanto ogni settore ha prestato (a destra dello zero) o preso in prestito (a sinistra) in un anno, in miliardi di euro">
+                <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Miliardi di euro in un anno</span><span class="gap-scale-ticks"><span data-lead="sd-italy-scale-low">−100</span><span>0</span><span data-lead="sd-italy-scale-high">+100</span></span></span><span></span></li>
+                <li class="gap-sides" aria-hidden="true"><span><span>← prende in prestito</span><span>presta →</span></span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-households-name">Famiglie</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-households-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-households-positive" style="width:41%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-households-value">+41,0 mld €</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-corporations-name">Imprese, banche e assicurazioni</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-corporations-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-corporations-positive" style="width:47.6%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-corporations-value">+47,6 mld €</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-government-name">Enti pubblici</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-government-negative" style="width:69.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-government-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-government-value">−69,7 mld €</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-restOfWorld-name">Estero: l’Italia gli ha prestato</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-restOfWorld-negative" style="width:18.8%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-restOfWorld-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-restOfWorld-value">−18,8 mld €</span></li>
+              </ul>
+            </div></div>
+            <details class="card-details">
+              <summary>Anno per anno, e l’area dell’euro</summary>
+              <div class="card-details-body"><p><span data-lead="sd-history-years">Dal 1995 al 2025 l’Italia ha prestato all’estero in 18 anni su 31: dal 1995 al 1999, nel 2001, dal 2013 al 2021 e dal 2023 al 2025.</span> <span data-lead="sd-area-amounts">Con l’estero, ogni 100 € di PIL, nel 2025 l’Italia ha prestato 0,83 €; l’area dell’euro, nel 2025, ha prestato 1,90 €.</span> Conti del portale sul saldo pubblicato: un anno conta come prestato quando il saldo dell’estero è negativo, per quanto piccolo. L’area dell’euro sono i 21 paesi che usano l’euro dal 2026, e per lei l’estero è il resto del mondo fuori dall’area.</p><div data-sd-table="italy"></div></div>
+            </details>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Eurostat, conti non finanziari per settore (nasa_10_nf_tr), voce B9: accreditamento netto (+, avanzo) o indebitamento netto (−, disavanzo) di ogni settore, in milioni di euro correnti, ultimo anno pubblicato. Famiglie comprende le istituzioni senza scopo di lucro (S14_S15); imprese, banche e assicurazioni sono le società non finanziarie e finanziarie (S11 e S12, sommate dal portale); enti pubblici sono tutte le amministrazioni pubbliche (S13), non solo lo Stato; estero è il resto del mondo (S2), negativo quando l’Italia gli presta. Il saldo netto è il risparmio meno gli investimenti e le altre operazioni in conto capitale: non è il risparmio lordo, che è molto più grande. <span data-lead="sd-italy-saved">Famiglie e imprese insieme hanno risparmiato, al lordo, 480,2 miliardi di euro.</span> Per gli enti pubblici è il deficit. Le quattro righe sommano a zero a meno di arrotondamenti: è un’identità contabile, vale in ogni paese e in ogni anno, e non dice chi abbia prestato a chi né chi abbia causato che cosa.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/nasa_10_nf_tr/default/table" target="_blank" rel="noreferrer">Eurostat, nasa_10_nf_tr&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="famiglie">
+          <p class="thread-question">Domanda 3 di 6</p>
+          <h2 id="famiglie-title">E le famiglie, dove tengono i risparmi?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="famiglie-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-assets-label">Azioni e fondi, ogni 100 € delle famiglie italiane</span><b data-lead="sd-assets-value">45,6 €</b><small data-lead="sd-assets-note">Nell’area dell’euro: 37,8 €.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key"><span data-lead="sd-assets-key">Ogni 100 € sul conto o investiti, case escluse, a fine 2025</span><span class="ref-key"><span class="ref-key-fill" aria-hidden="true"></span>Italia <span class="ref-key-line" aria-hidden="true"></span>Area dell’euro</span></p>
+              <ol class="ref-bars is-inline-ref" aria-label="Attività finanziarie delle famiglie per voce, in euro ogni 100: la barra dell’Italia e la linea tratteggiata dell’area dell’euro, su una scala da 0 a 100">
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name" data-lead="sd-asset-1-name">Azioni e fondi</span> <b class="ref-bar-value" data-lead="sd-asset-1-it">45,6 €</b> <span data-lead="sd-asset-1-ea">area euro 37,8 €</span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="sd-asset-1-it" style="width:45.6%"></span><span class="ref-bar-line" data-lead-width="sd-asset-1-ea" style="width:37.8%"></span></span></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name" data-lead="sd-asset-2-name">Conti, depositi e contanti</span> <b class="ref-bar-value" data-lead="sd-asset-2-it">24,8 €</b> <span data-lead="sd-asset-2-ea">area euro 30,9 €</span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="sd-asset-2-it" style="width:24.8%"></span><span class="ref-bar-line" data-lead-width="sd-asset-2-ea" style="width:30.9%"></span></span></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name" data-lead="sd-asset-3-name">Polizze e fondi pensione</span> <b class="ref-bar-value" data-lead="sd-asset-3-it">18,2 €</b> <span data-lead="sd-asset-3-ea">area euro 25,2 €</span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="sd-asset-3-it" style="width:18.2%"></span><span class="ref-bar-line" data-lead-width="sd-asset-3-ea" style="width:25.2%"></span></span></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name" data-lead="sd-asset-4-name">Obbligazioni e titoli di Stato</span> <b class="ref-bar-value" data-lead="sd-asset-4-it">8,2 €</b> <span data-lead="sd-asset-4-ea">area euro 2,8 €</span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="sd-asset-4-it" style="width:8.2%"></span><span class="ref-bar-line" data-lead-width="sd-asset-4-ea" style="width:2.8%"></span></span></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name" data-lead="sd-asset-5-name">Altro (prestiti, crediti commerciali, altre voci)</span> <b class="ref-bar-value" data-lead="sd-asset-5-it">3,2 €</b> <span data-lead="sd-asset-5-ea">area euro 3,3 €</span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="sd-asset-5-it" style="width:3.2%"></span><span class="ref-bar-line" data-lead-width="sd-asset-5-ea" style="width:3.3%"></span></span></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100&nbsp;€</span></p><p class="chart-axis-title">Euro ogni 100 sul conto o investiti</p></div>
+            </div></div>
+            <details class="card-details">
+              <summary>I valori, voce per voce</summary>
+              <div class="card-details-body" data-sd-table="assets"></div>
+            </details>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Eurostat, conti finanziari per settore (nasa_10_f_bs): attività finanziarie delle famiglie e delle istituzioni senza scopo di lucro (S14_S15), consistenze a fine anno, non consolidate. Le voci della fonte: contante e depositi (F2), titoli di debito (F3, obbligazioni e titoli di Stato), azioni e quote di fondi (F5), assicurazioni, pensioni e garanzie (F6); «Altro» è il totale meno queste quattro (prestiti, crediti commerciali e altre voci), un calcolo del portale. Case e altri beni non finanziari non sono compresi. Le parti su 100 sono un calcolo del portale, ognuna arrotondata da sola. Questi conti non dicono in quale paese sono investiti azioni, fondi e titoli: per saperlo servono le statistiche sugli investimenti con l’estero, che questa pagina non usa.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/nasa_10_f_bs/default/table" target="_blank" rel="noreferrer">Eurostat, nasa_10_f_bs&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="debito-famiglie">
+          <p class="thread-question">Domanda 4 di 6</p>
+          <h2 id="debito-famiglie-title">Quanto debito pubblico hanno le famiglie?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="debito-famiglie-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-held-label">Famiglie italiane, fine 2025</span><b data-lead="sd-held-value">365,3 mld €</b><small data-lead="sd-held-note">Sono 11,8 € ogni 100 € di debito pubblico. A fine 2020 erano 6,9 €.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">Miliardi di euro a fine anno</p>
+              <ol class="column-chart" aria-label="Debito pubblico italiano in mano alle famiglie a fine anno, una colonna per anno, in miliardi di euro, su una scala che parte da zero">
+                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-1" style="height:49%"><b data-lead="sd-held-1-value">178,8</b></span></span><small data-lead="sd-held-1-year">2020</small></li>
+                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-2" style="height:45.4%"><b data-lead="sd-held-2-value">165,9</b></span></span><small data-lead="sd-held-2-year">2021</small></li>
+                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-3" style="height:57.3%"><b data-lead="sd-held-3-value">209,4</b></span></span><small data-lead="sd-held-3-year">2022</small></li>
+                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-4" style="height:85.8%"><b data-lead="sd-held-4-value">313,5</b></span></span><small data-lead="sd-held-4-year">2023</small></li>
+                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-5" style="height:93.6%"><b data-lead="sd-held-5-value">342,1</b></span></span><small data-lead="sd-held-5-year">2024</small></li>
+                <li><span class="column-bars"><span class="column-bar is-answer" data-lead-height="sd-held-6" style="height:100%"><b data-lead="sd-held-6-value">365,3</b></span></span><small data-lead="sd-held-6-year">2025</small></li>
+              </ol>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Eurostat, debito delle amministrazioni pubbliche per settore che lo detiene (gov_10dd_ggd, lo stesso dato della domanda seguente), a fine anno, dal 2020, il primo anno di questi dati nel portale. «Famiglie» comprende le istituzioni senza scopo di lucro. È il debito che hanno direttamente: quello che hanno attraverso fondi, polizze e banche è contato fra gli intermediari. Sono euro di ogni anno, non rivalutati. Le cifre dell’ultimo anno sono provvisorie. La parte ogni 100&nbsp;€ di debito è un calcolo del portale. Non si confronta con la voce «Obbligazioni e titoli di Stato» della domanda prima, che comprende i titoli di chiunque e viene da un’altra statistica.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_ggd&nbsp;↗</a> · <a href="/data/debt.json" download>Scarica i dati (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="detentori">
+          <p class="thread-question">Domanda 5 di 6</p>
+          <h2 id="detentori-title">E il resto del debito pubblico, chi lo possiede?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="detentori-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-holders-label">Estero, fine 2025</span><b data-lead="sd-holders-value">34,3 €</b><small data-lead="sd-holders-note">ogni 100 € di debito pubblico a fine 2025.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">Una moneta: 1&nbsp;euro ogni 100 di debito pubblico.</p>
+              <ol class="coin-stacks is-five" aria-label="Debito pubblico italiano per chi lo possiede: monete in cinque pile, ogni pila è alta quanto la sua parte">
+                <li data-lead-class="sd-pile-1" class="coin-stack is-answer"><b class="coin-count" data-lead="sd-pile-1-value">34,3 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-1" style="height:calc(34.33 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-1-name">Estero</span></li>
+                <li data-lead-class="sd-pile-2" class="coin-stack"><b class="coin-count" data-lead="sd-pile-2-value">32,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-2" style="height:calc(32.64 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-2-name">Banche, assicurazioni e fondi italiani</span></li>
+                <li data-lead-class="sd-pile-3" class="coin-stack"><b class="coin-count" data-lead="sd-pile-3-value">18,5 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-3" style="height:calc(18.54 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-3-name">Banca d’Italia</span></li>
+                <li data-lead-class="sd-pile-4" class="coin-stack"><b class="coin-count" data-lead="sd-pile-4-value">11,8 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-4" style="height:calc(11.8 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-4-name">Famiglie italiane</span></li>
+                <li data-lead-class="sd-pile-5" class="coin-stack"><b class="coin-count" data-lead="sd-pile-5-value">2,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-5" style="height:calc(2.7 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-5-name">Imprese italiane</span></li>
+              </ol>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Eurostat, debito delle amministrazioni pubbliche per settore che lo detiene (lo stesso dato della pagina Debito pubblico), a fine anno. Il portale riunisce i sei gruppi della fonte in cinque, sommando banche e altri intermediari finanziari. «Famiglie» comprende le istituzioni senza scopo di lucro; «Imprese» sono le società non finanziarie. La Banca d’Italia ha comprato gran parte dei suoi titoli con i programmi di acquisto della Banca centrale europea, come parte dell’Eurosistema. Estero comprende chi ha sede fuori dall’Italia, compresi la Banca centrale europea e gli investitori degli altri paesi dell’euro. Quanto ne hanno i paesi dell’Unione europea e quanto il resto del mondo non si sa: Eurostat pubblica un solo totale per l’estero, e nei conti della Banca centrale europea la divisione per l’Italia è vuota. Le parti su 100 sono un calcolo del portale. <span data-lead="sd-holders-rounding">Ogni cifra è arrotondata da sola: per questo sommano a 99,9 € e non a 100 €. Estero e Banca d’Italia insieme: 52,9 €.</span></p><p><a href="/debito-pubblico#chi-lo-detiene">Debito pubblico: chi lo detiene&nbsp;→</a> · <a href="/data/debt.json" download>Scarica i dati (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="interessi">
+          <p class="thread-question">Domanda 6 di 6</p>
+          <h2 id="interessi-title">Quanto costa questo debito in interessi, rispetto a scuola e sanità?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="interessi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="italy-cost-scope">Interessi sul debito, 2024</span><b data-lead="italy-cost-value">85,5 miliardi €</b><small data-lead="italy-cost-year">Il 2024 è l’ultimo anno con le cifre di sanità e istruzione.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <ol class="scale-bars" aria-label="Spesa pubblica dello stesso anno per sanità, istruzione e interessi sul debito, su una scala che parte da zero">
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">Sanità</span> <span class="scale-bar-value" data-lead="italy-cost-health">146,1 miliardi €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="italy-cost-health" style="width:100%"></span></span></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">Istruzione</span> <span class="scale-bar-value" data-lead="italy-cost-school">89,2 miliardi €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="italy-cost-school" style="width:61.1%"></span></span></li>
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Interessi sul debito</span> <span class="scale-bar-value" data-lead="italy-cost-interest">85,5 miliardi €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="italy-cost-interest" style="width:58.5%"></span></span></li>
+              </ol>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Le tre cifre contano gli stessi enti: Stato, Regioni, Comuni, enti di previdenza e gli altri enti pubblici (settore S.13). Gli interessi sono gli interessi passivi di Eurostat (gov_10a_main, voce D41PAY). Sanità e istruzione sono la spesa totale per funzione (Eurostat, gov_10a_exp, COFOG GF07 e GF09): istruzione vuol dire dalla scuola dell’infanzia all’università.</p><p>L’anno è l’ultimo che ha tutte e tre le cifre: Eurostat pubblica la spesa per funzione più tardi degli interessi. Euro di quell’anno, non rivalutati.</p><p><a href="/debito-pubblico#interessi">Debito pubblico: gli interessi anno per anno&nbsp;→</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+      </ol>
+
+      <section class="analysis-section">
+        <p class="next-chapter"><a href="/debito-pubblico">Continua: quanto debito abbiamo e chi lo possiede?&nbsp;→</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>Prestiti fra settori, risparmio, PIL, debito pubblico, chi possiede il debito e attività finanziarie delle famiglie vengono dai conti nazionali pubblicati da Eurostat. Le cifre in euro ogni 100 di PIL, di debito o di attività, il risparmio di famiglie e imprese, le medie dei gruppi di paesi e il conto degli anni sono calcoli del portale, dichiarati come tali.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
+        <a href="/catalogo">Fonti dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Che cosa misurano i dati</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati su risparmio e debito. Ricarica la pagina per riprovare.</div>
+    <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
+    <script>
+      for (const href of [
+        "/answer-bars.js",
+        "/app/chart-controls.js",
+        "/app/chart-state.js",
+        "/app/charts.js",
+        "/app/format.js",
+        "/app/i18n.js",
+        "/app/inflation-note.js",
+        "/app/inflation.js",
+        "/app/nav.js",
+        "/app/playground.js",
+        "/app/state.js",
+        "/app/theme-switch.js",
+        "/breakdown.js",
+        "/card-table.js",
+        "/chart-frame.js",
+        "/chart-theme.js",
+        "/coin-piles.js",
+        "/context.js",
+        "/echarts.js",
+        "/errors.js",
+        "/fetch-snapshot.js",
+        "/lead-writer.js",
+        "/leads.js",
+        "/page-module.js",
+        "/page-start.js",
+        "/pages.js",
+        "/rank-columns.js",
+        "/savings-debt-model.js",
+        "/savings-debt-page.js",
+        "/snapshots.js",
+        "/text.js",
+        "/theme.js",
+        "/treemap.js",
+        "/types.js"
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=395" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=395" }));
+    </script>
+    <!-- caricatore:fine -->
+  </body>
+</html>

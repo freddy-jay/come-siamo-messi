@@ -1,8 +1,9 @@
-// /redditi sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre, barre e intervalli per età le
-// scrive scripts/build-leads.ts da src/site/income-model.ts, e le righe che si aprono sono <details>.
-// Qui resta quello che ha bisogno del browser: la riscrittura delle frasi dallo snapshot arrivato, le
-// quattro tabelle dei dettagli e la ricerca della classe. Conteggi e ammontari sono del MEF; fasce,
-// quote, classi dei quantili e medie sono calcoli del portale, e la pagina lo dice dove li mostra.
+// /redditi sul modello A2, su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, fasce in
+// proporzione e quadratini per età li scrive scripts/build-leads.ts da src/site/income-model.ts. Qui
+// resta quello che ha bisogno del browser: la riscrittura delle frasi dallo snapshot arrivato, le
+// quattro tabelle dei dettagli, l'entrata dei disegni allo scorrimento e la ricerca della classe.
+// Conteggi e ammontari sono del MEF; fasce, quote, classi dei quantili e medie sono calcoli del
+// portale, e la pagina lo dice dove li mostra.
 //
 // La ricerca non stima una posizione dentro la classe né un percentile: dice la classe ufficiale, la
 // fascia della prima domanda, quanti contribuenti ha la classe e il suo reddito medio. L'importo scritto
@@ -10,45 +11,22 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
+import { classPositionMarkup } from "./class-position.ts";
+import { bindAmountInput } from "./amount-input.ts";
 import { parseIncomeInput } from "./income-classes.ts";
-import { incomeClasses, incomeTables, incomeTexts, incomeWidths, placementText, type IncomeTable } from "./income-model.ts";
+import { incomeClasses, incomeTables, incomeTexts, incomeWidths, placementText } from "./income-model.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import type { IncomeSnapshot, PlaygroundController } from "./types.ts";
+import type { AppContext } from "./context.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato, con le stesse funzioni di
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
 // che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(data: IncomeSnapshot): void {
-  const texts = incomeTexts(t, LOCALE_TAG, data);
-  const widths = incomeWidths(data);
-  const classes = incomeClasses(data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-class]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const name = classes?.[node.dataset["leadClass"] ?? ""];
-    if (name !== undefined && node.className !== name) node.className = name;
-  }
-}
-
-// Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
-// fuori dal riquadro che scorre e va a capo con la scheda (come su /pensioni); chi usa un lettore di
-// schermo trova la stessa frase come nome della tabella.
-function tableMarkup(table: IncomeTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  writeLeads({ texts: incomeTexts(t, LOCALE_TAG, data), widths: incomeWidths(data), classes: incomeClasses(data) });
 }
 
 function renderTables(data: IncomeSnapshot): void {
@@ -60,7 +38,7 @@ function renderTables(data: IncomeSnapshot): void {
     const table =
       kind === "bands" ? tables.bands : kind === "ages" ? tables.ages : kind === "cells" ? tables.cells : kind === "classes" ? tables.classes : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more), come le tabelle di /pensioni.
     const box = node.querySelector(".card-table");
@@ -82,36 +60,40 @@ function bindSearch(data: IncomeSnapshot): void {
     input.setAttribute("aria-invalid", String(parsed.kind === "invalid"));
     switch (parsed.kind) {
       case "empty":
-        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi il tuo reddito di un anno, prima dell’IRPEF: nel 730 è il «Reddito complessivo», più gli affitti con la cedolare secca. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
-        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(t`Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(
+          parsed.reason === "cents"
+            ? t`Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 40000.`
+            : t`Questo non è un importo: scrivi solo cifre, per esempio 40000 oppure −1500.`
+        )}</p>`;
         return;
       case "value": {
         const result = placementText(t, LOCALE_TAG, data, parsed.value);
-        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines">${result.lines
+        // La classe come intervallo di euro (il limite di sinistra escluso, quello di destra incluso) e poi
+        // come tratto fra 100 contribuenti in ordine di reddito, dentro la fascia della prima domanda.
+        const limits =
+          result.limits === null
+            ? ""
+            : `<p class="class-range"><i aria-hidden="true"></i><span>${escapeHtml(result.limits[0])}</span><span>${escapeHtml(result.limits[1])}</span></p>`;
+        const position =
+          result.position === null
+            ? ""
+            : classPositionMarkup(t, LOCALE_TAG, result.position, {
+                title: t`100 contribuenti, dal reddito dichiarato più basso al più alto`,
+                band: result.band,
+                official: result.official,
+                description: result.description
+              });
+        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p>${limits}${position}<ul class="income-search-lines">${result.lines
           .map(line => `<li>${escapeHtml(line)}</li>`)
           .join("")}</ul>`;
         return;
       }
     }
   };
-  let pending: ReturnType<typeof setTimeout> | undefined;
-  const now = (): void => {
-    clearTimeout(pending);
-    render();
-  };
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    now();
-  });
-  input.addEventListener("change", now);
-  input.addEventListener("input", () => {
-    clearTimeout(pending);
-    pending = setTimeout(render, 400);
-  });
-  input.disabled = false;
-  form.removeAttribute("aria-busy");
+  bindAmountInput(form, input, render);
   // Un importo già nel campo (il browser lo rimette tornando sulla pagina) ha subito la sua classe.
   render();
 }
@@ -130,6 +112,8 @@ export function createIncomeController(data: IncomeSnapshot): PlaygroundControll
     },
     bind() {
       if (searchBound) return;
+      // I disegni entrano quando arrivano sullo schermo, una volta sola.
+      bindReveals(document);
       bindSearch(data);
       searchBound = true;
     }
@@ -138,7 +122,7 @@ export function createIncomeController(data: IncomeSnapshot): PlaygroundControll
 
 // Senza lo snapshot la ricerca non può rispondere: lo dice nel suo riquadro, invece di restare spenta
 // senza spiegazione. Frasi e barre restano quelle scritte nell'HTML.
-export function showIncomeUnavailable(): void {
+export function showUnavailable(): void {
   const form = document.getElementById("income-search");
   const output = document.getElementById("income-search-result");
   form?.removeAttribute("aria-busy");
@@ -173,4 +157,12 @@ export function restoreIncomeLocation(): void {
   if (details instanceof HTMLDetailsElement) details.open = true;
   if (asked !== id) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}#${id}`);
   target.scrollIntoView({ block: "start" });
+}
+
+// A dati arrivati (src/site/pages.ts): le tabelle dei dettagli e la ricerca della classe.
+export function startPage(_context: AppContext, data: IncomeSnapshot): void {
+  const page = createIncomeController(data);
+  page.render();
+  page.bind();
+  restoreIncomeLocation();
 }

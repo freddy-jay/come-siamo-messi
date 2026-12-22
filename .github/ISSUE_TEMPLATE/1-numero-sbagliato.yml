@@ -1,0 +1,31 @@
+name: Un numero non torna / A figure looks wrong
+description: Un dato diverso dalla fonte ufficiale, un calcolo sbagliato, una frase che dice più dei dati.
+title: "[Dato] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie. Con la pagina, il numero e la fonte possiamo controllare in pochi minuti.
+        English is fine.
+  - type: input
+    id: pagina
+    attributes:
+      label: Pagina / Page
+      description: L'indirizzo, meglio se con il punto della pagina (es. https://www.comesiamomessi.it/pensioni#quanto).
+    validations:
+      required: true
+  - type: textarea
+    id: numero
+    attributes:
+      label: Che cosa dice il sito / What the site says
+      description: Il numero o la frase, copiati così come sono.
+    validations:
+      required: true
+  - type: textarea
+    id: atteso
+    attributes:
+      label: Che cosa ti aspetti, e da quale fonte / What you expect, and from which source
+      description: Il valore, l'anno e un link alla fonte ufficiale (MEF, ISTAT, Eurostat, Banca d'Italia...).
+    validations:
+      required: true
