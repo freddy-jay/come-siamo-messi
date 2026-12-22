@@ -170,6 +170,14 @@ cambiano famiglia e i rapporti misurati stanno in `docs/design-system-italia.md`
 
 Su `/crescita` due domande vengono da `growth-rates.json` (`scripts/sync-growth-rates.ts`, solo `ec.europa.eu`): il PIL per abitante a prezzi del 2020 (Eurostat, nama_10_pc, valori concatenati, i 27 paesi e l’UE-27) e il prodotto reale per ora lavorata (nama_10_lp_ulc, indice 2020 = 100, Italia e UE-27). Sono serie annuali dal 2000 e si fermano all’ultimo anno pubblicato, mentre il PIL di tutto il paese è trimestrale: per questo gli ultimi anni scritti nelle schede sono diversi. Le variazioni fra il primo e l’ultimo anno comune e il posto dell’Italia per abitante sono calcoli del portale (`src/site/growth-rates-model.ts`). La fonte segnala interruzioni di serie, scritte nei dettagli. Il prodotto per ora non dice quanto si guadagna né quanto ci si impegna, e la pagina non ne indica le cause.
 
+### Risparmio e debito
+
+`/risparmio-e-debito` (anche in inglese) usa solo Eurostat. Da `savings-debt.json`: saldi dei settori e risparmio lordo (`nasa_10_nf_tr`), PIL, debito in % del PIL, attività finanziarie delle famiglie (`nasa_10_f_bs`). Da `debt.json`: chi detiene il debito (`gov_10dd_ggd`) e gli interessi (`gov_10a_main`). Da `public-spending.json`: spesa per sanità e istruzione (`gov_10a_exp`).
+
+Sono calcoli del portale: il risparmio di famiglie e imprese (economia meno enti pubblici), gli importi ogni 100 euro di PIL, di debito o di attività, le medie semplici fra paesi, la correlazione, il conto degli anni in cui l’Italia ha prestato all’estero e la somma di banche e altri intermediari fra i detentori.
+
+Limiti: il confronto fra paesi non dice cause. Il debito in mano alle famiglie parte dal 2020, comprende le istituzioni senza scopo di lucro e conta solo quello che hanno direttamente, non attraverso fondi, polizze e banche; sono euro di ogni anno, non rivalutati, e l’ultimo anno è provvisorio. Gli interessi si confrontano con sanità e istruzione nell’ultimo anno che ha tutte e tre le cifre, più indietro del resto della pagina.
+
 ## Che cosa è fonte e che cosa è inferenza
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.
