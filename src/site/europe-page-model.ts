@@ -1,8 +1,9 @@
 // /europa sul modello A2 (CLAUDE.md, «Il modello A2»), su «Il dato parla da sé» (13 dicembre 2026): «La
 // spesa pubblica italiana è più alta che negli altri paesi UE?» risposto con la spesa delle
-// amministrazioni pubbliche dell'Italia e dell'UE nello stesso anno, poi tre domande che si seguono,
-// ognuna con la sua forma: i 27 paesi (una fila di quadratini in ordine), la storia dal 2000 (una linea)
-// e le dieci voci di spesa (righe attorno allo zero, Italia meno UE). Frasi, cifre, larghezze e classi
+// amministrazioni pubbliche dell'Italia e dell'UE nello stesso anno, poi quattro domande che si seguono,
+// ognuna con la sua forma: i 27 paesi (righe in ordine, con il nome), le dieci
+// voci di spesa (righe attorno allo zero, Italia meno UE), gli interessi sul debito
+// (due barre) e la storia (una colonna per anno). Frasi, cifre, larghezze e classi
 // escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati
 // (src/site/europe-page.ts) e test/europe-page.test.ts controlla che dicano quello che dice lo
 // snapshot. Foglia senza DOM.
@@ -17,7 +18,7 @@
 
 import { countryName as regionName } from "./country-name.ts";
 import type { CardTable } from "./card-table.ts";
-import { dotStrip, gdpLimit, halfWidths, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { dotStrip, gdpLimit, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, type ComeVaWords } from "./come-va-model.ts";
 import { europeMetricNames } from "./europe-lead.ts";
 import { COUNTRIES } from "./europe-model.ts";
@@ -121,7 +122,7 @@ export function levelWith(level: LevelFigures): readonly string[] {
   return level.rows.filter(row => row.geo !== ITALY && row.value === level.italy.value).map(row => row.geo);
 }
 
-// --- Domanda 3: la storia dal 2000 ----------------------------------------------------------------
+// --- Domanda 5: la storia dal 2000 ----------------------------------------------------------------
 export interface HistoryFigures {
   readonly years: readonly number[];
   readonly italy: readonly (number | null)[];
@@ -188,7 +189,7 @@ export function historyFigures(snapshot: EuropeWireSnapshot): HistoryFigures | n
   };
 }
 
-// --- Domanda 4: le funzioni di spesa (COFOG), Italia meno UE-27 -----------------------------------
+// --- Domanda 3: le funzioni di spesa (COFOG), Italia meno UE-27 -----------------------------------
 export interface FunctionRow {
   readonly code: SpendingFunction;
   readonly italy: Observation;
@@ -197,32 +198,81 @@ export interface FunctionRow {
   readonly gap: number;
 }
 
+// Una riga del disegno. I servizi pubblici generali (GF01) si disegnano in due: gli interessi sul debito
+// (GF0107) e il resto: in una riga sola i lettori alla cieca non capivano che cosa ci fosse dentro.
+export type DrawnCode = SpendingFunction | "GF0107" | "GF01-rest";
+export interface DrawnRow {
+  readonly code: DrawnCode;
+  readonly gap: number;
+}
+
 export interface FunctionFigures {
   readonly year: number;
   // Le dieci voci, dalla differenza più alta alla più bassa; a parità, nell'ordine dei codici COFOG.
   readonly rows: readonly FunctionRow[];
-  // La voce della risposta: la differenza più grande in valore assoluto (a parità quella sopra l'UE-27,
+  // Le righe del disegno, nello stesso ordine: le dieci voci con GF01 divisa in due (intera se mancano gli
+  // interessi). La somma delle differenze non cambia.
+  readonly drawn: readonly DrawnRow[];
+  // La riga della risposta: la differenza più grande in valore assoluto (a parità quella sopra l'UE-27,
   // poi il codice).
-  readonly headline: FunctionRow;
+  readonly headline: DrawnRow;
+  // Gli interessi sul debito (gruppo GF0107, dentro GF01) nello stesso anno. null se manca un valore.
+  readonly interest: InterestSplit | null;
 }
 
-const byCode = (a: FunctionRow, b: FunctionRow): number => SPENDING_FUNCTIONS.indexOf(a.code) - SPENDING_FUNCTIONS.indexOf(b.code);
-const byGap = (a: FunctionRow, b: FunctionRow): number => b.gap - a.gap || byCode(a, b);
-const bySize = (a: FunctionRow, b: FunctionRow): number => Math.abs(b.gap) - Math.abs(a.gap) || b.gap - a.gap || byCode(a, b);
+export interface InterestSplit {
+  readonly italy: number;
+  readonly eu: number;
+  readonly gap: number;
+  // La differenza di GF01 meno quella degli interessi: tutto il resto dei servizi generali.
+  readonly rest: number;
+  // La spesa totale meno gli interessi, Italia, UE-27 e differenza: calcolo del portale.
+  readonly italyWithout: number;
+  readonly euWithout: number;
+  readonly gapWithout: number;
+}
 
-// L'ultimo anno in cui l'Italia e l'UE-27 hanno tutte e dieci le voci.
+const byCode = (a: DrawnRow, b: DrawnRow): number => a.code.localeCompare(b.code);
+const byGap = (a: DrawnRow, b: DrawnRow): number => b.gap - a.gap || byCode(a, b);
+const bySize = (a: DrawnRow, b: DrawnRow): number => Math.abs(b.gap) - Math.abs(a.gap) || b.gap - a.gap || byCode(a, b);
+
+function interestSplit(snapshot: EuropeWireSnapshot, year: number, generalGap: number): InterestSplit | null {
+  const italy = observationAt(snapshot, "GF0107", ITALY, year).value;
+  const eu = observationAt(snapshot, "GF0107", EU, year).value;
+  const italyTotal = observationAt(snapshot, "TOTAL", ITALY, year).value;
+  const euTotal = observationAt(snapshot, "TOTAL", EU, year).value;
+  if (italy === null || eu === null || italyTotal === null || euTotal === null) return null;
+  const gap = round1(italy - eu);
+  const italyWithout = round1(italyTotal - italy);
+  const euWithout = round1(euTotal - eu);
+  return { italy, eu, gap, rest: round1(generalGap - gap), italyWithout, euWithout, gapWithout: round1(italyWithout - euWithout) };
+}
+
+// L'ultimo anno in cui l'Italia e l'UE-27 hanno tutte e dieci le voci e gli interessi: se gli interessi di un
+// anno nuovo mancano ancora, la pagina resta su quello prima, che è completo.
 export function functionFigures(snapshot: EuropeWireSnapshot): FunctionFigures | null {
-  const year = lastCommonYear(snapshot, SPENDING_FUNCTIONS, [ITALY, EU]);
+  const year = lastCommonYear(snapshot, [...SPENDING_FUNCTIONS, "GF0107"], [ITALY, EU]) ?? lastCommonYear(snapshot, SPENDING_FUNCTIONS, [ITALY, EU]);
   if (year === null) return null;
   const rows: FunctionRow[] = SPENDING_FUNCTIONS.map(code => {
     const italy = observationAt(snapshot, code, ITALY, year);
     const eu = observationAt(snapshot, code, EU, year);
     return { code, italy, eu, gap: round1((italy.value ?? 0) - (eu.value ?? 0)) };
   });
-  const headline = [...rows].sort(bySize)[0];
-  if (headline === undefined) return null;
   rows.sort(byGap);
-  return { year, rows, headline };
+  const general = rows.find(row => row.code === "GF01");
+  const interest = general === undefined ? null : interestSplit(snapshot, year, general.gap);
+  const drawn = rows
+    .flatMap((row): DrawnRow[] =>
+      row.code === "GF01" && interest !== null
+        ? [
+            { code: "GF0107", gap: interest.gap },
+            { code: "GF01-rest", gap: interest.rest }
+          ]
+        : [{ code: row.code, gap: row.gap }]
+    )
+    .sort(byGap);
+  const headline = [...drawn].sort(bySize)[0];
+  return headline === undefined ? null : { year, rows, drawn, headline, interest };
 }
 
 // --- Le parole ------------------------------------------------------------------------------------
@@ -255,16 +305,13 @@ function gapWords(t: Translate, words: ComeVaWords, gap: number): string {
   return gap === 0 ? "" : gap > 0 ? t`${distance} in più dell’UE` : t`${distance} in meno dell’UE`;
 }
 
-// Il nome di una voce dentro una frase: «protezione sociale», non «Protezione sociale».
-function lowerFirst(text: string): string {
-  return `${text.charAt(0).toLocaleLowerCase()}${text.slice(1)}`;
-}
-
 // Sei nomi della classificazione COFOG non dicono che cosa contengono: sotto il nome, due o tre dei
 // loro gruppi ufficiali, con parole di tutti i giorni. Le altre quattro si capiscono dal nome.
-export function functionGlosses(t: Translate): Readonly<Record<SpendingFunction, string>> {
+export function functionGlosses(t: Translate): Readonly<Record<DrawnCode, string>> {
   return {
     GF01: t`uffici dello Stato, interessi sul debito`,
+    GF0107: "",
+    "GF01-rest": t`governo, parlamento, uffici`,
     GF02: "",
     GF03: t`polizia, tribunali, carceri`,
     GF04: t`trasporti, energia, agricoltura`,
@@ -275,6 +322,11 @@ export function functionGlosses(t: Translate): Readonly<Record<SpendingFunction,
     GF09: "",
     GF10: t`pensioni, sussidi, assistenza`
   };
+}
+
+// I nomi delle righe del disegno: quelli ufficiali COFOG, più le due parti dei servizi pubblici generali.
+export function drawnNames(t: Translate): Readonly<Record<DrawnCode, string>> {
+  return { ...europeMetricNames(t), "GF01-rest": t`Altri servizi pubblici generali` };
 }
 
 // La frase d'apertura: Italia e UE nello stesso anno, in euro ogni 100 euro prodotti dal paese.
@@ -340,19 +392,10 @@ function beforeNote(t: Translate, history: HistoryFigures): string {
     : t`Dal ${first} al ${last} era sotto in ${history.belowBefore} anni su ${count}.`;
 }
 
-// I due capi delle colonne degli anni: l'anno e la distanza dall'UE a parole sopra la prima e l'ultima colonna. Gli
-// anni sotto le colonne li scrive src/site/gap-columns.ts insieme alle colonne.
-function historyEnds(t: Translate, words: ComeVaWords, gaps: readonly YearGap[]): Record<string, string> {
-  // Con l'anno davanti: senza, chi legge prendeva la scritta di destra per la colonna più alta.
-  const end = (item: YearGap | undefined): string => {
-    const gap = item?.gap ?? null;
-    if (item === undefined || gap === null) return "";
-    return t`${item.year}: ${gap === 0 ? t`come l’UE` : gapWords(t, words, gap)}`;
-  };
-  return {
-    "eu-history-first-gap": end(gaps[0]),
-    "eu-history-last-gap": end(gaps.at(-1))
-  };
+// La cifra scritta su una colonna degli anni: «+5,9», «−0,9». L'unità è nel titolo della scala.
+export function columnLabel(t: Translate, locale: string, gap: number): string {
+  const words = comeVaWords(t, locale);
+  return `${words.sign(gap)}${words.one.format(Math.abs(gap))}`;
 }
 
 function historyTexts(t: Translate, words: ComeVaWords, history: HistoryFigures): Record<string, string> {
@@ -394,7 +437,7 @@ function historyTexts(t: Translate, words: ComeVaWords, history: HistoryFigures)
 
 // Il limite della scala attorno allo zero delle dieci voci.
 function functionLimit(functions: FunctionFigures): number {
-  return symmetricLimit(functions.rows.map(row => row.gap));
+  return symmetricLimit(functions.drawn.map(row => row.gap));
 }
 
 // Sotto questa distanza una riga non porta la cifra: i due valori sono arrotondati a un decimale, e una
@@ -412,23 +455,52 @@ function rowGap(t: Translate, words: ComeVaWords, gap: number): string {
 // Le dieci voci, Italia meno UE: la risposta è la differenza più grande, detta a parole; ogni riga ha il
 // nome della voce, che cosa contiene quando il nome non lo dice, e gli euro in più o in meno.
 function functionTexts(t: Translate, words: ComeVaWords, functions: FunctionFigures): Record<string, string> {
-  const names = europeMetricNames(t);
+  const names = drawnNames(t);
   const glosses = functionGlosses(t);
   const headline = functions.headline;
   const limit = functionLimit(functions);
   const texts: Record<string, string> = {
-    "eu-functions-label": t`La differenza più grande, ${functions.year}: ${lowerFirst(names[headline.code])}`,
+    "eu-functions-label": t`${names[headline.code]}, ${functions.year}`,
     "eu-functions-value": headline.gap === 0 ? t`Come l’UE in ogni voce` : gapWords(t, words, headline.gap),
     "eu-functions-scale-low": `${MINUS}${words.tick.format(limit)}`,
     "eu-functions-scale-high": t`+${words.tick.format(limit)}\u00a0€`
   };
-  functions.rows.forEach((row, index) => {
+  functions.drawn.forEach((row, index) => {
     const key = `eu-function-${String(index + 1)}`;
     texts[`${key}-name`] = names[row.code];
     texts[`${key}-gloss`] = glosses[row.code];
     texts[`${key}-value`] = rowGap(t, words, row.gap);
   });
+  const interest = functions.interest;
+  if (interest !== null)
+    texts["eu-functions-split"] =
+      t`I servizi pubblici generali (GF01) sono divisi in due righe: gli interessi sul debito (gruppo GF0107), ${points(t, words, interest.gap)}, e tutto il resto, ${points(t, words, interest.rest)}. La seconda è un calcolo del portale, la voce intera meno gli interessi. Anche le altre voci hanno gruppi al loro interno, e uno di quei gruppi può avere una differenza più grande.`;
   return texts;
+}
+
+// La scala degli interessi: pochi euro, quindi non il binario da 0 a 100 della prima domanda.
+function interestLimit(interest: InterestSplit): number {
+  return roundedLimit([interest.italy, interest.eu]);
+}
+
+// Gli interessi sul debito, la parte della spesa che sette lettori su sette chiedevano dopo le dieci voci:
+// quanti sono (la differenza con l'UE l'ha già detta la domanda prima), e come sta la spesa senza. Scritte vuote se il dato manca.
+function interestTexts(t: Translate, words: ComeVaWords, functions: FunctionFigures): Record<string, string> {
+  const interest = functions.interest;
+  if (interest === null) return {};
+  const limit = interestLimit(interest);
+  const without =
+    interest.gapWithout === 0 ? t`come l’UE` : Math.abs(interest.gapWithout) < NEAR_GAP + 0.05 ? t`quasi come l’UE` : gapWords(t, words, interest.gapWithout);
+  return {
+    "eu-interest-label": t`Interessi ogni 100\u00a0€ prodotti in Italia, ${functions.year}`,
+    "eu-interest-value": euros(t, words, interest.italy),
+    "eu-interest-note": t`Senza interessi, la spesa italiana è ${without}.`,
+    "eu-interest-it-value": euros(t, words, interest.italy),
+    "eu-interest-eu-value": euros(t, words, interest.eu),
+    "eu-interest-scale-mid": words.tick.format(limit / 2),
+    "eu-interest-scale-high": t`${words.tick.format(limit)}\u00a0€`,
+    "eu-interest-details": t`Nel ${functions.year} gli interessi sono ${words.percent(interest.italy)} del PIL in Italia e ${words.percent(interest.eu)} nell’UE-27: ${points(t, words, interest.gap)}. La spesa totale meno gli interessi è ${words.percent(interest.italyWithout)} del PIL in Italia e ${words.percent(interest.euWithout)} nell’UE-27.`
+  };
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e le
@@ -447,8 +519,8 @@ export function europePageTexts(t: Translate, locale: string, snapshot: EuropeWi
     ...levelTexts(t, words, level),
     ...rankingTexts(t, locale, words, level),
     ...historyTexts(t, words, history),
-    ...historyEnds(t, words, historyGaps(snapshot)),
-    ...functionTexts(t, words, functions)
+    ...functionTexts(t, words, functions),
+    ...interestTexts(t, words, functions)
   };
 }
 
@@ -468,11 +540,18 @@ export function europePageWidths(snapshot: EuropeWireSnapshot): Readonly<Record<
     ...rankingWidths(level)
   };
   const limit = functionLimit(functions);
-  functions.rows.forEach((row, index) => {
+  functions.drawn.forEach((row, index) => {
     const half = halfWidths(row.gap, limit);
     widths[`eu-function-${String(index + 1)}-negative`] = widthStyle(half.negative);
     widths[`eu-function-${String(index + 1)}-positive`] = widthStyle(half.positive);
   });
+  const interest = functions.interest;
+  if (interest !== null) {
+    const bars = dotStrip(interest.italy, interest.eu, interestLimit(interest));
+    widths["eu-interest-eu"] = widthStyle(bars.reference);
+    widths["eu-interest-gap-start"] = widthStyle(bars.gapStart);
+    widths["eu-interest-gap"] = widthStyle(bars.gap);
+  }
   return widths;
 }
 
@@ -485,14 +564,26 @@ function rankingWidths(level: LevelFigures): Readonly<Record<string, string>> {
   return bars === null ? {} : rankBarWidths("eu-rank", bars);
 }
 
+// Sotto questa larghezza (in % del binario) il pezzo in più non si stacca dalla barra dell'Italia: così
+// corto, staccato, sei lettori su sette lo prendevano per una tacca o per un errore.
+const NEAR_LEVEL = 3;
+
+function levelBarsClass(level: LevelFigures): string {
+  const name = pairBarsClass(level.italy.value, level.eu.value);
+  const gap = ((level.italy.value - level.eu.value) / levelLimit(level)) * 100;
+  return gap > 0 && gap < NEAR_LEVEL ? `${name} is-joined` : name;
+}
+
 // Le classi che dipendono dai dati, per nome di data-lead-class: da che parte dell'UE sta l'Italia sulle due
 // barre e la riga dell'Italia nella classifica dei paesi (dove sta lo dice lo snapshot).
 export function europePageClasses(snapshot: EuropeWireSnapshot): Readonly<Record<string, string>> | null {
   const level = levelFigures(snapshot);
   if (level === null) return null;
   const classes: Record<string, string> = {
-    "eu-level-strip": pairBarsClass(level.italy.value, level.eu.value)
+    "eu-level-strip": levelBarsClass(level)
   };
+  const interest = functionFigures(snapshot)?.interest ?? null;
+  if (interest !== null) classes["eu-interest-strip"] = `${pairBarsClass(interest.italy, interest.eu)} is-joined`;
   level.rows.forEach((row, index) => {
     classes[`eu-rank-row-${String(index + 1)}`] = rankBarClass(row.value, row.geo === ITALY);
   });
@@ -541,12 +632,19 @@ export function europeTables(t: Translate, locale: string, snapshot: EuropeWireS
     functions: {
       caption: t`Spesa pubblica per voce (funzioni COFOG) nel ${functions.year}, % del PIL (Eurostat), e la differenza Italia meno UE-27 in punti: calcolo del portale. Dalla differenza più alta.`,
       head: [t`Voce`, t`Italia`, t`UE-27`, t`Differenza`],
-      rows: functions.rows.map(row => [names[row.code], cell(row.italy), cell(row.eu), points(t, words, row.gap)])
+      rows: functions.rows.flatMap(row => {
+        const whole = [names[row.code], cell(row.italy), cell(row.eu), points(t, words, row.gap)];
+        const interest = functions.interest;
+        if (row.code !== "GF01" || interest === null) return [whole];
+        const italy = observationAt(snapshot, "GF0107", ITALY, functions.year);
+        const eu = observationAt(snapshot, "GF0107", EU, functions.year);
+        return [whole, [t`di cui interessi sul debito`, cell(italy), cell(eu), points(t, words, interest.gap)]];
+      })
     }
   };
 }
 
-// Le serie del grafico della seconda domanda: tutti gli anni, Italia e UE-27, null dove manca il dato.
+// Le serie del grafico della quinta domanda: tutti gli anni, Italia e UE-27, null dove manca il dato.
 export interface HistorySeries {
   readonly years: readonly string[];
   readonly italy: readonly (number | null)[];
@@ -559,7 +657,7 @@ export function historySeries(snapshot: EuropeWireSnapshot): HistorySeries | nul
   return history === null ? null : { years: history.years.map(String), italy: history.italy, eu: history.eu, breaks: history.breaks };
 }
 
-// L'anno da segnare sotto le colonne della terza domanda: il primo della corsa sopra l'UE-27 fino
+// L'anno da segnare sotto le colonne della quinta domanda: il primo della corsa sopra l'UE-27 fino
 // all'ultimo anno comune, quando prima c'erano anni sotto o alla pari. null se non c'è una svolta.
 export function crossingYear(snapshot: EuropeWireSnapshot): string | null {
   const history = historyFigures(snapshot);
@@ -568,7 +666,7 @@ export function crossingYear(snapshot: EuropeWireSnapshot): string | null {
   return String(since);
 }
 
-// Le colonne della terza domanda: Italia meno UE-27, dal primo all'ultimo anno che hanno tutte e due.
+// Le colonne della quinta domanda: Italia meno UE-27, dal primo all'ultimo anno che hanno tutte e due.
 export function historyGaps(snapshot: EuropeWireSnapshot): readonly YearGap[] {
   const series = historySeries(snapshot);
   return series === null ? [] : yearGaps(series.years, series.italy, series.eu);
