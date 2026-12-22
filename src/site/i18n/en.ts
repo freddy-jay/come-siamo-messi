@@ -2009,10 +2009,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Densità di popolazione e reddito medio per comune: la mappa 3D": "Italy in 3D: population density and average income by municipality",
   "Dati ISTAT, Eurostat e MEF.": "ISTAT, Eurostat and MEF data.",
   "Censimento 2021, ISTAT ed Eurostat; redditi 2024, MEF": "2021 census, ISTAT and Eurostat; 2024 income, MEF",
-  "Alta così: {0} abitanti in un chilometro quadrato": "This tall: {0} residents in one square kilometre",
+  "Una colonna alta così: {0} abitanti in un chilometro quadrato": "A column this tall: {0} residents in one square kilometre",
   "Dove sono più alti i redditi in Italia?": "Where are incomes highest in Italy?",
   "Dove sono più alti gli stipendi in Italia?": "Where are salaries highest in Italy?",
-  "Alta così: {0}": "This tall: {0}",
+  "Una colonna alta così: {0}": "A column this tall: {0}",
   "In blu i comuni sopra la media italiana, in grigio gli altri.": "In blue the municipalities above the Italian average, in grey the others.",
   "il reddito medio dichiarato in Italia nel {0}. Lo superano i comuni in blu: {1} su {2}.":
     "is the average declared income in Italy in {0}. The municipalities in blue are above it: {1} out of {2}.",
@@ -2045,15 +2045,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Popolazione italiana residente all’estero, {0}": "Italian population resident abroad, {0}",
   "Cittadini italiani all’estero per paese e per regione italiana, nati in Italia e all’estero, partiti e tornati":
     "Italian citizens abroad by country and by Italian region, born in Italy and abroad, leaving and returning",
-  "Il punto di ogni paese sulla carta, per disporre i cerchi": "The point of each country on the map, to place the circles",
+  "Il punto di ogni paese sulla carta": "The point of each country on the map",
+  "Confini dei paesi, per disegnare il rilievo": "Country borders, to draw the relief",
   "Tutta Italia": "All of Italy",
   "Il paese d’Europa con più italiani: {0}, {1}.": "The country in Europe with the most Italians: {0}, {1}.",
   "{0}. Il paese d’Europa con più persone: {1}, {2}.": "{0}. The country in Europe with the most: {1}, {2}.",
   "Il paese con più italiani: {0}, {1}.": "The country with the most Italians: {0}, {1}.",
-  "Un cerchio per ogni paese d’Europa, più grande dove ci sono più cittadini italiani. La scala non è quella del mondo.":
-    "One circle for each country in Europe, larger where there are more Italian citizens. The scale is not the one used for the world.",
-  "I cerchi sono più grandi dove ci sono più cittadini italiani. L’Europa è un cerchio solo: {0} su 100.":
-    "Circles are larger where there are more Italian citizens. Europe is a single circle: {0} in 100.",
+  "Più italiani ci vivono, più il paese è alto. In blu i primi dieci.": "The more Italians live there, the taller the country. In blue, the top ten.",
+  "Più italiani ci vivono, più il paese è alto. In blu i primi dieci d’Europa.":
+    "The more Italians live there, the taller the country. In blue, the top ten in Europe.",
+  "Un paese alto così: {0} italiani": "A country this tall: {0} Italians",
   "{0}: {1} cittadini all’estero. Il paese con più persone: {2}, {3}.": "{0}: {1} citizens abroad. The country with the most: {2}, {3}.",
   "{0}: {1} cittadini italiani.": "{0}: {1} Italian citizens.",
   "{0}: {1} cittadini, regione {2}.": "{0}: {1} citizens, region {2}.",
@@ -2072,7 +2073,7 @@ export const EN: Readonly<Record<string, string>> = {
   paese: "country",
   "tutta Italia, 31 dicembre {0}": "all of Italy, 31 December {0}",
   "{0}, 1° gennaio {1}": "{0}, 1 January {1}",
-  "Tocca un cerchio per leggere un paese.": "Tap a circle to read a country.",
+  "Tocca un paese per leggerlo.": "Tap a country to read it.",
   "Scarica tutti i paesi e le regioni (CSV)": "Download all countries and regions (CSV)",
   "I dati non sono arrivati: la mappa resta quella di tutta Italia. Riprova ricaricando la pagina.":
     "The data did not arrive: the map stays on all of Italy. Try reloading the page.",
@@ -2090,10 +2091,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Nove abitanti su dieci vivono in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
     "Nine in ten residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
   "del territorio, in blu: non ci risiede nessuno (censimento {0}).": "of the territory, in blue, has no residents at all ({0} census).",
-  "In blu metà degli abitanti, in grigio l’altra metà.": "In blue half of the residents, in grey the other half.",
-  "In blu tre abitanti su quattro, in grigio gli altri.": "In blue three in four residents, in grey the others.",
-  "In blu nove abitanti su dieci, in grigio gli altri.": "In blue nine in ten residents, in grey the others.",
-  "In blu dove non vive nessuno, in grigio il resto.": "In blue where nobody lives, in grey the rest.",
+  "In blu i chilometri quadrati più affollati: ci vive metà degli abitanti.": "In blue the most crowded square kilometres, home to half the residents.",
+  "In blu i chilometri quadrati più affollati: ci vivono tre abitanti su quattro.":
+    "In blue the most crowded square kilometres, home to three in four residents.",
+  "In blu i chilometri quadrati più affollati: ci vivono nove abitanti su dieci.": "In blue the most crowded square kilometres, home to nine in ten residents.",
+  "In blu i chilometri quadrati dove non vive nessuno.": "In blue the square kilometres where nobody lives.",
   "In {0} chilometri quadrati su {1} non risiede nessuno: {2} del territorio (censimento {3}).":
     "Nobody lives in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
   Roma: "Rome",

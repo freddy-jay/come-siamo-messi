@@ -672,12 +672,13 @@ Il rilievo degli abitanti sulla griglia di 1 km del censimento 2021 (21 dicembre
 
 ## Italiani nel mondo (`/italiani-nel-mondo`)
 
-La carta del mondo con un cerchio per paese, più grande dove abitano più cittadini italiani; l’Europa è un cerchio solo che si apre nei suoi paesi (22 dicembre 2026). Cerchi, cifre e classifica sono HTML statico; il modulo serve a scegliere una regione e a leggere un paese.
+Il mondo in rilievo: ogni paese è alto quanto i cittadini italiani che ci abitano, e la carta si gira; «Europa» la mostra da vicino (22 dicembre 2026). Il disegno: `src/site/world-relief.ts`.
 
-- **MON-01.** Aprire la pagina, in italiano e in inglese → risposta e cerchi sono già nell'HTML servito, uno per ogni paese dove abita almeno un italiano; nessun cerchio esce dal riquadro. [pagina] (selettore: `[data-world-map]`)
-- **MON-02.** Scegliere una regione → i cerchi cambiano grandezza, la frase e la tabella dicono la regione e la scelta sta in `?regione=`; «Tutta Italia» riporta tutto com'era; un link con il parametro riapre la regione. [pagina] (selettore: `#abroad-region`)
-- **MON-03.** Toccare un cerchio → la riga sotto ne dice paese e persone; toccarlo di nuovo la svuota. [pagina] (selettore: `[data-bubble-readout]`)
-- **MON-04.** Toccare il cerchio dell’Europa, o «Europa» → la carta si ingrandisce, compaiono i cerchi dei paesi europei, la frase dice il primo paese d’Europa e la vista sta in `?vista=europa`; «Mondo» torna alla carta intera. [pagina] (selettore: `[data-world-view]`)
+- **MON-01.** Aprire la pagina, in italiano e in inglese → risposta, nomi dei paesi e immagine sono già nell'HTML servito; arrivate le forme dei paesi il disegno prende il posto dell'immagine. [pagina] (selettore: `[data-world-map]`)
+- **MON-02.** Scegliere una regione → i paesi salgono o scendono, la frase, la misura e la tabella cambiano e la scelta sta in `?regione=`; «Tutta Italia» riporta tutto com'era; un link con il parametro riapre la regione. [pagina] (selettore: `#abroad-region`)
+- **MON-03.** Toccare un paese → la riga sotto ne dice nome e persone; toccarlo di nuovo o toccare il mare la svuota. Il cursore «Gira la mappa» funziona con le frecce. [pagina] (selettori: `[data-relief-readout]`, `[data-relief-turn]`)
+- **MON-04.** Toccare «Europa» → restano i paesi europei, da vicino, la frase dice il primo paese d’Europa e la vista sta in `?vista=europa`; «Mondo» torna alla carta intera. [pagina] (selettore: `[data-world-view]`)
+- **MON-05.** Se le forme dei paesi non arrivano → resta l'immagine e la riga sotto lo dice. [pagina] (selettori: `[data-world-map]`, `[data-relief-readout]`)
 
 ## Pagina ritirata (`/in-un-grafico`)
 

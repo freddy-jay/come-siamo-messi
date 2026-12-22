@@ -36,7 +36,7 @@
     "sync:italians-abroad": "node scripts/sync-italians-abroad.ts && npm run build:leads",
     "sync:income-map": "node scripts/sync-income-map.ts && npm run build:leads",
     "build:relief": "node scripts/build-relief-images.ts",
-    "build:world": "node scripts/build-world-land.ts",
+    "build:world": "node scripts/build-world-shapes.ts && node scripts/build-relief-images.ts",
     "build:site": "tsc -p tsconfig.site.json --noCheck",
     "build:leads": "node scripts/build-leads.ts && node scripts/build-map.ts && node scripts/build-abroad.ts && node scripts/build-sources.ts && node scripts/build-datasets.ts && node scripts/build-sitemap.ts",
     "build:sitemap": "node scripts/build-sitemap.ts",

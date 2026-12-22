@@ -2357,6 +2357,49 @@ export function isIncomeMapSnapshot(value: unknown): value is IncomeMapSnapshot 
 // regione, gli iscritti al 1° gennaio.
 export type AbroadCountry = readonly [iso: string, europe: number, longitude: number, latitude: number, residents: number, byRegion: readonly number[]];
 
+// Le forme dei paesi per il rilievo di /italiani-nel-mondo (scripts/build-world-shapes.ts).
+export interface WorldRaster {
+  readonly width: number;
+  readonly height: number;
+  // Coppie «paese, quanti quadrati di fila», riga dopo riga da nord: 0 è il mare, gli altri numeri sono il
+  // posto del paese in `ids` contando da uno.
+  readonly runs: readonly number[];
+}
+
+export interface WorldShapes {
+  readonly source: { readonly label: string; readonly url: string; readonly retrievedAt: string };
+  // I codici ISO dei paesi e dei territori disegnati.
+  readonly ids: readonly string[];
+  readonly world: WorldRaster;
+  readonly europe: WorldRaster;
+}
+
+function isWorldRaster(value: unknown): value is WorldRaster {
+  if (!isRecord(value) || !hasNumbers(value, ["width", "height"])) return false;
+  const { width, height, runs } = value;
+  if (typeof width !== "number" || typeof height !== "number" || !Array.isArray(runs) || runs.length % 2 !== 0) return false;
+  let cells = 0;
+  for (const [index, run] of runs.entries()) {
+    if (typeof run !== "number") return false;
+    if (index % 2 === 1) cells += run;
+  }
+  return cells === width * height;
+}
+
+export function isWorldShapes(value: unknown): value is WorldShapes {
+  if (!isRecord(value)) return false;
+  const source = recordAt(value, "source");
+  const { ids, world, europe } = value;
+  return (
+    source !== undefined &&
+    hasStrings(source, ["label", "url", "retrievedAt"]) &&
+    Array.isArray(ids) &&
+    ids.every(id => typeof id === "string") &&
+    isWorldRaster(world) &&
+    isWorldRaster(europe)
+  );
+}
+
 export interface ItaliansAbroadSnapshot {
   readonly source: {
     readonly label: string;

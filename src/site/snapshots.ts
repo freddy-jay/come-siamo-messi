@@ -29,6 +29,7 @@ import {
   type StateAccountSnapshot,
   type TerritorialAccountsSnapshot,
   type WealthSnapshot,
+  type WorldShapes,
   isAtlasSnapshot,
   isCatalogIndexSnapshot,
   isCatalogSnapshot,
@@ -49,7 +50,8 @@ import {
   isSavingsDebtSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
-  isWealthSnapshot
+  isWealthSnapshot,
+  isWorldShapes
 } from "./types.ts";
 
 // Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
@@ -94,6 +96,7 @@ export const SNAPSHOTS = {
   populationGrid: snapshot<PopulationGridSnapshot>("/data/population-grid.json", isPopulationGridSnapshot),
   savingsDebt: snapshot<SavingsDebtSnapshot>("/data/savings-debt.json", isSavingsDebtSnapshot),
   stateAccount: snapshot<StateAccountSnapshot>("/data/state-account.json", isStateAccountSnapshot),
+  worldShapes: snapshot<WorldShapes>("/data/world-shapes.json", isWorldShapes),
   territorialAccounts: snapshot<TerritorialAccountsSnapshot>("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
   wealth: snapshot<WealthSnapshot>("/data/wealth.json", isWealthSnapshot)
 } as const;

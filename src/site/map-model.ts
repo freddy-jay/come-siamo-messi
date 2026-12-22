@@ -71,25 +71,25 @@ export function mapTexts(t: Translate, locale: string, data: Numbers, focus: Map
         return [
           t`del territorio italiano: qui, in blu, vive metà della popolazione (censimento ${year}).`,
           t`Metà della popolazione italiana vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
-          t`In blu metà degli abitanti, in grigio l’altra metà.`
+          t`In blu i chilometri quadrati più affollati: ci vive metà degli abitanti.`
         ];
       case "threeQuarters":
         return [
           t`del territorio, in blu: ci vivono tre abitanti su quattro (censimento ${year}).`,
           t`Tre abitanti su quattro vivono in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
-          t`In blu tre abitanti su quattro, in grigio gli altri.`
+          t`In blu i chilometri quadrati più affollati: ci vivono tre abitanti su quattro.`
         ];
       case "nineTenths":
         return [
           t`del territorio, in blu: ci vivono nove abitanti su dieci (censimento ${year}).`,
           t`Nove abitanti su dieci vivono in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
-          t`In blu nove abitanti su dieci, in grigio gli altri.`
+          t`In blu i chilometri quadrati più affollati: ci vivono nove abitanti su dieci.`
         ];
       case "empty":
         return [
           t`del territorio, in blu: non ci risiede nessuno (censimento ${year}).`,
           t`In ${area} chilometri quadrati su ${total} non risiede nessuno: ${share} del territorio (censimento ${year}).`,
-          t`In blu dove non vive nessuno, in grigio il resto.`
+          t`In blu i chilometri quadrati dove non vive nessuno.`
         ];
       default:
         return assertNever(focus, "vista della mappa");
@@ -101,7 +101,18 @@ export function mapTexts(t: Translate, locale: string, data: Numbers, focus: Map
     "map-phone-context": context,
     "map-lead": answer,
     "map-legend": legend,
-    "map-key": t`Alta così: ${integer.format(KEY_RESIDENTS)} abitanti in un chilometro quadrato`
+    "map-key": t`Una colonna alta così: ${integer.format(KEY_RESIDENTS)} abitanti in un chilometro quadrato`,
+    "map-people-value": numberFormat(locale, { style: "percent" }).format(residentShare(focus) ?? 0),
+    "map-land-value": share
+  };
+}
+
+// Le due barre sotto la scelta: quanti abitanti sono in blu e quanto territorio, sulla stessa scala di 100.
+export function mapWidths(data: Numbers, focus: MapFocus = "half"): Readonly<Record<string, string>> {
+  const land = shareRow(data, focus)?.land ?? data.empty.land;
+  return {
+    "map-people-fill": widthStyle((residentShare(focus) ?? 0) * 100),
+    "map-land-fill": widthStyle(Math.round((land / data.totals.land) * 1000) / 10)
   };
 }
 

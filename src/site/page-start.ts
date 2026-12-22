@@ -152,8 +152,14 @@ export const START = {
     charts: false,
     modules: ["/map-page.js"]
   },
-  // /italiani-nel-mondo: cerchi e barre sono HTML (scripts/build-abroad.ts); il modulo li muove per la regione.
-  abroad: { selector: "[data-world-map]", snapshots: get => get(SNAPSHOTS.italiansAbroad), later: [], charts: false, modules: ["/abroad-page.js"] },
+  // /italiani-nel-mondo: la prima vista è un'immagine e un HTML già scritto; le forme dei paesi arrivano dopo, per girare la mappa.
+  abroad: {
+    selector: "[data-world-map]",
+    snapshots: get => get(SNAPSHOTS.italiansAbroad),
+    later: [SNAPSHOTS.worldShapes.path],
+    charts: false,
+    modules: ["/abroad-page.js"]
+  },
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
   taxes: { selector: "#tax-search", snapshots: get => get(SNAPSHOTS.irpef), later: [], charts: false, modules: ["/taxes-page.js"] },

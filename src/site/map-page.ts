@@ -5,33 +5,21 @@
 //
 // Le viste in euro (src/site/income-map.ts) usano lo stesso disegno con un blocco per comune: i loro dati
 // si scaricano solo quando il lettore ne sceglie una.
-//
-// Mentre il lettore gira la carta il disegno si fa alla grandezza dello schermo o meno; da fermo si
-// ridisegna al doppio e si rimpicciolisce, così le colonne sottili hanno i bordi morbidi.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import type { AppContext } from "./context.ts";
-import { must, mustBe } from "./errors.ts";
+import { mustBe } from "./errors.ts";
 import { fetchSnapshot } from "./fetch-snapshot.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { isMapView, KEY_EUROS, type MapView, type MoneyMeasure, moneyThreshold, moneyGrid, moneyTexts, touchedMoneyText } from "./income-map.ts";
-import { focusThreshold, isMapFocus, keyHeight, labelPlaces, type MapFocus, mapTexts, touchedText } from "./map-model.ts";
-import { decodeGrid, fitView, paintRelief, type ReliefGrid, reliefPalette } from "./population-relief.ts";
+import { focusThreshold, isMapFocus, keyHeight, labelPlaces, type MapFocus, mapTexts, mapWidths, touchedText } from "./map-model.ts";
+import { decodeGrid, type ReliefGrid, type ReliefPaint, type ReliefView } from "./population-relief.ts";
+import { ReliefCanvas, siteReliefPalette, toggled } from "./relief-canvas.ts";
 import { SNAPSHOTS } from "./snapshots.ts";
-import { siteTheme } from "./theme.ts";
 import type { IncomeMapSnapshot, PopulationGridSnapshot } from "./types.ts";
 
 const FOCUS_PARAM = "abitanti";
 const VIEW_PARAM = "mappa";
-// Il lato del disegno mentre la carta gira e da ferma, in pixel.
-const MOVING_SIDE = 640;
-const STILL_SIDE = 2200;
-// Dopo quanto dall'ultimo giro la carta è ferma.
-const SETTLE_MS = 160;
-// Sotto questi pixel un trascinamento è un tocco.
-const TAP_SLACK = 6;
-// Mezzo giro di carta per una larghezza di riquadro.
-const TURN_PER_WIDTH = 180;
 
 interface ReliefNodes {
   readonly root: HTMLElement;
@@ -41,6 +29,7 @@ interface ReliefNodes {
   readonly readout: HTMLElement;
   readonly buttons: readonly HTMLButtonElement[];
   readonly focusGroup: HTMLElement;
+  readonly share: HTMLElement;
   readonly views: readonly HTMLButtonElement[];
 }
 
@@ -54,6 +43,7 @@ function reliefNodes(): ReliefNodes {
     readout: mustBe(document.querySelector("[data-relief-readout]"), HTMLElement, "la lettura del quadrato"),
     buttons: [...document.querySelectorAll("[data-map-focus]")].map(button => mustBe(button, HTMLButtonElement, "una parte degli abitanti")),
     focusGroup: mustBe(document.querySelector("[data-map-focus-group]"), HTMLElement, "le parti degli abitanti"),
+    share: mustBe(document.querySelector("[data-map-share]"), HTMLElement, "le barre di abitanti e territorio"),
     views: [...document.querySelectorAll("[data-map-view]")].map(button => mustBe(button, HTMLButtonElement, "una vista della mappa"))
   };
 }
@@ -91,43 +81,48 @@ interface MoneyScene {
   readonly grid: ReliefGrid;
 }
 
-// L'angolo fra −180 e 180, come il cursore.
-function wrapTurn(turn: number): number {
-  return ((((turn + 180) % 360) + 360) % 360) - 180;
-}
-
 class Relief {
   private readonly nodes: ReliefNodes;
   private readonly data: PopulationGridSnapshot;
   private readonly grid: ReliefGrid;
-  private readonly buffer = document.createElement("canvas");
+  private readonly drawing: ReliefCanvas;
   private focus = focusFromUrl();
   private money: MoneyScene | null = null;
   // La vista chiesta per ultima: se i dati di una precedente arrivano dopo, non la sostituiscono.
   private asked: MapView = "residents";
-  private turn = 0;
   private touched: number | null = null;
-  private frame = 0;
-  private settle = 0;
 
   constructor(nodes: ReliefNodes, data: PopulationGridSnapshot) {
     this.nodes = nodes;
     this.data = data;
     this.grid = decodeGrid(data);
+    this.drawing = new ReliefCanvas({
+      canvas: nodes.canvas,
+      turn: nodes.turn,
+      grid: () => this.drawn(),
+      paint: () => this.paint(),
+      drawn: view => {
+        this.around(view);
+      },
+      touched: index => {
+        this.touched = toggled(this.drawn(), this.touched, index);
+        this.render();
+      }
+    });
   }
 
   // Tutto da capo: la prima volta e al cambio di tema.
   render(): void {
-    const { buttons, views, focusGroup, readout } = this.nodes;
+    const { buttons, views, focusGroup, share, readout } = this.nodes;
     const { money } = this;
-    writeLeads({
-      texts: money === null ? mapTexts(t, LOCALE_TAG, this.data, this.focus) : moneyTexts(t, LOCALE_TAG, money.data, money.measure)
-    });
+    if (money === null) writeLeads({ texts: mapTexts(t, LOCALE_TAG, this.data, this.focus), widths: mapWidths(this.data, this.focus) });
+    else writeLeads({ texts: moneyTexts(t, LOCALE_TAG, money.data, money.measure) });
     press(buttons, button => button.dataset["mapFocus"] === this.focus);
     press(views, button => button.dataset["mapView"] === (money?.measure ?? "residents"));
     focusGroup.hidden = money !== null;
+    share.hidden = money !== null;
     readout.textContent = this.reading();
-    this.draw(STILL_SIDE);
+    this.drawing.still();
   }
 
   // Quello che si legge sotto la mappa: il quadrato o il comune toccato, o l'invito a toccare.
@@ -169,7 +164,7 @@ class Relief {
   }
 
   bind(): void {
-    const { root, canvas, turn, buttons, views } = this.nodes;
+    const { root, buttons, views } = this.nodes;
     for (const button of buttons)
       button.addEventListener("click", () => {
         const asked = button.dataset["mapFocus"];
@@ -185,100 +180,26 @@ class Relief {
         if (isMapView(asked) && asked !== this.asked) void this.show(asked);
       });
     }
-    turn.addEventListener("input", () => {
-      this.turnTo(Number(turn.value));
-    });
-    let start: { readonly x: number; readonly y: number; readonly turn: number; readonly id: number } | null = null;
-    canvas.addEventListener("pointerdown", event => {
-      start = { x: event.clientX, y: event.clientY, turn: this.turn, id: event.pointerId };
-      canvas.setPointerCapture(event.pointerId);
-    });
-    canvas.addEventListener("pointermove", event => {
-      if (start?.id !== event.pointerId || Math.abs(event.clientX - start.x) < TAP_SLACK) return;
-      this.turnTo(wrapTurn(start.turn + ((event.clientX - start.x) / canvas.clientWidth) * TURN_PER_WIDTH));
-    });
-    canvas.addEventListener("pointerup", event => {
-      if (start?.id === event.pointerId && Math.hypot(event.clientX - start.x, event.clientY - start.y) < TAP_SLACK) this.touch(event);
-      start = null;
-    });
-    // Il dito che scorre la pagina annulla il trascinamento: la carta resta dov'è.
-    canvas.addEventListener("pointercancel", () => {
-      start = null;
-    });
-    turn.disabled = false;
+    this.drawing.bind();
     root.dataset["relief"] = "ready";
-  }
-
-  private turnTo(turn: number): void {
-    this.turn = turn;
-    this.nodes.turn.value = String(Math.round(turn));
-    window.clearTimeout(this.settle);
-    this.settle = window.setTimeout(() => {
-      this.draw(STILL_SIDE);
-    }, SETTLE_MS);
-    if (this.frame !== 0) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      this.draw(MOVING_SIDE);
-    });
   }
 
   private drawn(): ReliefGrid {
     return this.money?.grid ?? this.grid;
   }
 
-  private touch(event: PointerEvent): void {
-    const box = this.nodes.canvas.getBoundingClientRect();
-    // Il quadrato sotto il dito, o il più vicino entro 12 pixel: le colonne sono sottili.
-    const side = Math.round(box.width);
-    const owners = new Int32Array(side * side);
-    paintRelief(this.drawn(), fitView(this.drawn(), this.turn, side, side), this.paint(), new Uint32Array(side * side), owners);
-    const x = Math.round(event.clientX - box.left);
-    const y = Math.round(event.clientY - box.top);
-    let best: number | null = null;
-    let nearest = 13;
-    for (let row = Math.max(0, y - 12); row <= Math.min(side - 1, y + 12); row += 1)
-      for (let column = Math.max(0, x - 12); column <= Math.min(side - 1, x + 12); column += 1) {
-        const owner = owners[row * side + column] ?? -1;
-        const distance = Math.hypot(column - x, row - y);
-        if (owner < 0 || distance >= nearest) continue;
-        nearest = distance;
-        best = owner;
-      }
-    // Toccare di nuovo lo stesso quadrato, o lo stesso comune, lo spegne.
-    const blocks = this.drawn().blocks;
-    const same = best !== null && this.touched !== null && (blocks === null ? best === this.touched : blocks[best] === blocks[this.touched]);
-    this.touched = same ? null : best;
-    this.render();
-  }
-
-  private paint(): Parameters<typeof paintRelief>[2] {
-    const theme = siteTheme();
+  private paint(): ReliefPaint {
     return {
-      palette: reliefPalette({ card: theme.card, line: theme.line, rest: theme.aggregateGrey, pick: theme.primary, touched: theme.selected }),
+      palette: siteReliefPalette(),
       threshold: this.money === null ? focusThreshold(this.data, this.focus) : moneyThreshold(this.money.data, this.money.measure),
       touched: this.touched
     };
   }
 
-  private draw(side: number): void {
-    const { root, canvas, key } = this.nodes;
+  // La colonna di riferimento e i nomi delle città, portati sulla vista appena disegnata.
+  private around(view: ReliefView): void {
+    const { root, key } = this.nodes;
     const grid = this.drawn();
-    const view = fitView(grid, this.turn, side, side);
-    this.buffer.width = side;
-    this.buffer.height = side;
-    const image = new ImageData(side, side);
-    paintRelief(grid, view, this.paint(), new Uint32Array(image.data.buffer));
-    must(this.buffer.getContext("2d"), "il canvas di lavoro").putImageData(image, 0, 0);
-    const shown = Math.min(STILL_SIDE, Math.round(canvas.clientWidth * Math.min(3, window.devicePixelRatio)));
-    if (canvas.width !== shown) {
-      canvas.width = shown;
-      canvas.height = shown;
-    }
-    const context = must(canvas.getContext("2d"), "il canvas del rilievo");
-    context.clearRect(0, 0, shown, shown);
-    context.imageSmoothingQuality = "high";
-    context.drawImage(this.buffer, 0, 0, shown, shown);
     key.style.height = this.money === null ? keyHeight(view) : keyHeight(view, KEY_EUROS);
     for (const place of labelPlaces(this.grid, view, grid)) {
       const label = root.querySelector(`[data-city="${place.name}"]`);

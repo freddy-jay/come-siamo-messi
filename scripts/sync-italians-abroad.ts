@@ -3,7 +3,8 @@
 // Le fonti: i due file di demo.istat.it sulla popolazione italiana residente all'estero (il bilancio
 // dell'anno, con chi parte e chi torna, e gli iscritti per regione italiana e paese), le tavole del
 // comunicato ISTAT (quanti sono nati in Italia) e il punto con cui Eurostat (GISCO) mette il nome di ogni
-// paese sulla carta, che serve solo a disporre i cerchi.
+// paese sulla carta, con cui scripts/build-world-shapes.ts disegna
+// anche le isole troppo piccole per i confini.
 //
 //   node scripts/sync-italians-abroad.ts
 

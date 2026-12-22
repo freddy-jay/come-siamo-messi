@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ABROAD_PAGES, readItaliansAbroad, withAbroad } from "../scripts/build-abroad.ts";
+import { ABROAD_PAGES, readItaliansAbroad, readWorldShapes, withAbroad } from "../scripts/build-abroad.ts";
 import {
   BALANCE_URL,
   BORN_URL,
@@ -13,11 +13,17 @@ import {
   PLACES_URL,
   REGIONS_URL
 } from "../scripts/sync-italians-abroad.ts";
-import { ABROAD_VIEWS, abroadTexts, bubbleMarks, EUROPE_BUBBLE, countriesCsv, rankCountries, regionNames, regionPick } from "../src/site/abroad-model.ts";
-import { bubbleMap, EUROPE_WINDOW, MAP_HEIGHT, MAP_WIDTH, project, WORLD_WINDOW } from "../src/site/bubble-map.ts";
+import { abroadScene, abroadTexts, countriesCsv, rankCountries, regionNames, regionPick } from "../src/site/abroad-model.ts";
+import { fitView } from "../src/site/population-relief.ts";
+import { between, countryGrid, type CountryShapes, countryShapes, heightsOf, keyPeople, namePlaces, stillView, WORLD_TURN } from "../src/site/world-relief.ts";
 import { translator } from "../src/site/leads.ts";
 
 const data = readItaliansAbroad();
+const shapes = readWorldShapes();
+const views: Readonly<Record<"world" | "europe", CountryShapes>> = {
+  world: countryShapes(shapes.world, shapes.ids),
+  europe: countryShapes(shapes.europe, shapes.ids)
+};
 const t = translator({});
 const add = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0);
 
@@ -31,24 +37,59 @@ void test("italians-abroad.json: host ufficiali, paesi e regioni che fanno i tot
   assert.equal(data.regions.length, 20);
 });
 
-void test("italiani nel mondo: cerchi in proporzione, dentro il riquadro e non sovrapposti, in ogni regione", () => {
-  for (const region of [null, ...data.regions.keys()]) {
-    const places = data.countries.map(country => ({
-      id: country[0],
-      longitude: country[2],
-      latitude: country[3],
-      value: region === null ? country[4] : (country[5][region] ?? 0)
-    }));
-    const bubbles = bubbleMap(places, WORLD_WINDOW, 0.1);
-    const value = new Map(places.map(place => [place.id, place.value]));
-    const [first, second] = [...bubbles].sort((a, b) => b.radius - a.radius);
-    assert.ok(first !== undefined && second !== undefined);
-    assert.ok(Math.abs((first.radius / second.radius) ** 2 - (value.get(first.id) ?? 0) / (value.get(second.id) ?? 1)) < 1e-6);
-    for (const [index, a] of bubbles.entries()) {
-      assert.ok(a.x - a.radius >= 0 && a.x + a.radius <= MAP_WIDTH && a.y - a.radius >= 0 && a.y + a.radius <= MAP_HEIGHT, a.id);
-      for (const b of bubbles.slice(index + 1))
-        assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > (a.radius + b.radius) * 0.97 - 1, `${String(region)}: ${a.id} copre ${b.id}`);
+void test("italiani nel mondo: ogni paese contato ha un posto sulla carta e l'altezza è in proporzione alle persone", () => {
+  const missing = data.countries.filter(country => !views.world.cellsOf.has(country[0]));
+  assert.deepEqual(missing, []);
+  // Nella vista da vicino manca solo la Russia, detta nei dettagli.
+  assert.deepEqual(
+    data.countries.filter(country => country[1] === 1 && !views.europe.cellsOf.has(country[0])).map(country => country[0]),
+    ["RU"]
+  );
+  for (const region of [null, ...data.regions.keys()])
+    for (const view of ["world", "europe"] as const) {
+      const scene = abroadScene("it-IT", data, region, view);
+      const grid = countryGrid(views[view], heightsOf(scene.people), scene.highest, scene.top);
+      assert.equal(scene.top.size, 10);
+      for (const [id, people] of scene.people) {
+        const cell = views[view].cellsOf.get(id)?.[0];
+        if (cell !== undefined) assert.equal(grid.cells[cell], people, id);
+      }
+      assert.ok(keyPeople(scene.highest) <= scene.highest / 2);
     }
+});
+
+void test("italiani nel mondo: da una scelta all'altra le altezze passano per la via di mezzo", () => {
+  const from = heightsOf(
+    new Map([
+      ["AR", 10],
+      ["DE", 5]
+    ])
+  );
+  const to = heightsOf(
+    new Map([
+      ["DE", 8],
+      ["FR", 4]
+    ])
+  );
+  assert.deepEqual(
+    [...between(from, to, 0.5)],
+    [
+      ["DE", 0.75],
+      ["FR", 0.25]
+    ]
+  );
+  assert.deepEqual([...between(from, to, 1)], [...to]);
+});
+
+void test("italiani nel mondo: i primi quattro paesi hanno il nome sul telefono, e i nomi non si coprono", () => {
+  for (const view of ["world", "europe"] as const) {
+    const scene = abroadScene("it-IT", data, null, view);
+    const grid = countryGrid(views[view], heightsOf(scene.people), scene.highest, scene.top);
+    const named = namePlaces(views[view], grid, stillView(grid), scene.names, 350).map(place => place.id);
+    for (const { id } of scene.names.slice(0, 4)) assert.ok(named.includes(id), `${view}: ${id}`);
+    // Girando la carta un paese nascosto perde il nome, ma ne resta sempre qualcuno.
+    for (const turn of [-180, -90, 90])
+      assert.ok(namePlaces(views[view], grid, fitView(grid, turn, 1000, 750), scene.names, 350).length > 2, `${view} ${String(turn)}°`);
   }
 });
 
@@ -60,25 +101,7 @@ void test("italiani nel mondo: la frase dice il totale e i primi paesi, la regio
   assert.equal(rankCountries(data, veneto)[0]?.iso, "BR");
   assert.equal(regionPick(data, "Atlantide"), null);
   assert.ok(regionNames(data).every(name => !name.includes("/")));
-  // Fra le due viste ogni paese c'è una volta, più il cerchio dell'Europa intera.
-  const marks = ABROAD_VIEWS.flatMap(view => bubbleMarks(t, "it-IT", data, null, view));
-  assert.equal(marks.length, rankCountries(data, null).length + 1);
-  // I primi paesi di ogni vista hanno il nome anche sul telefono.
-  for (const iso of [EUROPE_BUBBLE, "AR", "BR", "US", "AU", "DE", "CH", "GB", "FR"]) {
-    const mark = marks.find(item => item.iso === iso);
-    assert.ok(mark !== undefined && mark.name !== "" && !mark.wide, iso);
-  }
   assert.equal(countriesCsv(t, "it-IT", data).rows.length, data.countries.length);
-});
-
-void test("italiani nel mondo: la carta e i cerchi hanno la stessa proiezione, l'Europa da vicino sta nel riquadro", () => {
-  const [x, y] = project(12.5, 41.9);
-  assert.ok(Math.abs((x - EUROPE_WINDOW.left) * EUROPE_WINDOW.zoom - MAP_WIDTH / 2) < 30 && y > EUROPE_WINDOW.top);
-  const svg = readFileSync(new URL("../public/mondo.svg", import.meta.url), "utf8");
-  const italy = /id="italia" d="M([\d.]+) ([\d.]+)/.exec(svg);
-  assert.ok(italy !== null && Math.hypot(Number(italy[1]) - x, Number(italy[2]) - y) < 30, "l'Italia della carta sta dove la mette la proiezione");
-  assert.ok(svg.includes(`viewBox="0 0 ${String(MAP_WIDTH)} ${String(MAP_HEIGHT)}"`));
-  assert.match(svg, /EuroGeographics/);
 });
 
 void test("sync-italians-abroad: file di forma diversa fermano la lettura", () => {
@@ -88,9 +111,10 @@ void test("sync-italians-abroad: file di forma diversa fermano la lettura", () =
   assert.throws(() => parseBorn(undefined), /Prospetto 5/);
 });
 
-void test("italiani-nel-mondo.html: cerchi, menu e regioni sono quelli dello snapshot (npm run build:leads)", () => {
+void test("italiani-nel-mondo.html: nomi, misura, menu e regioni sono quelli dello snapshot (npm run build:leads)", () => {
   for (const page of ABROAD_PAGES) {
     const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
-    assert.equal(withAbroad(html, page.startsWith("en/") ? "en" : "it", data), html, page);
+    assert.equal(withAbroad(html, page.startsWith("en/") ? "en" : "it", data, views.world), html, page);
+    assert.match(html, new RegExp(`value="${String(WORLD_TURN)}" data-relief-turn`), "il cursore parte dal giro dell'immagine");
   }
 });

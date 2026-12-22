@@ -183,16 +183,19 @@
 !/public/map-page.js
 !/public/abroad-model.js
 !/public/abroad-page.js
-!/public/bubble-map.js
+!/public/relief-canvas.js
+!/public/world-relief.js
 !/public/data/italians-abroad.json
+!/public/data/world-shapes.json
 !/public/italiani-nel-mondo.html
 !/public/en/italiani-nel-mondo.html
 !/public/map-model.js
 !/public/data/population-grid.json
 !/public/population-relief.js
 !/public/mappa-italia.webp
-!/public/mondo.svg
 !/public/mappa-italia-scuro.webp
+!/public/italiani-nel-mondo.webp
+!/public/italiani-nel-mondo-scuro.webp
 
 !/public/card-table.js
 !/public/chart-frame.js

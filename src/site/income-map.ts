@@ -92,7 +92,7 @@ export function moneyTexts(t: Translate, locale: string, data: IncomeMapSnapshot
   const amount = euros(locale, average);
   const year = String(data.taxYear);
   const legend = t`In blu i comuni sopra la media italiana, in grigio gli altri.`;
-  const key = t`Alta così: ${euros(locale, KEY_EUROS)}`;
+  const key = t`Una colonna alta così: ${euros(locale, KEY_EUROS)}`;
   switch (measure) {
     case "income":
       return {

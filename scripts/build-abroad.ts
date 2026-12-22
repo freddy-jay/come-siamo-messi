@@ -1,13 +1,14 @@
-// Scrive in /italiani-nel-mondo, in italiano e in inglese, le parti che non sono frasi: la carta con i
-// cerchi dei paesi, il menu delle regioni e la classifica delle regioni, da italians-abroad.json con le funzioni di
+// Scrive in /italiani-nel-mondo, in italiano e in inglese, le parti che non sono frasi: i nomi e la
+// misura del rilievo, il menu delle regioni e la classifica delle regioni, da italians-abroad.json con le funzioni di
 // src/site/abroad-model.ts. Gira con npm run build:leads.
 //
 //   node scripts/build-abroad.ts [--check]
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { regionOptions, regionRows, worldMarkup } from "../src/site/abroad-model.ts";
-import { isItaliansAbroadSnapshot, type ItaliansAbroadSnapshot } from "../src/site/types.ts";
+import { regionOptions, regionRows, worldKey, worldNames } from "../src/site/abroad-model.ts";
+import { isItaliansAbroadSnapshot, isWorldShapes, type ItaliansAbroadSnapshot, type WorldShapes } from "../src/site/types.ts";
+import { countryShapes, type CountryShapes } from "../src/site/world-relief.ts";
 import { leadContext } from "./build-leads.ts";
 import type { PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -22,9 +23,21 @@ export function readItaliansAbroad(): ItaliansAbroadSnapshot {
   return payload;
 }
 
-export function withAbroad(html: string, lang: PageLanguage, data: ItaliansAbroadSnapshot): string {
+export function readWorldShapes(): WorldShapes {
+  const path = new URL("data/world-shapes.json", PUBLIC);
+  const payload: unknown = JSON.parse(readFileSync(path, "utf8"));
+  if (!isWorldShapes(payload)) throw new SnapshotShapeError(path.pathname, "world-shapes.json fuori forma");
+  return payload;
+}
+
+export function readWorld(): CountryShapes {
+  const { world, ids } = readWorldShapes();
+  return countryShapes(world, ids);
+}
+
+export function withAbroad(html: string, lang: PageLanguage, data: ItaliansAbroadSnapshot, world: CountryShapes): string {
   const { t, locale } = leadContext(lang);
-  const blocks = { cerchi: worldMarkup(t, locale, data), menu: regionOptions(t, data), regioni: regionRows(locale, data) };
+  const blocks = { nomi: worldNames(locale, data, world), misura: worldKey(data, world), menu: regionOptions(t, data), regioni: regionRows(locale, data) };
   return Object.entries(blocks).reduce((page, [name, content]) => {
     const pattern = new RegExp(`(<!-- mondo:${name}:inizio[^>]*-->)[\\s\\S]*?(<!-- mondo:${name}:fine -->)`);
     if (!pattern.test(page)) throw new ScriptError(`manca il segnaposto mondo:${name} in /italiani-nel-mondo`);
@@ -35,14 +48,15 @@ export function withAbroad(html: string, lang: PageLanguage, data: ItaliansAbroa
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const check = process.argv.includes("--check");
   const data = readItaliansAbroad();
+  const world = readWorld();
   let stale = 0;
   for (const page of ABROAD_PAGES) {
     const url = new URL(page, PUBLIC);
     const html = readFileSync(url, "utf8");
-    const next = withAbroad(html, page.startsWith("en/") ? "en" : "it", data);
+    const next = withAbroad(html, page.startsWith("en/") ? "en" : "it", data, world);
     if (next === html) continue;
     stale += 1;
-    if (check) console.log(`${page}: cerchi da aggiornare`);
+    if (check) console.log(`${page}: rilievo da aggiornare`);
     else writeFileSync(url, next);
   }
   if (check && stale > 0) process.exitCode = 1;

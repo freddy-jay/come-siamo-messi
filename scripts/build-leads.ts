@@ -96,7 +96,7 @@ import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/t
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { italyTexts, italyWidths, type ItalyData } from "../src/site/italy-model.ts";
 import { abroadTexts, abroadWidths } from "../src/site/abroad-model.ts";
-import { cityTexts, mapTexts } from "../src/site/map-model.ts";
+import { cityTexts, mapTexts, mapWidths } from "../src/site/map-model.ts";
 import { decodeGrid } from "../src/site/population-relief.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -267,6 +267,11 @@ function mapLeads(): Readonly<Record<string, Lead>> {
   return Object.fromEntries(Object.keys(read(translator({}), "it-IT")).map(key => [key, ({ t, locale }: LeadContext) => read(t, locale)[key] ?? null]));
 }
 
+function mapWidthLeads(): Readonly<Record<string, Lead>> {
+  const widths = mapWidths(snapshot("population-grid.json", isPopulationGridSnapshot));
+  return Object.fromEntries(Object.entries(widths).map(([key, value]) => [key, () => value]));
+}
+
 function abroadLeads(read: (t: Translate, locale: string, data: ItaliansAbroadSnapshot) => Readonly<Record<string, string>>): Readonly<Record<string, Lead>> {
   const data = snapshot("italians-abroad.json", isItaliansAbroadSnapshot);
   return Object.fromEntries(
@@ -396,6 +401,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
 
 // Le larghezze scritte nello stile, una per nome: le barre del modello A2 di ogni pagina.
 export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
+  ...mapWidthLeads(),
   ...journeyLeads((_t, _locale, data) => journeyWidths(data)),
   ...homeLeads(homeWidths),
   ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data)),

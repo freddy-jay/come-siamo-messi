@@ -28,6 +28,7 @@ import {
   isIncomeSnapshot,
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
+  isWorldShapes,
   isInflationSnapshot,
   isPensionsSnapshot,
   isPopulationGridSnapshot,
@@ -65,6 +66,7 @@ export const SNAPSHOT_FILES = [
   "population-grid.json",
   "income-map.json",
   "italians-abroad.json",
+  "world-shapes.json",
   "territorial-accounts.json",
   "state-spending-regions.json",
   "inequality.json",
@@ -239,6 +241,10 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "italians-abroad.json": {
       if (!isItaliansAbroadSnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `residenti all'estero a fine ${String(value.year)}, dato provvisorio` };
+    }
+    case "world-shapes.json": {
+      if (!isWorldShapes(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `confini 2024, ${String(value.ids.length)} paesi e territori` };
     }
     case "territorial-accounts.json": {
       if (!isTerritorialAccountsSnapshot(value)) throw shapeError(file);

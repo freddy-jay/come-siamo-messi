@@ -148,7 +148,7 @@ export const SITE_PAGES = [
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "#viaggio-intro-answer", ready: '[data-journey-table="steps"] table' },
   { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#disuguaglianza-intro-answer", ready: '[data-inequality-table="ratio"] table' },
   { path: "/mappa-italia", code: "MAP", inMenu: true, answer: "#mappa-answer", ready: '[data-relief="ready"]' },
-  { path: "/italiani-nel-mondo", code: "MON", inMenu: true, answer: "#mondo-answer", ready: '[data-abroad-table="countries"] table' }
+  { path: "/italiani-nel-mondo", code: "MON", inMenu: true, answer: "#mondo-answer", ready: '[data-world-map][data-relief="ready"]' }
 ] as const satisfies readonly SitePage[];
 
 export type SitePath = (typeof SITE_PAGES)[number]["path"];

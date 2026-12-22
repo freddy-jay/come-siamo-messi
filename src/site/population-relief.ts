@@ -29,6 +29,11 @@ export interface ReliefGrid {
   readonly peak: number;
   // Il comune di ogni quadrato, quando un comune è un blocco solo: toccandone un quadrato si accende tutto.
   readonly blocks: Int32Array | null;
+  // Una carta di paesi: 1 sul confine fra due, disegnato più scuro in cima; la terra senza altezza ha il
+  // colore delle altre cime. null dove i quadrati contano da soli.
+  readonly rims: Uint8Array | null;
+  // 1 per i quadrati da accendere, al posto della soglia; null dove basta la soglia.
+  readonly picks: Uint8Array | null;
 }
 
 export function decodeGrid(snapshot: Pick<PopulationGridSnapshot, "width" | "height" | "origin" | "rows">): ReliefGrid {
@@ -66,7 +71,7 @@ export function decodeGrid(snapshot: Pick<PopulationGridSnapshot, "width" | "hei
     ];
     if (around.some(near => near === undefined || near < 0)) shore[index] = 1;
   });
-  return { width, height, east: origin.east, north: origin.north, cells, shore, highest, edges, peak: PEAK, blocks: null };
+  return { width, height, east: origin.east, north: origin.north, cells, shore, highest, edges, peak: PEAK, blocks: null, rims: null, picks: null };
 }
 
 // --- La vista ------------------------------------------------------------------------------------------
@@ -142,7 +147,7 @@ export function projectColumn(view: ReliefView, column: number, line: number, re
 // --- I colori ------------------------------------------------------------------------------------------
 
 // Le parti del disegno. Ogni colonna ha una faccia in luce, una in ombra e la cima.
-export const PARTS = ["slab", "empty", "ground", "restLit", "restShade", "restTop", "pickLit", "pickShade", "pickTop", "touched"] as const;
+export const PARTS = ["slab", "empty", "ground", "restLit", "restShade", "restTop", "pickLit", "pickShade", "pickTop", "touched", "border"] as const;
 export type ReliefPart = (typeof PARTS)[number];
 export type ReliefPalette = Readonly<Record<ReliefPart, number>>;
 
@@ -189,7 +194,8 @@ export function reliefPalette(colors: ReliefColors): ReliefPalette {
     pickLit: pixel(pick),
     pickShade: pixel(mix(pick, dark, 0.32)),
     pickTop: pixel(mix(pick, light, 0.45)),
-    touched: pixel(channels(colors.touched))
+    touched: pixel(channels(colors.touched)),
+    border: pixel(card)
   };
 }
 
@@ -210,9 +216,11 @@ export function paintRelief(grid: ReliefGrid, view: ReliefView, paint: ReliefPai
   const { width, height, scale, lift, cos, sin, left, top } = view;
   const { palette, threshold, touched } = paint;
   const { blocks } = grid;
+  // Due paesi accesi uno davanti all'altro hanno lo stesso colore: per separarli serve sapere di chi è ogni pixel.
+  const drawnBy = owners ?? (grid.rims === null ? null : new Int32Array(pixels.length));
   const block = touched === null || blocks === null ? undefined : blocks[touched];
   pixels.fill(0);
-  owners?.fill(-1);
+  drawnBy?.fill(-1);
   // Quanto occupa un quadrato sullo schermo: un pixel in più copre le fessure quando la carta è girata.
   const wide = Math.max(1, Math.ceil(scale * (Math.abs(cos) + Math.abs(sin))));
   const deep = Math.max(1, Math.ceil(scale * FLATTEN * (Math.abs(cos) + Math.abs(sin))));
@@ -227,7 +235,7 @@ export function paintRelief(grid: ReliefGrid, view: ReliefView, paint: ReliefPai
       const end = row * width + x1;
       for (let at = row * width + x0; at < end; at += 1) {
         pixels[at] = color;
-        if (owners !== null) owners[at] = owner;
+        if (drawnBy !== null) drawnBy[at] = owner;
       }
     }
   };
@@ -256,18 +264,36 @@ export function paintRelief(grid: ReliefGrid, view: ReliefView, paint: ReliefPai
   });
   each((index, x, y) => {
     const residents = cells[index] ?? 0;
-    const picked = threshold === null ? residents === 0 : residents >= threshold;
+    const picked = grid.picks !== null ? grid.picks[index] === 1 : threshold === null ? residents === 0 : residents >= threshold;
     const tall = Math.round(residents * lift);
+    const rim = grid.rims?.[index] === 1;
     if (index === touched || (block !== undefined && blocks?.[index] === block)) {
       box(x, y - tall, wide, tall + deep, palette.touched, index);
       return;
     }
     if (tall === 0) {
-      box(x, y, wide, deep, picked ? palette.pickLit : residents === 0 ? palette.empty : palette.ground, index);
+      if (grid.rims !== null) box(x, y, wide, deep, rim ? palette.restShade : palette.restTop, index);
+      else box(x, y, wide, deep, picked ? palette.pickLit : residents === 0 ? palette.empty : palette.ground, index);
+      return;
+    }
+    if (grid.rims !== null) {
+      // Un paese è un blocco solo: un fianco di un colore e la cima di un altro.
+      box(x, y - tall, wide, tall + deep, picked ? palette.pickShade : palette.restShade, index);
+      if (!rim) box(x, y - tall, wide, deep, picked ? palette.pickLit : palette.restTop, index);
       return;
     }
     box(x, y - tall, lit, tall + deep, picked ? palette.pickLit : palette.restLit, index);
     if (wide > lit) box(x + lit, y - tall, wide - lit, tall + deep, picked ? palette.pickShade : palette.restShade, index);
     box(x, y - tall, wide, Math.min(deep, Math.max(1, Math.round(scale))), picked ? palette.pickTop : palette.restTop, index);
   });
+  if (grid.rims === null || blocks === null || drawnBy === null) return;
+  // Il contorno di ogni paese acceso, dove dietro o accanto ce n'è un altro.
+  const line = Math.max(1, Math.round(width / 700));
+  for (let at = 0; at < pixels.length; at += 1) {
+    const mine = drawnBy[at] ?? -1;
+    if (mine < 0) continue;
+    const near = [at % width >= line ? drawnBy[at - line] : -1, drawnBy[at - line * width]];
+    if (near.some(other => other !== undefined && other >= 0 && blocks[other] !== blocks[mine] && (grid.picks?.[other] === 1 || grid.picks?.[mine] === 1)))
+      pixels[at] = palette.border;
+  }
 }

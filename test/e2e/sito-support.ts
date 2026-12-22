@@ -453,7 +453,10 @@ export async function perturbAllSnapshots(page: Page): Promise<void> {
                 : pathname === "/data/income-map.json" && isIncomeMapSnapshot(original)
                   ? // Anche qui le righe sono compresse: cambia la media italiana.
                     { ...original, italy: { ...original.italy, income: original.italy.income * 1.2, salary: original.italy.salary * 1.2 } }
-                  : perturbNumbers(original);
+                  : pathname === "/data/world-shapes.json"
+                    ? // Le forme dei paesi sono righe compresse senza misure: restano com'erano.
+                      original
+                    : perturbNumbers(original);
       await route.fulfill({ response, json: changed });
     }
   );

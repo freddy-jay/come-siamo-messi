@@ -31,6 +31,7 @@ import type {
   InflationSnapshot,
   IrpefSnapshot,
   ItaliansAbroadSnapshot,
+  WorldShapes,
   PensionsSnapshot,
   PopulationGridSnapshot,
   SavingsDebtSnapshot,
@@ -53,6 +54,7 @@ export interface SourceSnapshots {
   readonly "population-grid.json": PopulationGridSnapshot;
   readonly "income-map.json": IncomeMapSnapshot;
   readonly "italians-abroad.json": ItaliansAbroadSnapshot;
+  readonly "world-shapes.json": WorldShapes;
   readonly "territorial-accounts.json": TerritorialAccountsSnapshot;
   readonly "irpef.json": IrpefSnapshot;
   readonly "euro-journey.json": EuroJourneySnapshot;
@@ -289,6 +291,8 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         { key: "places", family: "eurostat", code: "CNTR_LB_2024", url: source.placesUrl, year: null }
       ];
     }
+    case "world-shapes.json":
+      return [{ key: "shapes", family: "eurostat", code: "CNTR_RG_20M_2024", url: data[file].source.url, year: null }];
     case "income-map.json": {
       const { source, taxYear } = data[file];
       return [
@@ -469,7 +473,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         keys: ["abroad"],
         about: t => t`Cittadini italiani all’estero per paese e per regione italiana, nati in Italia e all’estero, partiti e tornati`
       },
-      { file: "italians-abroad.json", keys: ["places"], about: t => t`Il punto di ogni paese sulla carta, per disporre i cerchi` }
+      { file: "italians-abroad.json", keys: ["places"], about: t => t`Il punto di ogni paese sulla carta` },
+      { file: "world-shapes.json", keys: ["shapes"], about: t => t`Confini dei paesi, per disegnare il rilievo` }
     ]
   },
   {
@@ -811,6 +816,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "pensions.json":
     case "population-grid.json":
     case "italians-abroad.json":
+    case "world-shapes.json":
     case "income-map.json":
     case "territorial-accounts.json":
     case "euro-journey.json":
