@@ -258,7 +258,7 @@ function render(data: ComuniSnapshot, inflation: InflationSnapshot, state: Comun
   writeLeads({
     texts: comuniTexts(t, LOCALE_TAG, input, state.view),
     widths: comuniWidths(input, state.view),
-    heights: comuniHeights(input, state.view),
+    heights: comuniHeights(input),
     classes: comuniClasses(input, state.view)
   });
   // Lo scontrino ha dodici righe nell'HTML: un comune con meno voci nasconde quelle vuote, e la riga
@@ -274,7 +274,6 @@ function render(data: ComuniSnapshot, inflation: InflationSnapshot, state: Comun
   writeTable("mix", tables.mix);
   writeTable("pair", tables.pair);
   writeTable("receipt", tables.receipt);
-  writeTable("months", tables.months);
   writeTable("history", tables.history);
   writeFile("receipt", receiptCsv(t, data, choice));
   writeFile("all", state.list === null ? null : comuniCsv(t, data, state.list));
@@ -318,8 +317,7 @@ export function createComuniController(context: AppContext, data: ComuniSnapshot
           euros: comune.euros,
           items: { items: items.items, rest: items.rest },
           names: file.names,
-          peers: peerItems(file, comune.residents),
-          months: items.months
+          peers: peerItems(file, comune.residents)
         }
       };
       if (status) status.textContent = "";

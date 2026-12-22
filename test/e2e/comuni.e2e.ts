@@ -95,23 +95,15 @@ for (const lang of LANGS) {
     assert.deepEqual(options, ["Roma (RM)", "Milano (MI)", "Napoli (NA)"]);
   });
 
-  check(run, "COM-09", `${path} (${lang}): con un comune scelto i mesi sono i suoi, su 100 euro dell'anno, con l'Italia tratteggiata`, async ({ open }) => {
+  check(run, "COM-09", `${path} (${lang}): cinque domande, nessuna sui mesi, e «Altri beni immobili» con un nome che si capisce`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });
-    assert.equal(await page.locator(".comuni-month-italy:not(.is-off)").count(), 0, "senza comune, solo l'Italia");
+    assert.equal(await page.locator(".thread-question").count(), 5);
+    assert.match(text(await page.locator(".thread-question").last().textContent()), lang === "it" ? /5 di 5$/ : /5 of 5$/);
     const search = page.locator("#comuni-search:enabled");
     await search.fill("Modena (MO)");
     await search.press("Enter");
-    await page.locator('[data-lead="comuni-months-label"]', { hasText: "Modena" }).waitFor();
-    assert.match(
-      text(await page.locator('[data-lead="comuni-months-value"]').textContent()),
-      lang === "it" ? /euro su 100 dell’anno$/ : /euros in every 100 of the year$/
-    );
-    assert.match(text(await page.locator("#comuni-months-key").textContent()), lang === "it" ? /tratteggiato è l’Italia/ : /dashed mark is Italy/);
-    assert.equal(await page.locator(".comuni-month-italy:not(.is-off)").count(), 12);
-    assert.match(
-      text(await page.locator('[data-lead="voci"], #voci').first().innerText()),
-      lang === "it" ? /Altre opere e edifici|Altri beni immobili/ : /Other works and buildings|Altri beni immobili/
-    );
+    await page.locator('[data-lead="comuni-receipt-head"]', { hasText: /Modena/i }).waitFor();
+    assert.match(text(await page.locator("#voci").innerText()), lang === "it" ? /Altre opere e edifici/ : /Other works and buildings/);
   });
 
   check(run, "COM-10", `${path} (${lang}): lo scontrino ha accanto a ogni voce la mediana dei comuni della stessa grandezza`, async ({ open }) => {

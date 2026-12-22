@@ -9,7 +9,7 @@
 //
 // Che cosa resta nei file scritti, e che cosa no:
 // - public/data/comuni.json: l'Italia. I pagamenti dei titoli 1 (spese correnti) e 2 (spese in conto
-//   capitale) dell'ultimo anno completo, divisi per macroaggregato e per mese; tutti i titoli per mese;
+//   capitale) dell'ultimo anno completo, divisi per macroaggregato;
 //   gli altri titoli a parte; la serie dei titoli 1 e 2 dal 2017 con i residenti al 1° gennaio
 //   (Eurostat demo_pjan, che pubblica i dati ISTAT); la mediana dei comuni per residente; le voci del
 //   comune d'esempio (Roma).
@@ -42,12 +42,9 @@ import type {
   ComuniExcludedTitle,
   ComuniGroup,
   ComuniItemRow,
-  ComuniCityItems,
   ComuniItems,
   ComuniItemsSnapshot,
-  ComuniMonthPair,
   ComuniListSnapshot,
-  ComuniMonth,
   ComuniSize,
   ComuniSnapshot,
   ComuniSourceFile,
@@ -359,7 +356,7 @@ export function matchEnti(
 
 // --- Pagamenti -----------------------------------------------------------------------------------------
 
-// Quello che serve di un anno: i centesimi pagati dai comuni per titolo, macroaggregato e mese, e per
+// Quello che serve di un anno: i centesimi pagati dai comuni per titolo e macroaggregato, e per
 // l'ultimo anno anche comune per comune, voce per voce.
 export interface YearPayments {
   readonly year: number;
@@ -367,13 +364,8 @@ export interface YearPayments {
   core: number;
   readonly byTitle: Map<string, number>;
   readonly byGroup: Map<string, number>;
-  readonly coreByMonth: number[];
-  readonly allByMonth: number[];
   // Per ente SIOPE e codice gestionale, titoli 1 e 2 (solo se richiesto).
   readonly byEnte: Map<string, Map<string, number>> | null;
-  // Per ente, i centesimi di ogni mese: i primi dodici dei titoli 1 e 2, gli altri dodici di tutti i
-  // titoli (solo se richiesto, come byEnte).
-  readonly monthsByEnte: Map<string, number[]> | null;
   // I centesimi dei titoli 1 e 2 per ente: dicono se in un anno manca una regione intera, e quanto
   // pagano i comuni di una regione che la serie lascia fuori.
   readonly coreByEnte: Map<string, number>;
@@ -385,10 +377,7 @@ export function emptyYear(year: number, detail: boolean): YearPayments {
     core: 0,
     byTitle: new Map(),
     byGroup: new Map(),
-    coreByMonth: Array.from({ length: 12 }, () => 0),
-    allByMonth: Array.from({ length: 12 }, () => 0),
     byEnte: detail ? new Map() : null,
-    monthsByEnte: detail ? new Map() : null,
     coreByEnte: new Map()
   };
 }
@@ -409,23 +398,14 @@ export function addPaymentLine(payments: YearPayments, comuni: ReadonlySet<strin
   if (Number(year) !== payments.year) throw new SnapshotShapeError(SNAPSHOT_PATH, `Anno ${year} nel file del ${payments.year}`);
   if (!HARMONIZED_CODE.test(code)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Codice gestionale non armonizzato per un comune: ${code}`);
   const cents = Number(amount);
-  const index = Number(month) - 1;
-  if (!Number.isInteger(cents) || !Number.isInteger(index) || index < 0 || index > 11)
+  const monthNumber = Number(month);
+  if (!Number.isInteger(cents) || !Number.isInteger(monthNumber) || monthNumber < 1 || monthNumber > 12)
     throw new SnapshotShapeError(SNAPSHOT_PATH, `Importo o mese non validi: ${line.slice(0, 80)}`);
   const title = code.charAt(0);
   add(payments.byTitle, title, cents);
-  payments.allByMonth[index] = must(payments.allByMonth[index], "mese") + cents;
-  const core = title === "1" || title === "2";
-  if (payments.monthsByEnte !== null) {
-    const months = payments.monthsByEnte.get(ente) ?? Array.from({ length: 24 }, () => 0);
-    months[12 + index] = must(months[12 + index], "mese") + cents;
-    if (core) months[index] = must(months[index], "mese") + cents;
-    payments.monthsByEnte.set(ente, months);
-  }
-  if (!core) return;
+  if (title !== "1" && title !== "2") return;
   payments.core += cents;
   add(payments.byGroup, code.slice(0, 4), cents);
-  payments.coreByMonth[index] = must(payments.coreByMonth[index], "mese") + cents;
   add(payments.coreByEnte, ente, cents);
   if (payments.byEnte === null) return;
   const items = payments.byEnte.get(ente) ?? new Map<string, number>();
@@ -524,17 +504,6 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     for (const [code, cents] of items) add(target, code, cents);
     byComune.set(istat, target);
   }
-  // I mesi per comune ISTAT, in centesimi: titoli 1 e 2, poi tutti i titoli.
-  const monthsByComune = new Map<string, number[]>();
-  for (const [ente, months] of latest.monthsByEnte ?? new Map<string, number[]>()) {
-    const istat = input.matched.get(ente);
-    if (istat === undefined) continue;
-    const target = monthsByComune.get(istat) ?? Array.from({ length: 24 }, () => 0);
-    months.forEach((cents, index) => {
-      target[index] = (target[index] ?? 0) + cents;
-    });
-    monthsByComune.set(istat, target);
-  }
   const registry = new Map(input.registry.map(comune => [comune.istat, comune]));
   const rows: ComuneRow[] = [...byComune]
     .map(([istat, items]): ComuneRow => {
@@ -588,12 +557,6 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
       if (name === undefined) throw new SnapshotShapeError(SNAPSHOT_PATH, `Titolo senza nome: ${title}`);
       return { title, name, euros: euros(cents) };
     });
-
-  const months: ComuniMonth[] = latest.coreByMonth.map((core, index) => ({
-    month: index + 1,
-    core: euros(core),
-    all: euros(must(latest.allByMonth[index], "mese"))
-  }));
 
   // Una regione che nell'ultimo anno ha comuni con pagamenti e in un altro anno non ne ha nessuno: il
   // file di quell'anno è incompleto (nel 2023 mancano i comuni della Sardegna). La serie la toglie da
@@ -663,7 +626,6 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     sizes,
     groups: [...named, other],
     excluded,
-    months,
     series,
     seriesWithout: leftOut.map(region => ({
       region: must(regionNames.get(region), `nome della regione ${region}`),
@@ -685,16 +647,12 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
 
   const regions = [...new Set(rows.map(row => row[3]))].sort();
   const items: ComuniItemsSnapshot[] = regions.map(region => {
-    const comuni: Record<string, ComuniCityItems> = {};
+    const comuni: Record<string, ComuniItems> = {};
     const names: Record<string, string> = {};
     for (const row of rows) {
       if (row[3] !== region) continue;
       const top = topItems(must(byComune.get(row[0]), `voci di ${row[0]}`));
-      const months = must(monthsByComune.get(row[0]), `mesi di ${row[0]}`);
-      comuni[row[0]] = {
-        ...top,
-        months: months.slice(0, 12).map((core, index): ComuniMonthPair => [Math.round(core / 100), Math.round((months[12 + index] ?? 0) / 100)])
-      };
+      comuni[row[0]] = top;
       Object.assign(names, namesOf(top.items));
     }
     const peers = Object.fromEntries(
@@ -720,11 +678,9 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
   };
   const core = cents(national.core);
   if (sum(national.groups.map(group => cents(group.euros))) !== core) fail("I macroaggregati non fanno il totale dei titoli 1 e 2");
-  if (sum(national.months.map(month => cents(month.core))) !== core) fail("I mesi non fanno il totale dei titoli 1 e 2");
-  if (sum(national.months.map(month => cents(month.all))) !== cents(national.all)) fail("I mesi non fanno il totale di tutti i titoli");
   if (core + sum(national.excluded.map(title => cents(title.euros))) !== cents(national.all)) fail("Titoli 1 e 2 più gli altri non fanno il totale");
   if (sum(list.rows.map(row => cents(row[5]))) !== core) fail("I comuni dell'elenco non fanno il totale dei titoli 1 e 2");
-  if (national.months.length !== 12 || national.groups.some(group => group.euros <= 0)) fail("Mesi o macroaggregati non validi");
+  if (national.groups.some(group => group.euros <= 0)) fail("Macroaggregati non validi");
   if (list.rows.some(row => row[5] <= 0)) fail("Un comune con pagamenti non positivi: la pagina non può disegnarlo");
   // POSAS conta i residenti con i codici del 1° gennaio: un comune nato o ricodificato dopo resterebbe
   // senza residenti e la pagina direbbe che ISTAT non li pubblica. Meglio fermarsi e collegarlo a mano.
@@ -748,9 +704,6 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
       if (row[3] !== region.region) fail(`Comune ${istat} nella regione sbagliata`);
       if (cents(entry.rest) + sum(entry.items.map(([, euros]) => cents(euros))) !== cents(row[5])) fail(`Le voci di ${istat} non fanno il suo totale`);
       if (entry.items.some(([code, euros]) => euros <= 0 || region.names[code] === undefined)) fail(`Voce senza nome o non positiva in ${istat}`);
-      // I mesi sono arrotondati all'euro (i file delle regioni restano leggeri): la loro somma si scosta dal
-      // totale al massimo di mezzo euro per mese.
-      if (entry.months.length !== 12 || Math.abs(sum(entry.months.map(([core]) => core)) - row[5]) > 6) fail(`I mesi di ${istat} non fanno il suo totale`);
     }
   }
   if (comuni !== list.rows.length) fail("Non tutti i comuni hanno le loro voci");

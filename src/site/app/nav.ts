@@ -191,7 +191,7 @@ export const NAV_LINKS = [
     group: "tu",
     label: t`Comuni`,
     question: t`Quanto spende il mio comune?`,
-    blurb: t`I pagamenti dei comuni per residente, per che cosa e in che mese, il tuo comune voce per voce e il suo posto fra tutti gli altri. Dati SIOPE e ISTAT.`
+    blurb: t`I pagamenti dei comuni per residente, per che cosa, il tuo comune voce per voce e il suo posto fra tutti gli altri. Dati SIOPE e ISTAT.`
   },
   {
     // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani

@@ -146,7 +146,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
       return {
         name: t`SIOPE · Ragioneria Generale dello Stato e Banca d’Italia`,
         short: t`SIOPE`,
-        covers: t`I pagamenti dei comuni, voce per voce e mese per mese`,
+        covers: t`I pagamenti dei comuni, voce per voce`,
         url: "https://www.siope.it/",
         data: true
       };
@@ -636,7 +636,7 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     href: "/comuni",
     page: "comuni",
     uses: [
-      { file: "comuni.json", keys: ["payments"], about: t => t`Pagamenti dei comuni, titoli 1 e 2, per voce, macroaggregato e mese; dal 2017 per anno` },
+      { file: "comuni.json", keys: ["payments"], about: t => t`Pagamenti dei comuni, titoli 1 e 2, per voce e macroaggregato; dal 2017 per anno` },
       {
         file: "comuni.json",
         keys: ["residents", "registry"],

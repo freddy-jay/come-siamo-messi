@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=387">
-    <link rel="stylesheet" href="/styles.css?v=387">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=388">
+    <link rel="stylesheet" href="/styles.css?v=388">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -78,7 +78,7 @@
           <p class="home-lead"><b id="comuni-intro-answer" data-lead="comuni-lead">In 2025 Italian municipalities paid €89.3 billion to run and to invest: €1,515 per resident.</b></p>
         </div>
         <article class="analysis-card thread-card" id="destinazioni" aria-labelledby="destinazioni-title">
-          <p class="thread-question">Question 1 of 6</p>
+          <p class="thread-question">Question 1 of 5</p>
           <h2 id="destinazioni-title">What do municipalities pay for?</h2>
           <div class="chart-panel">
             <p class="unit-key" data-lead="comuni-coins-key">Every €100 paid by municipalities in 2025</p>
@@ -104,7 +104,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="confronto">
-          <p class="thread-question">Question 2 of 6</p>
+          <p class="thread-question">Question 2 of 5</p>
           <h2 id="confronto-title">What about your municipality?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="confronto-title">
             <div class="step-intro has-field">
@@ -126,7 +126,7 @@
           </article>
         </li>
         <li class="thread-step" id="tutti">
-          <p class="thread-question">Question 3 of 6</p>
+          <p class="thread-question">Question 3 of 5</p>
           <h2 id="tutti-title">And compared with all the other municipalities?</h2>
           <article class="analysis-card step-card" aria-labelledby="tutti-title">
             <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, for example, in 2025: €2,361 per resident. Its place, counting from the municipality that paid most:</span><b data-lead="comuni-rank-value">No. 1,989 of 7,896</b></div></div>
@@ -143,7 +143,7 @@
           </article>
         </li>
         <li class="thread-step" id="voci">
-          <p class="thread-question">Question 4 of 6</p>
+          <p class="thread-question">Question 4 of 5</p>
           <h2 id="voci-title">Where does your municipality’s money go?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="voci-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-receipt-label">In Roma, for example, the largest item in 2025 is “Waste collection”</span><b data-lead="comuni-receipt-value">€344.75 per resident</b></div></div></div>
@@ -177,7 +177,7 @@
           </article>
         </li>
         <li class="thread-step" id="storia">
-          <p class="thread-question">Question 5 of 6</p>
+          <p class="thread-question">Question 5 of 5</p>
           <h2 id="storia-title">Do municipalities pay more than before?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">From 2017 to 2025, after inflation, municipal payments per resident rose by</span><b data-lead="comuni-history-value">€235</b><small data-lead="comuni-history-note">Sardegna left out: its data for 2023 is missing. That is why 2025 shows €1,498 and not €1,515.</small></div></div></div>
@@ -188,43 +188,6 @@
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>For each closed year the portal divides the title 1 and 2 payments of the municipalities by residents on 1 January (Eurostat, ISTAT data), then brings the result to the latest year’s prices with the ratio between the two ISTAT consumer price indices (NIC). The series starts in 2017, the first year with today’s SIOPE codes for every body. The current year stays out until its payments are closed. A region missing from the SIOPE file of any year is left out of every year, payments and residents (Eurostat, NUTS 2 regions), so every year counts the same municipalities: no year is estimated.</p><div data-comuni-table="history"></div><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, consumer prices (NIC)&nbsp;↗</a></p></div>
-            </details>
-          </article>
-        </li>
-        <li class="thread-step" id="mesi">
-          <p class="thread-question">Question 6 of 6</p>
-          <h2 id="mesi-title">When do municipalities pay?</h2>
-          <article class="analysis-card step-card" aria-labelledby="mesi-title">
-            <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-months-label">In 2025 municipalities paid more in December than in any other month</span><b data-lead="comuni-months-value">€12.15 billion</b></div></div>
-            <div class="step-visual">
-              <p class="unit-key" id="comuni-months-key" data-lead="comuni-months-key">Italy, 2025: billions of euros paid in the month</p>
-              <div class="rank-strip is-columns is-monthly" data-reveal>
-                <div class="rank-columns">
-                  <p class="chart-axis-title is-top" aria-hidden="true"><span data-lead="comuni-months-tick-4">16</span></p>
-                  <p class="chart-axis-title is-three-quarters" aria-hidden="true"><span data-lead="comuni-months-tick-3">12</span></p>
-                  <p class="chart-axis-title is-half" aria-hidden="true"><span data-lead="comuni-months-tick-2">8</span></p>
-                  <p class="chart-axis-title is-quarter" aria-hidden="true"><span data-lead="comuni-months-tick-1">4</span></p>
-                  <p class="chart-axis-title is-zero" aria-hidden="true"><span>0</span></p>
-                  <ol class="rank-strip-cells" aria-label="The twelve months in order, one column per month as tall as the billions paid, on a scale starting at zero" aria-describedby="comuni-months-key">
-                    <li data-lead-height="comuni-month-1" style="height:36.541%"><i data-lead-class="comuni-month-1" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-1-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-1-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-1-name">Jan</span><b data-lead="comuni-month-1-value">5.85</b></li>
-                    <li data-lead-height="comuni-month-2" style="height:43.34%"><i data-lead-class="comuni-month-2" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-2-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-2-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-2-name">Feb</span><b data-lead="comuni-month-2-value">6.93</b></li>
-                    <li data-lead-height="comuni-month-3" style="height:43.3%"><i data-lead-class="comuni-month-3" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-3-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-3-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-3-name">Mar</span><b data-lead="comuni-month-3-value">6.93</b></li>
-                    <li data-lead-height="comuni-month-4" style="height:43.724%"><i data-lead-class="comuni-month-4" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-4-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-4-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-4-name">Apr</span><b data-lead="comuni-month-4-value">7.00</b></li>
-                    <li data-lead-height="comuni-month-5" style="height:44.131%"><i data-lead-class="comuni-month-5" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-5-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-5-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-5-name">May</span><b data-lead="comuni-month-5-value">7.06</b></li>
-                    <li data-lead-height="comuni-month-6" style="height:46.167%"><i data-lead-class="comuni-month-6" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-6-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-6-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-6-name">Jun</span><b data-lead="comuni-month-6-value">7.39</b></li>
-                    <li data-lead-height="comuni-month-7" style="height:52.129%"><i data-lead-class="comuni-month-7" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-7-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-7-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-7-name">Jul</span><b data-lead="comuni-month-7-value">8.34</b></li>
-                    <li data-lead-height="comuni-month-8" style="height:40.512%"><i data-lead-class="comuni-month-8" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-8-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-8-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-8-name">Aug</span><b data-lead="comuni-month-8-value">6.48</b></li>
-                    <li data-lead-height="comuni-month-9" style="height:40.981%"><i data-lead-class="comuni-month-9" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-9-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-9-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-9-name">Sept</span><b data-lead="comuni-month-9-value">6.56</b></li>
-                    <li data-lead-height="comuni-month-10" style="height:46.227%"><i data-lead-class="comuni-month-10" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-10-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-10-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-10-name">Oct</span><b data-lead="comuni-month-10-value">7.40</b></li>
-                    <li data-lead-height="comuni-month-11" style="height:45.122%"><i data-lead-class="comuni-month-11" class="rank-cell" aria-hidden="true"></i><s data-lead-class="comuni-month-11-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-11-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-11-name">Nov</span><b data-lead="comuni-month-11-value">7.22</b></li>
-                    <li data-lead-height="comuni-month-12" style="height:75.948%"><i data-lead-class="comuni-month-12" class="rank-cell is-answer" aria-hidden="true"></i><s data-lead-class="comuni-month-12-italy" class="comuni-month-italy is-off" data-lead-height="comuni-month-12-italy" style="height:0%" aria-hidden="true"></s><span data-lead="comuni-month-12-name">Dec</span><b data-lead="comuni-month-12-value">12.15</b></li>
-                  </ol>
-                </div>
-              </div>
-            </div>
-            <details class="card-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>The month is the one in which the money went out. The columns sum titles 1 and 2, the same as in the other questions. The table also has the total of all titles, with loan repayments, cash advances, clearing items and payments still to be regularised.</p><div data-comuni-table="months"></div></div>
             </details>
           </article>
         </li>
@@ -291,7 +254,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=387" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=388" }));
     </script>
     <!-- caricatore:fine -->
   </body>

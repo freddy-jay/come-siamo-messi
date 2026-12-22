@@ -2020,8 +2020,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Come siamo messi? I conti dell’Italia spiegati con i dati ufficiali": "How are we doing? Italy’s public accounts explained with official data",
   Comuni: "Municipalities",
   "Quanto spende il mio comune?": "How much does my municipality spend?",
-  "I pagamenti dei comuni per residente, per che cosa e in che mese, il tuo comune voce per voce e il suo posto fra tutti gli altri. Dati SIOPE e ISTAT.":
-    "Municipal payments per resident, what for and in which month, your municipality item by item and its place among all the others. SIOPE and ISTAT data.",
+  "I pagamenti dei comuni per residente, per che cosa, il tuo comune voce per voce e il suo posto fra tutti gli altri. Dati SIOPE e ISTAT.":
+    "Municipal payments per resident, what for, your municipality item by item and its place among all the others. SIOPE and ISTAT data.",
   "Dati aperti SIOPE": "SIOPE open data",
   "Stipendi del personale di ruolo": "Salaries of permanent staff",
   "Indennità e altri compensi al personale di ruolo": "Allowances and other pay for permanent staff",
@@ -2119,10 +2119,6 @@ export const EN: Readonly<Record<string, string>> = {
     "{0}, {1}: the largest SIOPE items of titles 1 and 2, with code and official name. Euros per resident are portal calculations.",
   "Codice SIOPE": "SIOPE code",
   "Euro pagati": "Euros paid",
-  "Italia, {0}: miliardi di euro pagati nel mese, arrotondati dopo la somma.": "Italy, {0}: billions of euros paid in the month, rounded after summing.",
-  Mese: "Month",
-  "Titoli 1 e 2": "Titles 1 and 2",
-  "Tutti i titoli": "All titles",
   "Comuni italiani, titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del {0}. Calcoli del portale.":
     "Italian municipalities, titles 1 and 2: euros per resident on 1 January, at each year’s prices and at {0} prices. Portal calculations.",
   "Euro pagati (miliardi)": "Euros paid (billions)",
@@ -2154,9 +2150,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Cerca il tuo comune": "Find your municipality",
   "SIOPE · Ragioneria Generale dello Stato e Banca d’Italia": "SIOPE · Ragioneria Generale dello Stato and Banca d’Italia",
   SIOPE: "SIOPE",
-  "I pagamenti dei comuni, voce per voce e mese per mese": "Municipal payments, item by item and month by month",
-  "Pagamenti dei comuni, titoli 1 e 2, per voce, macroaggregato e mese; dal 2017 per anno":
-    "Municipal payments, titles 1 and 2, by item, macro-aggregate and month; by year since 2017",
+  "I pagamenti dei comuni, voce per voce": "Municipal payments, item by item",
+  "Pagamenti dei comuni, titoli 1 e 2, per voce e macroaggregato; dal 2017 per anno":
+    "Municipal payments, titles 1 and 2, by item and macro-aggregate; by year since 2017",
   "Elenco dei comuni e residenti al 1° gennaio, per gli euro per residente calcolati dal portale":
     "List of municipalities and residents on 1 January, for the euros per resident calculated by the portal",
   "Residenti in Italia al 1° gennaio, per la serie per residente": "Residents in Italy on 1 January, for the per-resident series",
@@ -2186,11 +2182,6 @@ export const EN: Readonly<Record<string, string>> = {
     "{0}: the chosen municipality's place among those of its size, on a scale starting from zero",
   "Comuni italiani (escluse le regioni: {0}), titoli 1 e 2: euro per residente al 1° gennaio, ai prezzi di ogni anno e del {1}. Calcoli del portale.":
     "Italian municipalities (excluding the regions: {0}), titles 1 and 2: euros per resident on 1 January, at each year's prices and at {1} prices. Portal calculations.",
-  "{0}\u00a0euro su 100 dell’anno": "{0}\u00a0euros in every 100 of the year",
-  "{0}, {1}: euro pagati nel mese, arrotondati all’euro, e su 100 euro dell’anno quanti nel mese, per il comune e per l’Italia (titoli 1 e 2). Le quote sono calcoli del portale.":
-    "{0}, {1}: euros paid in the month, rounded to the euro, and of every 100 euros of the year how many in the month, for the municipality and for Italy (titles 1 and 2). The shares are portal calculations.",
-  "Su 100, comune": "Per 100, municipality",
-  "Su 100, Italia": "Per 100, Italy",
   "La mappa 3D dell’Italia: gli abitanti chilometro per chilometro, il reddito e lo stipendio medio di ogni comune. Dati ISTAT, Eurostat e MEF.":
     "The 3D map of Italy: residents kilometre by kilometre, average income and salary in every municipality. ISTAT, Eurostat and MEF data.",
   "Densità di popolazione in Italia: {0} abitanti per km², la mappa 3D": "Population density in Italy: {0} residents per km², in 3D",
@@ -2356,11 +2347,6 @@ export const EN: Readonly<Record<string, string>> = {
   "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni da {1} a {2} residenti":
     "“Similar” and the mark on the bar: the middle value of the {0} municipalities with {1} to {2} residents",
   "simili {0}": "similar {0}",
-  "Nel {0} {1} ha pagato più a {2} che in ogni altro mese": "In {0} {1} paid more in {2} than in any other month",
-  "{0}, {1}: su 100 euro pagati nell’anno, quanti nel mese. Il segno tratteggiato è l’Italia (calcolo del portale)":
-    "{0}, {1}: out of every 100 euros paid in the year, how many in the month. The dashed mark is Italy (calculated by the portal)",
-  "Nel {0} i comuni hanno pagato più a {1} che in ogni altro mese": "In {0} municipalities paid more in {1} than in any other month",
-  "Italia, {0}: miliardi di euro pagati nel mese": "Italy, {0}: billions of euros paid in the month",
   "Comune di mezzo (mediana di {0} comuni)": "Middle municipality (median of {0} municipalities)",
   "Comuni simili (mediana)": "Similar municipalities (median)",
   "mediana dei comuni della stessa grandezza (calcolo del portale)": "median of municipalities of the same size (calculated by the portal)"

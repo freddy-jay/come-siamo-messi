@@ -1,9 +1,9 @@
 // /comuni su «Il dato parla da sé» (CLAUDE.md p.11): «Quanto spende il mio comune?» risposto con i
-// pagamenti dei comuni italiani per residente nell'ultimo anno chiuso, poi sei domande: per che cosa
+// pagamenti dei comuni italiani per residente nell'ultimo anno chiuso, poi cinque domande: per che cosa
 // pagano (cinque pile di monete), il tuo comune contro l'Italia (due barre), il posto fra tutti i
 // comuni (un istogramma e una classifica), le sue voci accanto a quelle dei comuni
 // della stessa grandezza (uno scontrino), gli anni tolta l'inflazione (una
-// linea) e i mesi (dodici colonne). L'ordine viene dalla lettura alla cieca del 22 dicembre 2026. Frasi, cifre, larghezze, altezze e classi escono da qui: le scrive nell'HTML
+// linea). L'ordine viene dalla lettura alla cieca del 22 dicembre 2026. Frasi, cifre, larghezze, altezze e classi escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati e a ogni scelta (src/site/comuni-page.ts),
 // e test/comuni.test.ts controlla che dicano quello che dicono gli snapshot. Foglia senza DOM.
 //
@@ -33,7 +33,6 @@ import type {
   ComuniItemsSnapshot,
   ComuniLeftOut,
   ComuniListSnapshot,
-  ComuniMonthPair,
   ComuniPeerItems,
   ComuniSize,
   ComuniSnapshot,
@@ -146,16 +145,12 @@ interface Words {
   readonly cents: (value: number) => string;
   // «947,1 mln €», «2,36 mld €», «645.321 €»: un importo intero di un comune.
   readonly compact: (value: number) => string;
-  readonly month: (month: number) => string;
-  readonly monthShort: (month: number) => string;
 }
 
 function words(t: Translate, locale: string): Words {
   const integer = numberFormat(locale, { maximumFractionDigits: 0 });
   const one = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const two = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const long = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
-  const short = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
   return {
     integer,
     one,
@@ -167,9 +162,7 @@ function words(t: Translate, locale: string): Words {
         ? t`${two.format(value / 1e9)}\u00a0mld\u00a0€`
         : value >= 1e6
           ? t`${one.format(value / 1e6)}\u00a0mln\u00a0€`
-          : t`${integer.format(Math.round(value))}\u00a0€`,
-    month: month => long.format(Date.UTC(2001, month - 1, 1)),
-    monthShort: month => short.format(Date.UTC(2001, month - 1, 1)).replace(/\.$/, "")
+          : t`${integer.format(Math.round(value))}\u00a0€`
   };
 }
 
@@ -196,8 +189,6 @@ export interface ComuneChoice {
   readonly names: Readonly<Record<string, string>>;
   // Per codice, la mediana dei comuni della stessa grandezza (euro per residente).
   readonly peers: ComuniPeerItems;
-  // I dodici mesi del comune scelto; null per il comune d'esempio, che nella sesta domanda lascia l'Italia.
-  readonly months: readonly ComuniMonthPair[] | null;
 }
 
 // Il comune d'esempio dello scontrino, quando chi legge non ne ha scelto uno.
@@ -211,8 +202,7 @@ export function exampleChoice(data: ComuniSnapshot): ComuneChoice {
     euros: example.euros,
     items: { items: example.items, rest: example.rest },
     names: example.names,
-    peers: example.peers,
-    months: null
+    peers: example.peers
   };
 }
 
@@ -507,90 +497,6 @@ function receiptTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: Comu
     "comuni-receipt-total": w.cents(bill.totalPerResident),
     "comuni-receipt-total-peer": t`simili ${w.cents(size.median)}`,
     "comuni-receipt-foot": t`In tutto ${w.compact(bill.total)}, ${w.integer.format(bill.residents)} residenti`
-  };
-}
-
-// --- Domanda 6: i mesi -------------------------------------------------------------------------------
-
-// La scala delle colonne: fino a un multiplo di 4 miliardi, così le quattro tacche sono numeri interi.
-export function monthLimit(data: ComuniSnapshot): number {
-  return 4e9 * Math.ceil(Math.max(...data.months.map(month => month.core)) / 4e9);
-}
-
-function peakMonth(data: ComuniSnapshot): ComuniSnapshot["months"][number] {
-  return data.months.reduce((best, month) => (month.core > best.core ? month : best));
-}
-
-// I mesi del comune scelto come euro su 100 del suo anno, accanto agli stessi dell'Italia: così un
-// comune piccolo e l'Italia si confrontano sulla stessa scala. null senza un comune scelto, o se un mese è
-// negativo o l'anno non è positivo (una quota su una base che cambia segno non si disegna). La scala
-// arriva a un multiplo di 4, così le quattro tacche sono numeri interi.
-export interface MonthShares {
-  readonly name: string;
-  readonly own: readonly number[];
-  readonly italy: readonly number[];
-  readonly limit: number;
-}
-
-export function monthShares(data: ComuniSnapshot, choice: ComuneChoice | null): MonthShares | null {
-  const months = choice?.months ?? null;
-  if (choice === null || months?.length !== 12) return null;
-  const own = months.map(([core]) => core);
-  const italy = data.months.map(month => month.core);
-  const total = own.reduce((sum, value) => sum + value, 0);
-  const italyTotal = italy.reduce((sum, value) => sum + value, 0);
-  if (!(total > 0) || !(italyTotal > 0) || own.some(value => value < 0)) return null;
-  const ownShares = own.map(value => (100 * value) / total);
-  const italyShares = italy.map(value => (100 * value) / italyTotal);
-  return { name: choice.name, own: ownShares, italy: italyShares, limit: 4 * Math.ceil(Math.max(...ownShares, ...italyShares) / 4) };
-}
-
-function monthTexts(t: Translate, w: Words, data: ComuniSnapshot, shares: MonthShares | null): Record<string, string> {
-  if (shares !== null) {
-    const peak = shares.own.reduce((best, value, index) => (value > (shares.own[best] ?? 0) ? index : best), 0);
-    const texts: Record<string, string> = {
-      "comuni-months-label": t`Nel ${data.year} ${shares.name} ha pagato più a ${w.month(peak + 1)} che in ogni altro mese`,
-      "comuni-months-value": t`${w.one.format(shares.own[peak] ?? 0)}\u00a0euro su 100 dell’anno`,
-      "comuni-months-key": t`${shares.name}, ${data.year}: su 100 euro pagati nell’anno, quanti nel mese. Il segno tratteggiato è l’Italia (calcolo del portale)`
-    };
-    for (let tick = 1; tick <= 4; tick += 1) texts[`comuni-months-tick-${String(tick)}`] = tickLabel(w, (shares.limit / 4) * tick);
-    shares.own.forEach((value, index) => {
-      texts[`comuni-month-${String(index + 1)}-name`] = w.monthShort(index + 1);
-      texts[`comuni-month-${String(index + 1)}-value`] = w.one.format(value);
-    });
-    return texts;
-  }
-  const peak = peakMonth(data);
-  const limit = monthLimit(data);
-  const texts: Record<string, string> = {
-    "comuni-months-label": t`Nel ${data.year} i comuni hanno pagato più a ${w.month(peak.month)} che in ogni altro mese`,
-    "comuni-months-value": t`${w.two.format(peak.core / 1e9)}\u00a0miliardi di euro`,
-    "comuni-months-key": t`Italia, ${data.year}: miliardi di euro pagati nel mese`
-  };
-  for (let tick = 1; tick <= 4; tick += 1) texts[`comuni-months-tick-${String(tick)}`] = tickLabel(w, ((limit / 4) * tick) / 1e9);
-  data.months.forEach(month => {
-    texts[`comuni-month-${String(month.month)}-name`] = w.monthShort(month.month);
-    texts[`comuni-month-${String(month.month)}-value`] = w.two.format(month.core / 1e9);
-  });
-  return texts;
-}
-
-// La tabella dei mesi con un comune scelto: i suoi euro, titoli 1 e 2 e tutti i titoli, e le quote su 100
-// dell'anno sue e dell'Italia, calcoli del portale.
-function comuneMonthsTable(t: Translate, w: Words, data: ComuniSnapshot, choice: ComuneChoice | null): CardTable | null {
-  const core = monthShares(data, choice);
-  const months = choice?.months ?? null;
-  if (choice === null || months === null || core === null) return null;
-  return {
-    caption: t`${choice.name}, ${data.year}: euro pagati nel mese, arrotondati all’euro, e su 100 euro dell’anno quanti nel mese, per il comune e per l’Italia (titoli 1 e 2). Le quote sono calcoli del portale.`,
-    head: [t`Mese`, t`Titoli 1 e 2`, t`Tutti i titoli`, t`Su 100, comune`, t`Su 100, Italia`],
-    rows: months.map(([own, all], index) => [
-      w.month(index + 1),
-      w.integer.format(own),
-      w.integer.format(all),
-      w.one.format(core.own[index] ?? 0),
-      w.one.format(core.italy[index] ?? 0)
-    ])
   };
 }
 
@@ -1046,7 +952,6 @@ export function comuniTexts(t: Translate, locale: string, input: ComuniData, vie
     ...pileTexts(t, w, data),
     ...pairTexts(t, w, data, view.chosen ?? exampleChoice(data), view.chosen === null),
     ...receiptTexts(t, w, data, choice, example),
-    ...monthTexts(t, w, data, monthShares(data, view.items)),
     ...historyTexts(t, w, realHistory(data, input.inflation), perResident)
   };
   if (input.list !== null) {
@@ -1088,29 +993,19 @@ export function comuniWidths(input: ComuniData, view: ComuniView = DEFAULT_VIEW)
   return widths;
 }
 
-// Le altezze, per nome di data-lead-height: le pile della prima domanda e le colonne dei mesi.
-export function comuniHeights(input: ComuniData, view: ComuniView = DEFAULT_VIEW): Readonly<Record<string, string>> | null {
+// Le altezze, per nome di data-lead-height: le pile della prima domanda.
+export function comuniHeights(input: ComuniData): Readonly<Record<string, string>> | null {
   const { data } = input;
   const heights: Record<string, string> = {};
   const t = translator({});
   piles(t, data).forEach((pile, index) => {
     heights[`comuni-coin-${String(index + 1)}`] = pileHeight(pile.coins);
   });
-  const limit = monthLimit(data);
-  const shares = monthShares(data, view.items);
-  const percent = (value: number, of: number): string => `${String(Math.round((value / of) * 100_000) / 1000)}%`;
-  data.months.forEach((month, index) => {
-    const key = `comuni-month-${String(month.month)}`;
-    heights[key] = shares === null ? percent(month.core, limit) : percent(shares.own[index] ?? 0, shares.limit);
-    // Il segno dell'Italia sta dentro la colonna del mese: la sua altezza è in percento della colonna.
-    const own = shares?.own[index] ?? 0;
-    heights[`${key}-italy`] = shares === null || !(own > 0) ? "0%" : percent(shares.italy[index] ?? 0, own);
-  });
   return heights;
 }
 
 // Le classi, per nome di data-lead-class: le pile con il loro colore, le due barre con la distanza piena
-// o tratteggiata, la colonna del mese più alto in primario.
+// o tratteggiata.
 export function comuniClasses(input: ComuniData, view: ComuniView = DEFAULT_VIEW): Readonly<Record<string, string>> | null {
   const { data } = input;
   const classes: Record<string, string> = {};
@@ -1121,12 +1016,6 @@ export function comuniClasses(input: ComuniData, view: ComuniView = DEFAULT_VIEW
   const bars = pair(t, data, view.chosen ?? exampleChoice(data));
   classes["comuni-pair-strip"] =
     bars === null ? "scale-bars is-pair" : `${pairBarsClass(bars.answer, bars.reference)} has-marks${noteBefore(bars) ? " is-note-before" : ""}`;
-  const shares = monthShares(data, view.items);
-  const peak = shares === null ? peakMonth(data).month : shares.own.reduce((best, value, index) => (value > (shares.own[best] ?? 0) ? index : best), 0) + 1;
-  data.months.forEach(month => {
-    classes[`comuni-month-${String(month.month)}`] = month.month === peak ? "rank-cell is-answer" : "rank-cell";
-    classes[`comuni-month-${String(month.month)}-italy`] = shares === null ? "comuni-month-italy is-off" : "comuni-month-italy";
-  });
   return classes;
 }
 
@@ -1136,7 +1025,6 @@ export interface ComuniTables {
   readonly mix: CardTable;
   readonly pair: CardTable;
   readonly receipt: CardTable | null;
-  readonly months: CardTable;
   readonly history: CardTable | null;
 }
 
@@ -1178,14 +1066,6 @@ export function comuniTables(t: Translate, locale: string, input: ComuniData, vi
               ["", t`Totale`, w.two.format(bill.total), w.two.format(bill.totalPerResident), billSize === undefined ? "" : w.two.format(billSize.median)]
             ]
           },
-    months: comuneMonthsTable(t, w, data, view.items) ?? {
-      caption: t`Italia, ${data.year}: miliardi di euro pagati nel mese, arrotondati dopo la somma.`,
-      head: [t`Mese`, t`Titoli 1 e 2`, t`Tutti i titoli`],
-      rows: [
-        ...data.months.map(month => [w.month(month.month), w.two.format(month.core / 1e9), w.two.format(month.all / 1e9)]),
-        [t`Anno`, w.two.format(data.core / 1e9), w.two.format(data.all / 1e9)]
-      ]
-    },
     history:
       history === null
         ? null

@@ -19,7 +19,6 @@ import {
   comuniHeights,
   bySize,
   comuniOf,
-  monthShares,
   comuniTexts,
   comuniWidths,
   DEFAULT_VIEW,
@@ -80,15 +79,12 @@ void test("ogni file viene da un dominio ufficiale: SIOPE, ISTAT, Eurostat", asy
     assert.ok(new URL(file.url).protocol === "https:", file.url);
 });
 
-void test("macroaggregati, mesi ed elenco dei comuni sommano al totale dei titoli 1 e 2, al centesimo", async () => {
+void test("macroaggregati ed elenco dei comuni sommano al totale dei titoli 1 e 2, al centesimo", async () => {
   const { data: national, list } = await data();
   const core = cents(national.core);
   assert.equal(total(national.groups.map(group => group.euros)), core);
-  assert.equal(total(national.months.map(month => month.core)), core);
   assert.equal(total(list.rows.map(row => row[5])), core);
-  assert.equal(total(national.months.map(month => month.all)), cents(national.all));
   assert.equal(total(national.excluded.map(title => title.euros)) + core, cents(national.all));
-  assert.equal(national.months.length, 12);
   assert.equal(list.year, national.year);
   assert.equal(list.rows.length, national.count);
 });
@@ -138,15 +134,7 @@ void test("la pagina si scrive tutta, in italiano e in inglese, e le pile stampa
   const input = await data();
   for (const t of [it, en]) {
     const texts = must(comuniTexts(t, "it-IT", input, DEFAULT_VIEW), "testi");
-    for (const key of [
-      "comuni-lead",
-      "comuni-phone-value",
-      "comuni-pair-value",
-      "comuni-receipt-value",
-      "comuni-months-value",
-      "comuni-history-value",
-      "comuni-rank-value"
-    ])
+    for (const key of ["comuni-lead", "comuni-phone-value", "comuni-pair-value", "comuni-receipt-value", "comuni-history-value", "comuni-rank-value"])
       assert.ok((texts[key] ?? "") !== "", key);
     for (const value of Object.values(texts)) assert.doesNotMatch(value, /NaN|undefined|Infinity/);
     const piles = [1, 2, 3, 4, 5].map(n => Number((/(\d+)[,.](\d)/.exec(texts[`comuni-coin-${n}-value`] ?? "") ?? []).slice(1, 3).join(".")));
@@ -251,7 +239,7 @@ void test("sync: una riga di pagamento conta per titolo, mese e voce; un codice 
   addPaymentLine(year, comuni, '"000024685","2025","03","4.03.01.04.003","100"');
   addPaymentLine(year, comuni, '"999","2025","03","1.03.02.15.004","500"');
   assert.equal(year.core, 12345);
-  assert.equal(year.allByMonth[2], 12445);
+  assert.equal(year.byTitle.get("4"), 100);
   assert.equal(year.byEnte?.get("000024685")?.get("1.03.02.15.004"), 12345);
   assert.throws(() => {
     addPaymentLine(year, comuni, '"000024685","2025","03","1310","100"');
@@ -272,30 +260,6 @@ void test("i suggerimenti della ricerca partono dai comuni con più residenti", 
   assert.equal(ordered[0]?.name, "Roma");
   const san = ordered.filter(comune => comune.name.startsWith("San"));
   for (let index = 1; index < san.length; index += 1) assert.ok((san[index - 1]?.residents ?? 0) >= (san[index]?.residents ?? 0));
-});
-
-void test("i mesi del comune scelto sono quote del suo anno che fanno 100, accanto a quelle dell'Italia", async () => {
-  const input = await data();
-  const region = await readFile(new URL("../public/data/comuni-voci-03.json", import.meta.url), "utf8");
-  const file: unknown = JSON.parse(region);
-  assert.ok(isComuniItemsSnapshot(file));
-  const [istat, entry] = must(Object.entries(file.comuni)[0], "un comune lombardo");
-  const choice = {
-    istat,
-    name: "Prova",
-    province: "MI",
-    residents: 1000,
-    euros: 1,
-    items: entry,
-    names: file.names,
-    peers: peerItems(file, 1000),
-    months: entry.months
-  };
-  const shares = must(monthShares(input.data, choice), "quote");
-  assert.ok(Math.abs(shares.own.reduce((a, b) => a + b, 0) - 100) < 1e-6);
-  assert.ok(Math.abs(shares.italy.reduce((a, b) => a + b, 0) - 100) < 1e-6);
-  assert.ok(shares.limit >= Math.max(...shares.own, ...shares.italy));
-  assert.equal(monthShares(input.data, { ...choice, months: null }), null);
 });
 
 void test("le classi di grandezza contano tutti i comuni e le mediane sono quelle dell'elenco", async () => {
