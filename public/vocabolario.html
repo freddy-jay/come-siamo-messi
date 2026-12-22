@@ -13,19 +13,22 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Che cosa vuol dire? Le parole dei conti pubblici in due righe · Come siamo messi?">
+    <meta property="og:title" content="Che cosa vogliono dire le parole dei conti pubblici? · Come siamo messi?">
     <meta property="og:description" content="Le parole dei conti pubblici che il sito usa, spiegate in due righe: previsione definitiva, accertato, IRPEF, pressione fiscale, debito pubblico, inflazione, mediana e le altre, con la fonte ufficiale di ogni definizione.">
     <meta property="og:url" content="https://www.comesiamomessi.it/vocabolario">
-    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
-    <meta property="og:image:width" content="2400">
-    <meta property="og:image:height" content="1260">
+    <meta property="og:image" content="https://www.comesiamomessi.it/social/vocabolario.png?d=0b273afe">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Dieci famiglie in fila con le loro pile di monete, una altissima: la media è 450.767 €, la mediana 178.262 € (ricchezza netta, 1° trimestre 2026). Due delle 24 parole spiegate.">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Che cosa vuol dire? Le parole dei conti pubblici in due righe · Come siamo messi?</title>
+    <meta name="twitter:image" content="https://www.comesiamomessi.it/social/vocabolario.png?d=0b273afe">
+    <meta name="twitter:image:alt" content="Dieci famiglie in fila con le loro pile di monete, una altissima: la media è 450.767 €, la mediana 178.262 € (ricchezza netta, 1° trimestre 2026). Due delle 24 parole spiegate.">
+    <title>Che cosa vogliono dire le parole dei conti pubblici? · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=372">
-    <link rel="stylesheet" href="/styles.css?v=372">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=394">
+    <link rel="stylesheet" href="/styles.css?v=394">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,7 +54,11 @@
         <a href="/risparmio-e-debito">Risparmio e debito</a>
         <a href="/ricchezza">Ricchezza</a>
         <a href="/risparmi">Risparmi</a>
+        <a href="/comuni">Comuni</a>
+        <a href="/italia-in-numeri">L’Italia in numeri</a>
         <a href="/regioni">Regioni</a>
+        <a href="/mappa-italia">La mappa</a>
+        <a href="/italiani-nel-mondo">Nel mondo</a>
         <a href="/europa">Europa</a>
         <a href="/lavoro">Lavoro</a>
         <a href="/crescita">Crescita</a>
@@ -64,67 +71,41 @@
 
     <main id="contenuto">
       <!-- /vocabolario sul modello A2 (CLAUDE.md, «Il modello A2»; consegna in docs/design/developer-handoff,
-           «Vocabolario»): la domanda, la risposta in una frase, poi una parola, «accertato», in tre domande
-           che si seguono; sotto, tutte le parole del registro con le loro ancore (/vocabolario#parola).
-           La frase con i conteggi, l'indice, la definizione della prima domanda e le voci le scrive
+           «Vocabolario»): la domanda, la risposta in una frase, poi una parola d’esempio, «accertato», e una
+           scheda su quello che non è ancora riscosso; sotto, tutte le parole del registro con le loro ancore (/vocabolario#parola).
+           La frase con i conteggi, l'indice e le voci le scrive
            scripts/build-vocabulary.ts da src/site/vocabolario.ts; il resto è testo statico. -->
       <section class="home-hero" id="vocabolario">
         <div class="home-hero-copy">
-          <h1 id="vocabolario-title">Che cosa vuol dire?</h1>
-          <p class="home-lead"><b data-vocabulary-lead>«Accertato» vuol dire che lo Stato ha il diritto di incassare una somma; non significa che quei soldi siano già arrivati.</b></p>
+          <h1 id="vocabolario-title">Che cosa vogliono dire le parole dei conti pubblici?</h1>
+          <p class="home-lead"><b data-vocabulary-lead>Per esempio, «accertato» vuol dire che lo Stato ha il diritto di incassare una somma; non significa che quei soldi siano già arrivati.</b></p>
           <div class="chart-panel vocabulary-opening" id="esempio">
             <p class="vocabulary-opening-key"><span data-lead="voc-collected-label">2025: riscossi, ogni 100 euro accertati</span> <b data-lead="voc-collected-value">93,0 €</b></p>
             <p class="unit-key"><a class="term-link" href="#riscosso">Riscosso</a> vuol dire incassato davvero.</p>
             <ol class="scale-bars is-share" data-reveal aria-label="Euro riscossi ogni 100 euro accertati: la parte piena della barra, e tratteggiata quella non riscossa">
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="voc-assessed">783,2 miliardi di euro accertati</span> <span class="scale-bar-value" data-lead="voc-collected">728,4 riscossi</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="voc-collected-fill" style="width:93%"></span><span class="scale-bar-rest" data-lead-width="voc-collected-rest" style="width:7%"></span></span><p class="scale-bar-note" data-lead="voc-collected-rest">7,0 € non riscossi</p></li>
+              <li class="scale-bar is-answer"><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="voc-collected-fill" style="width:93%"></span><span class="scale-bar-rest" data-lead-width="voc-collected-rest" style="width:7%"></span></span><p class="scale-bar-note" data-lead="voc-collected-rest">7,0 € non riscossi</p></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100 €</span></p><p class="chart-axis-title">Euro riscossi ogni 100 euro accertati</p></div>
           </div>
-          <p class="home-source" data-vocabulary-count>Sotto, tutte le 23 parole del sito, con le pagine dove le usiamo e la fonte. 4 hanno un esempio da toccare.</p>
-          <!-- indice:inizio (scritto da scripts/build-vocabulary.ts) --><details class="page-detail" id="indice"><summary>Indice delle 23 parole</summary><nav class="vocabulary-index" aria-label="Indice delle parole"><div class="vocabulary-index-group"><p>Il bilancio dello Stato</p><ul><li><a href="#previsione-definitiva">Previsione definitiva</a></li><li><a href="#saldo-netto-da-finanziare">Saldo netto da finanziare</a></li><li><a href="#missione">Missione</a></li><li><a href="#impegno">Impegno</a></li><li><a href="#pagato">Pagato</a></li><li><a href="#accertato">Accertato</a></li><li><a href="#riscosso">Riscosso</a></li><li><a href="#versato">Versato</a></li></ul></div><div class="vocabulary-index-group"><p>Le tasse</p><ul><li><a href="#irpef">IRPEF</a></li><li><a href="#scaglione">Scaglione</a></li><li><a href="#contributi-sociali">Contributi sociali</a></li><li><a href="#pressione-fiscale">Pressione fiscale</a></li><li><a href="#residuo-fiscale">Residuo fiscale</a></li></ul></div><div class="vocabulary-index-group"><p>Debito, prezzi e lavoro</p><ul><li><a href="#debito-pubblico">Debito pubblico</a></li><li><a href="#interessi">Interessi</a></li><li><a href="#pil">PIL</a></li><li><a href="#inflazione">Inflazione</a></li><li><a href="#rivalutato-a-oggi">Rivalutato a oggi</a></li><li><a href="#occupati">Occupati, disoccupati, inattivi</a></li></ul></div><div class="vocabulary-index-group"><p>Le famiglie</p><ul><li><a href="#media">Media</a></li><li><a href="#mediana">Mediana</a></li><li><a href="#decile">Decile</a></li><li><a href="#ricchezza-netta">Ricchezza netta</a></li></ul></div></nav></details><!-- indice:fine -->
+          <p class="home-source" data-vocabulary-count>Sotto, tutte le 24 parole del sito, con le pagine dove le usiamo e la fonte. 4 hanno un esempio da provare.</p>
+          <!-- indice:inizio (scritto da scripts/build-vocabulary.ts) --><details class="page-detail" id="indice"><summary>Indice delle 24 parole</summary><nav class="vocabulary-index" aria-label="Indice delle parole"><div class="vocabulary-index-group"><p>Il bilancio dello Stato</p><ul><li><a href="#previsione-definitiva">Previsione definitiva</a></li><li><a href="#saldo-netto-da-finanziare">Saldo netto da finanziare</a></li><li><a href="#missione">Missione</a></li><li><a href="#impegno">Impegno</a></li><li><a href="#pagato">Pagato</a></li><li><a href="#accertato">Accertato</a></li><li><a href="#riscosso">Riscosso</a></li><li><a href="#versato">Versato</a></li></ul></div><div class="vocabulary-index-group"><p>Debito, prezzi e lavoro</p><ul><li><a href="#debito-pubblico">Debito pubblico</a></li><li><a href="#deficit">Deficit</a></li><li><a href="#interessi">Interessi</a></li><li><a href="#pil">PIL</a></li><li><a href="#inflazione">Inflazione</a></li><li><a href="#rivalutato-a-oggi">Rivalutato a oggi</a></li><li><a href="#occupati">Occupati, disoccupati, inattivi</a></li></ul></div><div class="vocabulary-index-group"><p>Le tasse</p><ul><li><a href="#irpef">IRPEF</a></li><li><a href="#scaglione">Scaglione</a></li><li><a href="#contributi-sociali">Contributi sociali</a></li><li><a href="#pressione-fiscale">Pressione fiscale</a></li><li><a href="#residuo-fiscale">Residuo fiscale</a></li></ul></div><div class="vocabulary-index-group"><p>Le famiglie</p><ul><li><a href="#media">Media</a></li><li><a href="#mediana">Mediana</a></li><li><a href="#decile">Decile</a></li><li><a href="#ricchezza-netta">Ricchezza netta</a></li></ul></div></nav></details><!-- indice:fine -->
         </div>
-        <article class="analysis-card thread-card" id="significato" aria-labelledby="significato-title">
-          <p class="thread-question">Domanda 1 di 3</p>
-          <h2 id="significato-title">Che cosa significa questa parola?</h2>
-          <div class="playground-answer"><div><span>Una parola del bilancio dello Stato</span><b>Accertato</b><small data-vocabulary-definition="accertato">Lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto: da quel momento ha il diritto di incassarla, ma non l’ha ancora incassata. La cifra può essere più alta di quella prevista nel bilancio.</small></div></div>
-          <details class="card-details" id="significato-dettagli">
+        <article class="analysis-card thread-card" id="passi" aria-labelledby="passi-title">
+          <h2 id="passi-title" data-lead="voc-missing-question">E i 7,0 € non riscossi?</h2>
+          <div class="playground-answer"><div><span>Alla fine dell’anno restano</span><b class="wordy">Ancora da incassare</b><small>Sono soldi dovuti allo Stato e possono arrivare negli anni dopo: non è per forza evasione.</small></div></div>
+          <div class="chart-panel">
+            <p class="word-steps-mark" data-lead="voc-missing-mark">I 7,0 € si fermano qui</p>
+            <ol class="word-steps" aria-label="I passi di un’entrata dello Stato: previsto, accertato, riscosso"><li><a class="term-link" href="#previsione-definitiva">Previsto</a><span>Una stima</span></li><li class="is-current"><b>Accertato</b><span>Dovuto</span></li><li><a class="term-link" href="#riscosso">Riscosso</a><span>Incassato</span></li></ol>
+          </div>
+          <details class="card-details" id="passi-dettagli">
             <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body"><p>Definizione scritta dal portale seguendo l’uso della Ragioneria Generale dello Stato: la formulazione non è una citazione letterale. Nel rendiconto dello Stato la voce si chiama «accertamenti».</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato, glossario: accertamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
+            <div class="card-details-body"><p data-lead="voc-collected-detail">Entrate finali del rendiconto dello Stato 2025 (titoli I, II e III, senza i nuovi prestiti): 783,2 mld € accertati, 728,4 mld € riscossi entro l’anno, di cui 694,2 mld € già versati in Tesoreria. La parte piena della barra è il riscosso diviso per l’accertato, per 100: calcolo del portale.</p><p>Un’entrata passa per tre momenti, che possono cadere in anni diversi:</p><table class="vocabulary-case" aria-label="I tre passi di un’entrata dello Stato, dall’accertamento al versamento"><thead><tr><th scope="col">Passo</th><th scope="col">Che cosa vuol dire</th></tr></thead><tbody><tr><th scope="row">Accertato</th><td>Lo Stato sa che una somma gli è dovuta, da chi e per quanto.</td></tr><tr><th scope="row">Riscosso</th><td>La somma è stata incassata davvero.</td></tr><tr><th scope="row">Versato</th><td>Il denaro incassato è arrivato in Tesoreria, il conto dello Stato presso la Banca d’Italia.</td></tr></tbody></table><p>Definizioni scritte dal portale seguendo l’uso della Ragioneria Generale dello Stato: non sono citazioni. Nel rendiconto le tre voci si chiamano «accertamenti», «riscossioni» e «versamenti». Per gli stessi numeri anno per anno, prova l’esempio alla voce <a href="#versato">Versato</a>; le entrate rispetto alle previsioni sono in <a href="/previsto-e-speso#entrate">Previsto e speso</a>.</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato, glossario: accertamento&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=riscossione" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato, glossario: riscossione&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=versamento" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato, glossario: versamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
           </details>
         </article>
       </section>
 
-      <ol class="question-thread">
-        <li class="thread-step" id="passi">
-          <p class="thread-question">Domanda 2 di 3</p>
-          <h2 id="passi-title">E fra previsto e incassato, dove sta?</h2>
-          <article class="analysis-card step-card" aria-labelledby="passi-title">
-            <div class="playground-answer"><div><span>Nella vita di un’entrata dello Stato</span><b class="wordy">Il 2º di 4 passi</b><small>Fra accertato e riscosso resta quello che non è arrivato entro l’anno: non è per forza evasione, dipende anche dai tempi e dalle regole dei conti.</small></div></div>
-            <div class="chart-panel">
-              <ol class="word-steps" aria-label="I quattro passi di un’entrata dello Stato: previsto, accertato, riscosso, versato"><li><a class="term-link" href="#previsione-definitiva">Previsto</a><span>Una stima</span></li><li class="is-current"><b>Accertato</b><span>Dovuto</span></li><li><a class="term-link" href="#riscosso">Riscosso</a><span>Incassato</span></li><li><a class="term-link" href="#versato">Versato</a><span>In Tesoreria</span></li></ol>
-              <div class="word-steps-spans"><span class="is-assessed">La barra in cima: riscosso su accertato</span><span class="is-forecast">In «Previsto e speso»: riscosso su previsto</span></div>
-            </div>
-            <details class="card-details" id="passi-dettagli">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p data-lead="voc-collected-detail">Entrate finali del rendiconto dello Stato 2025 (titoli I, II e III, senza i nuovi prestiti): 783,2 mld € accertati, 728,4 mld € riscossi entro l’anno, di cui 694,2 mld € già versati in Tesoreria. La parte piena della barra è il riscosso diviso per l’accertato, per 100: calcolo del portale.</p><p>Un’entrata passa per tre momenti, che possono cadere in anni diversi:</p><table class="vocabulary-case" aria-label="I tre passi di un’entrata dello Stato, dall’accertamento al versamento"><thead><tr><th scope="col">Passo</th><th scope="col">Che cosa vuol dire</th></tr></thead><tbody><tr><th scope="row">Accertato</th><td>Lo Stato sa che una somma gli è dovuta, da chi e per quanto.</td></tr><tr><th scope="row">Riscosso</th><td>La somma è stata incassata davvero.</td></tr><tr><th scope="row">Versato</th><td>Il denaro incassato è arrivato in Tesoreria, il conto dello Stato presso la Banca d’Italia.</td></tr></tbody></table><p>Definizioni scritte dal portale seguendo l’uso della Ragioneria Generale dello Stato. Per gli stessi numeri anno per anno, prova l’esempio alla voce <a href="#versato">Versato</a>; le entrate rispetto alle previsioni sono in <a href="/previsto-e-speso#entrate">Previsto e speso</a>.</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=riscossione" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato, glossario: riscossione&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=versamento" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato, glossario: versamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
-            </details>
-          </article>
-        </li>
-        <li class="thread-step" id="fonte">
-          <p class="thread-question">Domanda 3 di 3</p>
-          <h2 id="fonte-title">Dove lo incontro e qual è la fonte?</h2>
-          <article class="analysis-card step-card" aria-labelledby="fonte-title">
-            <div class="playground-answer"><div><span>Sul sito la trovi in</span><b class="wordy">Previsto e speso</b></div></div>
-            <table class="vocabulary-case" aria-label="Dove si incontra la parola «accertato» sul sito e qual è la sua fonte">
-              <thead><tr><th scope="col">Che cosa</th><th scope="col">Collegamento</th></tr></thead>
-              <tbody><tr><th scope="row">La pagina</th><td><a href="/previsto-e-speso#entrate">Previsto e speso</a>: quanto delle entrate previste è stato riscosso</td></tr><tr><th scope="row">La fonte della definizione</th><td><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato, glossario: accertamento&nbsp;<span aria-hidden="true">↗</span></a></td></tr></tbody>
-            </table>
-          </article>
-        </li>
-      </ol>
-
       <section class="analysis-section vocabulary-page" id="parole">
-        <div class="vocabulary" id="vocabolario-voci" data-vocabulary><!-- vocabolario:inizio (scritto da scripts/build-vocabulary.ts) --><p class="eyebrow"><span></span> Tutte le 23 parole, in quattro gruppi</p><section class="vocabulary-group" aria-labelledby="gruppo-bilancio"><h2 id="gruppo-bilancio">Il bilancio dello Stato</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="previsione-definitiva" aria-labelledby="previsione-definitiva-titolo">
+        <div class="vocabulary" id="vocabolario-voci" data-vocabulary><!-- vocabolario:inizio (scritto da scripts/build-vocabulary.ts) --><p class="eyebrow"><span></span> Tutte le 24 parole, in quattro gruppi</p><section class="vocabulary-group" aria-labelledby="gruppo-bilancio"><h2 id="gruppo-bilancio">Il bilancio dello Stato</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="previsione-definitiva" aria-labelledby="previsione-definitiva-titolo">
       <div class="vocabulary-term"><h3 id="previsione-definitiva-titolo">Previsione definitiva</h3><p class="vocabulary-official">Nelle fonti: <span lang="it">previsione definitiva di competenza</span></p></div>
       <p class="vocabulary-definition">Il bilancio dello Stato come risulta a fine anno: la legge di bilancio più le modifiche decise durante l’anno. Per le spese è un tetto, per le entrate una stima: sul sito sono le «spese autorizzate» e le «entrate previste», non soldi già pagati o incassati.</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/#conti">I conti</a> · <a href="/previsto-e-speso">Previsto e speso</a></p>
@@ -132,7 +113,7 @@
       
     </article><article class="vocabulary-entry" id="saldo-netto-da-finanziare" aria-labelledby="saldo-netto-da-finanziare-titolo">
       <div class="vocabulary-term"><h3 id="saldo-netto-da-finanziare-titolo">Saldo netto da finanziare</h3></div>
-      <p class="vocabulary-definition">Entrate finali meno spese finali, cioè senza i prestiti che lo Stato accende o rimborsa. Quando è negativo il sito lo chiama «da finanziare»: la parte delle spese autorizzate non coperta dalle entrate previste, che non è automaticamente nuovo debito.</p>
+      <p class="vocabulary-definition">Entrate previste meno spese autorizzate dello Stato, prestiti esclusi. Se il risultato è negativo è quello che manca, e il sito lo chiama «da finanziare»: il debito non cresce per forza della stessa cifra.</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/#conti">I conti</a> · <a href="/debito-pubblico">Debito pubblico</a></p>
       <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=saldo%20netto%20da%20finanziare" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato (MEF), glossario <span aria-hidden="true">↗</span></a></p>
       
@@ -144,13 +125,13 @@
       
     </article><article class="vocabulary-entry" id="impegno" aria-labelledby="impegno-titolo">
       <div class="vocabulary-term"><h3 id="impegno-titolo">Impegno</h3></div>
-      <p class="vocabulary-definition">Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Se a fine anno non è ancora pagata, resta fra i residui (spese impegnate e non pagate: un debito dello Stato).</p>
+      <p class="vocabulary-definition">Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Quello che a fine anno non è ancora pagato resta da pagare negli anni dopo.</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/previsto-e-speso">Previsto e speso</a></p>
       <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=impegno" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato (MEF), glossario <span aria-hidden="true">↗</span></a></p>
       
     </article><article class="vocabulary-entry" id="pagato" aria-labelledby="pagato-titolo">
       <div class="vocabulary-term"><h3 id="pagato-titolo">Pagato</h3><p class="vocabulary-official">Nelle fonti: <span lang="it">pagamenti</span></p></div>
-      <p class="vocabulary-definition">I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quanto si paga sui residui (impegni degli anni precedenti non ancora saldati) è indicato a parte.</p>
+      <p class="vocabulary-definition">I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quello che si paga per spese decise negli anni precedenti (i «residui») è indicato a parte.</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/previsto-e-speso">Previsto e speso</a></p>
       <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=contabilit%C3%A0%20finanziaria" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato (MEF), glossario <span aria-hidden="true">↗</span></a></p>
       
@@ -162,7 +143,7 @@
       
     </article><article class="vocabulary-entry" id="riscosso" aria-labelledby="riscosso-titolo">
       <div class="vocabulary-term"><h3 id="riscosso-titolo">Riscosso</h3><p class="vocabulary-official">Nelle fonti: <span lang="it">riscossioni</span></p></div>
-      <p class="vocabulary-definition">Il secondo passo: la somma accertata viene incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.</p>
+      <p class="vocabulary-definition">La parte dell’accertato che è stata incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/previsto-e-speso">Previsto e speso</a></p>
       <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=riscossione" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato (MEF), glossario <span aria-hidden="true">↗</span></a></p>
       
@@ -172,41 +153,17 @@
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/previsto-e-speso">Previsto e speso</a></p>
       <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=versamento" target="_blank" rel="noreferrer">Ragioneria Generale dello Stato (MEF), glossario <span aria-hidden="true">↗</span></a></p>
       <button type="button" class="vocabulary-example-toggle" data-example="collection" aria-expanded="false" aria-controls="esempio-versato">Guarda con un esempio</button><div class="vocabulary-example" id="esempio-versato" data-example-panel="collection" hidden></div>
-    </article></div></section><section class="vocabulary-group" aria-labelledby="gruppo-tasse"><h2 id="gruppo-tasse">Le tasse</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="irpef" aria-labelledby="irpef-titolo">
-      <div class="vocabulary-term"><h3 id="irpef-titolo">IRPEF</h3></div>
-      <p class="vocabulary-definition">L’imposta sul reddito delle persone fisiche, la principale imposta sui redditi individuali. Si paga a scaglioni su stipendi, pensioni e altri redditi: l’aliquota più alta vale solo per la parte di reddito sopra ogni soglia.</p>
-      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/le-mie-tasse">Le mie tasse</a> · <a href="/redditi">Redditi</a></p>
-      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noreferrer">Agenzia delle Entrate, aliquote e calcolo dell’IRPEF <span aria-hidden="true">↗</span></a></p>
-      <button type="button" class="vocabulary-example-toggle" data-example="irpef" aria-expanded="false" aria-controls="esempio-irpef">Guarda con un esempio</button><div class="vocabulary-example" id="esempio-irpef" data-example-panel="irpef" hidden></div>
-    </article><article class="vocabulary-entry" id="scaglione" aria-labelledby="scaglione-titolo">
-      <div class="vocabulary-term"><h3 id="scaglione-titolo">Scaglione</h3></div>
-      <p class="vocabulary-definition">Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia: non è una classe delle statistiche MEF sulle dichiarazioni. Dal 2026: 23% fino a 28.000 €, 33% da 28.000 € a 50.000 €, 43% oltre 50.000 €.</p>
-      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/le-mie-tasse">Le mie tasse</a></p>
-      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noreferrer">Agenzia delle Entrate, aliquote e calcolo dell’IRPEF <span aria-hidden="true">↗</span></a></p>
-      
-    </article><article class="vocabulary-entry" id="contributi-sociali" aria-labelledby="contributi-sociali-titolo">
-      <div class="vocabulary-term"><h3 id="contributi-sociali-titolo">Contributi sociali</h3></div>
-      <p class="vocabulary-definition">I soldi che lavoratori, datori di lavoro e autonomi versano per pensioni e altre tutele, come malattia e disoccupazione. Vanno agli enti di previdenza come l’INPS, non al bilancio dello Stato, ma contano nella pressione fiscale.</p>
-      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/pensioni">Pensioni</a> · <a href="/pressione-fiscale">Pressione fiscale</a> · <a href="/viaggio-di-un-euro">Il viaggio di un euro</a></p>
-      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Social_contributions" target="_blank" rel="noreferrer">Eurostat, glossario e note metodologiche <span aria-hidden="true">↗</span></a></p>
-      
-    </article><article class="vocabulary-entry" id="pressione-fiscale" aria-labelledby="pressione-fiscale-titolo">
-      <div class="vocabulary-term"><h3 id="pressione-fiscale-titolo">Pressione fiscale</h3></div>
-      <p class="vocabulary-definition">Entrate da imposte e contributi sociali registrate in un anno dalle amministrazioni pubbliche, divise per il PIL. Dice quanta parte del reddito del paese passa dal fisco, non quanto paga una singola persona.</p>
-      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/pressione-fiscale">Pressione fiscale</a></p>
-      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_taxag_esms.htm" target="_blank" rel="noreferrer">Eurostat, glossario e note metodologiche <span aria-hidden="true">↗</span></a></p>
-      
-    </article><article class="vocabulary-entry" id="residuo-fiscale" aria-labelledby="residuo-fiscale-titolo">
-      <div class="vocabulary-term"><h3 id="residuo-fiscale-titolo">Residuo fiscale</h3></div>
-      <p class="vocabulary-definition">Entrate pubbliche attribuite a un territorio meno spese dello stesso territorio e anno. In Regioni il portale usa i Conti Pubblici Territoriali, esclude gli interessi e divide per gli abitanti al 1° gennaio: non misura quanto pagano e ricevono i residenti.</p>
-      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/regioni">Regioni</a></p>
-      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/" target="_blank" rel="noreferrer">Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri <span aria-hidden="true">↗</span></a></p>
-      
     </article></div></section><section class="vocabulary-group" aria-labelledby="gruppo-debito"><h2 id="gruppo-debito">Debito, prezzi e lavoro</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="debito-pubblico" aria-labelledby="debito-pubblico-titolo">
       <div class="vocabulary-term"><h3 id="debito-pubblico-titolo">Debito pubblico</h3></div>
       <p class="vocabulary-definition">Quanto le amministrazioni pubbliche (Stato, enti locali, enti di previdenza) devono ancora restituire a chi ha prestato loro i soldi, senza contare i prestiti fra di loro. È il debito misurato con le regole europee, spesso in rapporto al PIL.</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/debito-pubblico">Debito pubblico</a> · <a href="/europa">Europa</a></p>
       <p class="vocabulary-source"><span>Fonte:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Government_debt" target="_blank" rel="noreferrer">Eurostat, glossario e note metodologiche <span aria-hidden="true">↗</span></a></p>
+      
+    </article><article class="vocabulary-entry" id="deficit" aria-labelledby="deficit-titolo">
+      <div class="vocabulary-term"><h3 id="deficit-titolo">Deficit</h3></div>
+      <p class="vocabulary-definition">Quanto le amministrazioni pubbliche (Stato, enti locali, enti di previdenza) spendono in un anno più di quello che entra. Il deficit è quello che manca in un anno solo; il debito è tutto quello che resta da restituire.</p>
+      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/#conti">I conti</a></p>
+      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Public_balance" target="_blank" rel="noreferrer">Eurostat, glossario e note metodologiche <span aria-hidden="true">↗</span></a></p>
       
     </article><article class="vocabulary-entry" id="interessi" aria-labelledby="interessi-titolo">
       <div class="vocabulary-term"><h3 id="interessi-titolo">Interessi</h3></div>
@@ -222,7 +179,7 @@
       
     </article><article class="vocabulary-entry" id="inflazione" aria-labelledby="inflazione-titolo">
       <div class="vocabulary-term"><h3 id="inflazione-titolo">Inflazione</h3></div>
-      <p class="vocabulary-definition">La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo (NIC), che segue il paniere medio delle famiglie italiane.</p>
+      <p class="vocabulary-definition">La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo, che segue i prezzi di quello che le famiglie comprano di solito.</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/#conti">I conti</a> · <a href="/disuguaglianza">Disuguaglianza</a></p>
       <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, indici dei prezzi al consumo <span aria-hidden="true">↗</span></a></p>
       <button type="button" class="vocabulary-example-toggle" data-example="inflation" aria-expanded="false" aria-controls="esempio-inflazione">Guarda con un esempio</button><div class="vocabulary-example" id="esempio-inflazione" data-example-panel="inflation" hidden></div>
@@ -237,6 +194,36 @@
       <p class="vocabulary-definition">Occupato è chi nella settimana dell’indagine ha lavorato almeno un’ora, o aveva un lavoro da cui era solo assente; disoccupato chi non lavora, cerca e potrebbe cominciare entro due settimane; inattivo chi non è né l’uno né l’altro.</p>
       <p class="vocabulary-where"><span>Sul sito:</span> <a href="/lavoro">Lavoro</a></p>
       <p class="vocabulary-source"><span>Fonte:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Employed_person_-_LFS" target="_blank" rel="noreferrer">Eurostat, glossario e note metodologiche <span aria-hidden="true">↗</span></a></p>
+      
+    </article></div></section><section class="vocabulary-group" aria-labelledby="gruppo-tasse"><h2 id="gruppo-tasse">Le tasse</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="irpef" aria-labelledby="irpef-titolo">
+      <div class="vocabulary-term"><h3 id="irpef-titolo">IRPEF</h3></div>
+      <p class="vocabulary-definition">L’imposta sul reddito delle persone fisiche, la principale imposta sui redditi individuali. Si paga a scaglioni su stipendi, pensioni e altri redditi: l’aliquota più alta vale solo per la parte di reddito sopra ogni soglia.</p>
+      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/le-mie-tasse">Le mie tasse</a> · <a href="/redditi">Redditi</a></p>
+      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noreferrer">Agenzia delle Entrate, aliquote e calcolo dell’IRPEF <span aria-hidden="true">↗</span></a></p>
+      <button type="button" class="vocabulary-example-toggle" data-example="irpef" aria-expanded="false" aria-controls="esempio-irpef">Guarda con un esempio</button><div class="vocabulary-example" id="esempio-irpef" data-example-panel="irpef" hidden></div>
+    </article><article class="vocabulary-entry" id="scaglione" aria-labelledby="scaglione-titolo">
+      <div class="vocabulary-term"><h3 id="scaglione-titolo">Scaglione</h3></div>
+      <p class="vocabulary-definition">Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia. Dal 2026: 23% fino a 28.000 €, 33% da 28.000 € a 50.000 €, 43% oltre 50.000 €.</p>
+      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/le-mie-tasse">Le mie tasse</a></p>
+      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noreferrer">Agenzia delle Entrate, aliquote e calcolo dell’IRPEF <span aria-hidden="true">↗</span></a></p>
+      
+    </article><article class="vocabulary-entry" id="contributi-sociali" aria-labelledby="contributi-sociali-titolo">
+      <div class="vocabulary-term"><h3 id="contributi-sociali-titolo">Contributi sociali</h3></div>
+      <p class="vocabulary-definition">I soldi che lavoratori, datori di lavoro e autonomi versano per pensioni e altre tutele, come malattia e disoccupazione. Vanno agli enti di previdenza come l’INPS, non al bilancio dello Stato, ma contano nella pressione fiscale.</p>
+      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/pensioni">Pensioni</a> · <a href="/pressione-fiscale">Pressione fiscale</a> · <a href="/viaggio-di-un-euro">Il viaggio di un euro</a></p>
+      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Social_contributions" target="_blank" rel="noreferrer">Eurostat, glossario e note metodologiche <span aria-hidden="true">↗</span></a></p>
+      
+    </article><article class="vocabulary-entry" id="pressione-fiscale" aria-labelledby="pressione-fiscale-titolo">
+      <div class="vocabulary-term"><h3 id="pressione-fiscale-titolo">Pressione fiscale</h3></div>
+      <p class="vocabulary-definition">Imposte e contributi sociali registrati in un anno dalle amministrazioni pubbliche, divisi per il PIL (il valore di quello che il paese produce in un anno). Dice quanto pesa il fisco su tutto il paese, non quanto paga una singola persona.</p>
+      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/pressione-fiscale">Pressione fiscale</a></p>
+      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_taxag_esms.htm" target="_blank" rel="noreferrer">Eurostat, glossario e note metodologiche <span aria-hidden="true">↗</span></a></p>
+      
+    </article><article class="vocabulary-entry" id="residuo-fiscale" aria-labelledby="residuo-fiscale-titolo">
+      <div class="vocabulary-term"><h3 id="residuo-fiscale-titolo">Residuo fiscale</h3></div>
+      <p class="vocabulary-definition">Le entrate pubbliche attribuite a un territorio meno la spesa pubblica nello stesso territorio (interessi sul debito esclusi), divise per gli abitanti. È una media calcolata da questo sito: non dice quanto paga o riceve ogni persona.</p>
+      <p class="vocabulary-where"><span>Sul sito:</span> <a href="/regioni">Regioni</a></p>
+      <p class="vocabulary-source"><span>Fonte:</span> <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/" target="_blank" rel="noreferrer">Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri <span aria-hidden="true">↗</span></a></p>
       
     </article></div></section><section class="vocabulary-group" aria-labelledby="gruppo-famiglie"><h2 id="gruppo-famiglie">Le famiglie</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="media" aria-labelledby="media-titolo">
       <div class="vocabulary-term"><h3 id="media-titolo">Media</h3></div>
@@ -320,8 +307,8 @@
         "/theme.js",
         "/types.js",
         "/vocabolario.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=372" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=394" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=394" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -5,8 +5,8 @@
 // startPage (src/site/page-module.ts).
 //
 // I moduli condivisi stanno in src/site/app/ e si importano staticamente: il browser scarica tutto il
-// grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi non serve propagare
-// il ?v= della pagina fin dentro ogni file. I moduli di una pagina sola entrano con import() da pages.ts,
+// grafo in parallelo. Ogni import porta il ?v= della pagina, scritto dopo tsc da scripts/version-modules.ts:
+// Safari non rivalida i moduli che ha in memoria e userebbe codice vecchio con l'HTML nuovo. I moduli di una pagina sola entrano con import() da pages.ts,
 // e page-start.ts li fa precaricare solo lì. Quello che il ridisegno e i comandi condivisi chiedono a
 // quei moduli passa da ctx.playgrounds, dove la pagina li registra appena arrivano (repaintPage).
 

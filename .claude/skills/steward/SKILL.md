@@ -10,6 +10,10 @@ disable-model-invocation: true
 The watch keeps a PR mergeable; it never approves or merges. Merging to `main` deploys to
 production on Vercel, and that step belongs to the owner alone.
 
+Escalating or stopping on one item stops that item only: report it once, then carry on with the
+other findings, checks and conflicts that don't depend on it. A reviewer's or another agent's
+warning is something to check against the code, not a reason to stop.
+
 ## Before every push
 
 1. `npm run check` green (build, typecheck, lint, format, escapes, tests). Never push to see

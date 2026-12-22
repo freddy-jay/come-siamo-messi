@@ -13,19 +13,22 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_GB">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="What does it mean? The words of the public accounts in two lines · Come siamo messi?">
+    <meta property="og:title" content="What do the words of the public accounts mean? · Come siamo messi?">
     <meta property="og:description" content="The public-accounts words this site uses, explained in two lines: final forecast, assessed revenue, IRPEF, tax burden, public debt, inflation, median and the others, with the official source of every definition.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/vocabolario">
-    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
-    <meta property="og:image:width" content="2400">
-    <meta property="og:image:height" content="1260">
+    <meta property="og:image" content="https://www.comesiamomessi.it/social/en-vocabolario.png?d=fdfbd4e1">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Ten families in a queue with their coin stacks, one far taller: the average is €450,767, the median €178,262 (net wealth, Q1 2026). Two of the 24 words explained.">
     <meta name="twitter:card" content="summary_large_image">
-    <title>What does it mean? The words of the public accounts in two lines · Come siamo messi?</title>
+    <meta name="twitter:image" content="https://www.comesiamomessi.it/social/en-vocabolario.png?d=fdfbd4e1">
+    <meta name="twitter:image:alt" content="Ten families in a queue with their coin stacks, one far taller: the average is €450,767, the median €178,262 (net wealth, Q1 2026). Two of the 24 words explained.">
+    <title>What do the words of the public accounts mean? · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=372">
-    <link rel="stylesheet" href="/styles.css?v=372">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=394">
+    <link rel="stylesheet" href="/styles.css?v=394">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,7 +54,11 @@
         <a href="/en/risparmio-e-debito">Saving and debt</a>
         <a href="/en/ricchezza">Wealth</a>
         <a href="/en/risparmi">Savings</a>
+        <a href="/en/comuni">Municipalities</a>
+        <a href="/en/italia-in-numeri">Italy in numbers</a>
         <a href="/en/regioni">Regions</a>
+        <a href="/en/mappa-italia">The map</a>
+        <a href="/en/italiani-nel-mondo">Around the world</a>
         <a href="/en/europa">Europe</a>
         <a href="/en/lavoro">Jobs</a>
         <a href="/en/crescita">Growth</a>
@@ -64,67 +71,41 @@
 
     <main id="contenuto">
       <!-- /vocabolario sul modello A2 (CLAUDE.md, «Il modello A2»; consegna in docs/design/developer-handoff,
-           «Vocabolario»): la domanda, la risposta in una frase, poi una parola, «accertato», in tre domande
-           che si seguono; sotto, tutte le parole del registro con le loro ancore (/vocabolario#parola).
-           La frase con i conteggi, l'indice, la definizione della prima domanda e le voci le scrive
+           «Vocabolario»): la domanda, la risposta in una frase, poi una parola d’esempio, «accertato», e una
+           scheda su quello che non è ancora riscosso; sotto, tutte le parole del registro con le loro ancore (/vocabolario#parola).
+           La frase con i conteggi, l'indice e le voci le scrive
            scripts/build-vocabulary.ts da src/site/vocabolario.ts; il resto è testo statico. -->
       <section class="home-hero" id="vocabolario">
         <div class="home-hero-copy">
-          <h1 id="vocabolario-title">What does it mean?</h1>
-          <p class="home-lead"><b data-vocabulary-lead>“Accertato” (assessed) means the State has the right to collect an amount; it does not mean the money has already arrived.</b></p>
+          <h1 id="vocabolario-title">What do the words of the public accounts mean?</h1>
+          <p class="home-lead"><b data-vocabulary-lead>For example, “accertato” (assessed) means the State has the right to collect an amount; it does not mean the money has already arrived.</b></p>
           <div class="chart-panel vocabulary-opening" id="esempio">
             <p class="vocabulary-opening-key"><span data-lead="voc-collected-label">2025: collected, per 100 euros assessed</span> <b data-lead="voc-collected-value">€93.0</b></p>
             <p class="unit-key"><a class="term-link" href="#riscosso">Collected</a> means actually received.</p>
             <ol class="scale-bars is-share" data-reveal aria-label="Euros collected per 100 euros assessed: the filled part of the bar, with the part not collected hatched">
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="voc-assessed">783.2 billion euros assessed</span> <span class="scale-bar-value" data-lead="voc-collected">728.4 collected</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="voc-collected-fill" style="width:93%"></span><span class="scale-bar-rest" data-lead-width="voc-collected-rest" style="width:7%"></span></span><p class="scale-bar-note" data-lead="voc-collected-rest">€7.0 not collected</p></li>
+              <li class="scale-bar is-answer"><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="voc-collected-fill" style="width:93%"></span><span class="scale-bar-rest" data-lead-width="voc-collected-rest" style="width:7%"></span></span><p class="scale-bar-note" data-lead="voc-collected-rest">€7.0 not collected</p></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>€100</span></p><p class="chart-axis-title">Euros collected per 100 euros assessed</p></div>
           </div>
-          <p class="home-source" data-vocabulary-count>Below, all 23 words on the site, with the pages where we use them and their source. 4 have an example you can try.</p>
-          <!-- indice:inizio (scritto da scripts/build-vocabulary.ts) --><details class="page-detail" id="indice"><summary>Index of the 23 words</summary><nav class="vocabulary-index" aria-label="Index of words"><div class="vocabulary-index-group"><p>The State budget</p><ul><li><a href="#previsione-definitiva">Final forecast</a></li><li><a href="#saldo-netto-da-finanziare">Net balance to be financed</a></li><li><a href="#missione">Mission</a></li><li><a href="#impegno">Commitment</a></li><li><a href="#pagato">Paid</a></li><li><a href="#accertato">Assessed</a></li><li><a href="#riscosso">Collected</a></li><li><a href="#versato">Transferred</a></li></ul></div><div class="vocabulary-index-group"><p>Taxes</p><ul><li><a href="#irpef">IRPEF</a></li><li><a href="#scaglione">Tax bracket</a></li><li><a href="#contributi-sociali">Social contributions</a></li><li><a href="#pressione-fiscale">Tax burden</a></li><li><a href="#residuo-fiscale">Fiscal residual</a></li></ul></div><div class="vocabulary-index-group"><p>Debt, prices and jobs</p><ul><li><a href="#debito-pubblico">Public debt</a></li><li><a href="#interessi">Interest</a></li><li><a href="#pil">GDP</a></li><li><a href="#inflazione">Inflation</a></li><li><a href="#rivalutato-a-oggi">In today’s euros</a></li><li><a href="#occupati">Employed, unemployed, inactive</a></li></ul></div><div class="vocabulary-index-group"><p>Households</p><ul><li><a href="#media">Average</a></li><li><a href="#mediana">Median</a></li><li><a href="#decile">Decile</a></li><li><a href="#ricchezza-netta">Net wealth</a></li></ul></div></nav></details><!-- indice:fine -->
+          <p class="home-source" data-vocabulary-count>Below, all 24 words on the site, with the pages where we use them and their source. 4 have an example you can try.</p>
+          <!-- indice:inizio (scritto da scripts/build-vocabulary.ts) --><details class="page-detail" id="indice"><summary>Index of the 24 words</summary><nav class="vocabulary-index" aria-label="Index of words"><div class="vocabulary-index-group"><p>The State budget</p><ul><li><a href="#previsione-definitiva">Final forecast</a></li><li><a href="#saldo-netto-da-finanziare">Net balance to be financed</a></li><li><a href="#missione">Mission</a></li><li><a href="#impegno">Commitment</a></li><li><a href="#pagato">Paid</a></li><li><a href="#accertato">Assessed</a></li><li><a href="#riscosso">Collected</a></li><li><a href="#versato">Transferred</a></li></ul></div><div class="vocabulary-index-group"><p>Debt, prices and jobs</p><ul><li><a href="#debito-pubblico">Public debt</a></li><li><a href="#deficit">Deficit</a></li><li><a href="#interessi">Interest</a></li><li><a href="#pil">GDP</a></li><li><a href="#inflazione">Inflation</a></li><li><a href="#rivalutato-a-oggi">In today’s euros</a></li><li><a href="#occupati">Employed, unemployed, inactive</a></li></ul></div><div class="vocabulary-index-group"><p>Taxes</p><ul><li><a href="#irpef">IRPEF</a></li><li><a href="#scaglione">Tax bracket</a></li><li><a href="#contributi-sociali">Social contributions</a></li><li><a href="#pressione-fiscale">Tax burden</a></li><li><a href="#residuo-fiscale">Fiscal residual</a></li></ul></div><div class="vocabulary-index-group"><p>Households</p><ul><li><a href="#media">Average</a></li><li><a href="#mediana">Median</a></li><li><a href="#decile">Decile</a></li><li><a href="#ricchezza-netta">Net wealth</a></li></ul></div></nav></details><!-- indice:fine -->
         </div>
-        <article class="analysis-card thread-card" id="significato" aria-labelledby="significato-title">
-          <p class="thread-question">Question 1 of 3</p>
-          <h2 id="significato-title">What does this word mean?</h2>
-          <div class="playground-answer"><div><span>A word from the State budget</span><b>Assessed</b><small data-vocabulary-definition="accertato">The State establishes that a sum is owed to it, by whom and how much: from then on it has the right to collect it, but has not collected it yet. The figure can be higher than the one forecast in the budget.</small></div></div>
-          <details class="card-details" id="significato-dettagli">
+        <article class="analysis-card thread-card" id="passi" aria-labelledby="passi-title">
+          <h2 id="passi-title" data-lead="voc-missing-question">And the €7.0 not collected?</h2>
+          <div class="playground-answer"><div><span>At the end of the year this money is</span><b class="wordy">Still to be collected</b><small>It is owed to the State and may arrive in later years: it is not necessarily evasion.</small></div></div>
+          <div class="chart-panel">
+            <p class="word-steps-mark" data-lead="voc-missing-mark">The €7.0 is still here</p>
+            <ol class="word-steps" aria-label="The steps of State revenue: forecast, assessed, collected"><li><a class="term-link" href="#previsione-definitiva">Forecast</a><span>An estimate</span></li><li class="is-current"><b>Assessed</b><span>Owed</span></li><li><a class="term-link" href="#riscosso">Collected</a><span>Received</span></li></ol>
+          </div>
+          <details class="card-details" id="passi-dettagli">
             <summary>Details, method and source</summary>
-            <div class="card-details-body"><p>Definition written by the portal following the usage of the State General Accounting Department (Ragioneria Generale dello Stato): the wording is not a verbatim quotation. In the State’s final accounts the item is called “accertamenti”.</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: accertamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
+            <div class="card-details-body"><p data-lead="voc-collected-detail">Final revenue in the State’s 2025 final accounts (Titles I, II and III, without new borrowing): €783.2bn assessed, €728.4bn collected within the year, of which €694.2bn already transferred to the Treasury. The filled part of the bar is the collected amount divided by the assessed amount, times 100: a portal calculation.</p><p>Revenue goes through three moments, which may fall in different years:</p><table class="vocabulary-case" aria-label="The three steps of State revenue, from assessment to transfer"><thead><tr><th scope="col">Step</th><th scope="col">What it means</th></tr></thead><tbody><tr><th scope="row">Assessed</th><td>The State knows that an amount is owed to it, by whom and how much.</td></tr><tr><th scope="row">Collected</th><td>The amount has actually been received.</td></tr><tr><th scope="row">Transferred</th><td>The money collected has reached the Treasury, the State’s account at the Banca d’Italia.</td></tr></tbody></table><p>Definitions written by the portal following the usage of the State General Accounting Department (Ragioneria Generale dello Stato): they are not quotations. In the State’s final accounts the three items are called “accertamenti”, “riscossioni” and “versamenti”. For the same figures year by year, try the example under <a href="#versato">Transferred</a>; revenue against the forecasts is in <a href="/en/previsto-e-speso#entrate">Planned vs spent</a>.</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: accertamento&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=riscossione" target="_blank" rel="noreferrer">State General Accounting Department, glossary: riscossione&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=versamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: versamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
           </details>
         </article>
       </section>
 
-      <ol class="question-thread">
-        <li class="thread-step" id="passi">
-          <p class="thread-question">Question 2 of 3</p>
-          <h2 id="passi-title">And where does it sit between forecast and collected?</h2>
-          <article class="analysis-card step-card" aria-labelledby="passi-title">
-            <div class="playground-answer"><div><span>In the life of State revenue</span><b class="wordy">Step 2 of 4</b><small>Between assessed and collected is what did not arrive within the year: it is not necessarily evasion, timing and accounting rules also matter.</small></div></div>
-            <div class="chart-panel">
-              <ol class="word-steps" aria-label="The four steps of State revenue: forecast, assessed, collected, transferred"><li><a class="term-link" href="#previsione-definitiva">Forecast</a><span>An estimate</span></li><li class="is-current"><b>Assessed</b><span>Owed</span></li><li><a class="term-link" href="#riscosso">Collected</a><span>Received</span></li><li><a class="term-link" href="#versato">Transferred</a><span>At the Treasury</span></li></ol>
-              <div class="word-steps-spans"><span class="is-assessed">The bar at the top: collected out of assessed</span><span class="is-forecast">In “Planned vs spent”: collected out of forecast</span></div>
-            </div>
-            <details class="card-details" id="passi-dettagli">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body"><p data-lead="voc-collected-detail">Final revenue in the State’s 2025 final accounts (Titles I, II and III, without new borrowing): €783.2bn assessed, €728.4bn collected within the year, of which €694.2bn already transferred to the Treasury. The filled part of the bar is the collected amount divided by the assessed amount, times 100: a portal calculation.</p><p>Revenue goes through three moments, which may fall in different years:</p><table class="vocabulary-case" aria-label="The three steps of State revenue, from assessment to transfer"><thead><tr><th scope="col">Step</th><th scope="col">What it means</th></tr></thead><tbody><tr><th scope="row">Assessed</th><td>The State knows that an amount is owed to it, by whom and how much.</td></tr><tr><th scope="row">Collected</th><td>The amount has actually been received.</td></tr><tr><th scope="row">Transferred</th><td>The money collected has reached the Treasury, the State’s account at the Banca d’Italia.</td></tr></tbody></table><p>Definitions written by the portal following the usage of the State General Accounting Department (Ragioneria Generale dello Stato). For the same figures year by year, try the example under <a href="#versato">Transferred</a>; revenue against the forecasts is in <a href="/en/previsto-e-speso#entrate">Planned vs spent</a>.</p><p><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=riscossione" target="_blank" rel="noreferrer">State General Accounting Department, glossary: riscossione&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=versamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: versamento&nbsp;<span aria-hidden="true">↗</span></a></p></div>
-            </details>
-          </article>
-        </li>
-        <li class="thread-step" id="fonte">
-          <p class="thread-question">Question 3 of 3</p>
-          <h2 id="fonte-title">Where do I encounter it, and what is the source?</h2>
-          <article class="analysis-card step-card" aria-labelledby="fonte-title">
-            <div class="playground-answer"><div><span>On this site you find it in</span><b class="wordy">Planned vs spent</b></div></div>
-            <table class="vocabulary-case" aria-label="Where the term “accertato” appears on this site and what its source is">
-              <thead><tr><th scope="col">What</th><th scope="col">Link</th></tr></thead>
-              <tbody><tr><th scope="row">The page</th><td><a href="/en/previsto-e-speso#entrate">Planned vs spent</a>: how much of the expected revenue was collected</td></tr><tr><th scope="row">The source of the definition</th><td><a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=accertamento" target="_blank" rel="noreferrer">State General Accounting Department, glossary: accertamento&nbsp;<span aria-hidden="true">↗</span></a></td></tr></tbody>
-            </table>
-          </article>
-        </li>
-      </ol>
-
       <section class="analysis-section vocabulary-page" id="parole">
-        <div class="vocabulary" id="vocabolario-voci" data-vocabulary><!-- vocabolario:inizio (scritto da scripts/build-vocabulary.ts) --><p class="eyebrow"><span></span> All 23 words, in four groups</p><section class="vocabulary-group" aria-labelledby="gruppo-bilancio"><h2 id="gruppo-bilancio">The State budget</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="previsione-definitiva" aria-labelledby="previsione-definitiva-titolo">
+        <div class="vocabulary" id="vocabolario-voci" data-vocabulary><!-- vocabolario:inizio (scritto da scripts/build-vocabulary.ts) --><p class="eyebrow"><span></span> All 24 words, in four groups</p><section class="vocabulary-group" aria-labelledby="gruppo-bilancio"><h2 id="gruppo-bilancio">The State budget</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="previsione-definitiva" aria-labelledby="previsione-definitiva-titolo">
       <div class="vocabulary-term"><h3 id="previsione-definitiva-titolo">Final forecast</h3><p class="vocabulary-official">In the sources: <span lang="it">previsione definitiva di competenza</span></p></div>
       <p class="vocabulary-definition">The State budget as it stands at year end: the budget law plus the changes decided during the year. For spending it is a ceiling, for revenue an estimate: on this site they are the “authorised spending” and the “expected revenue”, not money already paid or collected.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en#conti">The accounts</a> · <a href="/en/previsto-e-speso">Planned vs spent</a></p>
@@ -132,7 +113,7 @@
       
     </article><article class="vocabulary-entry" id="saldo-netto-da-finanziare" aria-labelledby="saldo-netto-da-finanziare-titolo">
       <div class="vocabulary-term"><h3 id="saldo-netto-da-finanziare-titolo">Net balance to be financed</h3><p class="vocabulary-official">In the sources: <span lang="it">saldo netto da finanziare</span></p></div>
-      <p class="vocabulary-definition">Final revenue minus final spending, that is leaving out the loans the State takes out or repays. When it is negative this site calls it “to be financed”: the part of authorised spending not covered by expected revenue, which is not automatically new debt.</p>
+      <p class="vocabulary-definition">The State’s expected revenue minus its authorised spending, loans excluded. If the result is negative it is what is missing, and this site calls it “to be financed”: debt does not necessarily grow by the same amount.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en#conti">The accounts</a> · <a href="/en/debito-pubblico">Public debt</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=saldo%20netto%20da%20finanziare" target="_blank" rel="noreferrer">State General Accounting Department (MEF), glossary <span aria-hidden="true">↗</span></a></p>
       
@@ -144,13 +125,13 @@
       
     </article><article class="vocabulary-entry" id="impegno" aria-labelledby="impegno-titolo">
       <div class="vocabulary-term"><h3 id="impegno-titolo">Commitment</h3><p class="vocabulary-official">In the sources: <span lang="it">impegno</span></p></div>
-      <p class="vocabulary-definition">The first step of spending: the State binds itself to pay a sum, for example with a contract, within the authorised limit. If it is still unpaid at year end, it stays among the residui (spending committed but not paid: a debt of the State).</p>
+      <p class="vocabulary-definition">The first step of an expense: the State undertakes to pay a sum, for example through a contract, within the authorised limit. What is not yet paid at year end remains to be paid in later years.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en/previsto-e-speso">Planned vs spent</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=impegno" target="_blank" rel="noreferrer">State General Accounting Department (MEF), glossary <span aria-hidden="true">↗</span></a></p>
       
     </article><article class="vocabulary-entry" id="pagato" aria-labelledby="pagato-titolo">
       <div class="vocabulary-term"><h3 id="pagato-titolo">Paid</h3><p class="vocabulary-official">In the sources: <span lang="it">pagamenti</span></p></div>
-      <p class="vocabulary-definition">The money that actually left the State’s coffers. This site’s “paid during the year” covers that year’s spending; what is paid on the residui (commitments from previous years not yet settled) is shown separately.</p>
+      <p class="vocabulary-definition">Money that has actually left the State’s coffers. This site’s “paid within the year” covers that year’s spending; what is paid for spending decided in earlier years (the “residui”) is shown separately.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en/previsto-e-speso">Planned vs spent</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=contabilit%C3%A0%20finanziaria" target="_blank" rel="noreferrer">State General Accounting Department (MEF), glossary <span aria-hidden="true">↗</span></a></p>
       
@@ -162,7 +143,7 @@
       
     </article><article class="vocabulary-entry" id="riscosso" aria-labelledby="riscosso-titolo">
       <div class="vocabulary-term"><h3 id="riscosso-titolo">Collected</h3><p class="vocabulary-official">In the sources: <span lang="it">riscossioni</span></p></div>
-      <p class="vocabulary-definition">The second step: the assessed sum is actually collected. What remains to be collected is not necessarily evasion: timing and the rules for recording revenue matter.</p>
+      <p class="vocabulary-definition">The part of the assessed amount that has actually been received. What is still to be collected is not necessarily evasion: timing and the rules for recording revenue matter.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en/previsto-e-speso">Planned vs spent</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=riscossione" target="_blank" rel="noreferrer">State General Accounting Department (MEF), glossary <span aria-hidden="true">↗</span></a></p>
       
@@ -172,41 +153,17 @@
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en/previsto-e-speso">Planned vs spent</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&amp;glossario=versamento" target="_blank" rel="noreferrer">State General Accounting Department (MEF), glossary <span aria-hidden="true">↗</span></a></p>
       <button type="button" class="vocabulary-example-toggle" data-example="collection" aria-expanded="false" aria-controls="esempio-versato">See it with an example</button><div class="vocabulary-example" id="esempio-versato" data-example-panel="collection" hidden></div>
-    </article></div></section><section class="vocabulary-group" aria-labelledby="gruppo-tasse"><h2 id="gruppo-tasse">Taxes</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="irpef" aria-labelledby="irpef-titolo">
-      <div class="vocabulary-term"><h3 id="irpef-titolo">IRPEF</h3></div>
-      <p class="vocabulary-definition">The personal income tax, the main tax on individual incomes. It is paid in brackets on wages, pensions and other income: the higher rate applies only to the part of income above each threshold.</p>
-      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/le-mie-tasse">My taxes</a> · <a href="/en/redditi">Income</a></p>
-      <p class="vocabulary-source"><span>Source:</span> <a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noreferrer">Agenzia delle Entrate (the revenue agency), IRPEF rates and calculation <span aria-hidden="true">↗</span></a></p>
-      <button type="button" class="vocabulary-example-toggle" data-example="irpef" aria-expanded="false" aria-controls="esempio-irpef">See it with an example</button><div class="vocabulary-example" id="esempio-irpef" data-example-panel="irpef" hidden></div>
-    </article><article class="vocabulary-entry" id="scaglione" aria-labelledby="scaglione-titolo">
-      <div class="vocabulary-term"><h3 id="scaglione-titolo">Tax bracket</h3><p class="vocabulary-official">In the sources: <span lang="it">scaglione</span></p></div>
-      <p class="vocabulary-definition">A band of income set by law, whose IRPEF rate applies only to the part of income inside the band: it is not a class of the MEF statistics on tax returns. Since 2026: 23% up to €28,000, 33% from €28,000 to €50,000, 43% above €50,000.</p>
-      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/le-mie-tasse">My taxes</a></p>
-      <p class="vocabulary-source"><span>Source:</span> <a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noreferrer">Agenzia delle Entrate (the revenue agency), IRPEF rates and calculation <span aria-hidden="true">↗</span></a></p>
-      
-    </article><article class="vocabulary-entry" id="contributi-sociali" aria-labelledby="contributi-sociali-titolo">
-      <div class="vocabulary-term"><h3 id="contributi-sociali-titolo">Social contributions</h3><p class="vocabulary-official">In the sources: <span lang="it">contributi sociali</span></p></div>
-      <p class="vocabulary-definition">The money employees, employers and the self-employed pay for pensions and other protection, such as sickness and unemployment. It goes to social security bodies such as INPS, not to the State budget, but it counts in the tax burden.</p>
-      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/pensioni">Pensions</a> · <a href="/en/pressione-fiscale">Tax burden</a> · <a href="/en/viaggio-di-un-euro">The journey of a euro</a></p>
-      <p class="vocabulary-source"><span>Source:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Social_contributions" target="_blank" rel="noreferrer">Eurostat, glossary and methodological notes <span aria-hidden="true">↗</span></a></p>
-      
-    </article><article class="vocabulary-entry" id="pressione-fiscale" aria-labelledby="pressione-fiscale-titolo">
-      <div class="vocabulary-term"><h3 id="pressione-fiscale-titolo">Tax burden</h3><p class="vocabulary-official">In the sources: <span lang="it">pressione fiscale</span></p></div>
-      <p class="vocabulary-definition">Revenue from taxes and social contributions recorded in a year by general government, divided by GDP. It says how much of the country’s income passes through the tax system, not how much any one person pays.</p>
-      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/pressione-fiscale">Tax burden</a></p>
-      <p class="vocabulary-source"><span>Source:</span> <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_taxag_esms.htm" target="_blank" rel="noreferrer">Eurostat, glossary and methodological notes <span aria-hidden="true">↗</span></a></p>
-      
-    </article><article class="vocabulary-entry" id="residuo-fiscale" aria-labelledby="residuo-fiscale-titolo">
-      <div class="vocabulary-term"><h3 id="residuo-fiscale-titolo">Fiscal residual</h3><p class="vocabulary-official">In the sources: <span lang="it">residuo fiscale</span></p></div>
-      <p class="vocabulary-definition">Public revenue attributed to a territory minus spending for the same territory and year. On Regions, the portal uses the Territorial Public Accounts, excludes interest and divides by the population on 1 January: it does not measure how much residents pay and receive.</p>
-      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/regioni">Regions</a></p>
-      <p class="vocabulary-source"><span>Source:</span> <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/" target="_blank" rel="noreferrer">Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri <span aria-hidden="true">↗</span></a></p>
-      
     </article></div></section><section class="vocabulary-group" aria-labelledby="gruppo-debito"><h2 id="gruppo-debito">Debt, prices and jobs</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="debito-pubblico" aria-labelledby="debito-pubblico-titolo">
       <div class="vocabulary-term"><h3 id="debito-pubblico-titolo">Public debt</h3><p class="vocabulary-official">In the sources: <span lang="it">debito pubblico</span></p></div>
       <p class="vocabulary-definition">What general government (the State, local authorities, social security bodies) still has to repay to those who lent it money, leaving out loans between them. It is debt measured under the European rules, often as a share of GDP.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en/debito-pubblico">Public debt</a> · <a href="/en/europa">Europe</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Government_debt" target="_blank" rel="noreferrer">Eurostat, glossary and methodological notes <span aria-hidden="true">↗</span></a></p>
+      
+    </article><article class="vocabulary-entry" id="deficit" aria-labelledby="deficit-titolo">
+      <div class="vocabulary-term"><h3 id="deficit-titolo">Deficit</h3></div>
+      <p class="vocabulary-definition">How much more public bodies (State, local authorities, social security bodies) spend in a year than they take in. The deficit is what is missing in a single year; the debt is everything still to be paid back.</p>
+      <p class="vocabulary-where"><span>On this site:</span> <a href="/en#conti">The accounts</a></p>
+      <p class="vocabulary-source"><span>Source:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Public_balance" target="_blank" rel="noreferrer">Eurostat, glossary and methodological notes <span aria-hidden="true">↗</span></a></p>
       
     </article><article class="vocabulary-entry" id="interessi" aria-labelledby="interessi-titolo">
       <div class="vocabulary-term"><h3 id="interessi-titolo">Interest</h3><p class="vocabulary-official">In the sources: <span lang="it">interessi</span></p></div>
@@ -222,7 +179,7 @@
       
     </article><article class="vocabulary-entry" id="inflazione" aria-labelledby="inflazione-titolo">
       <div class="vocabulary-term"><h3 id="inflazione-titolo">Inflation</h3><p class="vocabulary-official">In the sources: <span lang="it">inflazione</span></p></div>
-      <p class="vocabulary-definition">The rise in prices over time: the same euros buy fewer things. This site measures it with the ISTAT consumer price index (NIC), which follows the average basket of Italian households.</p>
+      <p class="vocabulary-definition">The rise in prices over time: the same euros buy fewer things. This site measures it with the ISTAT consumer price index, which follows the prices of what households usually buy.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en#conti">The accounts</a> · <a href="/en/disuguaglianza">Inequality</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, consumer price indices <span aria-hidden="true">↗</span></a></p>
       <button type="button" class="vocabulary-example-toggle" data-example="inflation" aria-expanded="false" aria-controls="esempio-inflazione">See it with an example</button><div class="vocabulary-example" id="esempio-inflazione" data-example-panel="inflation" hidden></div>
@@ -237,6 +194,36 @@
       <p class="vocabulary-definition">Employed means having worked at least one hour in the survey week, or having a job and being only temporarily away from it; unemployed means not working, looking for work and able to start within two weeks; inactive means being neither.</p>
       <p class="vocabulary-where"><span>On this site:</span> <a href="/en/lavoro">Jobs</a></p>
       <p class="vocabulary-source"><span>Source:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Employed_person_-_LFS" target="_blank" rel="noreferrer">Eurostat, glossary and methodological notes <span aria-hidden="true">↗</span></a></p>
+      
+    </article></div></section><section class="vocabulary-group" aria-labelledby="gruppo-tasse"><h2 id="gruppo-tasse">Taxes</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="irpef" aria-labelledby="irpef-titolo">
+      <div class="vocabulary-term"><h3 id="irpef-titolo">IRPEF</h3></div>
+      <p class="vocabulary-definition">The personal income tax, the main tax on individual incomes. It is paid in brackets on wages, pensions and other income: the higher rate applies only to the part of income above each threshold.</p>
+      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/le-mie-tasse">My taxes</a> · <a href="/en/redditi">Income</a></p>
+      <p class="vocabulary-source"><span>Source:</span> <a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noreferrer">Agenzia delle Entrate (the revenue agency), IRPEF rates and calculation <span aria-hidden="true">↗</span></a></p>
+      <button type="button" class="vocabulary-example-toggle" data-example="irpef" aria-expanded="false" aria-controls="esempio-irpef">See it with an example</button><div class="vocabulary-example" id="esempio-irpef" data-example-panel="irpef" hidden></div>
+    </article><article class="vocabulary-entry" id="scaglione" aria-labelledby="scaglione-titolo">
+      <div class="vocabulary-term"><h3 id="scaglione-titolo">Tax bracket</h3><p class="vocabulary-official">In the sources: <span lang="it">scaglione</span></p></div>
+      <p class="vocabulary-definition">An income band set by law, with an IRPEF rate that applies only to the part of income inside the band. Since 2026: 23% up to €28,000, 33% from €28,000 to €50,000, 43% above €50,000.</p>
+      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/le-mie-tasse">My taxes</a></p>
+      <p class="vocabulary-source"><span>Source:</span> <a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noreferrer">Agenzia delle Entrate (the revenue agency), IRPEF rates and calculation <span aria-hidden="true">↗</span></a></p>
+      
+    </article><article class="vocabulary-entry" id="contributi-sociali" aria-labelledby="contributi-sociali-titolo">
+      <div class="vocabulary-term"><h3 id="contributi-sociali-titolo">Social contributions</h3><p class="vocabulary-official">In the sources: <span lang="it">contributi sociali</span></p></div>
+      <p class="vocabulary-definition">The money employees, employers and the self-employed pay for pensions and other protection, such as sickness and unemployment. It goes to social security bodies such as INPS, not to the State budget, but it counts in the tax burden.</p>
+      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/pensioni">Pensions</a> · <a href="/en/pressione-fiscale">Tax burden</a> · <a href="/en/viaggio-di-un-euro">The journey of a euro</a></p>
+      <p class="vocabulary-source"><span>Source:</span> <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Social_contributions" target="_blank" rel="noreferrer">Eurostat, glossary and methodological notes <span aria-hidden="true">↗</span></a></p>
+      
+    </article><article class="vocabulary-entry" id="pressione-fiscale" aria-labelledby="pressione-fiscale-titolo">
+      <div class="vocabulary-term"><h3 id="pressione-fiscale-titolo">Tax burden</h3><p class="vocabulary-official">In the sources: <span lang="it">pressione fiscale</span></p></div>
+      <p class="vocabulary-definition">Taxes and social contributions recorded in a year by public bodies, divided by GDP (the value of what the country produces in a year). It says how much tax weighs on the country as a whole, not how much a single person pays.</p>
+      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/pressione-fiscale">Tax burden</a></p>
+      <p class="vocabulary-source"><span>Source:</span> <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_taxag_esms.htm" target="_blank" rel="noreferrer">Eurostat, glossary and methodological notes <span aria-hidden="true">↗</span></a></p>
+      
+    </article><article class="vocabulary-entry" id="residuo-fiscale" aria-labelledby="residuo-fiscale-titolo">
+      <div class="vocabulary-term"><h3 id="residuo-fiscale-titolo">Fiscal residual</h3><p class="vocabulary-official">In the sources: <span lang="it">residuo fiscale</span></p></div>
+      <p class="vocabulary-definition">The public revenue attributed to an area minus public spending in the same area (interest on the debt excluded), divided by its residents. It is an average calculated by this site: it does not say how much each person pays or receives.</p>
+      <p class="vocabulary-where"><span>On this site:</span> <a href="/en/regioni">Regions</a></p>
+      <p class="vocabulary-source"><span>Source:</span> <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/" target="_blank" rel="noreferrer">Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri <span aria-hidden="true">↗</span></a></p>
       
     </article></div></section><section class="vocabulary-group" aria-labelledby="gruppo-famiglie"><h2 id="gruppo-famiglie">Households</h2><div class="vocabulary-entries"><article class="vocabulary-entry" id="media" aria-labelledby="media-titolo">
       <div class="vocabulary-term"><h3 id="media-titolo">Average</h3><p class="vocabulary-official">In the sources: <span lang="it">media</span></p></div>
@@ -321,8 +308,8 @@
         "/theme.js",
         "/types.js",
         "/vocabolario.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=372" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=394" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=394" }));
     </script>
     <!-- caricatore:fine -->
   </body>

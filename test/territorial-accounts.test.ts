@@ -28,9 +28,11 @@ import {
   DEFAULT_TERRITORY,
   TERRITORY_COUNT,
   componentLimit,
+  euroFigure,
   historySeries,
   latestYear,
   rankPerHead,
+  rankingEnds,
   regionsClasses,
   regionsTables,
   regionsTexts,
@@ -260,7 +262,7 @@ const en = translator(EN);
 // dello snapshot, Trento e Bolzano separati, con i codici CPT e il Piemonte di partenza.
 void test("/regioni apre con la domanda del menu e la risposta, e il menu ha i 21 territori dello snapshot", async () => {
   const accounts = await localSnapshot();
-  const question = "Quali territori versano più di quanto ricevono?";
+  const question = "In quali territori le entrate pubbliche superano le spese?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   assert.ok(nav.includes(`question: t\`${question}\``), "la domanda è quella di NAV_LINKS");
   for (const [page, title] of [
@@ -379,17 +381,25 @@ void test("ogni territorio aggiorna insieme frasi, barre, storia, tabelle e file
       const history = territoryHistory(accounts, region.code);
       const first = must(history[0], "primo anno");
       const last = must(history.at(-1), "ultimo anno");
+      const key = must(texts["regions-history-key"], "riga sopra la storia");
       assert.equal(
-        texts["regions-history-key"] !== "",
+        key.startsWith(t`Sotto lo zero: spese più alte delle entrate.`),
         history.some(item => item.residual < 0),
         `${region.code} ${locale}: la riga sotto lo zero`
       );
-      assert.equal(
-        must(texts["regions-history-value"], "storia").includes("\u2212"),
-        first.residual < 0 || last.residual < 0,
-        `${region.code} ${locale}: il segno meno nella risposta della storia`
+      // L'ultimo salto: di quanto si sono mosse spese ed entrate, con il segno, nell'ultimo anno.
+      const before = must(history.at(-2), "penultimo anno");
+      const figure = (value: number): string => euroFigure(t, locale, value);
+      assert.ok(
+        key.endsWith(
+          t`Dal ${before.year} al ${last.year}: spese ${figure(last.spending - before.spending)}, entrate ${figure(last.revenue - before.revenue)}.`
+        ),
+        `${region.code} ${locale}: l'ultimo anno a parole`
       );
-      assert.ok(digits(texts["regions-history-value"]).endsWith(String(Math.abs(last.residual))), `${region.code} ${locale}: l'ultimo anno della storia`);
+      // La risposta conta gli anni dalla stessa parte dell'ultimo, sul totale degli anni disegnati.
+      const same = history.filter(item => (last.residual < 0 ? item.residual < 0 : item.residual > 0)).length;
+      assert.equal(texts["regions-history-value"], t`${same} su ${history.length}`, `${region.code} ${locale}: gli anni dalla stessa parte`);
+      assert.ok(must(texts["regions-history-label"], "storia").includes(String(first.year)), `${region.code} ${locale}: il primo anno`);
       const tables = must(regionsTables(t, locale, accounts, region.code), `${region.code} tabelle`);
       assert.equal(tables.ranking.rows.length, 21);
       assert.equal(tables.history.rows.length, territoryHistory(accounts, region.code).length);
@@ -424,6 +434,35 @@ void test("ogni territorio aggiorna insieme frasi, barre, storia, tabelle e file
     );
   }
   assert.equal(territoryCsvName(accounts, "22"), "regioni-22.csv");
+  // La seconda domanda: i due capi della classifica, le loro entrate e le loro spese sulla scala comune. La
+  // risposta è la distanza più grande, e solo quella è in primario; non cambia con il territorio scelto.
+  const ends = rankingEnds(ranking);
+  assert.equal(ends.first.code, must(ranking[0], "primo").code);
+  assert.equal(ends.last.code, must(ranking.at(-1), "ultimo").code);
+  const endsText = must(regionsTexts(it, "it-IT", accounts), "frasi dei due capi");
+  const endsWidth = must(regionsWidths(accounts), "larghezze dei due capi");
+  const endsClass = must(regionsClasses(accounts), "classi dei due capi");
+  const figures = (value: string | undefined): number => Number((value ?? "").replace(/[^\d]/g, ""));
+  assert.equal(figures(endsText["regions-ends-value"]), Math.max(Math.abs(ends.revenueGap), Math.abs(ends.spendingGap)));
+  for (const [kind, first, last, answers] of [
+    ["revenue", ends.first.revenue, ends.last.revenue, ends.byRevenue],
+    ["spending", ends.first.spending, ends.last.spending, !ends.byRevenue]
+  ] as const) {
+    const name = `regions-ends-${kind}`;
+    assert.equal(figures(endsText[`${name}-first`]), first, `${kind}: il primo`);
+    assert.equal(figures(endsText[`${name}-last`]), last, `${kind}: l'ultimo`);
+    assert.equal(figures(endsText[`${name}-gap-value`]), Math.abs(first - last), `${kind}: la distanza`);
+    const reference = Number.parseFloat(must(endsWidth[`${name}-reference`], name));
+    assert.ok(Math.abs(reference - (last / limit) * 100) <= 0.1, `${kind}: la barra sulla scala comune`);
+    const names = must(endsClass[`${name}-pair`], name).split(" ");
+    assert.equal(names.includes("is-gap-answer"), answers, `${kind}: in primario solo la distanza che risponde`);
+    assert.equal(names.includes("is-below"), first < last, `${kind}: tratteggiata quando il primo sta sotto`);
+  }
+  assert.deepEqual(
+    Object.entries(must(regionsTexts(it, "it-IT", accounts, "20"), "frasi")).filter(([name]) => name.startsWith("regions-ends")),
+    Object.entries(endsText).filter(([name]) => name.startsWith("regions-ends")),
+    "i due capi non seguono il territorio scelto"
+  );
   // La classifica della prima domanda: una riga con il nome per territorio, dal residuo più alto, la barra
   // a destra dello zero dove le entrate superano le spese e a sinistra dove sono più basse; in primario
   // solo il territorio scelto, mai un colore per «chi vince».

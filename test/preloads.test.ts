@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { MAIN_PAGES, SIDE_FEATURES, type MainPageId, type SideFeatureId, type StartEntry, snapshotPaths, startPath } from "../src/site/page-start.ts";
 import { SNAPSHOTS } from "../src/site/snapshots.ts";
-import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
+import { emittedPath, readSiteModule, siteModules } from "../scripts/site-modules.ts";
 import { must } from "../src/site/errors.ts";
 import {
   LOADER_END,
@@ -16,6 +16,7 @@ import {
   sitePages,
   withPreloads
 } from "../scripts/build-preloads.ts";
+import { siteVersion, withVersion } from "../scripts/version-modules.ts";
 
 // I precarichi nella testata di ogni pagina sono scritti da scripts/build-preloads.ts a partire
 // da src/site/page-start.ts e dagli import dei moduli emessi: questi controlli dicono quando una
@@ -38,6 +39,20 @@ void test("ogni pagina ha i precarichi rigenerati da scripts/build-preloads.ts",
       `${page}: precarichi non allineati, esegui npm run build:site && node scripts/build-preloads.ts`
     );
   }
+});
+
+// Safari riusa dalla memoria un modulo con lo stesso indirizzo senza chiederlo al server: senza ?v= chi
+// torna dopo una pubblicazione avrebbe HTML nuovo e codice vecchio (scripts/version-modules.ts).
+void test("ogni import dei moduli emessi e ogni modulo precaricato porta il ?v= delle pagine", () => {
+  const version = siteVersion();
+  for (const module of siteModules()) {
+    const source = readText(`public/${emittedPath(module)}`);
+    for (const match of source.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*["'`](\.\.?\/[^"'`]+)["'`]/g))
+      assert.match(match[1] ?? "", new RegExp(`\\.js\\?v=${version}$`), `public/${emittedPath(module)}: import senza ?v=${version}, esegui npm run build:site`);
+  }
+  for (const page of sitePages()) assert.ok(readText(`public/${page}`).includes(`href: href + "?v=${version}"`), `${page}: moduli precaricati senza ?v=`);
+  const source = 'import { a } from "./a.js?v=1";\nexport * from "../b.js";\nawait import("./c.js");\nimport "./d.js";';
+  assert.equal(withVersion(source, "2"), 'import { a } from "./a.js?v=2";\nexport * from "../b.js?v=2";\nawait import("./c.js?v=2");\nimport "./d.js?v=2";');
 });
 
 void test("ogni pagina precarica tutti gli snapshot che chiede all'avvio e i moduli che importa", () => {
@@ -68,7 +83,8 @@ void test("snapshotPaths registra ogni snapshot che una pagina chiede all'avvio"
   assert.deepEqual(paths(must(pages.get("wealth"), "wealth")), ["/data/wealth.json", "/data/inflation.json"]);
   assert.deepEqual(paths(must(pages.get("static"), "static")), []);
   for (const [id, entry] of pages) {
-    if (id === "static" || id === "catalog" || id === "vocabulary") continue;
+    // /mappa-italia chiede la sua griglia dopo il primo disegno (later), non all'avvio.
+    if (id === "static" || id === "catalog" || id === "vocabulary" || id === "map") continue;
     assert.ok(entry.data.length > 0, `${id}: nessuno snapshot registrato`);
   }
   assert.deepEqual(

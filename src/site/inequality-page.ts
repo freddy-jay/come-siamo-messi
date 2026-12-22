@@ -1,8 +1,8 @@
 // /disuguaglianza sul modello A2, nella direzione di «Il dato parla da sé». Quasi tutto è già
 // nell'HTML: frasi, cifre, quadrati e fasce li scrive scripts/build-leads.ts da
 // src/site/inequality-model.ts, e i dettagli si aprono da soli (<details>). Qui resta quello che ha
-// bisogno del browser: la linea della seconda domanda (il rapporto S80/S20, Italia e UE, da zero), i due
-// grafici nei dettagli della quarta (il rischio di povertà e la soglia in euro), le sei tabelle dei
+// bisogno del browser: la linea della terza domanda (il rapporto S80/S20, Italia e UE, da zero), i due
+// grafici nei dettagli della quinta (il rischio di povertà e la soglia in euro), le sei tabelle dei
 // dettagli, la riscrittura delle frasi dallo snapshot arrivato e l'entrata dei disegni allo scorrimento
 // (src/site/reveal.ts). I valori sono di Eurostat (EU-SILC); posizioni e medie stimate sono calcoli del
 // portale, e la pagina lo dice nei dettagli.
@@ -18,6 +18,7 @@ import {
   chartName,
   chartTooltip,
   endNames,
+  firstValueLabel,
   seriesScale,
   valueAxis,
   type ValueAxisFormat,
@@ -118,7 +119,17 @@ function segments(line: InequalityLine): readonly (readonly (number | null)[])[]
   });
 }
 
-function lineSeries(theme: Theme, spec: PanelLine, named: boolean): readonly EChartsSeries[] {
+// La linea che comincia dopo le altre dice da quando, sotto il suo primo punto («UE dal 2009»): senza, sette
+// lettori alla cieca su sette notavano la partenza tardiva senza capirla.
+function startLabel(theme: Theme, { line, name }: PanelLine, years: readonly number[]): Pick<EChartsSeries, "markPoint"> {
+  const index = line.values.findIndex(value => value !== null);
+  const value = line.values[index];
+  const year = years[index];
+  if (index <= 0 || value == null || year === undefined) return {};
+  return { markPoint: { data: [{ coord: [index, value] as const, symbol: "circle", symbolSize: 0, label: firstValueLabel(theme, t`${name} dal ${year}`) }] } };
+}
+
+function lineSeries(theme: Theme, spec: PanelLine, years: readonly number[], named: boolean): readonly EChartsSeries[] {
   const parts = segments(spec.line);
   const color = spec.focus ? theme.primary : theme.aggregateGrey;
   return parts.map((data, index): EChartsSeries => ({
@@ -132,6 +143,7 @@ function lineSeries(theme: Theme, spec: PanelLine, named: boolean): readonly ECh
     data: [...data],
     lineStyle: spec.focus ? chartLine(theme, color, "focus") : chartLine(theme, color, "peer", "dashed"),
     itemStyle: { color },
+    ...(index === 0 ? startLabel(theme, spec, years) : {}),
     ...(named && index === parts.length - 1
       ? {
           endLabel: { show: true, distance: 6, formatter: spec.name, ...chartName(theme, spec.focus, spec.focus ? theme.ink : theme.muted) },
@@ -202,7 +214,7 @@ function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void
         }
       },
       yAxis: valueAxis(theme, scale, { unit: spec.axis.unit, tick: spec.axis.tick }),
-      series: [...spec.lines].reverse().flatMap(item => lineSeries(theme, item, !inKey))
+      series: [...spec.lines].reverse().flatMap(item => lineSeries(theme, item, years, !inKey))
     },
     { notMerge: true }
   );
@@ -281,16 +293,16 @@ export function createInequalityController(data: InequalitySnapshot): Playground
   };
 }
 
-// I link della pagina di prima portano ancora alla domanda giusta: la scheda dell'indice di Gini e la
-// classifica (?scene=gini, ?scene=europe, #inequality-gini, #inequality-europe) alla prima domanda, quella
-// della povertà (?scene=poverty, #inequality-poverty) alla quarta; ?anno= non serve più. L'indirizzo si
+// I link della pagina di prima portano ancora alla domanda giusta: la scheda dell'indice di Gini
+// (?scene=gini, #inequality-gini) alla prima domanda, la classifica (?scene=europe, #inequality-europe)
+// alla seconda, quella della povertà (?scene=poverty, #inequality-poverty) alla quinta; ?anno= non serve più. L'indirizzo si
 // riscrive con l'ancora nuova.
 const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
   "inequality-gini": "distanza",
-  "inequality-europe": "distanza",
+  "inequality-europe": "paesi",
   "inequality-poverty": "poverta",
   gini: "distanza",
-  europe: "distanza",
+  europe: "paesi",
   poverty: "poverta"
 };
 

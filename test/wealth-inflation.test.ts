@@ -29,5 +29,9 @@ void test("wealth purchasing power uses the official index ratio and never exten
   assert.equal(realHistory(wealth, future)?.baseYear, 2025, "a partial wealth year cannot be deflated with an annual average");
   const texts = wealthRealTexts(translator({}), "it-IT", wealth, prices);
   assert.match(texts["wealth-real-note"] ?? "", /euro del 2025/);
+  assert.match(texts["wealth-history-unit"] ?? "", /^Euro del 2025: gli aumenti dei prezzi sono già tolti/);
+  assert.equal(wealthRealTexts(translator({}), "it-IT", wealth, null)["wealth-history-unit"], "In euro di ogni anno, senza togliere l’inflazione.");
+  assert.match(texts["wealth-history-method"] ?? "", /portati ai prezzi/);
+  assert.match(wealthRealTexts(translator({}), "it-IT", wealth, null)["wealth-history-method"] ?? "", /come pubblicati/);
   assert.match(texts["wealth-real-method"] ?? "", /Calcolo del portale/);
 });

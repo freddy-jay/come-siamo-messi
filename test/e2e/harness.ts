@@ -92,7 +92,27 @@ function messageOf(error: unknown): string {
 // ─── Il registro delle pagine ────────────────────────────────────────────────────────────────
 
 export type PageCode =
-  "HOME" | "PES" | "DEB" | "PEN" | "LAV" | "REG" | "EUR" | "CRE" | "PRF" | "TAS" | "RED" | "RIC" | "RIS" | "CAT" | "VOC" | "VIA" | "DIS" | "GRA";
+  | "HOME"
+  | "PES"
+  | "DEB"
+  | "PEN"
+  | "LAV"
+  | "REG"
+  | "EUR"
+  | "CRE"
+  | "PRF"
+  | "TAS"
+  | "RED"
+  | "RIC"
+  | "RIS"
+  | "COM"
+  | "CAT"
+  | "VOC"
+  | "VIA"
+  | "DIS"
+  | "MAP"
+  | "MON"
+  | "GRA";
 export type CheckPrefix = "SITO" | PageCode;
 // Il codice di un controllo, come in docs/comportamento-atteso.md: «SITO-07», «PEN-12».
 export type CheckId = `${CheckPrefix}-${number}`;
@@ -124,10 +144,13 @@ export const SITE_PAGES = [
   { path: "/redditi", code: "RED", inMenu: true, answer: "#redditi-intro-answer", ready: '[data-income-table="bands"] table' },
   { path: "/ricchezza", code: "RIC", inMenu: true, answer: "#ricchezza-intro-answer", ready: '[data-wealth-table="median"] table' },
   { path: "/risparmi", code: "RIS", inMenu: true, answer: "#risparmi-intro-answer", ready: "#savings-history-chart svg" },
+  { path: "/comuni", code: "COM", inMenu: true, answer: "#comuni-intro-answer", ready: '[data-comuni-table="all"] table' },
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".home-lead", ready: "#fonti .sources-case tbody tr" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "#viaggio-intro-answer", ready: '[data-journey-table="steps"] table' },
-  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#disuguaglianza-intro-answer", ready: '[data-inequality-table="ratio"] table' }
+  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#disuguaglianza-intro-answer", ready: '[data-inequality-table="ratio"] table' },
+  { path: "/mappa-italia", code: "MAP", inMenu: true, answer: "#mappa-answer", ready: '[data-relief="ready"]' },
+  { path: "/italiani-nel-mondo", code: "MON", inMenu: true, answer: "#mondo-answer", ready: '[data-world-map][data-relief="ready"]' }
 ] as const satisfies readonly SitePage[];
 
 export type SitePath = (typeof SITE_PAGES)[number]["path"];
@@ -687,14 +710,14 @@ export async function coinPilesShape(stacks: Locator): Promise<readonly CoinPile
 }
 
 // Una pila è alta quante monete ha (le parti su 100 del totale), entro un terzo di moneta; solo la prima è
-// in primario; le pile che stanno sulla stessa riga hanno la stessa base, così si confrontano.
-export function assertCoinPiles(shape: readonly CoinPileShape[], coins: readonly number[], what: string): void {
+// in primario, o nessuna (answer: null) dove la risposta è la somma di più pile; le pile che stanno sulla stessa riga hanno la stessa base, così si confrontano.
+export function assertCoinPiles(shape: readonly CoinPileShape[], coins: readonly number[], what: string, answer: 0 | null = 0): void {
   if (shape.length !== coins.length) throw new E2EError(`${what}: ${String(shape.length)} pile, attese ${String(coins.length)}`);
   coins.forEach((expected, index) => {
     const pile = shape[index];
     if (pile === undefined || Math.abs(pile.coins - expected) > 0.34)
       throw new E2EError(`${what}: la pila ${String(index + 1)} ha ${String(pile?.coins)} monete, attese ${expected.toFixed(2)}`);
-    if (pile.answer !== (index === 0)) throw new E2EError(`${what}: solo la prima pila è in primario (pila ${String(index + 1)})`);
+    if (pile.answer !== (index === answer)) throw new E2EError(`${what}: in primario la pila sbagliata (pila ${String(index + 1)})`);
     const row = shape.filter(other => other.bottom > pile.top && other.top < pile.bottom + 1);
     if (row.some(other => Math.abs(other.bottom - pile.bottom) > 0.6))
       throw new E2EError(`${what}: le pile della stessa riga non hanno la stessa base (pila ${String(index + 1)})`);
@@ -1101,7 +1124,8 @@ function measureDeadSpace(args: CardMeasureArgs): DeadSpaceCard[] {
     );
     return hasBackground || style.backgroundImage !== "none" || hasBorder;
   };
-  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object";
+  // Una colonna piena (.column-bar) porta dentro la sua cifra: è disegno anche se ha un figlio.
+  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object, .column-bar";
   const results: DeadSpaceCard[] = [];
   for (const card of document.querySelectorAll(args.cardSelector)) {
     if (!visible(card)) continue;

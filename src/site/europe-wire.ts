@@ -23,7 +23,8 @@ const METRIC_KEYS: Readonly<Record<EuropeMetric, true>> = {
   GF07: true,
   GF08: true,
   GF09: true,
-  GF10: true
+  GF10: true,
+  GF0107: true
 };
 const UNIT_KEYS: Readonly<Record<EuropeUnit, true>> = { PC_GDP: true, PC_TOT: true, MIO_EUR: true, NR: true };
 const isMetric = (key: string): key is EuropeMetric => Object.hasOwn(METRIC_KEYS, key);

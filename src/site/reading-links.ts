@@ -32,8 +32,13 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
     },
     risparmi: {
       source: t`Stime della Banca d’Italia`,
-      step: { href: "#senza-casa", label: t`Quanto resta senza casa e mutuo?` },
+      step: { href: "#senza-casa", label: t`Chi ha la ricchezza, senza la casa?` },
       related: { href: "/ricchezza#soglie", label: t`Dove si colloca il tuo patrimonio?` }
+    },
+    comuni: {
+      source: t`SIOPE e ISTAT`,
+      step: { href: "#confronto", label: t`Cerca il tuo comune`, tool: true },
+      related: { href: "/regioni", label: t`In quali territori le entrate pubbliche superano le spese?` }
     },
     lavoro: {
       source: t`Dati Eurostat`,
@@ -44,6 +49,21 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       source: t`Dati MEF`,
       step: { href: "#fascia", label: t`Confronta l’IRPEF per reddito`, tool: true },
       related: { href: "/viaggio-di-un-euro", label: t`Quanto resta di 100\u00a0€ di costo del lavoro?` }
+    },
+    "italia-in-numeri": {
+      source: t`Dati Eurostat`,
+      step: { href: "#crescita", label: t`E la crescita, quando siamo rimasti indietro?` },
+      related: { href: "/crescita", label: t`Cresciamo quanto gli altri?` }
+    },
+    "mappa-italia": {
+      source: t`Censimento 2021, ISTAT ed Eurostat; redditi 2024, MEF`,
+      step: { href: "#citta", label: t`Qual è il chilometro quadrato più affollato?` },
+      related: { href: "/italiani-nel-mondo", label: t`Quanti italiani vivono all’estero?` }
+    },
+    "italiani-nel-mondo": {
+      source: t`ISTAT, dati 2025`,
+      step: { href: "#nati", label: t`E sono tutti nati in Italia?` },
+      related: { href: "/mappa-italia", label: t`E dove vivono gli italiani in Italia?` }
     },
     regioni: {
       source: t`Conti Pubblici Territoriali ed Eurostat`,
@@ -87,7 +107,7 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
     },
     "risparmio-e-debito": {
       source: t`Dati Eurostat`,
-      step: { href: "#chi-presta", label: t`Chi ha chiuso l’anno in avanzo in Italia?` },
+      step: { href: "#chi-presta", label: t`Chi presta e chi prende in prestito in Italia?` },
       related: { href: "/debito-pubblico#chi-lo-detiene", label: t`Chi detiene il debito italiano?` }
     },
     "viaggio-di-un-euro": {

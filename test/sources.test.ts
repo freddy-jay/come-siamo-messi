@@ -28,9 +28,9 @@ void test("la mappa copre ogni pagina di dati e gli snapshot che carica", () => 
     assert.ok(entry, page.page);
     assert.ok(page.uses.length > 0, page.href);
     const browserFiles = page.uses.filter(use => !use.buildOnly).map(use => `/data/${use.file}`);
-    assert.deepEqual(new Set(browserFiles), new Set(entry.data.map(path => startPath(path, "it"))), page.href);
+    assert.deepEqual(new Set(browserFiles), new Set([...entry.data, ...entry.later].map(path => startPath(path, "it"))), page.href);
   }
-  assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 7 });
+  assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 8 });
 });
 
 void test("ogni pagina di dati fuori dalla home dichiara nel Dataset tutti e soli i file del catalogo", () => {
@@ -81,6 +81,24 @@ void test("i collegamenti portano ai file ufficiali specifici, non a un catalogo
     assert.ok(law);
     assert.ok(markup.includes(`href="${escapeHtml(law.url)}" target="_blank" rel="noreferrer">${escapeHtml(law.reference)}`), law.reference);
   }
+});
+
+void test("ogni riga dice l'anno più recente dei suoi dati, letto dallo snapshot", () => {
+  const rows = sourceRows(t, data);
+  for (const row of rows) {
+    const undated = row.family === "governments" || row.family === "laws" || row.file === "world-shapes.json" || /^(?:Confini|Il punto)/.test(row.about);
+    assert.equal(row.latest.length === 0, undated, `${row.href}: ${row.about}`);
+  }
+  const latest = (href: string, file: string): readonly number[] => [
+    ...new Set(rows.filter(row => row.href === href && row.file === file).flatMap(row => row.latest))
+  ];
+  assert.deepEqual(latest("/redditi", "income.json"), [data["income.json"].taxYear]);
+  assert.deepEqual(latest("/regioni", "territorial-accounts.json"), [data["territorial-accounts.json"].years.at(-1)]);
+  // I beneficiari di pensione si fermano prima degli occupati: l'anno in coda senza valore non conta.
+  const italians = data["pensions.json"].countries.filter(row => row.geo === "IT" && row.beneficiaries !== null).map(row => row.year);
+  const beneficiaries = rows.find(row => row.codes.includes("spr_pns_ben"));
+  assert.ok(beneficiaries);
+  assert.ok(beneficiaries.latest.includes(Math.max(...italians)));
 });
 
 void test("nessun dataset sparisce in silenzio dalla mappa", () => {

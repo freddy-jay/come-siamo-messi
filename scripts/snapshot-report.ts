@@ -24,13 +24,25 @@ import {
   isHouseholdsSnapshot,
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
+  isComuniSnapshot,
+  isComuniListSnapshot,
+  isComuniItemsSnapshot,
+  isIncomeMapSnapshot,
+  isInactivitySnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
+  isItaliansAbroadSnapshot,
+  isWorldShapes,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPublicSpendingSnapshot,
+  isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
+  isTaxItemsSnapshot,
+  isGrowthRatesSnapshot,
+  isWagesSnapshot,
   isWealthSnapshot,
   type EuropeMetric,
   type EuropeSnapshot
@@ -41,7 +53,7 @@ import { isRecord } from "./guards.ts";
 const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const DATA_DIR = `${REPO_ROOT}public/data/`;
 
-// I diciassette snapshot che `npm run sync` riscrive, nell'ordine della catena.
+// Gli snapshot che `npm run sync` riscrive, nell'ordine della catena.
 export const SNAPSHOT_FILES = [
   "catalog.json",
   "catalog-families.json",
@@ -59,10 +71,41 @@ export const SNAPSHOT_FILES = [
   "irpef.json",
   "come-va.json",
   "euro-journey.json",
+  "population-grid.json",
+  "income-map.json",
+  "italians-abroad.json",
+  "world-shapes.json",
   "territorial-accounts.json",
   "state-spending-regions.json",
   "inequality.json",
-  "savings-debt.json"
+  "savings-debt.json",
+  "comuni.json",
+  "comuni-elenco.json",
+  "comuni-voci-01.json",
+  "comuni-voci-02.json",
+  "comuni-voci-03.json",
+  "comuni-voci-04.json",
+  "comuni-voci-05.json",
+  "comuni-voci-06.json",
+  "comuni-voci-07.json",
+  "comuni-voci-08.json",
+  "comuni-voci-09.json",
+  "comuni-voci-10.json",
+  "comuni-voci-11.json",
+  "comuni-voci-12.json",
+  "comuni-voci-13.json",
+  "comuni-voci-14.json",
+  "comuni-voci-15.json",
+  "comuni-voci-16.json",
+  "comuni-voci-17.json",
+  "comuni-voci-18.json",
+  "comuni-voci-19.json",
+  "comuni-voci-20.json",
+  "wages.json",
+  "public-spending.json",
+  "tax-items.json",
+  "growth-rates.json",
+  "inactivity.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -222,6 +265,22 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         period: `redditi ${value.coverage.startYear}-${value.coverage.latestYear}, benzina fino alla settimana del ${value.fuel.latest.date}`
       };
     }
+    case "population-grid.json": {
+      if (!isPopulationGridSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `censimento ${String(value.year)}` };
+    }
+    case "income-map.json": {
+      if (!isIncomeMapSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `anno d'imposta ${String(value.taxYear)}, ${String(value.comuni.length)} comuni` };
+    }
+    case "italians-abroad.json": {
+      if (!isItaliansAbroadSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `residenti all'estero a fine ${String(value.year)}, dato provvisorio` };
+    }
+    case "world-shapes.json": {
+      if (!isWorldShapes(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `confini 2024, ${String(value.ids.length)} paesi e territori` };
+    }
     case "territorial-accounts.json": {
       if (!isTerritorialAccountsSnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `${value.years[0] ?? "n.d."}-${value.years.at(-1) ?? "n.d."}` };
@@ -238,6 +297,41 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         period: `indagini EU-SILC ${value.coverage.startYear}-${value.coverage.latestYear}`
       };
     }
+    case "comuni.json": {
+      if (!isComuniSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `pagamenti dei comuni ${value.year}, serie dal ${value.series[0]?.year ?? "n.d."}`
+      };
+    }
+    case "comuni-elenco.json": {
+      if (!isComuniListSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.retrievedAt, period: `${value.rows.length} comuni, pagamenti ${value.year}` };
+    }
+    case "comuni-voci-01.json":
+    case "comuni-voci-02.json":
+    case "comuni-voci-03.json":
+    case "comuni-voci-04.json":
+    case "comuni-voci-05.json":
+    case "comuni-voci-06.json":
+    case "comuni-voci-07.json":
+    case "comuni-voci-08.json":
+    case "comuni-voci-09.json":
+    case "comuni-voci-10.json":
+    case "comuni-voci-11.json":
+    case "comuni-voci-12.json":
+    case "comuni-voci-13.json":
+    case "comuni-voci-14.json":
+    case "comuni-voci-15.json":
+    case "comuni-voci-16.json":
+    case "comuni-voci-17.json":
+    case "comuni-voci-18.json":
+    case "comuni-voci-19.json":
+    case "comuni-voci-20.json": {
+      if (!isComuniItemsSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.retrievedAt, period: `voci dei comuni ${value.year}, regione ${value.region}` };
+    }
     case "savings-debt.json": {
       if (!isSavingsDebtSnapshot(value)) throw shapeError(file);
       return {
@@ -245,6 +339,30 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         acquiredAt: value.source.retrievedAt,
         period: `saldi dei settori fino al ${value.balances.italy.at(-1)?.year ?? "n.d."}, paesi UE ${value.countries.year}, attività delle famiglie ${value.households.year}`
       };
+    }
+    case "wages.json": {
+      if (!isWagesSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `stipendi e prezzi fino al ${String(value.wages.italy.at(-1)?.year ?? "n.d.")}` };
+    }
+    case "public-spending.json": {
+      if (!isPublicSpendingSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `spesa per funzione fino al ${String(value.series.health.italy.at(-1)?.year ?? "n.d.")}` };
+    }
+    case "tax-items.json": {
+      if (!isTaxItemsSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `tasse e contributi per voce fino al ${String(value.items.total.italy.at(-1)?.year ?? "n.d.")}`
+      };
+    }
+    case "growth-rates.json": {
+      if (!isGrowthRatesSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `PIL per abitante e per ora lavorata fino al ${String(value.years.at(-1) ?? "n.d.")}` };
+    }
+    case "inactivity.json": {
+      if (!isInactivitySnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `motivi degli inattivi fino al ${value.quarters.at(-1)?.quarter ?? "n.d."}` };
     }
     default:
       return assertNever(file, "snapshot");

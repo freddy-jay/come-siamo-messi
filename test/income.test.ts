@@ -7,6 +7,7 @@ import {
   ageShares,
   classMean,
   distributionFigures,
+  drawnAgeShares,
   groupMean,
   incomeClasses,
   incomeFigures,
@@ -25,6 +26,7 @@ import { AMOUNT_COLUMN, parseIncomeCsv, parseAgeTotals, validateIncomeSnapshot, 
 import { isIncomeSnapshot, type IncomeSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { numberFormat } from "../src/site/text.ts";
 
 const bands = [
   { lower: null, upper: -1000 },
@@ -331,13 +333,24 @@ void test("le frasi, le altezze, le larghezze e le classi della pagina vengono d
   }
 
   // Le età: su 100 contribuenti di ogni età, quanti hanno dichiarato più della soglia della prima fascia.
-  const shares = must(ageShares(data), "quote per età");
-  assert.equal(shares.length, data.groups.length);
+  // Il disegno parte dai 15 anni; quanti sono i contribuenti più piccoli lo dicono i dettagli.
+  assert.equal(must(ageShares(data), "quote per età").length, data.groups.length);
+  const shares = must(drawnAgeShares(data), "quote per età disegnate");
+  const drawn = data.groups.filter(group => group.key !== "0 - 14");
+  assert.deepEqual(
+    shares.map(row => row.key),
+    drawn.map(group => group.key)
+  );
+  const children = must(
+    data.groups.find(group => group.key === "0 - 14"),
+    "0-14 anni"
+  );
+  assert.ok(must(texts["inc-age-children"], "nota sui bambini").includes(numberFormat("it-IT").format(children.total)));
   const above = must(rangeClasses(data.bands), "fasce").slice(1).flat();
   const widths = must(incomeWidths(data), "larghezze");
   const below = must(rangeClasses(data.bands), "fasce")[0] ?? [];
   shares.forEach((row, index) => {
-    const group = must(data.groups[index], "età");
+    const group = must(drawn[index], "età");
     const [low, high] = countBounds(group, above);
     assert.deepEqual(row.share, [(low / group.total) * 100, (high / group.total) * 100]);
     const [lowBelow, highBelow] = countBounds(group, below);
@@ -351,20 +364,23 @@ void test("le frasi, le altezze, le larghezze e le classi della pagina vengono d
     assert.match(must(texts[`inc-age-${String(index + 1)}-value`], "cifra"), /^\d+(–\d+)? su 100$/);
   });
   for (const value of Object.values(widths)) assert.match(value, /^\d+(\.\d+)?%$/);
-  // Una sola età ha il colore della risposta: quella con più contribuenti oltre la soglia, cioè con meno
-  // contribuenti fino alla soglia, e la cifra grande è quanti stanno fino alla soglia (il segno del ribaltamento).
-  const best = shares.reduce((top, row) => (row.known > top.known ? row : top));
+  // Una sola età ha il colore della risposta: quella con più contribuenti fino alla soglia, ed è la cifra grande.
+  const best = shares.reduce((top, row) => (row.belowKnown > top.belowKnown ? row : top));
   const classes = must(incomeClasses(data), "classi");
   shares.forEach((row, index) => {
     assert.equal(classes[`inc-age-${String(index + 1)}-block`], row === best ? "split-bar is-answer" : "split-bar");
   });
-  assert.equal(texts["inc-age-value"], must(texts[`inc-age-${String(shares.indexOf(best) + 1)}-value`], "cifra").replace(" su 100", ""));
-  assert.match(must(texts["inc-age-label"], "etichetta"), /hanno dichiarato fino a 20\.000\u00a0€$/);
-  assert.match(must(texts["inc-age-note"], "nota"), best.below[1] < 50 ? /^Meno della metà: / : /^È l’età /);
+  assert.equal(texts["inc-age-value"], must(texts[`inc-age-${String(shares.indexOf(best) + 1)}-value`], "cifra"));
+  assert.equal(texts["inc-age-label"], `${must(texts[`inc-age-${String(shares.indexOf(best) + 1)}-name`], "età")}, nel ${String(data.taxYear)}`);
+  assert.equal(texts["inc-age-note"], "contribuenti hanno dichiarato fino a 20.000\u00a0€, più che nelle età successive.");
+  assert.ok(
+    shares.every(row => row === best || row.below[1] < best.below[0]),
+    "la quota più alta lo è anche con le celle nascoste"
+  );
   if (data.taxYear === 2024) {
     assert.deepEqual(
       shares.map((_, index) => texts[`inc-age-${String(index + 1)}-value`]),
-      ["99 su 100", "87 su 100", "51 su 100", "40 su 100", "45 su 100"]
+      ["87 su 100", "51 su 100", "40 su 100", "45 su 100"]
     );
   }
   // Senza le classi (una soglia che ne taglia una) la pagina non scrive le quote per età.

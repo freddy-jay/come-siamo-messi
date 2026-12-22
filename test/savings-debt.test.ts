@@ -9,13 +9,14 @@ import {
   ASSET_KEYS,
   countryPoints,
   defaultPeer,
-  foreignGaps,
   foreignSide,
-  foreignTiles,
   foreignYears,
   groupMeans,
+  householdsHolding,
   lentAbroad,
+  meanSaving,
   pairTexts,
+  savingsDebtHeights,
   savingsDebtTexts,
   savingsDebtWidths
 } from "../src/site/savings-debt-model.ts";
@@ -68,7 +69,7 @@ void test("il lato di un anno si legge dal segno del valore pieno, mai da una ci
   assert.deepEqual(years, { borrowed: [2000], lent: [2001], balanced: [2002], missing: [2003] });
 });
 
-void test("dal 1995 l'Italia ha preso in prestito dall'estero in 13 anni su 31, il 2000 compreso", async () => {
+void test("dal 1995 l'Italia ha prestato all'estero in 18 anni su 31 e preso in prestito in 13, il 2000 compreso", async () => {
   const { sectors } = await data();
   const rows = sectors.balances.italy;
   const row2000 = must(
@@ -82,26 +83,21 @@ void test("dal 1995 l'Italia ha preso in prestito dall'estero in 13 anni su 31, 
   assert.equal(years.lent.length, 18);
   assert.deepEqual(years.balanced, []);
   assert.deepEqual(years.missing, []);
-  const tiles = foreignTiles(rows);
-  assert.equal(tiles.filter(tile => tile.gap === 1).length, 13);
-  assert.equal(tiles.filter(tile => tile.gap === -1).length, 18);
-  const gaps = foreignGaps(rows);
-  const gap2000 = must(
-    gaps.find(gap => gap.year === "2000"),
-    "2000"
-  ).gap;
-  assert.ok(gap2000 !== null && gap2000 > 0);
   const snapshots = await data();
   const it = must(savingsDebtTexts(translator({}), "it-IT", snapshots), "scritte");
   const en = must(savingsDebtTexts(translator(EN), "en-GB", snapshots), "texts");
-  assert.equal(it["sd-history-value"], "13 su 31");
-  assert.equal(it["sd-history-note"], "Nel 2000, dal 2002 al 2012 e nel 2022.");
-  assert.equal(it["sd-history-up"], "Italia prende in prestito: 13 anni");
-  assert.equal(it["sd-history-down"], "Italia presta: 18 anni");
-  assert.match(must(en["sd-history-value"], "value"), /^13 (of|out of) 31$/);
-  assert.equal(en["sd-history-note"], "In 2000, from 2002 to 2012 and in 2022.");
-  assert.equal(en["sd-history-up"], "Italy borrows: 13 years");
-  assert.equal(en["sd-history-down"], "Italy lends: 18 years");
+  assert.equal(
+    it["sd-history-years"],
+    "Dal 1995 al 2025 l’Italia ha prestato all’estero in 18 anni su 31: dal 1995 al 1999, nel 2001, dal 2013 al 2021 e dal 2023 al 2025."
+  );
+  assert.equal(
+    en["sd-history-years"],
+    "From 1995 to 2025, Italy lent abroad in 18 years out of 31: from 1995 to 1999, in 2001, from 2013 to 2021 and from 2023 to 2025."
+  );
+  assert.equal(
+    it["sd-area-amounts"],
+    "Con l’estero, ogni 100\u00a0€ di PIL, nel 2025 l’Italia ha prestato 0,83\u00a0€; l’area dell’euro, nel 2025, ha prestato 1,90\u00a0€."
+  );
 });
 
 void test("debito e risparmio dei paesi: Francia, Irlanda, il paese di partenza e le medie dei gruppi", async () => {
@@ -131,6 +127,10 @@ void test("debito e risparmio dei paesi: Francia, Irlanda, il paese di partenza 
   const ie = must(pairTexts(translator(EN), "en-GB", snapshots, "IE"), "Ireland");
   assert.equal(ie["sd-pair-peer-name"], "Ireland");
   assert.match(must(ie["sd-pair-peer-value"], "value"), /27\.7/);
+  // La media semplice dei 26 paesi non cambia con il paese scelto.
+  assert.equal(Math.round(meanSaving(points) * 10) / 10, 21);
+  assert.equal(fr["sd-pair-mean-value"], "21,0\u00a0€");
+  assert.equal(ie["sd-pair-mean-value"], "€21.0");
   assert.equal(pairTexts(translator({}), "it-IT", snapshots, "IT"), null);
   assert.equal(pairTexts(translator({}), "it-IT", snapshots, "XX"), null);
 });
@@ -164,10 +164,15 @@ void test("la pagina si scrive in italiano e in inglese, con ogni cifra e larghe
     en["sd-lead"],
     "In 2025, the 26 EU countries with available data showed no clear pattern. Households and firms saved €5.8 per €100 of GDP in Greece and €21.2 in Italy."
   );
+  // Domanda 2: il saldo B9 detto come prestito; il segno dell'estero è spiegato nella sua riga.
+  assert.equal(it["sd-italy-question"], "In Italia, chi ha prestato e chi ha preso in prestito nel 2025?");
+  assert.equal(it["sd-italy-value"], "88,6\u00a0mld\u00a0€");
+  assert.equal(it["sd-italy-restOfWorld-name"], "Estero: l’Italia gli ha prestato");
+  assert.equal(it["sd-italy-saved"], "Famiglie e imprese insieme hanno risparmiato, al lordo, 480,2\u00a0miliardi di euro.");
   // Chi possiede il debito: ogni cifra arrotondata da sola, la più grande per prima.
   assert.deepEqual(
-    [1, 2, 3, 4].map(n => it[`sd-pile-${String(n)}-value`]),
-    ["34,3\u00a0€", "32,6\u00a0€", "18,5\u00a0€", "14,5\u00a0€"]
+    [1, 2, 3, 4, 5].map(n => it[`sd-pile-${String(n)}-value`]),
+    ["34,3\u00a0€", "32,6\u00a0€", "18,5\u00a0€", "11,8\u00a0€", "2,7\u00a0€"]
   );
   assert.match(must(it["sd-holders-rounding"], "arrotondamento"), /52,9/);
   // Le cinque voci delle attività, Altro compreso.
@@ -176,4 +181,25 @@ void test("la pagina si scrive in italiano e in inglese, con ogni cifra e larghe
   for (const [key, value] of Object.entries(en)) assert.doesNotMatch(value, /NaN|undefined|Infinity/, key);
   const widths = must(savingsDebtWidths(snapshots), "larghezze");
   for (const [key, value] of Object.entries(widths)) assert.match(value, /^\d+(\.\d+)?%$/, key);
+});
+
+void test("il debito pubblico delle famiglie: sei anni, da 178,8 a 365,3 miliardi, colonne da zero", async () => {
+  const snapshots = await data();
+  const held = must(householdsHolding(snapshots.debt), "anni");
+  assert.deepEqual(
+    held.map(item => item.year),
+    [2020, 2021, 2022, 2023, 2024, 2025]
+  );
+  const it = must(savingsDebtTexts(translator({}), "it-IT", snapshots), "scritte");
+  assert.equal(it["sd-held-value"], "365,3\u00a0mld\u00a0€");
+  assert.equal(it["sd-held-note"], "Sono 11,8\u00a0€ ogni 100\u00a0€ di debito pubblico. A fine 2020 erano 6,9\u00a0€.");
+  assert.equal(it["sd-held-1-value"], "178,8");
+  // La stessa cifra della pila delle famiglie nella domanda dopo.
+  assert.equal(it["sd-pile-4-name"], "Famiglie italiane");
+  assert.equal(it["sd-pile-4-value"], "11,8\u00a0€");
+  const heights = must(savingsDebtHeights(snapshots), "altezze");
+  assert.equal(heights["sd-held-6"], "100%");
+  assert.equal(heights["sd-held-1"], "49%");
+  const { compositionTotals, ...rest } = snapshots.debt;
+  assert.equal(householdsHolding({ ...rest, compositionTotals: compositionTotals.slice(1) }), null);
 });

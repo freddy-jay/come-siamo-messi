@@ -3,7 +3,7 @@
     "label": "Eurostat · spesa, entrate e beneficiari della protezione sociale; occupati; Italia, UE-27, Francia, Germania e Spagna",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia (tramite ISTAT) e gli altri paesi trasmettono nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) e dell'indagine sulle forze di lavoro (occupati). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-12-21T06:53:01.065Z",
+    "retrievedAt": "2026-12-22T22:10:50.132Z",
     "datasets": [
       {
         "id": "expenditureTotal",
@@ -102,6 +102,12 @@
         "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lfsi_emp_a/A.EMP_LFS.T.Y15-64.THS_PER.IT?format=SDMX-CSV"
       },
       {
+        "id": "expenditureFR",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, totale (FR)",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.TOTAL.TOTAL.MIO_NAC.FR?format=SDMX-CSV"
+      },
+      {
         "id": "beneficiariesFR",
         "code": "spr_pns_ben",
         "label": "Beneficiari di pensione, totale: persone con almeno una pensione, contate una volta (FR)",
@@ -114,6 +120,12 @@
         "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lfsi_emp_a/A.EMP_LFS.T.Y15-64.THS_PER.FR?format=SDMX-CSV"
       },
       {
+        "id": "expenditureDE",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, totale (DE)",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.TOTAL.TOTAL.MIO_NAC.DE?format=SDMX-CSV"
+      },
+      {
         "id": "beneficiariesDE",
         "code": "spr_pns_ben",
         "label": "Beneficiari di pensione, totale: persone con almeno una pensione, contate una volta (DE)",
@@ -124,6 +136,12 @@
         "code": "lfsi_emp_a",
         "label": "Occupati da 15 a 64 anni, media annua (indagine sulle forze di lavoro, DE)",
         "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lfsi_emp_a/A.EMP_LFS.T.Y15-64.THS_PER.DE?format=SDMX-CSV"
+      },
+      {
+        "id": "expenditureES",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, totale (ES)",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.TOTAL.TOTAL.MIO_NAC.ES?format=SDMX-CSV"
       },
       {
         "id": "beneficiariesES",
@@ -1017,79 +1035,92 @@
       "geo": "IT",
       "year": 2006,
       "beneficiaries": 16543737,
-      "employed": null
+      "employed": null,
+      "expenditure": 217160000000
     },
     {
       "geo": "IT",
       "year": 2007,
       "beneficiaries": 16640272,
-      "employed": null
+      "employed": null,
+      "expenditure": 225104000000
     },
     {
       "geo": "IT",
       "year": 2008,
       "beneficiaries": 16643396,
-      "employed": null
+      "employed": null,
+      "expenditure": 233841000000
     },
     {
       "geo": "IT",
       "year": 2009,
       "beneficiaries": 16591344,
-      "employed": 22147000
+      "employed": 22147000,
+      "expenditure": 243066000000
     },
     {
       "geo": "IT",
       "year": 2010,
       "beneficiaries": 16571414,
-      "employed": 21961000
+      "employed": 21961000,
+      "expenditure": 248597000000
     },
     {
       "geo": "IT",
       "year": 2011,
       "beneficiaries": 16531745,
-      "employed": 22037000
+      "employed": 22037000,
+      "expenditure": 254347000000
     },
     {
       "geo": "IT",
       "year": 2012,
       "beneficiaries": 16321632,
-      "employed": 21891000
+      "employed": 21891000,
+      "expenditure": 260102000000
     },
     {
       "geo": "IT",
       "year": 2013,
       "beneficiaries": 16108741,
-      "employed": 21420000
+      "employed": 21420000,
+      "expenditure": 265657000000
     },
     {
       "geo": "IT",
       "year": 2014,
       "beneficiaries": 15964002,
-      "employed": 21458000
+      "employed": 21458000,
+      "expenditure": 267592000000
     },
     {
       "geo": "IT",
       "year": 2015,
       "beneficiaries": 15864407,
-      "employed": 21634000
+      "employed": 21634000,
+      "expenditure": 271890000000
     },
     {
       "geo": "IT",
       "year": 2016,
       "beneficiaries": 15730028,
-      "employed": 21938000
+      "employed": 21938000,
+      "expenditure": 271484000000
     },
     {
       "geo": "IT",
       "year": 2017,
       "beneficiaries": 15692603,
-      "employed": 22161000
+      "employed": 22161000,
+      "expenditure": 274178000000
     },
     {
       "geo": "IT",
       "year": 2018,
       "beneficiaries": 15633707,
       "employed": 22333000,
+      "expenditure": 279234000000,
       "flags": {
         "employed": "b"
       }
@@ -1098,91 +1129,106 @@
       "geo": "IT",
       "year": 2019,
       "beneficiaries": 15645340,
-      "employed": 22443000
+      "employed": 22443000,
+      "expenditure": 285612000000
     },
     {
       "geo": "IT",
       "year": 2020,
       "beneficiaries": 15645559,
-      "employed": 21721000
+      "employed": 21721000,
+      "expenditure": 292692000000
     },
     {
       "geo": "IT",
       "year": 2021,
       "beneficiaries": 15682545,
-      "employed": 21849000
+      "employed": 21849000,
+      "expenditure": 298337000000
     },
     {
       "geo": "IT",
       "year": 2022,
       "beneficiaries": 15694751,
-      "employed": 22412000
+      "employed": 22412000,
+      "expenditure": 309254000000
     },
     {
       "geo": "IT",
       "year": 2023,
       "beneficiaries": 15760850,
-      "employed": 22835000
+      "employed": 22835000,
+      "expenditure": 331851000000
     },
     {
       "geo": "IT",
       "year": 2024,
       "beneficiaries": 15813171,
-      "employed": 23150000
+      "employed": 23150000,
+      "expenditure": 350367000000
     },
     {
       "geo": "IT",
       "year": 2025,
       "beneficiaries": null,
-      "employed": 23251000
+      "employed": 23251000,
+      "expenditure": null
     },
     {
       "geo": "FR",
       "year": 2003,
       "beneficiaries": null,
-      "employed": 25341000
+      "employed": 25341000,
+      "expenditure": 209691960000
     },
     {
       "geo": "FR",
       "year": 2004,
       "beneficiaries": null,
-      "employed": 25448000
+      "employed": 25448000,
+      "expenditure": 219211350000
     },
     {
       "geo": "FR",
       "year": 2005,
       "beneficiaries": null,
-      "employed": 25632000
+      "employed": 25632000,
+      "expenditure": 229707060000
     },
     {
       "geo": "FR",
       "year": 2006,
       "beneficiaries": 17130000,
-      "employed": 25826000
+      "employed": 25826000,
+      "expenditure": 242437440000
     },
     {
       "geo": "FR",
       "year": 2007,
       "beneficiaries": 17120000,
-      "employed": 26245000
+      "employed": 26245000,
+      "expenditure": 255064990000
     },
     {
       "geo": "FR",
       "year": 2008,
       "beneficiaries": 17470000,
-      "employed": 26590000
+      "employed": 26590000,
+      "expenditure": 266848680000
     },
     {
       "geo": "FR",
       "year": 2009,
       "beneficiaries": 17810000,
-      "employed": 26325000
+      "employed": 26325000,
+      "expenditure": 278062410000
     },
     {
       "geo": "FR",
       "year": 2010,
       "beneficiaries": 18320000,
       "employed": 26374000,
+      "expenditure": 287953990000,
       "flags": {
         "beneficiaries": "b"
       }
@@ -1192,6 +1238,7 @@
       "year": 2011,
       "beneficiaries": 18270000,
       "employed": 26364000,
+      "expenditure": 299846660000,
       "flags": {
         "beneficiaries": "p"
       }
@@ -1201,6 +1248,7 @@
       "year": 2012,
       "beneficiaries": 18355000,
       "employed": 26373000,
+      "expenditure": 310694710000,
       "flags": {
         "beneficiaries": "p"
       }
@@ -1209,37 +1257,43 @@
       "geo": "FR",
       "year": 2013,
       "beneficiaries": 18616000,
-      "employed": 26350000
+      "employed": 26350000,
+      "expenditure": 320887060000
     },
     {
       "geo": "FR",
       "year": 2014,
       "beneficiaries": 18853000,
-      "employed": 26368000
+      "employed": 26368000,
+      "expenditure": 327238500000
     },
     {
       "geo": "FR",
       "year": 2015,
       "beneficiaries": 18946000,
-      "employed": 26392000
+      "employed": 26392000,
+      "expenditure": 333446420000
     },
     {
       "geo": "FR",
       "year": 2016,
       "beneficiaries": 19138000,
-      "employed": 26488000
+      "employed": 26488000,
+      "expenditure": 340952980000
     },
     {
       "geo": "FR",
       "year": 2017,
       "beneficiaries": 19214805,
-      "employed": 26703000
+      "employed": 26703000,
+      "expenditure": 347199380000
     },
     {
       "geo": "FR",
       "year": 2018,
       "beneficiaries": 20036318,
       "employed": 26960000,
+      "expenditure": 355422210000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1249,6 +1303,7 @@
       "year": 2019,
       "beneficiaries": 20428505,
       "employed": 27088000,
+      "expenditure": 363425580000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1258,6 +1313,7 @@
       "year": 2020,
       "beneficiaries": 20839519,
       "employed": 27039000,
+      "expenditure": 372049860000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1267,6 +1323,7 @@
       "year": 2021,
       "beneficiaries": 20922976,
       "employed": 27610000,
+      "expenditure": 377316640000,
       "flags": {
         "beneficiaries": "e",
         "employed": "d"
@@ -1277,6 +1334,7 @@
       "year": 2022,
       "beneficiaries": 20556173,
       "employed": 28079000,
+      "expenditure": 393151240000,
       "flags": {
         "beneficiaries": "e",
         "employed": "d"
@@ -1287,6 +1345,7 @@
       "year": 2023,
       "beneficiaries": 22067142,
       "employed": 28321000,
+      "expenditure": 413225760000,
       "flags": {
         "employed": "d"
       }
@@ -1296,6 +1355,7 @@
       "year": 2024,
       "beneficiaries": 20827881,
       "employed": 28586000,
+      "expenditure": 439728860000,
       "flags": {
         "employed": "d"
       }
@@ -1305,6 +1365,7 @@
       "year": 2025,
       "beneficiaries": null,
       "employed": 28786000,
+      "expenditure": null,
       "flags": {
         "employed": "d"
       }
@@ -1314,6 +1375,7 @@
       "year": 2006,
       "beneficiaries": 22574956,
       "employed": null,
+      "expenditure": 298488330000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1323,6 +1385,7 @@
       "year": 2007,
       "beneficiaries": 22828814,
       "employed": null,
+      "expenditure": 301225440000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1332,6 +1395,7 @@
       "year": 2008,
       "beneficiaries": 23160903,
       "employed": null,
+      "expenditure": 306465370000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1341,6 +1405,7 @@
       "year": 2009,
       "beneficiaries": 23048923,
       "employed": 37309000,
+      "expenditure": 313549840000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1350,6 +1415,7 @@
       "year": 2010,
       "beneficiaries": 23075967,
       "employed": 36845000,
+      "expenditure": 318866800000,
       "flags": {
         "beneficiaries": "e",
         "employed": "b"
@@ -1360,6 +1426,7 @@
       "year": 2011,
       "beneficiaries": 23131496,
       "employed": 37543000,
+      "expenditure": 322678360000,
       "flags": {
         "beneficiaries": "e",
         "employed": "b"
@@ -1370,6 +1437,7 @@
       "year": 2012,
       "beneficiaries": 23149947,
       "employed": 37787000,
+      "expenditure": 328688260000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1379,6 +1447,7 @@
       "year": 2013,
       "beneficiaries": 23061917,
       "employed": 38055000,
+      "expenditure": 334572110000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1388,6 +1457,7 @@
       "year": 2014,
       "beneficiaries": 23085031,
       "employed": 38270000,
+      "expenditure": 344895530000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1397,6 +1467,7 @@
       "year": 2015,
       "beneficiaries": 23239411,
       "employed": 38480000,
+      "expenditure": 359290590000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1406,6 +1477,7 @@
       "year": 2016,
       "beneficiaries": 23310217,
       "employed": 39388000,
+      "expenditure": 373474780000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1415,6 +1487,7 @@
       "year": 2017,
       "beneficiaries": 23316844,
       "employed": 39633000,
+      "expenditure": 386182440000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1424,6 +1497,7 @@
       "year": 2018,
       "beneficiaries": 23360468,
       "employed": 39709000,
+      "expenditure": 399528420000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1433,6 +1507,7 @@
       "year": 2019,
       "beneficiaries": 23549582,
       "employed": 40058000,
+      "expenditure": 417780150000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1442,6 +1517,7 @@
       "year": 2020,
       "beneficiaries": 23558148,
       "employed": 39111000,
+      "expenditure": 433787140000,
       "flags": {
         "beneficiaries": "e",
         "employed": "b"
@@ -1452,6 +1528,7 @@
       "year": 2021,
       "beneficiaries": 23531468,
       "employed": 39503000,
+      "expenditure": 445852150000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1461,6 +1538,7 @@
       "year": 2022,
       "beneficiaries": 23507818,
       "employed": 40402000,
+      "expenditure": 462194480000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1470,6 +1548,7 @@
       "year": 2023,
       "beneficiaries": 23411811,
       "employed": 40816000,
+      "expenditure": 485693120000,
       "flags": {
         "beneficiaries": "e"
       }
@@ -1479,39 +1558,46 @@
       "year": 2024,
       "beneficiaries": 23544875,
       "employed": 40808000,
+      "expenditure": 511927630000,
       "flags": {
-        "beneficiaries": "e"
+        "beneficiaries": "e",
+        "expenditure": "p"
       }
     },
     {
       "geo": "DE",
       "year": 2025,
       "beneficiaries": null,
-      "employed": 40597000
+      "employed": 40597000,
+      "expenditure": null
     },
     {
       "geo": "ES",
       "year": 2006,
       "beneficiaries": 8333592,
-      "employed": null
+      "employed": null,
+      "expenditure": 88104300000
     },
     {
       "geo": "ES",
       "year": 2007,
       "beneficiaries": 8483957,
-      "employed": null
+      "employed": null,
+      "expenditure": 97207420000
     },
     {
       "geo": "ES",
       "year": 2008,
       "beneficiaries": 8548158,
-      "employed": null
+      "employed": null,
+      "expenditure": 102936220000
     },
     {
       "geo": "ES",
       "year": 2009,
       "beneficiaries": 8751426,
       "employed": 18957000,
+      "expenditure": 108719070000,
       "flags": {
         "beneficiaries": "b"
       }
@@ -1520,73 +1606,85 @@
       "geo": "ES",
       "year": 2010,
       "beneficiaries": 8880722,
-      "employed": 18574000
+      "employed": 18574000,
+      "expenditure": 113984250000
     },
     {
       "geo": "ES",
       "year": 2011,
       "beneficiaries": 8993616,
-      "employed": 18271000
+      "employed": 18271000,
+      "expenditure": 118357940000
     },
     {
       "geo": "ES",
       "year": 2012,
       "beneficiaries": 9114531,
-      "employed": 17477000
+      "employed": 17477000,
+      "expenditure": 122567820000
     },
     {
       "geo": "ES",
       "year": 2013,
       "beneficiaries": 9251948,
-      "employed": 17002000
+      "employed": 17002000,
+      "expenditure": 128874960000
     },
     {
       "geo": "ES",
       "year": 2014,
       "beneficiaries": 9374301,
-      "employed": 17211000
+      "employed": 17211000,
+      "expenditure": 132384730000.00002
     },
     {
       "geo": "ES",
       "year": 2015,
       "beneficiaries": 9448336,
-      "employed": 17717000
+      "employed": 17717000,
+      "expenditure": 136334780000
     },
     {
       "geo": "ES",
       "year": 2016,
       "beneficiaries": 9558626,
-      "employed": 18183000
+      "employed": 18183000,
+      "expenditure": 140592530000
     },
     {
       "geo": "ES",
       "year": 2017,
       "beneficiaries": 9664977,
-      "employed": 18649000
+      "employed": 18649000,
+      "expenditure": 144519560000
     },
     {
       "geo": "ES",
       "year": 2018,
       "beneficiaries": 9782544,
-      "employed": 19136000
+      "employed": 19136000,
+      "expenditure": 151180290000
     },
     {
       "geo": "ES",
       "year": 2019,
       "beneficiaries": 9885991,
-      "employed": 19568000
+      "employed": 19568000,
+      "expenditure": 158395400000
     },
     {
       "geo": "ES",
       "year": 2020,
       "beneficiaries": 9898563,
-      "employed": 18958000
+      "employed": 18958000,
+      "expenditure": 162507170000
     },
     {
       "geo": "ES",
       "year": 2021,
       "beneficiaries": 10006553,
       "employed": 19546000,
+      "expenditure": 170105340000,
       "flags": {
         "employed": "d"
       }
@@ -1596,6 +1694,7 @@
       "year": 2022,
       "beneficiaries": 10090464,
       "employed": 20235000,
+      "expenditure": 178535070000,
       "flags": {
         "employed": "d"
       }
@@ -1605,6 +1704,7 @@
       "year": 2023,
       "beneficiaries": 10215287,
       "employed": 20851000,
+      "expenditure": 197055650000,
       "flags": {
         "employed": "d"
       }
@@ -1614,6 +1714,7 @@
       "year": 2024,
       "beneficiaries": 10380547,
       "employed": 21300000,
+      "expenditure": 210875250000,
       "flags": {
         "employed": "d"
       }
@@ -1623,6 +1724,7 @@
       "year": 2025,
       "beneficiaries": null,
       "employed": 21792000,
+      "expenditure": null,
       "flags": {
         "employed": "d"
       }

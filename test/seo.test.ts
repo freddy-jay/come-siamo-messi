@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
-import { DATASET_PAGES, withDataset } from "../scripts/build-datasets.ts";
+import { DATASET_PAGES, withBreadcrumb, withDataset } from "../scripts/build-datasets.ts";
+import { SITE_ORIGIN } from "../scripts/site.ts";
 import { LEADS, LEAD_CONTENTS, leadContext } from "../scripts/build-leads.ts";
 import { latestMedianRow, wealthHead } from "../src/site/wealth-model.ts";
 import { isWealthSnapshot } from "../src/site/types.ts";
@@ -160,6 +161,22 @@ void test("le anteprime delle pagine più lette riprendono le cifre dei rispetti
   }
 });
 
+// Google taglia un titolo intorno ai 600 pixel, una sessantina di caratteri: la cifra che risponde deve
+// finire prima, o nel risultato resta il tema senza il fatto. La home apre con il nome del sito.
+void test("il titolo di ricerca di ogni pagina di dati dà la sua cifra prima del taglio di Google", () => {
+  for (const lang of ["it", "en"] as const) {
+    const context = leadContext(lang);
+    const titles = Object.keys(LEADS).filter(name => name.endsWith("-head-title") && name !== "home-head-title" && name !== "sd-head-title");
+    assert.ok(titles.length >= 14, `solo ${String(titles.length)} titoli trovati`);
+    for (const name of titles) {
+      const title = must(LEADS[name]?.(context), name);
+      const end = /\d[\d.,]*(?:\u00a0(?:€|mld\u00a0€|mld)|%|bn)?/.exec(title);
+      assert.ok(end !== null, `${lang} ${name}: «${title}» non dà nessuna cifra`);
+      assert.ok(end.index + end[0].length <= 58, `${lang} ${name}: in «${title}» la cifra arriva troppo tardi`);
+    }
+  }
+});
+
 void test("se manca la media, il risultato di ricerca della ricchezza mantiene solo la mediana dello stesso periodo", async () => {
   const data: unknown = JSON.parse(await readText("public/data/wealth.json"));
   assert.ok(isWealthSnapshot(data));
@@ -168,11 +185,25 @@ void test("se manca la media, il risultato di ricerca della ricchezza mantiene s
   for (const lang of ["it", "en"] as const) {
     const { t, locale } = leadContext(lang);
     const head = must(wealthHead(t, locale, partial), "anteprima assente");
-    assert.ok(head.title.includes(String(row.year)));
-    assert.match(head.title, /\bmediano?\b/i);
+    assert.ok(head.description.includes(String(row.year)));
+    assert.match(head.description, /\bmedian[ao]?\b/i);
     assert.doesNotMatch(`${head.title} ${head.description}`, /\b(medio|media|mean|average)\b/i);
     assert.equal(wealthHead(t, locale, { ...data, series: [] }), null);
   }
+});
+
+void test("la quota del 10% più ricco e la mediana stanno nello stesso risultato solo se sono dello stesso periodo", async () => {
+  const data: unknown = JSON.parse(await readText("public/data/wealth.json"));
+  assert.ok(isWealthSnapshot(data));
+  const row = must(latestMedianRow(data), "nessuna mediana");
+  const { t, locale } = leadContext("it");
+  const share = must(LEADS["wealth-top-value"]?.(leadContext("it")), "quota").replace("\u00a0€", "%");
+  const together = must(wealthHead(t, locale, data), "anteprima assente");
+  assert.ok(together.title.includes(share) && together.description.includes(share));
+  const older = { ...row, year: row.year - 1 };
+  const apart = must(wealthHead(t, locale, { ...data, series: [older, { ...row, top10Share: null }] }), "anteprima assente");
+  assert.ok(!apart.title.includes("%") && !apart.description.includes("10%"), "la quota di un altro anno resta fuori");
+  assert.ok(apart.title.includes(must(LEADS["wealth-median-value"]?.(leadContext("it")), "mediana")));
 });
 
 void test("ogni pagina di dati dichiara un Dataset aggiornato, con fonti e file che esistono", async () => {
@@ -181,6 +212,7 @@ void test("ogni pagina di dati dichiara un Dataset aggiornato, con fonti e file 
     for (const page of [`${stem}.html`, `en/${stem}.html`]) {
       const html = await readText(`public/${page}`);
       assert.equal(withDataset(page, html, entry), html, `${page}: il Dataset non è aggiornato, esegui npm run build:leads`);
+      assert.equal(withBreadcrumb(page, html), html, `${page}: il percorso non è aggiornato, esegui npm run build:leads`);
       const block = must(/<script type="application\/ld\+json" data-dataset>([^<]*)<\/script>/.exec(html)?.[1], `${page}: manca il Dataset`);
       const parsed: unknown = JSON.parse(block);
       assert.ok(typeof parsed === "object" && parsed !== null, `${page}: il Dataset non è un oggetto`);
@@ -189,6 +221,12 @@ void test("ogni pagina di dati dichiara un Dataset aggiornato, con fonti e file 
         typeof description === "string" && description.length >= 50 && description.length <= 5000,
         `${page}: Google vuole una descrizione fra 50 e 5.000 caratteri`
       );
+      // Search Console segnalava «Campo mancante "license"»: il campo porta alle condizioni di
+      // riuso fonte per fonte, nella sezione delle note legali della stessa lingua.
+      const license = "license" in parsed ? parsed.license : null;
+      const notes = page.startsWith("en/") ? "en/note-legali.html" : "note-legali.html";
+      assert.equal(license, `${SITE_ORIGIN}/${notes.replace(/\.html$/, "")}#licenze`, `${page}: license deve puntare alle condizioni di riuso`);
+      assert.match(await readText(`public/${notes}`), /id="licenze"/, `${notes}: manca l'ancora #licenze`);
       assert.ok(entry.sources.length > 0, `${stem}: nessuna fonte dichiarata`);
       for (const file of entry.files) assert.ok(files.has(`data/${file}`), `${stem}: data/${file} non è pubblicato`);
     }

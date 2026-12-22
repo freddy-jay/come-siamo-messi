@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Vulnerabilità di sicurezza / Security vulnerability
+    url: https://github.com/freddy-jay/come-siamo-messi/security/advisories/new
+    about: Segnalala in privato, non in una issue pubblica. / Report it privately, not in a public issue.
+  - name: Metodo e fonti / Method and sources
+    url: https://github.com/freddy-jay/come-siamo-messi/blob/main/docs/metodo.md
+    about: Prima di segnalare un numero, guarda come è calcolato. / How each figure is computed.

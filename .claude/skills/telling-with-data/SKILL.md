@@ -50,7 +50,7 @@ All of these are plain HTML written by `scripts/build-leads.ts` from the page's 
 | The same part for a few groups | one bar each on the same 0–100 scale | `.scale-bars.is-share.is-tight` |
 | A value against its own reference (women and men, each against the EU) | bars with the reference as a line and the distance in words | `.ref-bars` |
 | A ratio («per ogni euro del 20% più povero») | countable squares, one per euro | `.ratio-blocks` |
-| A duration (when did we get back to 2008) | time strips on one scale of years | `.time-strips` |
+| When a gap opened or closed (when did we fall behind) | two lines from one zero, the levels named in the drawing | `.line-pair` |
 | Parts of a total, up to six | piles of coins, 100 coins in all, the largest in primary | `.coin-stacks`, `src/site/coin-piles.ts` |
 | Parts of a total that are people or households | coin piles over one icon per person or per household | `.coin-stacks.has-who` |
 | 100 people in groups | person icons, twenty per row, one icon per person | `.crowd-groups`, `src/site/people-rows.ts` |
@@ -81,6 +81,12 @@ Rules that go with the table:
   bars, one icon worth ten people, a dashed mark of the average on every bar, columns without
   names for a ranking. Do not bring one back without a new blind reading.
 
+**Make visuals look better.** The first version that works is not the finished one: before
+showing a page, card or drawing, look at it on screen and refine its composition, proportions,
+spacing, type and the drawing itself (coins, people, receipts, lines). The polish goes into the
+one drawing the card has, never into more text, a second drawing, decoration that looks like
+data, or motion beyond `animating-the-site`.
+
 ## 3. Guide the reader
 
 - The opening answers. The reader who stops after one screen leaves with the answer and its
@@ -105,6 +111,9 @@ A new or changed drawing is read blind before it ships:
 3. A drawing passes when all seven read the fact right and none rates it «did not
    understand». If it fails, change the drawing or its labels: adding a sentence is not a fix.
 4. The PR body gives the count per drawing, and names the drawings that were not read blind.
+
+A new page, or one whose sections were added, removed or reordered, is also read section by
+section: skill `blind-reading-a-page`.
 
 ## Check before calling it done
 

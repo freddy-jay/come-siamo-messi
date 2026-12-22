@@ -49,27 +49,48 @@ export function yearTicks(gaps: readonly YearGap[], mark: string | null = null):
   });
 }
 
+// Le colonne che portano la loro cifra: la prima, l'ultima e la più lontana dallo zero. Senza la cifra
+// sulla più alta nessuno dei sette lettori sapeva quanto valesse. Due cifre su colonne vicine si
+// toccherebbero: resta quella della colonna più lontana dallo zero.
+export function labelledColumns(gaps: readonly YearGap[]): readonly number[] {
+  const size = (index: number): number => Math.abs(gaps[index]?.gap ?? 0);
+  const peak = gaps.reduce((best, _, index) => (size(index) > size(best) ? index : best), 0);
+  if (size(peak) === 0) return [];
+  return [...new Set([0, peak, gaps.length - 1])].filter(index => gaps[index]?.gap != null && (index === peak || Math.abs(index - peak) > 1));
+}
+
 // Le due file di colonne, sopra e sotto lo zero, e sotto la fila degli anni: i valori di tutti gli anni
 // stanno nella tabella dei dettagli. Il colore dice il segno: blu sopra la riga, grigio sotto, per ogni
 // anno. Con `since` (il primo anno della corsa sopra lo zero fino all'ultimo anno) l'anno della svolta è
 // scritto e segnato sotto la sua colonna (.is-mark). Una colonna sopra la riga ma grigia, prima della
 // svolta, fermava due lettori su sette: la leggevano come un anno sotto l'UE.
 // null se non c'è nessuna distanza da disegnare.
-export function gapColumnsMarkup(gaps: readonly YearGap[], since: string | null = null): string | null {
+export function gapColumnsMarkup(gaps: readonly YearGap[], since: string | null = null, label: ((gap: number) => string) | null = null): string | null {
   const columns = signedColumns(gaps.map(item => item.gap));
   if (columns === null) return null;
-  const cells = (heights: readonly string[], name: string): string => heights.map(height => `<li class="${name}" style="height:${height}"></li>`).join("");
+  const labelled = label === null ? [] : labelledColumns(gaps);
+  // Le cifre stanno tutte sopra la riga dello zero: su una colonna che scende, lo spazio lì è vuoto.
+  const figure = (index: number): string => {
+    const gap = gaps[index]?.gap ?? null;
+    return label === null || gap === null || !labelled.includes(index) ? "" : `<b>${escapeHtml(label(gap))}</b>`;
+  };
+  const cells = (heights: readonly string[], name: string, write: (index: number) => string): string =>
+    heights.map((height, index) => `<li class="${name}" style="height:${height}">${write(index)}</li>`).join("");
   const last = gaps.length - 1;
-  const years = yearTicks(gaps, since)
-    .map((year, index) => {
+  // Sotto una colonna con la cifra c'è anche il suo anno, se la scritta di un'altra colonna non è accanto.
+  const ticks = yearTicks(gaps, since);
+  const years = ticks
+    .map((tick, index) => {
+      const free = !ticks[index - 1] && !ticks[index + 1];
+      const year = tick === "" && free && index > 0 && index < last && labelled.includes(index) ? (gaps[index]?.year ?? "") : tick;
       const place = index === 0 ? " is-first" : index === last ? " is-last" : "";
       const mark = since !== null && year === since ? " is-mark" : "";
       return `<li class="rank-year${place}${mark}">${year === "" ? "" : `<span>${escapeHtml(year)}</span>`}</li>`;
     })
     .join("");
   return (
-    `<ol class="rank-strip-cells is-up" style="height:${columns.up}" aria-hidden="true">${cells(columns.rises, "rank-cell is-answer")}</ol>` +
-    `<ol class="rank-strip-cells is-down" aria-hidden="true">${cells(columns.falls, "rank-cell")}</ol>` +
+    `<ol class="rank-strip-cells is-up" style="height:${columns.up}" aria-hidden="true">${cells(columns.rises, "rank-cell is-answer", figure)}</ol>` +
+    `<ol class="rank-strip-cells is-down" aria-hidden="true">${cells(columns.falls, "rank-cell", () => "")}</ol>` +
     `<ol class="rank-strip-cells is-years" aria-hidden="true">${years}</ol>`
   );
 }

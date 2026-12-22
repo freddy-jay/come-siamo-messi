@@ -33,6 +33,9 @@ export type MainPageId =
   | "inequality"
   | "execution"
   | "regions"
+  | "comuni"
+  | "map"
+  | "abroad"
   | "taxes"
   | "catalog"
   | "vocabulary"
@@ -90,12 +93,26 @@ export const START = {
     modules: ["/debt-page.js"]
   },
   // /crescita sul modello A2: frasi e disegni sono nell'HTML; il modulo scrive le tabelle dei dettagli.
-  // Nessun grafico ECharts dal 13 dicembre 2026 (il ritorno al 2008 è una coppia di strisce HTML).
-  growth: { selector: "#italia-ue", snapshots: get => get(SNAPSHOTS.comeVa), later: [], charts: false, modules: ["/growth-page.js"] },
+  // Nessun grafico ECharts dal 13 dicembre 2026 (le due linee nel tempo sono un SVG scritto da scripts/build-italy.ts).
+  growth: {
+    selector: "#italia-ue",
+    snapshots: get => Promise.all([get(SNAPSHOTS.comeVa), get(SNAPSHOTS.growthRates)]),
+    later: [],
+    charts: false,
+    modules: ["/growth-page.js"]
+  },
   // /lavoro sul modello A2, come /crescita: il modulo disegna i quattro grafici a linee e le tabelle.
   labour: { selector: "#tasso-occupazione", snapshots: get => get(SNAPSHOTS.comeVa), later: [], charts: true, modules: ["/labour-page.js"] },
   // /pressione-fiscale sul modello A2, come /crescita: il modulo scrive le colonne della storia e le tabelle, senza ECharts.
-  taxBurden: { selector: "#livello", snapshots: get => get(SNAPSHOTS.comeVa), later: [], charts: false, modules: ["/tax-burden-page.js"] },
+  // Due snapshot: la pressione fiscale (come-va.json) e le voci che la compongono (tax-items.json). Senza il
+  // secondo la pagina funziona lo stesso: le voci restano quelle scritte nell'HTML.
+  taxBurden: {
+    selector: "#livello",
+    snapshots: get => Promise.all([get(SNAPSHOTS.comeVa), get(SNAPSHOTS.taxItems).catch(() => null)]),
+    later: [],
+    charts: false,
+    modules: ["/tax-burden-page.js"]
+  },
   // /europa sul modello A2, come /pressione-fiscale: il modulo scrive le colonne della storia e le tabelle, senza ECharts.
   europe: { selector: "#spesa-ue", snapshots: get => get(SNAPSHOTS.europe), later: [], charts: false, modules: ["/europe-page.js"] },
   // /ricchezza sul modello A2, come /regioni: il modulo disegna la mediana dal 2010, scrive le tabelle e
@@ -139,6 +156,34 @@ export const START = {
     later: [],
     charts: true,
     modules: ["/regioni-page.js"]
+  },
+  // /comuni sul modello A2, come /regioni: il modulo riscrive frasi e disegni per il comune scelto e
+  // disegna la linea degli anni tolta l'inflazione. L'elenco dei 7.896 comuni (ricerca e classifica)
+  // arriva dopo il primo disegno, le voci di un comune quando lo si sceglie (comuniItems).
+  comuni: {
+    selector: "#comuni-history-chart",
+    snapshots: get => Promise.all([get(SNAPSHOTS.comuni), get(SNAPSHOTS.inflation)]),
+    later: [SNAPSHOTS.comuniList.path],
+    charts: true,
+    modules: ["/comuni-page.js"]
+  },
+  // /mappa-italia: il rilievo della prima vista è un'immagine nell'HTML, con frasi, nomi e città
+  // (scripts/build-map.ts). La griglia pesa 280 KB compressi e serve solo a girare, accendere e toccare la
+  // carta: il modulo la chiede da sé (later), dopo che l'immagine è già sullo schermo.
+  map: {
+    selector: "[data-relief]",
+    snapshots: none,
+    later: [SNAPSHOTS.populationGrid.path, SNAPSHOTS.incomeMap.path],
+    charts: false,
+    modules: ["/map-page.js"]
+  },
+  // /italiani-nel-mondo: la prima vista è un'immagine e un HTML già scritto; le forme dei paesi arrivano dopo, per girare la mappa.
+  abroad: {
+    selector: "[data-world-map]",
+    snapshots: get => get(SNAPSHOTS.italiansAbroad),
+    later: [SNAPSHOTS.worldShapes.path],
+    charts: false,
+    modules: ["/abroad-page.js"]
   },
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
@@ -184,6 +229,9 @@ const MAIN_PAGE_ORDER: readonly MainPageId[] = [
   "inequality",
   "execution",
   "regions",
+  "comuni",
+  "map",
+  "abroad",
   "taxes",
   "catalog",
   "vocabulary",

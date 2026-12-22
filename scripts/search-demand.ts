@@ -4,8 +4,12 @@
 // non sono dati del sito e non entrano in public/ né nei documenti. Stampa il resoconto in
 // Markdown su stdout, o in --out, un percorso fuori dal repository.
 //
-//   GSC_SERVICE_ACCOUNT_JSON='{…}' node scripts/search-demand.ts
+//   GSC_SERVICE_ACCOUNT_JSON='{…}' BING_WEBMASTER_KEY=… node scripts/search-demand.ts
 //   node scripts/search-demand.ts --days 28 --out /tmp/domanda.md
+//
+// Con BING_WEBMASTER_KEY il resoconto aggiunge una sezione Bing (scripts/bing-webmaster.ts) sugli
+// stessi periodi. Le due fonti sono indipendenti: se una manca o non risponde, il resoconto esce
+// con l'altra e dice perché la prima non c'è; lo script finisce con codice 1 se una è fallita.
 //
 // La chiave è quella di un account di servizio aggiunto alla proprietà di Search Console con
 // accesso «Limitato»; lo script chiede solo l’ambito di sola lettura. Confronta gli ultimi
@@ -16,11 +20,10 @@ import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { type BingStats, fetchBing, within } from "./bing-webmaster.ts";
 import { ScriptError } from "./errors.ts";
+import { GOOGLE_TOKEN_URL as TOKEN_URL, SEARCH_CONSOLE_API as API, SEARCH_CONSOLE_SCOPE as SCOPE, SITE_DOMAIN } from "./site.ts";
 
-const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const API = "https://searchconsole.googleapis.com/webmasters/v3";
-const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const DATA_LAG_DAYS = 3;
 const ROW_LIMIT = 5000;
 const REPO_ROOT = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -103,7 +106,7 @@ export async function accessToken(account: ServiceAccount, fetchImpl: Fetch, now
 // La proprietà del sito: un dominio (sc-domain:) vince su un prefisso URL, perché copre www e
 // http insieme. Fra le proprietà visibili all’account si sceglie quella di comesiamomessi.
 export function pickSite(siteUrls: readonly string[]): string {
-  const ours = siteUrls.filter(url => url.includes("comesiamomessi"));
+  const ours = siteUrls.filter(url => url.includes(SITE_DOMAIN));
   const domain = ours.find(url => url.startsWith("sc-domain:"));
   const chosen = domain ?? ours[0];
   if (chosen === undefined) {
@@ -335,25 +338,116 @@ export function report(
   ].join("\n");
 }
 
+// La sezione Bing: totali dai giorni, pagine e ricerche dalle settimane che cadono nel periodo.
+// La posizione media viene dalle righe per pagina, che coprono tutte le impressioni.
+export function bingReport(stats: BingStats, span: { readonly current: Period; readonly previous: Period }): string {
+  const days = (period: Period): Totals => {
+    const rows = within(stats.days, period);
+    const pagePosition = totals(within(stats.pages, period)).position;
+    return { clicks: rows.reduce((sum, row) => sum + row.clicks, 0), impressions: rows.reduce((sum, row) => sum + row.impressions, 0), position: pagePosition };
+  };
+  const now = days(span.current);
+  const before = days(span.previous);
+  const pagesBefore = within(stats.pages, span.previous);
+  const pages = [...groupBy(within(stats.pages, span.current), row => pagePath(row.page))]
+    .map(([page, rows]) => ({ page, ...totals(rows), previousClicks: totals(pagesBefore.filter(row => pagePath(row.page) === page)).clicks }))
+    .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions)
+    .slice(0, 25);
+  const queriesBefore = groupBy(within(stats.queries, span.previous), row => row.query);
+  const queries = [...groupBy(within(stats.queries, span.current), row => row.query)]
+    .map(([query, rows]) => ({ query, ...totals(rows), previousImpressions: totals(queriesBefore.get(query) ?? []).impressions }))
+    .sort((a, b) => b.impressions - a.impressions || b.clicks - a.clicks)
+    .slice(0, 30);
+  return [
+    "# Bing\n",
+    `Sito ${stats.site} in Bing Webmaster Tools, stessi periodi. Bing dà i totali per giorno, ricerche e pagine per settimana: una settimana conta se la sua data cade nel periodo, quindi i due conteggi possono differire di qualche giorno. Bing non incrocia ricerca e pagina, per questo le ricerche non hanno la pagina.\n`,
+    "## Bing: totali\n",
+    table(
+      ["", "Ora", "Prima", "Differenza"],
+      [
+        ["Clic", number.format(now.clicks), number.format(before.clicks), change(now.clicks, before.clicks)],
+        ["Impressioni", number.format(now.impressions), number.format(before.impressions), change(now.impressions, before.impressions)],
+        ["CTR", ctr(now), ctr(before), ""],
+        ["Posizione media", decimal.format(now.position), decimal.format(before.position), ""]
+      ]
+    ),
+    "## Bing: pagine\n",
+    table(
+      ["Pagina", "Clic", "Prima", "Impressioni", "CTR", "Posizione"],
+      pages.map(page => [
+        page.page,
+        number.format(page.clicks),
+        number.format(page.previousClicks),
+        number.format(page.impressions),
+        ctr(page),
+        decimal.format(page.position)
+      ])
+    ),
+    "## Bing: ricerche\n",
+    "Le ricerche con più impressioni nel periodo, con quelle del periodo prima.\n",
+    table(
+      ["Ricerca", "Impressioni", "Prima", "Clic", "CTR", "Posizione"],
+      queries.map(line => [
+        line.query,
+        number.format(line.impressions),
+        number.format(line.previousImpressions),
+        number.format(line.clicks),
+        ctr(line),
+        decimal.format(line.position)
+      ])
+    )
+  ].join("\n");
+}
+
+function failed(source: string, error: unknown): string {
+  return `# ${source}\n\n_Sezione assente: ${error instanceof Error ? error.message : String(error)}_\n`;
+}
+
+async function googleSection(days: number, site: string | undefined): Promise<string> {
+  const account = parseServiceAccount(process.env["GSC_SERVICE_ACCOUNT_JSON"]);
+  const token = await accessToken(account, fetch, Math.floor(Date.now() / 1000));
+  const chosen = site ?? pickSite(await listSites(token, fetch));
+  const span = periods(new Date(), days);
+  const [current, previous, pagesNow, pagesBefore] = await Promise.all([
+    queryRows(token, chosen, span.current, fetch, true),
+    queryRows(token, chosen, span.previous, fetch, true),
+    queryRows(token, chosen, span.current, fetch, false),
+    queryRows(token, chosen, span.previous, fetch, false)
+  ]);
+  return report(chosen, span, current, previous, pagesNow, pagesBefore);
+}
+
+async function bingSection(days: number, site: string | undefined): Promise<string> {
+  const key = process.env["BING_WEBMASTER_KEY"];
+  if (key === undefined || key.trim() === "") throw new ScriptError("Manca BING_WEBMASTER_KEY nell’ambiente");
+  return bingReport(await fetchBing(key.trim(), fetch, site), periods(new Date(), days));
+}
+
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { days: { type: "string", default: "28" }, out: { type: "string" }, site: { type: "string" } } });
+  const { values } = parseArgs({
+    options: { days: { type: "string", default: "28" }, out: { type: "string" }, site: { type: "string" }, "bing-site": { type: "string" } }
+  });
   const days = Number(values.days);
   if (!Number.isInteger(days) || days < 1 || days > 480) throw new ScriptError(`--days deve essere un intero fra 1 e 480, non ${values.days}`);
   const out = values.out === undefined ? undefined : resolve(values.out);
-  if (out?.startsWith(`${REPO_ROOT}/`) === true) throw new ScriptError("--out deve stare fuori dal repository: i dati di Search Console non si committano");
-  const account = parseServiceAccount(process.env["GSC_SERVICE_ACCOUNT_JSON"]);
-  const token = await accessToken(account, fetch, Math.floor(Date.now() / 1000));
-  const site = values.site ?? pickSite(await listSites(token, fetch));
-  const span = periods(new Date(), days);
-  const [current, previous, pagesNow, pagesBefore] = await Promise.all([
-    queryRows(token, site, span.current, fetch, true),
-    queryRows(token, site, span.previous, fetch, true),
-    queryRows(token, site, span.current, fetch, false),
-    queryRows(token, site, span.previous, fetch, false)
-  ]);
-  const text = report(site, span, current, previous, pagesNow, pagesBefore);
+  if (out?.startsWith(`${REPO_ROOT}/`) === true)
+    throw new ScriptError("--out deve stare fuori dal repository: i dati di Search Console e di Bing non si committano");
+  const [google, bing] = await Promise.allSettled([googleSection(days, values.site), bingSection(days, values["bing-site"])]);
+  const text = [
+    google.status === "fulfilled" ? google.value : failed("Google", google.reason),
+    bing.status === "fulfilled" ? bing.value : failed("Bing", bing.reason)
+  ].join("\n");
   if (out === undefined) process.stdout.write(text);
   else await writeFile(out, text);
+  for (const [source, result] of [
+    ["Google", google],
+    ["Bing", bing]
+  ] as const) {
+    if (result.status === "rejected") {
+      console.error(`${source}: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`);
+      process.exitCode = 1;
+    }
+  }
 }
 
 const entry = process.argv[1];
