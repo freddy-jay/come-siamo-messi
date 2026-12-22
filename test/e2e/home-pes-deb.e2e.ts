@@ -989,7 +989,7 @@ const HOME_MISSIONS = ((): readonly number[] => {
   return [...totals.values()].filter(value => value > 0).sort((a, b) => b - a);
 })();
 
-const HOME_LEAD = `Nel ${HOME_ROW.year} lo Stato ha autorizzato ${billions(HOME_SPENDING)} di spese e prevede ${billions(HOME_REVENUE)} di entrate: ${billions(HOME_GAP)} restano da finanziare.`;
+const HOME_LEAD = `Nel ${HOME_ROW.year} lo Stato ha autorizzato ${billions(HOME_SPENDING)} di spese e prevede ${billions(HOME_REVENUE)} di entrate: ${billions(HOME_GAP)} restano da finanziare con nuovi prestiti.`;
 
 check(run, "HOME-01", "l'h1 «Come siamo messi?» si vede, sotto la frase con le tre cifre e la riga della fonte", async ({ open }) => {
   const page = await open("/", HOME_PHONE);
@@ -1032,14 +1032,17 @@ const HOME_SHARE = (HOME_REVENUE / HOME_SPENDING) * 100;
 check(
   run,
   "HOME-46",
-  "a 390×844 la prima schermata ha h1, frase, «Domanda 1 di 4» e la cifra; la barra di 100 euro di spese e sotto quella delle entrate, tratteggiato quello che resta da finanziare",
+  "a 390×844 la prima schermata ha h1, frase, «Domanda 1 di 5» e la cifra; la barra di 100 euro di spese e sotto quella delle entrate, tratteggiato quello che resta da finanziare",
   async ({ open }) => {
     const page = await open("/", HOME_PHONE);
     const screen = await firstScreen(page);
     assert.ok(screen.h1InFirstScreen && screen.answerInFirstScreen, "titolo e frase nella prima schermata");
     const card = page.locator("#da-finanziare");
-    assert.equal(await textOf(card.locator(".thread-question")), "Domanda 1 di 4");
-    assert.equal(await textOf(page.locator('[data-lead="home-phone-context"]')), `Da finanziare nel bilancio dello Stato per il ${HOME_ROW.year}.`);
+    assert.equal(await textOf(card.locator(".thread-question")), "Domanda 1 di 5");
+    assert.equal(
+      await textOf(page.locator('[data-lead="home-phone-context"]')),
+      `Da finanziare con nuovi prestiti, nel bilancio dello Stato ${HOME_ROW.year}.`
+    );
     assert.equal(await textOf(page.locator('[data-lead="home-phone-value"]')), normalizeText(billions(HOME_GAP)));
     const value = card.locator('[data-lead="home-gap-value"]');
     const figure = must(await value.boundingBox(), "la cifra della risposta");
@@ -1053,10 +1056,10 @@ check(
     );
     assertShareBar(bars[0], 100, "spese");
     assertShareBar(bars[1], HOME_SHARE, "entrate su spese");
-    assert.equal(await textOf(card.locator('[data-lead="home-cover-rest"]')), `${num(shareParts(HOME_SHARE).rest, 1)}${NBSP}€ da finanziare`);
+    assert.equal(await textOf(card.locator('[data-lead="home-cover-rest"]')), `${num(shareParts(HOME_SHARE).rest, 1)}${NBSP}€ da prendere in prestito`);
     assert.equal(await textOf(card.locator('[data-lead="home-cover-spending"]')), `${bn(HOME_SPENDING)}${NBSP}mld${NBSP}€`);
     assert.equal(await textOf(card.locator('[data-lead="home-cover-revenue"]')), `${bn(HOME_REVENUE)}${NBSP}mld${NBSP}€`);
-    // Il rimando alle altre pagine del percorso viene dopo la quarta domanda, non dentro la prima.
+    // Il rimando alle altre pagine del percorso viene dopo l’ultima domanda, non dentro la prima.
     assert.equal(await card.locator("[data-budget-continue]").count(), 0);
     await openCardDetails(page, card);
     const detail = await textOf(card.locator('[data-lead="home-cover-detail"]'));
@@ -1066,14 +1069,33 @@ check(
   }
 );
 
-check(run, "HOME-47", "le domande 2, 3 e 4 seguono nell'ordine, e la 2 e la 3 riprendono la cifra della risposta prima", async ({ open }) => {
+check(run, "HOME-47", "le domande da 2 a 5 seguono nell'ordine, e la 2 e la 3 riprendono la cifra della risposta prima", async ({ open }) => {
   const page = await open("/", HOME_DESKTOP);
   const counters = (await page.locator("main .thread-question").allTextContents()).map(normalizeText);
-  assert.deepEqual(counters, ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+  assert.deepEqual(counters, ["Domanda 1 di 5", "Domanda 2 di 5", "Domanda 3 di 5", "Domanda 4 di 5", "Domanda 5 di 5"]);
   assert.equal(await textOf(page.locator("#dove-vanno-title")), `E dove vanno i ${num(HOME_SPENDING / 1e9, 1)}${NBSP}miliardi?`);
   assert.equal(await textOf(page.locator("#da-dove-arrivano-title")), `E da dove arrivano i ${num(HOME_REVENUE / 1e9, 1)}${NBSP}miliardi?`);
   assert.equal(await textOf(page.locator("#sempre-cosi-title")), "È sempre stato così?");
+  assert.equal(await textOf(page.locator("#debito-in-tutto-title")), "E quanto debito abbiamo in tutto?");
 });
+
+check(
+  run,
+  "HOME-56",
+  "«E quanto debito abbiamo in tutto?»: il debito a fine anno e, sotto, Italia e UE ogni 100 euro di PIL sulla stessa scala, con le cifre dello snapshot e senza scaricarlo",
+  async ({ open }) => {
+    const page = await open("/", HOME_PHONE);
+    const card = page.locator("#debito-in-tutto");
+    assert.equal(await textOf(card.locator('[data-lead="debt-phone-value"]')), normalizeText(billions(LATEST_DEBT.euro)));
+    assert.equal(await textOf(card.locator('[data-lead="debt-ratio-it-value"]')), `${num(LATEST_DEBT.gdpShare, 1)}${NBSP}€`);
+    const italy = figureOf(await textOf(card.locator('[data-lead="debt-ratio-it-value"]')));
+    const union = figureOf(await textOf(card.locator('[data-lead="debt-ratio-eu-value"]')));
+    assert.equal(figureOf(await textOf(card.locator('[data-lead="debt-ratio-gap-value"]'))), Number(Math.abs(italy - union).toFixed(1)));
+    assert.match(await textOf(card.locator('[data-lead="debt-stock-key"]')), /^Debito di tutti gli enti pubblici/);
+    await openCardDetails(page, card);
+    assert.match(await textOf(card.locator(".card-details-body")), /sommate, non danno l’aumento del debito/);
+  }
+);
 
 check(
   run,
@@ -1166,7 +1188,7 @@ check(
     assert.match(must(piles[1], "seconda pila").name, /^IVA/);
     assert.deepEqual(
       piles.slice(2).map(pile => normalizeText(pile.name)),
-      ["Altre imposte", "Multe, dividendi, rimborsi"]
+      ["Altre imposte: utili, energia…", "Multe, dividendi e altro"]
     );
     assert.equal(await textOf(card.locator('[data-lead="home-taxes-value"]')), `${must(figures[0], "prima cifra")}${NBSP}€`);
     assert.match(await textOf(card.locator('[data-lead="home-taxes-note"]')), new RegExp(`Sono ${bn(first)}\\smiliardi di euro\\.$`));
@@ -1403,7 +1425,7 @@ check(
     assert.equal(await page.locator("#da-dove-arrivano .card-table tbody tr").count(), 8, "la tabella delle entrate è nell'HTML");
     assert.deepEqual(
       await page.locator("main [data-reveal]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-reveal"))),
-      ["", "", ""],
+      ["", "", "", ""],
       "senza JavaScript nessun disegno aspetta nascosto"
     );
   }
@@ -1421,7 +1443,7 @@ check(run, "HOME-52", "i disegni sotto il primo schermo entrano una volta; con �
   const calm = await open("/", { ...HOME_PHONE, reducedMotion: "reduce" });
   assert.deepEqual(
     await calm.locator("main [data-reveal]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-reveal"))),
-    ["", "", ""],
+    ["", "", "", ""],
     "con «riduci movimento» nessun disegno aspetta"
   );
   const moving = await calm

@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=384">
-    <link rel="stylesheet" href="/styles.css?v=384">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=385">
+    <link rel="stylesheet" href="/styles.css?v=385">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -70,21 +70,21 @@
 
     <main id="contenuto">
       <!-- La home sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda del sito, la risposta in una
-           frase, poi quattro domande che si seguono. Frasi, cifre e larghezze delle barre le scrive
+           frase, poi cinque domande che si seguono. Frasi, cifre e larghezze delle barre le scrive
            scripts/build-leads.ts da src/site/home-model.ts: la pagina si legge senza JavaScript. -->
       <section class="home-hero" id="conti">
         <div class="home-hero-copy">
           <h1>Come siamo messi?</h1>
-          <p class="phone-answer"><strong data-lead="home-phone-value">186,9 mld €</strong> <span data-lead="home-phone-context">Da finanziare nel bilancio dello Stato per il 2025.</span></p>
-          <p class="home-lead"><b data-lead="home-lead">Nel 2025 lo Stato ha autorizzato 941,6 mld € di spese e prevede 754,6 mld € di entrate: 186,9 mld € restano da finanziare.</b></p>
+          <p class="phone-answer"><strong data-lead="home-phone-value">186,9 mld €</strong> <span data-lead="home-phone-context">Da finanziare con nuovi prestiti, nel bilancio dello Stato 2025.</span></p>
+          <p class="home-lead"><b data-lead="home-lead">Nel 2025 lo Stato ha autorizzato 941,6 mld € di spese e prevede 754,6 mld € di entrate: 186,9 mld € restano da finanziare con nuovi prestiti.</b></p>
         </div>
         <article class="analysis-card thread-card" id="da-finanziare" aria-labelledby="da-finanziare-title">
-          <p class="thread-question">Domanda 1 di 4</p>
+          <p class="thread-question">Domanda 1 di 5</p>
           <h2 id="da-finanziare-title">Le entrate bastano per le spese?</h2>
           <div class="chart-panel">
             <ol class="scale-bars is-share is-cover" data-reveal aria-label="Su una scala da 0 a 100 euro: le spese autorizzate, 100 euro, e sotto le entrate previste per ogni 100 euro di spese; tratteggiato quello che manca alle entrate per arrivare alle spese, da finanziare">
               <li class="scale-bar is-base"><p class="scale-bar-head"><span class="scale-bar-name">Spese autorizzate</span> <span class="scale-bar-amount" data-lead="home-cover-spending">941,6 mld €</span> <b class="scale-bar-value">100&nbsp;€</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:100%"></span></span></li>
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Entrate previste</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">754,6 mld €</span> <b class="scale-bar-value" data-lead="home-gap-value">80,1 €</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">19,9 € da finanziare</b></p></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Entrate previste</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">754,6 mld €</span> <b class="scale-bar-value" data-lead="home-gap-value">80,1 €</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">19,9 € da prendere in prestito</b></p></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100&nbsp;€</span></p><p class="chart-axis-title">Euro ogni 100 euro di spese autorizzate</p></div>
           </div>
@@ -185,7 +185,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="dove-vanno">
-          <p class="thread-question">Domanda 2 di 4</p>
+          <p class="thread-question">Domanda 2 di 5</p>
           <h2 id="dove-vanno-title" data-lead="home-missions-question">E dove vanno i 941,6 miliardi?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="dove-vanno-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="home-missions-label">Regioni e Comuni, con la sanità: il capitolo più grande, 2025</span><b data-lead="home-missions-value">16,4 €</b><small data-lead="home-missions-note">ogni 100 euro di spese autorizzate.</small></div></div></div>
@@ -214,17 +214,17 @@
           </article>
         </li>
         <li class="thread-step" id="da-dove-arrivano">
-          <p class="thread-question">Domanda 3 di 4</p>
+          <p class="thread-question">Domanda 3 di 5</p>
           <h2 id="da-dove-arrivano-title" data-lead="home-taxes-question">E da dove arrivano i 754,6 miliardi?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="da-dove-arrivano-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="home-taxes-label">IRPEF, l’imposta sul reddito delle persone: l’entrata più grande, 2025</span><b data-lead="home-taxes-value">32,4 €</b><small data-lead="home-taxes-note">ogni 100 euro di entrate previste. Sono 244,8 miliardi di euro.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key is-new-base">Ora la base sono le entrate: <b>100&nbsp;€ di entrate previste</b>. Una moneta: 1&nbsp;euro.</p>
+              <p class="unit-key is-new-base">Qui i <b>100&nbsp;€ sono di entrate previste</b>, non di spese. Una moneta: 1&nbsp;euro.</p>
               <ol class="coin-stacks is-four" data-reveal aria-label="Entrate previste dello Stato: cento monete in quattro pile, ogni pila è alta quanto la sua parte">
                 <li data-lead-class="home-tax-pile-1" class="coin-stack is-answer"><b class="coin-count" data-lead="home-tax-pile-1-value">32,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-1" style="height:calc(32.44 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-1-name">IRPEF, sui redditi</span></li>
                 <li data-lead-class="home-tax-pile-2" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-2-value">27,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-2" style="height:calc(27.36 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-2-name">IVA, su quello che si compra</span></li>
-                <li data-lead-class="home-tax-pile-3" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-3-value">26,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-3" style="height:calc(26.59 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-3-name">Altre imposte</span></li>
-                <li data-lead-class="home-tax-pile-4" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-4-value">13,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-4" style="height:calc(13.61 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-4-name">Multe, dividendi, rimborsi</span></li>
+                <li data-lead-class="home-tax-pile-3" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-3-value">26,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-3" style="height:calc(26.59 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-3-name">Altre imposte: utili, energia…</span></li>
+                <li data-lead-class="home-tax-pile-4" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-4-value">13,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-4" style="height:calc(13.61 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-4-name">Multe, dividendi e altro</span></li>
               </ol>
             </div></div>
             <details class="card-details">
@@ -234,12 +234,12 @@
           </article>
         </li>
         <li class="thread-step" id="sempre-cosi">
-          <p class="thread-question">Domanda 4 di 4</p>
+          <p class="thread-question">Domanda 4 di 5</p>
           <h2 id="sempre-cosi-title">È sempre stato così?</h2>
           <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
-            <div class="playground-answer"><div><span data-lead="home-history-label">Da finanziare: spese meno entrate, dal 2003 al 2025</span><b class="wordy" data-lead="home-history-answer">No. Fino al 2019 fra 18 e 78 mld € l’anno; dal 2020 mai meno di 178.</b></div></div>
+            <div class="playground-answer"><div><span data-lead="home-history-label">Da prendere in prestito: spese meno entrate, dal 2003 al 2025</span><b class="wordy" data-lead="home-history-answer">No. Fino al 2019 fra 18 e 78 mld € l’anno; dal 2020 mai meno di 178.</b></div></div>
             <div class="chart-panel">
-              <h3>Spese meno entrate dello Stato, miliardi di euro</h3>
+              <h3>Spese meno entrate dello Stato, miliardi di euro, non corretti per l’inflazione</h3>
               <div class="stage-echart" id="home-history-chart" role="img" aria-label="Da finanziare, anno per anno"></div>
             </div>
             <details class="card-details">
@@ -255,9 +255,30 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="debito-in-tutto">
+          <p class="thread-question">Domanda 5 di 5</p>
+          <h2 id="debito-in-tutto-title">E quanto debito abbiamo in tutto?</h2>
+          <!-- Le cifre e le larghezze sono quelle della domanda 1 di /debito-pubblico (src/site/debt-model.ts):
+               le scrive solo scripts/build-leads.ts, la home non scarica gli snapshot del debito. -->
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="debito-in-tutto-title">
+            <div class="step-intro"><div class="playground-answer"><div><b data-lead="debt-phone-value">3.097,1 mld €</b><small data-lead="debt-phone-context">È il debito pubblico italiano a fine 2025.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key" data-lead="debt-stock-key">Debito di tutti gli enti pubblici ogni 100 € di PIL, fine 2025.</p>
+              <ol data-lead-class="home-debt-strip" class="scale-bars is-pair" data-reveal aria-label="Euro di debito pubblico ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italia</span> <span class="scale-bar-value" data-lead="debt-ratio-it-value">136,7 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="debt-ratio-gap-start" style="width:54.3%"></span><span class="scale-bar-gap" data-lead-width="debt-ratio-gap" style="width:36.8%"></span></span><p class="scale-bar-note"><span data-lead-width="debt-ratio-gap-start" style="width:54.3%"></span><b data-lead="debt-ratio-gap-value">55,2 € in più dell’UE</b></p></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">UE</span> <span class="scale-bar-value" data-lead="debt-ratio-eu-value">81,5 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="debt-ratio-eu" style="width:54.3%"></span></span></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="debt-ratio-scale-high">150 €</span></p><p class="chart-axis-title">Il PIL è quanto produce il paese in un anno.</p></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>La domanda 4 riguarda solo il bilancio dello Stato, con cifre previste e autorizzate; il debito è di tutti gli enti pubblici, come lo misura Eurostat a fine anno. Per questo le cifre della domanda 4, sommate, non danno l’aumento del debito.</p><p>Fonte: Eurostat, con dati trasmessi dall’ISTAT. È il debito lordo di tutte le amministrazioni pubbliche (Stato, enti locali, enti di previdenza: settore S.13) a fine anno; i debiti fra un ente pubblico e l’altro non si contano (gov_10dd_edpt1, voce GD). L’UE è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi, nello stesso anno dell’Italia.</p><p>Gli «euro ogni 100 euro prodotti» sono il debito in percentuale del PIL (prodotto interno lordo: quanto produce l’economia in un anno) che Eurostat pubblica, detto in euro. La cifra sotto la barra dell’Italia è la differenza fra le due percentuali: calcolo del portale.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_edpt1&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
       </ol>
 
-      <!-- Il percorso sul bilancio continua in altre pagine: i due rimandi stanno qui, dopo la quarta
+      <!-- Il percorso sul bilancio continua in altre pagine: i due rimandi stanno qui, dopo l’ultima
            domanda, così nessuno lascia la home prima di averne letto la storia. -->
       <nav class="home-path" aria-label="Percorso sul bilancio">
         <!-- percorso:revenue:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="revenue"><a href="/previsto-e-speso">Percorso sul bilancio. Continua: quanto è stato pagato dell’autorizzato?&nbsp;→</a></p><!-- percorso:continua:fine -->
@@ -344,7 +365,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=384" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=385" }));
     </script>
     <!-- caricatore:fine -->
   </body>
