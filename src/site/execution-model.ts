@@ -625,7 +625,7 @@ export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string
   return widths;
 }
 
-// --- /vocabolario, seconda domanda: quanto dell'accertato è stato riscosso ----------------------------
+// --- /vocabolario, apertura e scheda: quanto dell'accertato è stato riscosso ----------------------------
 // La parola «accertato» detta con i numeri del rendiconto: le stesse entrate finali (titoli I, II e III)
 // e lo stesso anno della quinta domanda di /previsto-e-speso, così le cifre delle due pagine coincidono.
 // Qui la base è l'accertato, non il previsto. Null senza un accertato positivo: una quota su zero non
@@ -651,7 +651,7 @@ export function assessedFigures(data: ExecutionSnapshot): AssessedFigures | null
   };
 }
 
-// Le scritte della seconda domanda di /vocabolario, per nome di data-lead: le scrive nell'HTML
+// Le scritte dell'apertura e della scheda di /vocabolario, per nome di data-lead: le scrive nell'HTML
 // scripts/build-leads.ts. La pagina non chiede execution.json all'avvio, quindi il browser non le
 // riscrive: test/leads.test.ts fallisce se l'HTML resta indietro rispetto allo snapshot.
 export function assessedTexts(t: Translate, locale: string, data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
@@ -661,14 +661,15 @@ export function assessedTexts(t: Translate, locale: string, data: ExecutionSnaps
   return {
     "voc-collected-label": t`${figures.year}: riscossi, ogni 100 euro accertati`,
     "voc-collected-value": perHundred(t, w, figures.share),
-    "voc-assessed": t`${w.bn(figures.assessed)}\u00a0miliardi di euro accertati`,
-    "voc-collected": t`${w.bn(figures.collected)} riscossi`,
     "voc-collected-rest": missing(figures.share) > 0 ? t`${perHundred(t, w, missing(figures.share))} non riscossi` : "",
+    "voc-missing-question":
+      missing(figures.share) > 0 ? t`E i ${perHundred(t, w, missing(figures.share))} non riscossi?` : t`E quello che non è ancora riscosso?`,
+    "voc-missing-mark": missing(figures.share) > 0 ? t`I ${perHundred(t, w, missing(figures.share))} si fermano qui` : "",
     "voc-collected-detail": t`Entrate finali del rendiconto dello Stato ${figures.year} (titoli I, II e III, senza i nuovi prestiti): ${w.amount(figures.assessed)} accertati, ${w.amount(figures.collected)} riscossi entro l’anno, di cui ${w.amount(figures.paidToTreasury)} già versati in Tesoreria. La parte piena della barra è il riscosso diviso per l’accertato, per 100: calcolo del portale.`
   };
 }
 
-// La parte piena della barra della stessa domanda, per nome di data-lead-width: mai più di 100.
+// La parte piena della barra dell'apertura, per nome di data-lead-width: mai più di 100.
 export function assessedWidths(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
   const figures = assessedFigures(data);
   return figures === null ? null : shareBarWidths("voc-collected", figures.share);

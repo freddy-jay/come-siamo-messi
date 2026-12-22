@@ -492,8 +492,8 @@ void test("l'esempio del vocabolario: su 100 euro accertati, quanti riscossi; st
   const texts = must(assessedTexts(it, "it-IT", data), "frasi");
   assert.equal(texts["voc-collected-label"], "2025: riscossi, ogni 100 euro accertati");
   assert.equal(texts["voc-collected-value"], "93,0\u00a0€");
-  assert.equal(texts["voc-assessed"], "783,2\u00a0miliardi di euro accertati");
-  assert.equal(texts["voc-collected"], "728,4 riscossi");
+  // I miliardi stanno nei dettagli: accanto a una scala di 100 euro i lettori li confondevano.
+  assert.match(must(texts["voc-collected-detail"], "dettaglio"), /783,2\smld\s€ accertati, 728,4\smld\s€ riscossi/);
   assert.match(must(texts["voc-collected-detail"], "dettaglio"), /titoli I, II e III, senza i nuovi prestiti/);
   assert.match(must(texts["voc-collected-detail"], "dettaglio"), /calcolo del portale/);
   const english = must(assessedTexts(en, "en-GB", data), "English");
@@ -504,6 +504,11 @@ void test("l'esempio del vocabolario: su 100 euro accertati, quanti riscossi; st
   assert.deepEqual([widths["voc-collected-fill"], widths["voc-collected-rest"]], ["93%", "7%"]);
   assert.equal(texts["voc-collected-rest"], "7,0\u00a0€ non riscossi");
   assert.equal(english["voc-collected-rest"], "€7.0 not collected");
+  // La scheda riprende la cifra della barra: la domanda e il segno fra accertato e riscosso.
+  assert.equal(texts["voc-missing-question"], "E i 7,0\u00a0€ non riscossi?");
+  assert.equal(texts["voc-missing-mark"], "I 7,0\u00a0€ si fermano qui");
+  assert.equal(english["voc-missing-question"], "And the €7.0 not collected?");
+  assert.equal(english["voc-missing-mark"], "The €7.0 is still here");
 });
 
 void test("l'esempio del vocabolario senza un accertato positivo non scrive nulla; con un riscosso più alto la barra resta di 100", async () => {
@@ -520,5 +525,8 @@ void test("l'esempio del vocabolario senza un accertato positivo non scrive null
   const over = withCategories(item => ({ ...item, assessed: item.collected / 2 }));
   const widths = must(assessedWidths(over), "larghezze oltre 100");
   assert.deepEqual([widths["voc-collected-fill"], widths["voc-collected-rest"]], ["100%", "0%"]);
-  assert.equal(must(assessedTexts(it, "it-IT", over), "frasi oltre 100")["voc-collected-rest"], "");
+  const overTexts = must(assessedTexts(it, "it-IT", over), "frasi oltre 100");
+  assert.equal(overTexts["voc-collected-rest"], "");
+  assert.equal(overTexts["voc-missing-question"], "E quello che non è ancora riscosso?");
+  assert.equal(overTexts["voc-missing-mark"], "");
 });
