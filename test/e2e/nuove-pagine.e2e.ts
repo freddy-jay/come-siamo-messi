@@ -124,7 +124,7 @@ function readChart(selector: string): ChartReport | null {
 
 // ═══ /disuguaglianza ═════════════════════════════════════════════════════════════════════════
 // Sul modello A2 dal 29 ottobre 2026 (consegna in docs/design/developer-handoff, «Disuguaglianza»);
-// dal 14 dicembre 2026 su «Il dato parla da sé»: una forma per domanda, nessuna barra, riquadro o
+// dal 14 dicembre 2026 su «Il dato parla da sé»: una forma per domanda, nessuna .bar-row, riquadro o
 // didascalia, l'anno dei redditi nelle schede e quello dell'indagine nei dettagli.
 // Le cifre attese si rifanno qui a mano dallo snapshot (la classifica S80/S20, le medie stimate dei
 // quinti, la somma delle quote); il modello serve solo per le frasi intere, tradotte.
@@ -132,8 +132,13 @@ function readChart(selector: string): ChartReport | null {
 const DIS_PATH = "/disuguaglianza";
 const DIS_QUESTION: Readonly<Record<Lang, string>> = { it: "Quanto distano i redditi alti da quelli bassi?", en: "How far apart are high and low incomes?" };
 const DIS_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Questa distanza si sta riducendo?", "Come si dividono 100 euro di reddito?", "Quanti sono a rischio di povertà?"],
-  en: ["Is this gap getting smaller?", "How is €100 of income divided?", "How many people are at risk of poverty?"]
+  it: ["E gli altri paesi dell’UE?", "In Italia la distanza si sta riducendo?", "Come si dividono 100 euro di reddito?", "Quanti sono a rischio di povertà?"],
+  en: [
+    "What about the other EU countries?",
+    "Is the gap getting smaller in Italy?",
+    "How is €100 of income divided?",
+    "How many people are at risk of poverty?"
+  ]
 };
 const EU27 = "EU27_2020";
 const QUINTILE_CODES = ["QU1", "QU2", "QU3", "QU4", "QU5"] as const;
@@ -193,9 +198,9 @@ for (const lang of LANG_LIST) {
 }
 
 for (const lang of LANG_LIST) {
-  check(run, "DIS-20", `/disuguaglianza (${lang}): quattro domande in ordine, numerate, ognuna con la sua forma, senza scheda scura`, async ({ open }) => {
+  check(run, "DIS-20", `/disuguaglianza (${lang}): cinque domande in ordine, numerate, ognuna con la sua forma, senza scheda scura`, async ({ open }) => {
     const page = await open(DIS_PATH, { lang, width: 1280, height: 900 });
-    const order = ["#disuguaglianza-intro-answer", "#distanza", "#storia", "#quinti", "#poverta", ".related-questions"];
+    const order = ["#disuguaglianza-intro-answer", "#distanza", "#paesi", "#storia", "#quinti", "#poverta", ".related-questions"];
     const positions = await page.evaluate(selectors => {
       const nodes = selectors.map(selector => document.querySelector(selector));
       return nodes.map((node, index) => {
@@ -210,16 +215,17 @@ for (const lang of LANG_LIST) {
     const numbers = (await page.locator("main .thread-question").allInnerTexts()).map(norm);
     assert.deepEqual(
       numbers,
-      [1, 2, 3, 4].map(n => (lang === "it" ? `Domanda ${String(n)} di 4` : `Question ${String(n)} of 4`))
+      [1, 2, 3, 4, 5].map(n => (lang === "it" ? `Domanda ${String(n)} di 5` : `Question ${String(n)} of 5`))
     );
     assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), DIS_STEPS[lang]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
-    // Una forma per domanda: quadrati che si contano, una linea, pile di monete sopra le persone, 100 quadratini.
+    // Una forma per domanda: quadrati che si contano, una classifica con i nomi, una linea, pile di monete sopra le persone, 100 quadratini.
     assert.equal(await page.locator("#distanza .ratio-blocks").count(), 1);
+    assert.equal(await page.locator("#paesi .rank-bars").count(), 1);
     assert.equal(await page.locator("#storia #inequality-ratio-chart").count(), 1);
     assert.equal(await page.locator("#quinti .coin-stacks.is-five.has-who").count(), 1);
     assert.equal(await page.locator("#poverta .unit-blocks").count(), 1);
-    assert.equal(await page.locator("main [data-reveal]").count(), 4, "i quattro disegni entrano allo scorrimento");
+    assert.equal(await page.locator("main [data-reveal]").count(), 5, "i cinque disegni entrano allo scorrimento");
     assert.equal(await page.locator("main :is(.bar-row, .card-callout, .card-caption)").count(), 0, "nessuna barra, riquadro o didascalia");
   });
 }
@@ -228,7 +234,7 @@ for (const width of [390, 1280] as const) {
   check(
     run,
     "DIS-21",
-    `/disuguaglianza a ${String(width)} px: domanda 1, un quadrato per ogni euro, uno al 20% più povero e il rapporto al più ricco, Italia sopra l'UE con lo stesso quadrato; la posizione fra i 27 nei dettagli`,
+    `/disuguaglianza a ${String(width)} px: domanda 1, un quadrato per ogni euro, uno al 20% più povero e il rapporto al più ricco, Italia sopra l'UE con lo stesso quadrato`,
     async ({ open }) => {
       const page = await open(DIS_PATH, { width, height: 900 });
       const card = page.locator("#distanza");
@@ -293,6 +299,49 @@ for (const width of [390, 1280] as const) {
       await card.locator("details.card-details > summary").click();
       const details = norm(await card.locator(".card-details-body").innerText());
       assert.match(details, /due gruppi di persone, non due persone/);
+    }
+  );
+
+  check(
+    run,
+    "DIS-28",
+    `/disuguaglianza a ${String(width)} px: domanda 2, i 27 paesi con i nomi dal rapporto più alto, l'Italia in primario, l'UE tratteggiata, posizione e tabella nei dettagli`,
+    async ({ open }) => {
+      const page = await open(DIS_PATH, { width, height: 900 });
+      const card = page.locator("#paesi");
+      assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${String(DIS_RATIO.rank)}ª più alta`);
+      const bars = card.locator(".rank-bars");
+      await bars.scrollIntoViewIfNeeded();
+      await settle(page);
+      const rows = await bars.locator(".rank-bar").evaluateAll(items =>
+        items.map(item => ({
+          answer: item.classList.contains("is-answer"),
+          name: item.querySelector(".rank-bar-name")?.textContent ?? "",
+          figure: item.querySelector(".rank-bar-value")?.textContent ?? "",
+          left: item.querySelector(".rank-bar-fill")?.getBoundingClientRect().left ?? 0,
+          width: item.querySelector(".rank-bar-fill")?.getBoundingClientRect().width ?? 0
+        }))
+      );
+      const values = inequality.ratio.countries.map(country => must(disValue(country.points, DIS_RATIO.year), country.geo)).sort((a, b) => b - a);
+      assert.deepEqual(
+        rows.map(row => norm(row.figure)),
+        values.map(value => `${twoDecimals("it", value)} €`)
+      );
+      assert.deepEqual(
+        rows.filter(row => row.answer).map(row => row.name),
+        ["Italia"]
+      );
+      const longest = must(rows[0], "prima riga");
+      rows.forEach((row, index) => {
+        assert.ok(Math.abs(row.left - longest.left) < 1, `${row.name}: la barra parte da zero`);
+        assert.ok(
+          Math.abs(row.width / longest.width - must(values[index], row.name) / must(values[0], "primo")) < 0.01,
+          `${row.name}: lunghezza in proporzione`
+        );
+      });
+      const label = bars.locator(".rank-bars-guide b");
+      assert.equal(norm(await label.innerText()), `UE ${twoDecimals("it", DIS_RATIO.eu)} €`);
+      await card.locator("details.card-details > summary").click();
       const rank = norm(await card.locator('[data-lead="ineq-ratio-rank"]').innerText());
       assert.ok(rank.includes(`${String(DIS_RATIO.rank)}ª`) && rank.includes("calcolata dal portale"), rank);
       assert.equal(await card.locator('[data-inequality-table="countries"] tbody tr').count(), 28, "i 27 paesi e, in fondo, l'UE-27");
@@ -303,19 +352,24 @@ for (const width of [390, 1280] as const) {
 check(
   run,
   "DIS-22",
-  "/disuguaglianza: domanda 2, i due capi della linea dell'Italia, una linea da zero con l'UE tratteggiata, le medie stimate solo nei dettagli e dette stime del portale",
+  "/disuguaglianza: domanda 3, i due capi della linea dell'Italia, una linea da zero con l'UE tratteggiata, le medie stimate solo nei dettagli e dette stime del portale",
   async ({ open }) => {
     const page = await open(DIS_PATH, { width: 1280, height: 900 });
     const card = page.locator("#storia");
     const first = must(inequality.ratio.italy[0], "prima indagine");
     const last = lastOf(inequality.ratio.italy, "ultima indagine");
-    assert.equal(norm(await card.locator(".playground-answer b").innerText()), `Da ${twoDecimals("it", first.value)} a ${twoDecimals("it", last.value)} €`);
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), `Da ${twoDecimals("it", first.value)} € a ${twoDecimals("it", last.value)} €`);
     assert.equal(norm(await card.locator(".playground-answer span").innerText()), `In Italia, nel ${String(first.year - 1)} e nel ${String(last.year - 1)}`);
     // I due capi non dicono che cosa c'è in mezzo: la nota dice il punto più alto della linea.
     const peak = inequality.ratio.italy.reduce((best, point) => (point.value > best.value ? point : best), first);
+    // Se l'ultimo valore è il più basso della serie la nota risponde anche «Sì».
+    const ending = `${twoDecimals("it", peak.value)} €, nel ${String(peak.year - 1)}.`;
+    const lowest = inequality.ratio.italy.every(point => point.year === last.year || point.value > last.value);
     assert.equal(
       norm(await card.locator(".playground-answer small").innerText()),
-      `In mezzo è salita e scesa: il valore più alto è ${twoDecimals("it", peak.value)} €, nel ${String(peak.year - 1)}.`
+      lowest
+        ? `Sì, con alti e bassi: è il valore più basso dal ${String(first.year - 1)}. Il più alto è ${ending}`
+        : `In mezzo è salita e scesa: il valore più alto è ${ending}`
     );
     assert.equal(await card.locator(".stage-echart").count(), 1, "un grafico solo");
     await page.locator("#inequality-ratio-chart svg").waitFor();
@@ -341,7 +395,7 @@ for (const width of [390, 1280] as const) {
   check(
     run,
     "DIS-23",
-    `/disuguaglianza a ${String(width)} px: domanda 3, cinque pile di monete alte quanto le quote sopra venti persone ciascuna, dalle 20 più povere alle 20 più ricche, la più ricca è la risposta`,
+    `/disuguaglianza a ${String(width)} px: domanda 4, cinque pile di monete alte quanto le quote sopra venti persone ciascuna, dalle 20 più povere alle 20 più ricche, la più ricca è la risposta`,
     async ({ open }) => {
       const page = await open(DIS_PATH, { width, height: 900 });
       const card = page.locator("#quinti");
@@ -361,7 +415,7 @@ for (const width of [390, 1280] as const) {
       );
       assert.deepEqual(
         piles.map(pile => norm(pile.name)),
-        ["Le 20 più povere", "Sotto la metà", "A metà", "Sopra la metà", "Le 20 più ricche"]
+        ["Le 20 più povere", "Le 20 medio-basse", "Le 20 in mezzo", "Le 20 medio-alte", "Le 20 più ricche"]
       );
       // Sotto ogni pila le sue venti persone, una figura per ciascuna: quattro righe da cinque, larghe
       // cinque figure e dentro la colonna della pila.
@@ -394,7 +448,7 @@ for (const width of [390, 1280] as const) {
 check(
   run,
   "DIS-24",
-  "/disuguaglianza: domanda 4, 100 quadratini per l'Italia e per l'UE nella stessa indagine, la soglia della persona sola nella nota, quella della famiglia e i grafici da zero nei dettagli",
+  "/disuguaglianza: domanda 5, 100 quadratini per l'Italia e per l'UE nella stessa indagine, le soglie della persona sola e della famiglia nella nota, i grafici da zero nei dettagli",
   async ({ open }) => {
     const page = await open(DIS_PATH, { width: 1280, height: 900 });
     const card = page.locator("#poverta");
@@ -405,7 +459,7 @@ check(
     assert.equal(norm(await card.locator(".playground-answer span").innerText()), `Su 100 persone in Italia nel ${String(year - 1)}, a rischio di povertà`);
     assert.ok(
       norm(await card.locator(".playground-answer small").innerText()).includes(
-        `meno di ${must(disValue(inequality.threshold.A1, year), "persona sola").toLocaleString("de-DE")} € l’anno`
+        `meno di ${must(disValue(inequality.threshold.A1, year), "persona sola").toLocaleString("de-DE")} € l’anno dopo le tasse; per una coppia con due figli sotto i 14 anni, meno di ${must(disValue(inequality.threshold.A2_CH2_LT14, year), "famiglia").toLocaleString("de-DE")} €`
       )
     );
     assert.deepEqual((await card.locator(".unit-name").allInnerTexts()).map(norm), ["Italia", "UE"]);
@@ -453,8 +507,8 @@ for (const lang of LANG_LIST) {
     async ({ open }) => {
       const page = await open(DIS_PATH, { lang });
       const labels = (await page.locator("main .playground-answer span").allInnerTexts()).map(norm);
-      // Tre risposte nelle schede: la prima domanda la dice la frase d'apertura, che ha il suo anno.
-      assert.equal(labels.length, 3);
+      // Quattro risposte nelle schede: la prima domanda la dice la frase d'apertura, che ha il suo anno.
+      assert.equal(labels.length, 4);
       assert.match(norm(await page.locator("#disuguaglianza-intro-answer").innerText()), lang === "it" ? /^Nel \d{4}\b/ : /^In \d{4}\b/);
       for (const label of labels) assert.match(label, lang === "it" ? /\bnel \d{4}\b/ : /\bin \d{4}\b/, label);
       for (const label of labels) assert.doesNotMatch(label, /indagine|survey/, label);
@@ -470,7 +524,7 @@ for (const lang of LANG_LIST) {
 check(run, "DIS-26", "/disuguaglianza: i link della pagina di prima portano alla domanda nuova, e l'indirizzo resta senza parametri", async ({ open }) => {
   const cases: readonly (readonly [string, string])[] = [
     ["/disuguaglianza?scene=gini&anno=2020", "distanza"],
-    ["/disuguaglianza?scene=europe", "distanza"],
+    ["/disuguaglianza?scene=europe", "paesi"],
     ["/disuguaglianza?scene=poverty&anno=2015", "poverta"],
     ["/disuguaglianza#inequality-poverty", "poverta"],
     ["/disuguaglianza#inequality-gini", "distanza"]

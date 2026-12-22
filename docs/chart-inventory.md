@@ -126,6 +126,8 @@ Update, 14 December 2026: `/regioni` follows «Il dato parla da sé», after fou
 
 ### `/disuguaglianza` — `inequality-model.ts`, `inequality-page.ts`
 
+Update, 22 December 2026, after a section-by-section blind reading: a new question 2 ranks the 27 EU countries by S80/S20 with names (`.rank-bars.has-reference`, the EU as the dashed line). It is a comparison on one zero scale, not a composition. The page now has five questions.
+
 1. S80/S20 Italy/EU (`html:82`): ratio comparison, not additive and not percent; axis “Rapporto S80/S20 (volte)” with ticks.
 2. Ratio history (`106`): Anno d’indagine / rapporto (volte).
 3. Estimated poorest/richest quintile mean history (`114`): Anno del reddito / reddito equivalente medio stimato (€ correnti). Means of two groups cannot sum to aggregate income; neither minima nor maxima.
