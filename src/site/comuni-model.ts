@@ -1,9 +1,9 @@
 // /comuni su «Il dato parla da sé» (CLAUDE.md p.11): «Quanto spende il mio comune?» risposto con i
-// pagamenti dei comuni italiani per residente nell'ultimo anno chiuso, poi cinque domande: per che cosa
+// pagamenti dei comuni italiani per residente nell'ultimo anno chiuso, poi sei domande: per che cosa
 // pagano (cinque pile di monete), il tuo comune contro l'Italia (due barre), il posto fra tutti i
 // comuni (un istogramma e una classifica), le sue voci accanto a quelle dei comuni
-// della stessa grandezza (uno scontrino), gli anni tolta l'inflazione (una
-// linea). L'ordine viene dalla lettura alla cieca del 22 dicembre 2026. Frasi, cifre, larghezze, altezze e classi escono da qui: le scrive nell'HTML
+// della stessa grandezza (uno scontrino), da chi arrivano i suoi incassi (altre pile), gli anni
+// tolta l'inflazione (una linea). L'ordine viene dalla lettura alla cieca del 22 dicembre 2026. Frasi, cifre, larghezze, altezze e classi escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati e a ogni scelta (src/site/comuni-page.ts),
 // e test/comuni.test.ts controlla che dicano quello che dicono gli snapshot. Foglia senza DOM.
 //
@@ -20,10 +20,10 @@
 import { barWidths, dotStrip, roundedLimit, widthStyle } from "./answer-bars.ts";
 import type { CardTable } from "./card-table.ts";
 import { pileHeight } from "./coin-piles.ts";
-import { sizeIndex } from "./comuni-size.ts";
+import { INCOME_SOURCES, sizeIndex, type IncomeSource } from "./comuni-size.ts";
 import { translator } from "./leads.ts";
 import type { CsvFile } from "./csv.ts";
-import { must } from "./errors.ts";
+import { assertNever, must } from "./errors.ts";
 import { rankBars } from "./rank-bars.ts";
 import { pairBarsClass } from "./scale-bars.ts";
 import { escapeHtml, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
@@ -200,7 +200,7 @@ export function exampleChoice(data: ComuniSnapshot): ComuneChoice {
     province: example.province,
     residents: example.residents,
     euros: example.euros,
-    items: { items: example.items, rest: example.rest },
+    items: { items: example.items, rest: example.rest, income: example.income },
     names: example.names,
     peers: example.peers
   };
@@ -311,6 +311,7 @@ function piles(t: Translate, data: ComuniSnapshot): readonly Pile[] {
 }
 
 const PILE_TONES = ["is-answer", "tone-1", "tone-2", "tone-3", "tone-rest"] as const;
+const INCOME_TONES = ["is-answer", "tone-1", "tone-2", "tone-3", "tone-4", "tone-soft", "tone-rest"] as const;
 
 function pileTexts(t: Translate, w: Words, data: ComuniSnapshot): Record<string, string> {
   const texts: Record<string, string> = {
@@ -510,7 +511,106 @@ function receiptTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: Comu
   };
 }
 
-// --- Domanda 5: gli anni, tolta l'inflazione -------------------------------------------------------------
+// --- Domanda 5: da dove vengono i soldi --------------------------------------------------------------
+
+export interface IncomePile {
+  readonly source: IncomeSource;
+  readonly euros: number;
+  // Come nella prima domanda: monete su 100 non arrotondate, e la cifra stampata.
+  readonly coins: number;
+  readonly printed: number;
+}
+
+// Gli incassi di un comune (o dell'Italia) per fonte, dalla più alta; «Tutto il resto» sempre in fondo. Un
+// comune senza prestiti, o senza incassi da classificare, ne ha la riga in tabella ma non la pila.
+export function incomePiles(income: readonly number[]): readonly IncomePile[] {
+  const total = income.reduce((sum, value) => sum + value, 0);
+  const named = INCOME_SOURCES.map((source, index) => ({ source, euros: must(income[index], `incassi, ${source}`) })).sort(
+    (a, b) => Number(a.source === "rest") - Number(b.source === "rest") || b.euros - a.euros
+  );
+  // In decimi di euro: l'ultima pila è 100 meno le altre. Dove «Tutto il resto» è zero, o gli arrotondamenti
+  // lo porterebbero sotto zero, il decimo di differenza va alla pila più alta.
+  const tenths = named.map(({ euros }) => Math.round((euros / total) * 1000));
+  const last = tenths.length - 1;
+  const left = 1000 - tenths.slice(0, last).reduce((sum, value) => sum + value, 0);
+  const rest = must(named[last], "ultima fonte").euros === 0 ? 0 : Math.max(0, left);
+  tenths[last] = rest;
+  tenths[0] = must(tenths[0], "prima fonte") + left - rest;
+  return named.map(({ source, euros }, index) => ({ source, euros, coins: (euros / total) * 100, printed: must(tenths[index], "quota") / 10 }));
+}
+
+const isAbsent = (pile: IncomePile): boolean => (pile.source === "loans" && pile.euros === 0) || (pile.source === "unclassified" && pile.printed === 0);
+
+interface SourceWords {
+  readonly name: string;
+  // «dalle tasse locali»: la fonte dentro la frase della risposta.
+  readonly from: string;
+  readonly official: string;
+}
+
+function sourceWords(t: Translate, source: IncomeSource): SourceWords {
+  switch (source) {
+    case "taxes":
+      return {
+        name: t`Tasse locali`,
+        from: t`dalle tasse locali, come IMU e rifiuti,`,
+        official: t`Tributi (1.01): IMU, rifiuti, addizionale IRPEF, imposta di soggiorno e altri`
+      };
+    case "state":
+      return {
+        name: t`Stato`,
+        from: t`dallo Stato`,
+        official: t`Fondi perequativi dallo Stato (1.03.01), trasferimenti e contributi agli investimenti da amministrazioni centrali (titoli 2 e 4)`
+      };
+    case "regions":
+      return {
+        name: t`Regioni e altri enti`,
+        from: t`da regioni e altri enti pubblici`,
+        official: t`Fondi perequativi dalla regione (1.03.02), trasferimenti e contributi agli investimenti da amministrazioni locali e enti di previdenza (titoli 2 e 4)`
+      };
+    case "services":
+      return {
+        name: t`Servizi, affitti e multe`,
+        from: t`da servizi, affitti e multe`,
+        official: t`Vendita di beni e servizi e gestione dei beni (3.01), controllo e repressione delle irregolarità e degli illeciti (3.02)`
+      };
+    case "rest":
+      return {
+        name: t`Tutto il resto`,
+        from: t`da tutto il resto`,
+        official: t`Interessi, dividendi e rimborsi (3.03, 3.04, 3.05), permessi di costruire, vendite di beni, Unione europea, famiglie e imprese (titoli 2 e 4)`
+      };
+    case "loans":
+      return { name: t`Prestiti`, from: t`da prestiti`, official: t`Accensione prestiti (titolo 6)` };
+    case "unclassified":
+      return { name: t`Da classificare`, from: "", official: t`Incassi da regolarizzare (titolo 0): arrivati, ma senza ancora una voce` };
+    default:
+      return assertNever(source, "fonte degli incassi");
+  }
+}
+
+function incomeTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: ComuneChoice, example: boolean): Record<string, string> {
+  const drawn = incomePiles(choice.items.income);
+  const first = must(drawn[0], "prima fonte");
+  const from = sourceWords(t, first.source).from;
+  const unclassified = first.source === "unclassified";
+  const texts: Record<string, string> = {
+    "comuni-income-label": unclassified
+      ? t`${choice.name} nel ${data.year}: ogni 100 euro incassati, quelli senza ancora una provenienza registrata sono`
+      : example
+        ? t`${choice.name}, per esempio, nel ${data.year}: ogni 100 euro incassati, ${from} ne sono arrivati`
+        : t`${choice.name} nel ${data.year}: ogni 100 euro incassati, ${from} ne sono arrivati`,
+    "comuni-income-value": t`${w.one.format(first.printed)}\u00a0€`,
+    "comuni-income-key": t`Da chi arrivano 100 euro`
+  };
+  drawn.forEach((pile, index) => {
+    texts[`comuni-income-${String(index + 1)}-value`] = t`${w.one.format(pile.printed)}\u00a0€`;
+    texts[`comuni-income-${String(index + 1)}-name`] = sourceWords(t, pile.source).name;
+  });
+  return texts;
+}
+
+// --- Domanda 6: gli anni, tolta l'inflazione -------------------------------------------------------------
 
 export interface RealYear {
   readonly year: number;
@@ -962,6 +1062,7 @@ export function comuniTexts(t: Translate, locale: string, input: ComuniData, vie
     ...pileTexts(t, w, data),
     ...pairTexts(t, w, data, view.chosen ?? exampleChoice(data), view.chosen === null),
     ...receiptTexts(t, w, data, choice, example),
+    ...incomeTexts(t, w, data, choice, example),
     ...historyTexts(t, w, realHistory(data, input.inflation), perResident)
   };
   if (input.list !== null) {
@@ -1003,13 +1104,16 @@ export function comuniWidths(input: ComuniData, view: ComuniView = DEFAULT_VIEW)
   return widths;
 }
 
-// Le altezze, per nome di data-lead-height: le pile della prima domanda.
-export function comuniHeights(input: ComuniData): Readonly<Record<string, string>> | null {
+// Le altezze, per nome di data-lead-height: le pile della prima e della quinta domanda.
+export function comuniHeights(input: ComuniData, view: ComuniView = DEFAULT_VIEW): Readonly<Record<string, string>> | null {
   const { data } = input;
   const heights: Record<string, string> = {};
   const t = translator({});
   piles(t, data).forEach((pile, index) => {
     heights[`comuni-coin-${String(index + 1)}`] = pileHeight(pile.coins);
+  });
+  incomePiles((view.items ?? exampleChoice(data)).items.income).forEach((pile, index) => {
+    heights[`comuni-income-${String(index + 1)}`] = pileHeight(pile.coins);
   });
   return heights;
 }
@@ -1022,6 +1126,12 @@ export function comuniClasses(input: ComuniData, view: ComuniView = DEFAULT_VIEW
   PILE_TONES.forEach((tone, index) => {
     classes[`comuni-coin-${String(index + 1)}`] = `coin-stack ${tone}`;
   });
+  // Le pile dei prestiti e degli incassi non classificati ci sono solo per chi ne ha.
+  const income = incomePiles((view.items ?? exampleChoice(data)).items.income);
+  INCOME_TONES.forEach((tone, index) => {
+    classes[`comuni-income-${String(index + 1)}`] = `coin-stack ${tone}${isAbsent(must(income[index], "fonte")) ? " is-absent" : ""}`;
+  });
+  classes["comuni-income-piles"] = `coin-stacks is-five${["", " is-six", " is-seven"][income.length - income.filter(isAbsent).length - 5] ?? ""}`;
   const t = translator({});
   const bars = pair(t, data, view.chosen ?? exampleChoice(data));
   classes["comuni-pair-strip"] =
@@ -1035,6 +1145,7 @@ export interface ComuniTables {
   readonly mix: CardTable;
   readonly pair: CardTable;
   readonly receipt: CardTable | null;
+  readonly income: CardTable;
   readonly history: CardTable | null;
 }
 
@@ -1076,6 +1187,7 @@ export function comuniTables(t: Translate, locale: string, input: ComuniData, vi
               ["", t`Totale`, w.two.format(bill.total), w.two.format(bill.totalPerResident), billSize === undefined ? "" : w.two.format(billSize.median)]
             ]
           },
+    income: incomeTable(t, w, data, view.items ?? exampleChoice(data)),
     history:
       history === null
         ? null
@@ -1093,6 +1205,28 @@ export function comuniTables(t: Translate, locale: string, input: ComuniData, vi
               ];
             })
           }
+  };
+}
+
+function incomeTable(t: Translate, w: Words, data: ComuniSnapshot, choice: ComuneChoice): CardTable {
+  const italy = incomePiles(data.income);
+  const residents = choice.residents;
+  const total = choice.items.income.reduce((sum, value) => sum + value, 0);
+  const perResident = (euros: number): string => (residents !== null && residents > 0 ? w.two.format(euros / residents) : "");
+  return {
+    caption: t`${choice.name}, ${data.year}: incassi dei titoli 0, 1, 2, 3, 4 e 6 per fonte. Le fonti, gli euro per residente e le quote su 100 sono calcoli del portale.`,
+    head: [t`Fonte`, t`Voci SIOPE`, t`Euro incassati`, t`Euro per residente`, t`Euro su 100`, t`Tutti i comuni, euro su 100`],
+    rows: [
+      ...incomePiles(choice.items.income).map(pile => {
+        const words = sourceWords(t, pile.source);
+        const national = must(
+          italy.find(item => item.source === pile.source),
+          "fonte in Italia"
+        );
+        return [words.name, words.official, w.two.format(pile.euros), perResident(pile.euros), w.one.format(pile.printed), w.one.format(national.printed)];
+      }),
+      [t`Totale`, t`Titoli 0, 1, 2, 3, 4 e 6`, w.two.format(total), perResident(total), w.one.format(100), w.one.format(100)]
+    ]
   };
 }
 
@@ -1137,6 +1271,37 @@ export function receiptCsv(t: Translate, data: ComuniSnapshot, choice: ComuneCho
       ...bill.lines.map(line => [bill.name, line.code, line.official, line.euros, line.euros / bill.residents, line.peer]),
       [bill.name, null, t`Tutte le altre voci insieme`, bill.rest, bill.rest / bill.residents, null],
       [bill.name, null, t`Totale`, bill.total, bill.total / bill.residents, data.sizes[sizeIndex(bill.residents)]?.median ?? null]
+    ]
+  };
+}
+
+// Il file degli incassi del comune scelto, per fonte, con il totale.
+export function incomeCsv(t: Translate, data: ComuniSnapshot, choice: ComuneChoice): CsvFile {
+  const total = choice.items.income.reduce((sum, value) => sum + value, 0);
+  const row = (name: string, official: string | null, euros: number): readonly (string | number | null)[] => [
+    choice.name,
+    name,
+    official,
+    euros,
+    choice.residents !== null && choice.residents > 0 ? euros / choice.residents : null,
+    (100 * euros) / total
+  ];
+  return {
+    filename: `comune-${choice.istat}-incassi-${String(data.year)}.csv`,
+    head: [
+      t`comune`,
+      t`fonte`,
+      t`voci SIOPE`,
+      t`euro incassati ${data.year}`,
+      t`euro per residente (calcolo del portale)`,
+      t`euro su 100 (calcolo del portale)`
+    ],
+    rows: [
+      ...incomePiles(choice.items.income).map(pile => {
+        const words = sourceWords(t, pile.source);
+        return row(words.name, words.official, pile.euros);
+      }),
+      row(t`Totale`, null, total)
     ]
   };
 }

@@ -41,6 +41,7 @@ import {
   histogram,
   histogramMarkup,
   histogramTexts,
+  incomeCsv,
   peerBarTexts,
   peerItems,
   peers,
@@ -258,7 +259,7 @@ function render(data: ComuniSnapshot, inflation: InflationSnapshot, state: Comun
   writeLeads({
     texts: comuniTexts(t, LOCALE_TAG, input, state.view),
     widths: comuniWidths(input, state.view),
-    heights: comuniHeights(input),
+    heights: comuniHeights(input, state.view),
     classes: comuniClasses(input, state.view)
   });
   // Lo scontrino ha dodici righe nell'HTML: un comune con meno voci nasconde quelle vuote, e la riga
@@ -274,8 +275,10 @@ function render(data: ComuniSnapshot, inflation: InflationSnapshot, state: Comun
   writeTable("mix", tables.mix);
   writeTable("pair", tables.pair);
   writeTable("receipt", tables.receipt);
+  writeTable("income", tables.income);
   writeTable("history", tables.history);
   writeFile("receipt", receiptCsv(t, data, choice));
+  writeFile("income", incomeCsv(t, data, choice));
   writeFile("all", state.list === null ? null : comuniCsv(t, data, state.list));
   const real = realHistory(data, inflation);
   if (real !== null) renderChart(real);
@@ -315,7 +318,7 @@ export function createComuniController(context: AppContext, data: ComuniSnapshot
           province: comune.province,
           residents: comune.residents,
           euros: comune.euros,
-          items: { items: items.items, rest: items.rest },
+          items,
           names: file.names,
           peers: peerItems(file, comune.residents)
         }

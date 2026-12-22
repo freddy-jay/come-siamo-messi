@@ -357,6 +357,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       const source = data[file].source;
       return [
         ...source.files.map(item => ({ key: "payments", family: "siope" as const, code: item.label, url: item.url, year: null })),
+        { key: "receipts", family: "siope", code: source.receipts.label, url: source.receipts.url, year: null },
         { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null },
         { key: "registry", family: "istat", code: source.registry.label, url: source.registry.url, year: null },
         { key: "population", family: "eurostat", code: source.nationalResidents.code, url: eurostatPage(source.nationalResidents.code), year: null }
@@ -716,6 +717,7 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     page: "comuni",
     uses: [
       { file: "comuni.json", keys: ["payments"], about: t => t`Pagamenti dei comuni, titoli 1 e 2, per voce e macroaggregato; dal 2017 per anno` },
+      { file: "comuni.json", keys: ["receipts"], about: t => t`Incassi dei comuni, titoli 1, 2, 3, 4 e 6, divisi dal portale per fonte` },
       {
         file: "comuni.json",
         keys: ["residents", "registry"],

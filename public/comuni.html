@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=391">
-    <link rel="stylesheet" href="/styles.css?v=391">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=392">
+    <link rel="stylesheet" href="/styles.css?v=392">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -72,7 +72,7 @@
     </header>
 
     <main id="contenuto">
-      <!-- /comuni: la domanda, la risposta in una frase, poi sei domande. Frasi, cifre, pile, barre,
+      <!-- /comuni: la domanda, la risposta in una frase, poi le altre domande. Frasi, cifre, pile, barre,
            scontrino e colonne le scrive scripts/build-leads.ts da src/site/comuni-model.ts;
            src/site/comuni-page.ts accende la ricerca, disegna la linea degli anni e la classifica di
            tutti i comuni, che arriva con l'elenco (comuni-elenco.json). -->
@@ -83,7 +83,7 @@
           <p class="home-lead"><b id="comuni-intro-answer" data-lead="comuni-lead">Nel 2025 i comuni italiani hanno pagato 89,3 miliardi di euro per funzionare e investire: 1.515 euro per residente.</b></p>
         </div>
         <article class="analysis-card thread-card" id="destinazioni" aria-labelledby="destinazioni-title">
-          <p class="thread-question">Domanda 1 di 5</p>
+          <p class="thread-question">Domanda 1 di 6</p>
           <h2 id="destinazioni-title">Per che cosa pagano i comuni?</h2>
           <div class="chart-panel">
             <p class="unit-key" data-lead="comuni-coins-key">Ogni 100 euro pagati dai comuni nel 2025</p>
@@ -109,7 +109,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="confronto">
-          <p class="thread-question">Domanda 2 di 5</p>
+          <p class="thread-question">Domanda 2 di 6</p>
           <h2 id="confronto-title">E il tuo comune?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="confronto-title">
             <div class="step-intro has-field">
@@ -130,7 +130,7 @@
           </article>
         </li>
         <li class="thread-step" id="tutti">
-          <p class="thread-question">Domanda 3 di 5</p>
+          <p class="thread-question">Domanda 3 di 6</p>
           <h2 id="tutti-title">E rispetto a tutti gli altri comuni?</h2>
           <article class="analysis-card step-card" aria-labelledby="tutti-title">
             <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, per esempio, nel 2025: 2.361 € per residente. Il suo posto, dal comune che ha pagato di più:</span><b data-lead="comuni-rank-value">1.989º su 7.896</b></div></div>
@@ -147,7 +147,7 @@
           </article>
         </li>
         <li class="thread-step" id="voci">
-          <p class="thread-question">Domanda 4 di 5</p>
+          <p class="thread-question">Domanda 4 di 6</p>
           <h2 id="voci-title">Dove vanno i soldi del tuo comune?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="voci-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-receipt-label">A Roma, per esempio, la voce più alta nel 2025 è «Raccolta dei rifiuti»</span><b data-lead="comuni-receipt-value">344,75 € per residente</b></div></div></div>
@@ -180,8 +180,31 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="incassi">
+          <p class="thread-question">Domanda 5 di 6</p>
+          <h2 id="incassi-title">Da dove vengono i soldi del tuo comune?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="incassi-title">
+            <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-income-label">Roma, per esempio, nel 2025: ogni 100 euro incassati, dalle tasse locali, come IMU e rifiuti, ne sono arrivati</span><b data-lead="comuni-income-value">41,4 €</b></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key" data-lead="comuni-income-key">Da chi arrivano 100 euro</p>
+              <ol data-lead-class="comuni-income-piles" class="coin-stacks is-five is-six" data-reveal aria-label="Da chi arrivano 100 euro incassati dal comune: una pila di monete per fonte, ognuna pila è alta quanto la sua parte">
+                <li data-lead-class="comuni-income-1" class="coin-stack is-answer"><b class="coin-count" data-lead="comuni-income-1-value">41,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-1" style="height:calc(41.38 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-1-name">Tasse locali</span></li>
+                <li data-lead-class="comuni-income-2" class="coin-stack tone-1"><b class="coin-count" data-lead="comuni-income-2-value">20,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-2" style="height:calc(20.93 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-2-name">Stato</span></li>
+                <li data-lead-class="comuni-income-3" class="coin-stack tone-2"><b class="coin-count" data-lead="comuni-income-3-value">11,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-3" style="height:calc(11.88 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-3-name">Servizi, affitti e multe</span></li>
+                <li data-lead-class="comuni-income-4" class="coin-stack tone-3"><b class="coin-count" data-lead="comuni-income-4-value">8,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-4" style="height:calc(8.72 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-4-name">Regioni e altri enti</span></li>
+                <li data-lead-class="comuni-income-5" class="coin-stack tone-4"><b class="coin-count" data-lead="comuni-income-5-value">6,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-5" style="height:calc(6.92 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-5-name">Prestiti</span></li>
+                <li data-lead-class="comuni-income-6" class="coin-stack tone-soft is-absent"><b class="coin-count" data-lead="comuni-income-6-value">0,0 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-6" style="height:calc(0 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-6-name">Da classificare</span></li>
+                <li data-lead-class="comuni-income-7" class="coin-stack tone-rest"><b class="coin-count" data-lead="comuni-income-7-value">10,2 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-7" style="height:calc(10.17 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-7-name">Tutto il resto</span></li>
+              </ol>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>SIOPE registra anche gli incassi effettivi dei comuni. Qui contano i titoli 0 (da regolarizzare), 1 (tributi), 2 (trasferimenti correnti), 3 (entrate extratributarie), 4 (entrate in conto capitale) e 6 (prestiti presi). Le anticipazioni di cassa, le vendite di titoli e le partite di giro restano fuori. Il portale raggruppa i codici SIOPE secondo chi versa i soldi al comune, divide ogni gruppo per il totale e lo moltiplica per 100; la cifra di «Tutto il resto» è 100 meno le altre. La pila dei prestiti c’è solo per i comuni che ne hanno presi nell’anno. «Da classificare» c’è solo dove il comune ha incassi a cui non ha ancora assegnato una voce: lì le altre pile possono essere più basse del vero.</p><p>Le «tasse locali» sono i tributi del comune, come IMU, rifiuti e addizionale comunale IRPEF. I fondi europei che passano da un ministero o da una regione sono contati con chi li versa al comune; quelli versati dall’Unione europea stanno in «Tutto il resto», con interessi, dividendi, rimborsi, permessi di costruire, vendite di beni e versamenti di famiglie e imprese. Incassi e pagamenti dello stesso anno non coincidono: la differenza non è un guadagno né una perdita.</p><div data-comuni-table="income"></div><p><a data-comuni-csv="income" download hidden>Scarica gli incassi del comune (CSV)&nbsp;↓</a> · <a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, dati aperti&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="storia">
-          <p class="thread-question">Domanda 5 di 5</p>
+          <p class="thread-question">Domanda 6 di 6</p>
           <h2 id="storia-title">I comuni pagano più di prima?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">Dal 2017 al 2025, tolta l’inflazione, i pagamenti dei comuni per residente sono aumentati di</span><b data-lead="comuni-history-value">235 €</b><small data-lead="comuni-history-note">Sardegna esclusa: nel 2023 i suoi dati mancano. Per questo il 2025 segna 1.498 € e non 1.515 €.</small></div></div></div>
@@ -257,8 +280,8 @@
         "/theme.js",
         "/treemap.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=391" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=391" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=392" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=392" }));
     </script>
     <!-- caricatore:fine -->
   </body>
