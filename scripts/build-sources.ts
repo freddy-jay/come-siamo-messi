@@ -33,6 +33,7 @@ import {
   isPensionsSnapshot,
   isPopulationGridSnapshot,
   isStateAccountSnapshot,
+  isTaxItemsSnapshot,
   isTerritorialAccountsSnapshot,
   isWagesSnapshot,
   isWealthSnapshot
@@ -70,7 +71,8 @@ export function sourceSnapshots(): SourceSnapshots {
     "wealth.json": read("wealth.json", isWealthSnapshot),
     "inequality.json": read("inequality.json", isInequalitySnapshot),
     "savings-debt.json": read("savings-debt.json", isSavingsDebtSnapshot),
-    "wages.json": read("wages.json", isWagesSnapshot)
+    "wages.json": read("wages.json", isWagesSnapshot),
+    "tax-items.json": read("tax-items.json", isTaxItemsSnapshot)
   };
 }
 

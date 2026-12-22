@@ -162,7 +162,8 @@ function collectCards(cardSelector: string): CardSample[] {
     return hasBackground || style.backgroundImage !== "none" || hasBorder;
   };
   const page = (rect: DOMRect): Box => ({ top: rect.top + scrollY, bottom: rect.bottom + scrollY, left: rect.left, right: rect.right });
-  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object";
+  // Una colonna piena (.column-bar) porta dentro la sua cifra: è disegno anche se ha un figlio.
+  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object, .column-bar";
   const blockOf = (element: Element, card: Element): Element => {
     const svgText = element.closest("text");
     if (svgText !== null && card.contains(svgText)) return svgText;
@@ -436,7 +437,8 @@ function collectPage(): PageSample {
       (style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent") ||
       style.backgroundImage !== "none" ||
       [style.borderTopWidth, style.borderBottomWidth].some(width => Number.parseFloat(width) > 0);
-    if (!element.matches("img, svg, canvas, video, iframe, input, select, textarea, button, hr") && (element.children.length > 0 || !paints)) continue;
+    if (!element.matches("img, svg, canvas, video, iframe, input, select, textarea, button, hr, .column-bar") && (element.children.length > 0 || !paints))
+      continue;
     if (!visible(element) || tiny(element)) continue;
     const box = element.getBoundingClientRect();
     if (box.width >= 2 && box.height >= 2) content.push(page(box));

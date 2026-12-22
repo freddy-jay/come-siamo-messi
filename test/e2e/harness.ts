@@ -1122,7 +1122,8 @@ function measureDeadSpace(args: CardMeasureArgs): DeadSpaceCard[] {
     );
     return hasBackground || style.backgroundImage !== "none" || hasBorder;
   };
-  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object";
+  // Una colonna piena (.column-bar) porta dentro la sua cifra: è disegno anche se ha un figlio.
+  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object, .column-bar";
   const results: DeadSpaceCard[] = [];
   for (const card of document.querySelectorAll(args.cardSelector)) {
     if (!visible(card)) continue;

@@ -1585,6 +1585,8 @@ a.term-link { padding-block: 12px; }
     line-height: 1.05; font-weight: 700; letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums;
   }
   .reading-notes .home-source { margin-top: 16px; }
+  /* La frase sul telefono sta già sotto la cifra grande: qui sotto sarebbe la seconda volta. */
+  .said-above { display: none; }
   .home-hero .thread-card:has(.reading-links) {
     padding: 0; margin-top: 24px; background: transparent; border: 0; border-radius: 0; overflow: visible;
   }
