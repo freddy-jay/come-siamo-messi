@@ -1149,8 +1149,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Come si distribuiscono i redditi dichiarati?": "How is reported income distributed?",
   "Cinque fasce del reddito complessivo dichiarato, le classi per età con la media dove si può calcolare e la classe ufficiale di un reddito. Dati MEF, Dipartimento delle Finanze.":
     "Five bands of reported total income, the classes by age with the mean where it can be calculated, and the official class of an income. MEF Dipartimento delle Finanze data.",
-  "oltre i 64 anni": "over 64",
-  "fra {0} e {1} anni": "aged {0} to {1}",
   "Fino a {0}": "Up to {0}",
   "Oltre {0}": "Over {0}",
   "Oltre {0}, fino a {1}": "Over {0}, up to {1}",
@@ -1808,9 +1806,13 @@ export const EN: Readonly<Record<string, string>> = {
   "in classi più basse": "in lower classes",
   "in questa classe": "in this class",
   "in classi più alte": "in higher classes",
-  "Su 100 contribuenti {0} nel {1}, hanno dichiarato fino a {2}": "Out of 100 taxpayers {0} in {1}, reported up to {2}",
-  "Meno della metà: è l’età con la quota più bassa.": "Fewer than half: the age group with the lowest share.",
-  "È l’età con la quota più bassa.": "The age group with the lowest share.",
+  "{0}, nel {1}": "{0}, in {1}",
+  "contribuenti hanno dichiarato fino a {0}, più che nelle età successive.": "taxpayers reported up to {0}, more than at any later age.",
+  "contribuenti hanno dichiarato fino a {0}: è la quota più alta.": "taxpayers reported up to {0}: the highest share.",
+  "Il disegno parte dai 15 anni. I contribuenti fra 0 e 14 anni sono {0}, lo {1}% del totale: i loro conteggi sono nelle tabelle.":
+    "The drawing starts at age 15. There are {0} taxpayers aged 0 to 14, {1}% of the total: their counts are in the tables.",
+  "Scrivi il tuo reddito di un anno, prima dell’IRPEF: nel 730 è il «Reddito complessivo», più gli affitti con la cedolare secca. Resta in questa pagina: non viene inviato né salvato.":
+    "Type your income for one year, before income tax (IRPEF): on the 730 tax return it is “Reddito complessivo”, plus any rents under the flat tax (cedolare secca). It stays on this page: it is not sent or saved.",
   "{0} escluso": "{0} excluded",
   "{0} incluso": "{0} included",
   "100 contribuenti, dal reddito dichiarato più basso al più alto": "100 taxpayers, from the lowest reported income to the highest",

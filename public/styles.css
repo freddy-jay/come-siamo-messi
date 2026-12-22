@@ -3175,10 +3175,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .crowd-bracket.is-below > b { padding: 6px 0 0; }
 .crowd-bracket.is-below > b::after { top: 0; bottom: auto; border: 2px solid var(--tone, var(--primary)); border-top: 0; }
 .crowd-bracket.is-start > b { justify-content: flex-start; }
-/* La metà: una linea dritta a metà della griglia, con il suo nome sopra. */
-.crowd-half { position: relative; }
-.crowd-half::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: calc(50% - 1px); border-left: 2px dashed var(--ink); }
-.crowd-half-label { width: max-content; margin: 0 0 6px; position: relative; left: 50%; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; transform: translateX(-50%); }
 /* La chiave: un segno per gruppo, uguale al suo tratto nella griglia, la cifra esatta e il nome. */
 .crowd-key { max-width: 560px; margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; line-height: 20px; }
 .crowd-key > li { min-width: 0; display: grid; grid-template-columns: 14px 3.2em minmax(0, 1fr); align-items: baseline; column-gap: 6px; }
@@ -3365,19 +3361,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .crowd-run.is-empty { background: transparent; }
 .crowd-key.is-inline { margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .crowd-key.is-inline > li { display: flex; align-items: center; gap: 6px; }
-/* Gruppo C: una barra di 100 divisa in due (.split-bars; /redditi, «Come cambia il reddito dichiarato con
-   l'età?»): da sinistra la parte fino alla soglia, in primario come nella prima domanda, da destra quella
+/* Gruppo C: una barra di 100 divisa in due (.split-bars; /redditi, «E come cambia il reddito con l'età?»): da sinistra la parte fino alla soglia, in primario come nella prima domanda, da destra quella
    oltre, nel grigio degli aggregati: sono le quattro fasce più alte insieme, e nessuna di loro ha il grigio
-   nella prima domanda; fra le due resta vuoto solo quello che il MEF non pubblica. Una linea tratteggiata
-   segna la metà su ogni barra. */
+   nella prima domanda; fra le due resta vuoto solo quello che il MEF non pubblica. */
 .split-bars { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .split-bar { min-width: 0; }
 .split-bar-head { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 20px; }
 .split-bar-name { font-weight: 700; }
 .split-bar-value { font-variant-numeric: tabular-nums; }
 .split-bar.is-answer .split-bar-value { color: var(--primary); font-weight: 700; }
-.split-bar-track { position: relative; height: 20px; display: flex; justify-content: space-between; background: var(--track-fill); }
-.split-bar-track::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: calc(50% - 1px); border-left: 2px dashed var(--ink); }
+.split-bar-track { height: 20px; display: flex; justify-content: space-between; background: var(--track-fill); }
 .split-bar-fill { flex: none; background: var(--primary); }
 .split-bar-rest { flex: none; background: var(--aggregate-grey); }
 .split-bars + .dot-strip-scale { margin-top: 8px; }

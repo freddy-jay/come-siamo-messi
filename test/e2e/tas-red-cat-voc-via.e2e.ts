@@ -12,7 +12,7 @@ import type { Locator, Page, Request, Route } from "playwright";
 import { revenueCollectionTotals } from "../../src/site/budget-totals.ts";
 import { must } from "../../src/site/errors.ts";
 import { locateIncome, parseIncomeInput } from "../../src/site/income-classes.ts";
-import { ageRows, ageShares, distributionFigures, incomeTexts, placementText } from "../../src/site/income-model.ts";
+import { ageRows, distributionFigures, drawnAgeShares, incomeTexts, placementText } from "../../src/site/income-model.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import {
   BASKET_IDS,
@@ -458,8 +458,8 @@ const RED_QUESTION: Readonly<Record<Lang, string>> = {
   en: "How is reported income distributed?"
 };
 const RED_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Come cambia il reddito dichiarato con l’età?", "In quale classe rientra un reddito dichiarato?"],
-  en: ["How does declared income vary with age?", "Which income class contains a reported income?"]
+  it: ["Dove si colloca il tuo reddito?", "E come cambia il reddito con l’età?"],
+  en: ["Where does your income fall?", "And how does income change with age?"]
 };
 const RED_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
 const RED_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
@@ -558,14 +558,7 @@ check(
         ["is-answer", "", "is-alt", "", "is-alt", "is-empty"],
         "la prima fascia è la risposta; il residuo è vuoto"
       );
-      // La metà dei contribuenti è una linea a metà griglia, con il suo nome.
-      const half = await card.locator(".crowd-half").evaluate(node => {
-        const box = node.getBoundingClientRect();
-        const after = getComputedStyle(node, "::after");
-        return { left: Number.parseFloat(after.left), width: box.width };
-      });
-      assert.ok(Math.abs(half.left - half.width / 2) < 2, `la linea della metà: ${JSON.stringify(half)}`);
-      assert.equal(plain(await card.locator(".crowd-half-label").innerText()), "metà dei contribuenti");
+      assert.equal(await card.locator(".crowd-half, .crowd-half-label").count(), 0, "nessuna linea sopra le figure");
       // La chiave: ogni fascia con la sua cifra esatta e il suo nome.
       assert.deepEqual(
         (await card.locator(".crowd-key li b").allInnerTexts()).map(plain),
@@ -606,17 +599,17 @@ check(
 check(
   run,
   "RED-25",
-  "domanda 2: per ogni età una barra da 0 a 100, da sinistra chi ha dichiarato fino a 20.000 euro e da destra chi di più; l'età con meno contribuenti fino alla soglia è la risposta",
+  "domanda 3: per ogni età dai 15 anni una barra da 0 a 100, da sinistra chi ha dichiarato fino a 20.000 euro e da destra chi di più; l'età con più contribuenti fino alla soglia è la risposta",
   async ({ open }) => {
     const page = await open(INCOME, { width: 390, height: 844 });
     const card = page.locator("#eta");
-    const shares = must(ageShares(income), "quote per età");
+    const shares = must(drawnAgeShares(income), "quote per età");
     const rows = must(ageRows(income), "età");
     assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-age-value"));
     assert.equal(plain(await card.locator(".playground-answer span").innerText()), redText("it", "inc-age-label"));
-    // Il ribaltamento della soglia della domanda 1 è detto: qui si contano quelli fino a 20.000 euro.
+    // La nota completa la cifra: hanno dichiarato fino a 20.000 euro, come nella domanda 1.
     assert.equal(plain(await card.locator(".playground-answer small").innerText()), redText("it", "inc-age-note"));
-    assert.match(redText("it", "inc-age-label"), /hanno dichiarato fino a 20\.000 €$/);
+    assert.match(redText("it", "inc-age-note"), /^contribuenti hanno dichiarato fino a 20\.000 €, /);
     assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre, nessun richiamo, nessuna didascalia");
     assert.equal(await card.locator(".unit-grid, .unit-block").count(), 0, "nessun riquadro di quadratini");
     await card.locator(".split-bars").scrollIntoViewIfNeeded();
@@ -654,12 +647,12 @@ check(
     });
     assert.deepEqual((await card.locator(".bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100"], "la scala è scritta sotto le barre");
     assert.match(plain(await card.locator(".chart-axis-title").innerText()), /ogni 100 della stessa età$/);
-    // Una sola età in primario: quella con più contribuenti oltre la soglia, ed è la cifra grande.
+    // Una sola età in primario: quella con più contribuenti fino alla soglia, ed è la cifra grande.
     assert.equal(bars.filter(bar => bar.answer).length, 1);
-    const above = shares.map(row => row.known);
-    const best = above.indexOf(Math.max(...above));
+    const below = shares.map(row => row.belowKnown);
+    const best = below.indexOf(Math.max(...below));
     assert.equal(must(bars[best], "età della risposta").answer, true);
-    assert.equal(`${redText("it", "inc-age-value")} su 100`, redText("it", `inc-age-${String(best + 1)}-value`));
+    assert.equal(redText("it", "inc-age-value"), redText("it", `inc-age-${String(best + 1)}-value`));
     // Soglie (classi possibili, mai importi interpolati) e medie stanno nei dettagli.
     assert.equal(await isShown(card.locator('[data-lead="inc-age-means"]')), false);
     await openAllDetails(page);
@@ -677,11 +670,14 @@ check(
 
 // I confini della consegna: vuoto, testo che non è un importo, −2.000 … 1.000.000 euro. Il campo è testo:
 // si scrivono come li scrive un lettore italiano.
-check(run, "RED-26", "domanda 3: la ricerca dà la classe MEF giusta a ogni confine, vuoto e testo non valido compresi", async ({ open }) => {
+check(run, "RED-26", "domanda 2: la ricerca dà la classe MEF giusta a ogni confine, vuoto e testo non valido compresi", async ({ open }) => {
   const page = await open(INCOME, { width: 1280, height: 900 });
   const field = page.locator("#income-amount");
   assert.equal(await field.isDisabled(), false, "a dati arrivati il campo si può usare");
-  assert.match(await searchIncome(page, ""), /^Scrivi un reddito annuo, anche zero o negativo\. Resta in questa pagina: non viene inviato né salvato\.$/);
+  assert.match(
+    await searchIncome(page, ""),
+    /^Scrivi il tuo reddito di un anno, prima dell’IRPEF: .*cedolare secca\. Resta in questa pagina: non viene inviato né salvato\.$/
+  );
   assert.match(await searchIncome(page, "abc"), /^Questo non è un importo/);
   assert.equal(await field.getAttribute("aria-invalid"), "true");
   for (const text of ["−2.000", "-1.000", "0", "1.000", "20.000", "20.001", "29.000", "30.000", "35.000", "35.001", "100.000", "1.000.000"]) {
