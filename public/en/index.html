@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=386">
-    <link rel="stylesheet" href="/styles.css?v=386">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=391">
+    <link rel="stylesheet" href="/styles.css?v=391">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -59,6 +59,7 @@
         <a href="/en/risparmio-e-debito">Saving and debt</a>
         <a href="/en/ricchezza">Wealth</a>
         <a href="/en/risparmi">Savings</a>
+        <a href="/en/comuni">Municipalities</a>
         <a href="/en/italia-in-numeri">Italy in numbers</a>
         <a href="/en/regioni">Regions</a>
         <a href="/en/mappa-italia">The map</a>
@@ -307,7 +308,7 @@
           <a href="/en/viaggio-di-un-euro"><span>The journey of a euro</span><h3>How much of €100 in labour cost ends up in the basket?</h3></a>
           <a href="/en/redditi"><span>Income</span><h3>How is reported income distributed?</h3></a>
           <a href="/en/ricchezza"><span>Wealth</span><h3>How much does an Italian household own?</h3></a>
-          <a href="/en/risparmi"><span>Savings</span><h3>How much money do Italian households have in the bank?</h3></a>
+          <a href="/en/risparmi"><span>Savings</span><h3>How much money do Italian households have in the bank?</h3></a><a href="/en/comuni"><span>Municipalities</span><h3>How much does my municipality spend?</h3></a>
           <a href="/en/disuguaglianza"><span>Inequality</span><h3>How far apart are high and low incomes?</h3></a>
         </div>
       </section>
@@ -367,8 +368,8 @@
         "/theme.js",
         "/treemap.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=386" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=391" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=391" }));
     </script>
     <!-- caricatore:fine -->
   </body>

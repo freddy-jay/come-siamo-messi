@@ -24,6 +24,9 @@ import {
   isHouseholdsSnapshot,
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
+  isComuniSnapshot,
+  isComuniListSnapshot,
+  isComuniItemsSnapshot,
   isIncomeMapSnapshot,
   isInactivitySnapshot,
   isIncomeSnapshot,
@@ -76,6 +79,28 @@ export const SNAPSHOT_FILES = [
   "state-spending-regions.json",
   "inequality.json",
   "savings-debt.json",
+  "comuni.json",
+  "comuni-elenco.json",
+  "comuni-voci-01.json",
+  "comuni-voci-02.json",
+  "comuni-voci-03.json",
+  "comuni-voci-04.json",
+  "comuni-voci-05.json",
+  "comuni-voci-06.json",
+  "comuni-voci-07.json",
+  "comuni-voci-08.json",
+  "comuni-voci-09.json",
+  "comuni-voci-10.json",
+  "comuni-voci-11.json",
+  "comuni-voci-12.json",
+  "comuni-voci-13.json",
+  "comuni-voci-14.json",
+  "comuni-voci-15.json",
+  "comuni-voci-16.json",
+  "comuni-voci-17.json",
+  "comuni-voci-18.json",
+  "comuni-voci-19.json",
+  "comuni-voci-20.json",
   "wages.json",
   "public-spending.json",
   "tax-items.json",
@@ -271,6 +296,41 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         acquiredAt: value.source.retrievedAt,
         period: `indagini EU-SILC ${value.coverage.startYear}-${value.coverage.latestYear}`
       };
+    }
+    case "comuni.json": {
+      if (!isComuniSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `pagamenti dei comuni ${value.year}, serie dal ${value.series[0]?.year ?? "n.d."}`
+      };
+    }
+    case "comuni-elenco.json": {
+      if (!isComuniListSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.retrievedAt, period: `${value.rows.length} comuni, pagamenti ${value.year}` };
+    }
+    case "comuni-voci-01.json":
+    case "comuni-voci-02.json":
+    case "comuni-voci-03.json":
+    case "comuni-voci-04.json":
+    case "comuni-voci-05.json":
+    case "comuni-voci-06.json":
+    case "comuni-voci-07.json":
+    case "comuni-voci-08.json":
+    case "comuni-voci-09.json":
+    case "comuni-voci-10.json":
+    case "comuni-voci-11.json":
+    case "comuni-voci-12.json":
+    case "comuni-voci-13.json":
+    case "comuni-voci-14.json":
+    case "comuni-voci-15.json":
+    case "comuni-voci-16.json":
+    case "comuni-voci-17.json":
+    case "comuni-voci-18.json":
+    case "comuni-voci-19.json":
+    case "comuni-voci-20.json": {
+      if (!isComuniItemsSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.retrievedAt, period: `voci dei comuni ${value.year}, regione ${value.region}` };
     }
     case "savings-debt.json": {
       if (!isSavingsDebtSnapshot(value)) throw shapeError(file);

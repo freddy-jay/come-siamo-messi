@@ -1,0 +1,318 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  addPaymentLine,
+  comparableName,
+  looseName,
+  emptyYear,
+  isClosedYear,
+  ISTAT_HOST,
+  matchEnti,
+  median,
+  SIOPE_HOST,
+  topItems,
+  type RegistryComune,
+  type SiopeEnte
+} from "../scripts/sync-comuni.ts";
+import {
+  comuniHeights,
+  bySize,
+  comuniOf,
+  comuniTexts,
+  comuniWidths,
+  DEFAULT_VIEW,
+  exampleChoice,
+  findComune,
+  perHundred,
+  place,
+  ranking,
+  realHistory,
+  peerItems,
+  receipt,
+  suggestComuni,
+  type ComuniData
+} from "../src/site/comuni-model.ts";
+import { sizeIndex } from "../src/site/comuni-size.ts";
+import { must } from "../src/site/errors.ts";
+import { EN } from "../src/site/i18n/en.ts";
+import { translator } from "../src/site/leads.ts";
+import { COMUNI_REGIONS } from "../src/site/snapshots.ts";
+import { numberFormat } from "../src/site/text.ts";
+import {
+  isComuniItemsSnapshot,
+  isComuniListSnapshot,
+  isComuniSnapshot,
+  isInflationSnapshot,
+  type ComuniItemsSnapshot,
+  type ComuniListSnapshot,
+  type ComuniSnapshot
+} from "../src/site/types.ts";
+
+// /comuni: gli snapshot SIOPE (Italia, elenco, voci per regione) e il modello che ne scrive la pagina.
+const read = async (path: string): Promise<unknown> => JSON.parse(await readFile(new URL(`../public/data/${path}`, import.meta.url), "utf8"));
+
+async function data(): Promise<ComuniData & { data: ComuniSnapshot; list: ComuniListSnapshot }> {
+  const [national, inflation, list] = await Promise.all([read("comuni.json"), read("inflation.json"), read("comuni-elenco.json")]);
+  if (!isComuniSnapshot(national) || !isInflationSnapshot(inflation) || !isComuniListSnapshot(list)) throw new Error("snapshot non nella forma attesa");
+  return { data: national, inflation, list };
+}
+
+async function regionItems(region: string): Promise<ComuniItemsSnapshot> {
+  const value = await read(`comuni-voci-${region}.json`);
+  if (!isComuniItemsSnapshot(value)) throw new Error(`comuni-voci-${region}.json non nella forma attesa`);
+  return value;
+}
+
+const cents = (value: number): number => Math.round(value * 100);
+const total = (values: readonly number[]): number => values.reduce((sum, value) => sum + cents(value), 0);
+const it = translator({});
+const en = translator(EN);
+
+void test("ogni file viene da un dominio ufficiale: SIOPE, ISTAT, Eurostat", async () => {
+  const { data: national } = await data();
+  const hostOf = (url: string): string => new URL(url).hostname;
+  for (const file of national.source.files) assert.match(hostOf(file.url), SIOPE_HOST, file.url);
+  assert.match(hostOf(national.source.residents.url), ISTAT_HOST);
+  assert.match(hostOf(national.source.registry.url), ISTAT_HOST);
+  assert.equal(hostOf(national.source.nationalResidents.url), "ec.europa.eu");
+  for (const file of [...national.source.files, national.source.residents, national.source.registry])
+    assert.ok(new URL(file.url).protocol === "https:", file.url);
+});
+
+void test("macroaggregati ed elenco dei comuni sommano al totale dei titoli 1 e 2, al centesimo", async () => {
+  const { data: national, list } = await data();
+  const core = cents(national.core);
+  assert.equal(total(national.groups.map(group => group.euros)), core);
+  assert.equal(total(list.rows.map(row => row[5])), core);
+  assert.equal(total(national.excluded.map(title => title.euros)) + core, cents(national.all));
+  assert.equal(list.year, national.year);
+  assert.equal(list.rows.length, national.count);
+});
+
+void test("i residenti dei comuni tornano con quelli dell'Italia, e la mediana è quella dell'elenco", async () => {
+  const { data: national, list } = await data();
+  const residents = list.rows.reduce((sum, row) => sum + (row[4] ?? 0), 0);
+  assert.ok(Math.abs(residents - national.residents) <= national.residents * 0.001, `${residents} contro ${national.residents}`);
+  const perResident = list.rows.flatMap(row => (row[4] !== null && row[4] > 0 ? [row[5] / row[4]] : []));
+  assert.ok(Math.abs(median(perResident) - national.median) < 0.01);
+});
+
+void test("la serie conta in ogni anno gli stessi comuni: le regioni che un anno manca sono tolte da tutti", async () => {
+  const { data: national, list } = await data();
+  const last = must(national.series.at(-1), "ultimo anno");
+  assert.equal(last.year, national.year);
+  const left = new Set(national.seriesWithout.map(item => item.region));
+  for (const row of national.series) assert.ok(row.core > 0 && row.residents > 0 && row.residents < 61e6, String(row.year));
+  // L'ultimo anno è il totale meno i comuni delle regioni tolte, al centesimo.
+  const regionNames = new Map([["20", "Sardegna"]]);
+  const leftCents = list.rows.reduce((total, row) => total + (left.has(regionNames.get(row[3]) ?? "") ? Math.round(row[5] * 100) : 0), 0);
+  assert.equal(Math.round(last.core * 100), Math.round(national.core * 100) - leftCents);
+  const sardegna = national.seriesWithout.find(item => item.region === "Sardegna");
+  assert.ok(sardegna?.missingIn.includes(2023), "il 2023 non ha la Sardegna");
+  assert.ok(last.residents < national.residents - 1e6, "i residenti della serie non contano la Sardegna");
+});
+
+void test("in ogni regione le voci di un comune più il resto fanno il suo totale", async () => {
+  const { list } = await data();
+  const totals = new Map(list.rows.map(row => [row[0], row[5]]));
+  let seen = 0;
+  for (const region of COMUNI_REGIONS) {
+    const items = await regionItems(region);
+    assert.equal(items.region, region);
+    for (const [istat, comune] of Object.entries(items.comuni)) {
+      const expected = must(totals.get(istat), `${istat} nell'elenco`);
+      assert.equal(total([...comune.items.map(item => item[1]), comune.rest]), cents(expected), istat);
+      assert.ok(comune.items.length <= 12);
+      for (const [code] of comune.items) assert.ok(items.names[code] !== undefined, `${code} senza nome`);
+      seen += 1;
+    }
+  }
+  assert.equal(seen, list.rows.length);
+});
+
+void test("la pagina si scrive tutta, in italiano e in inglese, e le pile stampate fanno 100", async () => {
+  const input = await data();
+  for (const t of [it, en]) {
+    const texts = must(comuniTexts(t, "it-IT", input, DEFAULT_VIEW), "testi");
+    for (const key of ["comuni-lead", "comuni-phone-value", "comuni-pair-value", "comuni-receipt-value", "comuni-history-value", "comuni-rank-value"])
+      assert.ok((texts[key] ?? "") !== "", key);
+    for (const value of Object.values(texts)) assert.doesNotMatch(value, /NaN|undefined|Infinity/);
+    const piles = [1, 2, 3, 4, 5].map(n => Number((/(\d+)[,.](\d)/.exec(texts[`comuni-coin-${n}-value`] ?? "") ?? []).slice(1, 3).join(".")));
+    assert.equal(Math.round(piles.reduce((sum, value) => sum + value, 0) * 10), 1000);
+  }
+  assert.ok(comuniWidths(input) !== null);
+  assert.ok(comuniHeights(input) !== null);
+  assert.match(
+    must(comuniTexts(it, "it-IT", input), "testi")["comuni-history-note"] ?? "",
+    /^Sardegna esclusa: nel 2023 i suoi dati mancano\. Per questo il 2025 segna/
+  );
+});
+
+void test("la linea degli anni ha tutti gli anni, nessuno stimato, e il titolo nomina le regioni tolte", async () => {
+  const input = await data();
+  const history = must(realHistory(input.data, input.inflation), "serie");
+  assert.deepEqual(
+    history.points.map(point => point.year),
+    input.data.series.map(row => row.year)
+  );
+  const texts = must(comuniTexts(it, "it-IT", input), "testi");
+  assert.match(texts["comuni-history-title"] ?? "", /Sardegna esclusa$/);
+});
+
+void test("lo scontrino del comune d'esempio torna: righe stampate più il resto fanno il totale", async () => {
+  const { data: national } = await data();
+  const choice = exampleChoice(national);
+  const bill = must(receipt(it, choice), "scontrino");
+  assert.ok(bill.lines.length <= 12);
+  const residents = must(choice.residents, "residenti");
+  const printed = bill.lines.reduce((sum, line) => sum + Math.round(line.perResident * 100), 0) + Math.round(bill.restPerResident * 100);
+  assert.equal(printed, Math.round(bill.totalPerResident * 100));
+  assert.equal(Math.round(bill.totalPerResident * 100), Math.round((choice.euros / residents) * 100));
+});
+
+void test("il posto: pari valore, pari posto; Roma si trova e ha un posto", async () => {
+  const { list } = await data();
+  const comuni = comuniOf(list);
+  const roma = must(findComune(comuni, "Roma (RM)"), "Roma");
+  const rank = ranking(comuni, "per");
+  const where = must(place(rank, roma.istat), "posto di Roma");
+  assert.equal(where.higher + 1, where.row.rank);
+  assert.ok(where.higher + where.lower < where.count);
+  const tied = ranking(
+    [
+      { istat: "1", name: "A", province: "AA", region: "01", residents: 10, euros: 100 },
+      { istat: "2", name: "B", province: "BB", region: "01", residents: 10, euros: 100 },
+      { istat: "3", name: "C", province: "CC", region: "01", residents: 10, euros: 50 }
+    ],
+    "per"
+  );
+  assert.deepEqual(
+    tied.rows.map(row => row.rank),
+    [1, 1, 3]
+  );
+});
+
+void test("comuni su 100: mai 0,0 né 100,0 quando non è vero", () => {
+  const one = numberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  assert.equal(perHundred({ one }, it, 0, 7896), "0");
+  assert.equal(perHundred({ one }, it, 7896, 7896), "100");
+  assert.equal(perHundred({ one }, it, 1, 7896), "meno di 0,1");
+  assert.equal(perHundred({ one }, it, 7895, 7896), "più di 99,9");
+  assert.equal(perHundred({ one }, it, 1989, 7896), "25,2");
+});
+
+void test("sync: un anno è chiuso solo se il file è stato aggiornato dopo il 1° aprile dell'anno dopo", () => {
+  assert.equal(isClosedYear(2025, "2026-12-19"), true);
+  assert.equal(isClosedYear(2025, "2026-03-31"), false);
+  assert.equal(isClosedYear(2026, "2026-12-19"), false);
+});
+
+void test("sync: i nomi si confrontano senza «Comune di», accenti e «Capitale»", () => {
+  assert.equal(comparableName("COMUNE DI NOVI LIGURE"), comparableName("Novi Ligure"));
+  assert.equal(comparableName("ROMA CAPITALE"), comparableName("Roma"));
+  assert.equal(comparableName("COMUNE DI CANTU'"), comparableName("Cantù"));
+  assert.equal(looseName("COMUNE DI POIANA MAGGIORE"), looseName("Pojana Maggiore"));
+  assert.equal(looseName("COMUNE DI CASSANO ALLO IONIO"), looseName("Cassano all'Ionio"));
+  assert.notEqual(looseName("COMUNE DI NOVI LIGURE"), looseName("Novara"));
+});
+
+void test("sync: un ente si collega per codice e nome, poi per nome nella regione", () => {
+  const registry: RegistryComune[] = [
+    { istat: "006114", name: "Novi Ligure", italianName: "Novi Ligure", province: "AL", region: "01", regionName: "Piemonte" },
+    { istat: "006999", name: "Castelnuovo Bormida", italianName: "Castelnuovo Bormida", province: "AL", region: "01", regionName: "Piemonte" }
+  ];
+  const enti: SiopeEnte[] = [
+    { code: "000024685", name: "COMUNE DI NOVI LIGURE", province: "006", comune: "114", active: true },
+    { code: "000000001", name: "COMUNE DI CASTELNUOVO BORMIDA", province: "006", comune: "500", active: true },
+    { code: "000000002", name: "COMUNE DI ALTROVE", province: "006", comune: "777", active: true }
+  ];
+  const matched = matchEnti(enti, registry, new Map([["006", "01"]]));
+  assert.equal(matched.get("000024685"), "006114");
+  assert.equal(matched.get("000000001"), "006999");
+  assert.equal(matched.has("000000002"), false);
+});
+
+void test("sync: una riga di pagamento conta per titolo, mese e voce; un codice non armonizzato ferma tutto", () => {
+  const year = emptyYear(2025, true);
+  const comuni = new Set(["000024685"]);
+  addPaymentLine(year, comuni, '"000024685","2025","03","1.03.02.15.004","12345"');
+  addPaymentLine(year, comuni, '"000024685","2025","03","4.03.01.04.003","100"');
+  addPaymentLine(year, comuni, '"999","2025","03","1.03.02.15.004","500"');
+  assert.equal(year.core, 12345);
+  assert.equal(year.byTitle.get("4"), 100);
+  assert.equal(year.byEnte?.get("000024685")?.get("1.03.02.15.004"), 12345);
+  assert.throws(() => {
+    addPaymentLine(year, comuni, '"000024685","2025","03","1310","100"');
+  });
+});
+
+void test("sync: le voci di un comune sono le dodici più alte, il resto sommato", () => {
+  const items = new Map(Array.from({ length: 15 }, (_, index) => [`1.03.02.15.${String(index).padStart(3, "0")}`, (index + 1) * 100] as const));
+  const top = topItems(items);
+  assert.equal(top.items.length, 12);
+  assert.equal(top.items[0]?.[1], 15);
+  assert.equal(top.rest, 1 + 2 + 3);
+});
+
+void test("i suggerimenti della ricerca partono dai comuni con più residenti", async () => {
+  const { list } = await data();
+  const ordered = bySize(comuniOf(list));
+  assert.equal(ordered[0]?.name, "Roma");
+  const san = ordered.filter(comune => comune.name.startsWith("San"));
+  for (let index = 1; index < san.length; index += 1) assert.ok((san[index - 1]?.residents ?? 0) >= (san[index]?.residents ?? 0));
+  assert.deepEqual(suggestComuni(ordered, "mil", 2), ["Milano (MI)", "Milazzo (ME)"]);
+  assert.deepEqual(suggestComuni(ordered, "bozen", 5), ["Bolzano/Bozen (BZ)"], "anche il secondo nome di un comune bilingue");
+  assert.equal(suggestComuni(ordered, "samo", 5)[0], "Samo (RC)", "il nome esatto viene prima dei comuni più grandi");
+  assert.deepEqual(suggestComuni(ordered, "xyzzy", 5), []);
+});
+
+void test("le classi di grandezza contano tutti i comuni e le mediane sono quelle dell'elenco", async () => {
+  const { data: national, list } = await data();
+  assert.equal(
+    national.sizes.reduce((sum, size) => sum + size.count, 0),
+    list.rows.filter(row => (row[4] ?? 0) > 0).length
+  );
+  national.sizes.forEach((size, index) => {
+    const own = list.rows.flatMap(row => (row[4] !== null && row[4] > 0 && sizeIndex(row[4]) === index ? [row[5] / row[4]] : []));
+    assert.equal(own.length, size.count);
+    assert.ok(Math.abs(median(own) - size.median) < 0.01);
+  });
+});
+
+void test("ogni voce di ogni comune ha la mediana della sua classe, e lo scontrino la scrive e la segna", async () => {
+  const { data: national } = await data();
+  for (const region of COMUNI_REGIONS) {
+    const file = await regionItems(region);
+    for (const code of Object.keys(file.names)) {
+      const row = must(file.peers[code], `mediane di ${code}`);
+      assert.equal(row.length, national.sizes.length, code);
+      assert.ok(
+        row.every(value => value >= 0),
+        code
+      );
+    }
+  }
+  const example = exampleChoice(national);
+  const lazio = await regionItems("12");
+  assert.deepEqual(
+    example.items.items.map(([code]) => peerItems(lazio, example.residents)[code]),
+    example.items.items.map(([code]) => example.peers[code])
+  );
+  const bill = must(receipt(it, example), "scontrino");
+  const scale = Math.max(...bill.lines.flatMap(line => [line.perResident, line.peer]));
+  for (const line of bill.lines) {
+    assert.ok(Math.abs(line.width - (100 * line.perResident) / scale) < 0.06, line.code);
+    assert.ok(Math.abs(line.peerWidth - (100 * line.peer) / scale) < 0.06, line.code);
+  }
+  const texts = must(comuniTexts(it, "it-IT", { data: national, inflation: null, list: null }), "testi");
+  assert.match(texts["comuni-line-1-peer"] ?? "", /^simili \d/);
+  assert.match(texts["comuni-receipt-key"] ?? "", /dei 6 comuni con 500\.000 residenti o più$/);
+});
+
+void test("il confronto della seconda domanda è con la cifra dell'apertura", async () => {
+  const input = await data();
+  const texts = must(comuniTexts(it, "it-IT", input), "testi");
+  assert.equal(texts["comuni-pair-value-2"], texts["comuni-phone-value"]);
+  assert.match(texts["comuni-pair-note"] ?? "", /dell’Italia$/);
+});

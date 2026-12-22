@@ -21,6 +21,8 @@ import { sourceYear } from "./source-years.ts";
 import { escapeHtml } from "./text.ts";
 import type {
   ComeVaSnapshot,
+  ComuniListSnapshot,
+  ComuniSnapshot,
   DebtSnapshot,
   EuroJourneySnapshot,
   EuropeDebtSnapshot,
@@ -68,6 +70,8 @@ export interface SourceSnapshots {
   readonly "wealth.json": WealthSnapshot;
   readonly "inequality.json": InequalitySnapshot;
   readonly "savings-debt.json": SavingsDebtSnapshot;
+  readonly "comuni.json": ComuniSnapshot;
+  readonly "comuni-elenco.json": ComuniListSnapshot;
   readonly "wages.json": WagesSnapshot;
   readonly "public-spending.json": PublicSpendingSnapshot;
   readonly "tax-items.json": TaxItemsSnapshot;
@@ -77,9 +81,9 @@ export interface SourceSnapshots {
 
 export type SnapshotFile = keyof SourceSnapshots;
 
-// Le fonti, in famiglie. Le prime sette danno dati; le ultime due sono riferimenti che alcune pagine
+// Le fonti, in famiglie. Le prime otto danno dati; le ultime due sono riferimenti che alcune pagine
 // citano (le norme dell'IVA, le date dei governi), non numeri.
-export type SourceFamily = "bdap" | "eurostat" | "bancaditalia" | "finanze" | "cpt" | "oilBulletin" | "istat" | "governments" | "laws";
+export type SourceFamily = "bdap" | "eurostat" | "bancaditalia" | "finanze" | "cpt" | "siope" | "oilBulletin" | "istat" | "governments" | "laws";
 
 export const SOURCE_FAMILIES = [
   "bdap",
@@ -87,6 +91,7 @@ export const SOURCE_FAMILIES = [
   "bancaditalia",
   "finanze",
   "cpt",
+  "siope",
   "oilBulletin",
   "istat",
   "governments",
@@ -154,6 +159,15 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         url: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
         data: true
       };
+    case "siope":
+      return {
+        name: t`SIOPE · Ragioneria Generale dello Stato e Banca d’Italia`,
+        short: t`Conti dei comuni`,
+        who: t`Il sistema che registra ogni incasso e pagamento degli enti pubblici`,
+        covers: t`I pagamenti dei comuni, voce per voce`,
+        url: "https://www.siope.it/",
+        data: true
+      };
     case "oilBulletin":
       return {
         name: t`Commissione europea · Bollettino petrolifero settimanale`,
@@ -168,7 +182,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         name: t`ISTAT`,
         short: t`ISTAT`,
         who: t`L’Istituto nazionale di statistica`,
-        covers: t`Prezzi al consumo, italiani all’estero, confini dei comuni`,
+        covers: t`Prezzi al consumo, italiani all’estero, residenti e confini dei comuni`,
         url: "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/",
         data: true
       };
@@ -338,6 +352,23 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
     case "wealth.json": {
       const source = data[file].source;
       return [{ key: "file", family: "bancaditalia", code: afterDot(source.label), url: source.fileUrl, year: null }];
+    }
+    case "comuni.json": {
+      const source = data[file].source;
+      return [
+        ...source.files.map(item => ({ key: "payments", family: "siope" as const, code: item.label, url: item.url, year: null })),
+        { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null },
+        { key: "registry", family: "istat", code: source.registry.label, url: source.registry.url, year: null },
+        { key: "population", family: "eurostat", code: source.nationalResidents.code, url: eurostatPage(source.nationalResidents.code), year: null }
+      ];
+    }
+    // L'elenco nasce dalla stessa sync di comuni.json: le fonti sono quelle dichiarate lì.
+    case "comuni-elenco.json": {
+      const { source } = data["comuni.json"];
+      return [
+        ...source.files.map(item => ({ key: "payments", family: "siope" as const, code: item.label, url: item.url, year: null })),
+        { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null }
+      ];
     }
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
@@ -681,6 +712,22 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     ]
   },
   {
+    href: "/comuni",
+    page: "comuni",
+    uses: [
+      { file: "comuni.json", keys: ["payments"], about: t => t`Pagamenti dei comuni, titoli 1 e 2, per voce e macroaggregato; dal 2017 per anno` },
+      {
+        file: "comuni.json",
+        keys: ["residents", "registry"],
+        about: t => t`Elenco dei comuni e residenti al 1° gennaio, per gli euro per residente calcolati dal portale`
+      },
+      { file: "comuni.json", keys: ["population"], about: t => t`Residenti in Italia al 1° gennaio, per la serie per residente` },
+      { file: "comuni-elenco.json", keys: ["payments"], about: t => t`Pagamenti di ogni comune, per la ricerca e il confronto fra i comuni` },
+      { file: "comuni-elenco.json", keys: ["residents"], about: t => t`Residenti di ogni comune, per la ricerca e il confronto fra i comuni` },
+      { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per confrontare gli anni al netto dell’inflazione: calcolo del portale` }
+    ]
+  },
+  {
     href: "/disuguaglianza",
     page: "inequality",
     uses: [
@@ -875,7 +922,7 @@ function mapMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
 }
 
 // Le pagine e le fonti in una tabella di punti: una riga per pagina, una colonna per fonte, un punto
-// dove la pagina usa la fonte. Le sette fonti di dati vengono prima, staccate dai due riferimenti
+// dove la pagina usa la fonte. Le otto fonti di dati vengono prima, staccate dai due riferimenti
 // (governi e norme), che non danno numeri; in fondo, quante pagine usa ogni fonte. Si legge senza
 // testo che Eurostat regge quasi tutto e che ogni altra fonte serve una o due pagine.
 function matrixMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
@@ -933,12 +980,15 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "wealth.json":
     case "inequality.json":
     case "savings-debt.json":
+    case "comuni.json":
     case "wages.json":
     case "public-spending.json":
     case "tax-items.json":
     case "growth-rates.json":
     case "inactivity.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
+    case "comuni-elenco.json":
+      return t`Letto il ${day(locale, data[file].retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
   }

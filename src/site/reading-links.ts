@@ -35,6 +35,11 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       step: { href: "#senza-casa", label: t`Chi ha la ricchezza, senza la casa?` },
       related: { href: "/ricchezza#soglie", label: t`Dove si colloca il tuo patrimonio?` }
     },
+    comuni: {
+      source: t`SIOPE e ISTAT`,
+      step: { href: "#confronto", label: t`Cerca il tuo comune`, tool: true },
+      related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
+    },
     lavoro: {
       source: t`Dati Eurostat`,
       step: { href: "#donne-uomini", label: t`Quanto cambia tra donne e uomini?` },

@@ -24,6 +24,7 @@ import {
   touchedMoneyText
 } from "./income-map.ts";
 import { blueText, FIRST_TENTHS, keyHeight, labelPlaces, mapTexts, tenthsFrom, tenthsThreshold, touchedText } from "./map-model.ts";
+import { bindPlaceSearch } from "./place-search.ts";
 import { bindReveals } from "./reveal.ts";
 import { decodeGrid, type ReliefGrid, type ReliefPaint, type ReliefView } from "./population-relief.ts";
 import { ReliefCanvas, reliefTurns, siteReliefPalette, toggled } from "./relief-canvas.ts";
@@ -226,7 +227,6 @@ class Relief {
 // Il proprio comune fra le regioni: i redditi si scaricano quando il lettore tocca il campo.
 class ComuneSearch {
   private readonly field = mustBe(document.getElementById("map-comune"), HTMLInputElement, "il campo del comune");
-  private readonly names = mustBe(document.getElementById("map-comuni"), HTMLElement, "i nomi dei comuni");
   private readonly rows = mustBe(document.querySelector("[data-region-rows]"), HTMLElement, "la classifica delle regioni");
   private readonly readout = mustBe(document.querySelector("[data-comune-readout]"), HTMLElement, "la lettura del comune");
   private data: IncomeMapSnapshot | null = null;
@@ -234,7 +234,15 @@ class ComuneSearch {
   bind(): void {
     this.field.disabled = false;
     this.field.addEventListener("focus", () => void this.load());
-    // Mentre si scrive: i suggerimenti, e la scelta quando il nome è completo di sigla.
+    bindPlaceSearch({
+      id: "map-comune",
+      suggest: async query => {
+        const data = await this.load();
+        return data === null ? [] : findComuni(data, query).map(({ name }) => name);
+      },
+      pick: () => void this.read(true)
+    });
+    // Mentre si scrive la scelta quando il nome è completo di sigla.
     this.field.addEventListener("input", () => void this.read(false));
     // Con Invio o uscendo dal campo vale il primo comune che comincia così.
     this.field.addEventListener("change", () => void this.read(true));
@@ -254,7 +262,6 @@ class ComuneSearch {
     if (data === null) return;
     const typed = this.field.value.trim();
     const found = findComuni(data, typed);
-    this.names.replaceChildren(...found.map(({ name }) => new Option(name, name)));
     const exact = found.find(item => item.name === typed) ?? (settled ? found[0] : undefined);
     if (exact !== undefined) {
       this.field.value = exact.name;
