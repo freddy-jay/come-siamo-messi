@@ -113,6 +113,9 @@ Development runs unattended up to the PR and its checks; merging to `main` (the 
 deploy) needs the owner's written OK. Details: `docs/software-factory.md`. `REVIEW.md` holds
 what a reviewer must look for, with severity tags. End every commit with a `Verified:` trailer
 naming what ran (`Verified: npm run check (1,234 tests)`, or `Verified: none` with the reason).
+Commits may keep Claude's `Co-Authored-By` line. Commit messages and PR descriptions carry no
+link to a Claude session, project or thread: no `Claude-Session` trailer, no «Generated with» or
+«Requested by» line (`attribution` in `.claude/settings.json`).
 
 Committed skills under `.claude/skills/`:
 
