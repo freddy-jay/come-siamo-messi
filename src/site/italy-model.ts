@@ -205,11 +205,8 @@ export function italyPhone(t: Translate, rows: readonly RowFigures[]): { readonl
   const value = t`${String(above.length)} su ${String(rows.length)}`;
   const high = above.length > 0 ? t`misure più alte che nell’Unione europea (UE): ${list(t, above)}.` : t`misure più alte che nell’Unione europea (UE).`;
   const sides = below.length > 0 ? t`${high} Più basse: ${list(t, below)}.` : high;
-  // L'ultimo anno detto da ogni riga: le misure non arrivano tutte allo stesso.
-  const years = rows.map(row => Number(row.period.match(/\d{4}/g)?.at(-1))).filter(year => Number.isInteger(year));
-  if (years.length === 0) return { value, context: sides };
-  const [first, last] = [String(Math.min(...years)), String(Math.max(...years))];
-  return { value, context: first === last ? t`${sides} Dati del ${last}.` : t`${sides} Dati dal ${first} al ${last}.` };
+  // «4 su 6» sembra un voto: il periodo di ogni misura è scritto nella sua riga.
+  return { value, context: t`${sides} Più alto non vuol dire meglio.` };
 }
 
 // Le larghezze di una riga sulla sua scala da zero. null se un valore è negativo.

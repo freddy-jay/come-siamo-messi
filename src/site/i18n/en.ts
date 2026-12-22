@@ -29,8 +29,7 @@ export const EN: Readonly<Record<string, string>> = {
   "misure più alte che nell’Unione europea (UE): {0}.": "measures higher than in the European Union (EU): {0}.",
   "misure più alte che nell’Unione europea (UE).": "measures higher than in the European Union (EU).",
   "{0} Più basse: {1}.": "{0} Lower: {1}.",
-  "{0} Dati del {1}.": "{0} Data for {1}.",
-  "{0} Dati dal {1} al {2}.": "{0} Data from {1} to {2}.",
+  "{0} Più alto non vuol dire meglio.": "{0} Higher does not mean better.",
   "E quanti siamo?": "And how many are we?",
   "PIL in volume, per la crescita dell’Italia e dell’UE-27 sugli stessi trimestri": "GDP in volume, for Italy’s and the EU-27’s growth over the same quarters",
   "Tasso di occupazione da 15 a 64 anni, Italia e UE-27": "Employment rate, ages 15 to 64, Italy and EU-27",
@@ -2051,9 +2050,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Il paese d’Europa con più italiani: {0}, {1}.": "The country in Europe with the most Italians: {0}, {1}.",
   "{0}. Il paese d’Europa con più persone: {1}, {2}.": "{0}. The country in Europe with the most: {1}, {2}.",
   "Il paese con più italiani: {0}, {1}.": "The country with the most Italians: {0}, {1}.",
-  "Più italiani ci vivono, più il paese è alto. In blu i primi dieci.": "The more Italians live there, the taller the country. In blue, the top ten.",
-  "Più italiani ci vivono, più il paese è alto. In blu i primi dieci d’Europa.":
-    "The more Italians live there, the taller the country. In blue, the top ten in Europe.",
+  "Più italiani ci vivono, più il paese è alto. In blu i paesi con più italiani.":
+    "The more Italians live there, the taller the country. In blue, the countries with the most Italians.",
   "Un paese alto così: {0} italiani": "A country this tall: {0} Italians",
   "{0}: {1} cittadini all’estero. Il paese con più persone: {2}, {3}.": "{0}: {1} citizens abroad. The country with the most: {2}, {3}.",
   "{0}: {1} cittadini italiani.": "{0}: {1} Italian citizens.",
@@ -2083,6 +2081,15 @@ export const EN: Readonly<Record<string, string>> = {
   "del territorio italiano: qui vive metà della popolazione (censimento {0}).": "of Italy’s territory: half the population lives here ({0} census).",
   "Metà della popolazione italiana vive in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
     "Half of Italy’s population lives in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
+  "del territorio italiano: qui vive 1 abitante su 10 (censimento {0}).": "of Italy’s territory: 1 resident in 10 lives here ({0} census).",
+  "del territorio italiano: qui vivono {0} abitanti su 10 (censimento {1}).": "of Italy’s territory: {0} residents in 10 live here ({1} census).",
+  "del territorio italiano: qui vivono tutti gli abitanti (censimento {0}).": "of Italy’s territory: all residents live here ({0} census).",
+  "1 abitante su 10 vive in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
+    "1 resident in 10 lives in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
+  "{0} abitanti su 10 vivono in {1} chilometri quadrati su {2}: {3} del territorio (censimento {4}).":
+    "{0} residents in 10 live in {1} square kilometres out of {2}: {3} of the territory ({4} census).",
+  "Tutti gli abitanti vivono in {0} chilometri quadrati su {1}: {2} del territorio (censimento {3}).":
+    "All residents live in {0} square kilometres out of {1}: {2} of the territory ({3} census).",
   "1 abitante su 10 vive nel blu: {0} del territorio. Gli altri 9 vivono nel grigio.":
     "1 resident in 10 lives in the blue: {0} of the territory. The other 9 live in the grey.",
   "9 abitanti su 10 vivono nel blu: {0} del territorio. L’altro vive nel grigio.":

@@ -30,7 +30,7 @@ import { fetchSnapshot } from "./fetch-snapshot.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { keyHeight } from "./map-model.ts";
 import type { ReliefGrid, ReliefView } from "./population-relief.ts";
-import { ReliefCanvas, siteReliefPalette, toggled } from "./relief-canvas.ts";
+import { ReliefCanvas, reliefTurns, siteReliefPalette, toggled } from "./relief-canvas.ts";
 import { bindReveals } from "./reveal.ts";
 import { SNAPSHOTS } from "./snapshots.ts";
 import type { ItaliansAbroadSnapshot, WorldShapes } from "./types.ts";
@@ -54,14 +54,12 @@ function askedParam(param: string): string | null {
 
 function reliefNodes(): Readonly<Record<"root" | "names" | "key" | "readout", HTMLElement>> & {
   readonly canvas: HTMLCanvasElement;
-  readonly turn: HTMLInputElement;
 } {
   const root = mustBe(document.querySelector("[data-world-map]"), HTMLElement, "il mondo in rilievo");
   return {
     root,
     canvas: mustBe(root.querySelector("canvas"), HTMLCanvasElement, "il canvas del mondo"),
     names: mustBe(root.querySelector(".relief-names"), HTMLElement, "i nomi dei paesi"),
-    turn: mustBe(document.querySelector("[data-relief-turn]"), HTMLInputElement, "il cursore che gira la carta"),
     key: mustBe(document.querySelector("[data-relief-key]"), HTMLElement, "l'altezza di riferimento"),
     readout: mustBe(document.querySelector("[data-relief-readout]"), HTMLElement, "la lettura del paese")
   };
@@ -90,7 +88,7 @@ class WorldRelief {
     this.grid = this.raised(this.heights);
     this.drawing = new ReliefCanvas({
       canvas: this.nodes.canvas,
-      turn: this.nodes.turn,
+      turns: reliefTurns(),
       grid: () => this.grid,
       paint: () => ({ palette: siteReliefPalette(), threshold: null, touched: this.touched }),
       drawn: seen => {

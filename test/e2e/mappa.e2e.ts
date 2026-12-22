@@ -44,7 +44,7 @@ check(run, "MAP-02", "/mappa-italia: il cursore degli abitanti cambia la frase e
   assert.equal(new URL(page.url()).searchParams.get("abitanti"), "9");
   await page.keyboard.press("End");
   assert.match((await finding.textContent()) ?? "", /^Tutti .*nessuno/);
-  assert.equal(await answer.textContent(), before[0], "la risposta della pagina non cambia");
+  assert.match((await answer.textContent()) ?? "", /56,7%/, "la risposta della pagina segue il cursore");
 
   const linked = await open("/mappa-italia?abitanti=9");
   await linked.locator('[data-relief="ready"]').waitFor();
@@ -56,7 +56,7 @@ check(run, "MAP-02", "/mappa-italia: il cursore degli abitanti cambia la frase e
   assert.equal(await finding.textContent(), before[1]);
 });
 
-check(run, "MAP-03", "/mappa-italia: un tocco sulla terra dice gli abitanti, sul mare no; il cursore gira con le frecce", async ({ open }) => {
+check(run, "MAP-03", "/mappa-italia: un tocco sulla terra dice gli abitanti, sul mare no; i pulsanti girano la carta", async ({ open }) => {
   const page = await open("/mappa-italia", { width: 1280, height: 900 });
   await page.locator('[data-relief="ready"]').waitFor();
   const canvas = page.locator(".relief-canvas");
@@ -66,10 +66,11 @@ check(run, "MAP-03", "/mappa-italia: un tocco sulla terra dice gli abitanti, sul
   assert.doesNotMatch((await readout.textContent()) ?? "", /\d/, "il mare non ha una cifra");
   await canvas.click({ position: { x: box.width * 0.18, y: box.height * 0.25 } });
   assert.match((await readout.textContent()) ?? "", /\d/, "la terra dice gli abitanti");
-  const turn = page.locator("[data-relief-turn]");
-  await turn.focus();
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await turn.inputValue(), "5");
+  const before = await canvas.screenshot();
+  await page.locator('[data-relief-turn="right"]').focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(900);
+  assert.notDeepEqual(await canvas.screenshot(), before, "il pulsante gira la carta");
 });
 
 check(run, "MAP-04", "/mappa-italia: redditi e stipendi cambiano titolo, risposta e lettura, e stanno nell'indirizzo", async ({ open }) => {

@@ -14,7 +14,7 @@ import { writeLeads } from "./lead-writer.ts";
 import { isMapView, KEY_EUROS, type MapView, type MoneyMeasure, moneyThreshold, moneyGrid, moneyTexts, touchedMoneyText } from "./income-map.ts";
 import { blueText, FIRST_TENTHS, keyHeight, labelPlaces, mapTexts, tenthsFrom, tenthsThreshold, touchedText } from "./map-model.ts";
 import { decodeGrid, type ReliefGrid, type ReliefPaint, type ReliefView } from "./population-relief.ts";
-import { ReliefCanvas, siteReliefPalette, toggled } from "./relief-canvas.ts";
+import { ReliefCanvas, reliefTurns, siteReliefPalette, toggled } from "./relief-canvas.ts";
 import { SNAPSHOTS } from "./snapshots.ts";
 import type { IncomeMapSnapshot, PopulationGridSnapshot } from "./types.ts";
 
@@ -24,7 +24,6 @@ const VIEW_PARAM = "mappa";
 interface ReliefNodes {
   readonly root: HTMLElement;
   readonly canvas: HTMLCanvasElement;
-  readonly turn: HTMLInputElement;
   readonly key: HTMLElement;
   readonly readout: HTMLElement;
   readonly tenths: HTMLInputElement;
@@ -37,7 +36,6 @@ function reliefNodes(): ReliefNodes {
   return {
     root,
     canvas: mustBe(root.querySelector("canvas"), HTMLCanvasElement, "il canvas del rilievo"),
-    turn: mustBe(document.querySelector("[data-relief-turn]"), HTMLInputElement, "il cursore che gira la carta"),
     key: mustBe(document.querySelector("[data-relief-key]"), HTMLElement, "la colonna di riferimento"),
     readout: mustBe(document.querySelector("[data-relief-readout]"), HTMLElement, "la lettura del quadrato"),
     tenths: mustBe(document.querySelector("[data-map-tenths]"), HTMLInputElement, "il cursore degli abitanti in blu"),
@@ -95,7 +93,7 @@ class Relief {
     this.grid = decodeGrid(data);
     this.drawing = new ReliefCanvas({
       canvas: nodes.canvas,
-      turn: nodes.turn,
+      turns: reliefTurns(),
       grid: () => this.drawn(),
       paint: () => this.paint(),
       drawn: view => {

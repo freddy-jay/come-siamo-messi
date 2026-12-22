@@ -7,7 +7,7 @@ import { fitView, OUTSIDE, paintRelief, type ReliefGrid, type ReliefPalette, typ
 import type { WorldRaster } from "./types.ts";
 
 // L'altezza del paese più alto, in quadrati della carta.
-const WORLD_PEAK = 240;
+const WORLD_PEAK = 190;
 // Il riquadro, in unità delle misure scritte nell'HTML (.relief.is-world in public/styles.css).
 export const WORLD_FRAME = { width: 1000, height: 750 } as const;
 // Il giro da cui parte la carta, in gradi: da qui si vedono sia l'Argentina sia il Brasile, e la Svizzera
@@ -128,7 +128,7 @@ const LETTER = 6.6;
 const LINE = 15;
 // Quanto un nome sta lontano dal paese di cui parla, in pixel, e fin dove può arrivare il filo che li unisce.
 const BESIDE = 8;
-const REACH = 90;
+const REACH = 120;
 const percentOf = (value: number, whole: number): string => `${String(Math.round((value / whole) * 1000) / 10)}%`;
 // Se un filo passa sotto un nome: basta guardarne venti punti.
 const crosses = (start: Spot, end: Spot, box: Box): boolean =>
@@ -137,6 +137,8 @@ const crosses = (start: Spot, end: Spot, box: Box): boolean =>
     const y = start.y + (end.y - start.y) * share;
     return x > box.left && x < box.right && y > box.top && y < box.bottom;
   });
+// Un nome accanto non copre il punto da cui parte il suo filo.
+const covers = (box: Box, { x, y }: Spot): boolean => x > box.left && x < box.right && y > box.top && y < box.bottom;
 // Per sapere chi si vede basta un disegno piccolo.
 const PROBE = 400;
 const BLIND: Readonly<ReliefPalette> = {
@@ -230,7 +232,13 @@ export function namePlaces(shapes: CountryShapes, grid: ReliefGrid, view: Relief
     const spot = onTop
       ? point
       : beside
-          .filter(candidate => reach(candidate) <= REACH && free(boxed(candidate), 0.1) && !taken.some(other => crosses(point, candidate, other)))
+          .filter(
+            candidate =>
+              reach(candidate) <= REACH &&
+              free(boxed(candidate), 0.2) &&
+              !covers(boxed(candidate), point) &&
+              !taken.some(other => crosses(point, candidate, other))
+          )
           .reduce<Spot | null>((best, candidate) => (best === null || reach(candidate) < reach(best) ? candidate : best), null);
     if (spot === null) continue;
     taken.push(boxed(spot));

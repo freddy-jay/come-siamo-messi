@@ -47,7 +47,7 @@ check(run, "MON-02", "/italiani-nel-mondo: la regione scelta cambia rilievo, fra
   assert.match((await linked.locator('[data-lead="abroad-pick"]').textContent()) ?? "", /^Sicilia: .*Germania/);
 });
 
-check(run, "MON-03", "/italiani-nel-mondo: un tocco legge il paese, il secondo e il mare lo spengono, le frecce girano", async ({ open }) => {
+check(run, "MON-03", "/italiani-nel-mondo: un tocco legge il paese, il secondo e il mare lo spengono, i pulsanti girano la carta", async ({ open }) => {
   const page = await open("/italiani-nel-mondo?vista=europa", { width: 1280, height: 900 });
   await page.locator(DRAWN).waitFor();
   const canvas = page.locator(".relief-canvas");
@@ -62,11 +62,11 @@ check(run, "MON-03", "/italiani-nel-mondo: un tocco legge il paese, il secondo e
   assert.equal(await readout.textContent(), empty);
   await canvas.click({ position: { x: 8, y: box.height - 8 } });
   assert.equal(await readout.textContent(), empty);
-  const turn = page.locator("[data-relief-turn]");
-  const start = Number(await turn.inputValue());
-  await turn.focus();
-  await page.keyboard.press("ArrowRight");
-  assert.equal(Number(await turn.inputValue()), start + 5);
+  const before = await canvas.screenshot();
+  await page.locator('[data-relief-turn="right"]').focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(900);
+  assert.notDeepEqual(await canvas.screenshot(), before, "il pulsante gira la carta");
 });
 
 check(run, "MON-04", "/italiani-nel-mondo: «Europa» mostra i paesi europei da vicino, «Mondo» torna indietro", async ({ open }) => {

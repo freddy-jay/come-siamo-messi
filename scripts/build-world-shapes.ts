@@ -120,6 +120,27 @@ function readCountries(payload: unknown): readonly Country[] {
   });
 }
 
+// I confini lasciano, accanto a un paese grande, isole di pochi quadrati: alzate sarebbero schegge.
+function dropSpecks(frame: Frame, owners: Int32Array): void {
+  const seen = new Uint8Array(owners.length);
+  const lands = new Map<number, number[][]>();
+  owners.forEach((owner, first) => {
+    if (owner === 0 || seen[first] === 1) return;
+    const land = [first];
+    seen[first] = 1;
+    // `land` cresce mentre si legge: finisce quando non ci sono più vicini dello stesso paese.
+    for (const cell of land)
+      for (const near of [cell - 1, cell + 1, cell - frame.width, cell + frame.width]) {
+        if (owners[near] !== owner || seen[near] === 1) continue;
+        seen[near] = 1;
+        land.push(near);
+      }
+    lands.set(owner, [...(lands.get(owner) ?? []), land]);
+  });
+  for (const parts of lands.values())
+    for (const part of parts.sort((a, b) => b.length - a.length).slice(1)) if (part.length < frame.speck) for (const cell of part) owners[cell] = 0;
+}
+
 // La griglia come coppie «paese, quanti quadrati di fila», riga dopo riga da nord: 0 è il mare, gli altri
 // numeri sono il posto del paese in `ids`, contando da uno.
 function raster(frame: Frame, countries: readonly Country[], places: ReadonlyMap<string, Point>, ids: readonly string[]): WorldShapes["world"] {
@@ -132,6 +153,7 @@ function raster(frame: Frame, countries: readonly Country[], places: ReadonlyMap
       for (const cell of cells) owners[cell] = ids.indexOf(id) + 1;
     });
   }
+  dropSpecks(frame, owners);
   // Un paese più piccolo di un quadrato ne ha comunque uno, nel suo punto.
   for (const [id, place] of places) {
     if (!frame.keeps(id) || owners.includes(ids.indexOf(id) + 1)) continue;

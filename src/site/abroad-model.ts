@@ -147,10 +147,7 @@ function reliefTexts(t: Translate, locale: string, data: ItaliansAbroadSnapshot,
   const { highest } = abroadScene(locale, data, region, view);
   return {
     "abroad-key": t`Un paese alto così: ${integerFormat(locale).format(keyPeople(highest))} italiani`,
-    "abroad-legend":
-      view === "europe"
-        ? t`Più italiani ci vivono, più il paese è alto. In blu i primi dieci d’Europa.`
-        : t`Più italiani ci vivono, più il paese è alto. In blu i primi dieci.`
+    "abroad-legend": t`Più italiani ci vivono, più il paese è alto. In blu i paesi con più italiani.`
   };
 }
 

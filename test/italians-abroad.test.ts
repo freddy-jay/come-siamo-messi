@@ -115,6 +115,6 @@ void test("italiani-nel-mondo.html: nomi, misura, menu e regioni sono quelli del
   for (const page of ABROAD_PAGES) {
     const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
     assert.equal(withAbroad(html, page.startsWith("en/") ? "en" : "it", data, views.world), html, page);
-    assert.match(html, new RegExp(`value="${String(WORLD_TURN)}" data-relief-turn`), "il cursore parte dal giro dell'immagine");
+    assert.match(html, new RegExp(`data-relief-turns="${String(WORLD_TURN)}"`), "i pulsanti partono dal giro dell'immagine");
   }
 });

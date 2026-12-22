@@ -5,7 +5,7 @@
 // Mentre il lettore gira la carta il disegno si fa alla grandezza dello schermo o meno; da fermo si
 // ridisegna al doppio e si rimpicciolisce, così le colonne sottili hanno i bordi morbidi.
 
-import { must } from "./errors.ts";
+import { must, mustBe } from "./errors.ts";
 import { fitView, paintRelief, type ReliefColors, type ReliefGrid, type ReliefPaint, reliefPalette, type ReliefView } from "./population-relief.ts";
 import { siteTheme } from "./theme.ts";
 
@@ -20,10 +20,27 @@ const TAP_SLACK = 6;
 const REACH = 12;
 // Mezzo giro di carta per una larghezza di riquadro.
 const TURN_PER_WIDTH = 180;
+// Quanto gira un pulsante, in quanto tempo.
+const TURN_STEP = 45;
+const TURN_MS = 450;
+
+// I due pulsanti che girano la carta, e il giro da cui parte, in gradi.
+export interface ReliefTurns {
+  readonly start: number;
+  readonly buttons: readonly HTMLButtonElement[];
+}
+
+export function reliefTurns(): ReliefTurns {
+  const row = mustBe(document.querySelector("[data-relief-turns]"), HTMLElement, "i pulsanti che girano la carta");
+  return {
+    start: Number(row.dataset["reliefTurns"]),
+    buttons: [...row.querySelectorAll("button")]
+  };
+}
 
 export interface ReliefHost {
   readonly canvas: HTMLCanvasElement;
-  readonly turn: HTMLInputElement;
+  readonly turns: ReliefTurns;
   readonly grid: () => ReliefGrid;
   readonly paint: () => ReliefPaint;
   // A disegno fatto: i nomi e la misura seguono la vista.
@@ -56,21 +73,26 @@ export class ReliefCanvas {
   private angle: number;
   private frame = 0;
   private settle = 0;
+  private swinging = 0;
+  private goal: number | null = null;
 
   constructor(host: ReliefHost) {
     this.host = host;
-    // La carta parte dal giro scritto nel cursore.
-    this.angle = Number(host.turn.defaultValue);
-    host.turn.value = host.turn.defaultValue;
+    this.angle = host.turns.start;
   }
 
   bind(): void {
-    const { canvas, turn } = this.host;
-    turn.addEventListener("input", () => {
-      this.turnTo(Number(turn.value));
-    });
+    const { canvas, turns } = this.host;
+    for (const button of turns.buttons) {
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        this.swing(button.dataset["reliefTurn"] === "left" ? -TURN_STEP : TURN_STEP);
+      });
+    }
     let start: { readonly x: number; readonly y: number; readonly turn: number; readonly id: number } | null = null;
     canvas.addEventListener("pointerdown", event => {
+      cancelAnimationFrame(this.swinging);
+      this.goal = null;
       start = { x: event.clientX, y: event.clientY, turn: this.angle, id: event.pointerId };
       canvas.setPointerCapture(event.pointerId);
     });
@@ -86,7 +108,6 @@ export class ReliefCanvas {
     canvas.addEventListener("pointercancel", () => {
       start = null;
     });
-    turn.disabled = false;
   }
 
   // Il disegno da fermo, nitido.
@@ -99,9 +120,33 @@ export class ReliefCanvas {
     this.draw(MOVING_WIDTH);
   }
 
+  // Un pulsante porta la carta al giro nuovo; premuto ancora mentre gira, parte da dove stava andando.
+  private swing(by: number): void {
+    const from = this.angle;
+    this.goal = (this.goal ?? from) + by;
+    const to = this.goal;
+    cancelAnimationFrame(this.swinging);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.goal = null;
+      this.turnTo(wrapTurn(to));
+      return;
+    }
+    const start = performance.now();
+    const step = (now: number): void => {
+      const share = Math.min(1, Math.max(0, (now - start) / TURN_MS));
+      this.turnTo(from + (to - from) * (1 - (1 - share) ** 3));
+      if (share < 1) {
+        this.swinging = requestAnimationFrame(step);
+        return;
+      }
+      this.goal = null;
+      this.angle = wrapTurn(to);
+    };
+    this.swinging = requestAnimationFrame(step);
+  }
+
   private turnTo(turn: number): void {
     this.angle = turn;
-    this.host.turn.value = String(Math.round(turn));
     this.soon();
   }
 

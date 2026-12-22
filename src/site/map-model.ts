@@ -1,7 +1,7 @@
 // /mappa-italia, «Dove vivono gli italiani?»: il rilievo degli abitanti in quadrati di 1 km
 // (src/site/population-relief.ts) e le frasi che lo accompagnano. Un cursore dice quanti abitanti su dieci
 // colorare, dai quadrati più affollati; con tutti e dieci il grigio è il territorio disabitato. La prima
-// vista, cinque su dieci, è già nell'HTML e la risposta della pagina parla sempre di quella.
+// vista, cinque su dieci, è già nell'HTML; la risposta della pagina segue il cursore.
 //
 // Una fonte sola: la griglia del censimento 2021 (population-grid.json). Le quote di territorio sono
 // calcoli del portale: si sommano i quadrati dal più abitato, e il territorio è la terra emersa dei
@@ -61,15 +61,39 @@ export function blueText(t: Translate, locale: string, data: Numbers, tenths: nu
 
 export function mapTexts(t: Translate, locale: string, data: Numbers, tenths: number = FIRST_TENTHS): Readonly<Record<string, string>> {
   const integer = numberFormat(locale, { maximumFractionDigits: 0 });
-  const share = landShare(locale, data, FIRST_TENTHS);
-  const area = integer.format(shareRow(data, FIRST_TENTHS).land);
+  const share = landShare(locale, data, tenths);
+  const area = integer.format(shareRow(data, tenths).land);
   const total = integer.format(data.totals.land);
   const year = String(data.year);
+  const [context, answer] = ((): readonly [string, string] => {
+    switch (tenths) {
+      case 1:
+        return [
+          t`del territorio italiano: qui vive 1 abitante su 10 (censimento ${year}).`,
+          t`1 abitante su 10 vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`
+        ];
+      case FIRST_TENTHS:
+        return [
+          t`del territorio italiano: qui vive metà della popolazione (censimento ${year}).`,
+          t`Metà della popolazione italiana vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`
+        ];
+      case ALL_TENTHS:
+        return [
+          t`del territorio italiano: qui vivono tutti gli abitanti (censimento ${year}).`,
+          t`Tutti gli abitanti vivono in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`
+        ];
+      default:
+        return [
+          t`del territorio italiano: qui vivono ${tenths} abitanti su 10 (censimento ${year}).`,
+          t`${tenths} abitanti su 10 vivono in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`
+        ];
+    }
+  })();
   return {
     "map-title": t`Dove vivono gli italiani?`,
     "map-phone-value": share,
-    "map-phone-context": t`del territorio italiano: qui vive metà della popolazione (censimento ${year}).`,
-    "map-lead": t`Metà della popolazione italiana vive in ${area} chilometri quadrati su ${total}: ${share} del territorio (censimento ${year}).`,
+    "map-phone-context": context,
+    "map-lead": answer,
     "map-legend": blueText(t, locale, data, tenths),
     "map-key": t`Una colonna alta così: ${integer.format(KEY_RESIDENTS)} abitanti in un chilometro quadrato`
   };

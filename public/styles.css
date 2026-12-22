@@ -3268,6 +3268,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .relief-turn input { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--primary); cursor: pointer; }
 .relief-finding { margin: 16px 0 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
 .relief-turn[hidden] { display: none; }
+.relief-turns { min-height: 44px; margin: 8px 0; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.relief-turns span { margin-right: 4px; }
+.relief-turns button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-round); background: var(--card); color: var(--ink); cursor: pointer; }
+.relief-turns button:disabled { opacity: .5; cursor: default; }
+.relief-turns svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.relief-turns [data-relief-turn="right"] svg { transform: scaleX(-1); }
 .relief-views { width: fit-content; max-width: 100%; margin-bottom: 24px; }
 .relief[aria-busy="true"] { opacity: .5; }
 @media (max-width: 767px) {
