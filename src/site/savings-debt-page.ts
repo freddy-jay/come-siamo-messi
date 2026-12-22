@@ -1,8 +1,8 @@
 // /risparmio-e-debito: frasi, cifre, barre e pile sono già nell'HTML (le scrive scripts/build-leads.ts da
 // src/site/savings-debt-model.ts), e a dati arrivati la pagina le riscrive con le stesse funzioni, così
 // segue lo snapshot anche quando l'HTML è indietro. Qui resta quello che ha bisogno del browser: il paese
-// messo accanto all'Italia nella prima domanda (il menu, il grafico a punti, ?paese=), le caselle degli
-// anni della terza domanda e le colonne nei suoi dettagli, le tabelle dei dettagli.
+// messo accanto all'Italia nella prima domanda (il menu, il grafico a punti, ?paese=), i quadratini degli
+// anni della quinta domanda e le colonne nei suoi dettagli, le tabelle dei dettagli.
 //
 // Revisione di PR 96 (14 dicembre 2026): i nomi dei paesi nel grafico stavano sulla stessa serie dei
 // punti e prendevano il tocco al posto del punto vicino (Francia dava Italia, Irlanda dava Danimarca).
@@ -83,8 +83,8 @@ function renderTables(data: SavingsDebtData): void {
   }
 }
 
-// La terza domanda: una casella uguale per anno, sopra la riga gli anni in cui l'Italia ha preso in
-// prestito dall'estero e sotto quelli in cui gli ha prestato; nei dettagli le colonne alte quanto il
+// La quinta domanda: un quadratino per anno, sopra la riga gli anni in cui l'Italia ha prestato
+// all'estero e sotto quelli in cui ha preso in prestito; nei dettagli le colonne alte quanto il
 // saldo (src/site/gap-columns.ts).
 function renderColumns(data: SavingsDebtData): void {
   const empty = `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella dei dettagli.`}</p>`;

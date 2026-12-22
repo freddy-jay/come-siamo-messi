@@ -967,14 +967,17 @@ export type PensionCountry = "IT" | "FR" | "DE" | "ES";
 
 // Un paese in un anno: i beneficiari di almeno una pensione al 31 dicembre, contati una volta sola
 // (ESSPROS, spr_pns_ben, totale, persone, compresi i residenti all'estero) e gli occupati da 15 a 64
-// anni, media dell'anno (lfsi_emp_a, già portati da migliaia a persone). Il rapporto non sta qui: è un
-// calcolo del portale, e la pagina lo dichiara. null quando una serie quell'anno non c'è; i flag di
-// Eurostat per colonna ("beneficiaries", "employed"), solo dove ce n'è uno.
+// anni, media dell'anno (lfsi_emp_a, già portati da migliaia a persone), e la spesa per tutte le pensioni,
+// prima delle tasse, in euro (spr_exp_pens, totale). I rapporti (pensionati ogni 100 occupati, euro al
+// mese per pensionato) non stanno qui: sono calcoli del portale, e la pagina li dichiara. null quando una
+// serie quell'anno non c'è; i flag di Eurostat per colonna ("beneficiaries", "employed", "expenditure"),
+// solo dove ce n'è uno.
 export interface PensionCountryRow {
   readonly geo: PensionCountry;
   readonly year: number;
   readonly beneficiaries: number | null;
   readonly employed: number | null;
+  readonly expenditure: number | null;
   readonly flags?: EurostatFlags;
 }
 
@@ -1682,11 +1685,42 @@ export interface EuroJourneyCoverage {
   readonly breakYears: readonly number[];
 }
 
+// La spesa di tutte le amministrazioni pubbliche italiane per funzione (Eurostat gov_10a_exp, S13, TE),
+// in milioni di euro, nell'ultimo anno in cui ci sono tutte le voci che la pagina legge. oldAge, survivors
+// sono parti di socialProtection (GF10); debt (GF0107) è una parte dei servizi generali.
+export interface EuroJourneySpending {
+  readonly year: number;
+  readonly total: number;
+  readonly oldAge: number;
+  readonly survivors: number;
+  readonly socialProtection: number;
+  readonly health: number;
+  readonly economy: number;
+  readonly education: number;
+  readonly debt: number;
+}
+
+// Lo stesso single con lo stipendio medio del suo paese (P1_NCH_AW100): costo del lavoro e netto annui in
+// euro, come pubblicati.
+export interface EuroJourneyCountry {
+  readonly geo: string;
+  readonly labourCost: number;
+  readonly net: number;
+}
+
+export interface EuroJourneyCountries {
+  readonly year: number;
+  readonly eu: EuroJourneyCountry;
+  readonly rows: readonly EuroJourneyCountry[];
+}
+
 export interface EuroJourneySnapshot {
   readonly source: EuroJourneySource;
   readonly coverage: EuroJourneyCoverage;
   readonly cases: readonly EuroJourneyCase[];
   readonly consumption: readonly EuroJourneyConsumption[];
+  readonly spending: EuroJourneySpending;
+  readonly countries: EuroJourneyCountries;
   readonly fuel: EuroJourneyFuel;
   readonly bondYields: readonly EuroJourneyYield[];
   readonly rates: EuroJourneyRates;
@@ -1712,6 +1746,12 @@ function isJourneyRate(value: unknown): boolean {
   return (
     isRecord(value) && (value["since"] === null || typeof value["since"] === "string") && hasNumbers(value, ["rate"]) && hasStrings(value, ["reference", "url"])
   );
+}
+
+const EURO_JOURNEY_SPENDING_KEYS = ["year", "total", "oldAge", "survivors", "socialProtection", "health", "economy", "education", "debt"] as const;
+
+function isJourneyCountry(value: unknown): boolean {
+  return isRecord(value) && hasStrings(value, ["geo"]) && hasNumbers(value, ["labourCost", "net"]);
 }
 
 // Le regole di legge della fonte: le due attese, ciascuna con norma e indirizzo.
@@ -1749,6 +1789,12 @@ export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnaps
   // diventerebbe un NaN a valle invece di un errore sullo snapshot.
   if (!rowsHaveNumbers(value["consumption"], ["year", "vat", "excise", "householdSpending"])) return false;
   if (!rowsHaveNumbers(value["bondYields"], ["year", "value"])) return false;
+  const spending = recordAt(value, "spending");
+  if (spending === undefined || !hasNumbers(spending, EURO_JOURNEY_SPENDING_KEYS)) return false;
+  const countries = recordAt(value, "countries");
+  if (countries === undefined || !hasNumbers(countries, ["year"]) || !hasRecordArrays(countries, ["rows"])) return false;
+  const countryRows = countries["rows"];
+  if (!isJourneyCountry(countries["eu"]) || !Array.isArray(countryRows) || !countryRows.every(isJourneyCountry)) return false;
   const fuel = recordAt(value, "fuel");
   if (fuel === undefined || !rowsHaveNumbers(fuel["years"], ["year", "weeks"])) return false;
   const fuelYears = fuel["years"];
@@ -1786,7 +1832,9 @@ export type EuropeMetric =
   | "GF07"
   | "GF08"
   | "GF09"
-  | "GF10";
+  | "GF10"
+  // Le operazioni sul debito pubblico (interessi e costi dei prestiti), un gruppo dentro GF01: solo in % del PIL.
+  | "GF0107";
 
 // Quota sul PIL, quota sul totale della spesa, milioni di euro, numero di persone.
 export type EuropeUnit = "PC_GDP" | "PC_TOT" | "MIO_EUR" | "NR";
@@ -2619,6 +2667,8 @@ export interface ItaliansAbroadSnapshot {
     readonly bornUrl: string;
     readonly placesUrl: string;
     readonly residentsUrl: string;
+    readonly graduatesUrl: string;
+    readonly residentGraduatesUrl: string;
     readonly retrievedAt: string;
   };
   readonly year: number;
@@ -2631,6 +2681,14 @@ export interface ItaliansAbroadSnapshot {
   readonly leaversByAge: readonly number[];
   // Dove è andato chi è partito nell'anno: codice ISO e persone, dal paese con più arrivi.
   readonly leaversTo: readonly (readonly [iso: string, people: number])[];
+  // Laureati ogni 100 cittadini italiani della stessa età (da from a to anni): chi è partito nell'anno (ISTAT)
+  // e chi vive in Italia (Eurostat).
+  readonly graduates: {
+    readonly from: number;
+    readonly to: number;
+    readonly leavers: readonly { readonly year: number; readonly share: number }[];
+    readonly residents: readonly { readonly year: number; readonly share: number }[];
+  };
   readonly born: { readonly year: number; readonly italy: number; readonly abroad: number };
   readonly regions: readonly string[];
   // Gli abitanti di ogni regione al 1° gennaio dell'anno (Eurostat), nell'ordine di regions.
@@ -2644,12 +2702,30 @@ export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroa
   const source = recordAt(value, "source");
   const born = recordAt(value, "born");
   const { regions, countries, moves, leaversByAge, leaversTo, regionResidents } = value;
+  const graduates = recordAt(value, "graduates");
+  const shares = (list: unknown): boolean =>
+    Array.isArray(list) && list.length > 0 && list.every((item: unknown) => isRecord(item) && hasNumbers(item, ["year", "share"]));
   const allNumbers = (list: unknown): list is readonly number[] => Array.isArray(list) && list.length > 0 && list.every(cell => typeof cell === "number");
   return (
     source !== undefined &&
-    hasStrings(source, ["label", "url", "balanceUrl", "regionsUrl", "bornUrl", "placesUrl", "residentsUrl", "retrievedAt"]) &&
+    hasStrings(source, [
+      "label",
+      "url",
+      "balanceUrl",
+      "regionsUrl",
+      "bornUrl",
+      "placesUrl",
+      "residentsUrl",
+      "graduatesUrl",
+      "residentGraduatesUrl",
+      "retrievedAt"
+    ]) &&
     born !== undefined &&
     hasNumbers(born, ["year", "italy", "abroad"]) &&
+    graduates !== undefined &&
+    hasNumbers(graduates, ["from", "to"]) &&
+    shares(graduates["leavers"]) &&
+    shares(graduates["residents"]) &&
     Array.isArray(moves) &&
     moves.length > 0 &&
     moves.every((item: unknown) => isRecord(item) && hasNumbers(item, ["year", "left", "returned"])) &&
@@ -2683,15 +2759,15 @@ export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroa
 // public/data/wages.json — stipendi medi e prezzi al consumo (Eurostat), scripts/sync-wages.ts
 // ---------------------------------------------------------------------------
 
-export interface WagePoint {
+export interface YearPoint {
   readonly year: number;
   readonly value: number;
   readonly flag: string;
 }
 
-interface WagePair {
-  readonly italy: readonly WagePoint[];
-  readonly eu27: readonly WagePoint[];
+export interface YearPair {
+  readonly italy: readonly YearPoint[];
+  readonly eu27: readonly YearPoint[];
 }
 
 export interface WagesSnapshot {
@@ -2703,9 +2779,9 @@ export interface WagesSnapshot {
     readonly datasets: readonly { readonly id: string; readonly code: string; readonly label: string; readonly apiUrl: string; readonly updated: string }[];
   };
   // Euro lordi l'anno per dipendente, equivalente a tempo pieno.
-  readonly wages: WagePair;
+  readonly wages: YearPair;
   // Indice, 2015 = 100.
-  readonly prices: WagePair;
+  readonly prices: YearPair;
 }
 
 export function isWagesSnapshot(value: unknown): value is WagesSnapshot {
@@ -2713,4 +2789,132 @@ export function isWagesSnapshot(value: unknown): value is WagesSnapshot {
   const wages = recordAt(value, "wages");
   const prices = recordAt(value, "prices");
   return wages !== undefined && prices !== undefined && hasRecordArrays(wages, ["italy", "eu27"]) && hasRecordArrays(prices, ["italy", "eu27"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/public-spending.json — la spesa pubblica per funzione (Eurostat), scripts/sync-public-spending.ts
+// ---------------------------------------------------------------------------
+
+// Il totale, poi le voci: la vecchiaia e i superstiti, insieme, sono la voce delle pensioni.
+export const SPENDING_SERIES = ["total", "oldAge", "survivors", "health", "school", "interest"] as const;
+export type SpendingSeries = (typeof SPENDING_SERIES)[number];
+
+export interface PublicSpendingSnapshot {
+  readonly source: WagesSnapshot["source"];
+  // Milioni di euro, tutte le amministrazioni pubbliche.
+  readonly series: Readonly<Record<SpendingSeries, YearPair>>;
+}
+
+export function isPublicSpendingSnapshot(value: unknown): value is PublicSpendingSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const series = recordAt(value, "series");
+  if (series === undefined) return false;
+  return SPENDING_SERIES.every(id => {
+    const pair = recordAt(series, id);
+    return pair !== undefined && hasRecordArrays(pair, ["italy", "eu27"]);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// public/data/tax-items.json — tasse e contributi per voce, Italia e UE-27, in % del PIL (Eurostat
+// gov_10a_taxag, S13), scripts/sync-tax-items.ts
+// ---------------------------------------------------------------------------
+
+export const TAX_ITEM_KEYS = ["total", "contributions", "personal", "vat", "corporate"] as const;
+export type TaxItemKey = (typeof TAX_ITEM_KEYS)[number];
+
+export interface TaxItemPoint {
+  readonly year: number;
+  readonly value: number;
+  // Il flag della fonte (p = provvisorio), "" se non c'è.
+  readonly flag: string;
+}
+
+export interface TaxItemPair {
+  readonly italy: readonly TaxItemPoint[];
+  readonly eu27: readonly TaxItemPoint[];
+}
+
+export interface TaxItemsSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: string; readonly code: string; readonly label: string; readonly apiUrl: string; readonly updated: string }[];
+  };
+  readonly items: Readonly<Record<TaxItemKey, TaxItemPair>>;
+}
+
+export function isTaxItemsSnapshot(value: unknown): value is TaxItemsSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const items = recordAt(value, "items");
+  return (
+    items !== undefined &&
+    TAX_ITEM_KEYS.every(key => {
+      const pair = recordAt(items, key);
+      return pair !== undefined && hasRecordArrays(pair, ["italy", "eu27"]);
+    })
+  );
+}
+
+// ---------------------------------------------------------------------------
+// public/data/growth-rates.json — PIL reale per abitante e per ora lavorata (Eurostat), scripts/sync-growth-rates.ts
+// ---------------------------------------------------------------------------
+
+// Un valore per anno di years (null dove manca) e i flag della fonte solo dove ci sono.
+export interface AnnualSeries {
+  readonly values: readonly (number | null)[];
+  readonly flags: Readonly<Record<string, string>>;
+}
+
+export interface GrowthRatesSnapshot {
+  readonly source: WagesSnapshot["source"];
+  readonly years: readonly number[];
+  // Euro a prezzi del 2020 per abitante: i 27 paesi e l'UE-27.
+  readonly perPerson: Readonly<Record<string, AnnualSeries>>;
+  // Indice, 2020 = 100: Italia e UE-27.
+  readonly perHour: Readonly<Record<string, AnnualSeries>>;
+}
+
+export function isGrowthRatesSnapshot(value: unknown): value is GrowthRatesSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !Array.isArray(value["years"])) return false;
+  return ["perPerson", "perHour"].every(name => {
+    const block = recordAt(value, name);
+    return block !== undefined && Object.values(block).every(item => isRecord(item) && Array.isArray(item["values"]) && isRecord(item["flags"]));
+  });
+}
+
+// ---------------------------------------------------------------------------
+// public/data/inactivity.json — perché le persone inattive non lavorano (ISTAT) e tasso di
+// disoccupazione (Eurostat), scripts/sync-inactivity.ts
+// ---------------------------------------------------------------------------
+
+export const INACTIVITY_REASONS = ["study", "family", "retired", "waiting", "discouraged", "other"] as const;
+export type InactivityReason = (typeof INACTIVITY_REASONS)[number];
+
+// Migliaia di persone da 15 a 64 anni per motivo dichiarato, non destagionalizzate.
+export interface InactivityQuarter {
+  readonly quarter: string;
+  readonly women: Readonly<Record<InactivityReason, number>>;
+  readonly men: Readonly<Record<InactivityReason, number>>;
+}
+
+export interface InactivitySnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: "reasons" | "unemploymentRate"; readonly code: string; readonly apiUrl: string; readonly updated?: string }[];
+  };
+  readonly quarters: readonly InactivityQuarter[];
+  // Il tasso per trimestre («2026-Q2»), in % delle forze di lavoro da 15 a 74 anni, destagionalizzato.
+  readonly unemployment: Readonly<Record<string, number>>;
+}
+
+export function isInactivitySnapshot(value: unknown): value is InactivitySnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["quarters"])) return false;
+  const rates = recordAt(value, "unemployment");
+  return rates !== undefined && hasNumbers(rates, Object.keys(rates));
 }

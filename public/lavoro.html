@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=390">
-    <link rel="stylesheet" href="/styles.css?v=390">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=391">
+    <link rel="stylesheet" href="/styles.css?v=391">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +37,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Quante persone lavorano in Italia?","description":"Nel 2025 in Italia lavoravano 23,3 milioni di persone fra 15 e 64 anni. Il tasso di occupazione nel trimestre aprile-giugno 2026 è 63,2%, nell’UE 71,2%. Donne, uomini e la serie dal 2009. Fonte Eurostat.","url":"https://www.comesiamomessi.it/lavoro","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/come-va.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/pensions.json"}]}</script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Quante persone lavorano in Italia?","description":"Nel 2025 in Italia lavoravano 23,3 milioni di persone fra 15 e 64 anni. Il tasso di occupazione nel trimestre aprile-giugno 2026 è 63,2%, nell’UE 71,2%. Donne, uomini e la serie dal 2009. Fonte Eurostat.","url":"https://www.comesiamomessi.it/lavoro","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"},{"@type":"Organization","name":"ISTAT","url":"https://www.istat.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/come-va.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/inactivity.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/pensions.json"}]}</script>
     <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Come siamo messi?","item":"https://www.comesiamomessi.it/"},{"@type":"ListItem","position":2,"name":"Quante persone lavorano in Italia?","item":"https://www.comesiamomessi.it/lavoro"}]}</script>
   </head>
   <body>
@@ -72,9 +72,9 @@
 
     <main id="contenuto">
       <!-- /lavoro sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»
-           (13 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna con la
+           (13 dicembre 2026): la domanda, la risposta in una frase, poi cinque domande, ognuna con la
            sua forma (una barra con la linea dell'UE, una linea, due barre con la loro linea UE, 100
-           persone in una griglia sola) e una frase sola. Frasi, cifre, larghezze, altezze e classi le scrive
+           persone in una griglia sola, una classifica di motivi) e una frase sola. Frasi, cifre, larghezze, altezze e classi le scrive
            scripts/build-leads.ts da src/site/labour-model.ts: la pagina si legge senza JavaScript; il
            grafico a linee, le tabelle dei dettagli e l'entrata dei disegni allo scorrimento sono di
            src/site/labour-page.ts. -->
@@ -85,10 +85,10 @@
           <p class="home-lead"><b id="lavoro-intro-answer" data-lead="labour-lead">Nel trimestre aprile-giugno 2026 in Italia lavorava il 63,2% delle persone fra 15 e 64 anni. Nell’Unione europea (UE) il 71,2%.</b></p>
         </div>
         <article class="analysis-card thread-card" id="tasso-occupazione" aria-labelledby="lavoro-title">
-          <p class="thread-question">Domanda 1 di 4</p>
+          <p class="thread-question">Domanda 1 di 5</p>
           <div class="chart-panel">
             <ol class="ref-bars" data-reveal aria-label="Persone che lavorano su 100 fra 15 e 64 anni: la barra dell’Italia e la linea tratteggiata dell’Unione europea nello stesso trimestre, su una scala da 0 a 100">
-              <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Italia</span> <b class="ref-bar-value" data-lead="labour-level-it-value">63,2%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-level-eu" style="width:71.2%"><b data-lead="labour-level-eu-value">UE 71,2%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-level-it" style="width:63.2%"></span><span class="ref-bar-line" data-lead-width="labour-level-eu" style="width:71.2%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-level-span" style="width:71.2%"><i data-lead-width="labour-level-gap" style="width:11.2%"></i><b data-lead="labour-level-gap-value">8,0 in meno dell’UE</b></span></p></li>
+              <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Italia</span> <b class="ref-bar-value" data-lead="labour-level-it-value">63,2%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-level-eu" style="width:71.2%"><b data-lead="labour-level-eu-value">UE 71,2%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-level-it" style="width:63.2%"></span><span class="ref-bar-line" data-lead-width="labour-level-eu" style="width:71.2%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-level-span" style="width:71.2%"><i data-lead-width="labour-level-gap" style="width:11.2%"></i><b data-lead="labour-level-gap-value">8,0 su 100 in meno dell’UE</b></span></p></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p><p class="chart-axis-title">Persone che lavorano ogni 100 fra 15 e 64 anni</p></div>
             <p class="crowd-note">Lavora chi nella settimana dell’indagine ha fatto almeno un’ora di lavoro pagato (<a href="/vocabolario#occupati">gli occupati</a>).</p>
@@ -113,10 +113,10 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="storia">
-          <p class="thread-question">Domanda 2 di 4</p>
+          <p class="thread-question">Domanda 2 di 5</p>
           <h2 id="storia-title">È sempre stato così?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-history-label">Italia, persone fra 15 e 64 anni che lavorano: dal 2009 al 2026</span><b data-lead="labour-history-value">Da 57,4 a 63,2%</b><small data-lead="labour-history-note">L’UE è sopra l’Italia in ogni trimestre.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-history-label">Italia, persone fra 15 e 64 anni che lavorano: dal 2009 al 2026</span><b data-lead="labour-history-value">Da 57,4 a 63,2%</b><small data-lead="labour-history-note">La distanza dall’UE è passata da 5,9 a 8,0 su 100.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
               <h3>Persone che lavorano su 100, fra 15 e 64 anni</h3>
               <div class="stage-echart chart-panel-chart" id="labour-total-chart" data-reveal role="img" aria-label="Tasso di occupazione dell’Italia e dell’Unione europea trimestre per trimestre dal 2009, in percentuale delle persone fra 15 e 64 anni, su una scala che parte da zero. I valori sono nella tabella dei dettagli."></div>
@@ -132,14 +132,14 @@
           </article>
         </li>
         <li class="thread-step" id="donne-uomini">
-          <p class="thread-question">Domanda 3 di 4</p>
+          <p class="thread-question">Domanda 3 di 5</p>
           <h2 id="donne-uomini-title">E fra donne e uomini?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="donne-uomini-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-sex-label">Italia, aprile-giugno 2026: donne e uomini fra 15 e 64 anni che lavorano</span><b data-lead="labour-sex-value">54,5 e 71,7%</b><small data-lead="labour-sex-note">Le donne sono più lontane dall’UE degli uomini.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
               <ol class="ref-bars" data-reveal aria-label="Donne e uomini che lavorano su 100 della stessa età e dello stesso sesso, fra 15 e 64 anni: la barra dell’Italia e la linea tratteggiata dell’Unione europea, su una scala da 0 a 100">
-                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Donne, Italia</span> <b class="ref-bar-value" data-lead="labour-sex-women-it-value">54,5%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-sex-women-eu" style="width:67%"><b data-lead="labour-sex-women-eu-value">UE 67,0%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-sex-women-it" style="width:54.5%"></span><span class="ref-bar-line" data-lead-width="labour-sex-women-eu" style="width:67%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-sex-women-span" style="width:67%"><i data-lead-width="labour-sex-women-gap" style="width:18.7%"></i><b data-lead="labour-sex-women-gap-value">12,5 in meno dell’UE</b></span></p></li>
-                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Uomini, Italia</span> <b class="ref-bar-value" data-lead="labour-sex-men-it-value">71,7%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-sex-men-eu" style="width:75.4%"><b data-lead="labour-sex-men-eu-value">UE 75,4%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-sex-men-it" style="width:71.7%"></span><span class="ref-bar-line" data-lead-width="labour-sex-men-eu" style="width:75.4%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-sex-men-span" style="width:75.4%"><i data-lead-width="labour-sex-men-gap" style="width:4.9%"></i><b data-lead="labour-sex-men-gap-value">3,7 in meno dell’UE</b></span></p></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Donne, Italia</span> <b class="ref-bar-value" data-lead="labour-sex-women-it-value">54,5%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-sex-women-eu" style="width:67%"><b data-lead="labour-sex-women-eu-value">UE 67,0%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-sex-women-it" style="width:54.5%"></span><span class="ref-bar-line" data-lead-width="labour-sex-women-eu" style="width:67%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-sex-women-span" style="width:67%"><i data-lead-width="labour-sex-women-gap" style="width:18.7%"></i><b data-lead="labour-sex-women-gap-value">12,5 su 100 in meno dell’UE</b></span></p></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Uomini, Italia</span> <b class="ref-bar-value" data-lead="labour-sex-men-it-value">71,7%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-sex-men-eu" style="width:75.4%"><b data-lead="labour-sex-men-eu-value">UE 75,4%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-sex-men-it" style="width:71.7%"></span><span class="ref-bar-line" data-lead-width="labour-sex-men-eu" style="width:75.4%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-sex-men-span" style="width:75.4%"><i data-lead-width="labour-sex-men-gap" style="width:4.9%"></i><b data-lead="labour-sex-men-gap-value">3,7 su 100 in meno dell’UE</b></span></p></li>
               </ol>
               <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="labour-rate-scale-mid">50</span><span data-lead="labour-rate-scale-high">100%</span></p><p class="chart-axis-title">Su 100 donne, o su 100 uomini, quanti lavorano</p></div>
             </div></div>
@@ -149,17 +149,17 @@
             </details>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, lfsi_emp_q: tasso di occupazione (EMP_LFS) di donne e di uomini da 15 a 64 anni, ognuno in percentuale della popolazione dello stesso sesso e della stessa età (PC_POP), destagionalizzato. Le donne italiane si confrontano con le donne dell’UE-27 e gli uomini con gli uomini, nello stesso trimestre. La distanza scritta sotto il tratto fra i due cerchi è la differenza fra il tasso italiano e quello dell’UE-27, in punti percentuali: calcolo del portale. L’interruzione di serie del 2018 riguarda anche queste due serie italiane.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, lfsi_emp_q: tasso di occupazione (EMP_LFS) di donne e di uomini da 15 a 64 anni, ognuno in percentuale della popolazione dello stesso sesso e della stessa età (PC_POP), destagionalizzato. Le donne italiane si confrontano con le donne dell’UE-27 e gli uomini con gli uomini, nello stesso trimestre. La distanza scritta sotto ogni barra è la differenza fra il tasso italiano e quello dell’UE-27, in punti percentuali: calcolo del portale. L’interruzione di serie del 2018 riguarda anche queste due serie italiane.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="chi-non-lavora">
-          <p class="thread-question">Domanda 4 di 4</p>
+          <p class="thread-question">Domanda 4 di 5</p>
           <h2 id="chi-non-lavora-title">E chi non lavora?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="chi-non-lavora-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-groups-label">Italia, aprile-giugno 2026: su 100 persone fra 15 e 64 anni, non lavorano</span><b data-lead="labour-groups-value">36,8</b><small data-lead="labour-groups-note">Di queste, 3,9 sono disoccupate e 32,9 inattive.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key">Una figura: una persona su 100, fra 15 e 64 anni.</p>
+              <p class="unit-key">Ogni figura è una di queste 100 persone.</p>
               <div class="crowd-layout">
               <div class="crowd-figure" data-reveal role="img" aria-label="Le stesse 100 persone fra 15 e 64 anni in Italia, in una griglia sola: a sinistra chi lavora, poi chi cerca lavoro, a destra chi non lavora e non cerca">
                 <p class="crowd-bracket tone-ink" aria-hidden="true"><span data-lead-width="labour-grid-out-start" style="width:63%"></span><b><span><span data-lead="labour-groups-out-value">36,8</span> non lavorano</span></b></p>
@@ -170,12 +170,26 @@
                 <li class="is-second tone-2"><i></i><b data-lead="labour-groups-looking-value">3,9</b><span>disoccupate: cercano lavoro e possono iniziare subito</span></li>
                 <li class="tone-1"><i></i><b data-lead="labour-groups-inactive-value">32,9</b><span>inattive: non cercano lavoro, o non possono iniziare subito</span></li>
               </ul>
-              <p class="crowd-note" data-lead="labour-groups-rate-note">Il tasso di disoccupazione ufficiale è un altro numero: divide le 3,9 persone che cercano lavoro per chi lavora o lo cerca (67,1), non per tutte le 100.</p>
               </div>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Le disoccupate qui sono contate su tutte le persone fra 15 e 64 anni. Il tasso di disoccupazione usa invece le sole forze di lavoro, occupate più disoccupate: è un altro numero.</p><p>Eurostat, lfsi_emp_q, persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP), destagionalizzato: occupati (EMP_LFS) e forze di lavoro (ACT), cioè occupati più disoccupati. Il portale calcola disoccupate = forze di lavoro meno occupati, inattive = 100 meno forze di lavoro. Le tre quote sommano a 100. Nel disegno ogni gruppo ha tante figure quante sono le sue persone su 100, arrotondate all’unità. È disoccupato chi non lavora, cerca attivamente lavoro ed è disponibile a iniziare entro due settimane; conta anche chi ha già trovato un lavoro che inizierà entro tre mesi ed è disponibile. È inattivo chi non è né occupato né disoccupato: può anche cercare lavoro, ma non essere disponibile a iniziare. La tabella mette accanto l’UE-27 nello stesso trimestre.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Le disoccupate qui sono contate su tutte le persone fra 15 e 64 anni. Il tasso di disoccupazione usa invece le sole forze di lavoro, occupate più disoccupate: è un altro numero. Lo pubblica Eurostat (une_rt_q, destagionalizzato).</p><p data-lead="labour-groups-rate-note">Il tasso di disoccupazione è invece il 5,9%: conta solo chi lavora o cerca lavoro, fra 15 e 74 anni.</p><p>Eurostat, lfsi_emp_q, persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP), destagionalizzato: occupati (EMP_LFS) e forze di lavoro (ACT), cioè occupati più disoccupati. Il portale calcola disoccupate = forze di lavoro meno occupati, inattive = 100 meno forze di lavoro. Le tre quote sommano a 100. Nel disegno ogni gruppo ha tante figure quante sono le sue persone su 100, arrotondate all’unità. È disoccupato chi non lavora, cerca attivamente lavoro ed è disponibile a iniziare entro due settimane; conta anche chi ha già trovato un lavoro che inizierà entro tre mesi ed è disponibile. È inattivo chi non è né occupato né disoccupato: può anche cercare lavoro, ma non essere disponibile a iniziare. La tabella mette accanto l’UE-27 nello stesso trimestre.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="perche-inattive">
+          <p class="thread-question">Domanda 5 di 5</p>
+          <h2 id="perche-inattive-title">Perché le persone inattive non lavorano?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="perche-inattive-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-reason-label">Italia, aprile-giugno 2026: il motivo più frequente è «Studio o formazione»</span><b data-lead="labour-reason-value">38,8 su 100 inattivi</b><small data-lead="labour-reason-note">Fra chi ha motivi familiari, 96 su 100 sono donne.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">Motivo dichiarato, ogni 100 persone inattive.</p>
+              <div class="rank-bars has-long-names" data-reveal><div class="rank-bars-body"><ol class="rank-bars-list" aria-label="I motivi per cui le persone inattive fra 15 e 64 anni non lavorano, dal più frequente, su una scala che parte da zero; «Altri motivi» sta in fondo"><li class="rank-bar is-answer"><span class="rank-bar-name" data-lead="labour-reason-name-1">Studio o formazione</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="labour-reason-offset-1" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="labour-reason-bar-1" style="width:100%"></span></span><span class="rank-bar-value" data-lead="labour-reason-value-1">38,8</span></li><li class="rank-bar"><span class="rank-bar-name" data-lead="labour-reason-name-2">Motivi familiari</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="labour-reason-offset-2" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="labour-reason-bar-2" style="width:64.3%"></span></span><span class="rank-bar-value" data-lead="labour-reason-value-2">25,0</span></li><li class="rank-bar"><span class="rank-bar-name" data-lead="labour-reason-name-3">Non interessati o in pensione</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="labour-reason-offset-3" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="labour-reason-bar-3" style="width:34.1%"></span></span><span class="rank-bar-value" data-lead="labour-reason-value-3">13,2</span></li><li class="rank-bar"><span class="rank-bar-name" data-lead="labour-reason-name-4">Aspettano risposte di lavoro</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="labour-reason-offset-4" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="labour-reason-bar-4" style="width:14.8%"></span></span><span class="rank-bar-value" data-lead="labour-reason-value-4">5,7</span></li><li class="rank-bar"><span class="rank-bar-name" data-lead="labour-reason-name-5">Pensano di non trovare lavoro</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="labour-reason-offset-5" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="labour-reason-bar-5" style="width:13.8%"></span></span><span class="rank-bar-value" data-lead="labour-reason-value-5">5,3</span></li><li class="rank-bar"><span class="rank-bar-name" data-lead="labour-reason-name-6">Altri motivi</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="labour-reason-offset-6" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="labour-reason-bar-6" style="width:30.7%"></span></span><span class="rank-bar-value" data-lead="labour-reason-value-6">11,9</span></li></ol></div></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>ISTAT, indagine sulle forze di lavoro, «Inattivi per motivo»: persone da 15 a 64 anni né occupate né disoccupate, per il motivo dichiarato nell’intervista, in migliaia, dati trimestrali non destagionalizzati. Il portale divide ogni motivo per il totale, e fa lo stesso fra le sole donne e i soli uomini. Le quote delle altre domande sono di Eurostat e destagionalizzate; queste no.</p><p>I nomi dell’ISTAT sono: «studio, formazione professionale»; «motivi familiari»; «pensione, non interessa anche per motivi di età»; «aspetta esiti passate azioni di ricerca»; «scoraggiamento», cioè chi pensa di non trovare lavoro; «altri motivi». Sono motivi dichiarati da chi risponde, non cause misurate.</p><p class="scroll-table-caption" id="perche-inattive-table" data-lead="labour-reason-table-caption">Su 100 persone inattive fra 15 e 64 anni, aprile-giugno 2026: il motivo dichiarato. Quote calcolate dal portale sui conteggi ISTAT.</p><div class="card-table is-whole" tabindex="0" role="region" aria-labelledby="perche-inattive-table"><table aria-labelledby="perche-inattive-table"><thead><tr><th scope="col">Motivo</th><th scope="col">Tutte</th><th scope="col">Donne</th><th scope="col">Uomini</th></tr></thead><tbody><tr><th scope="row" data-lead="labour-reason-name-1">Studio o formazione</th><td data-lead="labour-reason-value-1">38,8</td><td data-lead="labour-reason-women-1">31,7</td><td data-lead="labour-reason-men-1">51,1</td></tr><tr><th scope="row" data-lead="labour-reason-name-2">Motivi familiari</th><td data-lead="labour-reason-value-2">25,0</td><td data-lead="labour-reason-women-2">38,0</td><td data-lead="labour-reason-men-2">2,4</td></tr><tr><th scope="row" data-lead="labour-reason-name-3">Non interessati o in pensione</th><td data-lead="labour-reason-value-3">13,2</td><td data-lead="labour-reason-women-3">12,3</td><td data-lead="labour-reason-men-3">14,9</td></tr><tr><th scope="row" data-lead="labour-reason-name-4">Aspettano risposte di lavoro</th><td data-lead="labour-reason-value-4">5,7</td><td data-lead="labour-reason-women-4">4,4</td><td data-lead="labour-reason-men-4">8,0</td></tr><tr><th scope="row" data-lead="labour-reason-name-5">Pensano di non trovare lavoro</th><td data-lead="labour-reason-value-5">5,3</td><td data-lead="labour-reason-women-5">4,8</td><td data-lead="labour-reason-men-5">6,2</td></tr><tr><th scope="row" data-lead="labour-reason-name-6">Altri motivi</th><td data-lead="labour-reason-value-6">11,9</td><td data-lead="labour-reason-women-6">8,7</td><td data-lead="labour-reason-men-6">17,4</td></tr></tbody></table></div><p><a href="https://esploradati.istat.it/databrowser/" target="_blank" rel="noreferrer">ISTAT, banca dati IstatData&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -187,7 +201,7 @@
     </main>
 
     <footer data-footer>
-      <p>Tassi di occupazione e di attività: Eurostat, indagine sulle forze di lavoro (lfsi_emp_q). Distanze in punti, variazioni e quote su 100 persone sono calcoli dichiarati del portale.</p>
+      <p>Tassi di occupazione e di attività: Eurostat, indagine sulle forze di lavoro (lfsi_emp_q). Motivi delle persone inattive: ISTAT. Distanze in punti, variazioni e quote su 100 persone sono calcoli dichiarati del portale.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Fonti dei dati</a>
@@ -235,8 +249,8 @@
         "/text.js",
         "/theme.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=390" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=390" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=391" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=391" }));
     </script>
     <!-- caricatore:fine -->
   </body>

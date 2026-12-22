@@ -154,7 +154,7 @@ export const NAV_LINKS = [
     group: "tu",
     label: t`Le mie tasse`,
     question: t`Quanto pesa l’IRPEF sui redditi dichiarati?`,
-    blurb: t`L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle cinque fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.`
+    blurb: t`L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle quattro fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.`
   },
   {
     href: "/viaggio-di-un-euro",

@@ -22,7 +22,7 @@ export function tenthsFrom(value: string | null): number {
 }
 
 // Quanti abitanti vale la colonna di riferimento accanto al disegno.
-export const KEY_RESIDENTS = 10_000;
+export const KEY_RESIDENTS = 20_000;
 
 export type Numbers = Pick<PopulationGridSnapshot, "year" | "totals" | "shares">;
 

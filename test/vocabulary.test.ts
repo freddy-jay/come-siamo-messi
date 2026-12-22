@@ -20,7 +20,7 @@ import type { ExecutionSnapshot, InflationSnapshot, Translate, WealthSnapshot } 
 // il modulo si carica dopo un document finto con la lingua della pagina italiana, come fa
 // income-page.test.ts. Un file di test gira in un processo suo, quindi il finto non esce da qui.
 Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true, enumerable: true });
-const { collectionExample, glossaryDefinition, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyCount } =
+const { collectionExample, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyCount } =
   await import("../src/site/vocabolario.ts");
 
 const root = new URL("../", import.meta.url);
@@ -99,7 +99,7 @@ void test("ogni parola del vocabolario ha la definizione in due frasi, una fonte
 
 void test("i gruppi seguono l'ordine di lettura e le parole di un gruppo stanno una accanto all'altra", () => {
   const groups = glossaryGroups(it).map(group => group.id);
-  assert.deepEqual(groups, ["bilancio", "tasse", "debito", "famiglie"]);
+  assert.deepEqual(groups, ["bilancio", "debito", "tasse", "famiglie"]);
   const order = glossaryEntries(it, "it-IT").map(entry => groups.indexOf(entry.group));
   assert.ok(!order.includes(-1), "ogni voce appartiene a uno dei quattro gruppi");
   assert.deepEqual(
@@ -186,10 +186,10 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
   }
 });
 
-// Il modello A2 (consegna «Vocabolario»): la risposta d'apertura è una parola, «accertato», spiegata in
-// tre domande; la frase sotto conta le parole e gli esempi del registro, e la prima domanda ripete la
-// definizione della voce, scritta dalla stessa funzione.
-void test("l'apertura: la frase su «accertato», i conteggi del registro, la definizione della voce e tre domande", async () => {
+// Il modello A2 (consegna «Vocabolario»): la risposta d'apertura è una parola d'esempio, «accertato»;
+// la frase sotto conta le parole e gli esempi del registro, e una scheda sola dice che fine fanno gli euro
+// non riscossi.
+void test("l'apertura: la frase su «accertato», i conteggi del registro e una scheda sola", async () => {
   for (const [lang, t, locale, page] of [
     ["it", it, "it-IT", "public/vocabolario.html"],
     ["en", en, "en-GB", "public/en/vocabolario.html"]
@@ -198,21 +198,20 @@ void test("l'apertura: la frase su «accertato», i conteggi del registro, la de
     const entries = glossaryEntries(t, locale);
     const count = vocabularyCount(t, entries);
     assert.ok(html.includes(`<p class="home-source" data-vocabulary-count>${count}</p>`), `${lang}: la frase con i conteggi non è quella del registro`);
-    assert.match(count, lang === "it" ? /tutte le 23 parole/ : /all 23 words/);
+    assert.match(count, lang === "it" ? /tutte le 24 parole/ : /all 24 words/);
     assert.match(count, lang === "it" ? /4 hanno un esempio/ : /4 have an example/);
-    assert.ok(
-      html.includes(`<small data-vocabulary-definition="accertato">${glossaryDefinition(t, locale, "accertato")}</small>`),
-      `${lang}: la prima domanda ripete la definizione della voce «accertato»`
-    );
-    assert.match(html, /<b data-vocabulary-lead>[^<]*(Accertato|Accertato”)/, `${lang}: la risposta d'apertura parla di «accertato»`);
-    const questions = [...html.matchAll(/<p class="thread-question">([^<]+)<\/p>/g)].map(match => match[1]);
+    assert.match(html, /<b data-vocabulary-lead>(Per esempio, «accertato»|For example, “accertato”)/, `${lang}: la risposta d'apertura parla di «accertato»`);
+    // Una scheda sola prima delle voci, senza «Domanda n di N»: la definizione e la fonte di «accertato»
+    // stanno nella sua voce, non in due schede in più.
     assert.deepEqual(
-      questions,
-      lang === "it" ? ["Domanda 1 di 3", "Domanda 2 di 3", "Domanda 3 di 3"] : ["Question 1 of 3", "Question 2 of 3", "Question 3 of 3"]
+      [...html.matchAll(/<article class="analysis-card[^"]*" id="([^"]+)"/g)].map(match => match[1]),
+      ["passi"],
+      `${lang}: una scheda sola`
     );
+    assert.doesNotMatch(html, /class="thread-question"/);
     assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${lang}: un h1 solo`);
     assert.equal((html.match(/class="analysis-card-dark/g) ?? []).length, 0, `${lang}: nessuna scheda scura, non c'è una serie da spezzare`);
-    // L'indice sta chiuso nell'apertura: 23 pillole, una per voce, e il primo schermo resta la risposta.
+    // L'indice sta chiuso nell'apertura: una pillola per voce, e il primo schermo resta la risposta.
     const index = must(
       /<details class="page-detail" id="indice"><summary>[^<]+<\/summary><nav class="vocabulary-index"[\s\S]*?<\/nav><\/details>/.exec(html),
       `${lang}: indice`

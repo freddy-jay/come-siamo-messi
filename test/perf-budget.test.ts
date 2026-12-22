@@ -136,14 +136,17 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // accanto all'Italia nella quarta (revisione del proprietario, 21 dicembre 2026).
   // Il 22 dicembre, dopo le pagine nuove di main, la pagina intera pesa 66,0 KB.
   // Il 22 dicembre 2026 la mediana dei comuni simili accanto a ogni voce dello scontrino: 66,4 KB in tutto.
-  "/comuni-page.js": 8.5 * KB,
+  // Con le guardie dei quattro snapshot delle 21 riletture (PR 152) in types.js arriva a 67,0 KB: mezzo KB in più.
+  "/comuni-page.js": 9 * KB,
   // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
   // pagina intera pesa 59,9 KB, due e mezzo più del grafo condiviso. Il 22 dicembre la ricerca del proprio
   // comune fra le regioni, con province-regions.js, la porta a 61,5 KB; le frasi e le classifiche che non
-  // cambiano (map-steps.ts) sono uscite dal browser. Il tetto sale di un KB e mezzo.
+  // cambiano (map-steps.ts) sono uscite dal browser. Il tetto sale di un KB e mezzo. Lo stesso giorno, unite
+  // le 21 riletture delle pagine, le guardie dei quattro snapshot nuovi in types.js la portano a 62,1 KB:
+  // un decimo sopra il tetto, che sale di mezzo KB.
   // Lo stesso giorno la lista dei suggerimenti della pagina (place-search.js) al posto del <datalist>, che su
-  // iPhone mostrava pochi nomi tagliati: 63,4 KB in tutto.
-  "/map-page.js": 5.5 * KB,
+  // iPhone mostrava pochi nomi tagliati: 64,1 KB in tutto.
+  "/map-page.js": 6 * KB,
   // /italiani-nel-mondo (22 dicembre 2026): abroad-page.js con abroad-model.js, world-relief.js, relief-canvas.js
   // e population-relief.js, lo stesso disegno di /mappa-italia.
   "/abroad-page.js": 8 * KB

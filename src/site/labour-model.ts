@@ -1,6 +1,6 @@
 // /lavoro sul modello A2 (CLAUDE.md, «Il modello A2»): «Quante persone lavorano in Italia?» risposto con
-// il tasso di occupazione dell'Italia e dell'UE-27 nello stesso trimestre, poi tre domande che si
-// seguono (consegna in docs/design/developer-handoff, «Lavoro»): la storia dal 2009, donne e uomini
+// il tasso di occupazione dell'Italia e dell'UE-27 nello stesso trimestre, poi quattro domande che
+// si seguono (consegna in docs/design/developer-handoff, «Lavoro»): la storia dal 2009, donne e uomini
 // confrontati ognuno con il proprio dato UE-27, e chi non lavora su 100 persone. Frasi, cifre e
 // larghezze delle barre escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il
 // browser all'arrivo dei dati (src/site/labour-page.ts) e test/leads.test.ts controlla che dicano
@@ -10,7 +10,8 @@
 // per le persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP).
 // Occupati = EMP_LFS; forze di lavoro = ACT. Sulla stessa base, su 100 persone: disoccupate =
 // ACT − EMP_LFS, inattive = 100 − ACT (calcoli del portale, detti nella pagina). Non è il tasso di
-// disoccupazione, che si calcola sulle sole forze di lavoro. Le differenze fra due tassi sono in punti
+// disoccupazione, che si calcola sulle sole forze di lavoro: quello e la quinta domanda (i motivi di chi è
+// inattivo) vengono da inactivity.json, src/site/inactivity-model.ts. Le differenze fra due tassi sono in punti
 // percentuali, mai in percentuale.
 
 import type { CardTable } from "./card-table.ts";
@@ -270,7 +271,7 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
   const gap = (italy: number, eu: number): string => {
     const value = round1(italy - eu);
     const distance = words.one.format(Math.abs(value));
-    return value === 0 ? t`come l’UE` : value < 0 ? t`${distance} in meno dell’UE` : t`${distance} in più dell’UE`;
+    return value === 0 ? t`come l’UE` : value < 0 ? t`${distance} su 100 in meno dell’UE` : t`${distance} su 100 in più dell’UE`;
   };
   const womenGap = Math.abs(round1(figures.womenItaly - figures.womenEu));
   const menGap = Math.abs(round1(figures.menItaly - figures.menEu));
@@ -285,7 +286,12 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "labour-level-gap-value": gap(figures.italy, figures.eu),
     "labour-history-label": t`Italia, persone fra 15 e 64 anni che lavorano: dal ${first.year} al ${last.year}`,
     "labour-history-value": t`Da ${words.one.format(figures.italyFirst)} a ${words.percent(figures.italy)}`,
-    "labour-history-note": side === "above" ? t`L’UE è sopra l’Italia in ogni trimestre.` : side === "below" ? t`L’Italia è sopra l’UE in ogni trimestre.` : "",
+    "labour-history-note":
+      side === "above"
+        ? t`La distanza dall’UE è passata da ${words.one.format(round1(figures.euFirst - figures.italyFirst))} a ${words.one.format(round1(figures.eu - figures.italy))} su 100.`
+        : side === "below"
+          ? t`L’Italia è sopra l’UE in ogni trimestre.`
+          : "",
     "labour-history-break": breakLabel
       ? t`Nel ${breakLabel} Eurostat segnala un’interruzione di serie (b) per l’Italia: i valori prima e dopo non sono del tutto confrontabili.`
       : "",
@@ -310,8 +316,7 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "labour-groups-out-value": words.one.format(notWorking),
     "labour-groups-employed-value": words.one.format(italyMix.employed),
     "labour-groups-inactive-value": words.one.format(italyMix.inactive),
-    "labour-groups-looking-value": words.one.format(italyMix.looking),
-    "labour-groups-rate-note": t`Il tasso di disoccupazione ufficiale è un altro numero: divide le ${words.one.format(italyMix.looking)} persone che cercano lavoro per chi lavora o lo cerca (${words.one.format(round1(italyMix.employed + italyMix.looking))}), non per tutte le 100.`
+    "labour-groups-looking-value": words.one.format(italyMix.looking)
   };
 }
 

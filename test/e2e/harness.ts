@@ -710,14 +710,14 @@ export async function coinPilesShape(stacks: Locator): Promise<readonly CoinPile
 }
 
 // Una pila è alta quante monete ha (le parti su 100 del totale), entro un terzo di moneta; solo la prima è
-// in primario; le pile che stanno sulla stessa riga hanno la stessa base, così si confrontano.
-export function assertCoinPiles(shape: readonly CoinPileShape[], coins: readonly number[], what: string): void {
+// in primario, o nessuna (answer: null) dove la risposta è la somma di più pile; le pile che stanno sulla stessa riga hanno la stessa base, così si confrontano.
+export function assertCoinPiles(shape: readonly CoinPileShape[], coins: readonly number[], what: string, answer: 0 | null = 0): void {
   if (shape.length !== coins.length) throw new E2EError(`${what}: ${String(shape.length)} pile, attese ${String(coins.length)}`);
   coins.forEach((expected, index) => {
     const pile = shape[index];
     if (pile === undefined || Math.abs(pile.coins - expected) > 0.34)
       throw new E2EError(`${what}: la pila ${String(index + 1)} ha ${String(pile?.coins)} monete, attese ${expected.toFixed(2)}`);
-    if (pile.answer !== (index === 0)) throw new E2EError(`${what}: solo la prima pila è in primario (pila ${String(index + 1)})`);
+    if (pile.answer !== (index === answer)) throw new E2EError(`${what}: in primario la pila sbagliata (pila ${String(index + 1)})`);
     const row = shape.filter(other => other.bottom > pile.top && other.top < pile.bottom + 1);
     if (row.some(other => Math.abs(other.bottom - pile.bottom) > 0.6))
       throw new E2EError(`${what}: le pile della stessa riga non hanno la stessa base (pila ${String(index + 1)})`);
@@ -1124,7 +1124,8 @@ function measureDeadSpace(args: CardMeasureArgs): DeadSpaceCard[] {
     );
     return hasBackground || style.backgroundImage !== "none" || hasBorder;
   };
-  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object";
+  // Una colonna piena (.column-bar) porta dentro la sua cifra: è disegno anche se ha un figlio.
+  const graphic = "img, svg, canvas, video, iframe, input, select, textarea, button, hr, progress, meter, object, .column-bar";
   const results: DeadSpaceCard[] = [];
   for (const card of document.querySelectorAll(args.cardSelector)) {
     if (!visible(card)) continue;

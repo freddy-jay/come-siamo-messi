@@ -12,6 +12,7 @@ import {
   countriesCsv,
   countriesTable,
   namesMarkup,
+  namesToWrite,
   answerTexts,
   pickTexts,
   regionNames,
@@ -166,7 +167,8 @@ class WorldRelief {
   private around(seen: ReliefView): void {
     const { canvas, names, key } = this.nodes;
     key.style.height = keyHeight(seen, keyPeople(this.scene.highest));
-    names.innerHTML = namesMarkup(namePlaces(this.shapes[this.view], this.grid, seen, this.scene.names, canvas.clientWidth), this.scene.names);
+    const written = namesToWrite(this.scene.names, this.view, canvas.clientWidth);
+    names.innerHTML = namesMarkup(namePlaces(this.shapes[this.view], this.grid, seen, written, canvas.clientWidth), written);
   }
 }
 

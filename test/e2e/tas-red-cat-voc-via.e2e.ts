@@ -12,7 +12,7 @@ import type { Locator, Page, Request, Route } from "playwright";
 import { revenueCollectionTotals } from "../../src/site/budget-totals.ts";
 import { must } from "../../src/site/errors.ts";
 import { locateIncome, parseIncomeInput } from "../../src/site/income-classes.ts";
-import { ageRows, ageShares, distributionFigures, incomeTexts, placementText } from "../../src/site/income-model.ts";
+import { ageRows, distributionFigures, drawnAgeShares, incomeTexts, placementText } from "../../src/site/income-model.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import {
   BASKET_IDS,
@@ -20,13 +20,15 @@ import {
   PAGE_CASE,
   TABLE_CASE_IDS,
   basketTaxShare,
+  countryShares,
   earningsFor,
   findCase,
   journey,
-  roundedJourney
+  roundedJourney,
+  useShares
 } from "../../src/site/euro-journey-model.ts";
 import { estimateIrpef } from "../../src/site/irpef.ts";
-import { placeTaxIncome, taxFigures, taxesTexts, taxPlacementText } from "../../src/site/taxes-model.ts";
+import { placeTaxIncome, pairGroups, taxFigures, taxesTexts, taxPlacementText } from "../../src/site/taxes-model.ts";
 import { translator } from "../../src/site/leads.ts";
 import { numberFormat } from "../../src/site/text.ts";
 import {
@@ -49,6 +51,7 @@ import {
   openAllDetails,
   assertCoinPiles,
   coinPilesShape,
+  receiptLines,
   scaleBarRows,
   scrollToTop,
   settle,
@@ -58,9 +61,10 @@ import {
   type Theme
 } from "./harness.ts";
 import { assertCrowdGrid, crowdGridShape } from "./harness-c.ts";
+import { assertRankBars, rankBarsShape } from "./harness-d.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import { sourceSnapshots } from "../../scripts/build-sources.ts";
-import { SOURCE_PAGES, sourceRows, sourcesLead } from "../../src/site/sources-model.ts";
+import { SOURCE_FAMILIES, SOURCE_PAGES, sourceRows, sourcesLead } from "../../src/site/sources-model.ts";
 
 const run = await startE2E();
 
@@ -165,11 +169,11 @@ async function toggleSummary(details: Locator): Promise<boolean> {
 const TAX = "/le-mie-tasse";
 const TAX_QUESTION: Readonly<Record<Lang, string>> = {
   it: "Quanto pesa l’IRPEF sui redditi dichiarati?",
-  en: "How much IRPEF is reported relative to declared income?"
+  en: "How much of declared income goes to IRPEF?"
 };
 const TAX_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Cambia con il reddito?", "Da chi viene l’IRPEF?", "E chi ha un reddito come il tuo?"],
-  en: ["Does it change with income?", "Who does IRPEF come from?", "And people with an income like yours?"]
+  it: ["Cambia con il reddito?", "Da chi viene l’IRPEF?", "Quant’è l’IRPEF di chi ha un reddito come il tuo?"],
+  en: ["Does it change with income?", "Who does IRPEF come from?", "How much is IRPEF for people with an income like yours?"]
 };
 const TAX_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
 const TAX_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
@@ -260,20 +264,21 @@ check(
     const page = await open(TAX, { width: 390, height: 844 });
     const card = page.locator("#rapporto");
     const figures = must(taxFigures(irpef), "cifre");
+    const groups = pairGroups(figures);
     assert.equal(plain(await card.locator(".playground-answer b").innerText()), taxText("it", "tax-bands-value"));
     assert.equal(plain(await card.locator(".playground-answer span").innerText()), taxText("it", "tax-bands-label"));
     assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre vecchie, nessun richiamo, nessuna didascalia");
     await card.locator(".scale-bars").scrollIntoViewIfNeeded();
     await settle(page);
     const rows = await scaleBarRows(card);
-    assert.equal(rows.length, figures.bands.length);
+    assert.equal(rows.length, groups.length);
     assert.deepEqual(
       rows.map(row => plain(row.name)),
-      figures.bands.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-name`))
+      groups.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-name`))
     );
     assert.deepEqual(
       rows.map(row => plain(row.value)),
-      figures.bands.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-value`))
+      groups.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-value`))
     );
     // La scala parte da zero, dice che cosa misura e contiene tutte le fasce; ogni barra è lunga quanto il
     // rapporto della sua fascia, entro mezzo punto.
@@ -281,7 +286,7 @@ check(
     const limit = must(ticks.at(-1), "il limite della scala");
     assert.equal(ticks[0], 0, "la scala parte da zero");
     assert.ok(plain(await card.locator(".chart-axis-title").innerText()).length > 0, "la scala dice che cosa misura");
-    const ratios = figures.bands.map(band => must(band.ratio, "rapporto della fascia"));
+    const ratios = groups.map(group => must(group.ratio, "rapporto della fascia"));
     assert.ok(limit >= Math.max(...ratios), `la scala (${String(limit)}) contiene tutte le fasce`);
     rows.forEach((row, index) => {
       const expected = (must(ratios[index], "rapporto") / limit) * 100;
@@ -290,13 +295,13 @@ check(
         `fascia ${String(index + 1)}: barra al ${String(row.fill)}% della scala, attesa al ${expected.toFixed(1)}%`
       );
     });
-    // Una sola fascia in primario: quella con il rapporto più alto, ed è la cifra grande della scheda.
+    // Una sola fascia in primario: quella con il rapporto più alto. La cifra grande va dalla prima all'ultima.
     const best = ratios.indexOf(Math.max(...ratios));
     assert.deepEqual(
       rows.map(row => row.answer),
       ratios.map((_, index) => index === best)
     );
-    assert.equal(taxText("it", "tax-bands-value"), taxText("it", `tax-band-${String(best + 1)}-value`));
+    assert.equal(taxText("it", "tax-bands-value"), `da ${taxText("it", "tax-band-1-value")} a ${taxText("it", `tax-band-${String(best + 1)}-value`)}`);
     await openAllDetails(page);
     assert.match(plain(await card.locator(".card-details").innerText()), /non sono gli scaglioni di legge/);
     const tableRows = card.locator('[data-irpef-table="bands"] tbody tr');
@@ -385,7 +390,7 @@ check(run, "TAS-31", "domanda 4: la ricerca dà i limiti della classe MEF, la su
   const field = page.locator("#tax-search-amount");
   assert.equal(await field.isDisabled(), false, "a dati arrivati il campo si può usare");
   assert.equal(await page.locator("#fascia .playground-answer").count(), 0, "nessun esempio in grande: la scheda si apre con il campo");
-  assert.match(await searchTax(page, ""), /^Scrivi un reddito annuo, anche zero o negativo\. Resta in questa pagina/);
+  assert.match(await searchTax(page, ""), /^Vedrai l’IRPEF media di chi ha dichiarato un reddito simile.*non viene inviato né salvato\.$/);
   assert.match(await searchTax(page, "abc"), /^Questo non è un importo/);
   assert.equal(await field.getAttribute("aria-invalid"), "true");
   for (const text of ["−2.000", "-1.000", "0", "1.000", "20.000", "20.001", "29.000", "30.000", "35.000", "35.001", "100.000", "1.000.000"]) {
@@ -458,8 +463,8 @@ const RED_QUESTION: Readonly<Record<Lang, string>> = {
   en: "How is reported income distributed?"
 };
 const RED_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Come cambia il reddito dichiarato con l’età?", "In quale classe rientra un reddito dichiarato?"],
-  en: ["How does declared income vary with age?", "Which income class contains a reported income?"]
+  it: ["Dove si colloca il tuo reddito?", "E come cambia il reddito con l’età?"],
+  en: ["Where does your income fall?", "And how does income change with age?"]
 };
 const RED_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
 const RED_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
@@ -558,14 +563,7 @@ check(
         ["is-answer", "", "is-alt", "", "is-alt", "is-empty"],
         "la prima fascia è la risposta; il residuo è vuoto"
       );
-      // La metà dei contribuenti è una linea a metà griglia, con il suo nome.
-      const half = await card.locator(".crowd-half").evaluate(node => {
-        const box = node.getBoundingClientRect();
-        const after = getComputedStyle(node, "::after");
-        return { left: Number.parseFloat(after.left), width: box.width };
-      });
-      assert.ok(Math.abs(half.left - half.width / 2) < 2, `la linea della metà: ${JSON.stringify(half)}`);
-      assert.equal(plain(await card.locator(".crowd-half-label").innerText()), "metà dei contribuenti");
+      assert.equal(await card.locator(".crowd-half, .crowd-half-label").count(), 0, "nessuna linea sopra le figure");
       // La chiave: ogni fascia con la sua cifra esatta e il suo nome.
       assert.deepEqual(
         (await card.locator(".crowd-key li b").allInnerTexts()).map(plain),
@@ -606,17 +604,17 @@ check(
 check(
   run,
   "RED-25",
-  "domanda 2: per ogni età una barra da 0 a 100, da sinistra chi ha dichiarato fino a 20.000 euro e da destra chi di più; l'età con meno contribuenti fino alla soglia è la risposta",
+  "domanda 3: per ogni età dai 15 anni una barra da 0 a 100, da sinistra chi ha dichiarato fino a 20.000 euro e da destra chi di più; l'età con più contribuenti fino alla soglia è la risposta",
   async ({ open }) => {
     const page = await open(INCOME, { width: 390, height: 844 });
     const card = page.locator("#eta");
-    const shares = must(ageShares(income), "quote per età");
+    const shares = must(drawnAgeShares(income), "quote per età");
     const rows = must(ageRows(income), "età");
     assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-age-value"));
     assert.equal(plain(await card.locator(".playground-answer span").innerText()), redText("it", "inc-age-label"));
-    // Il ribaltamento della soglia della domanda 1 è detto: qui si contano quelli fino a 20.000 euro.
+    // La nota completa la cifra: hanno dichiarato fino a 20.000 euro, come nella domanda 1.
     assert.equal(plain(await card.locator(".playground-answer small").innerText()), redText("it", "inc-age-note"));
-    assert.match(redText("it", "inc-age-label"), /hanno dichiarato fino a 20\.000 €$/);
+    assert.match(redText("it", "inc-age-note"), /^contribuenti hanno dichiarato fino a 20\.000 €, /);
     assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre, nessun richiamo, nessuna didascalia");
     assert.equal(await card.locator(".unit-grid, .unit-block").count(), 0, "nessun riquadro di quadratini");
     await card.locator(".split-bars").scrollIntoViewIfNeeded();
@@ -654,12 +652,12 @@ check(
     });
     assert.deepEqual((await card.locator(".bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100"], "la scala è scritta sotto le barre");
     assert.match(plain(await card.locator(".chart-axis-title").innerText()), /ogni 100 della stessa età$/);
-    // Una sola età in primario: quella con più contribuenti oltre la soglia, ed è la cifra grande.
+    // Una sola età in primario: quella con più contribuenti fino alla soglia, ed è la cifra grande.
     assert.equal(bars.filter(bar => bar.answer).length, 1);
-    const above = shares.map(row => row.known);
-    const best = above.indexOf(Math.max(...above));
+    const below = shares.map(row => row.belowKnown);
+    const best = below.indexOf(Math.max(...below));
     assert.equal(must(bars[best], "età della risposta").answer, true);
-    assert.equal(`${redText("it", "inc-age-value")} su 100`, redText("it", `inc-age-${String(best + 1)}-value`));
+    assert.equal(redText("it", "inc-age-value"), redText("it", `inc-age-${String(best + 1)}-value`));
     // Soglie (classi possibili, mai importi interpolati) e medie stanno nei dettagli.
     assert.equal(await isShown(card.locator('[data-lead="inc-age-means"]')), false);
     await openAllDetails(page);
@@ -677,11 +675,14 @@ check(
 
 // I confini della consegna: vuoto, testo che non è un importo, −2.000 … 1.000.000 euro. Il campo è testo:
 // si scrivono come li scrive un lettore italiano.
-check(run, "RED-26", "domanda 3: la ricerca dà la classe MEF giusta a ogni confine, vuoto e testo non valido compresi", async ({ open }) => {
+check(run, "RED-26", "domanda 2: la ricerca dà la classe MEF giusta a ogni confine, vuoto e testo non valido compresi", async ({ open }) => {
   const page = await open(INCOME, { width: 1280, height: 900 });
   const field = page.locator("#income-amount");
   assert.equal(await field.isDisabled(), false, "a dati arrivati il campo si può usare");
-  assert.match(await searchIncome(page, ""), /^Scrivi un reddito annuo, anche zero o negativo\. Resta in questa pagina: non viene inviato né salvato\.$/);
+  assert.match(
+    await searchIncome(page, ""),
+    /^Scrivi il tuo reddito di un anno, prima dell’IRPEF: .*cedolare secca\. Resta in questa pagina: non viene inviato né salvato\.$/
+  );
   assert.match(await searchIncome(page, "abc"), /^Questo non è un importo/);
   assert.equal(await field.getAttribute("aria-invalid"), "true");
   for (const text of ["−2.000", "-1.000", "0", "1.000", "20.000", "20.001", "29.000", "30.000", "35.000", "35.001", "100.000", "1.000.000"]) {
@@ -947,6 +948,11 @@ check(run, "CAT-02", "la risposta collega le fonti alle pagine e i dettagli ai d
   // pagina, e sopra la tabella pagine × fonti, con una riga per pagina che porta alla sua.
   assert.equal(await page.locator("#mappa > details.sources-page").count(), SOURCE_PAGES.length);
   assert.equal(await page.locator(".source-matrix tbody tr").count(), SOURCE_PAGES.length);
+  // Chi pubblica i dati viene prima, una riga per fonte (con i due riferimenti); l'elenco delle pagine sta
+  // nella terza domanda, con la via per segnalare un errore (lettura alla cieca del 22 dicembre 2026).
+  assert.equal(await page.locator("#fonti .sources-case tbody tr").count(), SOURCE_FAMILIES.length);
+  assert.equal(await page.locator("#controllo #mappa").count(), 1);
+  assert.ok(await page.locator('#controllo a[href="/note-legali#errori"]').isVisible());
   assert.equal(await page.locator("#catalogo").evaluate(element => element instanceof HTMLDetailsElement && element.open), false);
   const fetched = await page.evaluate(() => performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname));
   assert.ok(!fetched.includes("/data/catalog-families.json"), "il catalogo BDAP resta da caricare finché il dettaglio è chiuso");
@@ -1255,7 +1261,7 @@ const EXAMPLE_FILES: Readonly<Record<ExampleKind, string>> = {
   median: "/data/wealth.json",
   collection: "/data/execution.json"
 };
-const VOCABULARY_GROUPS: readonly string[] = ["Il bilancio dello Stato", "Le tasse", "Debito, prezzi e lavoro", "Le famiglie"];
+const VOCABULARY_GROUPS: readonly string[] = ["Il bilancio dello Stato", "Debito, prezzi e lavoro", "Le tasse", "Le famiglie"];
 const OFFICIAL_HOSTS: readonly string[] = [
   "rgs.mef.gov.it",
   "normattiva.it",
@@ -1325,18 +1331,23 @@ async function exampleFigure(page: Page, kind: ExampleKind): Promise<number> {
 // Un solo test per il codice: dentro, ogni pagina nelle due lingue, con e senza JavaScript (anche la
 // copia statica del piè di pagina di /viaggio-di-un-euro, che il link «Vocabolario» non l'aveva), e
 // l'h1 e il menu della pagina stessa.
-check(run, "VOC-01", "l'h1 è «Che cosa vuol dire?» e non è nel menu; /le-mie-tasse ha le sue parole collegate", async ({ open }) => {
-  for (const lang of LANGS_BOTH) {
-    const page = await open(VOCABULARY, { lang, width: 1280, height: 900 });
-    const expected = lang === "it" ? "Che cosa vuol dire?" : "What does it mean?";
-    assert.equal((await firstScreen(page)).h1, expected);
-    const groupLinks = await page.locator("#primary-nav .nav-group-links a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-    assert.ok(!groupLinks.some(href => href.includes("vocabolario")), "il vocabolario non è nei gruppi del menu");
-    const tax = await open("/le-mie-tasse", { lang });
-    const hrefs = await tax.locator('a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-    assert.ok(hrefs.length >= 2, "le parole collegate di /le-mie-tasse");
+check(
+  run,
+  "VOC-01",
+  "l'h1 è «Che cosa vogliono dire le parole dei conti pubblici?» e non è nel menu; /le-mie-tasse ha le sue parole collegate",
+  async ({ open }) => {
+    for (const lang of LANGS_BOTH) {
+      const page = await open(VOCABULARY, { lang, width: 1280, height: 900 });
+      const expected = lang === "it" ? "Che cosa vogliono dire le parole dei conti pubblici?" : "What do the words of the public accounts mean?";
+      assert.equal((await firstScreen(page)).h1, expected);
+      const groupLinks = await page.locator("#primary-nav .nav-group-links a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+      assert.ok(!groupLinks.some(href => href.includes("vocabolario")), "il vocabolario non è nei gruppi del menu");
+      const tax = await open("/le-mie-tasse", { lang });
+      const hrefs = await tax.locator('a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+      assert.ok(hrefs.length >= 2, "le parole collegate di /le-mie-tasse");
+    }
   }
-});
+);
 
 // Il link «Vocabolario» nel piè di pagina, una pagina e una lingua per controllo (ognuno sta nei 10 secondi).
 for (const lang of LANGS_BOTH) {
@@ -1359,12 +1370,14 @@ check(run, "VOC-02", "la risposta d'apertura spiega «accertato»; la frase sott
     const page = await open(VOCABULARY, { lang });
     const words = await page.locator(".vocabulary-entry").count();
     const examples = await page.locator("[data-example]").count();
-    assert.equal(words, 23);
+    assert.equal(words, 24);
     assert.equal(examples, 4);
     const lead = plain(await textOf(page, "[data-vocabulary-lead]"));
     assert.match(
       lead,
-      lang === "it" ? /^«Accertato» vuol dire che lo Stato ha il diritto di incassare/ : /^“Accertato” \(assessed\) means the State has the right to collect/,
+      lang === "it"
+        ? /^Per esempio, «accertato» vuol dire che lo Stato ha il diritto di incassare/
+        : /^For example, “accertato” \(assessed\) means the State has the right to collect/,
       `${lang}: ${lead}`
     );
     const count = await textOf(page, "[data-vocabulary-count]");
@@ -1381,7 +1394,7 @@ check(run, "VOC-03", "all'apertura nessuno snapshot viene scaricato", async ({ o
   }
 });
 
-// L'indice sta nell'apertura, dentro «Indice delle 23 parole», chiuso all'arrivo (modello A2).
+// L'indice sta nell'apertura, dentro «Indice delle 24 parole», chiuso all'arrivo (modello A2).
 async function openIndex(page: Page): Promise<void> {
   const index = page.locator(".home-hero details.page-detail");
   if ((await index.getAttribute("open")) === null) await index.locator("> summary").click();
@@ -1391,11 +1404,11 @@ async function openIndex(page: Page): Promise<void> {
 check(
   run,
   "VOC-04",
-  "«Indice delle 23 parole» nell'apertura, chiuso: aperto, pillole alte 44 px, per gruppo, che sul telefono vanno a capo",
+  "«Indice delle 24 parole» nell'apertura, chiuso: aperto, pillole alte 44 px, per gruppo, che sul telefono vanno a capo",
   async ({ open }) => {
     const page = await open(VOCABULARY, { width: 390 });
     assert.equal(await page.locator(".home-hero details.page-detail").getAttribute("open"), null, "l'indice è chiuso all'arrivo");
-    assert.equal(plain(await textOf(page, ".home-hero details.page-detail > summary")), "Indice delle 23 parole");
+    assert.equal(plain(await textOf(page, ".home-hero details.page-detail > summary")), "Indice delle 24 parole");
     await openIndex(page);
     const pills = await page.locator(".vocabulary-index a").evaluateAll(anchors =>
       anchors.map(anchor => {
@@ -1409,7 +1422,7 @@ check(
         };
       })
     );
-    assert.equal(pills.length, 23);
+    assert.equal(pills.length, 24);
     for (const pill of pills) {
       assert.ok(pill.height >= 44 && pill.width >= 44, `«${pill.text}» misura ${Math.round(pill.width)}×${Math.round(pill.height)} px`);
     }
@@ -1422,7 +1435,7 @@ check(
   }
 );
 
-check(run, "VOC-05", "le parole nell'ordine in cui le incontra un lettore: bilancio, tasse, debito, famiglie", async ({ open }) => {
+check(run, "VOC-05", "le parole nell'ordine in cui le incontra un lettore: bilancio, debito, tasse, famiglie", async ({ open }) => {
   const page = await open(VOCABULARY);
   const headings = await page.locator(".vocabulary-group h2").allInnerTexts();
   assert.deepEqual(headings.map(plain), VOCABULARY_GROUPS);
@@ -1431,11 +1444,12 @@ check(run, "VOC-05", "le parole nell'ordine in cui le incontra un lettore: bilan
     .evaluateAll(groups => groups.map(group => [...group.querySelectorAll(".vocabulary-entry")].map(entry => entry.id)));
   assert.deepEqual(
     order.map(group => group.length),
-    [8, 5, 6, 4]
+    [8, 7, 5, 4]
   );
-  assert.equal(order.flat().length, 23);
+  assert.equal(order.flat().length, 24);
   assert.deepEqual(order[0]?.slice(0, 2), ["previsione-definitiva", "saldo-netto-da-finanziare"]);
-  assert.equal(order[1]?.[0], "irpef");
+  assert.equal(order[1]?.[0], "debito-pubblico");
+  assert.equal(order[2]?.[0], "irpef");
   assert.equal(order[3]?.at(-1), "ricchezza-netta");
 });
 
@@ -1458,7 +1472,7 @@ check(
           sources: node.querySelectorAll(".vocabulary-source a").length
         }))
       );
-      assert.equal(entries.length, 23);
+      assert.equal(entries.length, 24);
       for (const entry of entries) {
         assert.ok(entry.links >= 1, `${lang} «${entry.term}»: nessuna pagina in «Sul sito»`);
         assert.match(plain(entry.where), lang === "it" ? /^Sul sito:/ : /^On this site:/);
@@ -1704,7 +1718,7 @@ check(run, "VOC-16", "i collegamenti «Sul sito:» e «Fonte:» delle voci: ness
       assert.equal(response.status(), 200, `${lang}: ${href} risponde ${response.status()}`);
     }
     const external = await page.locator(".vocabulary-source a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-    assert.equal(external.length, 23, `${lang}: ${external.length} fonti, una per voce`);
+    assert.equal(external.length, 24, `${lang}: ${external.length} fonti, una per voce`);
     for (const href of external) {
       const host = new URL(href).hostname;
       assert.ok(
@@ -1764,7 +1778,7 @@ check(run, "VOC-20", "nessuna definizione di più di due frasi (IT e EN)", async
   for (const lang of LANGS_BOTH) {
     const page = await open(VOCABULARY, { lang });
     const definitions = await page.locator(".vocabulary-definition").allInnerTexts();
-    assert.equal(definitions.length, 23);
+    assert.equal(definitions.length, 24);
     for (const definition of definitions) {
       const sentences = plain(definition)
         .split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý«“"])/)
@@ -1806,44 +1820,33 @@ check(run, "VOC-22", "negli esempi nessuna cifra come «7100 €» senza separat
   }
 });
 
-// Il modello A2 (29 ottobre 2026), «Il dato parla da sé» e la revisione grafica (14 dicembre 2026): una
-// parola con il suo esempio vero disegnato nell'apertura, poi tre domande, poi tutte le voci. La seconda
-// domanda mette la parola fra i quattro passi di un'entrata, con le due basi (accertato e previsto).
-check(run, "VOC-23", "sotto l'apertura tre domande su «accertato», «Domanda n di 3»; la prima ripete la definizione della voce", async ({ open }) => {
+// «Il dato parla da sé» e la lettura alla cieca del 22 dicembre 2026: una parola d'esempio con la sua barra
+// nell'apertura, poi una scheda sola che riprende la cifra non riscossa, poi tutte le voci.
+check(run, "VOC-23", "accanto all'apertura una scheda sola sugli euro non riscossi, fra accertato e riscosso; poi le voci", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
     const page = await open(VOCABULARY, { lang });
-    const steps = (await page.locator("main .thread-question").allInnerTexts()).map(plain);
-    assert.deepEqual(steps, lang === "it" ? ["Domanda 1 di 3", "Domanda 2 di 3", "Domanda 3 di 3"] : ["Question 1 of 3", "Question 2 of 3", "Question 3 of 3"]);
-    const titles = (await page.locator("main :is(#significato-title, #passi-title, #fonte-title)").allInnerTexts()).map(plain);
-    assert.deepEqual(
-      titles,
-      lang === "it"
-        ? ["Che cosa significa questa parola?", "E fra previsto e incassato, dove sta?", "Dove lo incontro e qual è la fonte?"]
-        : ["What does this word mean?", "And where does it sit between forecast and collected?", "Where do I encounter it, and what is the source?"]
-    );
-    // I quattro passi, con la parola segnata e le due basi: la barra in cima parte dall'accertato (passi 2-3),
-    // quella di «Previsto e speso» dal previsto (passi 1-3).
-    assert.equal(await page.locator("#passi .word-steps > li").count(), 4);
+    assert.equal(await page.locator("main .analysis-card").count(), 1, `${lang}: una scheda sola`);
+    assert.equal(await page.locator("main .thread-question").count(), 0, `${lang}: una domanda sola non si numera`);
+    // La domanda riprende la cifra scritta sotto la barra dell'apertura.
+    const rest = must(/\d+[.,]\d/.exec(await textOf(page, '#esempio [data-lead="voc-collected-rest"]')), "cifra non riscossa")[0];
+    assert.ok(plain(await textOf(page, "#passi-title")).includes(rest), `${lang}: la domanda riprende ${rest}`);
+    assert.ok(plain(await textOf(page, "#passi .word-steps-mark")).includes(rest), `${lang}: il segno riprende ${rest}`);
+    assert.equal(await page.locator("#passi .word-steps > li").count(), 3);
     assert.equal(plain(await textOf(page, "#passi .word-steps > li.is-current b")), lang === "it" ? "Accertato" : "Assessed");
-    assert.equal(await page.locator("#passi .word-steps-spans > span").count(), 2);
-    const definition = plain(await textOf(page, "[data-vocabulary-definition]"));
-    assert.equal(definition, plain(await textOf(page, "#accertato .vocabulary-definition")), `${lang}: la definizione della prima domanda è quella della voce`);
-    // Gli accessi diretti restano: le ancore delle voci citate dalle tre domande esistono.
+    // Gli accessi diretti restano: le ancore delle voci esistono e l'indice o la scheda ci portano.
     for (const id of ["riscosso", "versato", "impegno", "pagato"]) assert.ok((await page.locator(`main a[href="#${id}"]`).count()) >= 1, `${lang}: #${id}`);
     // Niente richiami né didascalie sotto i disegni: quello che serve sta nel disegno o nei dettagli.
-    assert.equal(await page.locator("main :is(.home-hero, .question-thread) :is(.card-callout, .card-caption)").count(), 0, `${lang}: richiami o didascalie`);
-    // La terza domanda: la pagina che usa la parola e la fonte della definizione, due collegamenti.
-    const links = page.locator("#fonte .vocabulary-case tbody a");
-    assert.equal(await links.count(), 2);
-    assert.equal(await links.nth(0).getAttribute("href"), lang === "it" ? "/previsto-e-speso#entrate" : "/en/previsto-e-speso#entrate");
-    assert.match((await links.nth(1).getAttribute("href")) ?? "", /^https:\/\/www\.rgs\.mef\.gov\.it\//);
+    assert.equal(await page.locator("main .home-hero :is(.card-callout, .card-caption)").count(), 0, `${lang}: richiami o didascalie`);
+    // La fonte della definizione e la pagina che usa la parola: nei dettagli e nella voce.
+    assert.equal(await page.locator('#passi-dettagli a[href*="glossario=accertamento"]').count(), 1);
+    assert.equal(await page.locator(`#passi-dettagli a[href="${lang === "it" ? "" : "/en"}/previsto-e-speso#entrate"]`).count(), 1);
   }
 });
 
 check(
   run,
   "VOC-24",
-  "la seconda domanda è un esempio vero: una barra di 100 euro accertati, piena la parte riscossa e tratteggiata quella che manca, con le somme di /previsto-e-speso; nessun importo inventato",
+  "l'apertura è un esempio vero: una barra di 100 euro accertati, piena la parte riscossa e tratteggiata quella che manca, con le somme di /previsto-e-speso; nessun importo inventato",
   async ({ open }) => {
     // Le stesse entrate finali e lo stesso anno della quarta domanda di /previsto-e-speso.
     const year = must(execution.budgetExecution.at(-1), "ultimo anno delle spese").year;
@@ -1861,8 +1864,6 @@ check(
     assert.ok((await boxOf(card.locator(".scale-bar-track"))).top < 500, "la barra nella prima schermata");
     assert.equal(plain(await card.locator('[data-lead="voc-collected-label"]').innerText()), `${String(year)}: riscossi, ogni 100 euro accertati`);
     assert.equal(plain(await card.locator('[data-lead="voc-collected-value"]').innerText()), `${oneDecimal.format(share)} €`);
-    assert.equal(plain(await card.locator('[data-lead="voc-assessed"]').innerText()), `${oneDecimal.format(totals.assessed / 1e9)} miliardi di euro accertati`);
-    assert.equal(plain(await card.locator('[data-lead="voc-collected"]').innerText()), `${oneDecimal.format(totals.collected / 1e9)} riscossi`);
     // Una barra di 100: piena la quota con un decimale, come la cifra stampata, tratteggiato quello che manca.
     const rows = await scaleBarRows(card);
     assert.equal(rows.length, 1, "una sola barra");
@@ -1874,18 +1875,22 @@ check(
     assert.equal(plain(bar.note), rest > 0 ? `${oneDecimal.format(rest)} € non riscossi` : "");
     assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100 €"]);
     assert.match(plain(await card.locator(".unit-key").innerText()), /^Riscosso vuol dire incassato davvero\.$/);
-    // Quello che manca non è chiamato evasione: la seconda domanda lo dice, e i suoi dettagli fanno il conto.
-    const steps = page.locator("#passi > article");
+    // Quello che manca non è chiamato evasione: la scheda lo dice, e i suoi dettagli fanno il conto.
+    const steps = page.locator("#passi");
     assert.match(plain(await steps.locator(".playground-answer small").innerText()), /non è per forza evasione/);
     await steps.locator("details.card-details > summary").click();
     const details = plain(await steps.locator("details.card-details").innerText());
     assert.match(details, /calcolo del portale/);
     assert.ok(details.includes(`${oneDecimal.format(totals.paidToTreasury / 1e9)} mld € già versati in Tesoreria`), details);
     assert.equal(await steps.locator("details.card-details .vocabulary-case tbody tr").count(), 3, "accertato, riscosso e versato nei dettagli");
-    // Fuori dal disegno dell'apertura e dai dettagli, nessun importo.
+    // Fuori dai disegni, dalla domanda che ne riprende la cifra e dai dettagli, nessun importo.
+    assert.ok(
+      details.includes(`${oneDecimal.format(totals.assessed / 1e9)} mld € accertati, ${oneDecimal.format(totals.collected / 1e9)} mld € riscossi`),
+      details
+    );
     const others = plain(
       await page
-        .locator("main .home-lead, main #significato, main #passi .playground-answer, main #passi .chart-panel, main #fonte")
+        .locator("main .home-lead, main #passi .playground-answer")
         .allInnerTexts()
         .then(parts => parts.join(" "))
     );
@@ -1898,10 +1903,11 @@ check(
 const JOURNEY = "/viaggio-di-un-euro";
 const journeyYear = euroJourney.coverage.latestYear;
 
-// «Il dato parla da sé» (14 dicembre 2026): la risposta nell'apertura, poi quattro domande. La prima sta
-// nella scheda accanto alla frase (#viaggio), le altre tre nel filo (#uscite, #stipendi, #prezzi). Tutto
+// «Il dato parla da sé» (14 dicembre 2026): la risposta nell'apertura, poi cinque domande. La prima sta
+// nella scheda accanto alla frase (#viaggio), le altre quattro nel filo (#uscite, #servizi, #paesi,
+// #stipendi); le tasse dentro i prezzi (#prezzi) stanno nei dettagli della seconda. Tutto
 // il disegno è HTML scritto da build-leads; il modulo della pagina scrive solo tabelle, litro e aliquote.
-const JOURNEY_STEPS = ["viaggio", "uscite", "stipendi", "prezzi"] as const;
+const JOURNEY_STEPS = ["viaggio", "uscite", "servizi", "paesi", "stipendi"] as const;
 type JourneyStepId = (typeof JOURNEY_STEPS)[number];
 
 function journeyCard(page: Page, id: JourneyStepId): Locator {
@@ -1909,7 +1915,7 @@ function journeyCard(page: Page, id: JourneyStepId): Locator {
 }
 
 // I numeri attesi, dai calcoli puri del sito sullo snapshot (euro-journey-model.ts): le uscite arrotondate
-// dello stipendio medio con la spesa media e il carrello che resta, i tre stipendi e le tasse dentro i
+// dello stipendio medio con la spesa media e il carrello che resta, la busta paga dei tre stipendi e le tasse dentro i
 // prezzi dei cinque panieri.
 const averageJourney = must(journey(euroJourney, PAGE_CASE, "average", journeyYear), "viaggio dello stipendio medio");
 const expectedWaterfall = roundedJourney(averageJourney);
@@ -1925,12 +1931,12 @@ const expectedStages: readonly number[] = [
 const expectedEarnings = earningsFor(findCase(euroJourney, PAGE_CASE), journeyYear);
 interface ExpectedCase {
   readonly gross: number;
-  readonly goods: number;
+  readonly net: number;
 }
-const expectedCases: readonly ExpectedCase[] = TABLE_CASE_IDS.map(id => ({
-  gross: earningsFor(findCase(euroJourney, id), journeyYear).gross,
-  goods: roundedJourney(must(journey(euroJourney, id, "average", journeyYear), id)).residual
-}));
+const expectedCases: readonly ExpectedCase[] = TABLE_CASE_IDS.map(id => {
+  const earnings = earningsFor(findCase(euroJourney, id), journeyYear);
+  return { gross: earnings.gross, net: Math.round((earnings.net / earnings.labourCost) * 100) };
+});
 const priceShare = (basket: (typeof BASKET_IDS)[number]): number => must(basketTaxShare(euroJourney, basket, journeyYear), basket) * 100;
 // La media di tutti gli acquisti per prima, poi dal prezzo con più tasse dentro.
 const expectedPrices: readonly number[] = [
@@ -2036,7 +2042,9 @@ check(run, "VIA-03", "il lettore non scrive nulla, sceglie una tappa o rivede il
       assert.match(await textOf(page, "#viaggio-intro-answer"), new RegExp(`^Nel ${journeyYear},`), "la prima domanda ha l'anno nella frase d'apertura");
       for (const id of JOURNEY_STEPS.filter(step => step !== "viaggio")) {
         const { label } = await answerOf(page, id);
-        assert.ok(label.includes(String(journeyYear)), `${id}: l'ultimo anno pubblicato (${label})`);
+        // La spesa pubblica per funzione esce più tardi degli stipendi: la domanda dice il suo anno.
+        const expected = id === "servizi" ? euroJourney.spending.year : journeyYear;
+        assert.ok(label.includes(String(expected)), `${id}: l'ultimo anno pubblicato (${label})`);
       }
     }
   }
@@ -2045,22 +2053,24 @@ check(run, "VIA-03", "il lettore non scrive nulla, sceglie una tappa o rivede il
 check(
   run,
   "VIA-23",
-  "quattro domande che si seguono, ognuna con risposta, un disegno e un solo «Dettagli, metodo e fonte» con fonte ↗ e file; niente righe di barre, riquadri o didascalie",
+  "cinque domande che si seguono, ognuna con risposta, un disegno e un solo «Dettagli, metodo e fonte» con fonte ↗ e file; niente righe di barre, riquadri o didascalie",
   async ({ open }) => {
     const page = await open(JOURNEY, { width: 1280, height: 900 });
     assert.deepEqual(
       (await page.locator(".thread-question").allInnerTexts()).map(plain),
-      [1, 2, 3, 4].map(n => `Domanda ${n} di 4`)
+      [1, 2, 3, 4, 5].map(n => `Domanda ${n} di 5`)
     );
     assert.deepEqual(await page.locator(".question-thread > li.thread-step").evaluateAll(items => items.map(item => item.id)), [
       "uscite",
-      "stipendi",
-      "prezzi"
+      "servizi",
+      "paesi",
+      "stipendi"
     ]);
     assert.deepEqual((await page.locator(".question-thread h2").allInnerTexts()).map(plain), [
-      `Dove vanno gli altri ${100 - expectedWaterfall.residual} euro?`,
-      "E con uno stipendio più basso o più alto?",
-      "Quante tasse ci sono dentro i prezzi?"
+      `Gli altri ${100 - expectedWaterfall.residual} euro: quanti in contributi e quanti in tasse?`,
+      "Contributi e tasse pagano la spesa pubblica: per che cosa?",
+      "E negli altri paesi europei, quanto arriva in busta paga?",
+      "E in Italia, con uno stipendio più basso o più alto?"
     ]);
     assert.equal(await page.locator(".analysis-card-dark").count(), 0, "nessuna scheda scura");
     assert.equal(await page.locator("main :is(.bar-rows, .card-callout, .card-caption)").count(), 0, "niente righe di barre, riquadri o didascalie");
@@ -2073,7 +2083,7 @@ check(
         assert.ok(answer.label !== "" && answer.value !== "", `${id}: la risposta (${answer.label} · ${answer.value})`);
       }
       assert.equal(
-        await one.locator(":is(.journey-flow, .coin-stacks, .scale-bars)[data-reveal]").count(),
+        await one.locator(":is(.journey-flow, .coin-stacks, .receipt, .rank-bars, .scale-bars)[data-reveal]").count(),
         1,
         `${id}: un disegno, che entra quando arriva in vista`
       );
@@ -2348,20 +2358,20 @@ check(
 check(
   run,
   "VIA-32",
-  "domanda 2: quattro pile di monete, una per uscita arrotondata, nell'ordine del viaggio sotto «Contributi» e «Imposte», alte quanto i loro euro; insieme fanno la cifra della domanda, e con il carrello 100",
+  "domanda 2: quattro pile di monete, una per uscita arrotondata, nell'ordine del viaggio sotto «Contributi» e «Tasse», alte quanto i loro euro; insieme fanno la cifra della domanda, e con il carrello 100",
   async ({ open }) => {
     for (const width of [390, 1280]) {
       const page = await open(JOURNEY, { width, height: 900 });
       const card = journeyCard(page, "uscite");
       const total = expectedOutflows.reduce((sum, amount) => sum + amount, 0);
       assert.equal(total + expectedWaterfall.residual, 100, "le uscite stampate e il carrello fanno 100");
-      assert.equal(plain(await page.locator("#uscite-title").innerText()), `Dove vanno gli altri ${total} euro?`);
+      assert.equal(plain(await page.locator("#uscite-title").innerText()), `Gli altri ${total} euro: quanti in contributi e quanti in tasse?`);
       await card.locator(".coin-stacks").scrollIntoViewIfNeeded();
       await settle(page);
       // Una pila per uscita, e nessuna per il carrello: la domanda chiede degli altri euro, e le pile
       // fanno quella cifra.
       const piles = await coinPilesShape(card.locator(".coin-stacks"));
-      assertCoinPiles(piles, expectedOutflows, `VIA-32 a ${width} px`);
+      assertCoinPiles(piles, expectedOutflows, `VIA-32 a ${width} px`, null);
       assert.deepEqual(
         piles.map(pile => plain(pile.figure)),
         expectedOutflows.map(amount => `${amount} €`)
@@ -2379,7 +2389,7 @@ check(
       const { employer, employee, incomeTax, consumption } = expectedWaterfall.outflows;
       assert.deepEqual(
         groups.map(group => plain(group.text)),
-        [`Contributi ${employer + employee} €`, `Imposte ${incomeTax + consumption} €`]
+        [`Contributi ${employer + employee} €per pensioni, malattia, maternità`, `Tasse ${incomeTax + consumption} €per tutti i servizi pubblici`]
       );
       const columns = await card
         .locator(".coin-stack")
@@ -2390,9 +2400,9 @@ check(
         `a ${width} px «Contributi» sta sopra le prime due pile`
       );
       assert.ok(
-        Math.abs(must(groups[1], "imposte").left - must(columns[2], "terza pila").left) <= 1 &&
-          Math.abs(must(groups[1], "imposte").right - must(columns[3], "quarta pila").right) <= 1,
-        `a ${width} px «Imposte» sta sopra le ultime due`
+        Math.abs(must(groups[1], "tasse").left - must(columns[2], "terza pila").left) <= 1 &&
+          Math.abs(must(groups[1], "tasse").right - must(columns[3], "quarta pila").right) <= 1,
+        `a ${width} px «Tasse» sta sopra le ultime due`
       );
       assert.equal(new Set(piles.map(pile => Math.round(pile.bottom))).size, 1, `a ${width} px le quattro pile stanno su una riga, con la stessa base`);
       // Nessun nome si spezza a metà parola: ogni parola sta nella colonna della sua pila.
@@ -2413,8 +2423,8 @@ check(
       );
       assert.equal(broken, 0, `a ${width} px nessun nome spezzato a metà parola`);
       const answer = await answerOf(page, "uscite");
-      assert.equal(answer.value, `${Math.max(...expectedOutflows)} €`);
-      assert.match(answer.label, /: la parte più grande, \d{4}$/);
+      assert.equal(answer.value, `${employer + employee} € e ${incomeTax + consumption} €`, "le due somme sono la risposta");
+      assert.equal(answer.label, `Contributi e tasse, ${journeyYear}`);
     }
   }
 );
@@ -2444,7 +2454,7 @@ check(run, "VIA-25", "i dettagli della domanda 2: euro l'anno, quote con un deci
 check(
   run,
   "VIA-33",
-  "domanda 3: tre stipendi del modello Eurostat, ognuno con la sua barra su una scala da 0 a 100 euro; il medio ha la cifra della prima domanda",
+  "domanda 5: la busta paga di tre stipendi del modello Eurostat, ognuno con la sua barra su una scala da 0 a 100 euro; il medio ha la cifra di «Netto»",
   async ({ open }) => {
     const page = await open(JOURNEY);
     const card = journeyCard(page, "stipendi");
@@ -2452,21 +2462,21 @@ check(
     await settle(page);
     const rows = await scaleBarRows(card);
     assert.equal(rows.length, expectedCases.length);
-    const words = ["Basso", "Medio", "Alto"];
+    const words = ["Basso, un terzo sotto il medio", "Medio", "Alto, due terzi sopra il medio"];
     for (const [index, expected] of expectedCases.entries()) {
       const row = must(rows[index], `barra ${index + 1}`);
       assert.equal(plain(row.name), `${must(words[index], "nome")}: ${integerFormat.format(expected.gross)} € lordi l’anno`);
-      assert.equal(plain(row.value), `${expected.goods} € su 100`);
-      assert.ok(Math.abs(row.fill - expected.goods) <= 0.5, `${row.name}: barra piena al ${row.fill}%, attesa al ${expected.goods}%`);
-      assert.ok(row.answer, "«pieno» ha un colore solo: resta nel carrello");
+      assert.equal(plain(row.value), `${expected.net} € su 100`);
+      assert.ok(Math.abs(row.fill - expected.net) <= 0.5, `${row.name}: barra piena al ${row.fill}%, attesa al ${expected.net}%`);
+      assert.ok(row.answer, "«pieno» ha un colore solo: arriva in busta paga");
     }
     assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100 €"]);
     assert.ok(plain(await card.locator(".chart-axis-title").innerText()).length > 0, "la scala dice che cosa misura");
-    assert.equal(must(expectedCases[1], "medio").goods, expectedWaterfall.residual, "lo stipendio medio ha la cifra della prima domanda");
+    assert.equal(must(expectedCases[1], "medio").net, expectedStages[2], "lo stipendio medio ha la cifra della prima domanda");
     const casesAnswer = await answerOf(page, "stipendi");
-    assert.equal(casesAnswer.value, `Da ${must(expectedCases[0], "basso").goods} a ${must(expectedCases.at(-1), "alto").goods} €`);
-    // Quote su 100: la nota dice che in euro l'anno lo stipendio alto tiene di più.
-    assert.match(casesAnswer.note, /^su 100 euro di costo\. In euro l’anno restano circa [\d.]+ € con lo stipendio basso e [\d.]+ € con l’alto\.$/);
+    assert.equal(casesAnswer.value, `${must(expectedCases[0], "basso").net} € contro ${must(expectedCases.at(-1), "alto").net} €`);
+    // Quote su 100: la nota dice che in euro l'anno con lo stipendio alto arriva di più.
+    assert.match(casesAnswer.note, /^In un anno però con lo stipendio alto arriva di più: circa [\d.]+ € netti, contro [\d.]+ €\.$/);
     await openAllDetails(page);
     const body = card.locator(".card-details-body");
     assert.match(plain(await body.innerText()), /il 67% e il 167% del salario medio/);
@@ -2482,13 +2492,83 @@ check(
   }
 );
 
+check(run, "VIA-36", "domanda 3: lo scontrino di 100 euro di spesa pubblica, dalla voce più grande, con il totale che torna", async ({ open }) => {
+  const uses = useShares(euroJourney.spending);
+  const top = must(uses[0], "voce più grande");
+  for (const width of [390, 1280]) {
+    const page = await open(JOURNEY, { width, height: 900 });
+    const card = journeyCard(page, "servizi");
+    await card.locator(".receipt").scrollIntoViewIfNeeded();
+    await settle(page);
+    const lines = await receiptLines(card.locator(".receipt"));
+    const items = lines.slice(0, uses.length);
+    assert.deepEqual(
+      items.map(line => plain(line.figure)),
+      uses.map(use => oneDecimal.format(use.euros)),
+      `a ${width} px le voci dalla più grande`
+    );
+    for (const [index, use] of uses.entries()) {
+      const line = must(items[index], use.id);
+      assert.ok(Math.abs(line.bar - (use.share / top.share) * 100) <= 1.5, `${line.name}: barretta al ${line.bar}%`);
+    }
+    // Le cifre stampate, con la riga che somma il resto, fanno il totale.
+    assert.equal(lines.length, uses.length + 1, "le voci e la riga del resto");
+    assert.ok(must(lines.at(-1), "resto").rest, "l'ultima riga somma le altre voci");
+    assert.equal(
+      lines.reduce((sum, line) => sum + Math.round(italianNumber(line.figure) * 10), 0),
+      1000,
+      "le righe fanno il totale"
+    );
+    assert.equal(plain(await card.locator(".receipt-total > b").innerText()), "100,0 €");
+    const answer = await answerOf(page, "servizi");
+    assert.equal(answer.value, `${oneDecimal.format(top.euros)} €`);
+    assert.equal(answer.label, `Pensioni e anziani: la voce più grande, ${euroJourney.spending.year}`);
+    assert.equal(answer.note, "ogni 100 euro spesi da Stato, Regioni, Comuni ed enti di previdenza.");
+    await openAllDetails(page);
+    assert.match(plain(await card.locator(".card-details-body").innerText()), /Non è la strada dei \d+ euro della domanda prima: nessuna fonte la dice\./);
+  }
+});
+
+check(run, "VIA-37", "domanda 4: la busta paga nei 27 paesi dell'UE, dal netto più alto, con l'Italia in primario e la linea dell'UE", async ({ open }) => {
+  const ranked = countryShares(euroJourney.countries.rows);
+  const place = ranked.findIndex(row => row.geo === "IT");
+  const eu = (euroJourney.countries.eu.net / euroJourney.countries.eu.labourCost) * 100;
+  for (const width of [390, 1280]) {
+    const page = await open(JOURNEY, { width, height: 900 });
+    const card = journeyCard(page, "paesi");
+    await card.locator(".rank-bars").scrollIntoViewIfNeeded();
+    await settle(page);
+    const shape = await rankBarsShape(card.locator(".rank-bars"));
+    assertRankBars(
+      shape,
+      ranked.map(row => row.net),
+      eu,
+      place,
+      `VIA-37 a ${width} px`
+    );
+    assert.deepEqual(
+      shape.rows.map(row => plain(row.value)),
+      ranked.map(row => `${Math.round(row.net)} €`)
+    );
+    assert.equal(must(shape.rows[place], "Italia").name, "Italia");
+    const answer = await answerOf(page, "paesi");
+    assert.equal(answer.value, `${must(expectedStages[2], "netto")} €`, "la stessa busta paga della prima domanda");
+    assert.equal(
+      answer.note,
+      `Nell’UE ${Math.round(eu)} €, sempre per una persona single con lo stipendio medio del suo paese. L’Italia è ${place + 1}ª su 27.`
+    );
+  }
+});
+
 check(
   run,
   "VIA-27",
-  "domanda 4: le tasse dentro 100 euro spesi, la media di tutti gli acquisti per prima e come risposta, poi dal prezzo con più tasse",
+  "dettagli della domanda 2: le tasse dentro 100 euro spesi, la media di tutti gli acquisti per prima e come risposta, poi dal prezzo con più tasse",
   async ({ open }) => {
     const page = await open(JOURNEY);
-    const card = journeyCard(page, "prezzi");
+    await openAllDetails(page);
+    const card = page.locator("#uscite-dettagli #prezzi");
+    assert.equal(plain(await card.locator("h3").innerText()), "Quante tasse ci sono in quello che si compra?");
     await card.locator(".scale-bars").scrollIntoViewIfNeeded();
     await settle(page);
     const rows = await scaleBarRows(card);
@@ -2514,13 +2594,10 @@ check(
       "dopo la media, dal prezzo con più tasse"
     );
     assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100 €"]);
-    const pricesAnswer = await answerOf(page, "prezzi");
-    assert.equal(pricesAnswer.value, `${oneDecimal.format(must(expectedPrices[0], "media"))} €`);
-    // La nuova base è detta sopra le barre, e la risposta la riporta ai soldi netti della prima domanda.
-    assert.equal(plain(await card.locator(".journey-new-base").innerText()), "Nuova base: 100 € spesi in negozio, non più i 100 € dell’azienda.");
+    // La nuova base è detta prima delle barre, e la media è riportata ai soldi netti della prima domanda.
     assert.equal(
-      pricesAnswer.note,
-      `Sui ${must(expectedStages[2], "netto")} € netti della prima domanda fanno circa ${expectedWaterfall.outflows.consumption} €.`
+      plain(await card.locator(":scope > p").first().innerText()),
+      `Tasse dentro 100 euro spesi in negozio, in media, ${journeyYear}: ${oneDecimal.format(must(expectedPrices[0], "media"))} €. Sui ${must(expectedStages[2], "netto")} € netti dello stipendio medio sono circa ${expectedWaterfall.outflows.consumption} €. Qui i 100 € sono quelli spesi in negozio, non quelli dell’azienda.`
     );
   }
 );
@@ -2528,11 +2605,11 @@ check(
 check(
   run,
   "VIA-28",
-  "i dettagli della domanda 4: il metodo, il litro di benzina, la tabella dei panieri con gli scenari e le aliquote IVA con la norma su Normattiva o EUR-Lex",
+  "i dettagli della domanda 2 sui prezzi: il metodo, il litro di benzina, la tabella dei panieri con gli scenari e le aliquote IVA con la norma su Normattiva o EUR-Lex",
   async ({ open }) => {
     const page = await open(JOURNEY);
     await openAllDetails(page);
-    const body = journeyCard(page, "prezzi").locator(".card-details-body");
+    const body = page.locator("#uscite-dettagli #prezzi");
     const text = plain(await body.innerText());
     assert.match(text, /IVA e le accise \(le imposte su carburanti, alcol e tabacchi\)/);
     assert.match(text, /scenari del modello, non abitudini osservate delle famiglie/);
@@ -2557,23 +2634,27 @@ check(
   }
 );
 
-check(run, "VIA-29", "i link della pagina di prima portano alla domanda giusta, e ?anno= esce dall'indirizzo", async ({ open }) => {
-  for (const [path, id] of [
-    [`${JOURNEY}#journey-coins`, "viaggio"],
-    [`${JOURNEY}?anno=2015#journey-fuel`, "prezzi"],
-    [`${JOURNEY}#journey-carts`, "prezzi"],
-    [`${JOURNEY}#carrelli`, "prezzi"],
-    [`${JOURNEY}#stipendio-medio`, "stipendi"]
-  ] as const) {
+// Una prova per indirizzo: tutte in una sola sfioravano il limite di tempo.
+for (const [path, id] of [
+  [`${JOURNEY}#journey-coins`, "viaggio"],
+  [`${JOURNEY}?anno=2015#journey-fuel`, "prezzi"],
+  [`${JOURNEY}#journey-carts`, "prezzi"],
+  [`${JOURNEY}#carrelli`, "prezzi"],
+  [`${JOURNEY}#prezzi`, "prezzi"],
+  [`${JOURNEY}#prezzi-dettagli`, "prezzi"],
+  [`${JOURNEY}#stipendio-medio`, "stipendi"]
+] as const) {
+  check(run, "VIA-29", `il link della pagina di prima ${path} porta alla domanda giusta, e ?anno= esce dall'indirizzo`, async ({ open }) => {
     const page = await open(path, { width: 1280, height: 900 });
     await settleScroll(page);
     const url = new URL(page.url());
     assert.equal(url.hash, `#${id}`, `${path}: ${page.url()}`);
     assert.equal(url.searchParams.has("anno"), false, `${path}: ?anno= esce dall'indirizzo`);
+    if (id === "prezzi") assert.ok(await page.locator("#prezzi").isVisible(), `${path}: i dettagli si aprono da soli`);
     const top = await page.locator(`#${id}`).evaluate(element => element.getBoundingClientRect().top);
     assert.ok(top > -10 && top < 400, `${path}: la domanda è in vista (${Math.round(top)} px)`);
-  }
-});
+  });
+}
 
 for (const theme of THEMES_BOTH) {
   check(run, "VIA-15", `a 390 px (${theme}) con tutti gli «apri» aperti: nessuno scorrimento orizzontale, nessuna didascalia tagliata`, async ({ open }) => {

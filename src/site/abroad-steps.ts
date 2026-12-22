@@ -9,6 +9,7 @@ import { countryName } from "./country-name.ts";
 import { must } from "./errors.ts";
 import { apportion, gridWidths } from "./people-rows.ts";
 import { rankBars } from "./rank-bars.ts";
+import { shareBar } from "./scale-bars.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { ItaliansAbroadSnapshot, Translate } from "./types.ts";
 
@@ -36,6 +37,16 @@ function bornPerHundred(data: ItaliansAbroadSnapshot): readonly [number, number]
   return [italy, 100 - italy];
 }
 
+// I laureati dell'ultimo anno di chi parte, accanto a quelli che vivono in Italia nello stesso anno.
+function lastGraduates({ graduates }: ItaliansAbroadSnapshot): { readonly year: number; readonly leavers: number; readonly residents: number } {
+  const { year, share } = must(graduates.leavers.at(-1), "i laureati fra chi parte");
+  const residents = must(
+    graduates.residents.find(item => item.year === year),
+    "i laureati che vivono in Italia"
+  );
+  return { year, leavers: share, residents: residents.share };
+}
+
 export function abroadTexts(t: Translate, locale: string, data: ItaliansAbroadSnapshot): Readonly<Record<string, string>> {
   const integer = integerFormat(locale);
   const year = String(data.year);
@@ -45,6 +56,12 @@ export function abroadTexts(t: Translate, locale: string, data: ItaliansAbroadSn
   const move = must(data.moves.at(-1), "le partenze dell'anno");
   const before = must(data.moves.at(-2), "le partenze dell'anno prima");
   const goal = must(data.leaversTo[0], "il paese scelto da più persone");
+  const degrees = lastGraduates(data);
+  const decimal = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const earlier = data.graduates.leavers
+    .slice(0, -1)
+    .map(item => t`${decimal.format(item.share)} nel ${item.year}`)
+    .join("; ");
   const young = Math.round((leaversBetween(data, YOUNG_FROM, YOUNG_TO) / move.left) * 100);
   return {
     ...answerTexts(t, locale, data),
@@ -59,18 +76,30 @@ export function abroadTexts(t: Translate, locale: string, data: ItaliansAbroadSn
     "abroad-flow-context": t`Nel ${before.year} erano ${integer.format(before.left)}. Nel ${year} sono tornati in ${integer.format(move.returned)}.`,
     "abroad-age-label": t`Su 100 partiti nel ${year}, hanno fra ${YOUNG_FROM} e ${YOUNG_TO} anni`,
     "abroad-age-value": String(young),
+    "abroad-degree-label": t`Su 100 italiani partiti nel ${degrees.year} a ${data.graduates.from}-${data.graduates.to} anni, hanno una laurea`,
+    "abroad-degree-value": integer.format(degrees.leavers),
+    "abroad-degree-left": integer.format(degrees.leavers),
+    "abroad-degree-stayed": integer.format(degrees.residents),
+    "abroad-degree-left-note": t`Chi è partito: cittadini italiani da ${data.graduates.from} a ${data.graduates.to} anni trasferiti all’estero nel ${degrees.year} con almeno una laurea triennale, ${decimal.format(degrees.leavers)} su 100 (ISTAT, dato provvisorio). Gli anni prima: ${earlier}.`,
+    "abroad-degree-stayed-note": t`Chi vive in Italia: cittadini italiani della stessa età, ${decimal.format(degrees.residents)} su 100 (Eurostat, indagine sulle forze di lavoro, titoli da ISCED 5 a 8, che comprendono anche i diplomi degli ITS). Le due fonti contano in modo diverso, una dai registri dei comuni e l’altra da un’indagine a campione: il confronto dice l’ordine di grandezza. ISTAT non dice in quale paese è stata presa la laurea.`,
+    "abroad-degree-axis": t`Laureati ogni 100 cittadini italiani da ${data.graduates.from} a ${data.graduates.to} anni, ${degrees.year}`,
     "abroad-to-label": t`Il paese scelto da più persone nel ${year}: ${countryName(locale, goal[0])}`,
     "abroad-to-value": integer.format(goal[1]),
     "abroad-to-context": t`Su 100 partiti, ${Math.round((goal[1] / move.left) * 100)} sono andati lì.`,
-    "abroad-region-label": t`${top.name}: per ogni 100 persone che ci vivono, all’estero ce ne sono altre`,
-    "abroad-region-value": integer.format(top.share),
-    "abroad-region-context": t`La regione con più persone in tutto è ${most.name}: ${integer.format(most.people)}.`
+    "abroad-region-label": t`${top.name}: cittadini all’estero ogni 100 abitanti della regione`,
+    "abroad-region-value": decimal.format(top.share),
+    "abroad-region-context": t`La regione con più cittadini all’estero in tutto: ${most.name}, ${integer.format(most.people)}.`
   };
 }
 
 export function abroadWidths(data: ItaliansAbroadSnapshot): Readonly<Record<string, string>> {
   const counts = must(apportion(bornPerHundred(data)), "le cento persone");
-  return must(gridWidths("abroad-born", counts), "la griglia delle cento persone");
+  const degrees = lastGraduates(data);
+  return {
+    ...must(gridWidths("abroad-born", counts), "la griglia delle cento persone"),
+    "abroad-degree-left-fill": widthStyle(must(shareBar(degrees.leavers), "la quota di laureati").fill),
+    "abroad-degree-stayed-fill": widthStyle(must(shareBar(degrees.residents), "la quota di laureati").fill)
+  };
 }
 
 export function regionRows(locale: string, data: ItaliansAbroadSnapshot): string {
@@ -94,8 +123,7 @@ export function moveColumns(locale: string, data: ItaliansAbroadSnapshot): strin
       columns: [
         { value: left, tone: "answer", figure: thousands(left) },
         { value: returned, tone: "rest", figure: thousands(returned) }
-      ],
-      reference: null
+      ]
     }))
   );
 }
@@ -103,9 +131,9 @@ export function moveColumns(locale: string, data: ItaliansAbroadSnapshot): strin
 // Le età di chi parte, di cinque anni in cinque; dai 75 in su insieme.
 const AGE_STEP = 5;
 const LAST_AGES = 75;
-const AGE_TICK = 10;
-// Il 70 si toccherebbe con «75+».
-const LAST_TICK = 60;
+// Una scritta ogni quattro colonne, con tutto il gruppo di età («20-24»): con 0, 10, 20 sette lettori alla
+// cieca su sette non capivano quanti anni copre una colonna.
+const AGE_TICK = 20;
 
 export function ageColumns(t: Translate, locale: string, data: ItaliansAbroadSnapshot): string {
   const bands = Array.from({ length: LAST_AGES / AGE_STEP + 1 }, (_, index) => {
@@ -115,15 +143,14 @@ export function ageColumns(t: Translate, locale: string, data: ItaliansAbroadSna
   const highest = Math.max(...bands.map(band => band.people));
   return columnChart(
     bands.map(({ from, people }) => ({
-      tick: from === LAST_AGES ? `${String(from)}+` : from % AGE_TICK === 0 && from <= LAST_TICK ? String(from) : "",
+      tick: from === LAST_AGES ? `${String(from)}+` : from % AGE_TICK === 0 ? `${String(from)}-${String(from + AGE_STEP - 1)}` : "",
       columns: [
         {
           value: people,
           tone: from >= YOUNG_FROM && from <= YOUNG_TO ? "answer" : "rest",
           figure: people === highest ? t`${from}-${from + AGE_STEP - 1} anni: ${numberFormat(locale, { maximumFractionDigits: 0 }).format(people)}` : ""
         }
-      ],
-      reference: null
+      ]
     }))
   );
 }

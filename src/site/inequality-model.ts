@@ -1,9 +1,9 @@
 // /disuguaglianza sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»:
 // «Quanto distano i redditi alti da quelli bassi?» risposto con il rapporto S80/S20 dell'Italia e
 // dell'UE-27 nella stessa indagine, detto come euro al 20% più ricco per ogni euro al 20% più povero e
-// disegnato come quadrati che si contano; poi tre domande, ognuna con la sua forma: se la distanza si
-// sta riducendo (una linea, Italia e UE), come si dividono 100 euro di reddito fra i cinque quinti
-// (fasce in proporzione) e quante persone sono a rischio di povertà (100 quadratini). Frasi, cifre,
+// disegnato come quadrati che si contano; poi quattro domande, ognuna con la sua forma: gli altri paesi
+// dell'UE (la classifica con i nomi), se in Italia la distanza si sta riducendo (una linea, Italia e UE),
+// come si dividono 100 euro di reddito fra i cinque quinti (pile di monete) e quante persone sono a rischio di povertà (100 quadratini). Frasi, cifre,
 // larghezze, altezze e classi escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il
 // browser all'arrivo dei dati (src/site/inequality-page.ts) e test/inequality.test.ts controlla che
 // dicano quello che dice lo snapshot. Foglia senza DOM.
@@ -26,6 +26,7 @@ import { barWidths, widthStyle } from "./answer-bars.ts";
 import { pileHeight } from "./coin-piles.ts";
 import { comeVaWords } from "./come-va-model.ts";
 import { COUNTRIES } from "./europe-model.ts";
+import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
 import type { InequalityPoint, InequalityQuintile, InequalitySnapshot, Translate } from "./types.ts";
 import { unitRowWidths } from "./unit-grid.ts";
@@ -76,7 +77,7 @@ export function quintileMean(mean: number, share: number): number {
   return Math.round(((mean * share) / 100) * 5);
 }
 
-// --- Domanda 1: il rapporto S80/S20, Italia, UE-27 e i 27 paesi ------------------------------------
+// --- Domande 1 e 2: il rapporto S80/S20, Italia, UE-27 e i 27 paesi --------------------------------
 export interface RatioRow {
   readonly geo: string;
   readonly value: number;
@@ -117,8 +118,8 @@ export function ratioFigures(data: InequalitySnapshot): RatioFigures | null {
   return { year, rows, italy, eu: { value: eu.value, flag: eu.flag } };
 }
 
-// --- Domanda 2: la serie del rapporto --------------------------------------------------------------
-// Una media stimata di un anno d'indagine: resta nella tabella dei dettagli della seconda domanda.
+// --- Domanda 3: la serie del rapporto --------------------------------------------------------------
+// Una media stimata di un anno d'indagine: resta nella tabella dei dettagli della terza domanda.
 export interface Estimate {
   // L'anno d'indagine; i redditi sono dell'anno prima.
   readonly year: number;
@@ -144,6 +145,8 @@ export interface HistoryFigures {
   readonly to: { readonly year: number; readonly value: number };
   // Il valore più alto dell'Italia fra i due capi (il primo in ordine di tempo, a parità).
   readonly peak: { readonly year: number; readonly value: number };
+  // L'ultimo valore è il più basso di tutta la serie: solo allora la scheda risponde «Sì».
+  readonly lowest: boolean;
 }
 
 export function historyFigures(data: InequalitySnapshot): HistoryFigures | null {
@@ -157,10 +160,11 @@ export function historyFigures(data: InequalitySnapshot): HistoryFigures | null 
   const peak = data.ratio.italy
     .filter(point => point.year >= first && point.year <= last)
     .reduce((best, point) => (point.value > best.value ? { year: point.year, value: point.value } : best), { year: first, value: from });
-  return { from: { year: first, value: from }, to: { year: last, value: to }, peak };
+  const lowest = data.ratio.italy.every(point => point.year === last || point.value > to);
+  return { from: { year: first, value: from }, to: { year: last, value: to }, peak, lowest };
 }
 
-// --- Domanda 3: le quote dei cinque quinti ---------------------------------------------------------
+// --- Domanda 4: le quote dei cinque quinti ---------------------------------------------------------
 export interface SharesFigures {
   readonly year: number;
   readonly values: Readonly<Record<InequalityQuintile, number>>;
@@ -175,7 +179,7 @@ export function sharesFigures(data: InequalitySnapshot): SharesFigures | null {
   return { year, values, sum: Math.round(QUINTILES.reduce((total, code) => total + values[code] * 10, 0)) / 10 };
 }
 
-// --- Domanda 4: il rischio di povertà e la soglia --------------------------------------------------
+// --- Domanda 5: il rischio di povertà e la soglia --------------------------------------------------
 export interface PovertyFigures {
   readonly year: number;
   readonly italy: number;
@@ -267,27 +271,50 @@ function ratioTexts(t: Translate, locale: string, words: InequalityWords, ratio:
   };
 }
 
-// I due capi della linea non dicono che cosa c'è in mezzo: la nota sotto la risposta dice il punto più
-// alto, così si vede che la distanza è salita e scesa prima di arrivare all'ultimo valore.
-function historyTexts(t: Translate, words: InequalityWords, history: HistoryFigures): Record<string, string> {
+// La seconda domanda: il posto dell'Italia dalla distanza più alta («6ª più alta»), il nome e la cifra di ogni paese,
+// la scritta dell'UE sulla linea tratteggiata. A pari valore il posto è «a pari merito».
+function countriesTexts(t: Translate, locale: string, words: InequalityWords, ratio: RatioFigures): Record<string, string> {
+  const count = ratio.rows.length;
+  const place = ordinal(locale, ratio.italy.rank);
   return {
-    "ineq-history-label": t`In Italia, nel ${history.from.year - 1} e nel ${history.to.year - 1}`,
-    "ineq-history-value": t`Da ${words.two.format(history.from.value)} a ${words.ratio(history.to.value)}`,
-    "ineq-history-note": t`In mezzo è salita e scesa: il valore più alto è ${words.ratio(history.peak.value)}, nel ${history.peak.year - 1}.`
+    "ineq-rank-label": t`La distanza in Italia, fra i ${count} paesi dell’UE, nel ${ratio.year - 1}`,
+    "ineq-rank-value": ratio.italy.tied ? t`${place} più alta, a pari merito` : t`${place} più alta`,
+    "ineq-rank-eu-label": t`UE ${words.ratio(ratio.eu.value)}`,
+    ...Object.fromEntries(
+      ratio.rows.flatMap((row, index) => [
+        [`ineq-rank-name-${String(index + 1)}`, countryName(t, locale, row.geo)],
+        [`ineq-rank-value-${String(index + 1)}`, words.ratio(row.value)]
+      ])
+    )
   };
 }
 
-// I nomi delle pile della terza domanda: sotto ogni pila ci sono venti figure, una per persona, e il nome
-// dice quali sono: le due ai capi con il loro numero, le tre in mezzo rispetto alla metà della fila. I nomi di Eurostat (i quinti)
-// restano nella tabella dei dettagli (quintileLabels).
+// I due capi della linea non dicono che cosa c'è in mezzo: la nota sotto la risposta dice il punto più
+// alto, così si vede che la distanza è salita e scesa prima di arrivare all'ultimo valore. Risponde «Sì» solo
+// quando l'ultimo valore è il più basso della serie: cinque lettori alla cieca su sette non trovavano la risposta.
+function historyTexts(t: Translate, words: InequalityWords, history: HistoryFigures): Record<string, string> {
+  const note = history.lowest
+    ? t`Sì, con alti e bassi: è il valore più basso dal ${history.from.year - 1}. Il più alto è ${words.ratio(history.peak.value)}, nel ${history.peak.year - 1}.`
+    : t`In mezzo è salita e scesa: il valore più alto è ${words.ratio(history.peak.value)}, nel ${history.peak.year - 1}.`;
+  return {
+    "ineq-history-label": t`In Italia, nel ${history.from.year - 1} e nel ${history.to.year - 1}`,
+    "ineq-history-value": t`Da ${words.ratio(history.from.value)} a ${words.ratio(history.to.value)}`,
+    "ineq-history-note": note
+  };
+}
+
+// I nomi delle pile della quarta domanda: sotto ogni pila ci sono venti figure, una per persona, e il nome
+// dice quali sono: le due ai capi con il loro numero, le tre in mezzo per il loro posto fra le due. «Sotto la
+// metà», «A metà», «Sopra la metà» non erano capiti da nessuno dei sette lettori alla cieca. I nomi di
+// Eurostat (i quinti) restano nella tabella dei dettagli (quintileLabels).
 export function tileLabels(t: Translate): Readonly<Record<InequalityQuintile, string>> {
-  return { QU1: t`Le 20 più povere`, QU2: t`Sotto la metà`, QU3: t`A metà`, QU4: t`Sopra la metà`, QU5: t`Le 20 più ricche` };
+  return { QU1: t`Le 20 più povere`, QU2: t`Le 20 medio-basse`, QU3: t`Le 20 in mezzo`, QU4: t`Le 20 medio-alte`, QU5: t`Le 20 più ricche` };
 }
 
 function sharesTexts(t: Translate, words: InequalityWords, shares: SharesFigures): Record<string, string> {
   const names = tileLabels(t);
   const texts: Record<string, string> = {
-    "ineq-shares-label": t`In Italia nel ${shares.year - 1}, alle 20 persone più ricche su 100`,
+    "ineq-shares-label": t`In Italia nel ${shares.year - 1} alle 20 persone più ricche su 100 vanno`,
     "ineq-shares-value": words.share(shares.values.QU5),
     "ineq-shares-note": t`ogni 100\u00a0euro di reddito.`
   };
@@ -329,7 +356,10 @@ function povertyTexts(t: Translate, words: InequalityWords, poverty: PovertyFigu
   return {
     "ineq-poverty-label": t`Su 100 persone in Italia nel ${poverty.year - 1}, a rischio di povertà`,
     "ineq-poverty-value": words.one.format(poverty.italy),
-    "ineq-poverty-note": t`Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di ${single} l’anno.`,
+    "ineq-poverty-note":
+      poverty.family === null
+        ? t`Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di ${single} l’anno dopo le tasse.`
+        : t`Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di ${single} l’anno dopo le tasse; per una coppia con due figli sotto i 14 anni, meno di ${words.money(poverty.family)}.`,
     "ineq-poverty-it-value": t`${words.one.format(poverty.italy)} su 100`,
     "ineq-poverty-eu-value": t`${words.one.format(poverty.eu)} su 100`,
     "ineq-poverty-gap": povertyGap(t, words, poverty),
@@ -352,6 +382,7 @@ export function inequalityTexts(t: Translate, locale: string, data: InequalitySn
     "ineq-phone-value": words.ratio(ratio.italy.value),
     "ineq-phone-context": t`In Italia nel ${ratio.year - 1} il 20% più ricco ha ricevuto questa cifra per ogni euro del 20% più povero.`,
     ...ratioTexts(t, locale, words, ratio),
+    ...countriesTexts(t, locale, words, ratio),
     ...historyTexts(t, words, history),
     ...sharesTexts(t, words, shares),
     "ineq-shares-rounding": sharesRounding(t, words, ratio, shares),
@@ -360,8 +391,8 @@ export function inequalityTexts(t: Translate, locale: string, data: InequalitySn
 }
 
 // Le larghezze, per nome di data-lead-width: i quadrati della prima domanda (un euro al gruppo più
-// povero, il rapporto al più ricco, su una fila di RATIO_SQUARES quadrati) e le righe piene dei 100
-// quadratini della quarta. null se un rapporto non entra nella fila o una quota supera 100.
+// povero, il rapporto al più ricco, su una fila di RATIO_SQUARES quadrati), le barre della classifica dei
+// paesi con la linea dell'UE e le righe piene dei 100 quadratini della quinta. null se un rapporto non entra nella fila o una quota supera 100.
 export function inequalityWidths(data: InequalitySnapshot): Readonly<Record<string, string>> | null {
   const ratio = ratioFigures(data);
   const poverty = povertyFigures(data);
@@ -370,16 +401,21 @@ export function inequalityWidths(data: InequalitySnapshot): Readonly<Record<stri
   const [italy, eu] = barWidths([ratio.italy.value, ratio.eu.value], RATIO_SQUARES);
   const povertyItaly = unitRowWidths("ineq-poverty-it", poverty.italy);
   const povertyEu = unitRowWidths("ineq-poverty-eu", poverty.eu);
-  if (povertyItaly === null || povertyEu === null) return null;
+  const bars = rankBars(
+    ratio.rows.map(row => row.value),
+    ratio.eu.value
+  );
+  if (povertyItaly === null || povertyEu === null || bars === null) return null;
   return {
     "ineq-ratio-it": widthStyle(italy ?? 0),
     "ineq-ratio-eu": widthStyle(eu ?? 0),
+    ...rankBarWidths("ineq-rank", bars),
     ...povertyItaly,
     ...povertyEu
   };
 }
 
-// Le altezze delle pile della terza domanda, per nome di data-lead-height, dal gruppo più ricco: le
+// Le altezze delle pile della quarta domanda, per nome di data-lead-height, dal gruppo più ricco: le
 // monete di ognuna sono la sua quota pubblicata, per lo spessore di una moneta. Le quote possono sommare
 // 99,9 o 100,1: nessuna rinormalizzazione, le monete sono quelle pubblicate.
 export function inequalityHeights(data: InequalitySnapshot): Readonly<Record<string, string>> | null {
@@ -388,12 +424,16 @@ export function inequalityHeights(data: InequalitySnapshot): Readonly<Record<str
   return Object.fromEntries(TILE_ORDER.map((code, index) => [`ineq-pile-${String(index + 1)}`, pileHeight(shares.values[code])]));
 }
 
-// Le classi che dipendono dai dati, per nome di data-lead-class: la pila delle 20 persone più ricche è
-// la risposta.
+// Le classi che dipendono dai dati, per nome di data-lead-class: nella classifica la riga dell'Italia,
+// nelle pile quella delle 20 persone più ricche.
 export function inequalityClasses(data: InequalitySnapshot): Readonly<Record<string, string>> | null {
   const shares = sharesFigures(data);
-  if (shares === null) return null;
-  return Object.fromEntries(TILE_ORDER.map((code, index) => [`ineq-pile-${String(index + 1)}`, `coin-stack${code === "QU5" ? " is-answer" : ""}`]));
+  const ratio = ratioFigures(data);
+  if (shares === null || ratio === null) return null;
+  return {
+    ...Object.fromEntries(ratio.rows.map((row, index) => [`ineq-rank-row-${String(index + 1)}`, rankBarClass(row.value, row.geo === ITALY)])),
+    ...Object.fromEntries(TILE_ORDER.map((code, index) => [`ineq-pile-${String(index + 1)}`, `coin-stack${code === "QU5" ? " is-answer" : ""}`]))
+  };
 }
 
 // --- Le tabelle dei dettagli ----------------------------------------------------------------------
@@ -486,7 +526,7 @@ export function inequalityTables(t: Translate, locale: string, data: InequalityS
   };
 }
 
-// I nomi dei quinti nella tabella della terza domanda: quelli di Eurostat, dal più povero.
+// I nomi dei quinti nella tabella della quarta domanda: quelli di Eurostat, dal più povero.
 export function quintileLabels(t: Translate): Readonly<Record<InequalityQuintile, string>> {
   return { QU1: t`Quinto più povero`, QU2: t`2° quinto`, QU3: t`3° quinto`, QU4: t`4° quinto`, QU5: t`Quinto più ricco` };
 }
@@ -524,7 +564,7 @@ function line(id: string, years: readonly number[], points: readonly InequalityP
 }
 
 // Le tre serie dei grafici, tutte sull'anno del reddito (l'indagine meno uno), come le schede: il
-// rapporto della seconda domanda e, nei dettagli della quarta, il rischio di povertà e la soglia.
+// rapporto della terza domanda e, nei dettagli della quinta, il rischio di povertà e la soglia.
 export function inequalityPanels(data: InequalitySnapshot): InequalityPanels {
   const ratioYears = yearSpan([data.ratio.italy, data.ratio.eu27]);
   const povertyYears = yearSpan([data.poverty.italy, data.poverty.eu27]);

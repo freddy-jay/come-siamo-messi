@@ -36,6 +36,24 @@ export const PLACES_URL = "https://gisco-services.ec.europa.eu/distribution/v2/c
 export const RESIDENTS_HOST = /^ec\.europa\.eu$/i;
 export const RESIDENTS_URL = `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_d2jan?lang=EN&freq=A&unit=NR&sex=T&age=TOTAL&time=${String(YEAR)}&geoLevel=nuts2`;
 const RELEASE_URL = "https://www.istat.it/comunicato-stampa/gli-italiani-residenti-allestero-anni-2025/";
+// I laureati fra chi parte: ISTAT li pubblica solo dentro una figura del rapporto in PDF (figura 6, pagina 8,
+// «% laureati su totale espatri», cittadini italiani da 25 a 34 anni), letta a mano il 22 dicembre 2026. Il
+// 2025 è provvisorio. Quando esce il rapporto dell'anno dopo si riscrivono qui.
+export const GRADUATES_URL =
+  "https://www.istat.it/wp-content/uploads/2026/08/Statistica-report_Migrazioni-interne-e-internazionali-della-popolazione-residente_ANNI-2024-2025.pdf";
+const GRADUATE_AGES = { from: 25, to: 34 } as const;
+const LEAVER_GRADUATES = [
+  { year: 2019, share: 38.7 },
+  { year: 2020, share: 45.6 },
+  { year: 2021, share: 45.7 },
+  { year: 2022, share: 50.6 },
+  { year: 2023, share: 50.9 },
+  { year: 2024, share: 45.9 },
+  { year: 2025, share: 45.6 }
+] as const;
+// I laureati fra i cittadini italiani della stessa età che vivono in Italia: Eurostat, indagine sulle forze di
+// lavoro, titoli da ISCED 5 a 8.
+export const RESIDENT_GRADUATES_URL = `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/edat_lfs_9911?lang=EN&freq=A&unit=PC&sex=T&age=Y${String(GRADUATE_AGES.from)}-${String(GRADUATE_AGES.to)}&isced11=ED5-8&citizen=NAT&geo=IT&sinceTimePeriod=${String(LEAVER_GRADUATES[0].year)}`;
 const BORN_SHEET = "Prospetto 5";
 const AGES_SHEET = "Figura 1";
 // Le regioni di ISTAT nei codici di Eurostat, che conta a parte le due province autonome.
@@ -192,6 +210,28 @@ export function parseResidents(payload: unknown, regions: readonly string[]): re
   );
 }
 
+// I laureati ogni 100 residenti, anno per anno, dalla risposta JSON-stat di Eurostat: una sola serie, quindi il
+// posto del valore è quello dell'anno.
+export function parseResidentGraduates(payload: unknown): readonly { readonly year: number; readonly share: number }[] {
+  const dimension: unknown = isRecord(payload) ? payload["dimension"] : undefined;
+  const time: unknown = isRecord(dimension) ? dimension["time"] : undefined;
+  const category: unknown = isRecord(time) ? time["category"] : undefined;
+  const index: unknown = isRecord(category) ? category["index"] : undefined;
+  const values: unknown = isRecord(payload) ? payload["value"] : undefined;
+  const size: unknown = isRecord(payload) ? payload["size"] : undefined;
+  if (!isRecord(index) || !isRecord(values) || !Array.isArray(size) || size.slice(0, -1).some(length => length !== 1))
+    throw new SnapshotShapeError(RESIDENT_GRADUATES_URL, "mancano i laureati che vivono in Italia");
+  const shares = Object.entries(index)
+    .flatMap(([year, place]) => {
+      const share: unknown = values[String(place)];
+      return typeof share === "number" ? [{ year: Number(year), share }] : [];
+    })
+    .sort((a, b) => a.year - b.year);
+  if (shares.at(-1)?.year !== YEAR || shares.some(({ share }) => !(share > 0 && share < 100)))
+    throw new SnapshotShapeError(RESIDENT_GRADUATES_URL, `i laureati che vivono in Italia non arrivano al ${String(YEAR)}`);
+  return shares;
+}
+
 export interface AbroadTables {
   readonly born: { readonly italy: number; readonly abroad: number };
   readonly leaversByAge: readonly number[];
@@ -204,6 +244,7 @@ export function buildItaliansAbroad(
   places: ReadonlyMap<string, readonly [number, number]>,
   { born, leaversByAge }: AbroadTables,
   residents: unknown,
+  residentGraduates: unknown,
   retrievedAt = new Date().toISOString()
 ): ItaliansAbroadSnapshot {
   const names = Object.keys(byRegion[0] ?? {});
@@ -256,6 +297,8 @@ export function buildItaliansAbroad(
       bornUrl: BORN_URL,
       placesUrl: PLACES_URL,
       residentsUrl: RESIDENTS_URL,
+      graduatesUrl: GRADUATES_URL,
+      residentGraduatesUrl: RESIDENT_GRADUATES_URL,
       retrievedAt
     },
     year: YEAR,
@@ -264,6 +307,7 @@ export function buildItaliansAbroad(
     moves,
     leaversByAge,
     leaversTo: leaversTo.sort((a, b) => b[1] - a[1]),
+    graduates: { ...GRADUATE_AGES, leavers: LEAVER_GRADUATES, residents: parseResidentGraduates(residentGraduates) },
     born: { year: BORN_YEAR, ...born },
     regions,
     regionResidents: parseResidents(residents, regions),
@@ -280,16 +324,18 @@ export interface SyncItaliansAbroadOptions {
 
 export async function syncItaliansAbroad({ output = DEFAULT_OUTPUT, fetchImpl = fetch }: SyncItaliansAbroadOptions = {}): Promise<ItaliansAbroadSnapshot> {
   const istat = { host: ISTAT_HOST, timeoutMs: 60_000, fetchImpl };
-  const [balance, regions, tables, places, residents, ...past] = await Promise.all([
+  const [balance, regions, tables, places, residents, graduates, ...past] = await Promise.all([
     fetchOfficialBody(BALANCE_URL, readBuffer, istat),
     fetchOfficialBody(REGIONS_URL, readBuffer, istat),
     fetchOfficialBody(BORN_URL, readBuffer, istat),
     fetchOfficialBody(PLACES_URL, readText, { host: PLACES_HOST, timeoutMs: 60_000, fetchImpl }),
     fetchOfficialBody(RESIDENTS_URL, readText, { host: RESIDENTS_HOST, timeoutMs: 60_000, fetchImpl }),
+    fetchOfficialBody(RESIDENT_GRADUATES_URL, readText, { host: RESIDENTS_HOST, timeoutMs: 60_000, fetchImpl }),
     ...PAST_YEARS.map(year => fetchOfficialBody(demoUrl(pastBalanceFile(year)), readBuffer, istat))
   ]);
   const placeList: unknown = JSON.parse(places);
   const residentList: unknown = JSON.parse(residents);
+  const graduateList: unknown = JSON.parse(graduates);
   const sheets = parseWorkbook(tables);
   const text = (archive: Buffer, name: string): string => new TextDecoder("windows-1252").decode(readEntry(archive, `${name}.csv`));
   const snapshot = buildItaliansAbroad(
@@ -302,7 +348,8 @@ export async function syncItaliansAbroad({ output = DEFAULT_OUTPUT, fetchImpl = 
     parseTotals(text(regions, REGIONS_FILE), REGIONS_URL),
     parsePlaces(placeList),
     { born: parseBorn(sheets.get(BORN_SHEET)), leaversByAge: parseAges(sheets.get(AGES_SHEET)) },
-    residentList
+    residentList,
+    graduateList
   );
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.tmp`;

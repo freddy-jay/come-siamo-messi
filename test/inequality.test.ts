@@ -23,6 +23,7 @@ import {
   sharesFigures
 } from "../src/site/inequality-model.ts";
 import { isInequalitySnapshot, type InequalityPoint, type InequalitySnapshot } from "../src/site/types.ts";
+import { rankBars } from "../src/site/rank-bars.ts";
 import { numberFormat } from "../src/site/text.ts";
 import { unitRows } from "../src/site/unit-grid.ts";
 
@@ -118,6 +119,7 @@ void test("domanda 1: a pari valore la stessa posizione, detta «a pari merito»
   assert.equal(ratio.italy.tied, true);
   assert.equal(ratio.rows.find(row => row.geo === "FR")?.rank, ratio.italy.rank);
   assert.match(must(inequalityTexts(italian, "it-IT", tied)?.["ineq-ratio-rank"], "posizione"), /a pari merito/);
+  assert.equal(inequalityTexts(italian, "it-IT", tied)?.["ineq-rank-value"], `${String(ratio.italy.rank)}ª più alta, a pari merito`);
 });
 
 void test("domanda 1: se un paese non ha ancora l'ultima indagine, il confronto resta su quella prima per tutti", async () => {
@@ -135,7 +137,36 @@ void test("domanda 1: se un paese non ha ancora l'ultima indagine, il confronto 
   assert.equal(ratioFigures(late)?.year, latest - 1);
 });
 
-void test("domanda 2: i due capi della linea dell'Italia, dalla prima indagine EU-SILC all'ultima, con gli anni dei redditi", async () => {
+void test("domanda 2: i 27 paesi con nome e cifra dal rapporto più alto, l'Italia sola in primario, l'UE sulla linea", async () => {
+  const data = await snapshot();
+  const ratio = must(ratioFigures(data), "classifica");
+  const texts = must(inequalityTexts(italian, "it-IT", data), "testi");
+  const widths = must(inequalityWidths(data), "larghezze");
+  const classes = must(inequalityClasses(data), "classi");
+  assert.equal(texts["ineq-rank-label"], `La distanza in Italia, fra i 27 paesi dell’UE, nel ${String(ratio.year - 1)}`);
+  assert.equal(texts["ineq-rank-value"], `${String(ratio.italy.rank)}ª più alta`);
+  assert.equal(texts["ineq-rank-eu-label"], `UE ${two(ratio.eu.value)}\u00a0€`);
+  const bars = must(
+    rankBars(
+      ratio.rows.map(row => row.value),
+      ratio.eu.value
+    ),
+    "barre"
+  );
+  ratio.rows.forEach((row, index) => {
+    const n = String(index + 1);
+    assert.ok(must(texts[`ineq-rank-name-${n}`], "nome").length > 0, "ogni paese ha il suo nome");
+    assert.equal(texts[`ineq-rank-value-${n}`], `${two(row.value)}\u00a0€`);
+    assert.equal(classes[`ineq-rank-row-${n}`], row.geo === ITALY ? "rank-bar is-answer" : "rank-bar");
+    assert.equal(widths[`ineq-rank-bar-${n}`], `${String(must(bars.rows[index], "barra").width)}%`);
+    const next = ratio.rows[index + 1];
+    if (next) assert.ok(row.value >= next.value, "dal più alto");
+  });
+  assert.equal(widths["ineq-rank-zero"], "0%", "le barre partono da zero");
+  assert.equal(widths["ineq-rank-ref"], `${String(bars.reference)}%`);
+});
+
+void test("domanda 3: i due capi della linea dell'Italia, dalla prima indagine EU-SILC all'ultima, con gli anni dei redditi", async () => {
   const data = await snapshot();
   const history = must(historyFigures(data), "storia");
   const first = must(data.ratio.italy[0], "prima indagine");
@@ -144,7 +175,23 @@ void test("domanda 2: i due capi della linea dell'Italia, dalla prima indagine E
   assert.deepEqual(history.to, { year: last.year, value: last.value });
   const texts = must(inequalityTexts(italian, "it-IT", data), "testi");
   assert.equal(texts["ineq-history-label"], `In Italia, nel ${String(first.year - 1)} e nel ${String(last.year - 1)}`);
-  assert.equal(texts["ineq-history-value"], `Da ${two(first.value)} a ${two(last.value)}\u00a0€`);
+  assert.equal(texts["ineq-history-value"], `Da ${two(first.value)}\u00a0€ a ${two(last.value)}\u00a0€`);
+  // «Sì» solo se l'ultimo valore è il più basso della serie; altrimenti la nota dice solo il punto più alto.
+  const peak = data.ratio.italy.reduce((best, point) => (point.value > best.value ? point : best), first);
+  const ending = `${two(peak.value)}\u00a0€, nel ${String(peak.year - 1)}.`;
+  assert.equal(
+    history.lowest,
+    data.ratio.italy.slice(0, -1).every(point => point.value > last.value)
+  );
+  assert.equal(
+    texts["ineq-history-note"],
+    history.lowest
+      ? `Sì, con alti e bassi: è il valore più basso dal ${String(first.year - 1)}. Il più alto è ${ending}`
+      : `In mezzo è salita e scesa: il valore più alto è ${ending}`
+  );
+  const lower = data.ratio.italy.map((point, index) => (index === 3 ? { ...point, value: last.value } : point));
+  const notLowest = must(inequalityTexts(italian, "it-IT", { ...data, ratio: { ...data.ratio, italy: lower } }), "testi");
+  assert.match(must(notLowest["ineq-history-note"], "nota"), /^In mezzo è salita e scesa: /, "a pari valore non è il più basso");
   // Nessuna media stimata in vista: restano nella tabella dei dettagli, dichiarate stime del portale.
   for (const [key, text] of Object.entries(texts)) assert.doesNotMatch(text, /stimat/, key);
   const table = must(inequalityTables(italian, "it-IT", data), "tabelle").estimates;
@@ -156,7 +203,7 @@ void test("domanda 2: i due capi della linea dell'Italia, dalla prima indagine E
   assert.equal(historyFigures({ ...data, ratio: { ...data.ratio, italy: [first] } }), null);
 });
 
-void test("domanda 3: cinque pile da sinistra, dal 20% più povero al più ricco, alte quanto le quote pubblicate", async () => {
+void test("domanda 4: cinque pile da sinistra, dal 20% più povero al più ricco, alte quanto le quote pubblicate", async () => {
   const data = await snapshot();
   const shares = must(sharesFigures(data), "quote");
   assert.ok(Math.abs(shares.sum - 100) <= 0.3, `${shares.sum}`);
@@ -164,9 +211,9 @@ void test("domanda 3: cinque pile da sinistra, dal 20% più povero al più ricco
   const texts = must(inequalityTexts(italian, "it-IT", data), "testi");
   const heights = must(inequalityHeights(data), "altezze");
   const classes = must(inequalityClasses(data), "classi");
-  assert.equal(texts["ineq-shares-label"], `In Italia nel ${String(shares.year - 1)}, alle 20 persone più ricche su 100`);
+  assert.equal(texts["ineq-shares-label"], `In Italia nel ${String(shares.year - 1)} alle 20 persone più ricche su 100 vanno`);
   assert.equal(texts["ineq-shares-value"], `${one(shares.values.QU5)}\u00a0€`);
-  const names = ["Le 20 più povere", "Sotto la metà", "A metà", "Sopra la metà", "Le 20 più ricche"];
+  const names = ["Le 20 più povere", "Le 20 medio-basse", "Le 20 in mezzo", "Le 20 medio-alte", "Le 20 più ricche"];
   TILE_ORDER.forEach((code, index) => {
     const key = String(index + 1);
     assert.equal(texts[`ineq-share-${key}-name`], names[index]);
@@ -187,7 +234,7 @@ void test("domanda 3: cinque pile da sinistra, dal 20% più povero al più ricco
   assert.equal(table.rows.at(-1)?.[0], "Somma");
 });
 
-void test("domanda 4: 100 quadratini per l'Italia e per l'UE nella stessa indagine, la soglia della persona sola nella nota", async () => {
+void test("domanda 5: 100 quadratini per l'Italia e per l'UE nella stessa indagine, le due soglie nella nota", async () => {
   const data = await snapshot();
   const poverty = must(povertyFigures(data), "povertà");
   assert.equal(poverty.italy, valueAt(data.poverty.italy, poverty.year));
@@ -199,7 +246,10 @@ void test("domanda 4: 100 quadratini per l'Italia e per l'UE nella stessa indagi
   assert.equal(texts["ineq-poverty-value"], "18,6");
   assert.equal(texts["ineq-poverty-it-value"], "18,6 su 100");
   assert.equal(texts["ineq-poverty-eu-value"], "16,3 su 100");
-  assert.equal(texts["ineq-poverty-note"], "Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di 13.237\u00a0€ l’anno.");
+  assert.equal(
+    texts["ineq-poverty-note"],
+    "Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di 13.237\u00a0€ l’anno dopo le tasse; per una coppia con due figli sotto i 14 anni, meno di 27.798\u00a0€."
+  );
   assert.match(
     texts["ineq-threshold-family"] ?? "",
     /^Soglie italiane sui redditi 2024 \(indagine 2025\): 13\.237\u00a0€ l’anno per una persona sola, 27\.798\u00a0€ per due adulti con due figli sotto i 14 anni/
@@ -222,6 +272,7 @@ void test("domanda 4: 100 quadratini per l'Italia e per l'UE nella stessa indagi
   // Senza la soglia della famiglia la frase lo dice, non scrive uno zero.
   const single = must(inequalityTexts(italian, "it-IT", { ...data, threshold: { ...data.threshold, A2_CH2_LT14: [] } }), "frasi");
   assert.match(single["ineq-threshold-family"] ?? "", /non è disponibile per questa indagine\.$/);
+  assert.match(single["ineq-poverty-note"] ?? "", /l’anno dopo le tasse\.$/);
 });
 
 void test("un dato mancante è «n.d.» nelle tabelle e un buco nelle linee, mai uno zero; le linee vanno per anno del reddito", async () => {
@@ -295,7 +346,7 @@ void test("quinti: arrotondamento pubblicato sopra e sotto 100, zero e dato manc
   assert.equal(inequalityTexts(italian, "it-IT", missing), null);
 });
 
-void test("la pagina servita ha i quattro disegni e nessuna barra, in italiano e in inglese", async () => {
+void test("la pagina servita ha i cinque disegni e nessuna riga a barre di prima, in italiano e in inglese", async () => {
   for (const path of ["../public/disuguaglianza.html", "../public/en/disuguaglianza.html"]) {
     const html = await readFile(new URL(path, import.meta.url), "utf8");
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
@@ -306,7 +357,8 @@ void test("la pagina servita ha i quattro disegni e nessuna barra, in italiano e
     assert.equal(main.match(/class="ratio-brace" data-lead-width="ineq-ratio-(?:it|eu)"/g)?.length, 2, `${path}: la graffa sotto i quadrati del più ricco`);
     assert.equal(main.match(/data-lead-class="ineq-pile-\d"/g)?.length, 5, path);
     assert.equal(main.match(/class="unit-block /g)?.length, 2, path);
-    assert.equal(main.match(/ data-reveal[ >]/g)?.length, 4, path);
+    assert.equal(main.match(/data-lead-class="ineq-rank-row-\d+"/g)?.length, 27, path);
+    assert.equal(main.match(/ data-reveal[ >]/g)?.length, 5, path);
     assert.doesNotMatch(main, /bar-row|card-callout|card-caption/, path);
     assert.doesNotMatch(main, /inequality-estimates-chart/, path);
   }

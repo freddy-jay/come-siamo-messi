@@ -43,7 +43,8 @@ async function shootPage(browser: Browser, url: string, folder: string, selector
       const valid = await tab.evaluate(css => CSS.supports(`selector(:is(${css}))`) && css.split(",").every(part => part.trim() !== ""), query);
       if (!valid) throw new ScriptError(`selettore CSS non valido: ${query}`);
     }
-    await tab.addStyleTag({ content: `${hidden} { display: none !important; }` });
+    // Senza lo scarto per il menu: una sezione alta quasi quanto lo schermo resterebbe tagliata in fondo.
+    await tab.addStyleTag({ content: `${hidden} { display: none !important; } *, html { scroll-margin: 0 !important; scroll-padding: 0 !important; }` });
     const found: Locator[] = [];
     for (const section of await tab.locator(selector).all()) if (await section.isVisible()) found.push(section);
     // Alcuni disegni nascono solo quando entrano nello schermo: prima si scorre tutto.

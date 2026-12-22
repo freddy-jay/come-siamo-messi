@@ -9,6 +9,7 @@ import { MAP_PAGES, readIncomeMap, readPopulationGrid, withMap } from "../script
 import { ARCHIVE_URL, buildGrid, CSV_FILE, OFFICIAL_HOST, parseItalianSquares, syncPopulationGrid, validateGrid } from "../scripts/sync-population-grid.ts";
 import { translator } from "../src/site/leads.ts";
 import { blueText, cityPeaks, tenthsFrom, tenthsThreshold, touchedText } from "../src/site/map-model.ts";
+import { densityTexts, emptyTexts, incomeByDensity } from "../src/site/map-steps.ts";
 import { decodeGrid, fitView, OUTSIDE, paintRelief, projectColumn, reliefPalette, type ReliefPaint } from "../src/site/population-relief.ts";
 
 const t = translator({});
@@ -161,4 +162,25 @@ void test("mappa-italia.html: nomi, misura e città sono quelli dello snapshot (
     const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
     assert.equal(withMap(html, page.startsWith("en/") ? "en" : "it", grid, readIncomeMap()), html, page);
   }
+});
+
+void test("mappa: la parte vuota e quella abitata fanno tutto il territorio", () => {
+  assert.equal(emptyTexts(t, "it-IT", data)["map-empty-value"], "43,3%");
+});
+
+void test("mappa: i gruppi per densità lasciano fuori pochi comuni e il reddito sale a ogni gruppo", () => {
+  const income = readIncomeMap();
+  const classes = incomeByDensity(grid, income);
+  // Fuori restano pochi comuni, quelli dove i quadrati contano meno residenti dei contribuenti.
+  const left = income.comuni.length - classes.reduce((sum, row) => sum + row.comuni, 0);
+  assert.ok(left >= 8 && left < income.comuni.length * 0.05, String(left));
+  classes.forEach((row, index) => {
+    assert.equal(row.from, classes[index - 1]?.to ?? null);
+    assert.ok(row.comuni > 50 && row.income > (classes[index - 1]?.income ?? 0));
+  });
+  assert.match(densityTexts(t, "it-IT", grid, income)["map-density-income-label"] ?? "", /^Sì\. /);
+  const [first, ...others] = income.comuni;
+  assert.ok(first);
+  const flat = { ...income, comuni: [first, ...others].map((comune): typeof first => [comune[0], comune[1], comune[2], 20_000, comune[4], comune[5]]) };
+  assert.throws(() => densityTexts(t, "it-IT", grid, flat), /va riscritta/);
 });

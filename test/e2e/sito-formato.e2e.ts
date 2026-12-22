@@ -322,13 +322,13 @@ const MISSING_REASON =
 const DERIVED_SECTIONS = [
   { path: "/", sections: [".analysis-card-dark"] },
   { path: "/debito-pubblico", sections: ["#chi-lo-detiene"] },
-  { path: "/pensioni", sections: ["#composizione", "#persone"] },
+  { path: "/pensioni", sections: ["#composizione", "#persone", "#media"] },
   { path: "/regioni", sections: ["#regioni"] },
   { path: "/crescita", sections: ["#recupero-2008", "#paesi", "#governi"] },
   { path: "/pressione-fiscale", sections: ["#storia", "#governi"] },
   { path: "/le-mie-tasse", sections: ["#classe", "#rapporto", "#quote"] },
   { path: "/redditi", sections: ["#apertura", "#eta"] },
-  { path: "/viaggio-di-un-euro", sections: ["#viaggio", "#uscite", "#stipendi", "#prezzi"] },
+  { path: "/viaggio-di-un-euro", sections: ["#viaggio", "#uscite", "#servizi", "#paesi", "#stipendi"] },
   { path: "/disuguaglianza", sections: ["#storia"] }
 ] as const;
 const PORTAL_LABEL =
