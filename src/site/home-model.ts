@@ -360,7 +360,7 @@ export function homeHistory(t: Translate, formatters: MoneyFormatters, data: Sta
     step.afterMin === null ? t`nel ${step.breakYear} ${billions(formatters, step.breakValue)}.` : t`dal ${step.breakYear} mai meno di ${whole(step.afterMin)}.`;
   const shifted = step.afterMin !== null && step.afterMin > step.beforeMax;
   return {
-    label: t`Da prendere in prestito: spese meno entrate, dal ${step.firstYear} al ${step.lastYear}`,
+    label: t`Da prendere in prestito secondo le previsioni: spese meno entrate, dal ${step.firstYear} al ${step.lastYear}`,
     answer: shifted ? `${t`No.`} ${before} ${pivot}` : `${before} ${pivot}`
   };
 }

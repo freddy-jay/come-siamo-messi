@@ -2942,6 +2942,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .tone-2 { --tone: var(--part-2); }
 .tone-3 { --tone: var(--part-3); }
 .tone-4 { --tone: var(--part-4); }
+.tone-soft { --tone: var(--group-other); }
 .tone-rest { --tone: var(--aggregate-grey); }
 .tone-ink { --tone: var(--ink); }
 

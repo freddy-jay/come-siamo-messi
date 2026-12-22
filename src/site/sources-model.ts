@@ -314,15 +314,15 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       ];
     }
     case "population-grid.json": {
-      const { source, year } = data[file];
-      return [{ key: "grid", family: "eurostat", code: "ESTAT_Census_2021_V3", url: source.url, year }];
+      const { source } = data[file];
+      return [{ key: "grid", family: "eurostat", code: "ESTAT_Census_2021_V3", url: source.url, year: null }];
     }
     case "italians-abroad.json": {
       const { source, year } = data[file];
       return [
         { key: "abroad", family: "istat", code: t`Popolazione italiana residente all’estero, ${year}`, url: source.url, year: null },
-        { key: "graduates", family: "istat", code: t`Migrazioni interne e internazionali, figura 6`, url: source.graduatesUrl, year },
-        { key: "residentGraduates", family: "eurostat", code: "edat_lfs_9911", url: source.residentGraduatesUrl, year },
+        { key: "graduates", family: "istat", code: t`Migrazioni interne e internazionali, figura 6`, url: source.graduatesUrl, year: null },
+        { key: "residentGraduates", family: "eurostat", code: "edat_lfs_9911", url: source.residentGraduatesUrl, year: null },
         { key: "places", family: "eurostat", code: "CNTR_LB_2024", url: source.placesUrl, year: null }
       ];
     }
@@ -386,7 +386,14 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       },
       { file: "state-account.json", keys: ["spending-deep"], about: t => t`Spese autorizzate per missione` },
       { file: "state-account.json", keys: ["revenue-deep"], about: t => t`Entrate previste per imposta` },
-      { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per «Rivalutato a oggi»: la rivalutazione è un calcolo del portale` }
+      { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per «Rivalutato a oggi»: la rivalutazione è un calcolo del portale` },
+      {
+        file: "debt.json",
+        buildOnly: true,
+        keys: ["stockEuro", "stockGdpShare"],
+        about: t => t`Debito delle amministrazioni pubbliche a fine anno, in euro e in % del PIL`
+      },
+      { file: "europe-debt.json", buildOnly: true, keys: ["debt_PC_GDP"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` }
     ]
   },
   {

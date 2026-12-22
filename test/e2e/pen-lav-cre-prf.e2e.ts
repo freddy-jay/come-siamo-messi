@@ -1319,7 +1319,8 @@ check(
         `UE ${signedPercent(must(ends[0], "UE"))}`,
         `Italia ${signedPercent(must(ends[1], "Italia"))}`
       ]);
-      assert.deepEqual((await pair.locator("em").allInnerTexts()).map(norm), ["0%", "20%", "40%", "Inizio 2008"]);
+      assert.deepEqual((await pair.locator("em").allInnerTexts()).map(norm), ["Inizio 2008"]);
+      assert.deepEqual((await pair.locator(".line-pair-scale").allInnerTexts()).map(norm), ["0", "+20%", "+40%"]);
       // I due punti del tratto stanno al trimestre di confronto e a quello del ritorno, alla stessa altezza.
       const box = must(await pair.locator("svg").boundingBox(), "disegno");
       const dots = await pair.locator("i").evaluateAll(nodes =>
