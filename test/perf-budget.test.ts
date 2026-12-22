@@ -23,7 +23,18 @@ const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "
 // per eccesso) e il perché. Il tetto impedisce che crescano ancora; chi le alleggerisce abbassa il
 // tetto o toglie la riga. Una pagina nuova non entra qui: o sta nel limite, o la riga la scrive chi
 // la aggiunge, con la ragione.
-const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {};
+const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
+  // 231,0 KB il 21 dicembre 2026. La prima vista è un'immagine già nell'HTML e la griglia non è nei
+  // precarichi: arriva dopo, per girare la mappa e leggere un chilometro quadrato.
+  "mappa-italia.html": {
+    ceilingKb: 435,
+    reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine, e i redditi dei comuni, chiesti solo da chi li sceglie"
+  },
+  "en/mappa-italia.html": {
+    ceilingKb: 435,
+    reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine, e i redditi dei comuni, chiesti solo da chi li sceglie"
+  }
+};
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
 // una crescita si vede subito invece che a ridosso del limite. Il conto parte dal grafo di app.js,
@@ -111,7 +122,15 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/vocabolario.js": 10 * KB,
   // /risparmio-e-debito (14 dicembre 2026): savings-debt-page.js con savings-debt-model.js, gap-columns.js
   // e rank-columns.js, 7,1 KB.
-  "/savings-debt-page.js": 8 * KB
+  "/savings-debt-page.js": 8 * KB,
+  // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
+  // pagina intera pesa 59,9 KB, due e mezzo più del grafo condiviso. Il 22 dicembre la ricerca del proprio
+  // comune fra le regioni, con province-regions.js, la porta a 61,5 KB; le frasi e le classifiche che non
+  // cambiano (map-steps.ts) sono uscite dal browser. Il tetto sale di un KB e mezzo.
+  "/map-page.js": 4.5 * KB,
+  // /italiani-nel-mondo (22 dicembre 2026): abroad-page.js con abroad-model.js, world-relief.js, relief-canvas.js
+  // e population-relief.js, lo stesso disegno di /mappa-italia.
+  "/abroad-page.js": 8 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 

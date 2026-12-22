@@ -24,10 +24,14 @@ import {
   isHouseholdsSnapshot,
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
+  isIncomeMapSnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
+  isItaliansAbroadSnapshot,
+  isWorldShapes,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
@@ -41,7 +45,7 @@ import { isRecord } from "./guards.ts";
 const REPO_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const DATA_DIR = `${REPO_ROOT}public/data/`;
 
-// I diciassette snapshot che `npm run sync` riscrive, nell'ordine della catena.
+// Gli snapshot che `npm run sync` riscrive, nell'ordine della catena.
 export const SNAPSHOT_FILES = [
   "catalog.json",
   "catalog-families.json",
@@ -59,6 +63,10 @@ export const SNAPSHOT_FILES = [
   "irpef.json",
   "come-va.json",
   "euro-journey.json",
+  "population-grid.json",
+  "income-map.json",
+  "italians-abroad.json",
+  "world-shapes.json",
   "territorial-accounts.json",
   "state-spending-regions.json",
   "inequality.json",
@@ -221,6 +229,22 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         acquiredAt: value.source.retrievedAt,
         period: `redditi ${value.coverage.startYear}-${value.coverage.latestYear}, benzina fino alla settimana del ${value.fuel.latest.date}`
       };
+    }
+    case "population-grid.json": {
+      if (!isPopulationGridSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `censimento ${String(value.year)}` };
+    }
+    case "income-map.json": {
+      if (!isIncomeMapSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `anno d'imposta ${String(value.taxYear)}, ${String(value.comuni.length)} comuni` };
+    }
+    case "italians-abroad.json": {
+      if (!isItaliansAbroadSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `residenti all'estero a fine ${String(value.year)}, dato provvisorio` };
+    }
+    case "world-shapes.json": {
+      if (!isWorldShapes(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `confini 2024, ${String(value.ids.length)} paesi e territori` };
     }
     case "territorial-accounts.json": {
       if (!isTerritorialAccountsSnapshot(value)) throw shapeError(file);
