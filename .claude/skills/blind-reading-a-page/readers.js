@@ -43,12 +43,12 @@ const schema = {
 };
 
 const prompt = (persona, id, order) => `You are ${persona} in Italy, reading a website on your phone, with no expertise in statistics. You read ${order.length === 1 ? "one page" : `${order.length} pages`}, one section at a time, and you cannot see a section before you have said what you expect it to be. Page order: ${order.join(", ")}. Finish one page before starting the next.
-To get the first section of a page run: node ${next} ${id} PAGE
-It prints the path of one file, an image or a short text. Open it with the Read tool. Then, for every following section, run:
-node ${next} ${id} PAGE "what this section told me" "what I expect or want to see next, and why" yes|partly|no
+To get the first section of a page run: node "${next}" ${id} PAGE
+It prints the section's number and the path of one file, an image or a short text. Open it with the Read tool. Then, for every following section, run:
+node "${next}" ${id} PAGE "what this section told me" "what I expect or want to see next, and why" yes|partly|no
 The last word says whether the section you just read was the one you expected; leave it out after the first section. The command prints the next file. Repeat until it says that was the last section. Run it once per section, never two at the same time. Do not open, list or search any other file.
 Your expectation must be your honest first question after what you just read, in your own words, as a normal reader: be specific. Be blunt when a section is not what you expected or does not follow.
-At the end report every section: 'atOnce' = whether you understood it at once; 'expectedNext' = what you wrote before seeing the next one; 'nextMatched' = whether the next section then answered it ('last' for the final one); 'betterNext' = if it did not match, what should have come there instead, or "fine as is"; 'confusing' = anything unclear, or "nothing". 'overall' = where the reading flows best and where worst, and why. Keep each field under 40 words.
+At the end report every section, with the number the command printed (each page starts again from 1): 'atOnce' = whether you understood it at once; 'expectedNext' = what you wrote before seeing the next one; 'nextMatched' = whether the next section then answered it ('last' for the final one); 'betterNext' = if it did not match, what should have come there instead, or "fine as is"; 'confusing' = anything unclear, or "nothing". 'overall' = where the reading flows best and where worst, and why. Keep each field under 40 words.
 Finally, about your own setup and not the page: 'rulesSeen' = what the instructions you were given before this message contain about the website's project: "rule text" if you can see a CLAUDE.md, a skill's full text, design principles or source code; "skill descriptions" if only the one-line descriptions in a list of skills; otherwise "none". 'projectContext' = quote whatever you can see about the project, even only a folder name or commit titles, or "none". Do not go looking for it.`;
 
 const names = pages.map(page => page.name);

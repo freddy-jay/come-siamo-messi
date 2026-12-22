@@ -19,10 +19,13 @@ whole page, in order, and tests the passage from one question to the next.
    ```
 2. **Page round, on the finished page**, served locally (`npm start`).
    ```sh
-   node scripts/blind-sections.ts --pages pensioni,en/pensioni
+   node scripts/blind-sections.ts --pages pensioni,lavoro
    ```
 
-Both take several pages, comma-separated, and print a new folder outside the repository.
+Both take several pages, comma-separated, and print a new folder outside the repository. Every
+reader reads every page of the round, so the Italian and the English version of a page go in
+two separate rounds. Prepare a new folder for every run, a repeat included: the notes of the
+last run would end the reading at once.
 
 - **Open every file in `kept/` before calling the readers.** Whatever gives the next question
   away must be gone. The script hides the menu, the footer, the links to other questions and

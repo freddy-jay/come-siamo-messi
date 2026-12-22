@@ -31,13 +31,13 @@ void test("una sezione alla volta, e solo dopo la nota e l'attesa del lettore", 
   context.after(() => rm(join(next, "../.."), { recursive: true, force: true }));
 
   const first = run(next, "r1", "pensioni");
-  assert.match(await readFile(first.out.replace("Next section: ", "").trim(), "utf8"), /^Quanto pesano\?/);
+  assert.match(await readFile(first.out.replace("Section 1 of pensioni: ", "").trim(), "utf8"), /^Quanto pesano\?/);
   assert.equal(run(next, "r1", "pensioni").ok, false, "senza note");
   assert.equal(run(next, "r1", "pensioni", GOT, "boh").ok, false, "attesa troppo corta");
   assert.equal(run(next, "r1", "altra").ok, false, "pagina che non c'è");
 
   const second = run(next, "r1", "pensioni", GOT, EXPECTS);
-  assert.match(await readFile(second.out.replace("Next section: ", "").trim(), "utf8"), /^Come è cambiato\?/);
+  assert.match(await readFile(second.out.replace("Section 2 of pensioni: ", "").trim(), "utf8"), /^Come è cambiato\?/);
   assert.equal(run(next, "r1", "pensioni", GOT, EXPECTS).ok, false, "dalla seconda in poi serve dire se era quella attesa");
   assert.match(run(next, "r1", "pensioni", GOT, EXPECTS, "yes").out, /last section/);
   assert.match(run(next, "r1", "pensioni", GOT, EXPECTS, "no").out, /last section/);

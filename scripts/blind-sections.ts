@@ -13,7 +13,7 @@ import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { parseArgs } from "node:util";
-import { chromium, type Browser } from "playwright";
+import { chromium, type Browser, type Locator } from "playwright";
 import { loadSitePage, siteOrigin, sitePages, stubAnalytics } from "./browser-pages.ts";
 import { ScriptError } from "./errors.ts";
 
@@ -23,8 +23,9 @@ interface PreparedPage {
 }
 
 const SECTIONS = "main > .home-hero, main > .question-thread > li";
-// Menu, piè di pagina, «Vai al contenuto» (fisso: copre le sezioni alte), rimandi alle altre domande e «Domanda n di N».
-const GIVEAWAYS = ".skip-link, .site-header, footer, .reading-links, .reading-notes, .thread-question, .next-chapter, .answer-jump";
+// Menu, piè di pagina, «Vai al contenuto» (fisso: copre le sezioni alte), rimandi alle altre
+// domande e «Domanda n di N». Non .reading-notes: tiene anche l'avvertenza sotto l'apertura.
+const GIVEAWAYS = ".skip-link, .site-header, footer, .reading-links, .thread-question, .next-chapter, .answer-jump";
 
 function slugOf(path: string): string {
   return path === "/" ? "home" : path.slice(1).replaceAll(/[^\w-]+/g, "-");
@@ -37,14 +38,26 @@ async function shootPage(browser: Browser, url: string, folder: string, selector
     const tab = await context.newPage();
     const status = await loadSitePage(tab, url);
     if (status !== 200) throw new ScriptError(`${url} ha risposto ${status ?? "niente"}: il server è acceso?`);
+    // Una regola CSS con un selettore non valido cade tutta, e con lei ciò che doveva nascondere.
+    for (const query of [selector, hidden]) {
+      const valid = await tab.evaluate(css => CSS.supports(`selector(:is(${css}))`) && css.split(",").every(part => part.trim() !== ""), query);
+      if (!valid) throw new ScriptError(`selettore CSS non valido: ${query}`);
+    }
     await tab.addStyleTag({ content: `${hidden} { display: none !important; }` });
-    const found = await tab.locator(selector).all();
+    const found: Locator[] = [];
+    for (const section of await tab.locator(selector).all()) if (await section.isVisible()) found.push(section);
     // Alcuni disegni nascono solo quando entrano nello schermo: prima si scorre tutto.
     for (const section of found) await section.scrollIntoViewIfNeeded();
-    await tab.waitForFunction(query => [...document.querySelectorAll(query)].every(section => section.querySelector('[aria-busy="true"]') === null), selector);
+    // Un grafico dentro un riquadro chiuso, o in una sezione nascosta, resta in attesa apposta.
+    await tab.waitForFunction(
+      query =>
+        [...document.querySelectorAll(query)].every(section =>
+          [...section.querySelectorAll('[aria-busy="true"]')].every(busy => busy.closest("details:not([open])") !== null || busy.getClientRects().length === 0)
+        ),
+      selector
+    );
     let count = 0;
     for (const section of found) {
-      if (!(await section.isVisible())) continue;
       count += 1;
       await section.screenshot({ path: join(folder, `${count}.png`) });
     }
@@ -130,7 +143,8 @@ async function prepareRound(): Promise<void> {
   const next = join(round, "reader", "next.ts");
   await copyFile(join(import.meta.dirname, "blind-next.ts"), next);
   console.log(`Da guardare prima di chiamare i lettori: ${kept}`);
-  console.log(JSON.stringify({ next, pages }));
+  // Barre in avanti anche su Windows: Git Bash toglie quelle rovesciate.
+  console.log(JSON.stringify({ next: next.replaceAll("\\", "/"), pages }));
 }
 
 await prepareRound();

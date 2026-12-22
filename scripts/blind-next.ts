@@ -75,11 +75,11 @@ async function nextSection(): Promise<void> {
     console.log("That was the last section of this page.");
     return;
   }
-  // Un nome a caso: dal percorso non si indovina né la sezione né quante ne mancano.
+  // Un nome a caso: dal percorso non si indovina quante sezioni mancano. Il numero lo dice la riga.
   const shown = join(import.meta.dirname, "seen", `${randomBytes(6).toString("hex")}${extname(file)}`);
   await mkdir(join(import.meta.dirname, "seen"), { recursive: true });
   await copyFile(join(ROUND, "kept", page, file), shown);
-  console.log(`Next section: ${shown}`);
+  console.log(`Section ${section} of ${page}: ${shown.replaceAll("\\", "/")}`);
 }
 
 await nextSection();
