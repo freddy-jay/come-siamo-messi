@@ -38,7 +38,7 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
     comuni: {
       source: t`SIOPE e ISTAT`,
       step: { href: "#confronto", label: t`Cerca il tuo comune`, tool: true },
-      related: { href: "/regioni", label: t`Quali territori versano più di quanto ricevono?` }
+      related: { href: "/regioni", label: t`In quali territori le entrate pubbliche superano le spese?` }
     },
     lavoro: {
       source: t`Dati Eurostat`,

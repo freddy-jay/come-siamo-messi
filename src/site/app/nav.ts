@@ -104,7 +104,7 @@ export const NAV_LINKS = [
     href: "/regioni",
     group: "confronti",
     label: t`Regioni`,
-    question: t`Quali territori versano più di quanto ricevono?`,
+    question: t`In quali territori le entrate pubbliche superano le spese?`,
     blurb: t`Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.`
   },
   {

@@ -689,7 +689,7 @@ export const EN: Readonly<Record<string, string>> = {
   "€": "€",
   "{0} su {1}": "{0} of {1}",
   "€ per abitante": "€ per person",
-  "Quali territori versano più di quanto ricevono?": "Which territories contribute more than they receive?",
+  "In quali territori le entrate pubbliche superano le spese?": "In which territories does public revenue exceed spending?",
   // /regioni sul modello A2 (src/site/regioni-model.ts, src/site/regioni-page.ts).
   "{0}{1}\u00a0euro": "{0}€{1}",
   "I {0} territori nel {1}, dal residuo per abitante più alto: abitanti al 1° gennaio (Eurostat), entrate e spese senza interessi per abitante e residuo per abitante, in euro. Calcoli del portale sui CPT, arrotondati all’euro uno per uno.":
@@ -1756,10 +1756,10 @@ export const EN: Readonly<Record<string, string>> = {
   "con meno di {0}\u00a0€": "with less than €{0}",
   "con di più": "with more",
   "mediana non pubblicata dalla Banca d’Italia per quell’anno": "median not published by Banca d’Italia for that year",
-  "Nel {0}, in un territorio su {1} le entrate pubbliche superano le spese pubbliche.":
-    "In {0}, in one territory out of {1} public revenue exceeds public spending.",
-  "Nel {0}, in {1} territori su {2} le entrate pubbliche superano le spese pubbliche.":
-    "In {0}, in {1} territories out of {2} public revenue exceeds public spending.",
+  "Nel {0}, in un territorio su {1} le entrate pubbliche superano le spese, senza contare gli interessi sul debito.":
+    "In {0}, in one territory out of {1} public revenue exceeds spending, not counting interest on the debt.",
+  "Nel {0}, in {1} territori su {2} le entrate pubbliche superano le spese, senza contare gli interessi sul debito.":
+    "In {0}, in {1} territories out of {2} public revenue exceeds spending, not counting interest on the debt.",
   "{0}, {1}: per ogni abitante, entrate più alte delle spese di": "{0}, {1}: per resident, revenue higher than spending by",
   "{0}, {1}: per ogni abitante, spese più alte delle entrate di": "{0}, {1}: per resident, spending higher than revenue by",
   "{0}, {1}: per ogni abitante, entrate e spese": "{0}, {1}: per resident, revenue and spending",
