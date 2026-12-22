@@ -109,6 +109,8 @@ Update, 14 December 2026: `/le-mie-tasse` follows «Il dato parla da sé», afte
 
 Update, 22 December 2026: item 2 is four bars, the same four groups, names and colours as item 3 (over 50,000 euros joined); the five bands stay in the details table. In a blind reading all seven readers stopped at the change from five bands to four.
 
+Update, 22 December 2026: on `/redditi` the income lookup is now question 2 and age question 3 (blind reading section by section). The half line over the 100 taxpayers is gone, because three different labels all stopped the readers; the age bars start at 15, carry no half line, their answer is the highest share, and the 0–14 taxpayers (0.1% of the total) stay in the details and tables.
+
 ### `/redditi` — `income-model.ts`
 
 1. Five taxpayer bands (`html:65`, model:46,385): disjoint classes, **conditional composition with uncertainty**, not an exact five-part waterfall. National total 42,837,963. Bounds currently: 20,188,865–20,189,693; 14,604,142 exact; 4,764,833 exact; 2,528,859–2,529,694; 750,429–751,264. Suppressed residual cannot be assigned independently to every band (income-counts.ts:20). Existing widths use lower bounds. Safe exact geometry: full total, known parts plus explicitly unallocated suppressed-count residual; keep possible band ranges visible. Or cumulative uncertainty intervals computed with nationalBounds over unions. Never use midpoint guesses or sum all upper bounds.

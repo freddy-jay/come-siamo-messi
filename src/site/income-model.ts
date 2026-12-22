@@ -1,10 +1,10 @@
 // /redditi sul modello A2 (CLAUDE.md, «Il modello A2»), dal 14 dicembre 2026 su «Il dato parla da sé»:
 // «Come si distribuiscono i redditi dichiarati?» risposto con cinque fasce disgiunte del reddito
-// complessivo, disegnate come fasce in proporzione di 100 contribuenti; poi due domande che si seguono:
-// come cambia il reddito dichiarato con l'età (per ogni età, su 100 contribuenti, quanti hanno
-// dichiarato più della soglia della prima fascia: quadratini che si contano; le classi MEF che possono
-// contenere P10, quartili, mediana e P90 e le medie stanno nella tabella dei dettagli) e in quale
-// classe ufficiale rientra un reddito scritto dal lettore. Frasi, cifre, larghezze, altezze e classi
+// complessivo, disegnate come 100 contribuenti in fila; poi due domande che si seguono: dove si colloca
+// un reddito scritto dal lettore (la sua classe ufficiale) e come cambia il reddito dichiarato con l'età
+// (per ogni età dai 15 anni, su 100 contribuenti, quanti hanno dichiarato fino alla soglia della prima
+// fascia: una barra per età; le classi MEF che possono contenere P10, quartili, mediana e P90 e le medie
+// stanno nella tabella dei dettagli). Frasi, cifre, larghezze, altezze e classi
 // escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il browser all'arrivo dei
 // dati (src/site/income-page.ts) e test/income.test.ts controlla che dicano quello che dice lo
 // snapshot. Foglia senza DOM.
@@ -141,7 +141,7 @@ export function ageRows(data: IncomeSnapshot): readonly AgeRow[] | null {
 }
 
 // Per ogni età, su 100 contribuenti, quanti stanno sopra la prima fascia (oltre la soglia della
-// risposta): la seconda domanda. Più quadratini pieni, più reddito dichiarato. Con le celle nascoste il
+// risposta): la terza domanda. Più quadratini pieni, più reddito dichiarato. Con le celle nascoste il
 // conteggio è un intervallo, e la quota ha due estremi; il disegno conta solo le celle pubblicate
 // (known), come le fasce della prima domanda: una cella nascosta non si assegna e non si stima.
 export interface AgeShare {
@@ -174,10 +174,19 @@ export function ageShares(data: IncomeSnapshot): readonly AgeShare[] | null {
   });
 }
 
-// L'età in cui più contribuenti stanno sopra la prima fascia (a pari quota, la prima): la cifra della
-// seconda domanda.
+// Le età disegnate partono dai 15 anni: letti accanto agli altri, i contribuenti bambini fermavano tutti
+// i lettori (lettura alla cieca del 22 dicembre 2026). I dettagli dicono quanti sono e le tabelle li tengono.
+const CHILDREN = "0 - 14";
+
+export function drawnAgeShares(data: IncomeSnapshot): readonly AgeShare[] | null {
+  const rows = ageShares(data)?.filter(row => row.key !== CHILDREN) ?? [];
+  return rows.length ? rows : null;
+}
+
+// L'età in cui più contribuenti stanno nella prima fascia (a pari quota, la prima): la cifra della terza
+// domanda. La quota più bassa andava letta al contrario (meno redditi bassi, quindi redditi più alti).
 function highestShare(rows: readonly AgeShare[]): AgeShare {
-  return rows.reduce((best, row) => (row.known > best.known ? row : best));
+  return rows.reduce((best, row) => (row.belowKnown > best.belowKnown ? row : best));
 }
 
 // La media di una classe su tutte le età: ammontari diviso contribuenti, solo se nessuna delle cinque
@@ -239,17 +248,11 @@ export function incomeWords(t: Translate, locale: string): IncomeWords {
   };
 }
 
-// Il nome di una fascia d'età della fonte, in riga («25–44 anni») e dentro una frase («fra 25 e 44 anni»).
+// Il nome di una fascia d'età della fonte: «25–44 anni».
 export function ageName(t: Translate, key: string): string {
   if (key === "oltre 64") return t`65 anni e oltre`;
   const [from = key, to = key] = key.split(" - ");
   return t`${from}–${to} anni`;
-}
-
-function agePhrase(t: Translate, key: string): string {
-  if (key === "oltre 64") return t`oltre i 64 anni`;
-  const [from = key, to = key] = key.split(" - ");
-  return t`fra ${from} e ${to} anni`;
 }
 
 // Il nome di una fascia della prima domanda.
@@ -362,11 +365,19 @@ function ageTexts(t: Translate, words: IncomeWords, data: IncomeSnapshot, rows: 
         ? t`La media si può calcolare solo dove il MEF pubblica tutti gli importi: ${joinList(means)}.`
         : t`La media non si può calcolare per nessuna età: il MEF non pubblica tutti gli importi.`;
   const texts: Record<string, string> = {
-    "inc-age-label": t`Su 100 contribuenti ${agePhrase(t, best.key)} nel ${data.taxYear}, hanno dichiarato fino a ${threshold}`,
-    "inc-age-value": unitsPerHundred(t, words, best.below),
-    "inc-age-note": best.below[1] < 50 ? t`Meno della metà: è l’età con la quota più bassa.` : t`È l’età con la quota più bassa.`,
+    "inc-age-label": t`${ageName(t, best.key)}, nel ${data.taxYear}`,
+    "inc-age-value": t`${unitsPerHundred(t, words, best.below)} su 100`,
+    // «Più che nelle età successive» vale solo se l'età della risposta è la prima disegnata.
+    "inc-age-note":
+      best === shares[0]
+        ? t`contribuenti hanno dichiarato fino a ${threshold}, più che nelle età successive.`
+        : t`contribuenti hanno dichiarato fino a ${threshold}: è la quota più alta.`,
     "inc-age-means": meanSentence
   };
+  const children = data.groups.find(group => group.key === CHILDREN);
+  if (children !== undefined)
+    texts["inc-age-children"] =
+      t`Il disegno parte dai 15 anni. I contribuenti fra 0 e 14 anni sono ${words.integer.format(children.total)}, lo ${words.one.format((children.total / data.total) * 100)}% del totale: i loro conteggi sono nelle tabelle.`;
   shares.forEach((row, index) => {
     const n = String(index + 1);
     texts[`inc-age-${n}-name`] = ageName(t, row.key);
@@ -381,7 +392,7 @@ export function incomeTexts(t: Translate, locale: string, data: IncomeSnapshot):
   const words = incomeWords(t, locale);
   const figures = distributionFigures(data);
   const rows = ageRows(data);
-  const shares = ageShares(data);
+  const shares = drawnAgeShares(data);
   if (figures === null || rows === null || shares === null) return null;
   return {
     "inc-lead": leadSentence(t, words, figures),
@@ -399,11 +410,11 @@ export function incomeFigures(figures: DistributionFigures): readonly number[] |
   return apportion([...figures.rows.map(row => knownShare(figures, row)), (figures.unallocated / figures.total) * 100]);
 }
 
-// Domanda 2: per ogni età la parte fino alla soglia (da sinistra, in primario come la prima fascia della
+// Domanda 3: per ogni età la parte fino alla soglia (da sinistra, in primario come la prima fascia della
 // domanda 1) e la parte oltre (da destra, in grigio), sui soli conteggi pubblicati arrotondati all'unità:
 // dove il MEF nasconde delle celle fra le due resta un tratto vuoto.
 export function incomeWidths(data: IncomeSnapshot): Readonly<Record<string, string>> | null {
-  const shares = ageShares(data);
+  const shares = drawnAgeShares(data);
   const figures = distributionFigures(data);
   const counts = figures === null ? null : incomeFigures(figures);
   const grid = counts === null ? null : gridWidths("inc-grid", counts);
@@ -421,7 +432,7 @@ export function incomeWidths(data: IncomeSnapshot): Readonly<Record<string, stri
 
 // L'età della risposta prende il segno della risposta.
 export function incomeClasses(data: IncomeSnapshot): Readonly<Record<string, string>> | null {
-  const shares = ageShares(data);
+  const shares = drawnAgeShares(data);
   if (shares === null) return null;
   const best = highestShare(shares);
   const classes: Record<string, string> = {};
