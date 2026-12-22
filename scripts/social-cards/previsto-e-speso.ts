@@ -4,6 +4,7 @@
 import { must } from "../../src/site/errors.ts";
 import { categoryFigures, spendingFigures } from "../../src/site/execution-model.ts";
 import { isExecutionSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const INK = "#17130f";
@@ -131,7 +132,7 @@ function body(context: CardContext): string {
 <p class="hero">${f.unpaid}</p>
 <div class="words"><p class="unit">${unit}</p><p class="what">${what}</p></div>
 <p class="ask">${ask}</p>
-<p class="site">comesiamomessi.it</p>`;
+<p class="site">${SITE_DOMAIN}</p>`;
 }
 
 const css = `

@@ -3,6 +3,7 @@
 import { must } from "../../src/site/errors.ts";
 import { ratioFigures } from "../../src/site/inequality-model.ts";
 import { isInequalitySnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const PINK = "#ff4796";
@@ -65,7 +66,7 @@ ${tower(592, value)}
 <p class="year">${pick(context, `Italia ${incomeYear}`, `Italy ${incomeYear}`)}</p>
 <p class="who">${pick(context, "il 20%<br>più ricco<br>ne ha", "the richest<br>20%<br>have")}</p>
 <p class="sum">${figure(context, value, 2)}</p>
-<p class="site">comesiamomessi.it</p>
+<p class="site">${SITE_DOMAIN}</p>
 </div>`;
 }
 

@@ -4,6 +4,7 @@ import { countryName } from "../../src/site/country-name.ts";
 import { must } from "../../src/site/errors.ts";
 import { ITALY, functionFigures, levelFigures } from "../../src/site/europe-page-model.ts";
 import { isEuropeWireSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const BLUE = "#2b36d9";
@@ -102,7 +103,7 @@ function body(context: CardContext): string {
 ${head}
 ${tower(italy)}${tower(eu)}${word}
 <text x="48" y="540" class="small">${pick(context, `Spesa pubblica ogni 100 € di PIL, ${level.year}`, `Public spending per €100 of GDP, ${level.year}`)}</text>
-<text x="48" y="592" class="sign">comesiamomessi.it</text>
+<text x="48" y="592" class="sign">${SITE_DOMAIN}</text>
 </svg>`;
 }
 

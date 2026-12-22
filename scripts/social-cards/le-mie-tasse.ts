@@ -3,6 +3,7 @@
 import { must } from "../../src/site/errors.ts";
 import { pairGroups, taxFigures } from "../../src/site/taxes-model.ts";
 import { isIrpefSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const INK = "#0d2a21";
@@ -142,7 +143,7 @@ function body(context: CardContext): string {
   return `<svg width="1200" height="630" viewBox="0 0 1200 630" font-family="Space Mono, monospace">
 <rect width="1200" height="630" fill="${MINT}"/>
 ${text(LEFT, 84, context.lang === "en" ? 48 : 56, title, INK, `font-weight="700" letter-spacing="-2"`)}
-${text(RIGHT, 82, 30, "comesiamomessi.it", INK, `text-anchor="end" letter-spacing="-1.5"`)}
+${text(RIGHT, 82, 30, SITE_DOMAIN, INK, `text-anchor="end" letter-spacing="-1.5"`)}
 <g transform="rotate(-1.2 ${String(cut)} ${String(BOTTOM)})">
 <g transform="translate(10 12)" opacity="0.16">${paper(LEFT, cut, "right").replace(PAPER, INK)}</g>
 ${paper(LEFT, cut, "right")}

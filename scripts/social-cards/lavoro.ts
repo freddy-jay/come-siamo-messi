@@ -4,6 +4,7 @@ import { comeVaWords, quarterMonths, quarterPeriod } from "../../src/site/come-v
 import { must } from "../../src/site/errors.ts";
 import { groupFigures, labourFigures } from "../../src/site/labour-model.ts";
 import { isComeVaSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const PEOPLE = 100;
@@ -80,6 +81,6 @@ svg { position: absolute; left: 48px; top: 286px; }
 <div class="head"><div class="rate">${data.rate}</div><div class="who">${unit}<br>${ages}</div></div>
 <div class="rest">${rest}</div>
 <svg width="1104" height="${ROWS * CELL_HEIGHT}" viewBox="0 0 1104 ${ROWS * CELL_HEIGHT}">${crowd(data.working)}</svg>
-<div class="note">${data.when} · comesiamomessi.it</div></div>`;
+<div class="note">${data.when} · ${SITE_DOMAIN}</div></div>`;
   }
 };

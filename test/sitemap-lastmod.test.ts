@@ -52,7 +52,7 @@ void test("withLastmods sostituisce solo la data degli URL dati, su una riga o s
       [`${SITE_ORIGIN}/crescita`, "2026-12-18"]
     ])
   );
-  assert.match(next, /<loc>https:\/\/www\.comesiamomessi\.it\/<\/loc>\n {2}<lastmod>2026-12-19<\/lastmod>/);
+  assert.ok(next.includes(`<loc>${SITE_ORIGIN}/</loc>\n  <lastmod>2026-12-19</lastmod>`));
   assert.match(next, /crescita<\/loc><lastmod>2026-12-18</);
   assert.match(next, /europa<\/loc><lastmod>2026-09-09</);
 });

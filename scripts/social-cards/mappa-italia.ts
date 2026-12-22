@@ -5,6 +5,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { FIRST_TENTHS, mapTexts, tenthsThreshold } from "../../src/site/map-model.ts";
 import { decodeGrid, fitView, paintRelief, type ReliefPalette, type ReliefView } from "../../src/site/population-relief.ts";
 import { isPopulationGridSnapshot, type PopulationGridSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { CARD_HEIGHT, CARD_WIDTH, figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 // La carta è quasi come sugli atlanti (nord in alto, appena girata): lo stivale, la Sicilia e la Sardegna si
@@ -102,6 +103,6 @@ p { position: absolute; left: 56px; line-height: 1; white-space: nowrap; text-sh
 <p class="head">${pick(context, "Metà degli italiani", "Half of all Italians")}<i>${pick(context, "vive nelle luci d’oro", "live in the gold lights")}</i></p>
 <p class="share">${share(context, data)}</p>
 <p class="of">${pick(context, "del territorio", "of the land")}</p>
-<p class="foot">comesiamomessi.it · ${pick(context, `censimento ${year}`, `${year} census`)}</p>`;
+<p class="foot">${SITE_DOMAIN} · ${pick(context, `censimento ${year}`, `${year} census`)}</p>`;
   }
 };

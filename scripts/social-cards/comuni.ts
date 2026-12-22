@@ -2,6 +2,7 @@
 // residente di tutti i comuni insieme, e sotto la freccia blu che chiede del comune di chi guarda. Dietro, il
 // profilo di un paese: tetti, campanile e municipio, solo sagome.
 import { isComuniSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const SUN = "#ffc916";
@@ -50,7 +51,7 @@ function body(context: CardContext): string {
 <h1 class="${context.lang}">${pick(context, "Quanto spende<br>il mio comune?", "How much does my<br>municipality spend?")}</h1>
 <div class="sign"><div><p>${pick(context, `I comuni italiani, ${String(year)}`, `Italy’s municipalities, ${String(year)}`)}</p><b>${money(context, perResident)}</b><p>${pick(context, "pagati per ogni residente", "paid per resident")}</p></div></div>
 <div class="arrow"><span>${pick(context, "E il tuo?", "And yours?")}</span></div>
-<p class="site">comesiamomessi.it</p>`;
+<p class="site">${SITE_DOMAIN}</p>`;
 }
 
 export const card: Readonly<SocialCard> = {

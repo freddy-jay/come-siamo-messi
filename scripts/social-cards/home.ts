@@ -5,6 +5,7 @@ import { must } from "../../src/site/errors.ts";
 import { homeCoverage, homeRow } from "../../src/site/home-model.ts";
 import { shareBar } from "../../src/site/scale-bars.ts";
 import { isStateAccountSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { CARD_HEIGHT, CARD_WIDTH, figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const TOMATO = "#f0391c";
@@ -56,7 +57,7 @@ ${line(pick(context, "MESSI", "WE DOING"), 436, 232, words)}
 <text class="say" x="340" y="503">${pick(context, "di entrate previste", "of expected revenue")}</text>
 <text class="say" x="340" y="542">${pick(context, `ogni ${euro(context, "100")} di spese`, `per ${euro(context, "100")} of spending`)}</text>
 <text class="soft" x="340" y="578" fill="${INK}">${pick(context, `Bilancio dello Stato ${data.year}`, `Italy’s ${data.year} State budget`)}</text>
-<text class="sign" x="${(cut - 24).toFixed(1)}" y="578" text-anchor="end">comesiamomessi.it</text>
+<text class="sign" x="${(cut - 24).toFixed(1)}" y="578" text-anchor="end">${SITE_DOMAIN}</text>
 </g>
 <g text-anchor="middle">
 <text class="mark" x="${middle}" y="414" textLength="172" lengthAdjust="spacingAndGlyphs" fill="${TOMATO}">?</text>

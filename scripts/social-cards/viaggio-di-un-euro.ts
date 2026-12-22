@@ -5,6 +5,7 @@
 import { journey, OUTFLOW_IDS, PAGE_CASE, roundedJourney } from "../../src/site/euro-journey-model.ts";
 import { must } from "../../src/site/errors.ts";
 import { isEuroJourneySnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const CYAN = "#00b9e4";
@@ -155,7 +156,7 @@ ${hero}${flying.join("")}
 <path d="M${cutX.toFixed(1)} 204 V400" stroke="${INK}" stroke-width="5" stroke-dasharray="14 12" fill="none"/>
 ${scissors(cutX, 466, 0)}
 <text x="48" y="582" class="foot">${pick(context, `Single, paga media, ${String(year)}`, `Single, average pay, ${String(year)}`)}</text>
-<text x="1152" y="72" class="site" text-anchor="end">comesiamomessi.it</text>
+<text x="1152" y="72" class="site" text-anchor="end">${SITE_DOMAIN}</text>
 </svg>`;
 }
 
