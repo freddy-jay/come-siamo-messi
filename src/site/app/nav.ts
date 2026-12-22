@@ -50,7 +50,7 @@ export interface NavSource {
 export const NAV_GROUPS = [
   { id: "stato", label: t`Lo Stato` },
   { id: "tu", label: t`Dove ti collochi?` },
-  { id: "confronti", label: t`E rispetto agli altri?` }
+  { id: "confronti", label: t`L’Italia e gli altri` }
 ] as const satisfies readonly NavGroup[];
 
 // La riga di apertura e quella di chiusura di questo elenco vanno lasciate come sono:
@@ -94,11 +94,32 @@ export const NAV_LINKS = [
     blurb: t`La spesa pensionistica in % del PIL contro l’UE-27, le pensioni che formano il totale e i beneficiari per 100 occupati in quattro paesi. Dati Eurostat.`
   },
   {
+    href: "/italia-in-numeri",
+    group: "confronti",
+    label: t`L’Italia in numeri`,
+    question: t`Come sta andando l’Italia?`,
+    blurb: t`Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, e come sono cambiati debito e crescita dal 2000. Dati Eurostat.`
+  },
+  {
     href: "/regioni",
     group: "confronti",
     label: t`Regioni`,
     question: t`Quali territori versano più di quanto ricevono?`,
     blurb: t`Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.`
+  },
+  {
+    href: "/mappa-italia",
+    group: "confronti",
+    label: t`La mappa`,
+    question: t`Dove vivono gli italiani?`,
+    blurb: t`La mappa 3D dell’Italia: gli abitanti chilometro per chilometro, il reddito e lo stipendio medio di ogni comune. Dati ISTAT, Eurostat e MEF.`
+  },
+  {
+    href: "/italiani-nel-mondo",
+    group: "confronti",
+    label: t`Nel mondo`,
+    question: t`Quanti italiani vivono all’estero?`,
+    blurb: t`Gli italiani all’estero paese per paese, anche per la tua regione: quanti sono nati in Italia, quanti partono, a che età e quanti tornano. Dati ISTAT.`
   },
   {
     href: "/europa",
@@ -188,6 +209,7 @@ const NAV_SOURCES = {
   mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
   bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" },
+  istat: { href: "https://www.istat.it/dati/", label: "ISTAT" },
   // Conti Pubblici Territoriali: Presidenza del Consiglio, Dipartimento per le politiche di coesione.
   cpt: {
     href: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
@@ -404,13 +426,15 @@ export function renderSiteFooter(): void {
       ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
       : sourceKey === "eurostat"
         ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
-        : sourceKey === "bancaditalia"
-          ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
-          : sourceKey === "cpt"
-            ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
-            : sourceKey === "siope"
-              ? `<a href="${NAV_SOURCES.siope.href}" target="_blank" rel="noreferrer">${t`Dati aperti SIOPE`} ↗</a>`
-              : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+        : sourceKey === "istat"
+          ? `<a href="${NAV_SOURCES.istat.href}" target="_blank" rel="noreferrer">${t`Banche dati ISTAT`} ↗</a>`
+          : sourceKey === "bancaditalia"
+            ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
+            : sourceKey === "cpt"
+              ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
+              : sourceKey === "siope"
+                ? `<a href="${NAV_SOURCES.siope.href}" target="_blank" rel="noreferrer">${t`Dati aperti SIOPE`} ↗</a>`
+                : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
   // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
   const path = pagePath();
   const pages = NAV_GROUPS.map(

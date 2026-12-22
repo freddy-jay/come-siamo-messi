@@ -29,7 +29,7 @@ void test("ogni pagina HTML e ogni asset che carica stanno nel manifest di pubbl
   for (const page of await publicFiles(".html")) {
     assert.ok(files.includes(page), `${page} manca in site-assets.json`);
     const html = await readText(`public/${page}`);
-    for (const match of html.matchAll(/(?:href|src)="\/([^"#?]+\.(?:css|js|png|json|xml|txt|svg|ico))(?:\?[^"]*)?"/g)) {
+    for (const match of html.matchAll(/(?:href|src)="\/([^"#?]+\.(?:css|js|png|webp|json|xml|txt|svg|ico))(?:\?[^"]*)?"/g)) {
       const asset = must(match[1], "gruppo href/src dell'asset");
       if (asset.startsWith("_vercel/")) continue;
       assert.ok(files.includes(asset), `${page} carica /${asset}, che manca in site-assets.json`);

@@ -71,7 +71,9 @@ export type PlaygroundId =
   | "wealth"
   | "inequality"
   | "savings"
-  | "savingsDebt";
+  | "abroad"
+  | "savingsDebt"
+  | "map";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -2436,5 +2438,238 @@ export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnaps
     hasNumbers(italy, assets) &&
     area !== undefined &&
     hasNumbers(area, assets)
+  );
+}
+
+// ---------------------------------------------------------------------------
+// public/data/population-grid.json: gli abitanti d'Italia in quadrati di 1 km (scripts/sync-population-grid.ts)
+// ---------------------------------------------------------------------------
+
+export interface PopulationGridSource {
+  readonly label: string;
+  readonly note: string;
+  // L'archivio Eurostat (GISCO) e il file letto dentro l'archivio.
+  readonly url: string;
+  readonly file: string;
+  readonly retrievedAt: string;
+  readonly license: string;
+  readonly licenseUrl: string;
+}
+
+export interface PopulationGridSnapshot {
+  readonly source: PopulationGridSource;
+  // L'anno del censimento.
+  readonly year: number;
+  // L'angolo a nord-ovest della griglia, in chilometri della proiezione EPSG:3035: east è il bordo
+  // sinistro della prima colonna, north il bordo inferiore della prima riga.
+  readonly origin: { readonly east: number; readonly north: number };
+  readonly width: number;
+  readonly height: number;
+  // Una riga per chilometro da nord a sud. Un numero da zero in su sono gli abitanti di un quadrato, da
+  // ovest a est; un numero negativo -n salta n quadrati che non sono in Italia.
+  readonly rows: readonly (readonly number[])[];
+  readonly totals: {
+    readonly squares: number;
+    // La terra emersa dei quadrati, in km² (un quadrato sulla costa ne ha meno di uno).
+    readonly land: number;
+    readonly residents: number;
+    // Gli abitanti che la fonte non colloca in un quadrato e quelli dei quadrati di confine, che contano
+    // anche chi abita oltre: non sono disegnati.
+    readonly unallocated: number;
+    readonly border: { readonly squares: number; readonly residents: number };
+  };
+  // Quanti quadrati e quanta terra bastano per arrivare a questa parte degli abitanti, dai più abitati.
+  readonly shares: readonly { readonly share: number; readonly squares: number; readonly land: number; readonly threshold: number }[];
+  // I quadrati senza residenti.
+  readonly empty: { readonly squares: number; readonly land: number };
+}
+
+export function isPopulationGridSnapshot(value: unknown): value is PopulationGridSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["year", "width", "height"]) || !hasRecordArrays(value, ["shares"])) return false;
+  const source = recordAt(value, "source");
+  const origin = recordAt(value, "origin");
+  const totals = recordAt(value, "totals");
+  const empty = recordAt(value, "empty");
+  if (source === undefined || !hasStrings(source, ["label", "note", "url", "file", "retrievedAt", "license", "licenseUrl"])) return false;
+  if (origin === undefined || !hasNumbers(origin, ["east", "north"]) || empty === undefined || !hasNumbers(empty, ["squares", "land"])) return false;
+  if (totals === undefined || !hasNumbers(totals, ["squares", "land", "residents", "unallocated"])) return false;
+  const border = recordAt(totals, "border");
+  const rows = value["rows"];
+  return (
+    border !== undefined &&
+    hasNumbers(border, ["squares", "residents"]) &&
+    Array.isArray(rows) &&
+    rows.every(row => Array.isArray(row) && row.every(cell => typeof cell === "number"))
+  );
+}
+
+// public/data/income-map.json: reddito e stipendio medio dichiarati in ogni comune e a quale comune
+// appartiene ogni quadrato della griglia (scripts/sync-income-map.ts)
+
+// Nome, sigla della provincia, chi dichiara un reddito, reddito complessivo medio, chi ha un reddito da
+// lavoro dipendente e assimilati, il suo importo medio. Gli importi sono in euro, lordi, arrotondati.
+export type IncomeMapComune = readonly [name: string, province: string, taxpayers: number, income: number, employees: number, salary: number];
+
+export interface IncomeMapSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly url: string;
+    readonly catalog: string;
+    readonly bordersLabel: string;
+    readonly bordersUrl: string;
+    readonly retrievedAt: string;
+  };
+  readonly taxYear: number;
+  // La griglia è quella di population-grid.json: stesso angolo, stesse misure.
+  readonly origin: { readonly east: number; readonly north: number };
+  readonly width: number;
+  readonly height: number;
+  readonly comuni: readonly IncomeMapComune[];
+  // Una riga per chilometro da nord a sud: coppie «comune, quanti quadrati» sui soli quadrati italiani, da
+  // ovest a est. Il comune è l'indice in `comuni`, -1 per un isolotto che non ne ha.
+  readonly rows: readonly (readonly number[])[];
+  // Le medie nazionali, su tutto il file, anche i contribuenti senza un comune.
+  readonly italy: { readonly taxpayers: number; readonly income: number; readonly employees: number; readonly salary: number };
+  // I comuni troppo piccoli per avere il centro di un quadrato: non si vedono sulla mappa.
+  readonly hidden: number;
+}
+
+export function isIncomeMapSnapshot(value: unknown): value is IncomeMapSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["taxYear", "width", "height", "hidden"])) return false;
+  const source = recordAt(value, "source");
+  const origin = recordAt(value, "origin");
+  const italy = recordAt(value, "italy");
+  const { comuni, rows } = value;
+  return (
+    source !== undefined &&
+    hasStrings(source, ["label", "url", "catalog", "bordersLabel", "bordersUrl", "retrievedAt"]) &&
+    origin !== undefined &&
+    hasNumbers(origin, ["east", "north"]) &&
+    italy !== undefined &&
+    hasNumbers(italy, ["taxpayers", "income", "employees", "salary"]) &&
+    Array.isArray(comuni) &&
+    comuni.every(
+      item => Array.isArray(item) && item.length === 6 && item.every((cell, index) => (index < 2 ? typeof cell === "string" : typeof cell === "number"))
+    ) &&
+    Array.isArray(rows) &&
+    rows.every(row => Array.isArray(row) && row.length % 2 === 0 && row.every(cell => typeof cell === "number"))
+  );
+}
+
+// --- Italiani all'estero (/italiani-nel-mondo, scripts/sync-italians-abroad.ts) ---
+
+// Codice ISO del paese, 1 se è in Europa, il punto sulla carta, i residenti a fine anno e, regione per
+// regione, gli iscritti al 1° gennaio.
+export type AbroadCountry = readonly [iso: string, europe: number, longitude: number, latitude: number, residents: number, byRegion: readonly number[]];
+
+// Le forme dei paesi per il rilievo di /italiani-nel-mondo (scripts/build-world-shapes.ts).
+export interface WorldRaster {
+  readonly width: number;
+  readonly height: number;
+  // Coppie «paese, quanti quadrati di fila», riga dopo riga da nord: 0 è il mare, gli altri numeri sono il
+  // posto del paese in `ids` contando da uno.
+  readonly runs: readonly number[];
+}
+
+export interface WorldShapes {
+  readonly source: { readonly label: string; readonly url: string; readonly retrievedAt: string };
+  // I codici ISO dei paesi e dei territori disegnati.
+  readonly ids: readonly string[];
+  readonly world: WorldRaster;
+  readonly europe: WorldRaster;
+}
+
+function isWorldRaster(value: unknown): value is WorldRaster {
+  if (!isRecord(value) || !hasNumbers(value, ["width", "height"])) return false;
+  const { width, height, runs } = value;
+  if (typeof width !== "number" || typeof height !== "number" || !Array.isArray(runs) || runs.length % 2 !== 0) return false;
+  let cells = 0;
+  for (const [index, run] of runs.entries()) {
+    if (typeof run !== "number") return false;
+    if (index % 2 === 1) cells += run;
+  }
+  return cells === width * height;
+}
+
+export function isWorldShapes(value: unknown): value is WorldShapes {
+  if (!isRecord(value)) return false;
+  const source = recordAt(value, "source");
+  const { ids, world, europe } = value;
+  return (
+    source !== undefined &&
+    hasStrings(source, ["label", "url", "retrievedAt"]) &&
+    Array.isArray(ids) &&
+    ids.every(id => typeof id === "string") &&
+    isWorldRaster(world) &&
+    isWorldRaster(europe)
+  );
+}
+
+export interface ItaliansAbroadSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly url: string;
+    readonly balanceUrl: string;
+    readonly regionsUrl: string;
+    readonly bornUrl: string;
+    readonly placesUrl: string;
+    readonly residentsUrl: string;
+    readonly retrievedAt: string;
+  };
+  readonly year: number;
+  // Al 31 dicembre e al 1° gennaio dell'anno.
+  readonly total: number;
+  readonly start: number;
+  // Chi si è trasferito dall'Italia all'estero e chi è tornato, anno per anno; l'ultimo è l'anno dello snapshot.
+  readonly moves: readonly { readonly year: number; readonly left: number; readonly returned: number }[];
+  // Chi è partito nell'anno, per età: il posto nell'elenco è l'età in anni compiuti.
+  readonly leaversByAge: readonly number[];
+  // Dove è andato chi è partito nell'anno: codice ISO e persone, dal paese con più arrivi.
+  readonly leaversTo: readonly (readonly [iso: string, people: number])[];
+  readonly born: { readonly year: number; readonly italy: number; readonly abroad: number };
+  readonly regions: readonly string[];
+  // Gli abitanti di ogni regione al 1° gennaio dell'anno (Eurostat), nell'ordine di regions.
+  readonly regionResidents: readonly number[];
+  // Dal paese con più italiani.
+  readonly countries: readonly AbroadCountry[];
+}
+
+export function isItaliansAbroadSnapshot(value: unknown): value is ItaliansAbroadSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["year", "total", "start"])) return false;
+  const source = recordAt(value, "source");
+  const born = recordAt(value, "born");
+  const { regions, countries, moves, leaversByAge, leaversTo, regionResidents } = value;
+  const allNumbers = (list: unknown): list is readonly number[] => Array.isArray(list) && list.length > 0 && list.every(cell => typeof cell === "number");
+  return (
+    source !== undefined &&
+    hasStrings(source, ["label", "url", "balanceUrl", "regionsUrl", "bornUrl", "placesUrl", "residentsUrl", "retrievedAt"]) &&
+    born !== undefined &&
+    hasNumbers(born, ["year", "italy", "abroad"]) &&
+    Array.isArray(moves) &&
+    moves.length > 0 &&
+    moves.every((item: unknown) => isRecord(item) && hasNumbers(item, ["year", "left", "returned"])) &&
+    allNumbers(leaversByAge) &&
+    Array.isArray(leaversTo) &&
+    leaversTo.length > 0 &&
+    leaversTo.every((item: unknown) => Array.isArray(item) && item.length === 2 && typeof item[0] === "string" && typeof item[1] === "number") &&
+    Array.isArray(regions) &&
+    allNumbers(regionResidents) &&
+    regionResidents.length === regions.length &&
+    regions.every(region => typeof region === "string") &&
+    Array.isArray(countries) &&
+    countries.length > 0 &&
+    countries.every((item: unknown) => {
+      if (!Array.isArray(item) || item.length !== 6) return false;
+      const iso: unknown = item[0];
+      const numbers: readonly unknown[] = item.slice(1, 5);
+      const parts: unknown = item[5];
+      return (
+        typeof iso === "string" &&
+        numbers.every(cell => typeof cell === "number") &&
+        Array.isArray(parts) &&
+        parts.length === regions.length &&
+        parts.every(cell => typeof cell === "number")
+      );
+    })
   );
 }

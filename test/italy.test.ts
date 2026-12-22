@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { italyData } from "../scripts/build-leads.ts";
+import { ITALY_PAGES, withItaly } from "../scripts/build-italy.ts";
+import { columnChart } from "../src/site/column-chart.ts";
+import { must } from "../src/site/errors.ts";
+import { debtCost, debtYears, italyTexts } from "../src/site/italy-model.ts";
+import { linePair } from "../src/site/line-pair.ts";
+import { translator } from "../src/site/leads.ts";
+
+const data = italyData();
+const t = translator({});
+
+void test("l'Italia in numeri: il debito e il suo costo sono quelli degli snapshot, dello stesso anno", () => {
+  const years = debtYears(data.debt);
+  const stock = must(data.debt.debt.stock.at(-1), "l'ultimo anno del debito");
+  assert.equal(years.at(-1)?.year, stock.year);
+  assert.equal(years.at(-1)?.italy, stock.gdpShare);
+  assert.deepEqual(
+    years.map(item => item.year),
+    years.map((_, index) => (years[0]?.year ?? 0) + index),
+    "nessun anno manca nel mezzo"
+  );
+  const cost = must(debtCost(data), "il costo del debito");
+  assert.equal(cost.interest * 1_000_000, data.debt.debt.interest.find(row => row.year === cost.year)?.euro);
+});
+
+void test("l'Italia in numeri: le risposte nel tempo hanno la cifra e il verso giusti", () => {
+  const texts = must(italyTexts(t, "it-IT", data), "le frasi della pagina");
+  const [before, last] = debtYears(data.debt).slice(-2);
+  assert.ok(before && last);
+  assert.match(texts["italy-debt-years-label"] ?? "", last.italy > before.italy ? /salito/ : last.italy < before.italy ? /sceso/ : /uguale/);
+  assert.ok(Number(texts["italy-growth-years-value"]) > 2008);
+});
+
+void test("colonne e linee: altezze in proporzione, valori mancanti interrotti, forme impossibili rifiutate", () => {
+  const group = (value: number, reference: number | null): Parameters<typeof columnChart>[0][number] => ({
+    tick: "",
+    columns: [{ value, tone: "rest", figure: "" }],
+    reference
+  });
+  const html = columnChart([group(50, 25), group(100, 50)]);
+  assert.match(html, /height:50%.*height:100%.*d="M25 75L75 50"/);
+  assert.throws(() => columnChart([group(-1, null)]), RangeError);
+  const line = { name: "Italia", figure: "+1", values: [0, null, 1] };
+  assert.match(linePair(line, { ...line, name: "UE", values: [0, 2, 1] }, null, []), /class="is-answer" d="M0 100M100 50"/);
+  assert.throws(() => linePair(line, { ...line, values: [0, 1] }, null, []), RangeError);
+});
+
+void test("italia-in-numeri.html: i due disegni sono quelli degli snapshot (npm run build:leads)", () => {
+  for (const page of ITALY_PAGES) {
+    const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
+    assert.equal(withItaly(html, page.startsWith("en/") ? "en" : "it", data), html, page);
+  }
+});

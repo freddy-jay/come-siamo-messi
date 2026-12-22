@@ -17,9 +17,9 @@ things: the house fix for each lint error, and the rules no lint can catch.
 `src/site/**/*.ts` is the site, compiled to `public/**/*.js` by `npm run build:site`
 (`tsc -p tsconfig.site.json --noCheck`) — **the only build step**. Every `.js` under `public/` **except `public/vendor/`** is that output:
 gitignored, overwritten by the next build, never edited by hand. `scripts/`, `test/` and `server.ts` are TypeScript run directly by
-Node 24 with type stripping. The repository commits exactly two `.js` files, neither of them
-emitted: `eslint.config.js` and the vendored `public/vendor/echarts.min.js`
-(`git ls-files '*.js'`).
+Node 24 with type stripping. The repository commits exactly three `.js` files, none of them
+emitted: `eslint.config.js`, the vendored `public/vendor/echarts.min.js` and the workflow
+`.claude/skills/blind-reading-a-page/readers.js` (`git ls-files '*.js'`).
 
 The site's own code imports **no npm package**. The only frontend dependency is Apache
 ECharts, vendored at `public/vendor/echarts.min.js` and reached through `window.echarts`,

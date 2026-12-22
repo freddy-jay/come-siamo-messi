@@ -92,7 +92,27 @@ function messageOf(error: unknown): string {
 // ─── Il registro delle pagine ────────────────────────────────────────────────────────────────
 
 export type PageCode =
-  "HOME" | "PES" | "DEB" | "PEN" | "LAV" | "REG" | "EUR" | "CRE" | "PRF" | "TAS" | "RED" | "RIC" | "RIS" | "COM" | "CAT" | "VOC" | "VIA" | "DIS" | "GRA";
+  | "HOME"
+  | "PES"
+  | "DEB"
+  | "PEN"
+  | "LAV"
+  | "REG"
+  | "EUR"
+  | "CRE"
+  | "PRF"
+  | "TAS"
+  | "RED"
+  | "RIC"
+  | "RIS"
+  | "COM"
+  | "CAT"
+  | "VOC"
+  | "VIA"
+  | "DIS"
+  | "MAP"
+  | "MON"
+  | "GRA";
 export type CheckPrefix = "SITO" | PageCode;
 // Il codice di un controllo, come in docs/comportamento-atteso.md: «SITO-07», «PEN-12».
 export type CheckId = `${CheckPrefix}-${number}`;
@@ -128,7 +148,9 @@ export const SITE_PAGES = [
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".home-lead", ready: "#fonti .sources-case tbody tr" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "#viaggio-intro-answer", ready: '[data-journey-table="steps"] table' },
-  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#disuguaglianza-intro-answer", ready: '[data-inequality-table="ratio"] table' }
+  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#disuguaglianza-intro-answer", ready: '[data-inequality-table="ratio"] table' },
+  { path: "/mappa-italia", code: "MAP", inMenu: true, answer: "#mappa-answer", ready: '[data-relief="ready"]' },
+  { path: "/italiani-nel-mondo", code: "MON", inMenu: true, answer: "#mondo-answer", ready: '[data-world-map][data-relief="ready"]' }
 ] as const satisfies readonly SitePage[];
 
 export type SitePath = (typeof SITE_PAGES)[number]["path"];

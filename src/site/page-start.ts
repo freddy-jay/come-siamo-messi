@@ -34,6 +34,8 @@ export type MainPageId =
   | "execution"
   | "regions"
   | "comuni"
+  | "map"
+  | "abroad"
   | "taxes"
   | "catalog"
   | "vocabulary"
@@ -151,6 +153,24 @@ export const START = {
     charts: true,
     modules: ["/comuni-page.js"]
   },
+  // /mappa-italia: il rilievo della prima vista è un'immagine nell'HTML, con frasi, nomi e città
+  // (scripts/build-map.ts). La griglia pesa 280 KB compressi e serve solo a girare, accendere e toccare la
+  // carta: il modulo la chiede da sé (later), dopo che l'immagine è già sullo schermo.
+  map: {
+    selector: "[data-relief]",
+    snapshots: none,
+    later: [SNAPSHOTS.populationGrid.path, SNAPSHOTS.incomeMap.path],
+    charts: false,
+    modules: ["/map-page.js"]
+  },
+  // /italiani-nel-mondo: la prima vista è un'immagine e un HTML già scritto; le forme dei paesi arrivano dopo, per girare la mappa.
+  abroad: {
+    selector: "[data-world-map]",
+    snapshots: get => get(SNAPSHOTS.italiansAbroad),
+    later: [SNAPSHOTS.worldShapes.path],
+    charts: false,
+    modules: ["/abroad-page.js"]
+  },
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
   taxes: { selector: "#tax-search", snapshots: get => get(SNAPSHOTS.irpef), later: [], charts: false, modules: ["/taxes-page.js"] },
@@ -196,6 +216,8 @@ const MAIN_PAGE_ORDER: readonly MainPageId[] = [
   "execution",
   "regions",
   "comuni",
+  "map",
+  "abroad",
   "taxes",
   "catalog",
   "vocabulary",

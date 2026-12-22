@@ -28,7 +28,7 @@ void test("la mappa copre ogni pagina di dati e gli snapshot che carica", () => 
     assert.ok(entry, page.page);
     assert.ok(page.uses.length > 0, page.href);
     const browserFiles = page.uses.filter(use => !use.buildOnly).map(use => `/data/${use.file}`);
-    assert.deepEqual(new Set(browserFiles), new Set(entry.data.map(path => startPath(path, "it"))), page.href);
+    assert.deepEqual(new Set(browserFiles), new Set([...entry.data, ...entry.later].map(path => startPath(path, "it"))), page.href);
   }
   assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 8 });
 });

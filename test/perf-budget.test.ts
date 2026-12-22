@@ -28,7 +28,17 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
   // centesimo, 116,4 KB brotli. Arriva dopo il primo disegno (later) e serve alla ricerca e al posto di
   // ogni comune fra tutti; le cifre al centesimo comprimono poco. All'avvio la pagina chiede 2,5 KB.
   "comuni.html": { ceilingKb: 120, reason: "l'elenco dei 7.896 comuni per la ricerca e la classifica, chiesto dopo il primo disegno" },
-  "en/comuni.html": { ceilingKb: 120, reason: "l'elenco dei 7.896 comuni per la ricerca e la classifica, chiesto dopo il primo disegno" }
+  "en/comuni.html": { ceilingKb: 120, reason: "l'elenco dei 7.896 comuni per la ricerca e la classifica, chiesto dopo il primo disegno" },
+  // 231,0 KB il 21 dicembre 2026. La prima vista è un'immagine già nell'HTML e la griglia non è nei
+  // precarichi: arriva dopo, per girare la mappa e leggere un chilometro quadrato.
+  "mappa-italia.html": {
+    ceilingKb: 435,
+    reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine, e i redditi dei comuni, chiesti solo da chi li sceglie"
+  },
+  "en/mappa-italia.html": {
+    ceilingKb: 435,
+    reason: "i 304.801 quadrati del censimento, chiesti dopo l'immagine, e i redditi dei comuni, chiesti solo da chi li sceglie"
+  }
 };
 
 // Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
@@ -60,7 +70,8 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // /risparmio-e-debito (14 dicembre 2026) aggiunge al grafo condiviso la sua voce di NAV_LINKS, il suo
 // ramo in app.js, la sua riga in page-start.js e la guardia del suo snapshot in types.js: 337 byte
 // brotli misurati su /risparmi, che stava a 57,0 KB meno 291 byte. Il tetto sale di mezzo KB.
-const SHARED_JS_CEILING = 57.5 * KB;
+// 58 dal 22 dicembre 2026: /comuni nel registro delle pagine e la fonte SIOPE nel piè di pagina.
+const SHARED_JS_CEILING = 58 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
   // /debito-pubblico sul modello A2 (29 ottobre 2026): debt-page.js con debt-model.js, chart-notes.js e
@@ -122,7 +133,16 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // rank-bars.js, card-table.js e csv.js, 4,8 KB oltre il tetto condiviso; 6,3 KB con l'istogramma e il
   // confronto fra comuni della stessa grandezza della sesta domanda, 7,3 KB con i mesi del comune scelto
   // accanto all'Italia nella quarta (revisione del proprietario, 21 dicembre 2026).
-  "/comuni-page.js": 7.5 * KB
+  // Il 22 dicembre, dopo le pagine nuove di main, la pagina intera pesa 66,0 KB.
+  "/comuni-page.js": 8.3 * KB,
+  // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
+  // pagina intera pesa 59,9 KB, due e mezzo più del grafo condiviso. Il 22 dicembre la ricerca del proprio
+  // comune fra le regioni, con province-regions.js, la porta a 61,5 KB; le frasi e le classifiche che non
+  // cambiano (map-steps.ts) sono uscite dal browser. Il tetto sale di un KB e mezzo.
+  "/map-page.js": 4.5 * KB,
+  // /italiani-nel-mondo (22 dicembre 2026): abroad-page.js con abroad-model.js, world-relief.js, relief-canvas.js
+  // e population-relief.js, lo stesso disegno di /mappa-italia.
+  "/abroad-page.js": 8 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 

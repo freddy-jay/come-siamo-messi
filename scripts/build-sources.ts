@@ -22,13 +22,18 @@ import {
   isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
+  isIncomeMapSnapshot,
   isIncomeSnapshot,
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
+  isComuniListSnapshot,
   isComuniSnapshot,
   isInflationSnapshot,
   isIrpefSnapshot,
+  isItaliansAbroadSnapshot,
+  isWorldShapes,
   isPensionsSnapshot,
+  isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
@@ -55,6 +60,10 @@ export function sourceSnapshots(): SourceSnapshots {
     "europe.json": read("europe.json", isEuropeWireSnapshot),
     "come-va.json": read("come-va.json", isComeVaSnapshot),
     "pensions.json": read("pensions.json", isPensionsSnapshot),
+    "population-grid.json": read("population-grid.json", isPopulationGridSnapshot),
+    "income-map.json": read("income-map.json", isIncomeMapSnapshot),
+    "italians-abroad.json": read("italians-abroad.json", isItaliansAbroadSnapshot),
+    "world-shapes.json": read("world-shapes.json", isWorldShapes),
     "territorial-accounts.json": read("territorial-accounts.json", isTerritorialAccountsSnapshot),
     "irpef.json": read("irpef.json", isIrpefSnapshot),
     "euro-journey.json": read("euro-journey.json", isEuroJourneySnapshot),
@@ -62,7 +71,8 @@ export function sourceSnapshots(): SourceSnapshots {
     "wealth.json": read("wealth.json", isWealthSnapshot),
     "inequality.json": read("inequality.json", isInequalitySnapshot),
     "savings-debt.json": read("savings-debt.json", isSavingsDebtSnapshot),
-    "comuni.json": read("comuni.json", isComuniSnapshot)
+    "comuni.json": read("comuni.json", isComuniSnapshot),
+    "comuni-elenco.json": read("comuni-elenco.json", isComuniListSnapshot)
   };
 }
 

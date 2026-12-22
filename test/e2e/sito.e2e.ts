@@ -951,7 +951,7 @@ toConfirm(
 for (const group of [
   { id: "nav-group-stato", label: "Lo Stato" },
   { id: "nav-group-tu", label: "Dove ti collochi?" },
-  { id: "nav-group-confronti", label: "E rispetto agli altri?" }
+  { id: "nav-group-confronti", label: "L’Italia e gli altri" }
 ] as const) {
   check(
     run,
@@ -1156,6 +1156,7 @@ for (const entry of SITE_PAGES) {
 const SOURCE_HOSTS: Readonly<Record<string, RegExp>> = {
   mef: /(^|\.)rgs\.mef\.gov\.it$/,
   eurostat: /(^|\.)ec\.europa\.eu$/,
+  istat: /^www\.istat\.it$/,
   bancaditalia: /(^|\.)bancaditalia\.it$/,
   finanze: /(^|\.)finanze\.gov\.it$/,
   cpt: /(^|\.)politichecoesione\.governo\.it$/,
@@ -1243,7 +1244,7 @@ for (const lang of ALL_LANGS) {
   const expectedGroups = [
     ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/risparmio-e-debito", "/pensioni", "/lavoro"],
     ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/risparmi", "/comuni", "/disuguaglianza"],
-    ["/regioni", "/europa", "/crescita", "/pressione-fiscale"]
+    ["/italia-in-numeri", "/regioni", "/mappa-italia", "/italiani-nel-mondo", "/europa", "/crescita", "/pressione-fiscale"]
   ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
   for (const entry of SITE_PAGES) {
     check(run, ["SITO-26", "SITO-27"], `${entry.path} (${lang}): piè di pagina, domande, fonti, link interni e asset completi`, async ({ open }) => {
@@ -1264,7 +1265,7 @@ for (const lang of ALL_LANGS) {
         .evaluateAll(groups => groups.map(group => [...group.querySelectorAll("a")].map(anchor => anchor.getAttribute("href") ?? "")));
       assert.equal(nav.length, 3, "tre gruppi nel piè di pagina");
       assert.deepEqual(nav, expectedGroups, "le pagine del menu, per gruppo e in ordine");
-      assert.equal(expectedGroups.flat().length, 17);
+      assert.equal(expectedGroups.flat().length, 20);
       const headerQuestions = await page
         .locator("#primary-nav .nav-group-links a")
         .evaluateAll(anchors => anchors.map(anchor => (anchor.querySelector("span")?.textContent ?? "").trim()));

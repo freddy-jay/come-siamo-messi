@@ -458,7 +458,7 @@ export function debtHead(t: Translate, formatters: MoneyFormatters, _lang: LeadL
       : t`${holders.topName} al ${holders.topShare} a fine ${holders.year} (${source}).`;
   return {
     title: t`Debito pubblico italiano: ${compactMoney(t, formatters, last.euro)} a fine ${last.year}. Chi lo detiene?`,
-    description: t`Chi detiene il debito pubblico italiano? ${top} A fine ${last.year} il debito ammontava a ${compactMoney(t, formatters, last.euro)}. Interessi nel ${interest.year} per ${compactMoney(t, formatters, interest.euro)}.`
+    description: t`A fine ${last.year} il debito pubblico italiano ammonta a ${compactMoney(t, formatters, last.euro)}. Chi lo detiene? ${top} Interessi nel ${interest.year} per ${compactMoney(t, formatters, interest.euro)}.`
   };
 }
 

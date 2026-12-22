@@ -268,12 +268,19 @@ function tileName(t: Translate, tile: ShareTile): string {
 
 // La terza domanda: tutto il patrimonio detto come 100 euro, in tre pile di monete. Le quote del 10% più
 // ricco e della metà meno ricca sono pubblicate, quella del 40% in mezzo è 100 meno le due.
+// Una quota già in percentuale nella fonte, con il decimale pubblicato.
+function percent(w: Words, value: number): string {
+  return `${w.decimal.format(value)}%`;
+}
+
 function concentrationTexts(t: Translate, w: Words, shares: Concentration): Record<string, string> {
   const euros100 = (value: number): string => t`${w.decimal.format(value)}\u00a0€`;
   const texts: Record<string, string> = {
     "wealth-top-label": t`${w.period(shares.year)}: alle 10 famiglie più ricche su 100`,
     "wealth-top-value": euros100(shares.top10),
-    "wealth-top-note": t`ogni 100\u00a0euro di patrimonio.`
+    "wealth-top-note": t`ogni 100\u00a0euro di patrimonio.`,
+    // Apre i dettagli: la stessa risposta in una frase intera, che un motore di ricerca può citare.
+    "wealth-top-finding": t`${w.period(shares.year)}: secondo la Banca d’Italia il 10% più ricco delle famiglie italiane possiede il ${percent(w, shares.top10)} della ricchezza netta, la metà meno ricca il ${percent(w, shares.bottom50)}.`
   };
   for (const tile of SHARE_TILES) {
     texts[`wealth-pile-${tile}-name`] = tileName(t, tile);
@@ -282,22 +289,28 @@ function concentrationTexts(t: Translate, w: Words, shares: Concentration): Reco
   return texts;
 }
 
-// La mediana divide in due le famiglie. La media, se pubblicata per lo stesso periodo,
-// risponde a una domanda diversa e non sostituisce mai il valore della prima scheda.
+// Il risultato di ricerca apre con le parole di chi cerca («ricchezza delle famiglie italiane») e con la
+// quota del 10% più ricco; la mediana, la risposta della prima scheda, e la media se pubblicata per lo
+// stesso periodo stanno nella descrizione.
 export function wealthHead(t: Translate, locale: string, data: WealthSnapshot): SearchHead | null {
   const row = latestMedianRow(data);
   if (row === null) return null;
   const w = words(t, locale, data);
   const mean = row.meanWealth;
   const period = w.short(row.year);
-  const median = t`Metà delle famiglie aveva un patrimonio netto fino a ${w.figure(row.medianWealth)}.`;
-  const compare = t`Dove si colloca la tua famiglia? Stime della Banca d’Italia.`;
-  if (mean === null || !Number.isFinite(mean)) {
-    return { title: t`Patrimonio mediano delle famiglie italiane · ${period}`, description: `${median} ${compare}` };
+  const source = t`Stime della Banca d’Italia.`;
+  const median =
+    mean === null || !Number.isFinite(mean)
+      ? t`Metà delle famiglie ha un patrimonio netto fino a ${w.figure(row.medianWealth)} (la mediana).`
+      : t`Metà delle famiglie ha un patrimonio netto fino a ${w.figure(row.medianWealth)} (la mediana), la media è ${w.figure(mean)}.`;
+  const shares = latestConcentration(data);
+  // La quota e la mediana stanno nello stesso risultato solo se sono dello stesso periodo.
+  if (shares?.year !== row.year) {
+    return { title: t`Ricchezza delle famiglie italiane: metà ha fino a ${w.figure(row.medianWealth)}`, description: `${period}. ${median} ${source}` };
   }
   return {
-    title: t`Quanto possiede una famiglia italiana? Media ${w.figure(mean)}, mediana ${w.figure(row.medianWealth)}`,
-    description: t`Patrimonio netto delle famiglie italiane, ${period}: in media ${w.figure(mean)} (il totale diviso per il numero di famiglie), ma metà delle famiglie ha fino a ${w.figure(row.medianWealth)} (la mediana). Dove si colloca la tua famiglia? Stime della Banca d’Italia.`
+    title: t`Ricchezza delle famiglie italiane: ${percent(w, shares.top10)} al 10% più ricco`,
+    description: t`Il 10% più ricco delle famiglie italiane possiede il ${percent(w, shares.top10)} della ricchezza netta, la metà meno ricca il ${percent(w, shares.bottom50)} (${period}). ${median} ${source}`
   };
 }
 

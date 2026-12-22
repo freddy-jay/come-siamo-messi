@@ -20,17 +20,22 @@ import type { MainPageId } from "./page-start.ts";
 import { escapeHtml } from "./text.ts";
 import type {
   ComeVaSnapshot,
+  ComuniListSnapshot,
   ComuniSnapshot,
   DebtSnapshot,
   EuroJourneySnapshot,
   EuropeDebtSnapshot,
   EuropeWireSnapshot,
   ExecutionSnapshot,
+  IncomeMapSnapshot,
   IncomeSnapshot,
   InequalitySnapshot,
   InflationSnapshot,
   IrpefSnapshot,
+  ItaliansAbroadSnapshot,
+  WorldShapes,
   PensionsSnapshot,
+  PopulationGridSnapshot,
   SavingsDebtSnapshot,
   StateAccountSnapshot,
   TerritorialAccountsSnapshot,
@@ -48,6 +53,10 @@ export interface SourceSnapshots {
   readonly "europe.json": EuropeWireSnapshot;
   readonly "come-va.json": ComeVaSnapshot;
   readonly "pensions.json": PensionsSnapshot;
+  readonly "population-grid.json": PopulationGridSnapshot;
+  readonly "income-map.json": IncomeMapSnapshot;
+  readonly "italians-abroad.json": ItaliansAbroadSnapshot;
+  readonly "world-shapes.json": WorldShapes;
   readonly "territorial-accounts.json": TerritorialAccountsSnapshot;
   readonly "irpef.json": IrpefSnapshot;
   readonly "euro-journey.json": EuroJourneySnapshot;
@@ -56,6 +65,7 @@ export interface SourceSnapshots {
   readonly "inequality.json": InequalitySnapshot;
   readonly "savings-debt.json": SavingsDebtSnapshot;
   readonly "comuni.json": ComuniSnapshot;
+  readonly "comuni-elenco.json": ComuniListSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
@@ -283,6 +293,26 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         { key: "ageTotals", family: "finanze", code, url: snapshot.sources.ageTotals, year: null }
       ];
     }
+    case "population-grid.json": {
+      const { source, year } = data[file];
+      return [{ key: "grid", family: "eurostat", code: "ESTAT_Census_2021_V3", url: source.url, year }];
+    }
+    case "italians-abroad.json": {
+      const { source, year } = data[file];
+      return [
+        { key: "abroad", family: "istat", code: t`Popolazione italiana residente all’estero, ${year}`, url: source.url, year: null },
+        { key: "places", family: "eurostat", code: "CNTR_LB_2024", url: source.placesUrl, year: null }
+      ];
+    }
+    case "world-shapes.json":
+      return [{ key: "shapes", family: "eurostat", code: "CNTR_RG_20M_2024", url: data[file].source.url, year: null }];
+    case "income-map.json": {
+      const { source, taxYear } = data[file];
+      return [
+        { key: "income", family: "finanze", code: t`Dichiarazioni ${taxYear + 1}, anno d’imposta ${taxYear}`, url: source.url, year: null },
+        { key: "borders", family: "istat", code: t`Confini dei comuni ${taxYear + 1}`, url: source.bordersUrl, year: null }
+      ];
+    }
     case "wealth.json": {
       const source = data[file].source;
       return [{ key: "file", family: "bancaditalia", code: afterDot(source.label), url: source.fileUrl, year: null }];
@@ -294,6 +324,14 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null },
         { key: "registry", family: "istat", code: source.registry.label, url: source.registry.url, year: null },
         { key: "population", family: "eurostat", code: source.nationalResidents.code, url: eurostatPage(source.nationalResidents.code), year: null }
+      ];
+    }
+    // L'elenco nasce dalla stessa sync di comuni.json: le fonti sono quelle dichiarate lì.
+    case "comuni-elenco.json": {
+      const { source } = data["comuni.json"];
+      return [
+        ...source.files.map(item => ({ key: "payments", family: "siope" as const, code: item.label, url: item.url, year: null })),
+        { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null }
       ];
     }
     default:
@@ -418,6 +456,20 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     ]
   },
   {
+    href: "/italia-in-numeri",
+    page: "static",
+    // La pagina riassunto non chiede dati nel browser: ogni cifra la scrive scripts/build-leads.ts.
+    uses: [
+      { file: "come-va.json", buildOnly: true, keys: ["gdp"], about: t => t`PIL in volume, per la crescita dell’Italia e dell’UE-27 sugli stessi trimestri` },
+      { file: "come-va.json", buildOnly: true, keys: ["employmentRate"], about: t => t`Tasso di occupazione da 15 a 64 anni, Italia e UE-27` },
+      { file: "come-va.json", buildOnly: true, keys: ["taxes"], about: t => t`Tasse e contributi sociali in % del PIL, Italia e UE-27` },
+      { file: "debt.json", buildOnly: true, keys: ["stockGdpShare"], about: t => t`Debito delle amministrazioni pubbliche in % del PIL` },
+      { file: "europe-debt.json", buildOnly: true, keys: ["debt_PC_GDP"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` },
+      { file: "europe.json", buildOnly: true, keys: ["spending_PC_GDP"], about: t => t`Spesa pubblica in % del PIL, Italia e UE-27` },
+      { file: "pensions.json", buildOnly: true, keys: ["gdpShareItaly", "gdpShareEu27"], about: t => t`Spesa per pensioni in % del PIL, Italia e UE-27` }
+    ]
+  },
+  {
     href: "/regioni",
     page: "regions",
     uses: [
@@ -429,6 +481,28 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         keys: ["population"],
         about: t => t`Abitanti di ogni regione al 1° gennaio, per i valori per abitante calcolati dal portale`
       }
+    ]
+  },
+  {
+    href: "/mappa-italia",
+    page: "map",
+    uses: [
+      { file: "population-grid.json", keys: ["grid"], about: t => t`Residenti al censimento 2021 in quadrati di un chilometro di lato` },
+      { file: "income-map.json", keys: ["income"], about: t => t`Redditi e stipendi dichiarati in ogni comune` },
+      { file: "income-map.json", keys: ["borders"], about: t => t`Confini dei comuni, per disegnare i redditi sulla mappa` }
+    ]
+  },
+  {
+    href: "/italiani-nel-mondo",
+    page: "abroad",
+    uses: [
+      {
+        file: "italians-abroad.json",
+        keys: ["abroad"],
+        about: t => t`Cittadini italiani all’estero per paese e per regione italiana, nati in Italia e all’estero, partiti e tornati`
+      },
+      { file: "italians-abroad.json", keys: ["places"], about: t => t`Il punto di ogni paese sulla carta` },
+      { file: "world-shapes.json", keys: ["shapes"], about: t => t`Confini dei paesi, per disegnare il rilievo` }
     ]
   },
   {
@@ -564,6 +638,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         about: t => t`Elenco dei comuni e residenti al 1° gennaio, per gli euro per residente calcolati dal portale`
       },
       { file: "comuni.json", keys: ["population"], about: t => t`Residenti in Italia al 1° gennaio, per la serie per residente` },
+      { file: "comuni-elenco.json", keys: ["payments"], about: t => t`Pagamenti di ogni comune, per la ricerca e il confronto fra i comuni` },
+      { file: "comuni-elenco.json", keys: ["residents"], about: t => t`Residenti di ogni comune, per la ricerca e il confronto fra i comuni` },
       { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per confrontare gli anni al netto dell’inflazione: calcolo del portale` }
     ]
   },
@@ -782,6 +858,10 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "europe.json":
     case "come-va.json":
     case "pensions.json":
+    case "population-grid.json":
+    case "italians-abroad.json":
+    case "world-shapes.json":
+    case "income-map.json":
     case "territorial-accounts.json":
     case "euro-journey.json":
     case "wealth.json":
@@ -789,6 +869,8 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "savings-debt.json":
     case "comuni.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
+    case "comuni-elenco.json":
+      return t`Letto il ${day(locale, data[file].retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
   }

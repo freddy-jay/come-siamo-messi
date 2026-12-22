@@ -538,6 +538,13 @@ export function growthTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
   };
 }
 
+// Le cifre che servono solo al titolo di ricerca (search-heads.ts): l'anno da cui parte il confronto.
+export function growthHeadFigures(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
+  const pair = pairGrowth(snapshot);
+  const first = pair && period(snapshot, pair.range.start);
+  return first === null ? null : { "growth-pair-since": `${first.year}` };
+}
+
 // Le larghezze della pagina, per nome di data-lead-width: le due barre della prima domanda (la crescita
 // dell'Italia e quella dell'UE sulla stessa scala da zero; zero per un calo, che non si disegna), dove
 // sta il nome dell'Italia sotto la fila dei paesi, e per ogni governo lo spazio prima del tratto fra i
