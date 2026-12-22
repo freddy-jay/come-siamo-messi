@@ -179,6 +179,21 @@ function bindReplay(): void {
   });
 }
 
+// Porta il bersaglio in cima e ce lo tiene per pochi fotogrammi: anche il browser scorre verso l'ancora, con
+// lo scorrimento morbido di styles.css, e l'ultimo tratto della sua animazione arrivava un fotogramma dopo.
+const HELD_FRAMES = 4;
+
+function landOn(target: Element, frames = HELD_FRAMES): void {
+  target.scrollIntoView({ block: "start", behavior: "instant" });
+  if (frames > 0)
+    requestAnimationFrame(() => {
+      landOn(target, frames - 1);
+    });
+}
+
+// Quanto può essere lontano dalla cima un bersaglio su cui la pagina è appena arrivata, in pixel.
+const LANDING_REACH = 240;
+
 // Chi è arrivato con #prezzi legge dentro dettagli già aperti: la tabella che si scrive sopra non lo sposta.
 // Il browser che ancora da solo lo scorrimento non lascia differenza; Safari sì, e la si toglie qui.
 function keepHashTarget(write: () => void): void {
@@ -190,6 +205,10 @@ function keepHashTarget(write: () => void): void {
   }
   const before = target.getBoundingClientRect().top;
   write();
+  if (Math.abs(before) < LANDING_REACH) {
+    landOn(target);
+    return;
+  }
   const moved = target.getBoundingClientRect().top - before;
   if (moved !== 0) window.scrollBy({ top: moved, behavior: "instant" });
 }
@@ -252,7 +271,7 @@ export function restoreJourneyLocation(): void {
   const details = target.closest("details");
   if (details !== null) {
     details.open = true;
-    target.scrollIntoView({ block: "start", behavior: "instant" });
+    landOn(target);
     return;
   }
   if (asked === id) return;
