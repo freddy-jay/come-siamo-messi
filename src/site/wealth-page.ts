@@ -1,7 +1,7 @@
 // /ricchezza su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, altezze e classi le
 // scrive scripts/build-leads.ts da src/site/wealth-model.ts, e i dettagli si aprono da soli (<details>).
-// Qui resta quello che ha bisogno del browser: la linea della seconda domanda (la cifra a metà delle
-// famiglie dal 2010, come pubblicata, con l'anno che si sceglie), le tabelle dei dettagli, i disegni che
+// Qui resta quello che ha bisogno del browser: la linea della quarta domanda (il patrimonio a metà delle
+// famiglie dal 2010, tolti gli aumenti dei prezzi, con l'anno che si sceglie), le tabelle dei dettagli, i disegni che
 // entrano quando arrivano sullo schermo e la ricerca dell'intervallo fra le soglie pubblicate, che colora
 // i quadratini della fila delle 100 famiglie.
 //
@@ -20,7 +20,18 @@ import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
-import { historySeries, placementText, wealthHeights, wealthRealTexts, wealthTables, wealthTexts, type PlacementSegment } from "./wealth-model.ts";
+import {
+  historyLine,
+  latestMedianRow,
+  medianSegments,
+  placementText,
+  wealthHeights,
+  wealthRealTexts,
+  wealthTables,
+  wealthTexts,
+  wealthWidths,
+  type PlacementSegment
+} from "./wealth-model.ts";
 import { echartsReady } from "./echarts.ts";
 
 // L'anno scelto sul grafico va nell'indirizzo (?anno=), così il link dell'altra lingua e un link
@@ -28,7 +39,7 @@ import { echartsReady } from "./echarts.ts";
 const YEAR_PARAM = "anno";
 
 interface WealthState {
-  // L'anno scelto sul grafico della seconda domanda; null finché il lettore non ne sceglie uno.
+  // L'anno scelto sul grafico della quarta domanda; null finché il lettore non ne sceglie uno.
   year: number | null;
 }
 
@@ -36,11 +47,12 @@ interface WealthState {
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
 // che dice lo snapshot (SITO-03).
 function renderTexts(data: WealthSnapshot, year: number | null, inflation: InflationSnapshot | null): void {
-  const texts = wealthTexts(t, LOCALE_TAG, data, year);
+  const texts = wealthTexts(t, LOCALE_TAG, data, inflation, year);
   if (texts === null) return;
   writeLeads({
     texts: { ...texts, ...wealthRealTexts(t, LOCALE_TAG, data, inflation) },
-    heights: wealthHeights(data) ?? {}
+    heights: wealthHeights(data) ?? {},
+    widths: wealthWidths(data) ?? {}
   });
 }
 
@@ -76,23 +88,24 @@ function writeYear(year: number, last: number | undefined): void {
   window.history.replaceState(window.history.state, "", url);
 }
 
-// Il grafico della seconda domanda: la cifra a metà delle famiglie, anno per anno, da zero, come
-// pubblicata, sulla linea del sito con «Tutti gli anni», «Confronta due anni» e la tabella dei valori nei
+// Il grafico della quarta domanda: il patrimonio della famiglia di mezzo, anno per anno, da zero, tolti gli
+// aumenti dei prezzi (senza l'indice, come pubblicato), sulla linea del sito con «Tutti gli anni», «Confronta due anni» e la tabella dei valori nei
 // dettagli del suo riquadro (ctx.cardDetails). Scegliere un anno cambia anche la risposta sopra il
-// grafico. La stessa serie tolti gli aumenti dei prezzi è una colonna della tabella dei dettagli della
-// scheda, non una seconda linea.
+// grafico. La stessa serie in euro di ogni anno è una colonna della tabella dei dettagli della scheda, non
+// una seconda linea.
 function renderHistory(ctx: AppContext, data: WealthSnapshot, state: WealthState, inflation: InflationSnapshot | null): void {
   const chart = document.getElementById("wealth-history-chart");
   if (!chart) return;
   const panel = chart.parentElement;
   const details = panel?.querySelector(":scope > .card-details > .card-details-body");
   if (panel && details instanceof HTMLElement) ctx.cardDetails.set(panel, details);
-  const points = historySeries(data);
+  const points = historyLine(data, inflation);
   const years = points.flatMap(point => (point.value === null ? [] : [point.year]));
   const last = years.at(-1);
   const selected = state.year !== null && years.includes(state.year) ? state.year : (last ?? null);
   const integer = numberFormat(LOCALE_TAG, { maximumFractionDigits: 0 });
-  const figure = (value: number): string => t`${integer.format(value)}\u00a0€`;
+  // Sotto i mille euro in cifra intera: la differenza fra due anni vicini sarebbe «−0 mila €».
+  const figure = (value: number): string => (Math.abs(value) < 1000 ? t`${integer.format(value)}\u00a0€` : t`${integer.format(value / 1000)}\u00a0mila\u00a0€`);
   renderEchartsTimeLine(ctx, chart, points, selected, {
     onSelectYear: year => {
       state.year = year;
@@ -102,10 +115,10 @@ function renderHistory(ctx: AppContext, data: WealthSnapshot, state: WealthState
     },
     formatValue: figure,
     tableFormat: figure,
-    // In euro interi, come nella risposta sopra il grafico: la stessa cifra non si legge in due modi.
-    axis: plainAxis(t`€`, 1, integer),
-    ariaTitle: t`La cifra sotto cui sta metà delle famiglie, anno per anno`,
-    valueLabel: t`Metà delle famiglie aveva fino a`,
+    // In migliaia, come nella risposta sopra il grafico: la stessa cifra non si legge in due modi.
+    axis: plainAxis(t`mila €`, 1000, integer),
+    ariaTitle: t`Il patrimonio della famiglia di mezzo, anno per anno`,
+    valueLabel: t`La famiglia di mezzo aveva`,
     missingNote: () => t`mediana non pubblicata dalla Banca d’Italia per quell’anno`,
     anatomy: true,
     zeroBased: true
@@ -135,7 +148,7 @@ function splitClass(kind: PlacementSegment["kind"]): string {
 }
 
 // Sotto la fila, i tratti con le loro famiglie: quante hanno meno, quante stanno nell'intervallo
-// scritto, quante hanno di più, ognuno largo quanto le sue famiglie su 100. Senza importo la riga sparisce.
+// scritto, quante hanno di più, ognuno largo quanto le sue famiglie su 100. Senza importo la riga dice le due metà.
 function writeSegments(segments: readonly PlacementSegment[]): void {
   const node = document.getElementById("wealth-line-split");
   if (!(node instanceof HTMLElement)) return;
@@ -155,18 +168,20 @@ function bindSearch(data: WealthSnapshot): void {
   const input = document.getElementById("wealth-amount");
   const output = document.getElementById("wealth-search-result");
   if (!(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement) || !(output instanceof HTMLElement)) return;
+  const median = latestMedianRow(data);
+  const halves = median === null ? [] : medianSegments(t, LOCALE_TAG, median.medianWealth);
   const render = (): void => {
     const parsed = parseIncomeInput(input.value, LOCALE_TAG);
     input.setAttribute("aria-invalid", String(parsed.kind === "invalid"));
     switch (parsed.kind) {
       case "empty":
         lightCells(null);
-        writeSegments([]);
+        writeSegments(halves);
         output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi il patrimonio netto della tua famiglia, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
         lightCells(null);
-        writeSegments([]);
+        writeSegments(halves);
         output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(
           parsed.reason === "cents"
             ? t`Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 150000.`
@@ -193,11 +208,11 @@ function bindSearch(data: WealthSnapshot): void {
 
 // L'anno dall'indirizzo: un anno che la serie non ha si ignora e sparisce dall'indirizzo, così il link
 // che si condivide dopo non lo porta con sé.
-function askedYear(data: WealthSnapshot): number | null {
+function askedYear(data: WealthSnapshot, inflation: InflationSnapshot | null): number | null {
   const url = new URL(window.location.href);
   const asked = url.searchParams.get(YEAR_PARAM);
   if (asked === null) return null;
-  const years = historySeries(data).flatMap(point => (point.value === null ? [] : [point.year]));
+  const years = historyLine(data, inflation).flatMap(point => (point.value === null ? [] : [point.year]));
   const year = /^\d{4}$/.test(asked) ? Number(asked) : NaN;
   if (years.includes(year) && year !== years.at(-1)) return year;
   url.searchParams.delete(YEAR_PARAM);
@@ -206,7 +221,7 @@ function askedYear(data: WealthSnapshot): number | null {
 }
 
 export function createWealthController(ctx: AppContext, data: WealthSnapshot, inflation: InflationSnapshot | null = null): PlaygroundController {
-  const state: WealthState = { year: askedYear(data) };
+  const state: WealthState = { year: askedYear(data, inflation) };
   let tablesWritten = false;
   let bound = false;
   return {
@@ -243,9 +258,9 @@ export function showUnavailable(): void {
 }
 
 // I link della pagina di prima portano ancora alla domanda giusta: la scheda della mediana nel tempo
-// (?scene=quanto, #wealth-playground) alla seconda domanda, la distribuzione e la distanza
-// (#wealth-distribuzione, #wealth-distanza) alla terza, «Dove si colloca la tua famiglia?»
-// (#wealth-locator) alla quarta. Composizione, scenario delle case, costi della casa e depositi non ci
+// (?scene=quanto, #wealth-playground) alla quarta domanda, la distribuzione e la distanza
+// (#wealth-distribuzione, #wealth-distanza) alla seconda, «Dove si colloca la tua famiglia?»
+// (#wealth-locator) alla sesta, la composizione (#wealth-composizione) alla quinta. Scenario delle case, costi della casa e depositi non ci
 // sono più: i loro link portano in cima. ?anno= resta solo per la mediana; gli altri parametri delle schede
 // (?scene=, ?voce=, ?fascia=, ?rincaro=, ?abitazione=, ?misura=, ?euro=) e i loro confronti escono
 // dall'indirizzo, che si riscrive con l'ancora nuova.
@@ -262,8 +277,8 @@ const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
   "wealth-form": "soglie",
   "wealth-placement": "soglie",
   "wealth-more": "ricchezza",
-  "wealth-composizione": "ricchezza",
-  composizione: "ricchezza",
+  "wealth-composizione": "casa",
+  composizione: "casa",
   "wealth-scenario": "ricchezza",
   scenario: "ricchezza",
   "wealth-gradino": "ricchezza",

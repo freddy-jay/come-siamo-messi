@@ -122,6 +122,8 @@ Dal 29 ottobre 2026 la pagina segue la consegna editoriale (`docs/design/develop
 
 **Su «Il dato parla da sé» (14 dicembre 2026).** Una forma per domanda e una frase sola: la mediana su una fila di 100 famiglie (dieci quadratini da dieci famiglie, colorata la metà con meno patrimonio, senza la media accanto); la mediana dal 2010 su una sola linea da zero, con l'anno che si sceglie e la risposta «Da … a … €»; i 100 euro di patrimonio di tutte le famiglie in tre pile di monete sopra le case delle famiglie, una casa per famiglia, in righe da dieci (il 40% in mezzo resta 100 meno le due quote pubblicate, calcolo del portale, detto nei dettagli); la ricerca che dice quante famiglie su 100 hanno meno, quante di più e quante stanno nello stesso intervallo, e lo accende sulla fila. Media, rapporto fra media e mediana, le sette soglie, la serie tolti gli aumenti dei prezzi e «statistiche sperimentali» sono nei dettagli. Sei giri di sette letture alla cieca: gli ultimi due 7 su 7.
 
+**Letta sezione per sezione (22 dicembre 2026).** Sette lettori alla cieca hanno cambiato l'ordine e due disegni, e hanno chiesto due domande in più: sette famiglie sulle soglie pubblicate, la quota del 10% più ricco oggi, la stessa quota nel 2010, il patrimonio della famiglia di mezzo dal 2010 tolti gli aumenti dei prezzi, quanto pesa la casa per i tre gruppi (attività medie per famiglia, calcolo del portale) e la ricerca. Restano idee: il confronto con gli altri paesi europei e perché il patrimonio è cambiato, che la fonte non dice.
+
 
 ## Pagina dedicata: risparmi delle famiglie
 

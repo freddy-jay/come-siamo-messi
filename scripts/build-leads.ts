@@ -88,7 +88,7 @@ import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni
 import { TEXT_HEAD_PAGES, textHead } from "../src/site/search-heads.ts";
 import { savingsClasses, savingsHead, savingsHeights, savingsTexts, savingsWidths } from "../src/site/savings-model.ts";
 import { savingsDebtClasses, savingsDebtHeights, savingsDebtTexts, savingsDebtWidths, type SavingsDebtData } from "../src/site/savings-debt-model.ts";
-import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
+import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthHeadFigures, growthTexts, growthWidths } from "../src/site/growth-model.ts";
@@ -362,7 +362,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...regionsLeads(regionsTexts),
   // /ricchezza sul modello A2, come /regioni: frasi, cifre e righe da src/site/wealth-model.ts, all'ultimo
   // anno della mediana.
-  ...wealthLeads(wealthTexts),
+  ...wealthLeads((t, locale, data) => wealthTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
   ...wealthLeads((t, locale, data) => wealthRealTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
   // /risparmi, sullo stesso snapshot di /ricchezza: frasi, cifre e righe da src/site/savings-model.ts.
   ...wealthLeads((t, locale, data) => savingsTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
@@ -419,6 +419,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...executionLeads((_t, _locale, data) => assessedWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
+  ...wealthLeads((_t, _locale, data) => wealthWidths(data)),
   ...wealthLeads((_t, _locale, data) => savingsWidths(data)),
   ...savingsDebtLeads((_t, _locale, data) => savingsDebtWidths(data)),
   ...italyLeads(italyWidths)

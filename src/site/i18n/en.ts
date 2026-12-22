@@ -99,8 +99,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Circa {0}": "About {0}",
   "È il valore dei beni e servizi acquistati con {0} netti nell’esempio del portale per lo stipendio medio del {1}.":
     "This is what {0} in take-home pay buys in goods and services in our example for the average salary in {1}.",
-  "Tolti i debiti, metà delle famiglie possedeva fino a questa cifra {0} (stima).":
-    "After subtracting debts, half of households owned up to this amount {0} (estimate).",
   "Per famiglia, dividendo in parti uguali i depositi stimati {0}.": "Per household if all estimated deposits were shared equally {0}.",
   "È la quota di contribuenti che nel {0} hanno dichiarato un reddito annuo {1}.": "This share of taxpayers reported annual income of {1} for {0}.",
   "È l’imposta ogni 100\u00a0€ di reddito dichiarato nel {0}, calcolata sui totali nazionali.":
@@ -1270,10 +1268,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.":
     "Median and mean net wealth, the median since 2010, the share of the richest 10% and between which thresholds your household falls. Banca d’Italia data.",
 
-  "A fine {0}, metà delle famiglie italiane aveva un patrimonio netto fino a {1}, l’altra metà da lì in su.":
-    "At the end of {0}, half of Italian households had net wealth of up to {1}, the other half from there up.",
-  "Nel {0} trimestre {1}, metà delle famiglie italiane aveva un patrimonio netto fino a {2}, l’altra metà da lì in su.":
-    "In the {0} quarter of {1}, half of Italian households had net wealth of up to {2}, the other half from there up.",
+  "A fine {0} la famiglia italiana di mezzo aveva un patrimonio netto di {1}: metà delle famiglie ne aveva di meno, metà di più.":
+    "At the end of {0} the middle Italian household had net wealth of {1}: half of households had less, half had more.",
+  "Nel {0} trimestre {1} la famiglia italiana di mezzo aveva un patrimonio netto di {2}: metà delle famiglie ne aveva di meno, metà di più.":
+    "In the {0} quarter of {1} the middle Italian household had net wealth of {2}: half of households had less, half had more.",
 
   "dal {0} al {1}": "from {0} to {1}",
   "Patrimonio netto mediano e medio per famiglia, {0}, dal più recente, in euro correnti come pubblicati dalla Banca d’Italia. Il rapporto fra media e mediana è un calcolo del portale.":
@@ -1599,7 +1597,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Chi ha dichiarato meno di {0}\u00a0euro": "People who reported less than {0}\u00a0euros",
   "Chi ha dichiarato oltre {0}\u00a0euro": "People who reported over {0}\u00a0euros",
   "Chi ha dichiarato tra {0} e {1}\u00a0euro": "People who reported between {0} and {1}\u00a0euros",
-  "Metà delle famiglie aveva fino a: dal {0} al {1}": "Half of households had up to: from {0} to {1}",
+  "La famiglia di mezzo: dal {0} al {1}": "The middle household: from {0} to {1}",
   "Patrimonio netto a metà delle famiglie (mediana), {0}, dal più recente, in euro correnti come pubblicati dalla Banca d’Italia.":
     "Net wealth at the middle of households (median), {0}, most recent first, in current euros as published by Banca d’Italia.",
   "Patrimonio netto a metà delle famiglie (mediana), {0}, dal più recente: in euro correnti come pubblicati dalla Banca d’Italia e in euro del {1}, tolti gli aumenti dei prezzi, calcolo del portale con l’indice ISTAT.":
@@ -1615,9 +1613,26 @@ export const EN: Readonly<Record<string, string>> = {
   "In mezzo ce ne sono {0}, con la tua: hanno da {1} a {2}.": "In between there are {0}, yours included: they have from €{1} to {2}.",
   "{0} famiglie su 100 hanno meno.": "{0} households out of 100 have less.",
   "La tua è fra le altre {0}: hanno oltre {1}.": "Yours is among the other {0}: they have over {1}.",
-  "Metà delle famiglie aveva fino a: {0}": "Half of households had up to: {0}",
-  "La cifra sotto cui sta metà delle famiglie, anno per anno": "The amount half of households stay under, year by year",
-  "Metà delle famiglie aveva fino a": "Half of households had up to",
+  "La famiglia di mezzo: {0}": "The middle household: {0}",
+  "La famiglia di mezzo aveva": "The middle household had",
+  "Il patrimonio della famiglia di mezzo, anno per anno": "The wealth of the middle household, year by year",
+  "È il patrimonio della famiglia di mezzo, tolti i debiti, {0} (stima): metà ne ha di meno, metà di più.":
+    "The wealth of the middle household, minus debts, {0} (estimate): half have less, half have more.",
+  "{0}ª famiglia": "{0}th",
+  "{0}ª, di mezzo": "{0}th, middle",
+  "Alle 10 famiglie più ricche su 100: dal {0} al {1}": "To the 10 richest households out of 100: from {0} to {1}",
+  "La linea riporta i valori come pubblicati, in euro di ogni anno.": "The line shows the values as published, in each year’s euros.",
+  "La linea è un calcolo del portale: i valori pubblicati, portati ai prezzi dell’ultimo anno che l’indice ISTAT copre.":
+    "The line is a portal calculation: the published values, brought to the prices of the last year the ISTAT index covers.",
+  "In euro di ogni anno, senza togliere l’inflazione.": "In each year’s euros, not adjusted for inflation.",
+  "Euro del {0}: gli aumenti dei prezzi sono già tolti (calcolo di questo sito).":
+    "{0}\u00a0euros: price increases are already removed (calculated by this site).",
+  "{0}: la casa delle 50 famiglie meno ricche": "{0}: the homes of the 50 least wealthy households",
+  "ogni 100\u00a0euro posseduti. Per le 10 più ricche, {0}.": "in every 100\u00a0euros they own. For the 10 richest, {0}.",
+  "Da {0} a {1}\u00a0mila\u00a0€": "From €{0},000 to €{1},000",
+  "{0}\u00a0mila\u00a0€": "€{0},000",
+  "con meno di {0}\u00a0€": "with less than €{0}",
+  "con di più": "with more",
   "mediana non pubblicata dalla Banca d’Italia per quell’anno": "median not published by Banca d’Italia for that year",
   "Nel {0}, in un territorio su {1} le entrate pubbliche superano le spese pubbliche.":
     "In {0}, in one territory out of {1} public revenue exceeds public spending.",
