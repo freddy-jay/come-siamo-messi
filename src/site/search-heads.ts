@@ -2,12 +2,15 @@
 // propria come debtHead o savingsHead: lo si compone dalle frasi e dalle cifre che la pagina già
 // scrive dallo snapshot (data-lead), così il numero nel risultato di Google è quello della pagina
 // e non c'è un secondo calcolo da tenere allineato. La descrizione è la frase d'apertura della
-// pagina più la fonte. Il titolo apre con il tema o, in home, con il nome del sito.
+// pagina più la fonte. Il titolo apre con il tema, nelle parole di chi cerca, e subito dopo dà il fatto
+// con la sua cifra: Google taglia i titoli lunghi, quindi quello che può mancare sta in fondo. In home
+// apre con il nome del sito.
 // Foglia senza DOM: la legge scripts/build-leads.ts, che le passa i testi già calcolati.
 import type { SearchHead } from "./leads.ts";
 import type { Translate } from "./types.ts";
 
-// Il testo di un data-lead già calcolato per la stessa lingua, null se manca.
+// Il testo di un data-lead già calcolato per la stessa lingua, null se manca. Un testo vuoto è una cifra
+// che la fonte non pubblica: vale come mancante, perché il titolo resterebbe a metà.
 export type LeadLookup = (name: string) => string | null;
 
 // Le pagine, con il prefisso dei loro data-lead: <prefisso>-head-title e <prefisso>-head-description.
@@ -30,67 +33,67 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
       };
     case "sd":
       return {
-        title: t`Debito pubblico e risparmio nei paesi UE · C’è un legame?`,
+        title: t`Debito pubblico e risparmio nell’UE: c’è un legame? ${read("sd-phone-value")}`,
         lead: read("sd-lead"),
         source: t`Calcoli del portale su dati Eurostat.`
       };
     case "tax":
       return {
-        title: t`Quanto pesa l’IRPEF per fascia di reddito in Italia?`,
+        title: t`IRPEF: ${read("tax-phone-value")} ogni 100\u00a0€ di reddito. Quanto paga ogni fascia`,
         lead: read("tax-lead"),
         source: t`Dati MEF, Dipartimento delle Finanze.`
       };
     case "exec":
       return {
-        title: t`Spese dello Stato · Pagati ${read("exec-paid-value")} ogni 100\u00a0€ autorizzati`,
+        title: t`Spese dello Stato: pagati ${read("exec-paid-value")} ogni 100\u00a0€ autorizzati`,
         lead: read("exec-lead"),
         source: t`Dati del rendiconto MEF su BDAP.`
       };
     case "pens":
       return {
-        title: t`Pensioni in Italia · ${read("pens-weight-it-value")} ogni 100\u00a0€ di PIL`,
+        title: t`Quanto costano le pensioni in Italia? ${read("pens-weight-total")} nel ${read("pens-weight-year")}`,
         lead: read("pens-lead"),
         source: t`Dati Eurostat (ESSPROS).`
       };
     case "growth":
       return {
-        title: t`Crescita del PIL reale in Italia e nell’Unione europea`,
+        title: t`Crescita del PIL in Italia: ${read("growth-pair-1-value")} dal ${read("growth-pair-since")}, UE ${read("growth-pair-2-value")}`,
         lead: read("growth-lead"),
         source: t`Dati Eurostat, variazioni calcolate dal portale.`
       };
     case "tax-burden":
       return {
-        title: t`Pressione fiscale in Italia · ${read("tax-level-it-value")} ogni 100\u00a0€ di PIL`,
+        title: t`Pressione fiscale in Italia: ${read("tax-level-it-value")} ogni 100\u00a0€ di PIL, UE ${read("tax-level-eu-value")}`,
         lead: read("tax-burden-lead"),
         source: t`Dati Eurostat.`
       };
     case "eu":
       return {
-        title: t`Spesa pubblica in Italia · ${read("eu-level-it-value")} ogni 100\u00a0€ di PIL`,
+        title: t`Spesa pubblica in Italia: ${read("eu-level-it-value")} ogni 100\u00a0€ di PIL, UE ${read("eu-level-eu-value")}`,
         lead: read("eu-lead"),
         source: t`Dati Eurostat.`
       };
     case "ineq":
       return {
-        title: t`Disuguaglianza dei redditi in Italia e nell’Unione europea`,
+        title: t`Disuguaglianza in Italia: il 20% più ricco ha ${read("ineq-ratio-it-value")} per ogni euro del 20% più povero`,
         lead: read("ineq-lead"),
         source: t`Dati Eurostat, indagine EU-SILC.`
       };
     case "inc":
       return {
-        title: t`Redditi dichiarati in Italia per fascia di reddito ed età`,
+        title: t`Redditi in Italia: ${read("inc-band-1-value")} contribuenti su 100 ${read("inc-band-1-name")}`,
         lead: read("inc-lead"),
         source: t`Dati MEF, Dipartimento delle Finanze.`
       };
     case "regions":
       return {
-        title: t`Entrate e spese pubbliche per regione · Saldo per abitante`,
+        title: t`Entrate e spese pubbliche per regione: ${read("regions-phone-value")} in attivo`,
         lead: read("regions-lead"),
         source: t`Conti Pubblici Territoriali e abitanti Eurostat.`
       };
     case "journey":
       return {
-        title: t`Costo del lavoro · Su 100\u00a0€, circa ${read("journey-stage-4-value")} in beni e servizi`,
+        title: t`Costo del lavoro: su 100\u00a0€ ne arrivano ${read("journey-stage-3-value")} in busta paga`,
         lead: read("journey-lead"),
         source: t`Dati Eurostat e Commissione europea.`
       };
@@ -102,7 +105,7 @@ export function textHead(t: Translate, page: TextHeadPage, lookup: LeadLookup): 
   const missing: string[] = [];
   const read = (name: string): string => {
     const value = lookup(name);
-    if (value === null) missing.push(name);
+    if (value === null || value === "") missing.push(name);
     return value ?? "";
   };
   const head = parts(t, page, read);

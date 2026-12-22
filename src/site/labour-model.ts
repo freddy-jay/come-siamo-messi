@@ -240,7 +240,7 @@ export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapsho
   if (figures === null || last === null || first === null) return null;
   const words = comeVaWords(t, locale);
   return {
-    title: t`Quanti lavorano in Italia? ${words.percent(figures.italy)} tra i 15 e i 64 anni`,
+    title: t`Quante persone lavorano in Italia? Il ${words.percent(figures.italy)} fra 15 e 64 anni`,
     description:
       employed === null
         ? t`Tasso di occupazione nel trimestre ${quarterMonths(t, last)}. Il confronto con l’UE (${words.percent(figures.eu)}), i dati per donne e uomini e la serie dal ${first.year}. Fonte Eurostat.`

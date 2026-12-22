@@ -370,7 +370,7 @@ export function savingsHead(t: Translate, locale: string, data: WealthSnapshot):
   if (bottom === null || top === null) return null;
   const period = capitalize(periodPhrase(t, data, s.row.year));
   return {
-    title: t`Quanti soldi in banca? In Italia ${w.figure(s.deposits)} in media per famiglia`,
+    title: t`Quanti soldi ha in banca una famiglia italiana? ${w.figure(s.deposits)} in media`,
     description: t`${period} i depositi medi erano ${w.figure(bottom)} per famiglia nella metà con meno patrimonio e ${w.figure(top)} nel 10% più ricco. Stime della Banca d’Italia.`
   };
 }
