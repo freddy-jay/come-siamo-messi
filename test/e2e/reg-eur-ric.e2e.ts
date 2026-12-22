@@ -348,56 +348,62 @@ check(run, "REG-07", "a 390 px le 21 righe stanno dentro la scheda, ognuna con i
 
 // Ogni territorio, scelto dal menu in italiano e in inglese: risposta, barre, titoli, storia, tabelle,
 // file e indirizzo seguono insieme, e la scala delle due barre non cambia.
-check(run, "REG-26", "scegliere ognuno dei 21 territori aggiorna insieme risposta, barre, classifica, storia, tabelle, file e indirizzo", async ({ open }) => {
-  for (const lang of ["it", "en"] as const) {
-    const page = await open(REG_PATH, { width: 1280, height: HEIGHTS[1280], lang });
-    await openAllDetails(page);
-    const select = page.locator("#regions-territory");
-    assert.equal(await select.isDisabled(), false, `${lang}: il menu si accende con i dati`);
-    const high = plain(await page.locator('#componenti [data-lead="regions-territory-scale-high"]').innerText());
-    const limit = parseItalian(high.replace(/,/g, "."));
-    for (const region of territorial.regions) {
-      const row = must(regionRow(region.code, REG_YEAR), region.code);
-      await select.selectOption(region.code);
-      await settle(page);
-      const where = `${lang} ${region.code}`;
-      assert.ok(plain(await page.locator('[data-lead="regions-territory-label"]').innerText()).includes(region.name), `${where}: la risposta`);
-      const answer = plain(await page.locator('[data-lead="regions-territory-value"]').innerText());
-      assert.doesNotMatch(answer, /[+−-]/, `${where}: la risposta non ha segno`);
-      assert.equal(parseItalian(answer.replace(/,/g, ".")), Math.abs(row.residual), `${where}: di quanto`);
-      const bars = await scaleBarRows(page.locator("#componenti"));
-      assert.deepEqual(
-        bars.map(bar => parseItalian(bar.value.replace(/,/g, "."))),
-        [row.revenue, row.spending],
-        `${where}: entrate e spese per abitante`
-      );
-      assert.equal(plain(await page.locator('#componenti [data-lead="regions-territory-scale-high"]').innerText()), high, `${where}: la scala è la stessa`);
-      // Le due barre sulla scala comune: la parte comune fino al valore minore, la differenza come
-      // ultimo pezzo della barra delle entrate, e sotto di essa la differenza a parole.
-      assertPairBars(bars, row.revenue, row.spending, limit, where);
-      assert.equal(parseItalian(must(bars[0], "entrate").note.replace(/,/g, ".")), Math.abs(row.residual), `${where}: la differenza sotto la barra`);
-      // Nella classifica della domanda 1 è in primario il territorio scelto, e solo quello.
-      assert.deepEqual(
-        await page.locator("#residuo .rank-bar.is-answer .rank-bar-name").allInnerTexts(),
-        [regShort(region.name)],
-        `${where}: la classifica segue la scelta`
-      );
-      assert.ok(plain(await page.locator('[data-lead="regions-history-label"]').innerText()).includes(region.name), `${where}: la storia`);
-      assert.equal(await page.locator('[data-regions-table="history"] tbody tr').count(), regionHistory(region.code).length, `${where}: la tabella`);
-      assert.ok(
-        plain(
-          await page.locator('[data-regions-table="territory"] caption, [data-regions-table="territory"] .scroll-table-caption').first().innerText()
-        ).includes(region.name)
-      );
-      const file = page.locator('#storia a[data-regions-csv="territory"]');
-      assert.equal(await file.getAttribute("download"), `regioni-${region.code}.csv`, `${where}: il file`);
-      const csv = decodeURIComponent(must(await file.getAttribute("href"), "indirizzo del file").replace(/^data:text\/csv;charset=utf-8,/, "")).trim();
-      assert.ok(must(csv.split("\n").at(-1), "ultima riga").endsWith(`,${String(row.residual)}`), `${where}: il file ha il residuo`);
-      const url = new URL(page.url());
-      assert.equal(url.searchParams.get("regione"), region.code === REG_DEFAULT ? null : region.code, `${where}: l'indirizzo`);
+// Una prova per lingua: le due insieme sfioravano il limite di tempo.
+for (const lang of ["it", "en"] as const) {
+  check(
+    run,
+    "REG-26",
+    `(${lang}) scegliere ognuno dei 21 territori aggiorna insieme risposta, barre, classifica, storia, tabelle, file e indirizzo`,
+    async ({ open }) => {
+      const page = await open(REG_PATH, { width: 1280, height: HEIGHTS[1280], lang });
+      await openAllDetails(page);
+      const select = page.locator("#regions-territory");
+      assert.equal(await select.isDisabled(), false, `${lang}: il menu si accende con i dati`);
+      const high = plain(await page.locator('#componenti [data-lead="regions-territory-scale-high"]').innerText());
+      const limit = parseItalian(high.replace(/,/g, "."));
+      for (const region of territorial.regions) {
+        const row = must(regionRow(region.code, REG_YEAR), region.code);
+        await select.selectOption(region.code);
+        await settle(page);
+        const where = `${lang} ${region.code}`;
+        assert.ok(plain(await page.locator('[data-lead="regions-territory-label"]').innerText()).includes(region.name), `${where}: la risposta`);
+        const answer = plain(await page.locator('[data-lead="regions-territory-value"]').innerText());
+        assert.doesNotMatch(answer, /[+−-]/, `${where}: la risposta non ha segno`);
+        assert.equal(parseItalian(answer.replace(/,/g, ".")), Math.abs(row.residual), `${where}: di quanto`);
+        const bars = await scaleBarRows(page.locator("#componenti"));
+        assert.deepEqual(
+          bars.map(bar => parseItalian(bar.value.replace(/,/g, "."))),
+          [row.revenue, row.spending],
+          `${where}: entrate e spese per abitante`
+        );
+        assert.equal(plain(await page.locator('#componenti [data-lead="regions-territory-scale-high"]').innerText()), high, `${where}: la scala è la stessa`);
+        // Le due barre sulla scala comune: la parte comune fino al valore minore, la differenza come
+        // ultimo pezzo della barra delle entrate, e sotto di essa la differenza a parole.
+        assertPairBars(bars, row.revenue, row.spending, limit, where);
+        assert.equal(parseItalian(must(bars[0], "entrate").note.replace(/,/g, ".")), Math.abs(row.residual), `${where}: la differenza sotto la barra`);
+        // Nella classifica della domanda 1 è in primario il territorio scelto, e solo quello.
+        assert.deepEqual(
+          await page.locator("#residuo .rank-bar.is-answer .rank-bar-name").allInnerTexts(),
+          [regShort(region.name)],
+          `${where}: la classifica segue la scelta`
+        );
+        assert.ok(plain(await page.locator('[data-lead="regions-history-label"]').innerText()).includes(region.name), `${where}: la storia`);
+        assert.equal(await page.locator('[data-regions-table="history"] tbody tr').count(), regionHistory(region.code).length, `${where}: la tabella`);
+        assert.ok(
+          plain(
+            await page.locator('[data-regions-table="territory"] caption, [data-regions-table="territory"] .scroll-table-caption').first().innerText()
+          ).includes(region.name)
+        );
+        const file = page.locator('#storia a[data-regions-csv="territory"]');
+        assert.equal(await file.getAttribute("download"), `regioni-${region.code}.csv`, `${where}: il file`);
+        const csv = decodeURIComponent(must(await file.getAttribute("href"), "indirizzo del file").replace(/^data:text\/csv;charset=utf-8,/, "")).trim();
+        assert.ok(must(csv.split("\n").at(-1), "ultima riga").endsWith(`,${String(row.residual)}`), `${where}: il file ha il residuo`);
+        const url = new URL(page.url());
+        assert.equal(url.searchParams.get("regione"), region.code === REG_DEFAULT ? null : region.code, `${where}: l'indirizzo`);
+      }
     }
-  }
-});
+  );
+}
 
 check(
   run,
@@ -1001,27 +1007,23 @@ check(run, "EUR-34", "domanda 4: gli interessi sul debito di Italia e UE come du
   }
 });
 
-check(
-  run,
-  "EUR-31",
-  "i link della pagina di prima (#europa-spesa, ?voce=, #europe-comparison) portano alle domande nuove, senza parametri",
-  async ({ open }) => {
-    for (const [address, hash] of [
-      [`${EUR_PATH}#europa-spesa`, "#funzioni"],
-      [`${EUR_PATH}?voce=GF07&misura=perCapita`, "#funzioni"],
-      [`${EUR_PATH}?voce=debt&anno=2020`, "#spesa-ue"],
-      [`${EUR_PATH}#europe-comparison`, "#spesa-ue"],
-      [`${EUR_PATH}#europe-comparison-classifica`, "#paesi"],
-      [`${EUR_PATH}#europe-comparison-storia`, "#storia"]
-    ] as const) {
-      const page = await open(address, { width: 1280, height: HEIGHTS[1280] });
-      await settle(page);
-      const url = new URL(page.url());
-      assert.equal(url.search, "", `${address}: i parametri di prima si tolgono`);
-      assert.equal(url.hash, hash, address);
-    }
-  }
-);
+// Una prova per indirizzo: tutte in una sola sfioravano il limite di tempo.
+for (const [address, hash] of [
+  [`${EUR_PATH}#europa-spesa`, "#funzioni"],
+  [`${EUR_PATH}?voce=GF07&misura=perCapita`, "#funzioni"],
+  [`${EUR_PATH}?voce=debt&anno=2020`, "#spesa-ue"],
+  [`${EUR_PATH}#europe-comparison`, "#spesa-ue"],
+  [`${EUR_PATH}#europe-comparison-classifica`, "#paesi"],
+  [`${EUR_PATH}#europe-comparison-storia`, "#storia"]
+] as const) {
+  check(run, "EUR-31", `il link della pagina di prima ${address} porta alla domanda nuova, senza parametri`, async ({ open }) => {
+    const page = await open(address, { width: 1280, height: HEIGHTS[1280] });
+    await settle(page);
+    const url = new URL(page.url());
+    assert.equal(url.search, "", `${address}: i parametri di prima si tolgono`);
+    assert.equal(url.hash, hash, address);
+  });
+}
 
 check(run, "EUR-16", "le cifre hanno il formato del sito, col meno vero", async ({ open }) => {
   const page = await open(EUR_PATH);

@@ -2828,7 +2828,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bars.has-reference { --rank-label-height: 20px; }
 .rank-bars.has-reference .rank-bars-list { padding-top: var(--rank-label-height); }
 .rank-bar, .rank-bars-sides { display: grid; grid-template-columns: var(--rank-name) minmax(0, 1fr) var(--rank-value); align-items: center; gap: var(--rank-gap); font-size: 13px; line-height: 16px; }
-.rank-bar { min-height: 22px; }
+.rank-bar { min-height: 22px; padding-block: 3px; }
 .rank-bar-name { min-width: 0; overflow-wrap: anywhere; }
 .rank-bar-value { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-bar-track { display: flex; height: 12px; }
@@ -2852,6 +2852,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .rank-bars { --rank-name: 9rem; }
   .rank-bars.has-long-names { --rank-name: 13rem; }
   .rank-bar, .rank-bars-sides { font-size: 14px; line-height: 18px; }
+  .rank-bar { padding-block: 2px; }
   .rank-bars-sides { font-size: 12px; }
   .rank-bar { min-height: 24px; }
 }

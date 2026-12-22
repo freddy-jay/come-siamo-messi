@@ -567,15 +567,15 @@ check(
   }
 );
 
-check(run, "PEN-41", "/pensioni: i link della pagina di prima portano alla domanda nuova, e l'indirizzo resta senza parametri", async ({ open }) => {
-  const cases: readonly (readonly [string, string])[] = [
-    ["/pensioni?scene=spend&anno=2010", "peso"],
-    ["/pensioni?scene=workers&anno=2015", "persone"],
-    ["/pensioni#pensions-workers", "persone"],
-    ["/pensioni?scene=funding&anno=2015&voce=generalGovernment", "finanziamento"],
-    ["/pensioni?euro=oggi&scene=spend&anno=2010&da.pensioni.spend=2008&a.pensioni.spend=2023", "peso"]
-  ];
-  for (const [path, id] of cases) {
+// Una prova per indirizzo: tutte in una sola sfioravano il limite di tempo.
+for (const [path, id] of [
+  ["/pensioni?scene=spend&anno=2010", "peso"],
+  ["/pensioni?scene=workers&anno=2015", "persone"],
+  ["/pensioni#pensions-workers", "persone"],
+  ["/pensioni?scene=funding&anno=2015&voce=generalGovernment", "finanziamento"],
+  ["/pensioni?euro=oggi&scene=spend&anno=2010&da.pensioni.spend=2008&a.pensioni.spend=2023", "peso"]
+] as const) {
+  check(run, "PEN-41", `il link della pagina di prima ${path} porta alla domanda nuova, e l'indirizzo resta senza parametri`, async ({ open }) => {
     const page = await open(path);
     await settle(page);
     const url = new URL(page.url());
@@ -588,7 +588,10 @@ check(run, "PEN-41", "/pensioni: i link della pagina di prima portano alla doman
       assert.equal(await page.locator("#pensioni-altre").evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "«Altre domande» si apre");
     const top = await penCardTop(page, id);
     assert.ok(top >= -1 && top < 450, `${path}: #${id} in vista (${String(top)})`);
-  }
+  });
+}
+
+check(run, "PEN-41", "/pensioni: il link alle previsioni di popolazione, che non ci sono più, resta in cima, senza parametri", async ({ open }) => {
   const page = await open("/pensioni?scene=retirement&eta=65&anno=2030");
   await settle(page);
   assert.equal(new URL(page.url()).search, "", "le previsioni di popolazione non ci sono più: la pagina resta in cima, senza parametri");

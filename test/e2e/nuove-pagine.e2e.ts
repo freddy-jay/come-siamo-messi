@@ -521,15 +521,15 @@ for (const lang of LANG_LIST) {
   );
 }
 
-check(run, "DIS-26", "/disuguaglianza: i link della pagina di prima portano alla domanda nuova, e l'indirizzo resta senza parametri", async ({ open }) => {
-  const cases: readonly (readonly [string, string])[] = [
-    ["/disuguaglianza?scene=gini&anno=2020", "distanza"],
-    ["/disuguaglianza?scene=europe", "paesi"],
-    ["/disuguaglianza?scene=poverty&anno=2015", "poverta"],
-    ["/disuguaglianza#inequality-poverty", "poverta"],
-    ["/disuguaglianza#inequality-gini", "distanza"]
-  ];
-  for (const [path, id] of cases) {
+// Una prova per indirizzo: tutte in una sola sfioravano il limite di tempo.
+for (const [path, id] of [
+  ["/disuguaglianza?scene=gini&anno=2020", "distanza"],
+  ["/disuguaglianza?scene=europe", "paesi"],
+  ["/disuguaglianza?scene=poverty&anno=2015", "poverta"],
+  ["/disuguaglianza#inequality-poverty", "poverta"],
+  ["/disuguaglianza#inequality-gini", "distanza"]
+] as const) {
+  check(run, "DIS-26", `il link della pagina di prima ${path} porta alla domanda nuova, e l'indirizzo resta senza parametri`, async ({ open }) => {
     const page = await open(path);
     await settle(page);
     const url = new URL(page.url());
@@ -537,8 +537,8 @@ check(run, "DIS-26", "/disuguaglianza: i link della pagina di prima portano alla
     assert.equal(url.hash, `#${id}`, path);
     const top = await cardTop(page, id);
     assert.ok(top >= -1 && top < 450, `${path}: #${id} in vista (${String(top)})`);
-  }
-});
+  });
+}
 
 for (const lang of LANG_LIST) {
   check(run, "DIS-16", `/disuguaglianza (${lang}): il rimando in fondo porta a /ricchezza, nella lingua della pagina, e risponde`, async ({ open }) => {

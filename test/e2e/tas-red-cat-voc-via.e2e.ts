@@ -2634,16 +2634,17 @@ check(
   }
 );
 
-check(run, "VIA-29", "i link della pagina di prima portano alla domanda giusta, e ?anno= esce dall'indirizzo", async ({ open }) => {
-  for (const [path, id] of [
-    [`${JOURNEY}#journey-coins`, "viaggio"],
-    [`${JOURNEY}?anno=2015#journey-fuel`, "prezzi"],
-    [`${JOURNEY}#journey-carts`, "prezzi"],
-    [`${JOURNEY}#carrelli`, "prezzi"],
-    [`${JOURNEY}#prezzi`, "prezzi"],
-    [`${JOURNEY}#prezzi-dettagli`, "prezzi"],
-    [`${JOURNEY}#stipendio-medio`, "stipendi"]
-  ] as const) {
+// Una prova per indirizzo: tutte in una sola sfioravano il limite di tempo.
+for (const [path, id] of [
+  [`${JOURNEY}#journey-coins`, "viaggio"],
+  [`${JOURNEY}?anno=2015#journey-fuel`, "prezzi"],
+  [`${JOURNEY}#journey-carts`, "prezzi"],
+  [`${JOURNEY}#carrelli`, "prezzi"],
+  [`${JOURNEY}#prezzi`, "prezzi"],
+  [`${JOURNEY}#prezzi-dettagli`, "prezzi"],
+  [`${JOURNEY}#stipendio-medio`, "stipendi"]
+] as const) {
+  check(run, "VIA-29", `il link della pagina di prima ${path} porta alla domanda giusta, e ?anno= esce dall'indirizzo`, async ({ open }) => {
     const page = await open(path, { width: 1280, height: 900 });
     await settleScroll(page);
     const url = new URL(page.url());
@@ -2652,8 +2653,8 @@ check(run, "VIA-29", "i link della pagina di prima portano alla domanda giusta, 
     if (id === "prezzi") assert.ok(await page.locator("#prezzi").isVisible(), `${path}: i dettagli si aprono da soli`);
     const top = await page.locator(`#${id}`).evaluate(element => element.getBoundingClientRect().top);
     assert.ok(top > -10 && top < 400, `${path}: la domanda è in vista (${Math.round(top)} px)`);
-  }
-});
+  });
+}
 
 for (const theme of THEMES_BOTH) {
   check(run, "VIA-15", `a 390 px (${theme}) con tutti gli «apri» aperti: nessuno scorrimento orizzontale, nessuna didascalia tagliata`, async ({ open }) => {
