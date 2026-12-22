@@ -236,7 +236,10 @@ tipologie di imposta con il riscosso più alto. Sono calcoli del portale sui val
 rendiconto BDAP, dichiarati nei dettagli di ogni scheda; le barre li disegnano su una scala da 0 a 100 euro,
 con la parte che manca tratteggiata. Il non pagato entro l’anno, per categoria economica, è l’autorizzazione definitiva meno
 il pagato in conto competenza: non è un risparmio, perché una spesa può essere pagata l’anno dopo,
-rinviata o non fatta, e la pagina lo dice accanto alla risposta.
+rinviata o non fatta, e la pagina lo dice accanto alla risposta. La terza domanda mostra i pagamenti
+dell’anno per le spese degli anni precedenti (i residui, colonna «Pagato RS», senza la categoria 61) accanto
+al pagato in conto competenza, in miliardi e senza una quota: i residui possono venire da più anni e non si
+dividono per il non pagato dell’anno prima.
 
 La composizione del debito per strumenti, detentori e durata originaria (`gov_10dd_ggd`) si
 riconcilia con il totale ufficiale della stessa pubblicazione (`GD`, `S1_S2`, `S13`, `TOTAL`,
