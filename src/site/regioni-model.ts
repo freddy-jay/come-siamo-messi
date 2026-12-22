@@ -222,7 +222,7 @@ function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHe
   const count = balance(rows);
   return {
     "regions-phone-value": t`${count.above} su ${rows.length}`,
-    "regions-phone-context": t`Nel ${year} in questi territori le entrate pubbliche superano le spese pubbliche.`,
+    "regions-phone-context": t`Nel ${year} in questi territori le entrate pubbliche superano le spese, senza contare gli interessi sul debito.`,
     "regions-lead":
       count.above === 1
         ? t`Nel ${year}, in un territorio su ${rows.length} le entrate pubbliche superano le spese pubbliche.`

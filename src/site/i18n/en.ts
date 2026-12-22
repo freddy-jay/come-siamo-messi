@@ -76,7 +76,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Da finanziare nel bilancio dello Stato per il {0}.": "Left to finance in Italy’s {0} State budget.",
   "Pagati entro fine {0} per ogni 100 euro che lo Stato era autorizzato a spendere quell’anno.":
     "Paid by the end of {0} for every €100 the State was authorised to spend that year.",
-  "Nel {0} in questi territori le entrate pubbliche superano le spese pubbliche.": "In {0} public revenue exceeded public spending in these territories.",
+  "Nel {0} in questi territori le entrate pubbliche superano le spese, senza contare gli interessi sul debito.":
+    "In {0} public revenue exceeded spending in these territories, not counting interest on the debt.",
   "La quota di persone tra 15 e 64 anni al lavoro in Italia nel trimestre {0}.": "Share of people aged 15 to 64 who worked in Italy from {0}.",
   "Così è cambiato quanto produce l’Italia dal {0} al {1}, tolti gli aumenti dei prezzi.":
     "This is how much Italy’s total output changed from {0} to {1}, adjusted for inflation.",

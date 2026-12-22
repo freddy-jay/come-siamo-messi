@@ -428,6 +428,12 @@ check(
         assert.equal(number(must(bars[0], "primo").note), Math.abs(answer - reference), `${lang}, coppia ${String(index + 1)}: la distanza`);
         assertPairBars(bars, answer, reference, limit, `${lang}, coppia ${String(index + 1)}`);
       }
+      // Senza interessi la spesa più alta può cambiare di territorio: lo dice il titolo, non solo i dettagli.
+      assert.equal(plain(await card.locator("h3").last().innerText()), lang === "it" ? "Spese senza interessi" : "Spending excluding interest");
+      // Il collegamento alla tabella dei 21 territori la apre.
+      await card.locator(".card-details > summary").click();
+      await card.locator('a[href="#residuo-dettagli"]').click();
+      assert.equal(await page.locator('[data-regions-table="ranking"] table').isVisible(), true, `${lang}: la tabella aperta`);
     }
   }
 );
