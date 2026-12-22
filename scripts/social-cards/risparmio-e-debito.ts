@@ -3,6 +3,7 @@
 import { must } from "../../src/site/errors.ts";
 import { isSavingsDebtSnapshot } from "../../src/site/types.ts";
 import { SnapshotShapeError } from "../errors.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const DESK = "#2b1246";
@@ -73,7 +74,7 @@ ${rules}
 <path d="M610 522H820M850 522H1045" stroke="${PEN}" stroke-width="4"/>
 ${blot(620, 492)}
 ${blot(848, 492)}
-<text x="600" y="570" class="sign">comesiamomessi.it</text>
+<text x="600" y="570" class="sign">${SITE_DOMAIN}</text>
 </g>
 <g transform="translate(112 500) rotate(-32)">${thumb("#f2b491", "#b9704f", "#19a7a0")}</g>
 <g transform="translate(1112 252) rotate(-24) scale(-1 1)">${thumb("#8d5537", "#5c321d", "#ff5a36")}</g>

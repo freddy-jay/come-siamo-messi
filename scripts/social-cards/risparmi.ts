@@ -4,6 +4,7 @@ import { must } from "../../src/site/errors.ts";
 import { wealthPeriodLabel } from "../../src/site/leads.ts";
 import { savingsTexts } from "../../src/site/savings-model.ts";
 import { isInflationSnapshot, isWealthSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 interface Figures {
@@ -80,7 +81,7 @@ ${pig(592, BIG * Math.sqrt(ratio))}
 <h1>${pick(context, "Conti e depositi: media per famiglia", "Accounts and deposits: average per family")}</h1>
 <div class="all"><span>${pick(context, "Tutte le famiglie", "All families")}</span><b>${mean}</b></div>
 <div class="low"><span>${pick(context, "La metà<br>meno ricca", "The less<br>wealthy half")}</span><b>${lowerHalf}</b></div>
-<p class="foot"><b>comesiamomessi.it</b><span>${period}</span></p>`;
+<p class="foot"><b>${SITE_DOMAIN}</b><span>${period}</span></p>`;
 }
 
 const CSS = `

@@ -5,6 +5,7 @@ import { must } from "../../src/site/errors.ts";
 import { euroFigure, latestYear, rankPerHead, shortName, type PerHeadRow } from "../../src/site/regioni-model.ts";
 import { escapeHtml } from "../../src/site/text.ts";
 import { isTerritorialAccountsSnapshot } from "../../src/site/types.ts";
+import { SITE_DOMAIN } from "../site.ts";
 import { figure, pick, readSnapshot, type CardContext, type SocialCard } from "./card.ts";
 
 const PAPER = "#f4ecdf";
@@ -113,7 +114,7 @@ function body(context: CardContext): string {
     `euros per resident, ${String(year)}<br>debt interest excluded<br>${String(above + below - 2)} regions plus Trento and Bolzano`
   )}</p>
 <div class="end last">${end(last)}</div>
-<p class="sign">comesiamomessi.it</p>`;
+<p class="sign">${SITE_DOMAIN}</p>`;
 }
 
 export const card: Readonly<SocialCard> = {
