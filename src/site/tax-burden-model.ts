@@ -351,8 +351,7 @@ export function historyColumns(t: Translate, locale: string, snapshot: ComeVaSna
         columns: [
           { value: a, tone: "answer", figure: words.one.format(a) },
           { value: b, tone: "rest", figure: words.one.format(b) }
-        ],
-        reference: null
+        ]
       } satisfies ColumnGroup
     ];
   });

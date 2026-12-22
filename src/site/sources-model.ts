@@ -27,6 +27,7 @@ import type {
   EuropeWireSnapshot,
   ExecutionSnapshot,
   IncomeMapSnapshot,
+  InactivitySnapshot,
   IncomeSnapshot,
   InequalitySnapshot,
   InflationSnapshot,
@@ -71,6 +72,7 @@ export interface SourceSnapshots {
   readonly "public-spending.json": PublicSpendingSnapshot;
   readonly "tax-items.json": TaxItemsSnapshot;
   readonly "growth-rates.json": GrowthRatesSnapshot;
+  readonly "inactivity.json": InactivitySnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
@@ -265,6 +267,12 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         ...source.governments.map(url => ({ key: "governments", family: "governments" as const, code: t`Governi cessati e in carica`, url, year: null }))
       ];
     }
+    case "inactivity.json":
+      return data[file].source.datasets.map(item =>
+        item.id === "reasons"
+          ? { key: item.id, family: "istat", code: t`Inattivi per motivo`, url: data[file].source.url, year: null }
+          : { key: item.id, family: "eurostat", code: item.code, url: eurostatPage(item.code), year: null }
+      );
     case "euro-journey.json": {
       const { source, rates } = data[file];
       const rate = (key: "vatStandard" | "vatReduced" | "vatSuperReduced"): SourceEntry[] =>
@@ -549,7 +557,14 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "come-va.json",
         keys: ["activityRate"],
         about: t => t`Tasso di attività da 15 a 64 anni (chi lavora, oppure cerca lavoro ed è disponibile), per distinguere disoccupati e inattivi`
-      }
+      },
+      {
+        file: "inactivity.json",
+        buildOnly: true,
+        keys: ["reasons"],
+        about: t => t`Persone inattive da 15 a 64 anni in Italia per motivo dichiarato, donne e uomini`
+      },
+      { file: "inactivity.json", buildOnly: true, keys: ["unemploymentRate"], about: t => t`Tasso di disoccupazione da 15 a 74 anni in Italia, per trimestre` }
     ]
   },
   {
@@ -915,6 +930,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "public-spending.json":
     case "tax-items.json":
     case "growth-rates.json":
+    case "inactivity.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");

@@ -249,6 +249,7 @@
 !/public/data/public-spending.json
 !/public/data/wages.json
 !/public/data/tax-items.json
+!/public/data/inactivity.json
 !/public/en/risparmio-e-debito.html
 !/public/risparmio-e-debito.html
 !/public/savings-debt-model.js

@@ -52,6 +52,7 @@
   "data/execution.json",
   "data/growth-rates.json",
   "data/households.json",
+  "data/inactivity.json",
   "data/income-map.json",
   "data/income.json",
   "data/inequality.json",

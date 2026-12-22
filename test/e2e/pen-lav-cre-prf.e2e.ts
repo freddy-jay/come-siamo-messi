@@ -743,9 +743,9 @@ check(run, "LAV-16", "a 390×844 il primo schermo ha h1 e frase, e prima della f
   assert.deepEqual(screen.controlsBeforeAnswer, [], "nessun comando prima della frase");
 });
 
-check(run, "LAV-17", "in ordine le quattro domande, numerate, senza scheda scura, poi «Continua» e le altre domande del gruppo", async ({ open }) => {
+check(run, "LAV-17", "in ordine le cinque domande, numerate, senza scheda scura, poi «Continua» e le altre domande del gruppo", async ({ open }) => {
   const page = await open(LAV_PATH, { width: 1280, height: 800 });
-  const order = ["#lavoro-intro-answer", "#tasso-occupazione", "#storia", "#donne-uomini", "#chi-non-lavora", ".related-questions"];
+  const order = ["#lavoro-intro-answer", "#tasso-occupazione", "#storia", "#donne-uomini", "#chi-non-lavora", "#perche-inattive", ".related-questions"];
   const positions = await page.evaluate(selectors => {
     const nodes = selectors.map(selector => document.querySelector(selector));
     return nodes.map((node, index) => {
@@ -757,15 +757,19 @@ check(run, "LAV-17", "in ordine le quattro domande, numerate, senza scheda scura
     });
   }, order);
   assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"], `in ordine: ${order.join(", ")}`);
-  assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+  assert.deepEqual(
+    await page.locator("main .thread-question").allInnerTexts(),
+    [1, 2, 3, 4, 5].map(n => `Domanda ${String(n)} di 5`)
+  );
   assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), [
     "È sempre stato così?",
     "E fra donne e uomini?",
-    "E chi non lavora?"
+    "E chi non lavora?",
+    "Perché le persone inattive non lavorano?"
   ]);
   assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
   // Una forma per domanda: una barra con la linea dell'UE, una linea, due barre con la loro linea UE,
-  // una griglia di 100 persone. Nessuna riga a barre, nessun callout e nessuna didascalia sotto un disegno.
+  // una griglia di 100 persone, una classifica. Nessuna riga a barre, nessun callout e nessuna didascalia sotto un disegno.
   assert.equal(await page.locator("main .bar-row").count(), 0, "nessuna barra");
   assert.equal(await page.locator("main .card-callout, main .analysis-card > .card-caption, main .step-visual .card-caption").count(), 0);
   assert.equal(await page.locator("main .stage-echart").count(), 1, "un solo grafico a linee");
@@ -794,7 +798,7 @@ check(
       const gap = round1(italy - eu);
       assert.equal(
         norm(shape.gap),
-        gap === 0 ? "come l’UE" : `${FORMATS.it.one.format(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`,
+        gap === 0 ? "come l’UE" : `${FORMATS.it.one.format(Math.abs(gap))} su 100 in ${gap < 0 ? "meno" : "più"} dell’UE`,
         "la distanza a parole, senza «punti»"
       );
       assertRefBar(shape, italy, eu, `/lavoro domanda 1 a ${String(width)} px`);
@@ -864,7 +868,12 @@ check(
       const b = italy[index];
       return index < first || index > LAV_LAST || a == null || b == null || a > b;
     });
-    assert.equal((await readText(card.locator(".playground-answer small"))) === "L’UE è sopra l’Italia in ogni trimestre.", always);
+    const gapAt = (index: number): string =>
+      FORMATS.it.one.format(round1(lavAt("employment", "EU27_2020", "T", index) - lavAt("employment", "IT", "T", index)));
+    assert.equal(
+      await readText(card.locator(".playground-answer small")),
+      always ? `La distanza dall’UE è passata da ${gapAt(first)} a ${gapAt(LAV_LAST)} su 100.` : ""
+    );
     // Il grafico: una linea intera per l'Italia e una per l'UE, con tutti i valori, su un asse che parte
     // da zero. La rottura di serie non è un tratto mancante né un segno sulla tela.
     const lines = await chartSeries(page, "labour-total-chart");
@@ -932,7 +941,7 @@ check(
       assert.equal(norm(shape.name), group.name);
       assert.equal(norm(shape.value), lavPercent(group.italy));
       assert.equal(norm(shape.reference), `UE ${lavPercent(group.eu)}`);
-      assert.equal(norm(shape.gap), gap === 0 ? "come l’UE" : `${one(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`, group.name);
+      assert.equal(norm(shape.gap), gap === 0 ? "come l’UE" : `${one(Math.abs(gap))} su 100 in ${gap < 0 ? "meno" : "più"} dell’UE`, group.name);
       assertRefBar(shape, group.italy, group.eu, `/lavoro domanda 3, ${group.name}`);
     }
     assert.equal(await card.locator(".bar-row, .dot-strip").count(), 0, "barre con la loro linea, non punti");
@@ -963,7 +972,7 @@ check(
         "disoccupate: cercano lavoro e possono iniziare subito",
         "inattive: non cercano lavoro, o non possono iniziare subito"
       ]);
-      assert.equal(norm(await card.locator(".unit-key").innerText()), "Una figura: una persona su 100, fra 15 e 64 anni.");
+      assert.equal(norm(await card.locator(".unit-key").innerText()), "Ogni figura è una di queste 100 persone.");
       assert.equal(await card.locator(".treemap, .crowd-groups").count(), 0, "nessun riquadro a fasce, nessun gruppo separato");
       const groups = await crowdGridShape(card.locator(".crowd-grid"));
       assertCrowdGrid(groups, [employed, looking, inactive], `/lavoro domanda 4 a ${String(width)} px`);
@@ -986,10 +995,10 @@ check(
         [employed, looking, inactive].map(one),
         "le cifre esatte nella chiave"
       );
-      // Il tasso di disoccupazione ufficiale: un'altra divisione, detta con il suo denominatore.
-      assert.equal(
-        norm(await card.locator('[data-lead="labour-groups-rate-note"]').innerText()),
-        `Il tasso di disoccupazione ufficiale è un altro numero: divide le ${one(looking)} persone che cercano lavoro per chi lavora o lo cerca (${one(round1(employed + looking))}), non per tutte le 100.`
+      // Il tasso di disoccupazione è un altro numero, pubblicato da Eurostat: sta nei dettagli, con la sua base.
+      assert.match(
+        norm((await card.locator('.card-details [data-lead="labour-groups-rate-note"]').textContent()) ?? ""),
+        /^Il tasso di disoccupazione è (invece (il |l’|lo )\d+,\d%: conta solo chi lavora o cerca lavoro, fra 15 e 74 anni|un altro numero: conta solo chi lavora o cerca lavoro)\.$/
       );
       assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
       const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
@@ -1002,6 +1011,35 @@ check(
     }
   }
 );
+
+check(run, "LAV-24", "domanda 5: i sei motivi delle persone inattive, dal più frequente, «Altri motivi» in fondo, le quote fanno 100", async ({ open }) => {
+  for (const width of [390, 1280]) {
+    const page = await open(LAV_PATH, { width, height: 844 });
+    const card = page.locator("#perche-inattive");
+    const shares = (await card.locator(".rank-bar-value").allInnerTexts()).map(text => Number(text.replace(",", ".")));
+    const names = (await card.locator(".rank-bar-name").allInnerTexts()).map(norm);
+    assert.equal(names.length, 6);
+    assert.equal(names.at(-1), "Altri motivi");
+    const ranked = shares.slice(0, -1);
+    assert.deepEqual(
+      ranked,
+      [...ranked].sort((a, b) => b - a),
+      "in ordine"
+    );
+    assert.ok(Math.abs(shares.reduce((sum, value) => sum + value, 0) - 100) < 0.35, "le quote arrotondate fanno 100");
+    assert.equal(await readText(card.locator(".playground-answer b")), `${FORMATS.it.one.format(must(shares[0], "primo motivo"))} su 100 inattivi`);
+    assert.ok((await readText(card.locator(".playground-answer span"))).endsWith(`«${must(names[0], "primo motivo")}»`));
+    // Le lunghezze sono sulla stessa scala, da zero.
+    const widths = await card.locator(".rank-bar-fill").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
+    widths.forEach((length, index) => {
+      assert.ok(
+        Math.abs(length / must(widths[0], "prima barra") - must(shares[index], "quota") / must(shares[0], "quota")) < 0.02,
+        `barra ${String(index + 1)}`
+      );
+    });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "nessuno scorrimento di lato");
+  }
+});
 
 check(run, "LAV-22", "un link della pagina di prima (?governo=, ?serie=, #come-va-card) porta alla domanda nuova, senza parametri", async ({ open }) => {
   for (const [path, anchor] of [
@@ -1020,7 +1058,8 @@ check(run, "LAV-22", "un link della pagina di prima (?governo=, ?serie=, #come-v
 check(run, "LAV-23", "nessuna causa, nessun conteggio in migliaia e nessun tasso di disoccupazione come quota su 100 persone", async ({ open }) => {
   for (const lang of LANGS) {
     const page = await open(LAV_PATH, { lang });
-    const text = norm((await page.locator("#lavoro, main .question-thread").allTextContents()).join(" "));
+    // «Perché» si chiede solo nella quinta domanda, a cui rispondono i motivi dichiarati all'ISTAT.
+    const text = norm((await page.locator("#lavoro, main .thread-step:not(#perche-inattive)").allTextContents()).join(" "));
     assert.doesNotMatch(text, /perché|per colpa|grazie a|covid|pandemi|crisi|because|thanks to|crisis/i);
     assert.doesNotMatch(text, /\d\s?(mila|mln|thousand|million)\b/, "nessun conteggio di persone: la pagina parla di tassi");
     assert.doesNotMatch(text, /governo|government/i, "la risposta non dipende dai governi");

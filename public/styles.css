@@ -2850,6 +2850,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-bars-sides > span > span + span { flex: 1 1 auto; padding-left: 6px; white-space: nowrap; }
 @media (min-width: 768px) {
   .rank-bars { --rank-name: 9rem; }
+  .rank-bars.has-long-names { --rank-name: 13rem; }
   .rank-bar, .rank-bars-sides { font-size: 14px; line-height: 18px; }
   .rank-bars-sides { font-size: 12px; }
   .rank-bar { min-height: 24px; }
@@ -3389,9 +3390,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    della scheda sotto una chiave corta (14 dicembre 2026, «può riempire di più la pagina»). */
 @media (min-width: 1100px) {
   .crowd-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 56px; align-items: center; }
-  .crowd-layout > :is(.crowd-figure, .crowd-pair) { grid-row: span 2; }
-  .crowd-layout > .crowd-key { margin-top: 0; align-self: end; font-size: 16px; line-height: 24px; }
-  .crowd-layout > .crowd-note { align-self: start; }
+  .crowd-layout > .crowd-key { margin-top: 0; font-size: 16px; line-height: 24px; }
 }
 
 /* Due griglie una sotto l'altra (/le-mie-tasse, «Da chi viene l'IRPEF?»): stessa larghezza, stesse

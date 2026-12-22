@@ -1576,7 +1576,7 @@ export const EN: Readonly<Record<string, string>> = {
   "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
     "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP).",
   "Italia, persone fra 15 e 64 anni che lavorano: dal {0} al {1}": "Italy, people aged 15 to 64 in work: from {0} to {1}",
-  "L’UE è sopra l’Italia in ogni trimestre.": "The EU is above Italy in every quarter.",
+  "La distanza dall’UE è passata da {0} a {1} su 100.": "The gap with the EU went from {0} to {1} per 100.",
   "L’Italia è sopra l’UE in ogni trimestre.": "Italy is above the EU in every quarter.",
   "Nel {0} Eurostat segnala un’interruzione di serie (b) per l’Italia: i valori prima e dopo non sono del tutto confrontabili.":
     "In {0} Eurostat flags a break in series (b) for Italy: the values before and after are not fully comparable.",
@@ -1965,8 +1965,24 @@ export const EN: Readonly<Record<string, string>> = {
   "Donne e uomini sono alla stessa distanza dall’UE.": "Women and men are the same distance from the EU.",
   "Italia, {0}: su 100 persone fra 15 e 64 anni, non lavorano": "Italy, {0}: out of 100 people aged 15 to 64, not in work",
   "Di queste, {0} sono disoccupate e {1} inattive.": "Of these, {0} are unemployed and {1} inactive.",
-  "Il tasso di disoccupazione ufficiale è un altro numero: divide le {0} persone che cercano lavoro per chi lavora o lo cerca ({1}), non per tutte le 100.":
-    "The official unemployment rate is a different number: it divides the {0} people seeking work by those working or seeking work ({1}), not by all 100.",
+  "Il tasso di disoccupazione è un altro numero: conta solo chi lavora o cerca lavoro.":
+    "The unemployment rate is a different number: it counts only people working or seeking work.",
+  "Il tasso di disoccupazione è invece {0}: conta solo chi lavora o cerca lavoro, fra 15 e 74 anni.":
+    "The unemployment rate is instead {0}: it counts only people working or seeking work, aged 15 to 74.",
+  "Studio o formazione": "Education or training",
+  "Motivi familiari": "Family reasons",
+  "Non interessati o in pensione": "Not interested or retired",
+  "{0} su 100 inattivi": "{0} out of 100 inactive people",
+  "Aspettano risposte di lavoro": "Waiting for job replies",
+  "Pensano di non trovare lavoro": "Think they would not find work",
+  "Altri motivi": "Other reasons",
+  "Italia, {0}: il motivo più frequente è «{1}»": "Italy, {0}: the most frequent reason is “{1}”",
+  "Fra chi ha motivi familiari, {0} su 100 sono donne.": "Among those with family reasons, {0} in 100 are women.",
+  "Su 100 persone inattive fra 15 e 64 anni, {0}: il motivo dichiarato. Quote calcolate dal portale sui conteggi ISTAT.":
+    "Out of 100 inactive people aged 15 to 64, {0}: the reason given. Shares computed by the portal from ISTAT counts.",
+  "Inattivi per motivo": "Inactive people by reason",
+  "Persone inattive da 15 a 64 anni in Italia per motivo dichiarato, donne e uomini": "Inactive people aged 15 to 64 in Italy by reason given, women and men",
+  "Tasso di disoccupazione da 15 a 74 anni in Italia, per trimestre": "Unemployment rate, ages 15 to 74, in Italy, by quarter",
   "Sono {0} contribuenti su 100.": "They are {0} taxpayers out of 100.",
   "{0} di IRPEF": "{0} of IRPEF",
   "Media di {0}": "Average for {0}",

@@ -65,6 +65,7 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeMapSnapshot,
+  isInactivitySnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
@@ -98,6 +99,7 @@ import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/hom
 import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { ratesTexts, ratesWidths } from "../src/site/growth-rates-model.ts";
 import { growthClasses, growthHeadFigures, growthTexts, growthWidths } from "../src/site/growth-model.ts";
+import { inactivityTexts, inactivityWidths } from "../src/site/inactivity-model.ts";
 import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
 import { taxItemTexts, taxItemWidths } from "../src/site/tax-items-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
@@ -371,6 +373,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...ratesLeads((t, locale, data) => ratesTexts(t, locale, data, snapshot("come-va.json", isComeVaSnapshot))),
   // /lavoro sul modello A2, come /crescita: stesso snapshot, frasi e larghezze da src/site/labour-model.ts.
   ...comeVaLeads(labourTexts),
+  // La quinta domanda di /lavoro e il tasso di disoccupazione sotto la quarta (src/site/inactivity-model.ts).
+  ...comeVaLeads((t, locale, data) => inactivityTexts(t, locale, data.labour, snapshot("inactivity.json", isInactivitySnapshot))),
   // Il numero di occupati è una serie annuale distinta dal tasso trimestrale. Lo scriviamo
   // solo qui, senza scaricare le pensioni nel browser né aspettare l'anno dei pensionati.
   ...pensionsLeads((_t, locale, data) => {
@@ -438,6 +442,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => growthWidths(data)),
   ...ratesLeads((_t, _locale, data) => ratesWidths(data)),
   ...comeVaLeads((_t, _locale, data) => labourWidths(data)),
+  ...comeVaLeads((_t, _locale, data) => inactivityWidths(data.labour, snapshot("inactivity.json", isInactivitySnapshot))),
   ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data)),
   ...taxItemLeads((_t, _locale, data) => taxItemWidths(data)),
   ...europeLeads((_t, _locale, data) => europePageWidths(data)),

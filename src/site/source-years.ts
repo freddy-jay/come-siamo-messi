@@ -4,6 +4,7 @@
 // null vuol dire che il dataset non misura un anno (norme, governi, confini e punti di una carta).
 import { PortalError, assertNever } from "./errors.ts";
 import type { SnapshotFile, SourceSnapshots } from "./sources-model.ts";
+import { SPENDING_SERIES, TAX_ITEM_KEYS } from "./types.ts";
 import type { EuropeMetric, EuropeUnit, EuropeWireSnapshot, PensionCountry, PensionsSnapshot } from "./types.ts";
 
 interface YearRow {
@@ -36,7 +37,8 @@ function lastItalian(snapshot: EuropeWireSnapshot, metric: EuropeMetric, unit: E
 }
 
 function pensionYear(data: PensionsSnapshot, key: string): number {
-  const country = (geo: PensionCountry, field: "beneficiaries" | "employed"): number => lastYear(data.countries, row => row.geo === geo && row[field] !== null);
+  const country = (geo: PensionCountry, field: "beneficiaries" | "employed" | "expenditure"): number =>
+    lastYear(data.countries, row => row.geo === geo && row[field] !== null);
   switch (key) {
     case "gdpShareItaly":
       return lastYear(data.gdpShare, row => row.italy !== null);
@@ -71,6 +73,12 @@ function pensionYear(data: PensionsSnapshot, key: string): number {
       return country("DE", "employed");
     case "employedES":
       return country("ES", "employed");
+    case "expenditureFR":
+      return country("FR", "expenditure");
+    case "expenditureDE":
+      return country("DE", "expenditure");
+    case "expenditureES":
+      return country("ES", "expenditure");
     default:
       throw unknownKey("pensions.json", key);
   }
@@ -100,6 +108,8 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       throw unknownKey(file, key);
     case "europe.json":
       if (key === "spending_PC_GDP") return lastItalian(data[file], "TOTAL", "PC_GDP");
+      // In euro la citano le pagine che mettono sanità e istruzione accanto agli interessi.
+      if (key === "spending_MIO_EUR") return Math.min(lastItalian(data[file], "GF07", "MIO_EUR"), lastItalian(data[file], "GF09", "MIO_EUR"));
       throw unknownKey(file, key);
     case "come-va.json": {
       const snapshot = data[file];
@@ -117,6 +127,8 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
     case "income-map.json":
       return key === "borders" ? null : data[file].taxYear;
     case "italians-abroad.json":
+      if (key === "graduates") return lastYear(data[file].graduates.leavers);
+      if (key === "residentGraduates") return lastYear(data[file].graduates.residents);
       return key === "places" ? null : data[file].year;
     case "world-shapes.json":
       return null;
@@ -129,6 +141,8 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       const journey = data[file];
       if (key === "earnings") return lastYear(journey.cases.flatMap(item => item.years));
       if (key === "taxes" || key === "consumption") return lastYear(journey.consumption);
+      if (key === "spending") return journey.spending.year;
+      if (key === "countries") return journey.countries.year;
       if (key === "oilBulletin") return Number(journey.fuel.latest.date.slice(0, 4));
       return null;
     }
@@ -153,6 +167,26 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
     case "wages.json":
       if (key === "wages") return lastYear(data[file].wages.italy);
       if (key === "prices") return lastYear(data[file].prices.italy);
+      throw unknownKey(file, key);
+    case "public-spending.json": {
+      const series = SPENDING_SERIES.find(id => id === key);
+      if (series === undefined) throw unknownKey(file, key);
+      return lastYear(data[file].series[series].italy);
+    }
+    case "tax-items.json": {
+      const item = TAX_ITEM_KEYS.find(id => id === key);
+      if (item === undefined) throw unknownKey(file, key);
+      return lastYear(data[file].items[item].italy);
+    }
+    case "growth-rates.json": {
+      const { years, perPerson, perHour } = data[file];
+      if (key !== "perPerson" && key !== "perHour") throw unknownKey(file, key);
+      const italy = (key === "perPerson" ? perPerson : perHour)["IT"]?.values ?? [];
+      return lastYear(years.flatMap((year, index) => (italy[index] == null ? [] : [{ year }])));
+    }
+    case "inactivity.json":
+      if (key === "reasons") return lastPeriod(data[file].quarters.map(row => row.quarter));
+      if (key === "unemploymentRate") return lastPeriod(Object.keys(data[file].unemployment).sort());
       throw unknownKey(file, key);
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");

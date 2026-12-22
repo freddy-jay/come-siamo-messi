@@ -25,6 +25,7 @@ import {
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
   isIncomeMapSnapshot,
+  isInactivitySnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
@@ -78,7 +79,8 @@ export const SNAPSHOT_FILES = [
   "wages.json",
   "public-spending.json",
   "tax-items.json",
-  "growth-rates.json"
+  "growth-rates.json",
+  "inactivity.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -297,6 +299,10 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "growth-rates.json": {
       if (!isGrowthRatesSnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `PIL per abitante e per ora lavorata fino al ${String(value.years.at(-1) ?? "n.d.")}` };
+    }
+    case "inactivity.json": {
+      if (!isInactivitySnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `motivi degli inattivi fino al ${value.quarters.at(-1)?.quarter ?? "n.d."}` };
     }
     default:
       return assertNever(file, "snapshot");

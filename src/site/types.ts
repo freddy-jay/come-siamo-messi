@@ -2674,3 +2674,37 @@ export function isGrowthRatesSnapshot(value: unknown): value is GrowthRatesSnaps
     return block !== undefined && Object.values(block).every(item => isRecord(item) && Array.isArray(item["values"]) && isRecord(item["flags"]));
   });
 }
+
+// ---------------------------------------------------------------------------
+// public/data/inactivity.json — perché le persone inattive non lavorano (ISTAT) e tasso di
+// disoccupazione (Eurostat), scripts/sync-inactivity.ts
+// ---------------------------------------------------------------------------
+
+export const INACTIVITY_REASONS = ["study", "family", "retired", "waiting", "discouraged", "other"] as const;
+export type InactivityReason = (typeof INACTIVITY_REASONS)[number];
+
+// Migliaia di persone da 15 a 64 anni per motivo dichiarato, non destagionalizzate.
+export interface InactivityQuarter {
+  readonly quarter: string;
+  readonly women: Readonly<Record<InactivityReason, number>>;
+  readonly men: Readonly<Record<InactivityReason, number>>;
+}
+
+export interface InactivitySnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: "reasons" | "unemploymentRate"; readonly code: string; readonly apiUrl: string; readonly updated?: string }[];
+  };
+  readonly quarters: readonly InactivityQuarter[];
+  // Il tasso per trimestre («2026-Q2»), in % delle forze di lavoro da 15 a 74 anni, destagionalizzato.
+  readonly unemployment: Readonly<Record<string, number>>;
+}
+
+export function isInactivitySnapshot(value: unknown): value is InactivitySnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["quarters"])) return false;
+  const rates = recordAt(value, "unemployment");
+  return rates !== undefined && hasNumbers(rates, Object.keys(rates));
+}
