@@ -134,3 +134,17 @@ check(run, "MAP-06", "/mappa-italia: il comune scritto entra fra le regioni, uno
   await page.locator("[data-region-rows] .is-picked").waitFor({ state: "detached" });
   assert.equal(await readout.textContent(), "");
 });
+
+for (const lang of LANG_LIST) {
+  check(run, "MAP-07", `/mappa-italia (${lang}): la carta di dove non abita nessuno e il reddito per densità`, async ({ open }) => {
+    const page = await open("/mappa-italia", { lang });
+    assert.equal(await page.locator('[data-lead="map-empty-value"]').textContent(), lang === "it" ? "43,3%" : "43.3%");
+    const shown = page.locator("#vuota .relief-image:visible");
+    assert.equal(await shown.count(), 1);
+    await shown.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("#vuota img")].some(image => image instanceof HTMLImageElement && image.naturalWidth === 994)
+    );
+    assert.equal(await page.locator("#redditi .chart-panel .rank-bar").count(), 5);
+  });
+}
