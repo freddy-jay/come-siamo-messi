@@ -640,8 +640,18 @@ export const EN: Readonly<Record<string, string>> = {
   "Cittadini italiani trasferiti dall’Italia all’estero nel {0} (dato provvisorio)": "Italian citizens who moved from Italy abroad in {0} (provisional figure)",
   "Nel {0} erano {1}. Nel {2} sono tornati in {3}.": "In {0} they were {1}. In {2}, {3} came back.",
   "Su 100 partiti nel {0}, hanno fra {1} e {2} anni": "Of 100 who left in {0}, aged between {1} and {2}",
-  "{0}: per ogni 100 persone che ci vivono, all’estero ce ne sono altre": "{0}: for every 100 people living there, this many more live abroad",
-  "La regione con più persone in tutto è {0}: {1}.": "The region with the most people overall is {0}: {1}.",
+  "{0}: cittadini all’estero ogni 100 abitanti della regione": "{0}: citizens abroad per 100 residents of the region",
+  "La regione con più cittadini all’estero in tutto: {0}, {1}.": "The region with the most citizens abroad overall: {0}, {1}.",
+  "Su 100 italiani partiti nel {0} a {1}-{2} anni, hanno una laurea": "Of 100 Italians who left in {0} aged {1}-{2}, have a degree",
+  "Laureati ogni 100 cittadini italiani da {0} a {1} anni, {2}": "Graduates per 100 Italian citizens aged {0} to {1}, {2}",
+  "Migrazioni interne e internazionali, figura 6": "Internal and international migration, figure 6",
+  "Laureati fra chi parte": "Graduates among those who leave",
+  "Laureati fra gli italiani che vivono in Italia": "Graduates among Italians living in Italy",
+  "{0} nel {1}": "{0} in {1}",
+  "Chi è partito: cittadini italiani da {0} a {1} anni trasferiti all’estero nel {2} con almeno una laurea triennale, {3} su 100 (ISTAT, dato provvisorio). Gli anni prima: {4}.":
+    "Those who left: Italian citizens aged {0} to {1} who moved abroad in {2} with at least a three-year degree, {3} in 100 (ISTAT, provisional figure). Earlier years: {4}.",
+  "Chi vive in Italia: cittadini italiani della stessa età, {0} su 100 (Eurostat, indagine sulle forze di lavoro, titoli da ISCED 5 a 8, che comprendono anche i diplomi degli ITS). Le due fonti contano in modo diverso, una dai registri dei comuni e l’altra da un’indagine a campione: il confronto dice l’ordine di grandezza. ISTAT non dice in quale paese è stata presa la laurea.":
+    "Those living in Italy: Italian citizens of the same age, {0} in 100 (Eurostat, Labour Force Survey, ISCED levels 5 to 8, which also include higher technical diplomas). The two sources count differently, one from municipal registers and the other from a sample survey: the comparison gives the order of magnitude. ISTAT does not say in which country the degree was obtained.",
   "{0}-{1} anni: {2}": "Ages {0}-{1}: {2}",
   "Il paese scelto da più persone nel {0}: {1}": "The country most people chose in {0}: {1}",
   "Su 100 partiti, {0} sono andati lì.": "Of 100 who left, {0} went there.",
@@ -2087,9 +2097,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Il paese d’Europa con più italiani: {0}, {1}.": "The country in Europe with the most Italians: {0}, {1}.",
   "{0}. Il paese d’Europa con più persone: {1}, {2}.": "{0}. The country in Europe with the most: {1}, {2}.",
   "Il paese con più italiani: {0}, {1}.": "The country with the most Italians: {0}, {1}.",
-  "Più italiani ci vivono, più il paese è alto. In blu i paesi con più italiani.":
-    "The more Italians live there, the taller the country. In blue, the countries with the most Italians.",
-  "Un paese alto così: {0} italiani": "A country this tall: {0} Italians",
+  "Più italiani ci vivono, più il paese è alto. In blu i primi dieci paesi.":
+    "The more Italians live there, the taller the country. In blue, the top ten countries.",
+  "Questa altezza: {0} italiani": "This height: {0} Italians",
   "{0}: {1} cittadini all’estero. Il paese con più persone: {2}, {3}.": "{0}: {1} citizens abroad. The country with the most: {2}, {3}.",
   "{0}: {1} cittadini italiani.": "{0}: {1} Italian citizens.",
   "{0}: {1} cittadini, regione {2}.": "{0}: {1} citizens, region {2}.",
