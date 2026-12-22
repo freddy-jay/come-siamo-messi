@@ -1499,7 +1499,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} in più dell’UE": "{0} more than the EU",
   "Contributi, imposte sui redditi delle persone e delle società, IVA e totale in % del PIL, Italia e UE-27":
     "Contributions, taxes on personal and company income, VAT and the total as % of GDP, Italy and the EU-27",
-  "Ogni 100\u00a0€ prodotti in Italia nel {0} (il PIL). È il dato dell’intero paese, non quanto paga ciascuno.":
+  "Ogni 100\u00a0€ prodotti in Italia nel {0} (il PIL). È il dato del paese, non quanto paga ciascuno.":
     "For every €100 of output in Italy in {0} (its GDP). This figure covers the whole country, not individual tax bills.",
   "Contributi sociali, come quelli per la pensione": "Social contributions, such as those for pensions",
   "Tasse sul reddito delle persone, come l’IRPEF": "Taxes on personal income",
