@@ -1547,6 +1547,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Debito pubblico italiano a fine anno, dal {0} al {1} (Eurostat): in miliardi di euro di ogni anno e in euro ogni 100 euro di PIL.":
     "Italy’s public debt at year end, from {0} to {1} (Eurostat): in billions of euros of each year and in euros per 100 euros of GDP.",
   "Ogni 100 € di PIL": "Per €100 of GDP",
+  "{0}: la parte più grande, {1}": "{0}: the largest part, {1}",
   "{0}: la parte più grande del debito, fine {1}": "{0}: the largest part of the debt, end of {1}",
   "Altri detentori": "Other holders",
   "Sul debito di Stato, Regioni, Comuni e altri enti pubblici.": "On the debt of the State, Regions, municipalities and other public bodies.",
@@ -1690,8 +1691,6 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0}, out of 100 taxpayers, between {1} and {2} reported an income of up to {3}.",
   "Vedrai l’IRPEF media di chi ha dichiarato un reddito simile, e quanti dichiarano meno. Il reddito che scrivi non viene inviato né salvato.":
     "You will see the average IRPEF of people who reported a similar income, and how many reported less. The income you type is not sent or saved.",
-  "Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.":
-    "Type an annual income, even zero or negative. It stays on this page: it is not sent or saved.",
   "Nel {0} in questa classe: {1} contribuenti, di tutte le età.": "In {0} in this class: {1} taxpayers, of all ages.",
   "Nel {0} in questa classe: fra {1} e {2} contribuenti, di tutte le età.": "In {0} in this class: between {1} and {2} taxpayers, of all ages.",
   "da «{0}» a «{1}» ({2} classi)": "from «{0}» to «{1}» ({2} classes)",
