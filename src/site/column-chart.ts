@@ -35,12 +35,16 @@ export function columnChart(groups: readonly ColumnGroup[]): string {
       return `<li><span class="column-bars">${drawn.join("")}</span><small>${escapeHtml(tick)}</small></li>`;
     })
     .join("");
-  // La linea passa per il centro di ogni gruppo; sta sopra le colonne, senza spezzarle.
+  return `${bars}${referenceLine(groups, highest)}`;
+}
+
+// La linea dell'UE passa per il centro di ogni gruppo; sta sopra le colonne, senza spezzarle.
+function referenceLine(groups: readonly ColumnGroup[], top: number): string {
   const points = groups.flatMap(({ reference }, index) =>
-    reference === null ? [] : [`${String(tenth(((index + 0.5) / groups.length) * 100))} ${String(tenth(100 - (reference / highest) * 100))}`]
+    reference === null ? [] : [`${String(tenth(((index + 0.5) / groups.length) * 100))} ${String(tenth(100 - (reference / top) * 100))}`]
   );
-  if (points.length === 0) return bars;
+  if (points.length === 0) return "";
   // Due tratti uguali: sotto quello chiaro, che stacca la linea dalle colonne.
   const line = (name: string): string => `<path${name} d="M${points.join("L")}" vector-effect="non-scaling-stroke"></path>`;
-  return `${bars}<li class="column-line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${line(' class="is-edge"')}${line("")}</svg></li>`;
+  return `<li class="column-line"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${line(' class="is-edge"')}${line("")}</svg></li>`;
 }

@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=383">
-    <link rel="stylesheet" href="/styles.css?v=383">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=384">
+    <link rel="stylesheet" href="/styles.css?v=384">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,7 +36,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Come sta andando l’Italia?","description":"Rispetto all’Unione europea (UE), in Italia sono più alti il debito pubblico, tasse e contributi, la spesa pubblica e la spesa per pensioni; sono più bassi la crescita del PIL e la quota di persone che lavorano. Dati Eurostat.","url":"https://www.comesiamomessi.it/italia-in-numeri","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/come-va.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe-debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/pensions.json"}]}</script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Come sta andando l’Italia?","description":"Rispetto all’Unione europea (UE), in Italia sono più alti il debito pubblico, tasse e contributi, la spesa pubblica e la spesa per pensioni; sono più bassi la crescita del PIL e la quota di persone che lavorano. Dati Eurostat.","url":"https://www.comesiamomessi.it/italia-in-numeri","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/come-va.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe-debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/pensions.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/wages.json"}]}</script>
     <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Come siamo messi?","item":"https://www.comesiamomessi.it/"},{"@type":"ListItem","position":2,"name":"Come sta andando l’Italia?","item":"https://www.comesiamomessi.it/italia-in-numeri"}]}</script>
   </head>
   <body>
@@ -67,7 +67,7 @@
 
     <main id="contenuto" data-static-page>
       <!-- /italia-in-numeri, «Come sta andando l’Italia?»: la pagina riassunto. Sei misure dell’Italia accanto
-           all’UE, una riga ciascuna con la sua scala da zero, poi la crescita dal 2000, il lavoro, il debito e quanto costa. Ogni cifra è quella
+           all’UE, una riga ciascuna con la sua scala da zero, poi la crescita dal 2000, il lavoro, gli stipendi al netto dei prezzi, il debito e quanto costa. Ogni cifra è quella
            della pagina del tema: frasi, cifre e larghezze le scrive scripts/build-leads.ts da
            src/site/italy-model.ts. Nessun modulo proprio e nessun dato chiesto nel browser. -->
       <section class="home-hero" id="italia">
@@ -77,7 +77,7 @@
           <p class="home-lead"><b id="italia-intro-answer" data-lead="italy-lead">Rispetto all’Unione europea (UE), in Italia sono più alti il debito pubblico, tasse e contributi, la spesa pubblica e la spesa per pensioni; sono più bassi la crescita del PIL e la quota di persone che lavorano.</b></p>
         </div>
         <article class="analysis-card thread-card" id="confronto" aria-labelledby="italia-title">
-          <p class="thread-question">Domanda 1 di 5</p>
+          <p class="thread-question">Domanda 1 di 6</p>
           <p class="unit-key">La barra è l’Italia, la linea tratteggiata l’Unione europea (UE), nello stesso periodo. Ogni riga ha la sua scala, da zero. PIL: quanto il paese produce in un anno.</p>
           <div class="chart-panel">
             <ol class="ref-bars is-overview" aria-label="Sei misure dell’Italia accanto all’Unione europea nello stesso periodo: crescita del PIL, persone che lavorano, debito pubblico, tasse e contributi, spesa pubblica e pensioni. Ogni riga ha la sua scala da zero; i valori sono scritti accanto a ogni barra">
@@ -101,7 +101,7 @@
                 <tr><th scope="row"><a href="/europa">Spesa pubblica</a></th><td>Eurostat, gov_10a_exp (spesa totale delle amministrazioni pubbliche, % del PIL)</td><td data-lead="italy-read-europe">29 ottobre 2026</td></tr>
                 <tr><th scope="row"><a href="/pensioni">Pensioni</a></th><td>Eurostat, spr_exp_pens (ESSPROS, % del PIL)</td><td data-lead="italy-read-pensions">30 ottobre 2026</td></tr>
               </tbody></table></div>
-              <p>I file usati: <a href="/data/come-va.json">come-va.json</a>, <a href="/data/debt.json">debt.json</a>, <a href="/data/europe-debt.json">europe-debt.json</a>, <a href="/data/europe.json">europe.json</a>, <a href="/data/pensions.json">pensions.json</a>. Come sono costruiti: <a href="/catalogo">Da dove vengono i numeri?</a></p></div>
+              <p>I file usati: <a href="/data/come-va.json">come-va.json</a>, <a href="/data/debt.json">debt.json</a>, <a href="/data/europe-debt.json">europe-debt.json</a>, <a href="/data/europe.json">europe.json</a>, <a href="/data/pensions.json">pensions.json</a>, <a href="/data/wages.json">wages.json</a>. Come sono costruiti: <a href="/catalogo">Da dove vengono i numeri?</a></p></div>
           </details>
         </article>
         <div class="reading-notes">
@@ -111,7 +111,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="crescita">
-          <p class="thread-question">Domanda 2 di 5</p>
+          <p class="thread-question">Domanda 2 di 6</p>
           <h2 id="crescita-title">E la crescita, quando siamo rimasti indietro?</h2>
           <article class="analysis-card step-card" aria-labelledby="crescita-title">
             <div class="playground-answer"><div><span data-lead="italy-growth-years-label">L’Italia è tornata a produrre più che a inizio 2008 solo nel</span><b data-lead="italy-growth-years-value">2022</b><small data-lead="italy-growth-years-context">L’Unione europea ci era riuscita nel 2014.</small></div></div>
@@ -126,7 +126,7 @@
           </article>
         </li>
         <li class="thread-step" id="lavoro">
-          <p class="thread-question">Domanda 3 di 5</p>
+          <p class="thread-question">Domanda 3 di 6</p>
           <h2 id="lavoro-title">E lavorano più persone di prima?</h2>
           <article class="analysis-card step-card" aria-labelledby="lavoro-title">
             <div class="playground-answer"><div><span data-lead="italy-jobs-label">Lavorano, fra le persone da 15 a 64 anni</span><b data-lead="italy-jobs-value">63,2%</b><small data-lead="italy-jobs-context">Nel 2009 erano 57,4%. Nell’Unione europea sono 71,2%.</small></div></div>
@@ -142,8 +142,23 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="stipendi">
+          <p class="thread-question">Domanda 4 di 6</p>
+          <h2 id="stipendi-title">E gli stipendi hanno tenuto il passo dei prezzi?</h2>
+          <article class="analysis-card step-card" aria-labelledby="stipendi-title">
+            <div class="playground-answer"><div><span data-lead="italy-wages-label">Con lo stipendio medio lordo del 2025, rispetto al 2002, si compra</span><b data-lead="italy-wages-value">il 3,4% in meno</b><small data-lead="italy-wages-context">Nel 2007 si comprava il 5,5% in più. Nell’Unione europea, nel 2025, il 10,6% in più.</small></div></div>
+            <div class="chart-panel">
+              <p class="unit-key" data-lead="italy-wages-unit">Quanto si compra con lo stipendio medio lordo. La riga è il livello del 2002</p>
+              <div class="line-pair" data-reveal role="img" aria-label="Due linee: quanto si compra con lo stipendio medio rispetto al primo anno. Quella dell’Unione europea sale, quella dell’Italia finisce sotto il livello di partenza"><!-- numeri:stipendi:inizio (scritto da scripts/build-italy.ts) --><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="is-zero" d="M0 67.3L100 67.3" vector-effect="non-scaling-stroke"></path><path class="is-eu" d="M0 67.3L4.35 67.92L8.7 66.04L13.04 62.26L17.39 60.38L21.74 54.72L26.09 52.2L30.43 52.2L34.78 41.51L39.13 42.14L43.48 47.17L47.83 44.03L52.17 40.25L56.52 29.56L60.87 19.5L65.22 14.47L69.57 11.32L73.91 0L78.26 10.69L82.61 1.26L86.96 27.04L91.3 27.67L95.65 12.58L100 0.63" vector-effect="non-scaling-stroke"></path><path class="is-answer" d="M0 67.3L4.35 69.18L8.7 45.91L13.04 42.14L17.39 35.22L21.74 32.7L26.09 35.85L30.43 37.74L34.78 33.33L39.13 41.51L43.48 66.04L47.83 64.78L52.17 61.64L56.52 54.09L60.87 48.43L65.22 54.72L69.57 54.72L73.91 50.31L78.26 78.62L82.61 50.31L86.96 80.5L91.3 100L95.65 93.71L100 88.68" vector-effect="non-scaling-stroke"></path></svg><b class="line-pair-end" style="top:0.63%">UE<span>+10,6%</span></b><b class="line-pair-end is-answer" style="top:88.68%">Italia<span>−3,4%</span></b><small style="left:0%">2002</small><small style="left:21.74%">2007</small><small style="left:78.26%">2020</small><small style="left:100%">2025</small><!-- numeri:stipendi:fine --></div>
+            </div>
+            <details class="card-details">
+              <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source">Dati Eurostat</span></span></summary>
+              <div class="card-details-body"><p>Stipendio medio lordo dei dipendenti, contato come se tutti lavorassero a tempo pieno (Eurostat, nama_10_fte), diviso per i prezzi al consumo (prc_hicp_aind). Il confronto con il primo anno in cui ci sono anche i dati dell’UE è un calcolo del portale. <span data-lead="italy-wages-raw">Senza togliere i prezzi, dal 2002 al 2025 lo stipendio medio lordo è passato da 22.186 € a 34.213 € in Italia e da 21.947 € a 41.464 € nell’UE.</span></p><p>È una media: cambia anche quando cambia chi lavora, e non dice quanto guadagna una persona. Per l’UE contano anche i cambi delle monete dei paesi senza euro.</p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="debito">
-          <p class="thread-question">Domanda 4 di 5</p>
+          <p class="thread-question">Domanda 5 di 6</p>
           <h2 id="debito-title">E il debito sta salendo o scendendo?</h2>
           <article class="analysis-card step-card" aria-labelledby="debito-title">
             <div class="playground-answer"><div><span data-lead="italy-debt-years-label">Nel 2025 è salito. Debito ogni 100 € prodotti dal paese:</span><b data-lead="italy-debt-years-value">136,7 €</b><small data-lead="italy-debt-years-context">Era 134,3 € nel 2024. Il valore più alto dal 2000 è del 2020: 154,7 €.</small></div></div>
@@ -158,7 +173,7 @@
           </article>
         </li>
         <li class="thread-step" id="interessi">
-          <p class="thread-question">Domanda 5 di 5</p>
+          <p class="thread-question">Domanda 6 di 6</p>
           <h2 id="interessi-title">E quanto ci costa?</h2>
           <article class="analysis-card step-card" aria-labelledby="interessi-title">
             <div class="playground-answer"><div><span data-lead="italy-cost-label">Interessi pagati sul debito nel 2024</span><b data-lead="italy-cost-value">85,5 miliardi €</b><small data-lead="italy-cost-context">Sono 1.449 € per abitante.</small></div></div>
@@ -224,7 +239,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=383" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=384" }));
     </script>
     <!-- caricatore:fine -->
   </body>

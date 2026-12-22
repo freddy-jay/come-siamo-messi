@@ -67,6 +67,7 @@ import {
   isIncomeSnapshot,
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
+  isWagesSnapshot,
   isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -282,7 +283,8 @@ export function italyData(): ItalyData {
     comeVa: snapshot("come-va.json", isComeVaSnapshot),
     pensions: snapshot("pensions.json", isPensionsSnapshot),
     debt: debtData(),
-    europe: snapshot("europe.json", isEuropeWireSnapshot)
+    europe: snapshot("europe.json", isEuropeWireSnapshot),
+    wages: snapshot("wages.json", isWagesSnapshot)
   };
 }
 
