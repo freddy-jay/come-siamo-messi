@@ -21,7 +21,7 @@ import type { AppContext } from "./context.ts";
 // che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(data: ComeVaSnapshot, rates: GrowthRatesSnapshot): void {
   writeLeads({ texts: growthTexts(t, LOCALE_TAG, data), widths: growthWidths(data), classes: growthClasses(data) });
-  writeLeads({ texts: ratesTexts(t, LOCALE_TAG, rates), widths: ratesWidths(rates), classes: null });
+  writeLeads({ texts: ratesTexts(t, LOCALE_TAG, rates, data), widths: ratesWidths(rates), classes: null });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre.

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { LEAD_CLASSES, withLeads } from "../scripts/build-leads.ts";
 import {
+  behindSince,
   EU,
   ITALY,
   RECOVERY_BASE,
@@ -110,9 +111,15 @@ void test("Domanda 4: la risposta dice gli anni del ritorno, i dettagli i trimes
   const texts = must(growthTexts(italian, "it-IT", data), "scritte");
   const italy = figures.italy.kind === "recovered" ? must(data.gdp.quarters[figures.italy.index], "ritorno dell'Italia") : "";
   const eu = figures.eu.kind === "recovered" ? must(data.gdp.quarters[figures.eu.index], "ritorno dell'UE") : "";
-  assert.equal(texts["growth-recovery-value"], italy.slice(0, 4));
-  assert.equal(texts["growth-recovery-context"], `L’Unione europea ci era riuscita nel ${eu.slice(0, 4)}.`);
-  assert.ok(must(texts["growth-recovery-now"], "dettagli").startsWith("L’Italia ci è tornata nel trimestre "));
+  const since = must(behindSince(data), "da quando l'Italia è sotto");
+  assert.equal(texts["growth-recovery-value"], must(data.gdp.quarters[since], "trimestre").slice(0, 4));
+  assert.equal(
+    texts["growth-recovery-context"],
+    `L’Italia è tornata a produrre più che a inizio 2008 solo nel ${italy.slice(0, 4)}, l’UE già nel ${eu.slice(0, 4)}.`
+  );
+  assert.match(must(texts["growth-recovery-now"], "dettagli"), /L’Italia ci è tornata nel trimestre /);
+  // Con l'Italia uguale all'UE non c'è un «da quando»: la scheda risponde con il ritorno.
+  assert.equal(behindSince(withSeries(data, { IT: series(data, EU) })), null);
   const versus = must(recoverySeries(data), "serie rispetto al 2008");
   assert.equal(versus.quarters[0], RECOVERY_BASE);
   assert.equal(versus.italy[0], 0, "nel trimestre di confronto la differenza è zero");
@@ -203,6 +210,12 @@ void test("Domanda 6: una riga per periodo con il nome e le due crescite, in pri
     }
   });
   assert.ok(must(texts[`growth-gov-${String(changes.length)}-years`], "anni").endsWith(", in carica"), "il periodo in corso è detto");
+  // Con l'ultimo dato a fine anno l'anno resta quello del trimestre, non il successivo.
+  const cut = data.gdp.quarters.lastIndexOf(must(data.gdp.quarters.filter(quarter => quarter.endsWith("-Q4")).at(-1), "un quarto trimestre"));
+  const stop = (geo: string): readonly (number | null)[] => series(data, geo).map((value, index) => (index > cut ? null : value));
+  const closed = withSeries(data, { IT: stop(ITALY), EU27_2020: stop(EU) });
+  const year = must(data.gdp.quarters[cut], "trimestre").slice(0, 4);
+  assert.ok(must(growthTexts(italian, "it-IT", closed)?.[`growth-gov-${String(changes.length)}-years`], "anni").endsWith(`-${year}, in carica`));
   // Nessuna eccezione (l'Italia perde il 2% a trimestre): la nota lo dice.
   const eu = series(data, EU);
   const steep = withSeries(data, { IT: series(data, ITALY).map((value, index) => (value === null ? null : value * 0.98 ** index)) });

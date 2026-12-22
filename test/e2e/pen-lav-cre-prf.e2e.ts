@@ -1210,14 +1210,22 @@ check(
       back.every(index => index > base),
       "con lo snapshot di oggi Italia e UE sono tornate sopra il livello del T1 2008"
     );
+    let behind = PAIR_RANGE.end;
+    while (growthBetween(GDP_IT, PAIR_RANGE.start, behind - 1) < growthBetween(GDP_EU, PAIR_RANGE.start, behind - 1)) behind -= 1;
     const [italy, eu] = back.map(index => must(GDP_QUARTERS[index], "trimestre del ritorno"));
     for (const width of [390, 1280]) {
       const page = await open(CRE_PATH, { width, height: 844 });
       const card = page.locator("#recupero-2008");
       await card.scrollIntoViewIfNeeded();
-      assert.equal(await readText(card.locator(".playground-answer b")), must(italy, "Italia").slice(0, 4));
-      assert.equal(await readText(card.locator(".playground-answer span")), "L’Italia è tornata a produrre più che a inizio 2008 solo nel");
-      assert.equal(await readText(card.locator(".playground-answer small")), `L’Unione europea ci era riuscita nel ${must(eu, "UE").slice(0, 4)}.`);
+      assert.equal(await readText(card.locator(".playground-answer b")), must(GDP_QUARTERS[behind], "sotto l'UE").slice(0, 4));
+      assert.equal(
+        await readText(card.locator(".playground-answer span")),
+        `Da quando la crescita dell’Italia, contata dal ${must(GDP_QUARTERS[PAIR_RANGE.start], "primo").slice(0, 4)}, è sempre sotto quella dell’UE`
+      );
+      assert.equal(
+        await readText(card.locator(".playground-answer small")),
+        `L’Italia è tornata a produrre più che a inizio 2008 solo nel ${must(italy, "Italia").slice(0, 4)}, l’UE già nel ${must(eu, "UE").slice(0, 4)}.`
+      );
       const pair = card.locator(".line-pair");
       const ends = [growthBetween(GDP_EU, PAIR_RANGE.start, PAIR_RANGE.end), growthBetween(GDP_IT, PAIR_RANGE.start, PAIR_RANGE.end)];
       assert.deepEqual((await pair.locator(".line-pair-end").allInnerTexts()).map(norm), [

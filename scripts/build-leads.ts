@@ -354,7 +354,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...Object.fromEntries(Object.entries(HEADS).filter(([name]) => name.endsWith("-head-title"))),
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
-  ...ratesLeads(ratesTexts),
+  ...ratesLeads((t, locale, data) => ratesTexts(t, locale, data, snapshot("come-va.json", isComeVaSnapshot))),
   // /lavoro sul modello A2, come /crescita: stesso snapshot, frasi e larghezze da src/site/labour-model.ts.
   ...comeVaLeads(labourTexts),
   // Il numero di occupati è una serie annuale distinta dal tasso trimestrale. Lo scriviamo

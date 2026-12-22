@@ -47,7 +47,10 @@ function seriesFor(rows: readonly SdmxObservation[], geos: readonly string[], ye
 }
 
 export function buildGrowthRates(csv: Readonly<Record<RateId, string>>, retrievedAt: string): GrowthRatesSnapshot {
-  const rows = { perPerson: readSdmxCsv(csv.perPerson).rows, perHour: readSdmxCsv(csv.perHour).rows };
+  const parsed = { perPerson: readSdmxCsv(csv.perPerson), perHour: readSdmxCsv(csv.perHour) };
+  for (const [name, { skipped }] of Object.entries(parsed))
+    if (skipped > 0) console.warn(`${name}: ${String(skipped)} righe incomplete saltate nel CSV Eurostat.`);
+  const rows = { perPerson: parsed.perPerson.rows, perHour: parsed.perHour.rows };
   const last = Math.max(FIRST_YEAR, ...rows.perPerson.map(row => Number(row.period)).filter(Number.isInteger));
   const years = Array.from({ length: last - FIRST_YEAR + 1 }, (_, index) => FIRST_YEAR + index);
   const snapshot: GrowthRatesSnapshot = {

@@ -314,6 +314,42 @@ export function recoveryAnswer(
   }
 }
 
+// Da quando la crescita dell'Italia contata dal primo trimestre comune è sempre sotto quella dell'UE: il
+// trimestre dopo l'ultimo in cui non lo era. null se oggi l'Italia non è sotto.
+export function behindSince(snapshot: ComeVaSnapshot): number | null {
+  const range = commonRange(snapshot, [ITALY, EU]);
+  if (range === null) return null;
+  const italy = seriesOf(snapshot, ITALY);
+  const eu = seriesOf(snapshot, EU);
+  for (let index = range.end; index >= range.start; index -= 1) {
+    const own = change(italy, range.start, index);
+    const union = change(eu, range.start, index);
+    if (own === null || union === null || own < union) continue;
+    return index === range.end ? null : index + 1;
+  }
+  return null;
+}
+
+// La risposta a «Quando siamo rimasti indietro?»: l'anno da cui l'Italia è sempre sotto, poi il ritorno al
+// livello di inizio 2008. Senza l'uno o l'altro la scheda risponde solo con il ritorno.
+function gapAnswer(
+  t: Translate,
+  snapshot: ComeVaSnapshot,
+  figures: RecoveryFigures
+): { readonly label: string; readonly value: string; readonly context: string } {
+  const since = behindSince(snapshot);
+  const opened = since === null ? null : period(snapshot, since);
+  const start = period(snapshot, commonRange(snapshot, [ITALY, EU])?.start ?? -1);
+  const italy = figures.italy.kind === "recovered" ? period(snapshot, figures.italy.index) : null;
+  const eu = figures.eu.kind === "recovered" ? period(snapshot, figures.eu.index) : null;
+  if (opened === null || start === null || italy === null || eu === null) return recoveryAnswer(t, snapshot, figures);
+  return {
+    label: t`Da quando la crescita dell’Italia, contata dal ${start.year}, è sempre sotto quella dell’UE`,
+    value: String(opened.year),
+    context: t`L’Italia è tornata a produrre più che a inizio 2008 solo nel ${italy.year}, l’UE già nel ${eu.year}.`
+  };
+}
+
 function recoveryTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot, figures: RecoveryFigures): Record<string, string> {
   const base = monthsOf(t, snapshot, figures.base);
   const last = monthsOf(t, snapshot, figures.last);
@@ -339,12 +375,17 @@ function recoveryTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapsho
     figures.italy.kind === "recovered" && figures.eu.kind === "recovered"
       ? t`L’Italia ci è tornata nel trimestre ${monthsOf(t, snapshot, figures.italy.index)}, l’UE nel trimestre ${monthsOf(t, snapshot, figures.eu.index)}.`
       : "";
-  const answer = recoveryAnswer(t, snapshot, figures);
+  const answer = gapAnswer(t, snapshot, figures);
+  const since = behindSince(snapshot);
+  const opened =
+    since === null
+      ? ""
+      : t`L’Italia è sempre sotto l’UE dal trimestre ${monthsOf(t, snapshot, since)}: è un calcolo del portale, contando dal primo trimestre del confronto.`;
   return {
     "growth-recovery-label": answer.label,
     "growth-recovery-value": answer.value,
     "growth-recovery-context": answer.context,
-    "growth-recovery-now": [back, now, ...again].filter(text => text !== "").join(" ")
+    "growth-recovery-now": [opened, back, now, ...again].filter(text => text !== "").join(" ")
   };
 }
 
@@ -378,7 +419,8 @@ function rankingTexts(t: Translate, locale: string, words: ComeVaWords, snapshot
 function governmentYears(item: GovernmentChange): string {
   if (item.to <= item.from) return "";
   const from = new Date(date(item.government.start)).getUTCFullYear();
-  const to = new Date(item.until).getUTCFullYear();
+  // Per il governo in carica until è il primo giorno dopo l'ultimo trimestre: l'anno è quello del giorno prima.
+  const to = new Date(item.partial ? item.until - 1 : item.until).getUTCFullYear();
   return from === to ? String(from) : `${String(from)}-${String(to)}`;
 }
 

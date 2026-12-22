@@ -8,9 +8,9 @@ import { roundedLimit, widthStyle } from "./answer-bars.ts";
 import type { CardTable } from "./card-table.ts";
 import { comeVaWords } from "./come-va-model.ts";
 import type { CsvFile } from "./csv.ts";
-import { change, EU, ITALY } from "./growth-model.ts";
+import { change, countryRanking, EU, ITALY } from "./growth-model.ts";
 import { scaleBarWidth } from "./scale-bars.ts";
-import type { AnnualSeries, GrowthRatesSnapshot, Translate } from "./types.ts";
+import type { AnnualSeries, ComeVaSnapshot, GrowthRatesSnapshot, Translate } from "./types.ts";
 
 export type RateKind = "person" | "hour";
 const KINDS: readonly RateKind[] = ["person", "hour"];
@@ -45,16 +45,29 @@ export function ratePair(data: GrowthRatesSnapshot, kind: RateKind): RatePair | 
   return end < 1 || italy === null || eu === null || first === undefined || last === undefined ? null : { first, last, italy, eu };
 }
 
-// Il posto dell'Italia per crescita per abitante fra i paesi che hanno il primo anno e l'ultimo comune.
-export function personRank(data: GrowthRatesSnapshot): { readonly rank: number; readonly count: number } | null {
-  const end = lastShared(data.perPerson);
+export interface PersonRank {
+  readonly rank: number;
+  readonly count: number;
+  readonly first: number;
+  readonly last: number;
+}
+
+// Il posto dell'Italia per crescita per abitante, all'ultimo anno che hanno tutti i paesi: nessuno resta
+// fuori perché pubblica più tardi.
+export function personRank(data: GrowthRatesSnapshot): PersonRank | null {
+  const lines = Object.values(data.perPerson);
+  let end = data.years.length - 1;
+  while (end > 0 && lines.some(line => line.values[end] == null)) end -= 1;
+  const first = data.years[0];
+  const last = data.years[end];
+  if (end < 1 || first === undefined || last === undefined) return null;
   const rows = Object.entries(data.perPerson).flatMap(([geo, series]) => {
     const value = geo === EU ? null : change(series.values, 0, end);
     return value === null ? [] : [{ geo, value }];
   });
   rows.sort((a, b) => b.value - a.value);
   const rank = rows.findIndex(row => row.geo === ITALY) + 1;
-  return rank === 0 ? null : { rank, count: rows.length };
+  return rank === 0 ? null : { rank, count: rows.length, first, last };
 }
 
 // Una scala sola per le due domande: le barre si confrontano anche da una scheda all'altra.
@@ -81,27 +94,29 @@ function breaksText(t: Translate, data: GrowthRatesSnapshot, kind: RateKind): st
   return parts.length === 0 ? "" : t`Interruzioni della serie segnalate da Eurostat: ${parts.join("; ")}.`;
 }
 
-export function ratesTexts(t: Translate, locale: string, data: GrowthRatesSnapshot): Readonly<Record<string, string>> | null {
+export function ratesTexts(t: Translate, locale: string, data: GrowthRatesSnapshot, comeVa: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const words = comeVaWords(t, locale);
   const person = ratePair(data, "person");
   const hour = ratePair(data, "hour");
   const place = personRank(data);
+  // «Anche» vale solo se l'Italia è l'ultima anche per tutto il paese, che è la cifra della scheda.
+  const lastOverall = countryRanking(comeVa)?.rows.at(-1)?.geo === ITALY;
   if (person === null || hour === null || place === null) return null;
   const limit = ratesLimit(data);
   const texts: Record<string, string> = {
     "growth-person-label": t`Quanto è cresciuto quello che l’Italia produce per ogni abitante`,
     "growth-hour-label": t`Quanto è cresciuto quello che l’Italia produce per ogni ora lavorata`,
     "growth-rank-note":
-      place.rank === place.count
-        ? t`Anche per abitante l’Italia è l’ultima, dal ${person.first} al ${person.last}.`
-        : t`Per abitante l’Italia è al ${place.rank}º posto, dal ${person.first} al ${person.last}.`
+      place.rank === place.count && lastOverall
+        ? t`Anche per abitante l’Italia è l’ultima, dal ${place.first} al ${place.last}.`
+        : t`Per abitante l’Italia è al ${place.rank}º posto, dal ${place.first} al ${place.last}.`
   };
   for (const [kind, pair] of [
     ["person", person],
     ["hour", hour]
   ] as const) {
     texts[`growth-${kind}-value`] = words.percentDelta(pair.italy);
-    texts[`growth-${kind}-note`] = t`Dal ${pair.first} al ${pair.last}, l’ultimo anno intero, tolti gli aumenti dei prezzi.`;
+    texts[`growth-${kind}-note`] = t`Dal ${pair.first} al ${pair.last}, l’ultimo anno pubblicato, tolti gli aumenti dei prezzi.`;
     texts[`growth-${kind}-1-value`] = words.percentDelta(pair.italy);
     texts[`growth-${kind}-2-value`] = words.percentDelta(pair.eu);
     texts[`growth-${kind}-scale-mid`] = words.tick.format(limit / 2);
