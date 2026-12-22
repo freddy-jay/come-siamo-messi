@@ -422,7 +422,7 @@ function laterTexts(t: Translate, w: Words, figures: SpendingFigures): Record<st
     "exec-later": w.amount(figures.paidResiduals),
     "exec-later-scale-mid": w.euros.format(limit / 2 / BILLION),
     "exec-later-scale-high": t`${w.euros.format(limit / BILLION)}\u00a0mld\u00a0€`,
-    "exec-later-aside": t`Sono spese vecchie, non i ${w.amount(figures.unspent)} del ${figures.year}: quelli si vedranno nei prossimi rendiconti.`
+    "exec-later-aside": t`Sono spese vecchie, non i ${w.amount(figures.unspent)} del ${figures.year}: quanti se ne pagheranno si vedrà nei prossimi rendiconti.`
   };
 }
 

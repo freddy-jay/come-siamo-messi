@@ -287,7 +287,7 @@ check(
       bars.map(bar => bar.name),
       [`Per spese del ${String(latestExecution.year)}`, "In più, per spese degli anni precedenti"]
     );
-    assert.match(await textOf(card.locator(".scale-bar-aside")), /quelli si vedranno nei prossimi rendiconti/);
+    assert.match(await textOf(card.locator(".scale-bar-aside")), /quanti se ne pagheranno si vedrà nei prossimi rendiconti/);
     await openCardDetails(page, card);
     await waitForData(page);
     assert.equal(await card.locator('[data-execution-table="later"] tbody tr').count(), analyses.budgetExecution.length);

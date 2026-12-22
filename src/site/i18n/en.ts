@@ -1781,8 +1781,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Per spese del {0}": "For {0} spending",
   "Per spese degli anni precedenti": "For spending of previous years",
   "Per spese dell’anno": "For the year’s spending",
-  "Sono spese vecchie, non i {0} del {1}: quelli si vedranno nei prossimi rendiconti.":
-    "This is older spending, not the {0} of {1}: that will show in the next final accounts.",
+  "Sono spese vecchie, non i {0} del {1}: quanti se ne pagheranno si vedrà nei prossimi rendiconti.":
+    "This is older spending, not the {0} of {1}: how much of that gets paid will show in the next final accounts.",
   "Il minimo e il massimo dal {0} al {1}, ogni 100 euro autorizzati": "The lowest and the highest from {0} to {1}, per 100 euros authorised",
   "Fra {0} e {1}\u00a0€": "Between €{0} and €{1}",
   "non pagati entro l’anno, ogni 100\u00a0euro autorizzati.": "not paid within the year, per 100\u00a0euros authorised.",
