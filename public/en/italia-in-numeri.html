@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=385">
-    <link rel="stylesheet" href="/styles.css?v=385">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=386">
+    <link rel="stylesheet" href="/styles.css?v=386">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -99,7 +99,7 @@
                 <tr><th scope="row"><a href="/en/debito-pubblico">Public debt</a></th><td>Eurostat, gov_10dd_edpt1 (general government debt, % of GDP)</td><td data-lead="italy-read-debt">29 October 2026</td></tr>
                 <tr><th scope="row"><a href="/en/pressione-fiscale">Taxes and contributions</a></th><td>Eurostat, gov_10a_taxag (taxes and social contributions, % of GDP)</td><td data-lead="italy-read-come-va">29 October 2026</td></tr>
                 <tr><th scope="row"><a href="/en/europa">Public spending</a></th><td>Eurostat, gov_10a_exp (total general government expenditure, % of GDP)</td><td data-lead="italy-read-europe">29 October 2026</td></tr>
-                <tr><th scope="row"><a href="/en/pensioni">Pensions</a></th><td>Eurostat, spr_exp_pens (ESSPROS, % of GDP)</td><td data-lead="italy-read-pensions">30 October 2026</td></tr>
+                <tr><th scope="row"><a href="/en/pensioni">Pensions</a></th><td>Eurostat, spr_exp_pens (ESSPROS, % of GDP)</td><td data-lead="italy-read-pensions">22 December 2026</td></tr>
               </tbody></table></div>
               <p>Files used: <a href="/data/come-va.json">come-va.json</a>, <a href="/data/debt.json">debt.json</a>, <a href="/data/europe-debt.json">europe-debt.json</a>, <a href="/data/europe.json">europe.json</a>, <a href="/data/pensions.json">pensions.json</a>, <a href="/data/wages.json">wages.json</a>. How they are built: <a href="/en/catalogo">Where do the numbers come from?</a></p></div>
           </details>
@@ -240,7 +240,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=385" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=386" }));
     </script>
     <!-- caricatore:fine -->
   </body>

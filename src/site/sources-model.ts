@@ -440,6 +440,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "pensions.json",
         keys: ["employed", "employedFR", "employedDE", "employedES"],
         about: t => t`Occupati da 15 a 64 anni, media dell’anno, negli stessi quattro paesi`
+      },
+      {
+        file: "pensions.json",
+        keys: ["expenditureFR", "expenditureDE", "expenditureES"],
+        about: t => t`Spesa per pensioni in euro di Francia, Germania e Spagna`
       }
     ]
   },

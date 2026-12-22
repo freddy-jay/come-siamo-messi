@@ -966,14 +966,17 @@ export type PensionCountry = "IT" | "FR" | "DE" | "ES";
 
 // Un paese in un anno: i beneficiari di almeno una pensione al 31 dicembre, contati una volta sola
 // (ESSPROS, spr_pns_ben, totale, persone, compresi i residenti all'estero) e gli occupati da 15 a 64
-// anni, media dell'anno (lfsi_emp_a, già portati da migliaia a persone). Il rapporto non sta qui: è un
-// calcolo del portale, e la pagina lo dichiara. null quando una serie quell'anno non c'è; i flag di
-// Eurostat per colonna ("beneficiaries", "employed"), solo dove ce n'è uno.
+// anni, media dell'anno (lfsi_emp_a, già portati da migliaia a persone), e la spesa per tutte le pensioni,
+// prima delle tasse, in euro (spr_exp_pens, totale). I rapporti (pensionati ogni 100 occupati, euro al
+// mese per pensionato) non stanno qui: sono calcoli del portale, e la pagina li dichiara. null quando una
+// serie quell'anno non c'è; i flag di Eurostat per colonna ("beneficiaries", "employed", "expenditure"),
+// solo dove ce n'è uno.
 export interface PensionCountryRow {
   readonly geo: PensionCountry;
   readonly year: number;
   readonly beneficiaries: number | null;
   readonly employed: number | null;
+  readonly expenditure: number | null;
   readonly flags?: EurostatFlags;
 }
 
