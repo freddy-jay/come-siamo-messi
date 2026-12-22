@@ -1,18 +1,16 @@
 // /italia-in-numeri, «Come sta andando l'Italia?»: la pagina riassunto. Sei misure dell'Italia accanto a
-// quella dell'Unione europea (UE-27) nello stesso periodo, una riga ciascuna, poi le due distanze più
-// grandi nel tempo: il debito anno per anno e la crescita dal 2000. Nessun calcolo nuovo: ogni cifra è quella che la pagina
-// del tema già scrive dallo stesso snapshot, con le funzioni del suo modello; questa pagina la ripete e
-// porta a quella pagina. Frasi, cifre, larghezze e classi escono da qui e le scrive nell'HTML
+// quella dell'Unione europea (UE-27) nello stesso periodo, una riga ciascuna, poi la crescita dal 2000, il
+// lavoro, gli stipendi, le tasse, dove vanno i soldi pubblici e il debito: l'ordine che sette lettori alla
+// cieca si aspettano. Tranne gli stipendi (wages-model.ts) e la spesa (public-spending-model.ts), ogni
+// cifra è quella che la pagina del tema già scrive dallo stesso snapshot, con le funzioni del suo modello. Frasi, cifre, larghezze e classi escono da qui e le scrive nell'HTML
 // scripts/build-leads.ts: la pagina non ha un modulo proprio e non chiede dati nel browser.
 // Foglia senza DOM.
 //
-// Ogni riga ha la sua scala da zero, larga quanto il più grande dei due valori arrotondato
-// (roundedLimit): le misure hanno unità diverse (euro ogni 100 di PIL, persone su 100, crescita in
-// percentuale) e non si mettono su una scala sola. Dentro una riga Italia e UE sono sulla stessa scala.
-// Una riga con un valore negativo non si disegna (una crescita sotto zero non ha una barra da zero).
+// Le misure hanno unità diverse (euro ogni 100 di PIL, persone su 100, crescita in percentuale): la scala
+// comune è il valore dell'UE, uguale a 1 in ogni riga e quindi allo stesso punto. La barra dell'Italia,
+// da zero, dice quante volte il valore dell'UE. Con un valore negativo, o l'UE a zero, non si disegna.
 
 import { roundedLimit, widthStyle } from "./answer-bars.ts";
-import { type ColumnGroup, columnChart } from "./column-chart.ts";
 import { comeVaWords, quarterMonths, quarterPeriod } from "./come-va-model.ts";
 import type { DebtPageData } from "./debt-model.ts";
 import { debtStock } from "./debt-model.ts";
@@ -21,12 +19,13 @@ import { decodeEuropeSnapshot } from "./europe-wire.ts";
 import { must } from "./errors.ts";
 import { change, EU, ITALY, pairGrowth, type Recovery, recoveryFigures } from "./growth-model.ts";
 import { labourFigures } from "./labour-model.ts";
-import { linePair } from "./line-pair.ts";
+import { changeScale, type LevelSpan, linePair } from "./line-pair.ts";
 import { moneyFormatters } from "./leads.ts";
 import { weightFigures } from "./pensions-model.ts";
+import { spendingSplit, type SpendingSplit, spendingTexts, spendingWidths } from "./public-spending-model.ts";
 import { levelFigures as taxLevel } from "./tax-burden-model.ts";
 import { numberFormat } from "./text.ts";
-import type { ComeVaSnapshot, EuropeWireSnapshot, PensionsSnapshot, Translate, WagesSnapshot } from "./types.ts";
+import type { ComeVaSnapshot, EuropeWireSnapshot, PensionsSnapshot, PublicSpendingSnapshot, Translate, WagesSnapshot } from "./types.ts";
 import { wageTexts } from "./wages-model.ts";
 
 export interface ItalyData {
@@ -35,6 +34,7 @@ export interface ItalyData {
   readonly debt: DebtPageData;
   readonly europe: EuropeWireSnapshot;
   readonly wages: WagesSnapshot;
+  readonly spending: PublicSpendingSnapshot;
 }
 
 // Le sei righe del confronto con l'UE, nell'ordine della pagina.
@@ -148,7 +148,7 @@ export function rowFigures(t: Translate, locale: string, data: ItalyData): reado
 function rowWords(t: Translate, row: ItalyRow): string {
   switch (row) {
     case "growth":
-      return t`la crescita del PIL`;
+      return t`la crescita del PIL (quanto il paese produce)`;
     case "labour":
       return t`la quota di persone che lavorano`;
     case "debt":
@@ -199,34 +199,36 @@ function shortWords(t: Translate, row: ItalyRow): string {
   }
 }
 
-// Sul telefono la frase d'apertura diventa una cifra e una riga: quante misure sono sopra l'UE, quali,
-// e quali sotto. null se manca una riga.
+// Sul telefono l'apertura è la crescita, che la seconda domanda riprende, poi dove l'Italia è sopra e dove
+// è sotto l'UE. null se manca una riga.
 export function italyPhone(t: Translate, rows: readonly RowFigures[]): { readonly value: string; readonly context: string } | null {
-  if (rows.length !== ITALY_ROWS.length) return null;
-  const above = rows.filter(row => row.side === "above").map(row => shortWords(t, row.row));
-  const below = rows.filter(row => row.side === "below").map(row => shortWords(t, row.row));
-  const value = t`${String(above.length)} su ${String(rows.length)}`;
-  const high = above.length > 0 ? t`misure più alte che nell’Unione europea (UE): ${list(t, above)}.` : t`misure più alte che nell’Unione europea (UE).`;
-  const sides = below.length > 0 ? t`${high} Più basse: ${list(t, below)}.` : high;
-  // Gli anni degli ultimi valori: ogni misura ha il suo, scritto nella sua riga.
-  const years = rows.map(row => Number(must(row.period.match(/\d{4}/g)?.at(-1), `l'anno di ${row.row}`)));
-  const [from, to] = [Math.min(...years), Math.max(...years)].map(String);
-  // «4 su 6» sembra un voto.
-  return { value, context: t`${sides} Più alto non vuol dire meglio. Ultimi dati, dal ${from ?? ""} al ${to ?? ""}.` };
+  const growth = rows.find(row => row.row === "growth");
+  if (growth === undefined || rows.length !== ITALY_ROWS.length) return null;
+  const others = rows.filter(row => row.row !== "growth");
+  const above = others.filter(row => row.side === "above").map(row => shortWords(t, row.row));
+  const below = others.filter(row => row.side === "below").map(row => shortWords(t, row.row));
+  const [from = "", to = ""] = growth.period.match(/\d{4}/g) ?? [];
+  const sentences = [
+    t`la crescita del PIL (quanto il paese produce) dal ${from} al ${to}, tolti gli aumenti dei prezzi. Nell’Unione europea (UE) ${growth.euText}.`
+  ];
+  // Quote del PIL e di persone, non quantità: «in proporzione».
+  if (above.length > 0 && below.length > 0) sentences.push(t`In proporzione l’Italia ha più ${list(t, above)}, e meno ${list(t, below)} dell’UE.`);
+  else if (above.length > 0) sentences.push(t`In proporzione l’Italia ha più ${list(t, above)} dell’UE.`);
+  else if (below.length > 0) sentences.push(t`In proporzione l’Italia ha meno ${list(t, below)} dell’UE.`);
+  return { value: growth.italyText, context: sentences.join(" ") };
 }
 
-// Le larghezze di una riga sulla sua scala da zero. null se un valore è negativo.
+// Le larghezze di una riga, con il valore dell'UE uguale a 1. null se il confronto non ha una barra da zero.
 export interface RowBar {
-  readonly limit: number;
   readonly italy: string;
   readonly eu: string;
 }
 
-export function rowBar(italy: number, eu: number): RowBar | null {
-  if (!(italy >= 0) || !(eu >= 0)) return null;
-  const limit = roundedLimit([italy, eu]);
+export function rowBars(rows: readonly { readonly italy: number; readonly eu: number }[]): readonly RowBar[] | null {
+  if (rows.some(({ italy, eu }) => !(italy >= 0) || !(eu > 0))) return null;
+  const limit = roundedLimit([1, ...rows.map(({ italy, eu }) => italy / eu)]);
   const width = (value: number): string => widthStyle(Math.round((value / limit) * 1000) / 10);
-  return { limit, italy: width(italy), eu: width(eu) };
+  return rows.map(({ italy, eu }) => ({ italy: width(italy / eu), eu: width(1) }));
 }
 
 // --- Il debito, anno per anno -----------------------------------------------------------------------------
@@ -256,21 +258,25 @@ function highestDebt(years: readonly DebtYear[]): DebtYear {
   return years.reduce((best, item) => (item.italy > best.italy ? item : best), must(years[0], "il primo anno del debito"));
 }
 
-// Una colonna per anno, con la cifra sul primo, sul più alto e sull'ultimo, e la linea dell'UE.
-export function debtColumns(locale: string, data: DebtPageData): string {
+// Le due linee del debito, da zero, con la cifra sull'anno più alto dell'Italia.
+export function debtLines(t: Translate, locale: string, data: DebtPageData): string {
   const years = debtYears(data);
-  const top = highestDebt(years);
+  const top = years.indexOf(highestDebt(years));
   const last = years.length - 1;
-  const decimal = moneyFormatters(locale).decimal;
-  return columnChart(
-    years.map((item, index): ColumnGroup => {
-      const labelled = index === 0 || index === last || item === top;
-      return {
-        tick: labelled || (item.year % 10 === 0 && index > 3 && index < last - 3) ? String(item.year) : "",
-        columns: [{ value: item.italy, tone: index === last ? "answer" : "rest", figure: labelled ? decimal.format(item.italy) : "" }],
-        reference: item.eu
-      };
-    })
+  const end = must(years[last], "l'ultimo anno del debito");
+  const { decimal } = moneyFormatters(locale);
+  const whole = numberFormat(locale, { maximumFractionDigits: 0 });
+  const euro = (value: number): string => t`${decimal.format(value)}\u00a0€`;
+  const marked = [0, top, last];
+  const ticks = years.flatMap(({ year }, at) =>
+    marked.includes(at) || (year % 10 === 0 && marked.every(mark => Math.abs(at - mark) > 3)) ? [{ at, label: String(year) }] : []
+  );
+  return linePair(
+    { name: t`Italia`, figure: euro(end.italy), values: years.map(item => item.italy) },
+    { name: t`UE`, figure: euro(end.eu), values: years.map(item => item.eu) },
+    value => (value === 0 ? "0" : t`${whole.format(value)}\u00a0€`),
+    ticks,
+    { note: top === last ? null : { at: top, figure: euro(must(years[top], "l'anno più alto").italy) } }
   );
 }
 
@@ -290,7 +296,6 @@ function debtHistoryTexts(t: Translate, locale: string, data: DebtPageData): Rea
         : t`Nel ${last.year} è rimasto uguale. Debito ogni 100\u00a0€ prodotti dal paese:`;
   return {
     "italy-debt-years-label": label,
-    "italy-debt-years-eu": t`Unione europea: ${euro(last.eu)} nel ${last.year}`,
     "italy-debt-years-value": euro(last.italy),
     "italy-debt-years-context":
       top === last
@@ -299,43 +304,56 @@ function debtHistoryTexts(t: Translate, locale: string, data: DebtPageData): Rea
   };
 }
 
-// --- Quanto costa il debito ----------------------------------------------------------------------------
+// --- Le tasse, prima e adesso -----------------------------------------------------------------------------
 
-export interface DebtCost {
-  readonly year: number;
-  // In milioni di euro, tutti dello stesso anno.
-  readonly interest: number;
-  readonly school: number;
-  readonly health: number;
+export interface TaxRise {
+  readonly firstYear: string;
+  readonly lastYear: string;
+  readonly italyFirst: number;
+  readonly euFirst: number;
+  readonly italy: number;
+  readonly eu: number;
+}
+
+// Dal 2000, l'anno da cui parte anche la crescita, all'ultimo anno comune.
+const TAX_FROM = "2000";
+
+export function taxRise(comeVa: ComeVaSnapshot): TaxRise | null {
+  const last = taxLevel(comeVa);
+  const at = comeVa.taxes.years.indexOf(TAX_FROM);
+  const italyFirst = comeVa.taxes.series[ITALY]?.[at];
+  const euFirst = comeVa.taxes.series[EU]?.[at];
+  if (last === null || italyFirst == null || euFirst == null) return null;
+  return { firstYear: TAX_FROM, lastYear: last.year, italyFirst, euFirst, italy: last.italy, eu: last.eu };
+}
+
+function taxRiseTexts(t: Translate, locale: string, taxes: TaxRise): Readonly<Record<string, string>> {
+  const euro = (value: number): string => t`${moneyFormatters(locale).decimal.format(value)}\u00a0€`;
+  return {
+    "italy-taxrise-label": t`Tasse e contributi di persone e imprese nel ${taxes.lastYear}, ogni 100\u00a0€ prodotti dal paese`,
+    "italy-taxrise-value": euro(taxes.italy),
+    "italy-taxrise-context": t`Nel ${taxes.firstYear} erano ${euro(taxes.italyFirst)}.`,
+    "italy-taxrise-first-period": taxes.firstYear,
+    "italy-taxrise-last-period": taxes.lastYear,
+    "italy-taxrise-first-it": euro(taxes.italyFirst),
+    "italy-taxrise-last-it": euro(taxes.italy),
+    "italy-taxrise-first-eu-value": t`UE ${euro(taxes.euFirst)}`,
+    "italy-taxrise-last-eu-value": t`UE ${euro(taxes.eu)}`
+  };
+}
+
+// --- Dove vanno i soldi pubblici --------------------------------------------------------------------------
+
+interface SplitFigures {
+  readonly split: SpendingSplit;
   readonly residents: number;
 }
 
-// Gli interessi dell'ultimo anno in cui ci sono anche istruzione, sanità e abitanti.
-export function debtCost(data: ItalyData): DebtCost | null {
-  const { series } = decodeEuropeSnapshot(data.europe);
-  const at = (year: number, values: Readonly<Record<string, { readonly value: number | null }>> | undefined): number | null =>
-    values?.[String(year)]?.value ?? null;
-  for (const row of [...data.debt.debt.interest].reverse()) {
-    const school = at(row.year, series.GF09?.MIO_EUR?.[ITALY]);
-    const health = at(row.year, series.GF07?.MIO_EUR?.[ITALY]);
-    const residents = at(row.year, series.populationJanuary?.NR?.[ITALY]);
-    if (school !== null && health !== null && residents !== null) return { year: row.year, interest: row.euro / 1_000_000, school, health, residents };
-  }
-  return null;
-}
-
-function debtCostTexts(t: Translate, locale: string, cost: DebtCost): Readonly<Record<string, string>> {
-  const { decimal } = moneyFormatters(locale);
-  const billions = (value: number): string => t`${decimal.format(value / 1000)}\u00a0miliardi\u00a0€`;
-  const each = numberFormat(locale, { maximumFractionDigits: 0 }).format((cost.interest * 1_000_000) / cost.residents);
-  return {
-    "italy-cost-label": t`Interessi pagati sul debito nel ${cost.year}`,
-    "italy-cost-value": billions(cost.interest),
-    "italy-cost-context": t`Sono ${each}\u00a0€ per abitante.`,
-    "italy-cost-health": billions(cost.health),
-    "italy-cost-school": billions(cost.school),
-    "italy-cost-interest": billions(cost.interest)
-  };
+function splitFigures(data: ItalyData): SplitFigures | null {
+  const split = spendingSplit(data.spending);
+  if (split === null) return null;
+  const residents = decodeEuropeSnapshot(data.europe).series.populationJanuary?.NR?.[ITALY]?.[String(split.year)]?.value;
+  return residents == null ? null : { split, residents };
 }
 
 function shareWidth(value: number, whole: number): string {
@@ -367,6 +385,7 @@ function jobsTexts(t: Translate, locale: string, comeVa: ComeVaSnapshot): Readon
 
 const yearOf = (quarter: string | undefined): string => quarter?.slice(0, 4) ?? "";
 
+const QUARTERS = 4;
 // Le due linee: quanto è cresciuto il PIL dal primo trimestre comune, in %. Il tratto lega il trimestre
 // prima del calo del 2008 a quello in cui l'Italia è tornata sopra quel livello.
 export function growthLines(t: Translate, locale: string, comeVa: ComeVaSnapshot): string {
@@ -376,14 +395,17 @@ export function growthLines(t: Translate, locale: string, comeVa: ComeVaSnapshot
   const values = (geo: string): readonly (number | null)[] =>
     Array.from({ length: end - start + 1 }, (_, index) => change(comeVa.gdp.series[geo] ?? [], start, start + index));
   const figures = recoveryFigures(comeVa);
-  const span = figures?.italy.kind === "recovered" ? { from: figures.base - start, to: figures.italy.index - start } : null;
+  // Gli anni interi fra i due trimestri: dicono che cosa è il tratto.
+  const spanOf = (from: number, to: number): LevelSpan => ({ from, to, label: t`${Math.floor((to - from) / QUARTERS)} anni` });
+  const span = figures?.italy.kind === "recovered" ? spanOf(figures.base - start, figures.italy.index - start) : null;
   const marked = span === null ? [] : [span.from, span.to];
   const ticks = [0, ...marked, end - start].map(at => ({ at, label: yearOf(comeVa.gdp.quarters[start + at]) }));
   return linePair(
     { name: t`Italia`, figure: words.percentDelta(pair.italy), values: values(ITALY) },
     { name: t`UE`, figure: words.percentDelta(pair.eu), values: values(EU) },
-    span,
-    ticks
+    changeScale(locale),
+    ticks,
+    { span }
   );
 }
 
@@ -414,16 +436,17 @@ export function italyTexts(t: Translate, locale: string, data: ItalyData): Reado
   const phone = italyPhone(t, rows);
   const debt = debtHistoryTexts(t, locale, data.debt);
   const growth = growthTexts(t, data.comeVa);
-  const cost = debtCost(data);
+  const spent = splitFigures(data);
+  const taxes = taxRise(data.comeVa);
   const jobs = jobsTexts(t, locale, data.comeVa);
-  if (lead === null || phone === null || debt === null || growth === null || cost === null || jobs === null) return null;
-  const integer = numberFormat(locale);
+  if (lead === null || phone === null || debt === null || growth === null || spent === null || taxes === null || jobs === null) return null;
   const texts: Record<string, string> = {
     "italy-lead": lead,
     "italy-phone-value": phone.value,
     "italy-phone-context": phone.context,
     ...debt,
-    ...debtCostTexts(t, locale, cost),
+    ...spendingTexts(t, locale, spent.split, spent.residents),
+    ...taxRiseTexts(t, locale, taxes),
     ...growth,
     ...jobs,
     ...wageTexts(t, locale, data.wages),
@@ -436,8 +459,6 @@ export function italyTexts(t: Translate, locale: string, data: ItalyData): Reado
     texts[`italy-${row.row}-it-value`] = row.italyText;
     texts[`italy-${row.row}-eu-value`] = t`UE ${row.euText}`;
     texts[`italy-${row.row}-period`] = row.period;
-    const bar = rowBar(row.italy, row.eu);
-    texts[`italy-${row.row}-scale`] = bar === null ? "" : integer.format(bar.limit);
   }
   return texts;
 }
@@ -445,24 +466,27 @@ export function italyTexts(t: Translate, locale: string, data: ItalyData): Reado
 export function italyWidths(t: Translate, locale: string, data: ItalyData): Readonly<Record<string, string>> | null {
   const rows = rowFigures(t, locale, data);
   if (rows.length !== ITALY_ROWS.length) return null;
-  const cost = debtCost(data);
+  const split = spendingSplit(data.spending);
+  const taxes = taxRise(data.comeVa);
   const jobs = labourFigures(data.comeVa);
-  if (cost === null || jobs === null) return null;
-  const highest = Math.max(cost.interest, cost.school, cost.health);
+  const bars = rowBars(rows);
+  if (split === null || taxes === null || jobs === null || bars === null) return null;
+  const taxLimit = roundedLimit([taxes.italyFirst, taxes.euFirst, taxes.italy, taxes.eu]);
   const widths: Record<string, string> = {
-    "italy-cost-health": shareWidth(cost.health, highest),
-    "italy-cost-school": shareWidth(cost.school, highest),
-    "italy-cost-interest": shareWidth(cost.interest, highest),
+    ...spendingWidths(split),
+    "italy-taxrise-first-it": shareWidth(taxes.italyFirst, taxLimit),
+    "italy-taxrise-last-it": shareWidth(taxes.italy, taxLimit),
+    "italy-taxrise-first-eu": shareWidth(taxes.euFirst, taxLimit),
+    "italy-taxrise-last-eu": shareWidth(taxes.eu, taxLimit),
     "italy-jobs-first-it": shareWidth(jobs.italyFirst, 100),
     "italy-jobs-last-it": shareWidth(jobs.italy, 100),
     "italy-jobs-first-eu": shareWidth(jobs.euFirst, 100),
     "italy-jobs-last-eu": shareWidth(jobs.eu, 100)
   };
-  for (const row of rows) {
-    const bar = rowBar(row.italy, row.eu);
-    if (bar === null) return null;
-    widths[`italy-${row.row}-it`] = bar.italy;
-    widths[`italy-${row.row}-eu`] = bar.eu;
-  }
+  bars.forEach((bar, index) => {
+    const { row } = must(rows[index], "la riga della barra");
+    widths[`italy-${row}-it`] = bar.italy;
+    widths[`italy-${row}-eu`] = bar.eu;
+  });
   return widths;
 }

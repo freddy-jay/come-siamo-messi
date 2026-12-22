@@ -123,8 +123,7 @@ export function moveColumns(locale: string, data: ItaliansAbroadSnapshot): strin
       columns: [
         { value: left, tone: "answer", figure: thousands(left) },
         { value: returned, tone: "rest", figure: thousands(returned) }
-      ],
-      reference: null
+      ]
     }))
   );
 }
@@ -151,8 +150,7 @@ export function ageColumns(t: Translate, locale: string, data: ItaliansAbroadSna
           tone: from >= YOUNG_FROM && from <= YOUNG_TO ? "answer" : "rest",
           figure: people === highest ? t`${from}-${from + AGE_STEP - 1} anni: ${numberFormat(locale, { maximumFractionDigits: 0 }).format(people)}` : ""
         }
-      ],
-      reference: null
+      ]
     }))
   );
 }

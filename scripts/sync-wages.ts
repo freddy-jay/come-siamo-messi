@@ -1,7 +1,7 @@
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { WagePoint, WagesSnapshot } from "../src/site/types.ts";
+import type { YearPoint, WagesSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "./errors.ts";
 import { isoUpdated, readSdmxCsv, type SdmxObservation } from "./sync-come-va.ts";
 import { fetchOfficialText, officialEurostatUrl } from "./sync-inequality.ts";
@@ -27,7 +27,7 @@ function queryUrl(spec: (typeof WAGE_DATASETS)[number]): string {
   return url.href;
 }
 
-function pointsFor(rows: readonly SdmxObservation[], geo: string): WagePoint[] {
+function pointsFor(rows: readonly SdmxObservation[], geo: string): YearPoint[] {
   return rows
     .filter(row => row.geo === geo && /^\d{4}$/.test(row.period))
     .map(row => ({ year: Number(row.period), value: row.value, flag: row.flag }))

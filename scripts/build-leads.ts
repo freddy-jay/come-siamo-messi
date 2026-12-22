@@ -71,6 +71,7 @@ import {
   isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPublicSpendingSnapshot,
   isPopulationGridSnapshot,
   isStateAccountSnapshot,
   type StateAccountSnapshot,
@@ -286,7 +287,8 @@ export function italyData(): ItalyData {
     pensions: snapshot("pensions.json", isPensionsSnapshot),
     debt: debtData(),
     europe: snapshot("europe.json", isEuropeWireSnapshot),
-    wages: snapshot("wages.json", isWagesSnapshot)
+    wages: snapshot("wages.json", isWagesSnapshot),
+    spending: snapshot("public-spending.json", isPublicSpendingSnapshot)
   };
 }
 
