@@ -19,12 +19,12 @@ import type { AppContext } from "./context.ts";
 import { showDrawingUnavailable } from "./page-module.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
-function renderTexts(data: ComeVaSnapshot, items: TaxItemsSnapshot): void {
+function renderTexts(data: ComeVaSnapshot, items: TaxItemsSnapshot | null): void {
   writeLeads({ texts: taxBurdenTexts(t, LOCALE_TAG, data), widths: taxBurdenWidths(data), classes: taxBurdenClasses(data) });
-  writeLeads({ texts: taxItemTexts(t, LOCALE_TAG, items), widths: taxItemWidths(items) });
+  if (items !== null) writeLeads({ texts: taxItemTexts(t, LOCALE_TAG, items), widths: taxItemWidths(items) });
 }
 
-function renderTables(data: ComeVaSnapshot, items: TaxItemsSnapshot): void {
+function renderTables(data: ComeVaSnapshot, items: TaxItemsSnapshot | null): void {
   const tables = taxTables(t, LOCALE_TAG, data);
   if (tables === null) return;
   for (const node of document.querySelectorAll("[data-tax-table]")) {
@@ -39,10 +39,14 @@ function renderTables(data: ComeVaSnapshot, items: TaxItemsSnapshot): void {
             ? tables.governments
             : kind === "corporate"
               ? tables.corporate
-              : kind === "items"
+              : kind === "items" && items !== null
                 ? taxItemTable(t, LOCALE_TAG, items)
                 : null;
-    if (table === null) continue;
+    if (table === null) {
+      // Le voci non sono arrivate (tax-items.json): il disegno resta quello dell'HTML, la tabella vuota si toglie.
+      if (kind === "items") node.closest("details")?.setAttribute("hidden", "");
+      continue;
+    }
     node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more), come le tabelle di /crescita e /lavoro.
@@ -65,7 +69,7 @@ function renderHistory(data: ComeVaSnapshot): void {
   node.closest(".chart-panel")?.removeAttribute("aria-busy");
 }
 
-export function createTaxBurdenController(data: ComeVaSnapshot, items: TaxItemsSnapshot): PlaygroundController {
+export function createTaxBurdenController(data: ComeVaSnapshot, items: TaxItemsSnapshot | null): PlaygroundController {
   let tablesWritten = false;
   return {
     render() {
@@ -105,7 +109,7 @@ export function restoreTaxBurdenLocation(): void {
 }
 
 // A dati arrivati (src/site/pages.ts): le colonne della storia e le tabelle. Nessun grafico ECharts.
-export function startPage(context: AppContext, [data, items]: readonly [ComeVaSnapshot, TaxItemsSnapshot]): void {
+export function startPage(context: AppContext, [data, items]: readonly [ComeVaSnapshot, TaxItemsSnapshot | null]): void {
   const page = createTaxBurdenController(data, items);
   context.playgrounds.set("taxBurden", page);
   // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).

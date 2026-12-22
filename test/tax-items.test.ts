@@ -5,8 +5,9 @@ import { TAX_ITEM_DATASETS, buildTaxItems, syncTaxItems, taxItemUrl, validateTax
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
+import { lastObservedUntil } from "../src/site/tax-burden-model.ts";
 import { taxComposition, taxItemTable, taxItemTexts, taxItemWidths } from "../src/site/tax-items-model.ts";
-import { TAX_ITEM_KEYS, isTaxItemsSnapshot, type TaxItemsSnapshot } from "../src/site/types.ts";
+import { TAX_ITEM_KEYS, isComeVaSnapshot, isTaxItemsSnapshot, type TaxItemsSnapshot } from "../src/site/types.ts";
 
 // Le voci di tasse e contributi (/pressione-fiscale, «Di che cosa sono fatti i 42,9 €?»).
 const HEADER = "DATAFLOW,LAST UPDATE,freq,unit,sector,na_item,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS";
@@ -129,4 +130,24 @@ void test("voci: lo snapshot pubblicato è valido, le cifre scritte sommano al t
     assert.doesNotMatch(all, /perché|because|\bpunti\b|\bpoints\b|% del PIL|% of GDP/);
     assert.equal(must(taxItemTable(t, locale, data), "tabella").rows.length, composition.parts.length + 1);
   }
+});
+
+void test("voci: il totale e le tasse sugli utili sono gli stessi di come-va.json, che la pagina mostra nelle altre domande", () => {
+  const comeVa: unknown = JSON.parse(readFileSync(new URL("../public/data/come-va.json", import.meta.url), "utf8"));
+  assert.ok(isComeVaSnapshot(comeVa));
+  const { taxes, corporateTaxes } = comeVa;
+  const items = published();
+  const refresh = "aggiorna insieme: npm run sync:come-va e npm run sync:tax-items";
+  for (const [geo, key] of [
+    ["IT", "italy"],
+    [EU, "eu27"]
+  ] as const)
+    for (const [name, points, years, values] of [
+      ["totale", items.items.total[key], taxes.years, taxes.series[geo]],
+      ["società", items.items.corporate[key], corporateTaxes.years, corporateTaxes.series[geo === "IT" ? "IT" : "EU27_2020"]]
+    ] as const) {
+      const last = must(points.at(-1), `${name} ${geo}`);
+      assert.equal(years[lastObservedUntil(values ?? [], years.length - 1)], String(last.year), `${name} ${geo}, ultimo anno: ${refresh}`);
+      for (const { year, value } of points) assert.equal(values?.[years.indexOf(String(year))], value, `${name} ${geo} ${String(year)}: ${refresh}`);
+    }
 });

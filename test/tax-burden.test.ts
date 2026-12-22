@@ -157,8 +157,21 @@ void test("Domanda 3: gli anni sotto l'UE-27 si contano sui soli anni con tutti 
   const level: ComeVaSnapshot = { ...data, taxes: { years: ["2000", "2001", "2002"], series: { IT: [41, 42, 43], EU27_2020: [40, 42, 42] } } };
   assert.equal(must(historyFigures(level), "alla pari").aboveSince, 2, "alla pari non è sopra");
   // La risposta: il livello italiano nel primo e nell'ultimo anno, con l'Italia accanto all'UE nella nota.
-  assert.equal(texts["tax-history-label"], `Italia, dal ${year(history.first)} al ${year(history.last)}`);
-  assert.equal(texts["tax-history-value"], `Da ${one(must(italy[history.first], "primo"))} a ${one(must(italy[history.last], "ultimo"))}\u00a0€`);
+  const firstDrawn = must(expected[0], "prima coppia");
+  assert.equal(texts["tax-history-label"], `Italia, dal ${firstDrawn.tick} al ${year(history.last)}`);
+  assert.equal(texts["tax-history-value"], `Da ${one(firstDrawn.italy)} a ${one(must(italy[history.last], "ultimo"))}\u00a0€`);
+  // Con un anno in più le colonne si spostano, e la cifra grande con loro.
+  const longer: ComeVaSnapshot = {
+    ...data,
+    taxes: {
+      years: [...data.taxes.years, String(Number(must(data.taxes.years.at(-1), "ultimo anno")) + 1)],
+      series: Object.fromEntries(Object.entries(data.taxes.series).map(([geo, values]) => [geo, [...values, 41]]))
+    }
+  };
+  const next = must(taxBurdenTexts(italian, "it-IT", longer), "scritte con un anno in più");
+  const nextFirst = must(historyColumns(italian, "it-IT", longer)[0], "prima coppia");
+  assert.ok(must(next["tax-history-label"], "etichetta").startsWith(`Italia, dal ${nextFirst.tick} al `));
+  assert.ok(must(next["tax-history-value"], "cifra").startsWith(`Da ${must(nextFirst.columns[0], "Italia").figure} a `));
   if (since !== null && since > history.first) assert.equal(texts["tax-history-note"], `Dal ${year(since)} è sempre sopra l’UE.`);
   const fakeTexts = (it: readonly number[], union: readonly (number | null)[]): Readonly<Record<string, string>> =>
     must(

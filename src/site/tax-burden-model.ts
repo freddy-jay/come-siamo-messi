@@ -323,17 +323,28 @@ function stripTexts(t: Translate, words: ComeVaWords, prefix: string, italy: num
 // 2026); tutti gli anni restano nella tabella dei dettagli. Un anno senza uno dei due dati non ha coppia.
 const HISTORY_STEP = 10;
 
+// Gli anni disegnati (posizioni in years): da qui partono sia le colonne sia la cifra grande, così la
+// risposta comincia sempre dalla prima colonna.
+function drawnYears(snapshot: ComeVaSnapshot, history: HistoryFigures): readonly number[] {
+  const italy = taxSeries(snapshot, ITALY);
+  const eu = taxSeries(snapshot, EU);
+  const last = Number(snapshot.taxes.years[history.last]);
+  return snapshot.taxes.years.flatMap((year, index) =>
+    italy[index] != null && eu[index] != null && (last - Number(year)) % HISTORY_STEP === 0 ? [index] : []
+  );
+}
+
 export function historyColumns(t: Translate, locale: string, snapshot: ComeVaSnapshot): readonly ColumnGroup[] {
   const words = comeVaWords(t, locale);
   const history = historyFigures(snapshot);
   if (history === null) return [];
   const italy = taxSeries(snapshot, ITALY);
   const eu = taxSeries(snapshot, EU);
-  const last = Number(snapshot.taxes.years[history.last]);
-  return snapshot.taxes.years.flatMap((year, index) => {
+  return drawnYears(snapshot, history).flatMap(index => {
+    const year = snapshot.taxes.years[index];
     const a = italy[index];
     const b = eu[index];
-    if (a == null || b == null || (last - Number(year)) % HISTORY_STEP !== 0) return [];
+    if (year === undefined || a == null || b == null) return [];
     return [
       {
         tick: year,
@@ -355,6 +366,7 @@ function historyTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot
     const value = italy[index];
     return t`${year(index)}: Italia ${value == null ? t`n.d.` : words.percent(value)}`;
   });
+  const first = drawnYears(snapshot, history)[0] ?? history.first;
   // La nota mette l'Italia accanto all'UE: sempre sopra; sopra da un certo anno; oppure, se nell'ultimo
   // anno comune non è sopra, in quanti anni era sotto.
   const against =
@@ -364,8 +376,8 @@ function historyTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot
         ? t`In tutti questi anni è sopra l’UE.`
         : t`Dal ${year(history.aboveSince)} è sempre sopra l’UE.`;
   return {
-    "tax-history-label": t`Italia, dal ${year(history.first)} al ${last}`,
-    "tax-history-value": t`Da ${words.one.format(italy[history.first] ?? 0)} a ${words.one.format(italy[history.last] ?? 0)}\u00a0€`,
+    "tax-history-label": t`Italia, dal ${year(first)} al ${last}`,
+    "tax-history-value": t`Da ${words.one.format(italy[first] ?? 0)} a ${words.one.format(italy[history.last] ?? 0)}\u00a0€`,
     "tax-history-note": against,
     "tax-history-missing": later.length
       ? t`L’UE-27 non ha ancora un dato dopo il ${last} (${later.join("; ")}): quegli anni non hanno una colonna, perché un dato mancante non è uno zero.`

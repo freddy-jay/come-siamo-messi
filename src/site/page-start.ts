@@ -97,10 +97,11 @@ export const START = {
   // /lavoro sul modello A2, come /crescita: il modulo disegna i quattro grafici a linee e le tabelle.
   labour: { selector: "#tasso-occupazione", snapshots: get => get(SNAPSHOTS.comeVa), later: [], charts: true, modules: ["/labour-page.js"] },
   // /pressione-fiscale sul modello A2, come /crescita: il modulo scrive le colonne della storia e le tabelle, senza ECharts.
-  // Due snapshot: la pressione fiscale (come-va.json) e le voci che la compongono (tax-items.json).
+  // Due snapshot: la pressione fiscale (come-va.json) e le voci che la compongono (tax-items.json). Senza il
+  // secondo la pagina funziona lo stesso: le voci restano quelle scritte nell'HTML.
   taxBurden: {
     selector: "#livello",
-    snapshots: get => Promise.all([get(SNAPSHOTS.comeVa), get(SNAPSHOTS.taxItems)]),
+    snapshots: get => Promise.all([get(SNAPSHOTS.comeVa), get(SNAPSHOTS.taxItems).catch(() => null)]),
     later: [],
     charts: false,
     modules: ["/tax-burden-page.js"]
