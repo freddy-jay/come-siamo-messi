@@ -1323,7 +1323,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Il catalogo non è arrivato. Chiudi e riapri questa sezione, o ricarica la pagina, per riprovare.":
     "The catalogue did not arrive. Close and reopen this section, or reload the page, to try again.",
   "MEF · Ragioneria Generale dello Stato (BDAP)": "MEF · Ragioneria Generale dello Stato (BDAP)",
-  "Il bilancio dello Stato: previsioni definitive, pagamenti e riscossioni": "The State budget: final forecasts, payments and collections",
+  "Il bilancio dello Stato: spese autorizzate, entrate previste, pagamenti e incassi":
+    "The State budget: authorised spending, expected revenue, payments and receipts",
   Eurostat: "Eurostat",
   "Debito, crescita, lavoro, tasse, pensioni, disuguaglianza e spesa dei paesi UE; stipendi, consumi e abitanti":
     "Debt, growth, jobs, taxes, pensions, inequality and spending of EU countries; wages, consumption and residents",
@@ -1335,7 +1336,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Commissione europea · Bollettino petrolifero settimanale": "Commissione europea · Bollettino petrolifero settimanale",
   "Il prezzo della benzina, con e senza tasse": "The price of petrol, with and without taxes",
   ISTAT: "ISTAT",
-  "I prezzi al consumo, per «Rivalutato a oggi»": "Consumer prices, for “In today’s euros”",
+  "Prezzi al consumo, italiani all’estero, confini dei comuni": "Consumer prices, Italians abroad, municipal boundaries",
   "Presidenza del Consiglio · i governi": "Presidenza del Consiglio · the governments",
   "Inizio e fine dei governi": "Start and end of governments",
   "Normattiva ed EUR-Lex · le norme": "Normattiva and EUR-Lex · the laws",
@@ -1411,14 +1412,17 @@ export const EN: Readonly<Record<string, string>> = {
     "Mean disposable income, Italy, for the quintile means estimated by the portal",
   "Persone a rischio di povertà (sotto il 60% del reddito mediano), Italia e UE-27": "People at risk of poverty (below 60% of median income), Italy and EU-27",
   "Soglia di rischio di povertà in euro l’anno, per tipo di famiglia": "At-risk-of-poverty threshold in euros a year, by household type",
-  "Le {0} pagine di dati usano {1} fonti ufficiali: il bilancio dello Stato viene dal MEF (BDAP), debito e confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.":
-    "The {0} data pages use {1} official sources: the State budget comes from the MEF (BDAP), debt and European comparisons from Eurostat, household wealth from the Banca d’Italia.",
+  "Le {0} pagine di dati usano {1} fonti ufficiali: il bilancio dello Stato viene dal Ministero dell’Economia (MEF), debito e confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.":
+    "The {0} data pages use {1} official sources: the State budget comes from the Ministry of Economy (MEF), debt and European comparisons from Eurostat, household wealth from the Banca d’Italia.",
   file: "file",
   "Pagine:": "Pages:",
   "Serie curata a mano dal portale sui dati ISTAT, fino al {0}.": "Series kept by hand by the portal from ISTAT data, up to {0}.",
   "Letto il {0}; pubblicato dalla fonte il {1}.": "Read on {0}; published by the source on {1}.",
   "Letto il {0}.": "Read on {0}.",
-  "{0} fonti → {1} pagine": "{0} sources → {1} pages",
+  "{0}, in {1} pagine su {2}": "{0}, on {1} pages out of {2}",
+  "Dati più recenti: {0}": "Latest data: {0}",
+  "Dati più recenti: {0} e {1}": "Latest data: {0} and {1}",
+  "Dati più recenti: dal {0} al {1}, a seconda della pagina": "Latest data: from {0} to {1}, depending on the page",
   "Da dove arrivano le entrate dello Stato?": "Where does State revenue come from?",
   "Percorso sul bilancio. Continua: {0}": "Budget guide. Continue: {0}",
   "Il PIL italiano a confronto con il totale UE-27 e gli altri paesi dal 2000, nei periodi dei governi. Dati Eurostat.":
@@ -1785,9 +1789,19 @@ export const EN: Readonly<Record<string, string>> = {
   "del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.": "of what was not paid within the year, per 100\u00a0euros authorised.",
   "{0}: più del previsto": "{0}: more than forecast",
   "{0} non riscossi: {1}": "{0} not collected: {1}",
-  "MEF · BDAP": "MEF · BDAP",
-  "MEF · Finanze": "MEF · Finance",
-  CPT: "CPT",
+  "MEF · Bilancio": "MEF · Budget",
+  "MEF · Redditi": "MEF · Incomes",
+  "Conti territoriali": "Regional accounts",
+  "Ministero dell’Economia e delle Finanze (MEF); BDAP è la Banca Dati delle Amministrazioni Pubbliche":
+    "Italy’s Ministry of Economy and Finance (MEF); BDAP is its public administrations database",
+  "L’ufficio statistico dell’Unione europea": "The statistical office of the European Union",
+  "La banca centrale italiana": "Italy’s central bank",
+  "Ministero dell’Economia e delle Finanze (MEF), l’ufficio che raccoglie i dati delle dichiarazioni":
+    "Italy’s Ministry of Economy and Finance (MEF), the department that gathers tax return data",
+  "Il sistema che divide per regione entrate e spese pubbliche": "The system that splits public revenue and spending by region",
+  "L’organo esecutivo dell’Unione europea": "The executive body of the European Union",
+  "L’Istituto nazionale di statistica": "Italy’s national statistics institute",
+  "Un riferimento, non una fonte di dati": "A reference, not a data source",
   "Commissione UE": "EU Commission",
   Governi: "Governments",
   Norme: "Laws",

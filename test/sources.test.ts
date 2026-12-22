@@ -83,6 +83,24 @@ void test("i collegamenti portano ai file ufficiali specifici, non a un catalogo
   }
 });
 
+void test("ogni riga dice l'anno più recente dei suoi dati, letto dallo snapshot", () => {
+  const rows = sourceRows(t, data);
+  for (const row of rows) {
+    const undated = row.family === "governments" || row.family === "laws" || row.file === "world-shapes.json" || /^(?:Confini|Il punto)/.test(row.about);
+    assert.equal(row.latest.length === 0, undated, `${row.href}: ${row.about}`);
+  }
+  const latest = (href: string, file: string): readonly number[] => [
+    ...new Set(rows.filter(row => row.href === href && row.file === file).flatMap(row => row.latest))
+  ];
+  assert.deepEqual(latest("/redditi", "income.json"), [data["income.json"].taxYear]);
+  assert.deepEqual(latest("/regioni", "territorial-accounts.json"), [data["territorial-accounts.json"].years.at(-1)]);
+  // I beneficiari di pensione si fermano prima degli occupati: l'anno in coda senza valore non conta.
+  const italians = data["pensions.json"].countries.filter(row => row.geo === "IT" && row.beneficiaries !== null).map(row => row.year);
+  const beneficiaries = rows.find(row => row.codes.includes("spr_pns_ben"));
+  assert.ok(beneficiaries);
+  assert.ok(beneficiaries.latest.includes(Math.max(...italians)));
+});
+
 void test("nessun dataset sparisce in silenzio dalla mappa", () => {
   const debt = data["debt.json"];
   const changed = {

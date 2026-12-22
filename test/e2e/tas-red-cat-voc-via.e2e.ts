@@ -60,7 +60,7 @@ import {
 import { assertCrowdGrid, crowdGridShape } from "./harness-c.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import { sourceSnapshots } from "../../scripts/build-sources.ts";
-import { SOURCE_PAGES, sourceRows, sourcesLead } from "../../src/site/sources-model.ts";
+import { SOURCE_FAMILIES, SOURCE_PAGES, sourceRows, sourcesLead } from "../../src/site/sources-model.ts";
 
 const run = await startE2E();
 
@@ -947,6 +947,11 @@ check(run, "CAT-02", "la risposta collega le fonti alle pagine e i dettagli ai d
   // pagina, e sopra la tabella pagine × fonti, con una riga per pagina che porta alla sua.
   assert.equal(await page.locator("#mappa > details.sources-page").count(), SOURCE_PAGES.length);
   assert.equal(await page.locator(".source-matrix tbody tr").count(), SOURCE_PAGES.length);
+  // Chi pubblica i dati viene prima, una riga per fonte (con i due riferimenti); l'elenco delle pagine sta
+  // nella terza domanda, con la via per segnalare un errore (lettura alla cieca del 22 dicembre 2026).
+  assert.equal(await page.locator("#fonti .sources-case tbody tr").count(), SOURCE_FAMILIES.length);
+  assert.equal(await page.locator("#controllo #mappa").count(), 1);
+  assert.ok(await page.locator('#controllo a[href="/note-legali#errori"]').isVisible());
   assert.equal(await page.locator("#catalogo").evaluate(element => element instanceof HTMLDetailsElement && element.open), false);
   const fetched = await page.evaluate(() => performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname));
   assert.ok(!fetched.includes("/data/catalog-families.json"), "il catalogo BDAP resta da caricare finché il dettaglio è chiuso");
