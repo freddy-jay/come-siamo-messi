@@ -1,21 +1,50 @@
-// Un mondo di cerchi: ogni paese è un cerchio con l'area in proporzione al suo valore, messo più vicino
-// possibile al suo posto sulla carta senza coprire i vicini. È il disegno di /italiani-nel-mondo. Su una
-// carta vera l'Europa, dove vive più di metà degli italiani all'estero, sarebbe grande un'unghia.
+// I cerchi sulla carta del mondo di /italiani-nel-mondo: ogni paese è un cerchio con l'area in proporzione
+// al suo valore, al suo posto sulla carta. Chi coprirebbe un vicino si scosta quanto basta.
 //
-// Il conto è fatto a passi fissi e senza caso: lo stesso ingresso dà lo stesso disegno in
-// scripts/build-abroad.ts e nel browser. Foglia senza DOM.
+// La carta è una, in proiezione di Mercatore, vista in due modi: il mondo, dove l'Europa è un cerchio solo
+// (i suoi paesi si coprirebbero tutti), e l'Europa da vicino. Il conto è fatto a passi fissi e senza caso:
+// lo stesso ingresso dà lo stesso disegno in scripts/build-abroad.ts e nel browser. Foglia senza DOM.
 
-export const BUBBLE_WIDTH = 1000;
-export const BUBBLE_HEIGHT = 1000;
-// Quanta parte del riquadro coprono i cerchi, tutti insieme.
-const FILL = 0.4;
-const GAP = 4;
+export const MAP_WIDTH = 1000;
+export const MAP_HEIGHT = 620;
+
+// I bordi della carta in gradi: a ovest l'Alaska, a est la Nuova Zelanda, in alto le Svalbard.
+const WEST = -168;
+const EAST = 180;
+const NORTH = 78.5;
+const RADIANS = Math.PI / 180;
+const UNIT = MAP_WIDTH / ((EAST - WEST) * RADIANS);
+const mercator = (latitude: number): number => Math.log(Math.tan(Math.PI / 4 + (latitude * RADIANS) / 2));
+
+// Dalla longitudine e latitudine al posto sulla carta del mondo.
+export function project(longitude: number, latitude: number): readonly [number, number] {
+  return [(longitude - WEST) * RADIANS * UNIT, (mercator(NORTH) - mercator(latitude)) * UNIT];
+}
+
+export interface MapWindow {
+  readonly left: number;
+  readonly top: number;
+  // Quante volte la carta è ingrandita.
+  readonly zoom: number;
+}
+
+export const WORLD_WINDOW: Readonly<MapWindow> = { left: 0, top: 0, zoom: 1 };
+// L'Europa, da Malta alla Svezia centrale.
+const EUROPE_NORTH_WEST = project(-25, 63.8);
+const EUROPE_SOUTH = project(0, 33.8)[1];
+export const EUROPE_WINDOW: Readonly<MapWindow> = {
+  left: EUROPE_NORTH_WEST[0],
+  top: EUROPE_NORTH_WEST[1],
+  zoom: MAP_HEIGHT / (EUROPE_SOUTH - EUROPE_NORTH_WEST[1])
+};
+
+const GAP = 2;
 const EDGE = 4;
 // Sotto questo raggio un cerchio non si vedrebbe: i paesi con pochissime persone si fermano qui.
-const LEAST_RADIUS = 2.5;
-const STEPS = 700;
+const LEAST_RADIUS = 3;
+const STEPS = 500;
 // Negli ultimi passi nessuno torna più verso casa: restano solo gli scostamenti, e chi si copriva si libera.
-const SETTLE = 300;
+const SETTLE = 250;
 
 export interface BubblePlace {
   readonly id: string;
@@ -31,45 +60,22 @@ export interface Bubble {
   readonly radius: number;
 }
 
-type Stops = readonly (readonly [number, number])[];
-// La carta stirata: gli oceani si stringono e l'Europa si allarga. Gradi e posto nel riquadro.
-const ACROSS: Readonly<Stops> = [
-  [-180, 0],
-  [-110, 90],
-  [-40, 330],
-  [-10, 470],
-  [25, 800],
-  [60, 900],
-  [180, 1000]
-];
-const DOWN: Readonly<Stops> = [
-  [75, 40],
-  [60, 110],
-  [36, 500],
-  [0, 640],
-  [-40, 900],
-  [-90, 1000]
-];
+const inside = (value: number, radius: number, side: number): number => Math.min(side - EDGE - radius, Math.max(EDGE + radius, value));
 
-function along(stops: Stops, value: number): number {
-  for (let index = 1; index < stops.length; index += 1) {
-    const [from, start] = stops[index - 1] ?? [0, 0];
-    const [to, end] = stops[index] ?? [0, 0];
-    if ((value - from) * (value - to) <= 0) return start + ((value - from) / (to - from)) * (end - start);
-  }
-  return stops.at(-1)?.[1] ?? 0;
-}
-
-export function bubbleMap(places: readonly BubblePlace[]): readonly Bubble[] {
+// `fill` è la parte del riquadro che i cerchi coprono, tutti insieme.
+export function bubbleMap(places: readonly BubblePlace[], view: MapWindow, fill: number): readonly Bubble[] {
   const total = places.reduce((sum, place) => sum + place.value, 0);
   if (total <= 0) return [];
-  const area = (BUBBLE_WIDTH * BUBBLE_HEIGHT * FILL) / total;
+  const area = (MAP_WIDTH * MAP_HEIGHT * fill) / total;
   const nodes = places
     .filter(place => place.value > 0)
     .map(place => {
-      const x = along(ACROSS, place.longitude);
-      const y = along(DOWN, place.latitude);
-      return { id: place.id, homeX: x, homeY: y, x, y, radius: Math.max(LEAST_RADIUS, Math.sqrt((place.value * area) / Math.PI)) };
+      const radius = Math.max(LEAST_RADIUS, Math.sqrt((place.value * area) / Math.PI));
+      // Le isole del Pacifico oltre il 180° stanno sul bordo a est, accanto alla Nuova Zelanda.
+      const [across, down] = project(place.longitude < WEST ? place.longitude + 360 : place.longitude, place.latitude);
+      const x = inside((across - view.left) * view.zoom, radius, MAP_WIDTH);
+      const y = inside((down - view.top) * view.zoom, radius, MAP_HEIGHT);
+      return { id: place.id, homeX: x, homeY: y, x, y, radius };
     });
   for (let step = 0; step < STEPS; step += 1) {
     // Prima ognuno torna un poco verso casa, sempre meno, poi chi si tocca si scosta: il più piccolo di più.
@@ -102,8 +108,8 @@ export function bubbleMap(places: readonly BubblePlace[]): readonly Bubble[] {
         b.y += dy * push * (1 - share);
       }
     for (const node of nodes) {
-      node.x = Math.min(BUBBLE_WIDTH - EDGE - node.radius, Math.max(EDGE + node.radius, node.x));
-      node.y = Math.min(BUBBLE_HEIGHT - EDGE - node.radius, Math.max(EDGE + node.radius, node.y));
+      node.x = inside(node.x, node.radius, MAP_WIDTH);
+      node.y = inside(node.y, node.radius, MAP_HEIGHT);
     }
   }
   return nodes.map(({ id, x, y, radius }) => ({ id, x, y, radius }));

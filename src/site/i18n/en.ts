@@ -2047,12 +2047,14 @@ export const EN: Readonly<Record<string, string>> = {
     "Italian citizens abroad by country and by Italian region, born in Italy and abroad, leaving and returning",
   "Il punto di ogni paese sulla carta, per disporre i cerchi": "The point of each country on the map, to place the circles",
   "Tutta Italia": "All of Italy",
+  "Il paese d’Europa con più italiani: {0}, {1}.": "The country in Europe with the most Italians: {0}, {1}.",
+  "{0}. Il paese d’Europa con più persone: {1}, {2}.": "{0}. The country in Europe with the most: {1}, {2}.",
   "Il paese con più italiani: {0}, {1}.": "The country with the most Italians: {0}, {1}.",
-  "Ogni cerchio è un paese, grande quanto gli italiani che ci abitano. In blu l’Europa: {0} su 100.":
-    "Each circle is a country, as large as the number of Italians living there. In blue, Europe: {0} in 100.",
+  "Un cerchio per ogni paese d’Europa, più grande dove ci sono più cittadini italiani. La scala non è quella del mondo.":
+    "One circle for each country in Europe, larger where there are more Italian citizens. The scale is not the one used for the world.",
+  "I cerchi sono più grandi dove ci sono più cittadini italiani. L’Europa è un cerchio solo: {0} su 100.":
+    "Circles are larger where there are more Italian citizens. Europe is a single circle: {0} in 100.",
   "{0}: {1} cittadini all’estero. Il paese con più persone: {2}, {3}.": "{0}: {1} citizens abroad. The country with the most: {2}, {3}.",
-  "Ogni cerchio è un paese, grande quanto i cittadini di questa regione che ci abitano. In blu l’Europa: {0} su 100.":
-    "Each circle is a country, as large as the number of this region’s citizens living there. In blue, Europe: {0} in 100.",
   "{0}: {1} cittadini italiani.": "{0}: {1} Italian citizens.",
   "{0}: {1} cittadini, regione {2}.": "{0}: {1} citizens, region {2}.",
   "cittadini italiani residenti all’estero alla fine del {0} (dato provvisorio).": "Italian citizens living abroad at the end of {0} (provisional figure).",

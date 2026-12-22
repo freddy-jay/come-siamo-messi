@@ -672,11 +672,12 @@ Il rilievo degli abitanti sulla griglia di 1 km del censimento 2021 (21 dicembre
 
 ## Italiani nel mondo (`/italiani-nel-mondo`)
 
-Un cerchio per paese, grande quanto i cittadini italiani che ci abitano (21 dicembre 2026). Cerchi, cifre e classifica sono HTML statico; il modulo serve a scegliere una regione e a leggere un paese.
+La carta del mondo con un cerchio per paese, più grande dove abitano più cittadini italiani; l’Europa è un cerchio solo che si apre nei suoi paesi (22 dicembre 2026). Cerchi, cifre e classifica sono HTML statico; il modulo serve a scegliere una regione e a leggere un paese.
 
-- **MON-01.** Aprire la pagina, in italiano e in inglese → risposta e cerchi sono già nell'HTML servito, uno per ogni paese dove abita almeno un italiano; nessun cerchio esce dal riquadro. [pagina] (selettore: `[data-bubble-world]`)
+- **MON-01.** Aprire la pagina, in italiano e in inglese → risposta e cerchi sono già nell'HTML servito, uno per ogni paese dove abita almeno un italiano; nessun cerchio esce dal riquadro. [pagina] (selettore: `[data-world-map]`)
 - **MON-02.** Scegliere una regione → i cerchi cambiano grandezza, la frase e la tabella dicono la regione e la scelta sta in `?regione=`; «Tutta Italia» riporta tutto com'era; un link con il parametro riapre la regione. [pagina] (selettore: `#abroad-region`)
 - **MON-03.** Toccare un cerchio → la riga sotto ne dice paese e persone; toccarlo di nuovo la svuota. [pagina] (selettore: `[data-bubble-readout]`)
+- **MON-04.** Toccare il cerchio dell’Europa, o «Europa» → la carta si ingrandisce, compaiono i cerchi dei paesi europei, la frase dice il primo paese d’Europa e la vista sta in `?vista=europa`; «Mondo» torna alla carta intera. [pagina] (selettore: `[data-world-view]`)
 
 ## Pagina ritirata (`/in-un-grafico`)
 

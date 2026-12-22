@@ -1,12 +1,12 @@
-// Scrive in /italiani-nel-mondo, in italiano e in inglese, le parti che non sono frasi: i cerchi dei
-// paesi, il menu delle regioni e la classifica delle regioni, da italians-abroad.json con le funzioni di
+// Scrive in /italiani-nel-mondo, in italiano e in inglese, le parti che non sono frasi: la carta con i
+// cerchi dei paesi, il menu delle regioni e la classifica delle regioni, da italians-abroad.json con le funzioni di
 // src/site/abroad-model.ts. Gira con npm run build:leads.
 //
 //   node scripts/build-abroad.ts [--check]
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { bubblesMarkup, regionOptions, regionRows } from "../src/site/abroad-model.ts";
+import { regionOptions, regionRows, worldMarkup } from "../src/site/abroad-model.ts";
 import { isItaliansAbroadSnapshot, type ItaliansAbroadSnapshot } from "../src/site/types.ts";
 import { leadContext } from "./build-leads.ts";
 import type { PageLanguage } from "./build-preloads.ts";
@@ -24,7 +24,7 @@ export function readItaliansAbroad(): ItaliansAbroadSnapshot {
 
 export function withAbroad(html: string, lang: PageLanguage, data: ItaliansAbroadSnapshot): string {
   const { t, locale } = leadContext(lang);
-  const blocks = { cerchi: bubblesMarkup(locale, data), menu: regionOptions(t, data), regioni: regionRows(locale, data) };
+  const blocks = { cerchi: worldMarkup(t, locale, data), menu: regionOptions(t, data), regioni: regionRows(locale, data) };
   return Object.entries(blocks).reduce((page, [name, content]) => {
     const pattern = new RegExp(`(<!-- mondo:${name}:inizio[^>]*-->)[\\s\\S]*?(<!-- mondo:${name}:fine -->)`);
     if (!pattern.test(page)) throw new ScriptError(`manca il segnaposto mondo:${name} in /italiani-nel-mondo`);

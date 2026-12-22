@@ -125,7 +125,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/savings-debt-page.js": 8 * KB,
   // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
   // pagina intera pesa 58,5 KB, uno più del grafo condiviso.
-  "/map-page.js": 2 * KB
+  "/map-page.js": 2 * KB,
+  // /italiani-nel-mondo (22 dicembre 2026): i cerchi sulla carta, con i nomi e le due viste, si rifanno per
+  // ogni regione nel browser (abroad-model.js, bubble-map.js).
+  "/abroad-page.js": 1 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
 
