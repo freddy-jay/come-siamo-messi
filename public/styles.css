@@ -2707,9 +2707,18 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scale-bar-rest, .scale-bar-gap { background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
 .scale-bar-rest, .scale-bar-gap { flex: none; }
 .scale-bars.is-pair:not(.is-below) .scale-bar-gap { border-left: 3px solid var(--surface-soft); background: var(--primary); box-shadow: none; }
+/* La distanza è la risposta (.is-gap-answer, /regioni): in primario solo il suo pezzo, attaccato alla barra
+   grigia. .is-gap-quiet è la coppia accanto, dove la distanza non è la risposta: il pezzo resta scuro. */
+.scale-bars:is(.is-gap-answer, .is-gap-quiet) .scale-bar.is-answer .scale-bar-fill { background: var(--aggregate-grey); }
+.scale-bars.is-pair:is(.is-gap-answer, .is-gap-quiet):not(.is-below) .scale-bar-gap { border-left: 0; }
+.scale-bars.is-pair.is-gap-quiet:not(.is-below) .scale-bar-gap { background: var(--ink); }
+.scale-bars.is-gap-quiet.is-below .scale-bar-gap { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--ink); }
 .scale-bar-note { margin: 4px 0 0; display: flex; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
 .scale-bar-note:empty { display: none; }
 .scale-bars.has-marks > .scale-bar:not(.is-answer) > .scale-bar-note { color: var(--ink-secondary); font-weight: 600; }
+.scale-bars.is-gap-quiet .scale-bar-note { color: var(--ink); }
+/* Due coppie nella stessa scheda: il titolo della seconda sta staccato dalla prima. */
+.chart-panel > .scale-bars.is-pair + h3 { margin-top: 24px; }
 .scale-bar-note > span { flex: 0 1 auto; }
 .scale-bar-note > b { flex: none; font-weight: 700; white-space: nowrap; }
 .scale-bars.is-share:not(.is-pair) .scale-bar-note { justify-content: flex-end; }

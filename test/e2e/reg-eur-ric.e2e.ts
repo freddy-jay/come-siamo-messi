@@ -185,8 +185,6 @@ function regionHistory(code: string): readonly RegionRow[] {
 
 // «+6.966», «−4.213»: il residuo con il segno, come nelle righe.
 const regSigned = (value: number): string => (value === 0 ? "0" : `${value < 0 ? MINUS : "+"}${italian(Math.abs(value), 0)}`);
-// «6.966 €»: una cifra senza segno, dove le parole accanto dicono da che parte sta.
-const regAmount = (value: number): string => `${italian(Math.abs(value), 0)} €`;
 const REG_ABOVE = REG_RANKING.filter(row => row.residual > 0).length;
 // Il nome di un territorio nella classifica: le due province autonome accorciate, come nel sito.
 const regShort = (name: string): string => name.replace(/^Provincia Autonoma di /, "Prov. ");
@@ -237,12 +235,17 @@ check(run, "REG-04", "a 390×844 il primo schermo ha h1 e frase, e prima della f
   }
 });
 
-check(run, "REG-24", "in ordine le tre domande, numerate, senza scheda scura e senza «Rivalutato a oggi»", async ({ open }) => {
+check(run, "REG-24", "in ordine le quattro domande, numerate, senza scheda scura e senza «Rivalutato a oggi»", async ({ open }) => {
   const page = await open(REG_PATH, { width: 1280, height: HEIGHTS[1280] });
-  assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 3", "Domanda 2 di 3", "Domanda 3 di 3"]);
-  assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(plain), ["E nel territorio scelto?", "È sempre stato così?"]);
-  assert.deepEqual(await page.locator("main #residuo, main #componenti, main #storia").evaluateAll(nodes => nodes.map(node => node.id)), [
+  assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+  assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(plain), [
+    `Fra ${regShort(must(REG_RANKING[0], "primo").name)} e ${regShort(must(REG_RANKING.at(-1), "ultimo").name)} cambiano le entrate o le spese?`,
+    "E nel tuo territorio?",
+    "È sempre stato così?"
+  ]);
+  assert.deepEqual(await page.locator("main #residuo, main #divario, main #componenti, main #storia").evaluateAll(nodes => nodes.map(node => node.id)), [
     "residuo",
+    "divario",
     "componenti",
     "storia"
   ]);
@@ -269,7 +272,7 @@ check(
       shape.rows.map(row => [row.name, row.value]),
       REG_RANKING.map(row => [regShort(row.name), `${regSigned(row.residual)} €`])
     );
-    // In primario solo il territorio della domanda 2 (il Piemonte all'apertura): nessun colore per chi
+    // In primario solo il territorio della domanda 3 (il Piemonte all'apertura): nessun colore per chi
     // versa di più o di meno.
     assertRankBars(
       shape,
@@ -393,6 +396,48 @@ check(run, "REG-26", "scegliere ognuno dei 21 territori aggiorna insieme rispost
   }
 });
 
+check(
+  run,
+  "REG-30",
+  "domanda 2: entrate e spese dei due capi della classifica sulla stessa scala; la risposta è la distanza più grande, in italiano e in inglese",
+  async ({ open }) => {
+    const first = must(REG_RANKING[0], "primo");
+    const last = must(REG_RANKING.at(-1), "ultimo");
+    const gaps = [first.revenue - last.revenue, first.spending - last.spending] as const;
+    for (const lang of ["it", "en"] as const) {
+      const page = await open(REG_PATH, { width: 390, height: 844, lang });
+      const card = page.locator("#divario");
+      const label = plain(await card.locator("xpath=.//h2").innerText());
+      assert.ok(label.includes(regShort(first.name)) && label.includes(regShort(last.name)), `${lang}: ${label}`);
+      const number = (text: string): number => parseItalian(text.replace(/,/g, "."));
+      assert.equal(number(plain(await card.locator('[data-lead="regions-ends-value"]').innerText())), Math.max(...gaps.map(Math.abs)), lang);
+      const limit = number(plain(await card.locator('[data-lead="regions-ends-scale-high"]').innerText()));
+      const rows = await scaleBarRows(card);
+      assert.equal(rows.length, 4, `${lang}: due coppie di barre`);
+      for (const [index, values] of [
+        [first.revenue, last.revenue],
+        [first.spending, last.spending]
+      ].entries()) {
+        const [answer = 0, reference = 0] = values;
+        const bars = rows.slice(index * 2, index * 2 + 2);
+        assert.deepEqual(
+          bars.map(bar => number(bar.value)),
+          [answer, reference],
+          `${lang}, coppia ${String(index + 1)}`
+        );
+        assert.equal(number(must(bars[0], "primo").note), Math.abs(answer - reference), `${lang}, coppia ${String(index + 1)}: la distanza`);
+        assertPairBars(bars, answer, reference, limit, `${lang}, coppia ${String(index + 1)}`);
+      }
+      // Senza interessi la spesa più alta può cambiare di territorio: lo dice il titolo, non solo i dettagli.
+      assert.equal(plain(await card.locator("h3").last().innerText()), lang === "it" ? "Spese senza interessi" : "Spending excluding interest");
+      // Il collegamento alla tabella dei 21 territori la apre.
+      await card.locator(".card-details > summary").click();
+      await card.locator('a[href="#residuo-dettagli"]').click();
+      assert.equal(await page.locator('[data-regions-table="ranking"] table').isVisible(), true, `${lang}: la tabella aperta`);
+    }
+  }
+);
+
 check(run, "REG-27", "un link con ?regione= riapre il territorio; un codice ignoto torna al Piemonte e sparisce dall'indirizzo", async ({ open }) => {
   const page = await open(`${REG_PATH}?regione=22`);
   assert.equal(await page.locator("#regions-territory").inputValue(), "22");
@@ -408,7 +453,7 @@ check(run, "REG-27", "un link con ?regione= riapre il territorio; un codice igno
 check(
   run,
   "REG-28",
-  "domanda 3: la storia parte dallo stesso anno per tutti, segue il territorio, e risposta, grafico e tabella dicono le stesse cifre con lo stesso segno",
+  "domanda 4: la storia parte dallo stesso anno per tutti, segue il territorio, e risposta, grafico e tabella dicono le stesse cifre con lo stesso segno",
   async ({ open }) => {
     // Un territorio con la linea sopra lo zero, uno con la linea sotto.
     for (const code of [REG_DEFAULT, "19"]) {
@@ -425,17 +470,16 @@ check(
         rows.map(cells => [Number(cells[0]), cells.at(-1)]),
         [...history].reverse().map(row => [row.year, regSigned(row.residual)])
       );
-      // Se i due capi stanno sopra lo zero la risposta va senza segno; altrimenti porta i segni del disegno.
-      const positive = first.residual >= 0 && last.residual >= 0;
-      assert.equal(
-        plain(await page.locator("#storia .playground-answer b").innerText()),
-        positive ? `Da ${italian(first.residual, 0)} a ${regAmount(last.residual)}` : `Da ${regSigned(first.residual)} a ${regSigned(last.residual)} €`,
-        code
-      );
-      // La riga «Sotto lo zero» c'è solo se la linea ci scende.
+      // La risposta conta gli anni dalla stessa parte dell'ultimo.
+      const same = history.filter(row => (last.residual < 0 ? row.residual < 0 : row.residual > 0)).length;
+      assert.equal(plain(await page.locator("#storia .playground-answer b").innerText()), `${String(same)} su ${String(history.length)}`, code);
+      // La riga «Sotto lo zero» c'è solo se la linea ci scende; poi di quanto si sono mosse spese ed entrate
+      // nell'ultimo anno.
+      const before = must(history.at(-2), "penultimo");
+      const moved = `Dal ${String(before.year)} al ${String(last.year)}: spese ${regSigned(last.spending - before.spending)} €, entrate ${regSigned(last.revenue - before.revenue)} €.`;
       assert.equal(
         plain(await page.locator('#storia [data-lead="regions-history-key"]').innerText()),
-        history.some(row => row.residual < 0) ? "Sotto lo zero: spese più alte delle entrate." : "",
+        history.some(row => row.residual < 0) ? `Sotto lo zero: spese più alte delle entrate. ${moved}` : moved,
         code
       );
       await page.locator("#regions-history-chart svg, #regions-history-chart canvas").first().waitFor();

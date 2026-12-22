@@ -416,8 +416,15 @@ export interface YearAxisLabel extends ChartFont {
   readonly showMaxLabel: boolean;
 }
 
-export function yearAxisLabel(theme: Theme, dark = false): YearAxisLabel {
-  return { ...axisTicks(theme, dark), margin: theme.chart.labelGap, alignMinLabel: "left", alignMaxLabel: "right", showMinLabel: true, showMaxLabel: true };
+export function yearAxisLabel(theme: Theme, dark = false, centredLast = false): YearAxisLabel {
+  return {
+    ...axisTicks(theme, dark),
+    margin: theme.chart.labelGap,
+    alignMinLabel: "left",
+    alignMaxLabel: centredLast ? "center" : "right",
+    showMinLabel: true,
+    showMaxLabel: true
+  };
 }
 
 // ---------------------------------------------------------------------------
