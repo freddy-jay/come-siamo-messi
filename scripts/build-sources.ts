@@ -22,14 +22,25 @@ import {
   isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
+  isIncomeMapSnapshot,
+  isInactivitySnapshot,
   isIncomeSnapshot,
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
+  isComuniListSnapshot,
+  isComuniSnapshot,
   isInflationSnapshot,
   isIrpefSnapshot,
+  isItaliansAbroadSnapshot,
+  isWorldShapes,
   isPensionsSnapshot,
+  isPublicSpendingSnapshot,
+  isPopulationGridSnapshot,
   isStateAccountSnapshot,
+  isTaxItemsSnapshot,
   isTerritorialAccountsSnapshot,
+  isGrowthRatesSnapshot,
+  isWagesSnapshot,
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { canonicalHref, navPages, type VocabularyLanguage } from "./build-vocabulary.ts";
@@ -54,17 +65,28 @@ export function sourceSnapshots(): SourceSnapshots {
     "europe.json": read("europe.json", isEuropeWireSnapshot),
     "come-va.json": read("come-va.json", isComeVaSnapshot),
     "pensions.json": read("pensions.json", isPensionsSnapshot),
+    "public-spending.json": read("public-spending.json", isPublicSpendingSnapshot),
+    "population-grid.json": read("population-grid.json", isPopulationGridSnapshot),
+    "income-map.json": read("income-map.json", isIncomeMapSnapshot),
+    "italians-abroad.json": read("italians-abroad.json", isItaliansAbroadSnapshot),
+    "world-shapes.json": read("world-shapes.json", isWorldShapes),
     "territorial-accounts.json": read("territorial-accounts.json", isTerritorialAccountsSnapshot),
     "irpef.json": read("irpef.json", isIrpefSnapshot),
     "euro-journey.json": read("euro-journey.json", isEuroJourneySnapshot),
     "income.json": read("income.json", isIncomeSnapshot),
     "wealth.json": read("wealth.json", isWealthSnapshot),
     "inequality.json": read("inequality.json", isInequalitySnapshot),
-    "savings-debt.json": read("savings-debt.json", isSavingsDebtSnapshot)
+    "savings-debt.json": read("savings-debt.json", isSavingsDebtSnapshot),
+    "comuni.json": read("comuni.json", isComuniSnapshot),
+    "comuni-elenco.json": read("comuni-elenco.json", isComuniListSnapshot),
+    "wages.json": read("wages.json", isWagesSnapshot),
+    "tax-items.json": read("tax-items.json", isTaxItemsSnapshot),
+    "growth-rates.json": read("growth-rates.json", isGrowthRatesSnapshot),
+    "inactivity.json": read("inactivity.json", isInactivitySnapshot)
   };
 }
 
-export const SOURCES_BLOCKS = ["lead", "figure", "matrix", "example", "families", "map", "files"] as const satisfies readonly SourcesBlock[];
+export const SOURCES_BLOCKS = ["lead", "figure", "matrix", "families", "map", "files"] as const satisfies readonly SourcesBlock[];
 
 export function sourcesStart(block: SourcesBlock): string {
   return `<!-- fonti:${block}:inizio (scritto da scripts/build-sources.ts) -->`;

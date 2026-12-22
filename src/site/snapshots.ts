@@ -11,39 +11,57 @@ import {
   type CatalogIndexSnapshot,
   type CatalogSnapshot,
   type ComeVaSnapshot,
+  type ComuniItemsSnapshot,
+  type ComuniListSnapshot,
+  type ComuniSnapshot,
   type DebtSnapshot,
   type EuroJourneySnapshot,
   type EuropeDebtSnapshot,
   type EuropeWireSnapshot,
   type ExecutionSnapshot,
+  type GrowthRatesSnapshot,
+  type IncomeMapSnapshot,
   type IncomeSnapshot,
   type InequalitySnapshot,
   type InflationSnapshot,
   type IrpefSnapshot,
+  type ItaliansAbroadSnapshot,
   type PensionsSnapshot,
+  type PopulationGridSnapshot,
   type SavingsDebtSnapshot,
   type SnapshotGuard,
   type StateAccountSnapshot,
+  type TaxItemsSnapshot,
   type TerritorialAccountsSnapshot,
   type WealthSnapshot,
+  type WorldShapes,
   isAtlasSnapshot,
   isCatalogIndexSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
+  isComuniItemsSnapshot,
+  isComuniListSnapshot,
+  isComuniSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
   isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
+  isGrowthRatesSnapshot,
+  isIncomeMapSnapshot,
   isIncomeSnapshot,
   isInequalitySnapshot,
   isInflationSnapshot,
   isIrpefSnapshot,
+  isItaliansAbroadSnapshot,
   isPensionsSnapshot,
+  isPopulationGridSnapshot,
   isSavingsDebtSnapshot,
   isStateAccountSnapshot,
+  isTaxItemsSnapshot,
   isTerritorialAccountsSnapshot,
-  isWealthSnapshot
+  isWealthSnapshot,
+  isWorldShapes
 } from "./types.ts";
 
 // Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
@@ -73,21 +91,44 @@ export const SNAPSHOTS = {
   catalog: snapshot<CatalogSnapshot>("/data/catalog.json", isCatalogSnapshot),
   catalogFamilies: snapshot<CatalogIndexSnapshot>("/data/catalog-families.json", isCatalogIndexSnapshot),
   comeVa: snapshot<ComeVaSnapshot>("/data/come-va.json", isComeVaSnapshot),
+  comuni: snapshot<ComuniSnapshot>("/data/comuni.json", isComuniSnapshot),
+  comuniList: snapshot<ComuniListSnapshot>("/data/comuni-elenco.json", isComuniListSnapshot),
   debt: snapshot<DebtSnapshot>("/data/debt.json", isDebtSnapshot),
   euroJourney: snapshot<EuroJourneySnapshot>("/data/euro-journey.json", isEuroJourneySnapshot),
   europe: snapshot<EuropeWireSnapshot>("/data/europe.json", isEuropeWireSnapshot),
   europeDebt: snapshot<EuropeDebtSnapshot>("/data/europe-debt.json", isEuropeDebtSnapshot),
   execution: snapshot<ExecutionSnapshot>("/data/execution.json", isExecutionSnapshot),
+  growthRates: snapshot<GrowthRatesSnapshot>("/data/growth-rates.json", isGrowthRatesSnapshot),
   income: snapshot<IncomeSnapshot>("/data/income.json", isIncomeSnapshot),
   inequality: snapshot<InequalitySnapshot>("/data/inequality.json", isInequalitySnapshot),
   inflation: snapshot<InflationSnapshot>("/data/inflation.json", isInflationSnapshot),
   irpef: snapshot<IrpefSnapshot>("/data/irpef.json", isIrpefSnapshot),
   pensions: snapshot<PensionsSnapshot>("/data/pensions.json", isPensionsSnapshot),
+  incomeMap: snapshot<IncomeMapSnapshot>("/data/income-map.json", isIncomeMapSnapshot),
+  italiansAbroad: snapshot<ItaliansAbroadSnapshot>("/data/italians-abroad.json", isItaliansAbroadSnapshot),
+  populationGrid: snapshot<PopulationGridSnapshot>("/data/population-grid.json", isPopulationGridSnapshot),
   savingsDebt: snapshot<SavingsDebtSnapshot>("/data/savings-debt.json", isSavingsDebtSnapshot),
   stateAccount: snapshot<StateAccountSnapshot>("/data/state-account.json", isStateAccountSnapshot),
+  taxItems: snapshot<TaxItemsSnapshot>("/data/tax-items.json", isTaxItemsSnapshot),
+  worldShapes: snapshot<WorldShapes>("/data/world-shapes.json", isWorldShapes),
   territorialAccounts: snapshot<TerritorialAccountsSnapshot>("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
   wealth: snapshot<WealthSnapshot>("/data/wealth.json", isWealthSnapshot)
 } as const;
+
+// Le regioni ISTAT con un file delle voci dei comuni (comuni-voci-<codice>.json): una per codice, dal
+// Piemonte (01) alla Sardegna (20).
+export const COMUNI_REGIONS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"] as const;
+
+export type ComuniRegion = (typeof COMUNI_REGIONS)[number];
+
+export function isComuniRegion(value: string): value is ComuniRegion {
+  return COMUNI_REGIONS.some(region => region === value);
+}
+
+// Le voci dei comuni di una regione: la pagina le chiede quando chi legge sceglie un comune.
+export function comuniItems(region: ComuniRegion): SnapshotSpec<ComuniItemsSnapshot> {
+  return snapshot<ComuniItemsSnapshot>(`/data/comuni-voci-${region}.json`, isComuniItemsSnapshot);
+}
 
 // Chi va a prendere uno snapshot: nel browser fetchSnapshot (src/site/fetch-snapshot.ts), in Node la
 // registrazione degli indirizzi di page-start.ts (snapshotPaths).

@@ -20,7 +20,7 @@
 // servizi: la pagina lo dice fuori dai dettagli.
 
 import type { CardTable } from "./card-table.ts";
-import { dotStrip, roundedLimit, widthStyle } from "./answer-bars.ts";
+import { type DotStrip, dotStrip, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
 import { inertCsvText } from "./csv.ts";
 import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
@@ -37,6 +37,9 @@ export const DEFAULT_TERRITORY = "01";
 export const TERRITORY_COUNT = 21;
 
 const MILLION = 1_000_000;
+
+// Il passo della scala delle barre, in euro per abitante.
+const SCALE_STEP = 5_000;
 
 // La spesa di un territorio senza gli interessi sul debito, in milioni. I CPT contano gli interessi
 // nella regione di chi detiene i titoli di Stato: sono pagamenti agli investitori, non servizi resi in
@@ -152,8 +155,12 @@ export function territoryCode(accounts: TerritorialAccountsSnapshot, asked: stri
 
 // La scala delle entrate e spese per abitante: una sola per tutti i territori dell'anno, così cambiare
 // territorio non cambia la misura delle barre (consegna: «scala componenti stabile»).
+// Il limite è il primo multiplo di 5.000 che contiene la cifra più alta: con 40.000 metà di ogni barra restava
+// vuota, con una scala per scheda le barre della seconda e della terza domanda non si confrontavano (letture
+// alla cieca, 22 dicembre 2026).
 export function componentLimit(accounts: TerritorialAccountsSnapshot, year: number): number {
-  return roundedLimit(rankPerHead(accounts, year).flatMap(row => [row.revenue, row.spending]));
+  const highest = Math.max(...rankPerHead(accounts, year).flatMap(row => [row.revenue, row.spending]));
+  return Math.ceil(highest / SCALE_STEP) * SCALE_STEP;
 }
 
 // --- Le parole ---------------------------------------------------------------------------------------
@@ -215,7 +222,7 @@ function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHe
   const count = balance(rows);
   return {
     "regions-phone-value": t`${count.above} su ${rows.length}`,
-    "regions-phone-context": t`Nel ${year} le entrate degli enti pubblici superano le spese in questi territori, interessi esclusi.`,
+    "regions-phone-context": t`Nel ${year} in questi territori le entrate pubbliche superano le spese, senza contare gli interessi sul debito.`,
     "regions-lead":
       count.above === 1
         ? t`Nel ${year}, in un territorio su ${rows.length} le entrate pubbliche superano le spese pubbliche.`
@@ -223,7 +230,7 @@ function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHe
     "regions-rank-above": String(count.above),
     "regions-rank-below": String(count.below),
     "regions-rank-axis": t`Entrate meno spese, euro per abitante, ${year}`,
-    "regions-rank-pick": t`In blu ${chosen.name}, il territorio della domanda 2.`,
+    "regions-rank-pick": t`In blu ${chosen.name}, il territorio della domanda 3.`,
     ...Object.fromEntries(
       rows.flatMap((row, index) => [
         [`regions-rank-name-${String(index + 1)}`, shortName(t, row.name)],
@@ -233,7 +240,52 @@ function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHe
   };
 }
 
-// La seconda domanda: per il territorio scelto, di quanto le entrate per abitante superano le spese (o le
+// Il primo e l'ultimo territorio della classifica, per la seconda domanda: è nelle entrate o nelle spese
+// che si allontanano? Le distanze vengono dalle cifre arrotondate che si leggono sulle barre.
+interface Ends {
+  readonly first: PerHeadRow;
+  readonly last: PerHeadRow;
+  readonly revenueGap: number;
+  readonly spendingGap: number;
+  // true quando la distanza più grande, la risposta, è nelle entrate.
+  readonly byRevenue: boolean;
+}
+
+export function rankingEnds(rows: readonly PerHeadRow[]): Ends {
+  const first = must(rows[0], "primo territorio della classifica");
+  const last = must(rows.at(-1), "ultimo territorio della classifica");
+  const revenueGap = first.revenue - last.revenue;
+  const spendingGap = first.spending - last.spending;
+  return { first, last, revenueGap, spendingGap, byRevenue: Math.abs(revenueGap) >= Math.abs(spendingGap) };
+}
+
+// La seconda domanda: due coppie di barre sulla scala della terza, le entrate e le spese dei due territori ai capi
+// della classifica, ognuna con la sua distanza a parole. La risposta è la distanza più grande delle due.
+function endsTexts(t: Translate, w: Words, year: number, rows: readonly PerHeadRow[], limit: number): Record<string, string> {
+  const { first, last, revenueGap, spendingGap, byRevenue } = rankingEnds(rows);
+  const gap = (value: number): string => (value > 0 ? t`${w.amount(value)} in più` : value < 0 ? t`${w.amount(value)} in meno` : t`pari`);
+  const names = [shortName(t, first.name), shortName(t, last.name)] as const;
+  return {
+    "regions-ends-question": t`Fra ${names[0]} e ${names[1]} cambiano le entrate o le spese?`,
+    "regions-ends-label": byRevenue
+      ? t`Per ogni abitante, nel ${year}, la differenza nelle entrate è di`
+      : t`Per ogni abitante, nel ${year}, la differenza nelle spese è di`,
+    "regions-ends-value": w.amount(byRevenue ? revenueGap : spendingGap),
+    "regions-ends-first": names[0],
+    "regions-ends-last": names[1],
+    "regions-ends-revenue-first": w.amount(first.revenue),
+    "regions-ends-revenue-last": w.amount(last.revenue),
+    "regions-ends-revenue-gap-value": gap(revenueGap),
+    "regions-ends-spending-first": w.amount(first.spending),
+    "regions-ends-spending-last": w.amount(last.spending),
+    "regions-ends-spending-gap-value": gap(spendingGap),
+    "regions-ends-scale-mid": w.integer.format(limit / 2),
+    "regions-ends-scale-high": t`${w.integer.format(limit)}\u00a0€`,
+    "regions-ends-axis": t`Euro per abitante, ${year}`
+  };
+}
+
+// La terza domanda: per il territorio scelto, di quanto le entrate per abitante superano le spese (o le
 // spese le entrate), e le due barre sulla scala comune a tutti i territori dell'anno, con la differenza
 // come ultimo pezzo della barra delle entrate, piena quando le entrate sono più alte e tratteggiata quando
 // sono più basse (.scale-bars.is-pair). La differenza è il residuo, arrotondato a parte: può scostarsi di 1
@@ -258,27 +310,30 @@ function territoryTexts(t: Translate, w: Words, accounts: TerritorialAccountsSna
   };
 }
 
-// La terza domanda: il primo e l'ultimo anno della storia del territorio scelto. Se nei due anni le entrate
-// superano le spese, le parole lo dicono e le cifre vanno senza segno. Altrimenti la risposta porta i
-// segni, come il disegno: una cifra senza segno accanto a una linea sotto lo zero fermava i lettori. Se
-// in qualche anno la linea scende sotto lo zero, una riga sopra il disegno dice che cosa vuol dire;
-// altrimenti la riga resta vuota.
+// La quarta domanda: in quanti anni della storia le entrate del territorio scelto stanno dalla stessa parte
+// dell'ultimo anno, sopra o sotto le spese. Prima la risposta era «Da 3.094 a 1.168 €»: sette lettori su
+// sette la leggevano come un calo costante, che la linea smentisce. Sopra il disegno una riga di parole.
 function historyTexts(t: Translate, w: Words, history: readonly PerHeadRow[]): Record<string, string> {
   const first = must(history[0], "primo anno della storia");
   const last = must(history.at(-1), "ultimo anno della storia");
-  const span = t`dal ${first.year} al ${last.year}`;
-  const mark = (value: number): string => (value > 0 ? "+" : value < 0 ? MINUS : "");
-  const key = history.some(row => row.residual < 0) ? t`Sotto lo zero: spese più alte delle entrate.` : "";
-  if (first.residual >= 0 && last.residual >= 0)
-    return {
-      "regions-history-key": key,
-      "regions-history-label": t`${last.name}, per abitante: entrate più alte delle spese, ${span}`,
-      "regions-history-value": t`Da ${w.integer.format(first.residual)} a ${w.integer.format(last.residual)}\u00a0€`
-    };
+  // Le due parole che spiegano la linea: che cosa vuol dire sotto lo zero, se ci scende, e di quanto si sono
+  // mosse spese ed entrate nell'ultimo anno. La seconda risponde con i dati, senza nominare una causa, a chi
+  // vede l'ultimo salto e chiede se siano salite le une o scese le altre (lettura alla cieca, 22 dicembre 2026).
+  const before = history.find(row => row.year === last.year - 1);
+  const below = history.some(row => row.residual < 0) ? t`Sotto lo zero: spese più alte delle entrate.` : "";
+  const moved =
+    before === undefined
+      ? ""
+      : t`Dal ${before.year} al ${last.year}: spese ${w.figure(last.spending - before.spending)}, entrate ${w.figure(last.revenue - before.revenue)}.`;
+  const key = [below, moved].filter(Boolean).join(" ");
+  const under = last.residual < 0;
+  const count = history.filter(row => (under ? row.residual < 0 : row.residual > 0)).length;
   return {
     "regions-history-key": key,
-    "regions-history-label": t`${last.name}, per abitante: entrate meno spese, ${span}`,
-    "regions-history-value": t`Da ${mark(first.residual)}${w.integer.format(Math.abs(first.residual))} a ${mark(last.residual)}${w.integer.format(Math.abs(last.residual))}\u00a0€`
+    "regions-history-label": under
+      ? t`${last.name}, anni dal ${first.year} al ${last.year} con spese più alte delle entrate`
+      : t`${last.name}, anni dal ${first.year} al ${last.year} con entrate più alte delle spese`,
+    "regions-history-value": t`${count} su ${history.length}`
   };
 }
 
@@ -298,7 +353,20 @@ export function regionsTexts(
   const history = territoryHistory(accounts, code);
   if (row === undefined || !history.length) return null;
   const w = words(t, locale);
-  return { ...rankingTexts(t, w, year, rows, row), ...territoryTexts(t, w, accounts, row), ...historyTexts(t, w, history) };
+  return {
+    ...rankingTexts(t, w, year, rows, row),
+    ...endsTexts(t, w, year, rows, componentLimit(accounts, year)),
+    ...territoryTexts(t, w, accounts, row),
+    ...historyTexts(t, w, history)
+  };
+}
+
+function endsWidths(prefix: string, strip: DotStrip): Readonly<Record<string, string>> {
+  return {
+    [`${prefix}-gap-start`]: widthStyle(strip.gapStart),
+    [`${prefix}-gap`]: widthStyle(strip.gap),
+    [`${prefix}-reference`]: widthStyle(strip.reference)
+  };
 }
 
 // Le larghezze, per nome di data-lead-width: le barre della classifica dei territori attorno allo zero
@@ -312,9 +380,13 @@ export function regionsWidths(accounts: TerritorialAccountsSnapshot, asked: stri
   const row = rows.find(item => item.code === territoryCode(accounts, asked));
   const bars = rankBars(rows.map(item => item.residual));
   if (row === undefined || bars === null) return null;
-  const strip = dotStrip(row.revenue, row.spending, componentLimit(accounts, year));
+  const limit = componentLimit(accounts, year);
+  const strip = dotStrip(row.revenue, row.spending, limit);
+  const { first, last } = rankingEnds(rows);
   return {
     ...rankBarWidths("regions-rank", bars),
+    ...endsWidths("regions-ends-revenue", dotStrip(first.revenue, last.revenue, limit)),
+    ...endsWidths("regions-ends-spending", dotStrip(first.spending, last.spending, limit)),
     "regions-territory-gap-start": widthStyle(strip.gapStart),
     "regions-territory-gap": widthStyle(strip.gap),
     "regions-territory-reference": widthStyle(strip.reference)
@@ -331,7 +403,14 @@ export function regionsClasses(accounts: TerritorialAccountsSnapshot, asked: str
   const rows = rankPerHead(accounts, year);
   const chosen = rows.find(item => item.code === code);
   if (chosen === undefined) return null;
-  const classes: Record<string, string> = { "regions-territory-strip": pairBarsClass(chosen.revenue, chosen.spending) };
+  const { first, last, byRevenue } = rankingEnds(rows);
+  const classes: Record<string, string> = {
+    // In primario c'è solo la distanza che risponde: le barre intere restano grigie (lettura alla cieca, 22
+    // dicembre 2026: una scheggia blu in fondo a una barra blu fermava cinque lettori su sette).
+    "regions-territory-strip": `${pairBarsClass(chosen.revenue, chosen.spending)} is-gap-answer`,
+    "regions-ends-revenue-pair": `${pairBarsClass(first.revenue, last.revenue)} is-tight is-gap-${byRevenue ? "answer" : "quiet"}`,
+    "regions-ends-spending-pair": `${pairBarsClass(first.spending, last.spending)} is-tight is-gap-${byRevenue ? "quiet" : "answer"}`
+  };
   rows.forEach((item, index) => {
     classes[`regions-rank-row-${String(index + 1)}`] = rankBarClass(item.residual, item.code === code);
   });

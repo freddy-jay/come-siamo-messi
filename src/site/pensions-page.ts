@@ -1,7 +1,7 @@
 // /pensioni sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre, disegni e classi li scrive
 // scripts/build-leads.ts da src/site/pensions-model.ts, e i dettagli si aprono da soli (<details>).
 // Qui resta quello che ha bisogno del browser: il grafico a linee della quota sul PIL (Italia e UE-27)
-// con il suo massimo segnato, le quattro tabelle dei dettagli, la riscrittura delle frasi dallo
+// con il suo massimo segnato, le cinque tabelle dei dettagli, la riscrittura delle frasi dallo
 // snapshot arrivato e i disegni che si scoprono allo scorrimento (src/site/reveal.ts). I valori sono
 // di Eurostat; somme, resti, quote e beneficiari per 100 occupati sono calcoli del portale, e la pagina
 // lo dice dove li mostra.
@@ -60,7 +60,17 @@ function renderTables(data: PensionsSnapshot): void {
     if (!(node instanceof HTMLElement)) continue;
     const kind = node.dataset["pensionsTable"];
     const table =
-      kind === "history" ? tables.history : kind === "mix" ? tables.mix : kind === "people" ? tables.people : kind === "funding" ? tables.funding : null;
+      kind === "history"
+        ? tables.history
+        : kind === "mix"
+          ? tables.mix
+          : kind === "people"
+            ? tables.people
+            : kind === "average"
+              ? tables.average
+              : kind === "funding"
+                ? tables.funding
+                : null;
     if (table === null) continue;
     node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
@@ -289,7 +299,7 @@ export function createPensionsController(data: PensionsSnapshot): PlaygroundCont
 
 // I link della pagina di prima portano ancora alla domanda giusta: la scheda della spesa (?scene=spend,
 // #pensions-playground) alla prima domanda, quella degli occupati per pensionato (?scene=workers,
-// #pensions-workers) all'ultima, quella del finanziamento (?scene=funding, #pensions-funding) alla
+// #pensions-workers) alla quarta, quella del finanziamento (?scene=funding, #pensions-funding) alla
 // scheda in «Altre domande», che si apre. La missione del bilancio e le previsioni di popolazione non
 // ci sono più: i loro link (?scene=retirement, #pension-budget, #pensions-retirement, #pension-more)
 // portano in cima. ?anno=, ?eta=, ?voce= e i confronti non servono più. L'indirizzo si riscrive con

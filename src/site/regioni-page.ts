@@ -104,6 +104,8 @@ function renderHistory(ctx: AppContext, data: TerritorialAccountsSnapshot, state
     valueLabel: t`Entrate meno spese per abitante`,
     missingNote: () => t`abitanti non pubblicati da Eurostat per quell’anno`,
     anatomy: true,
+    centredLastYear: true,
+    firstValue: false,
     zeroBased: true
   });
   const box = panel?.querySelector(":scope > .card-details .card-table");
@@ -156,6 +158,12 @@ export function createRegionsController(ctx: AppContext, data: TerritorialAccoun
       bound = true;
       // I disegni sotto il primo schermo si scoprono quando arrivano in vista, una volta sola.
       bindReveals(document);
+      // Un link della pagina che porta a dei dettagli li apre: chiusi, non mostrerebbero la tabella promessa.
+      for (const link of document.querySelectorAll('main a[href="#residuo-dettagli"]'))
+        link.addEventListener("click", () => {
+          const details = document.getElementById("residuo-dettagli");
+          if (details instanceof HTMLDetailsElement) details.open = true;
+        });
       const select = document.getElementById("regions-territory");
       if (!(select instanceof HTMLSelectElement)) return;
       select.value = state.code;

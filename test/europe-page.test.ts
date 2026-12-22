@@ -6,7 +6,6 @@ import { gdpLimit, symmetricLimit } from "../src/site/answer-bars.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
-import { europeMetricNames } from "../src/site/europe-lead.ts";
 import { COUNTRIES } from "../src/site/europe-model.ts";
 import {
   EU,
@@ -17,8 +16,10 @@ import {
   europePageWidths,
   europeTables,
   functionFigures,
+  drawnNames,
   functionGlosses,
   historyFigures,
+  columnLabel,
   crossingYear,
   historyGaps,
   lastCommonYear,
@@ -45,7 +46,7 @@ type FakeSeries = Readonly<Record<string, EuropeWireSeries>>;
 function fake(metrics: Readonly<Partial<Record<EuropeMetric, FakeSeries>>>): EuropeWireSnapshot {
   const series: Partial<Record<EuropeMetric, { PC_GDP: FakeSeries }>> = {};
   for (const [metric, geos] of Object.entries(metrics)) {
-    const key = SPENDING_FUNCTIONS.find(code => code === metric) ?? (metric === "TOTAL" ? "TOTAL" : null);
+    const key = SPENDING_FUNCTIONS.find(code => code === metric) ?? (metric === "TOTAL" || metric === "GF0107" ? metric : null);
     if (key !== null) series[key] = { PC_GDP: geos };
   }
   return { source: { label: "test", retrievedAt: "2026-10-29T00:00:00Z", datasets: [] }, geographies: {}, series };
@@ -123,7 +124,7 @@ void test("Domanda 1: Italia e UE-27 nello stesso anno, l’ultimo che hanno tut
   assert.ok(Math.abs(percentOf(widths["eu-level-gap"]) - Math.abs(italy - eu)) <= 0.1);
   assert.equal(widths["eu-level-it"], undefined, "la barra dell'Italia è fatta dei due pezzi, senza una larghezza sua");
   const classes = must(europePageClasses(data), "classi");
-  assert.equal(classes["eu-level-strip"], `scale-bars is-pair${level.italy.value < level.eu.value ? " is-below" : ""}`);
+  assert.equal(classes["eu-level-strip"], "scale-bars is-pair is-joined", "1,6 su 100: il pezzo in più non si stacca");
 });
 
 void test("Domanda 2: i 27 paesi in fila dal rapporto più alto, il posto dell’Italia e i due estremi", async () => {
@@ -200,7 +201,7 @@ void test("Domande 1 e 2: un paese senza l’ultimo anno riporta tutti all’ann
   assert.equal(must(europePageClasses(below), "classi")["eu-level-strip"], "scale-bars is-pair is-below");
 });
 
-void test("Domanda 3: da quale anno l’Italia è sopra l’UE-27, contando solo gli anni con tutti e due i dati", async () => {
+void test("Domanda 5: da quale anno l’Italia è sopra l’UE-27, contando solo gli anni con tutti e due i dati", async () => {
   const data = await snapshot();
   const history = must(historyFigures(data), "storia");
   const at = (values: readonly (number | null)[], year: number): number => values[history.years.indexOf(year)] ?? 0;
@@ -228,7 +229,6 @@ void test("Domanda 3: da quale anno l’Italia è sopra l’UE-27, contando solo
   );
   for (const item of gaps) assert.equal(item.gap, Math.round((at(history.italy, Number(item.year)) - at(history.eu, Number(item.year))) * 10) / 10, item.year);
   assert.deepEqual([gaps[0]?.year, gaps.at(-1)?.year], [String(history.first), String(history.last)]);
-  assert.match(must(texts["eu-history-last-gap"], "ultima distanza"), /\u00a0€ in (più|meno) dell’UE$/);
   assert.doesNotMatch(Object.values(texts).join(" "), /perché|per colpa|grazie a|covid|pandemi|crisi/i);
   const tables = must(europeTables(italian, "it-IT", data), "tabelle");
   assert.equal(tables.history.rows.length, history.years.length, "tutti gli anni");
@@ -236,7 +236,7 @@ void test("Domanda 3: da quale anno l’Italia è sopra l’UE-27, contando solo
   assert.equal(first?.[2], history.italyFirst < history.euFirst ? "n.d." : first?.[2], "un anno senza UE-27 è «n.d.»");
 });
 
-void test("Domanda 3: sempre sopra, sopra da un anno, non più sopra; la frase sugli anni di prima", () => {
+void test("Domanda 5: sempre sopra, sopra da un anno, non più sopra; la frase sugli anni di prima", () => {
   const texts = (italy: readonly (number | null)[], eu: readonly (number | null)[]): Readonly<Record<string, string>> =>
     must(europePageTexts(italian, "it-IT", withHistory(2015, italy, eu)), "scritte");
   // Sempre sopra: nessuna frase sugli anni di prima.
@@ -267,8 +267,8 @@ void test("Domanda 3: sempre sopra, sopra da un anno, non più sopra; la frase s
   // L'UE-27 comincia dopo: gli anni senza il suo dato non entrano nel conto, e i dettagli lo dicono.
   const late = texts([60, 39, 52], [null, 40, 41]);
   assert.equal(late["eu-history-label"], "Italia e UE, dal 2016 al 2017");
-  assert.equal(late["eu-history-first-gap"], "2016: 1,0\u00a0€ in meno dell’UE");
-  assert.equal(late["eu-history-last-gap"], "2017: 11,0\u00a0€ in più dell’UE");
+  assert.equal(columnLabel(italian, "it-IT", -1), "−1,0");
+  assert.equal(columnLabel(italian, "it-IT", 11), "+11,0");
   assert.equal(late["eu-history-note"], "Nel 2016 era sotto.");
   assert.match(must(late["eu-history-missing"], "dettagli"), /^L’UE-27 ha il dato dal 2016: gli anni prima hanno solo il dato dell’Italia/);
   const figures = must(historyFigures(withHistory(2015, [60, 39, 52], [null, 40, 41])), "storia");
@@ -276,7 +276,7 @@ void test("Domanda 3: sempre sopra, sopra da un anno, non più sopra; la frase s
   assert.deepEqual(figures.eu, [null, 40, 41], "un anno senza dato resta null, non zero");
 });
 
-void test("Domanda 4: le dieci voci sull’ultimo anno con tutte le voci, tutte nel disegno, scala simmetrica", async () => {
+void test("Domanda 3: le dieci voci sull’ultimo anno con tutte le voci, tutte nel disegno, scala simmetrica", async () => {
   const data = await snapshot();
   const functions = must(functionFigures(data), "funzioni");
   assert.equal(functions.rows.length, SPENDING_FUNCTIONS.length);
@@ -290,23 +290,32 @@ void test("Domanda 4: le dieci voci sull’ultimo anno con tutte le voci, tutte 
     functions.rows.map(row => row.gap),
     [...functions.rows.map(row => row.gap)].sort((a, b) => b - a)
   );
-  const largest = Math.max(...functions.rows.map(row => Math.abs(row.gap)));
+  // Nel disegno i servizi generali (GF01) sono due righe, gli interessi e il resto: la somma non cambia.
+  assert.equal(functions.drawn.length, SPENDING_FUNCTIONS.length + 1);
+  assert.ok(functions.drawn.every(row => row.code !== "GF01"));
+  const sum = (rows: readonly { readonly gap: number }[]): number => Math.round(rows.reduce((all, row) => all + row.gap, 0) * 10) / 10;
+  assert.equal(sum(functions.drawn), sum(functions.rows));
+  assert.deepEqual(
+    functions.drawn.map(row => row.gap),
+    [...functions.drawn.map(row => row.gap)].sort((a, b) => b - a)
+  );
+  const largest = Math.max(...functions.drawn.map(row => Math.abs(row.gap)));
   assert.equal(Math.abs(functions.headline.gap), largest);
   const texts = must(europePageTexts(italian, "it-IT", data), "scritte");
-  const names = europeMetricNames(italian);
+  const names = drawnNames(italian);
   const glosses = functionGlosses(italian);
   const headline = names[functions.headline.code];
-  assert.equal(texts["eu-functions-label"], `La differenza più grande, ${String(functions.year)}: ${headline.charAt(0).toLowerCase()}${headline.slice(1)}`);
+  assert.equal(texts["eu-functions-label"], `${headline}, ${String(functions.year)}`);
   assert.match(must(texts["eu-functions-value"], "risposta"), functions.headline.gap > 0 ? /\u00a0€ in più dell’UE$/ : /\u00a0€ in meno dell’UE$/);
-  const limit = symmetricLimit(functions.rows.map(row => row.gap));
+  const limit = symmetricLimit(functions.drawn.map(row => row.gap));
   assert.ok(
-    functions.rows.every(row => Math.abs(row.gap) <= limit),
+    functions.drawn.every(row => Math.abs(row.gap) <= limit),
     "nessuna barra tagliata"
   );
   assert.equal(texts["eu-functions-scale-high"], `+${String(limit)}\u00a0€`);
   assert.equal(texts["eu-functions-scale-low"], `−${String(limit)}`);
   const widths = must(europePageWidths(data), "larghezze");
-  functions.rows.forEach((row, index) => {
+  functions.drawn.forEach((row, index) => {
     const key = `eu-function-${String(index + 1)}`;
     const negative = percentOf(widths[`${key}-negative`]);
     const positive = percentOf(widths[`${key}-positive`]);
@@ -321,17 +330,31 @@ void test("Domanda 4: le dieci voci sull’ultimo anno con tutte le voci, tutte 
       row.gap === 0 ? /^come l’UE$/ : Math.abs(row.gap) <= 0.1 ? /^quasi come l’UE$/ : row.gap > 0 ? /^\+\d+,\d\u00a0€$/ : /^−\d+,\d\u00a0€$/
     );
   });
-  // Sei nomi hanno sotto che cosa contengono; nei disegni niente «punti» né «% del PIL».
-  assert.equal(Object.values(glosses).filter(Boolean).length, 6);
+  // Gli interessi (GF0107) stanno dentro i servizi generali (GF01): le due differenze insieme fanno quella della riga.
+  const interest = must(functions.interest, "interessi");
+  const general = must(
+    functions.rows.find(row => row.code === "GF01"),
+    "servizi generali"
+  );
+  assert.equal(Math.round((interest.gap + interest.rest) * 10) / 10, general.gap);
+  assert.equal(interest.italy, observationAt(data, "GF0107", ITALY, functions.year).value);
+  assert.equal(interest.eu, observationAt(data, "GF0107", EU, functions.year).value);
+  // Gli interessi: la differenza a parole, e la spesa totale meno gli interessi rifatta a mano.
+  const total = (geo: string): number => must(observationAt(data, "TOTAL", geo, functions.year).value, geo);
+  assert.equal(interest.gapWithout, Math.round((total(ITALY) - interest.italy - (total(EU) - interest.eu)) * 10) / 10);
+  assert.equal(texts["eu-interest-value"], texts["eu-interest-it-value"]);
+  assert.match(must(texts["eu-interest-note"], "senza interessi"), /^Senza interessi, la spesa italiana è .*(come l’UE|dell’UE)\.$/);
+  // Sei nomi del disegno hanno sotto che cosa contengono; nei disegni niente «punti» né «% del PIL».
+  assert.equal(functions.drawn.filter(row => glosses[row.code] !== "").length, 6);
   const drawn = Object.entries(texts)
-    .filter(([key]) => !key.endsWith("-missing") && !key.endsWith("-flags"))
+    .filter(([key]) => key !== "eu-interest-details" && key !== "eu-functions-split" && !key.endsWith("-missing") && !key.endsWith("-flags"))
     .map(([, value]) => value)
     .join(" ");
   assert.doesNotMatch(drawn, /punti|% del PIL|UE-27/);
-  assert.equal(must(europeTables(italian, "it-IT", data), "tabelle").functions.rows.length, 10, "tutte e dieci in tabella");
+  assert.equal(must(europeTables(italian, "it-IT", data), "tabelle").functions.rows.length, 11, "tutte e dieci in tabella, e gli interessi sotto la loro voce");
 });
 
-void test("Domanda 4: tutto zero, segni misti e una voce senza dato", () => {
+void test("Domanda 3: tutto zero, segni misti e una voce senza dato", () => {
   const flat = (italy: readonly (number | null)[], eu: readonly number[]): EuropeWireSnapshot =>
     fake({ TOTAL: totals(2024), ...functionSeries(2024, italy, eu) });
   // Tutto zero: nessuna barra, scala minima ±1, ogni riga «come l’UE».
@@ -345,12 +368,22 @@ void test("Domanda 4: tutto zero, segni misti e una voce senza dato", () => {
   // Segni misti: la risposta è la voce più lontana, anche quando è sotto l'UE-27.
   const mixed = flat([5, 1, 1, 1, 1, 1, 1, 1, 1, 1], [4, 1, 1, 1, 1, 1, 1, 1, 1, 4]);
   const figures = must(functionFigures(mixed), "funzioni");
+  // Un anno nuovo con le dieci voci ma senza interessi: la pagina resta sull'ultimo anno completo.
+  const late = fake({
+    TOTAL: totals(2024),
+    ...Object.fromEntries(SPENDING_FUNCTIONS.map(code => [code, { [ITALY]: { from: 2023, values: [2, 3] }, [EU]: { from: 2023, values: [1, 1] } }])),
+    GF0107: { [ITALY]: { from: 2023, values: [1, 1] }, [EU]: { from: 2023, values: [1, null] } }
+  });
+  assert.equal(must(functionFigures(late), "funzioni").year, 2023);
+  // Senza il dato degli interessi nessuna cifra inventata.
+  assert.equal(figures.interest, null);
+  assert.equal(must(europePageTexts(italian, "it-IT", mixed), "scritte")["eu-interest-value"], undefined);
   assert.equal(figures.headline.code, "GF10");
   assert.equal(figures.headline.gap, -3);
   assert.equal(figures.rows[0]?.code, "GF01");
   assert.equal(figures.rows.at(-1)?.code, "GF10");
   const texts = must(europePageTexts(italian, "it-IT", mixed), "scritte");
-  assert.equal(texts["eu-functions-label"], "La differenza più grande, 2024: protezione sociale");
+  assert.equal(texts["eu-functions-label"], "Protezione sociale, 2024");
   assert.equal(texts["eu-functions-value"], "3,0\u00a0€ in meno dell’UE");
   assert.equal(texts["eu-function-1-value"], "+1,0\u00a0€");
   assert.equal(texts["eu-function-10-value"], "−3,0\u00a0€");
@@ -376,7 +409,7 @@ void test("in inglese le stesse cifre, con le parole tradotte", async () => {
   assert.match(must(texts["eu-countries-value"], "posto"), /of 27$/);
 });
 
-void test("l'HTML di /europa ha già le scritte dello snapshot (scripts/build-leads.ts) e i quattro disegni", async () => {
+void test("l'HTML di /europa ha già le scritte dello snapshot (scripts/build-leads.ts) e i cinque disegni", async () => {
   for (const [page, lang] of [
     ["../public/europa.html", "it"],
     ["../public/en/europa.html", "en"]
@@ -396,8 +429,12 @@ void test("l'HTML di /europa ha già le scritte dello snapshot (scripts/build-le
       /<div class="rank-columns has-years" id="europe-history-chart" role="img" aria-label="[^"]+"><\/div>/,
       "le colonne degli anni le scrive la pagina"
     );
-    assert.equal((html.match(/data-lead="eu-function-\d+-name"/g) ?? []).length, SPENDING_FUNCTIONS.length, "una riga per voce");
-    assert.equal((html.match(/ data-reveal/g) ?? []).length, 4, "quattro disegni entrano allo scorrimento");
+    assert.equal(
+      (html.match(/data-lead="eu-function-\d+-name"/g) ?? []).length,
+      SPENDING_FUNCTIONS.length + 1,
+      "una riga per voce, due per i servizi generali"
+    );
+    assert.equal((html.match(/ data-reveal/g) ?? []).length, 5, "cinque disegni entrano allo scorrimento");
     assert.doesNotMatch(
       html,
       /class="bar-row|class="card-callout|class="card-caption|class="bar-reference-note/,

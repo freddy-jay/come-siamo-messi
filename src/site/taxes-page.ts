@@ -57,7 +57,7 @@ function bindSearch(data: IrpefSnapshot): (() => void) | undefined {
     input.setAttribute("aria-invalid", String(parsed.kind === "invalid"));
     switch (parsed.kind) {
       case "empty":
-        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Vedrai l’IRPEF media di chi ha dichiarato un reddito simile, e quanti dichiarano meno. Il reddito che scrivi non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
         output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(

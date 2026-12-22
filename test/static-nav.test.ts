@@ -23,7 +23,10 @@ const PAGES = [
   "viaggio-di-un-euro",
   "catalogo",
   "vocabolario",
-  "disuguaglianza"
+  "disuguaglianza",
+  "italia-in-numeri",
+  "mappa-italia",
+  "italiani-nel-mondo"
 ] as const;
 
 function navTargets(): string[] {
@@ -232,7 +235,7 @@ void test("dopo la risposta ogni pagina del menu collega una delle sue domande e
       assert.equal(more[1], page);
       const actions = [...(links[0] + more[0]).matchAll(/<a href="([^"]+)"( data-tool)?>([^<]+)/g)];
       assert.equal(actions.length, 2);
-      const tool = ["ricchezza", "redditi", "le-mie-tasse", "regioni"].includes(page);
+      const tool = ["ricchezza", "redditi", "le-mie-tasse", "regioni", "comuni"].includes(page);
       assert.equal(Boolean(actions[0]?.[2]), tool, page);
       assert.ok(!actions[1]?.[2], page);
       for (const action of actions.slice(tool ? 1 : 0)) assert.match(must(action[3], page), /\?$/, page);

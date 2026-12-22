@@ -60,7 +60,7 @@ function bindSearch(data: IncomeSnapshot): void {
     input.setAttribute("aria-invalid", String(parsed.kind === "invalid"));
     switch (parsed.kind) {
       case "empty":
-        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi il tuo reddito di un anno, prima dell’IRPEF: nel 730 è il «Reddito complessivo», più gli affitti con la cedolare secca. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
         output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(

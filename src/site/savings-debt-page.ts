@@ -1,8 +1,8 @@
 // /risparmio-e-debito: frasi, cifre, barre e pile sono già nell'HTML (le scrive scripts/build-leads.ts da
 // src/site/savings-debt-model.ts), e a dati arrivati la pagina le riscrive con le stesse funzioni, così
 // segue lo snapshot anche quando l'HTML è indietro. Qui resta quello che ha bisogno del browser: il paese
-// messo accanto all'Italia nella prima domanda (il menu, il grafico a punti, ?paese=), le caselle degli
-// anni della terza domanda e le colonne nei suoi dettagli, le tabelle dei dettagli.
+// messo accanto all'Italia nella prima domanda (il menu, il grafico a punti, ?paese=), le tabelle
+// dei dettagli.
 //
 // Revisione di PR 96 (14 dicembre 2026): i nomi dei paesi nel grafico stavano sulla stessa serie dei
 // punti e prendevano il tocco al posto del punto vicino (Francia dava Italia, Irlanda dava Danimarca).
@@ -13,28 +13,13 @@
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { cardTableMarkup } from "./card-table.ts";
 import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
-import {
-  axisLine,
-  axisTicks,
-  chartGrid,
-  chartName,
-  chartTooltip,
-  gridLines,
-  markedPoint,
-  pointSize,
-  timeAxisName,
-  valueAxis,
-  valueScale
-} from "./chart-theme.ts";
-import { echartsFailed, echartsReady, type EChartsClickParams, type EChartsScatterPoint } from "./echarts.ts";
-import { gapColumnsMarkup } from "./gap-columns.ts";
+import { axisLine, axisTicks, chartGrid, chartName, chartTooltip, gridLines, markedPoint, timeAxisName, valueAxis, valueScale } from "./chart-theme.ts";
+import { echartsFailed, echartsReady, type EChartsScatterPoint } from "./echarts.ts";
 import { writeLeads } from "./lead-writer.ts";
 import {
   countryName,
   countryPoints,
   defaultPeer,
-  foreignGaps,
-  foreignTiles,
   pairTexts,
   pairWidths,
   savingsDebtClasses,
@@ -52,6 +37,9 @@ import type { AppContext } from "./context.ts";
 
 // Il paese accanto all'Italia, nel link: ?paese=FR.
 const PEER_PARAM = "paese";
+
+// Quanto lontano dal centro di un punto un tocco vale ancora: metà di un bersaglio da 44 px.
+const TAP_REACH = 22;
 
 interface PeerState {
   peer: string;
@@ -71,8 +59,7 @@ function renderTables(data: SavingsDebtData): void {
   for (const node of document.querySelectorAll("[data-sd-table]")) {
     if (!(node instanceof HTMLElement)) continue;
     const kind = node.dataset["sdTable"];
-    const table =
-      kind === "italy" ? tables.italy : kind === "area" ? tables.area : kind === "countries" ? tables.countries : kind === "assets" ? tables.assets : null;
+    const table = kind === "italy" ? tables.italy : kind === "countries" ? tables.countries : kind === "assets" ? tables.assets : null;
     if (table === null) continue;
     node.innerHTML = cardTableMarkup(table);
     const box = node.querySelector(".card-table");
@@ -81,20 +68,6 @@ function renderTables(data: SavingsDebtData): void {
     box.classList.add("has-sticky-first");
     bindScrollEdge(box);
   }
-}
-
-// La terza domanda: una casella uguale per anno, sopra la riga gli anni in cui l'Italia ha preso in
-// prestito dall'estero e sotto quelli in cui gli ha prestato; nei dettagli le colonne alte quanto il
-// saldo (src/site/gap-columns.ts).
-function renderColumns(data: SavingsDebtData): void {
-  const empty = `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella dei dettagli.`}</p>`;
-  const tiles = document.getElementById("sd-history-chart");
-  if (tiles instanceof HTMLElement) {
-    tiles.innerHTML = gapColumnsMarkup(foreignTiles(data.sectors.balances.italy)) ?? empty;
-    tiles.closest(".chart-panel")?.removeAttribute("aria-busy");
-  }
-  const amounts = document.getElementById("sd-history-amounts");
-  if (amounts instanceof HTMLElement) amounts.innerHTML = gapColumnsMarkup(foreignGaps(data.sectors.balances.italy)) ?? empty;
 }
 
 // --- Il paese accanto all'Italia ------------------------------------------------------------------
@@ -150,7 +123,7 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
   const one = numberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const integer = numberFormat(LOCALE_TAG, { maximumFractionDigits: 0 });
   const xScale = valueScale(0, Math.max(...points.map(point => point.debt)), true, "tick");
-  const yScale = valueScale(0, Math.max(...points.map(point => point.saving)) * 1.2, true, "tick");
+  const yScale = valueScale(0, Math.max(...points.map(point => point.saving)), true, "tick");
   const narrow = instance.getWidth() < theme.chart.narrow;
   const role = (geo: string): "italy" | "peer" | "other" => (geo === "IT" ? "italy" : geo === state.peer ? "peer" : "other");
   // I punti: quelli che si toccano. L'Italia piena in primario con l'anello del fondo; il paese scelto
@@ -160,8 +133,8 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
     return {
       value: [point.debt, point.saving],
       name: point.geo,
-      symbolSize: pointSize(theme, kind === "other" ? "peer" : "selected"),
-      itemStyle: kind === "italy" ? markedPoint(theme, theme.primary) : kind === "peer" ? markedPoint(theme, theme.ink) : { color: theme.barGrey }
+      symbolSize: kind === "other" ? theme.chart.pointScatter : theme.chart.pointScatterMarked,
+      itemStyle: kind === "italy" ? markedPoint(theme, theme.primary) : kind === "peer" ? markedPoint(theme, theme.ink) : markedPoint(theme, theme.barGrey)
     };
   });
   // I nomi: una serie a parte che non riceve eventi (silent), solo per l'Italia e il paese scelto. Un
@@ -176,7 +149,7 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
         name: point.geo,
         // Lo stesso punto della serie sotto, disegnato sopra uguale: la serie non riceve eventi, quindi il
         // tocco arriva al punto sotto.
-        symbolSize: pointSize(theme, "selected"),
+        symbolSize: theme.chart.pointScatterMarked,
         itemStyle: markedPoint(theme, italy ? theme.primary : theme.ink),
         label: {
           show: true,
@@ -220,14 +193,21 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
     },
     { notMerge: true }
   );
-  // Un tocco o un clic su un punto lo mette accanto all'Italia, e la scelta resta; passarci sopra mostra
-  // solo il riquadro. Il gestore si lega una volta per grafico.
+  // Un tocco o un clic mette accanto all'Italia il paese con il punto più vicino al dito, e la scelta
+  // resta; passarci sopra mostra solo il riquadro. Il gestore si lega una volta per grafico.
   if (node.dataset["clickBound"] !== "true") {
     node.dataset["clickBound"] = "true";
-    instance.on("click", (params: EChartsClickParams<EChartsScatterPoint>) => {
-      if (params.seriesIndex !== 0) return;
-      const geo = params.data?.name ?? points[params.dataIndex]?.geo;
-      if (geo !== undefined && geo !== "IT") choose(geo);
+    instance.getZr().on("click", event => {
+      const near = points
+        .map(point => ({
+          geo: point.geo,
+          distance: Math.hypot(
+            instance.convertToPixel({ xAxisIndex: 0 }, point.debt) - event.offsetX,
+            instance.convertToPixel({ yAxisIndex: 0 }, point.saving) - event.offsetY
+          )
+        }))
+        .reduce((best, item) => (item.distance < best.distance ? item : best));
+      if (near.distance <= TAP_REACH && near.geo !== "IT") choose(near.geo);
     });
   }
 }
@@ -272,7 +252,6 @@ export function createSavingsDebtController(data: SavingsDebtData): PlaygroundCo
         renderTables(data);
         tablesWritten = true;
       }
-      renderColumns(data);
       renderCountries(data, state, choose);
     },
     bind() {
@@ -286,7 +265,7 @@ export function createSavingsDebtController(data: SavingsDebtData): PlaygroundCo
   };
 }
 
-// A dati arrivati (src/site/pages.ts): colonne, paesi e tabelle, quando arriva ECharts.
+// A dati arrivati (src/site/pages.ts): paesi e tabelle, quando arriva ECharts.
 export function startPage(context: AppContext, [sectors, debt]: readonly [SavingsDebtSnapshot, DebtSnapshot]): void {
   const page = createSavingsDebtController({ sectors, debt });
   context.playgrounds.set("savingsDebt", page);

@@ -10,7 +10,9 @@ import {
   RATES,
   SOURCE_DATASETS,
   buildCase,
+  buildCountries,
   buildFuel,
+  buildSpending,
   excelDate,
   excisePlausible,
   findHistoryFileUrl,
@@ -30,9 +32,11 @@ import {
   OUTFLOW_IDS,
   PAGE_CASE,
   TABLE_CASE_IDS,
+  USE_IDS,
   averageRateInYear,
   basketComparison,
   basketTaxShare,
+  countryShares,
   earningsFor,
   findCase,
   journey,
@@ -49,10 +53,12 @@ import {
   outflowTone,
   rateOn,
   roundedJourney,
-  taxShareInYear
+  taxShareInYear,
+  useAmount
 } from "../src/site/euro-journey-model.ts";
 import { waterfallRows } from "../src/site/answer-bars.ts";
 import { EN } from "../src/site/i18n/en.ts";
+import { COUNTRIES } from "../src/site/europe-model.ts";
 import { must } from "../src/site/errors.ts";
 import { translator } from "../src/site/leads.ts";
 import { OfficialHostError, SnapshotShapeError } from "../scripts/errors.ts";
@@ -449,14 +455,18 @@ void test("la pagina: stipendio medio, ultimo anno, le quattro tappe dei 100 eur
   assert.equal(total + residual, 100, "le pile e il carrello fanno 100");
   assert.equal(texts["journey-group-contributions"], `${outflows.employer + outflows.employee}\u00a0€`);
   assert.equal(texts["journey-group-taxes"], `${outflows.incomeTax + outflows.consumption}\u00a0€`);
-  assert.equal(texts["journey-out-title"], `Dove vanno gli altri ${total}\u00a0euro?`);
-  const largest = Math.max(...printed);
-  assert.equal(texts["journey-out-value"], `${largest}\u00a0€`);
+  assert.equal(texts["journey-out-title"], `Gli altri ${total}\u00a0euro: quanti in contributi e quanti in tasse?`);
+  const contributions = outflows.employer + outflows.employee;
+  const taxes = outflows.incomeTax + outflows.consumption;
+  assert.equal(texts["journey-out-label"], `Contributi e tasse, ${year}`);
+  assert.equal(texts["journey-out-value"], `${contributions}\u00a0€ e ${taxes}\u00a0€`);
   assert.equal(texts["journey-out-note"], "ogni 100\u00a0euro spesi dall’azienda.");
-  // Le pile: ognuna ha tante monete quanti i suoi euro stampati; la più grande è la risposta.
+  // La risposta sono i due gruppi; le pile hanno tante monete quanti i loro euro stampati.
+  assert.equal(classes["journey-group-contributions"], "tone-1 is-answer");
+  assert.equal(classes["journey-group-taxes"], "tone-2 is-answer");
   for (const id of OUTFLOW_IDS) {
     assert.equal(heights[`journey-out-${id}`], `calc(${outflows[id]} * var(--coin))`);
-    assert.equal(classes[`journey-out-${id}`], `${outflows[id] === largest ? "coin-stack is-answer" : "coin-stack"} ${outflowTone(id)}`, id);
+    assert.equal(classes[`journey-out-${id}`], `coin-stack ${outflowTone(id)}`, id);
   }
   // Il caso Eurostat in importi annui, come pubblicati, nei dettagli.
   const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
@@ -474,7 +484,7 @@ void test("la pagina: stipendio medio, ultimo anno, le quattro tappe dei 100 eur
 
 // La prima domanda: Azienda, Lordo, Netto, Acquisti. Ogni bottone ha una frase sola con le cifre
 // stampate sul disegno; Netto è la scelta di partenza ed è la frase che il lettore vede; sotto il disegno
-// il caso del modello, con i piccoli trasferimenti del netto. Le cifre vengono dallo snapshot: se cambia
+// il caso del modello. Le cifre vengono dallo snapshot: se cambia
 // il costo del lavoro cambiano le frasi.
 void test("la prima domanda: quattro tappe da scegliere, ognuna con le sue cifre, Netto per primo, e il caso del modello", async () => {
   const data = await snapshot();
@@ -506,16 +516,13 @@ void test("la prima domanda: quattro tappe da scegliere, ognuna con le sue cifre
     );
     assert.equal(texts["journey-pick-note"], pickOf(texts, "net"), "la frase in vista è quella di Netto");
     assert.equal(texts["journey-stage-3-value"], `${net}\u00a0€`, "la frase di Netto ha la cifra della sua tappa");
-    const transfers = Math.round((value.transfers / value.labourCost) * 1000) / 10;
-    const note = must(texts["journey-case-note"], "caso");
-    assert.match(
-      note,
-      new RegExp(
-        `^Caso modello Eurostat, ${year}: una persona single senza figli con lo stipendio medio, che spende tutto il netto nel paniere medio\\. Cifre arrotondate all’euro`
-      )
+    assert.equal(
+      texts["journey-case-note"],
+      `Esempio di Eurostat, ${year}: una persona single senza figli con lo stipendio medio. Il calcolo suppone che spenda tutto, nelle stesse cose che comprano in media le famiglie. Cifre arrotondate all’euro.`
     );
-    if (transfers > 0) assert.ok(note.includes(`il netto comprende ${String(transfers).replace(".", ",")}\u00a0€ di piccoli trasferimenti`), note);
-    else assert.ok(!note.includes("trasferimenti"), note);
+    // I piccoli trasferimenti del netto pubblicato stanno nella tabella dei passaggi, se ci sono.
+    const steps = must(journeyTables(translator({}), "it-IT", source), "tabelle").steps.rows.map(cells => cells[0]);
+    assert.equal(steps.includes("Trasferimenti compresi nel netto"), Math.abs(value.transfers) >= 0.01);
     const english = must(journeyTexts(translator(EN), "en-GB", source), "inglese");
     for (const id of JOURNEY_PICKS) assert.notEqual(english[`journey-pick-${id}`], texts[`journey-pick-${id}`], `${id}: tradotta`);
   };
@@ -533,31 +540,34 @@ void test("la prima domanda: quattro tappe da scegliere, ognuna con le sue cifre
   assert.notEqual(before["journey-pick-company"], after["journey-pick-company"], "le cifre seguono lo snapshot");
 });
 
-// La terza domanda: i tre single del modello con le stesse regole della prima, così lo stipendio medio
-// ha la cifra dell'apertura.
-void test("i tre stipendi: ognuno con il carrello arrotondato come nella prima domanda, e il medio è quello dell'apertura", async () => {
+// La quinta domanda: la busta paga dei tre single del modello con le stesse regole della prima, così lo
+// stipendio medio ha la cifra di «Netto».
+void test("i tre stipendi: ognuno con il netto arrotondato come nella prima domanda, e il medio è quello dell'apertura", async () => {
   const data = await snapshot();
   const year = data.coverage.latestYear;
   const texts = must(journeyTexts(translator({}), "it-IT", data), "frasi");
   const widths = must(journeyWidths(data), "larghezze");
   const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
-  const residuals = TABLE_CASE_IDS.map(id => roundedJourney(must(journey(data, id, "average", year), id)).residual);
+  const nets = TABLE_CASE_IDS.map(id => {
+    const earnings = earningsFor(findCase(data, id), year);
+    return Math.round((earnings.net / earnings.labourCost) * 100);
+  });
   TABLE_CASE_IDS.forEach((id, index) => {
     const gross = earningsFor(findCase(data, id), year).gross;
-    assert.equal(texts[`journey-case-${index + 1}-value`], `${must(residuals[index], id)}\u00a0€ su 100`);
+    assert.equal(texts[`journey-case-${index + 1}-value`], `${must(nets[index], id)}\u00a0€ su 100`);
     assert.ok(must(texts[`journey-case-${index + 1}-name`], id).includes(`${integer.format(gross)}\u00a0€ lordi l’anno`), id);
-    assert.equal(widths[`journey-case-${index + 1}-fill`], `${must(residuals[index], id)}%`, `${id}: la barra è lunga quanto la cifra, sulla scala da 0 a 100`);
+    assert.equal(widths[`journey-case-${index + 1}-fill`], `${must(nets[index], id)}%`, `${id}: la barra è lunga quanto la cifra, sulla scala da 0 a 100`);
   });
-  assert.equal(texts["journey-case-2-value"], `${texts["journey-stage-4-value"] ?? ""} su 100`, "lo stipendio medio ha la cifra della prima domanda");
-  assert.equal(texts["journey-cases-value"], `Da ${residuals[0]} a ${must(residuals.at(-1), "alto")}\u00a0€`);
+  assert.equal(texts["journey-case-2-value"], `${texts["journey-stage-3-value"] ?? ""} su 100`, "lo stipendio medio ha la cifra della prima domanda");
+  assert.equal(texts["journey-cases-value"], `${nets[0]}\u00a0€ contro ${must(nets.at(-1), "alto")}\u00a0€`);
   // Le barre sono quote su 100: la nota dice che in euro l'anno lo stipendio alto tiene di più, perché
-  // nessuno legga «meno nel carrello» con un lordo più alto.
-  const perYear = TABLE_CASE_IDS.map(id => must(journey(data, id, "average", year), id).goods);
-  assert.ok(must(perYear.at(-1), "alto") > must(perYear[0], "basso"), "lo stipendio alto tiene più euro l'anno nel carrello");
+  // nessuno legga «meno in busta paga» con un lordo più alto.
+  const perYear = TABLE_CASE_IDS.map(id => must(journey(data, id, "average", year), id).net);
+  assert.ok(must(perYear.at(-1), "alto") > must(perYear[0], "basso"), "con lo stipendio alto arrivano più euro l'anno");
   const hundreds = (amount: number): string => `${integer.format(Math.round(amount / 100) * 100)}\u00a0€`;
   assert.equal(
     texts["journey-cases-note"],
-    `su 100 euro di costo. In euro l’anno restano circa ${hundreds(must(perYear[0], "basso"))} con lo stipendio basso e ${hundreds(must(perYear.at(-1), "alto"))} con l’alto.`
+    `In un anno però con lo stipendio alto arriva di più: circa ${hundreds(must(perYear.at(-1), "alto"))} netti, contro ${hundreds(must(perYear[0], "basso"))}.`
   );
   const taxes = TABLE_CASE_IDS.map(id => roundedJourney(must(journey(data, id, "average", year), id)).outflows.incomeTax);
   assert.equal(
@@ -612,7 +622,124 @@ void test("i cinque panieri: lo stesso prelievo prima della spesa, cambia solo I
   assert.equal(journey(data, "average", "fuel", 2004), null);
 });
 
-// La quarta domanda: le tasse dentro 100 euro spesi. Prima la media di tutti gli acquisti, poi gli altri
+// La terza domanda: lo scontrino fa 100, con le voci dalla più grande e l'ultima riga che chiude il totale.
+void test("la spesa pubblica: le righe stampate fanno 100 euro, dalla voce più grande", async () => {
+  const data = await snapshot();
+  const { spending } = data;
+  const texts = must(journeyTexts(translator({}), "it-IT", data), "frasi");
+  const widths = must(journeyWidths(data), "larghezze");
+  const classes = must(journeyClasses(data), "classi");
+  const tenths = (key: string): number => Math.round(Number.parseFloat(must(texts[key], key).replace(",", ".")) * 10);
+  assert.equal(texts["journey-uses-title"], "Contributi e tasse pagano la spesa pubblica: per che cosa?");
+  assert.equal(texts["journey-uses-head"], `100\u00a0euro di spesa pubblica, ${spending.year}`);
+  assert.equal(texts["journey-uses-label"], `Pensioni e anziani: la voce più grande, ${spending.year}`);
+  const amounts = USE_IDS.map(id => useAmount(spending, id)).sort((left, right) => right - left);
+  assert.equal(useAmount(spending, "pensions"), spending.oldAge + spending.survivors);
+  assert.equal(useAmount(spending, "pensions") + useAmount(spending, "support"), spending.socialProtection, "le due righe fanno la protezione sociale");
+  const lines = amounts.map((amount, index) => {
+    const printed = tenths(`journey-use-${index + 1}-value`);
+    assert.equal(printed, Math.round((amount / spending.total) * 1000), `riga ${index + 1}`);
+    assert.ok(Math.abs(Number.parseFloat(must(widths[`journey-use-${index + 1}`], "barretta")) - (amount / must(amounts[0], "prima")) * 100) < 0.1);
+    assert.equal(classes[`journey-use-${index + 1}`], index === 0 ? "receipt-line is-answer" : "receipt-line");
+    return printed;
+  });
+  assert.equal(lines.reduce((sum, line) => sum + line, 0) + tenths("journey-use-rest-value"), 1000, "lo scontrino fa il suo totale");
+  assert.equal(tenths("journey-uses-total"), 1000);
+  assert.equal(tenths("journey-uses-value"), lines[0]);
+  const table = must(journeyTables(translator({}), "it-IT", data), "tabelle").uses;
+  assert.equal(table.rows.length, USE_IDS.length + 2);
+  assert.equal(table.rows.at(-1)?.[2], "100,0");
+});
+
+// La quarta domanda: i 27 paesi in ordine, con l'Italia della classifica uguale al netto dell'apertura.
+void test("gli altri paesi: 27 righe dal netto più alto, il posto dell'Italia e la stessa cifra della prima domanda", async () => {
+  const data = await snapshot();
+  const texts = must(journeyTexts(translator({}), "it-IT", data), "frasi");
+  const classes = must(journeyClasses(data), "classi");
+  const ranked = countryShares(data.countries.rows);
+  assert.equal(ranked.length, 27);
+  assert.deepEqual(
+    ranked.map(row => row.net),
+    ranked.map(row => row.net).sort((left, right) => right - left)
+  );
+  const place = ranked.findIndex(row => row.geo === "IT") + 1;
+  const eu = Math.round((data.countries.eu.net / data.countries.eu.labourCost) * 100);
+  assert.equal(texts["journey-countries-value"], texts["journey-stage-3-value"], "lo stesso netto della prima domanda");
+  assert.equal(
+    texts["journey-countries-note"],
+    `Nell’UE ${eu}\u00a0€, sempre per una persona single con lo stipendio medio del suo paese. L’Italia è ${place}ª su 27.`
+  );
+  assert.equal(texts[`journey-rank-name-${place}`], "Italia");
+  ranked.forEach((row, index) => {
+    assert.equal(texts[`journey-rank-value-${index + 1}`], `${Math.round(row.net)}\u00a0€`, row.geo);
+    assert.equal(must(classes[`journey-rank-row-${index + 1}`], row.geo).includes("is-answer"), row.geo === "IT", row.geo);
+  });
+  assert.equal(must(journeyTables(translator({}), "it-IT", data), "tabelle").countries.rows.length, 28, "i 27 paesi e l'UE");
+});
+
+const SPENDING_HEADER = "DATAFLOW,LAST UPDATE,freq,unit,sector,cofog99,na_item,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS";
+const spendingLine = (code: string, year: number, value: number | ""): string =>
+  `ESTAT:GOV_10A_EXP(1.0),04/09/26 23:00:00,A,MIO_EUR,S13,${code},TE,IT,${year},${value},,`;
+
+void test("buildSpending prende l'ultimo anno con tutte le voci: una voce vuota non diventa zero", () => {
+  const amounts = { TOTAL: 1000, GF1002: 250, GF1003: 50, GF10: 400, GF07: 130, GF04: 100, GF09: 80, GF0107: 70 } as const;
+  const rows = [
+    SPENDING_HEADER,
+    ...Object.entries(amounts).map(([code, value]) => spendingLine(code, 2023, value)),
+    ...Object.entries(amounts).map(([code, value]) => spendingLine(code, 2024, code === "GF07" ? "" : value + 1))
+  ];
+  assert.deepEqual(buildSpending(readSdmxTable(rows.join("\n"))), {
+    year: 2023,
+    total: 1000,
+    oldAge: 250,
+    survivors: 50,
+    socialProtection: 400,
+    health: 130,
+    economy: 100,
+    education: 80,
+    debt: 70
+  });
+  assert.throws(() => buildSpending(readSdmxTable([SPENDING_HEADER, spendingLine("TOTAL", 2024, 1000)].join("\n"))), /Nessun anno completo/);
+});
+
+void test("buildCountries vuole i 27 paesi e l'UE nell'anno della pagina, e si ferma se ne manca uno", () => {
+  const lines = (geos: readonly string[]): string =>
+    [
+      EARNINGS_HEADER,
+      ...geos.flatMap(geo => [earningsLine("TOTAL", 2025, 100), earningsLine("NET", 2025, 60)].map(line => line.replace(",IT,", `,${geo},`)))
+    ].join("\n");
+  const all = buildCountries(readSdmxTable(lines([...COUNTRIES, "EU27_2020"])), 2025);
+  assert.deepEqual(all.eu, { geo: "EU27_2020", labourCost: 100, net: 60 });
+  assert.deepEqual(
+    all.rows.map(row => row.geo),
+    [...COUNTRIES]
+  );
+  assert.throws(() => buildCountries(readSdmxTable(lines([...COUNTRIES])), 2025), /EU27_2020/);
+  assert.throws(() => buildCountries(readSdmxTable(lines([...COUNTRIES, "EU27_2020"])), 2024), /mancante/);
+});
+
+void test("la validazione rifiuta una spesa pubblica che non torna e una classifica incompleta o con un'altra Italia", async () => {
+  const data = await snapshot();
+  const wedge = wedgeOf(data);
+  const spending = (patch: Partial<EuroJourneySnapshot["spending"]>): EuroJourneySnapshot => ({ ...data, spending: { ...data.spending, ...patch } });
+  const rows = data.countries.rows;
+  const countries = (patch: Partial<EuroJourneySnapshot["countries"]>): EuroJourneySnapshot => ({ ...data, countries: { ...data.countries, ...patch } });
+  const broken: readonly (readonly [EuroJourneySnapshot, RegExp])[] = [
+    [spending({ health: 0 }), /Spesa pubblica/],
+    [spending({ total: data.spending.socialProtection }), /Spesa pubblica/],
+    [spending({ oldAge: data.spending.socialProtection }), /Spesa pubblica/],
+    [countries({ rows: rows.slice(1) }), /Elenco dei paesi/],
+    [countries({ year: data.countries.year - 1 }), /Elenco dei paesi/],
+    [countries({ rows: rows.map(row => (row.geo === "FR" ? { ...row, net: row.labourCost } : row)) }), /non plausibile per FR/],
+    [countries({ rows: rows.map(row => (row.geo === "IT" ? { ...row, net: row.net + 1 } : row)) }), /non è il caso della pagina/]
+  ];
+  for (const [value, message] of broken)
+    assert.throws(() => {
+      validateSnapshot(value, wedge);
+    }, message);
+});
+
+// Nei dettagli della seconda domanda: le tasse dentro 100 euro spesi. Prima la media di tutti gli acquisti, poi gli altri
 // dal prezzo con più tasse; un paniere senza dato è omesso dal disegno e detto nei dettagli, mai zero.
 void test("le tasse dentro i prezzi: la media per prima, poi dal prezzo con più tasse, e la benzina senza l'anno del Bollettino è omessa, non zero", async () => {
   const data = await snapshot();
@@ -653,7 +780,7 @@ void test("le tasse dentro i prezzi: la media per prima, poi dal prezzo con più
   const withoutFuel: EuroJourneySnapshot = { ...data, fuel: { ...data.fuel, years: data.fuel.years.filter(row => row.year !== year) } };
   const missing = must(journeyTexts(t, "it-IT", withoutFuel), "frasi senza benzina");
   const missingWidths = must(journeyWidths(withoutFuel), "larghezze senza benzina");
-  assert.equal(missing["journey-basket-2-name"], "Vestiti e telefono", "senza la benzina il secondo blocco è il successivo");
+  assert.equal(missing["journey-basket-2-name"], "Vestiti e scarpe", "senza la benzina il secondo blocco è il successivo");
   assert.equal(missing["journey-basket-5-name"], "");
   assert.equal(missing["journey-basket-5-value"], "");
   assert.equal(missingWidths["journey-basket-5-fill"], "0%");
@@ -745,6 +872,10 @@ void test("isEuroJourneySnapshot rifiuta consumi, rendimenti, carburante, aliquo
       "regola sull'accisa senza indirizzo",
       { ...data, source: { ...data.source, laws: data.source.laws.map(law => ({ id: law.id, reference: law.reference })) } }
     ],
+    ["spesa pubblica mancante", { ...data, spending: undefined }],
+    ["spesa pubblica con una voce testuale", { ...data, spending: { ...data.spending, health: "130" } }],
+    ["paesi senza l'UE", { ...data, countries: { ...data.countries, eu: undefined } }],
+    ["paese senza il netto", { ...data, countries: { ...data.countries, rows: [{ geo: "IT", labourCost: 1 }] } }],
     ["dataset senza indirizzo", { ...data, source: { ...data.source, datasets: [{ ...firstDataset, apiUrl: undefined }] } }]
   ];
   for (const [label, value] of broken) assert.equal(isEuroJourneySnapshot(value), false, label);

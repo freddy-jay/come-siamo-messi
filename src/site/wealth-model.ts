@@ -1,7 +1,7 @@
 // /ricchezza sul modello A2 (CLAUDE.md, «Il modello A2»): «Quanto possiede una famiglia italiana?»
-// risposto con il patrimonio netto mediano, poi tre domande che si seguono (consegna in
-// docs/design/developer-handoff, «Ricchezza»): la mediana dal 2010, la quota del 10% più ricco e le
-// soglie pubblicate, con la ricerca facoltativa dell'intervallo in cui cade un patrimonio. Frasi, cifre
+// risposto con il patrimonio netto mediano fra le altre soglie pubblicate, poi quattro domande che si
+// seguono nell'ordine chiesto dai lettori alla cieca del 22 dicembre 2026: la quota del 10% più ricco,
+// la stessa quota nel 2010, la mediana dal 2010 ai prezzi di oggi, quanto pesa la casa e la ricerca facoltativa dell'intervallo in cui cade un patrimonio. Frasi, cifre
 // e larghezze delle barre escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il
 // browser all'arrivo dei dati e a ogni anno scelto sul grafico (src/site/wealth-page.ts), e
 // test/wealth.test.ts controlla che dicano quello che dice lo snapshot. Foglia senza DOM.
@@ -15,11 +15,13 @@
 // La ricerca dice fra quali soglie pubblicate cade un patrimonio, mai una posizione dentro l'intervallo:
 // fra due soglie la fonte non pubblica altro, e un percentile interpolato sarebbe un dato inventato.
 
+import { widthStyle } from "./answer-bars.ts";
 import type { CardTable } from "./card-table.ts";
 import { pileHeight } from "./coin-piles.ts";
 import { type SearchHead, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
+import { rankBars, rankBarWidths } from "./rank-bars.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
-import type { InflationSnapshot, Translate, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
+import type { InflationSnapshot, Translate, WealthGroupKey, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 
 // --- Le cifre ----------------------------------------------------------------------------------------
 
@@ -79,12 +81,22 @@ export function realHistory(
   };
 }
 
+// La linea della quarta domanda e la sua risposta: ai prezzi dell'ultimo anno coperto dall'indice, perché
+// sette lettori alla cieca su sette, davanti alla serie in euro di ogni anno, chiedevano il calo vero
+// (22 dicembre 2026). Senza indice resta la serie pubblicata, e la riga sopra il disegno lo dice.
+export function historyLine(data: WealthSnapshot, inflation: InflationSnapshot | null): readonly HistoryPoint[] {
+  const real = realHistory(data, inflation);
+  return real === null ? historySeries(data) : real.points.filter(point => point.year <= real.baseYear);
+}
+
 export function wealthRealTexts(t: Translate, locale: string, data: WealthSnapshot, inflation: InflationSnapshot | null): Readonly<Record<string, string>> {
   const history = realHistory(data, inflation);
   if (history === null)
     return {
       "wealth-real-note": t`Il confronto corretto per l’inflazione non è disponibile: manca un indice dei prezzi per gli anni del patrimonio.`,
-      "wealth-real-method": ""
+      "wealth-real-method": "",
+      "wealth-history-method": t`La linea riporta i valori come pubblicati, in euro di ogni anno.`,
+      "wealth-history-unit": t`In euro di ogni anno, senza togliere l’inflazione.`
     };
   const known = history.points.filter(point => point.value !== null);
   const first = known[0];
@@ -95,7 +107,9 @@ export function wealthRealTexts(t: Translate, locale: string, data: WealthSnapsh
   return {
     "wealth-real-note":
       `${t`Calcolo del portale con i prezzi al consumo ISTAT.`} ${t`Corretto per l’inflazione, il confronto arriva al ${history.baseYear}: da ${euro.format(first.value)}\u00a0euro nel ${first.year} a ${euro.format(last.value)}\u00a0euro nel ${last.year}, tutti espressi in euro del ${history.baseYear}.`} ${coverage}`.trim(),
-    "wealth-real-method": t`Calcolo del portale: patrimonio dell’anno × indice dei prezzi del ${history.baseYear} ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.`
+    "wealth-real-method": t`Calcolo del portale: patrimonio dell’anno × indice dei prezzi del ${history.baseYear} ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.`,
+    "wealth-history-method": t`La linea è un calcolo del portale: i valori pubblicati, portati ai prezzi dell’ultimo anno che l’indice ISTAT copre.`,
+    "wealth-history-unit": t`Euro del ${history.baseYear}: gli aumenti dei prezzi sono già tolti (calcolo di questo sito).`
   };
 }
 
@@ -199,10 +213,10 @@ function medianTexts(t: Translate, w: Words, data: WealthSnapshot, row: WealthSe
   const median = row.medianWealth;
   const lead =
     quarter === null
-      ? t`A fine ${row.year}, metà delle famiglie italiane aveva un patrimonio netto fino a ${w.euros(median)}, l’altra metà da lì in su.`
-      : t`Nel ${quarter} trimestre ${row.year}, metà delle famiglie italiane aveva un patrimonio netto fino a ${w.euros(median)}, l’altra metà da lì in su.`;
-  // La cifra della prima domanda sta sul confine fra il quinto e il sesto quadratino della fila: la frase
-  // d'apertura la dice già, la scheda non la ripete sopra il disegno.
+      ? t`A fine ${row.year} la famiglia italiana di mezzo aveva un patrimonio netto di ${w.euros(median)}: metà delle famiglie ne aveva di meno, metà di più.`
+      : t`Nel ${quarter} trimestre ${row.year} la famiglia italiana di mezzo aveva un patrimonio netto di ${w.euros(median)}: metà delle famiglie ne aveva di meno, metà di più.`;
+  // La cifra della prima domanda sta nel disegno, sulla riga della 50ª famiglia: la frase d'apertura la
+  // dice già, la scheda non la ripete sopra.
   const mean = row.meanWealth;
   const answer =
     mean === null || !Number.isFinite(mean)
@@ -212,29 +226,32 @@ function medianTexts(t: Translate, w: Words, data: WealthSnapshot, row: WealthSe
   return {
     "wealth-lead": lead,
     "wealth-phone-value": w.figure(median),
-    "wealth-phone-context": t`Tolti i debiti, metà delle famiglie possedeva fino a questa cifra ${period} (stima).`,
+    "wealth-phone-context": t`È il patrimonio della famiglia di mezzo, tolti i debiti, ${period} (stima): metà ne ha di meno, metà di più.`,
     "wealth-median-value": w.figure(median),
     "wealth-mean-answer": answer
   };
 }
 
-// La seconda domanda: il primo anno della serie pubblicata e l'anno scelto sulla linea (di partenza
-// l'ultimo), in euro dell'anno. Scelto il primo anno, la risposta è la sua sola cifra. La serie tolti gli
-// aumenti dei prezzi è una colonna della tabella dei dettagli.
+// La quarta domanda: il primo anno della serie pubblicata e l'anno scelto sulla linea (di partenza
+// l'ultimo), sulla stessa serie della linea. Scelto il primo anno, la risposta è la sua sola cifra. La
+// serie in euro di ogni anno è una colonna della tabella dei dettagli.
 function historyTexts(t: Translate, w: Words, points: readonly HistoryPoint[], asked: number | null): Record<string, string> | null {
   const known = points.flatMap(point => (point.value === null ? [] : [{ year: point.year, value: point.value }]));
   const first = known[0];
   const last = known.at(-1);
   if (first === undefined || last === undefined) return null;
   const chosen = known.find(point => point.year === asked) ?? last;
+  // In migliaia: 178.112 euro del 2025 accanto ai 178.262 del 2026 della prima domanda sembrava un errore
+  // a sette lettori su sette. Le cifre intere sono nella tabella dei dettagli.
+  const thousands = (value: number): string => w.integer.format(value / 1000);
   if (chosen.year === first.year)
     return {
-      "wealth-history-label": t`Metà delle famiglie aveva fino a: ${w.period(first.year)}`,
-      "wealth-history-value": w.figure(first.value)
+      "wealth-history-label": t`La famiglia di mezzo: ${w.period(first.year)}`,
+      "wealth-history-value": t`${thousands(first.value)}\u00a0mila\u00a0€`
     };
   return {
-    "wealth-history-label": t`Metà delle famiglie aveva fino a: dal ${w.period(first.year)} al ${w.period(chosen.year)}`,
-    "wealth-history-value": t`Da ${w.integer.format(first.value)} a ${w.integer.format(chosen.value)}\u00a0€`
+    "wealth-history-label": t`La famiglia di mezzo: dal ${w.period(first.year)} al ${w.period(chosen.year)}`,
+    "wealth-history-value": t`Da ${thousands(first.value)} a ${thousands(chosen.value)}\u00a0mila\u00a0€`
   };
 }
 
@@ -266,14 +283,21 @@ function tileName(t: Translate, tile: ShareTile): string {
   }
 }
 
-// La terza domanda: tutto il patrimonio detto come 100 euro, in tre pile di monete. Le quote del 10% più
+// La seconda domanda: tutto il patrimonio detto come 100 euro, in tre pile di monete. Le quote del 10% più
 // ricco e della metà meno ricca sono pubblicate, quella del 40% in mezzo è 100 meno le due.
+// Una quota già in percentuale nella fonte, con il decimale pubblicato.
+function percent(w: Words, value: number): string {
+  return `${w.decimal.format(value)}%`;
+}
+
 function concentrationTexts(t: Translate, w: Words, shares: Concentration): Record<string, string> {
   const euros100 = (value: number): string => t`${w.decimal.format(value)}\u00a0€`;
   const texts: Record<string, string> = {
     "wealth-top-label": t`${w.period(shares.year)}: alle 10 famiglie più ricche su 100`,
     "wealth-top-value": euros100(shares.top10),
-    "wealth-top-note": t`ogni 100\u00a0euro di patrimonio.`
+    "wealth-top-note": t`ogni 100\u00a0euro di patrimonio.`,
+    // Apre i dettagli: la stessa risposta in una frase intera, che un motore di ricerca può citare.
+    "wealth-top-finding": t`${w.period(shares.year)}: secondo la Banca d’Italia il 10% più ricco delle famiglie italiane possiede il ${percent(w, shares.top10)} della ricchezza netta, la metà meno ricca il ${percent(w, shares.bottom50)}.`
   };
   for (const tile of SHARE_TILES) {
     texts[`wealth-pile-${tile}-name`] = tileName(t, tile);
@@ -282,36 +306,170 @@ function concentrationTexts(t: Translate, w: Words, shares: Concentration): Reco
   return texts;
 }
 
-// La mediana divide in due le famiglie. La media, se pubblicata per lo stesso periodo,
-// risponde a una domanda diversa e non sostituisce mai il valore della prima scheda.
+// La prima domanda: sette famiglie della fila di 100, quelle sulle soglie pubblicate, con il loro
+// patrimonio. La 50ª è la mediana, la cifra di wealth-median-value.
+function lineTexts(t: Translate, w: Words, row: WealthThresholdsRow): Record<string, string> {
+  const texts: Record<string, string> = {};
+  for (const key of THRESHOLD_KEYS) {
+    const place = thresholdPercent(key);
+    texts[`wealth-line-${key}-name`] = key === "p50" ? t`${place}ª, di mezzo` : t`${place}ª famiglia`;
+    if (key !== "p50") texts[`wealth-line-${key}-value`] = w.figure(row[key]);
+  }
+  return texts;
+}
+
+// La terza domanda: la quota del 10% più ricco nel primo anno pubblicato e nell'ultimo, sulla stessa
+// scala da 0 a 100. Gli anni in mezzo stanno nella tabella dei dettagli.
+export function topShareSpan(data: WealthSnapshot): { readonly first: Concentration; readonly last: Concentration } | null {
+  const last = latestConcentration(data);
+  for (const row of data.series) {
+    const first = concentrationOf(row);
+    if (first !== null) return last === null || last.year === first.year ? null : { first, last };
+  }
+  return null;
+}
+
+function topShareTexts(t: Translate, w: Words, data: WealthSnapshot): Record<string, string> | null {
+  const span = topShareSpan(data);
+  if (span === null) return null;
+  const from = w.period(span.first.year);
+  const to = w.period(span.last.year);
+  return {
+    "wealth-share-label": t`Alle 10 famiglie più ricche su 100: dal ${from} al ${to}`,
+    "wealth-share-value": t`Da ${w.decimal.format(span.first.top10)} a ${w.decimal.format(span.last.top10)}\u00a0€`,
+    "wealth-share-first-name": from,
+    "wealth-share-first-value": t`${w.decimal.format(span.first.top10)}\u00a0€`,
+    "wealth-share-last-name": to,
+    "wealth-share-last-value": t`${w.decimal.format(span.last.top10)}\u00a0€`
+  };
+}
+
+// La quinta domanda: di quello che le famiglie possiedono, prima di togliere i debiti, quanto è la casa,
+// quanto i conti in banca e quanto il resto, per gli stessi tre gruppi delle pile. Le 40 famiglie in mezzo
+// sono quattro decimi della fonte, ognuno con lo stesso numero di famiglie: la loro somma è un calcolo del
+// portale, come le quote su 100.
+const ASSET_PARTS = ["home", "deposits", "other"] as const;
+export type AssetParts = Readonly<Record<(typeof ASSET_PARTS)[number], number>>;
+
+const TILE_GROUPS: Readonly<Record<ShareTile, readonly WealthGroupKey[]>> = {
+  bottom: ["b50"],
+  middle: ["d6", "d7", "d8", "d9"],
+  top: ["d10"]
+};
+
+export function assetParts(data: WealthSnapshot, tile: ShareTile, year: number): AssetParts | null {
+  let total = 0;
+  let home = 0;
+  let deposits = 0;
+  for (const key of TILE_GROUPS[tile]) {
+    const row = data.groups.find(group => group.key === key)?.years.find(item => item.year === year)?.perHousehold;
+    if (row === undefined || row.housing === null || row.deposits === null) return null;
+    total += row.totalAssets;
+    home += row.housing;
+    deposits += row.deposits;
+  }
+  if (!(total > 0)) return null;
+  // Le cifre stampate sommano 100: il resto è 100 meno le altre due.
+  const tenth = (value: number): number => Math.round((value / total) * 1000) / 10;
+  return { home: tenth(home), deposits: tenth(deposits), other: Math.round((100 - tenth(home) - tenth(deposits)) * 10) / 10 };
+}
+
+function homeTexts(t: Translate, w: Words, data: WealthSnapshot, year: number): Record<string, string> | null {
+  const top = assetParts(data, "top", year);
+  const bottom = assetParts(data, "bottom", year);
+  if (top === null || bottom === null) return null;
+  const figure = (value: number): string => t`${w.decimal.format(value)}\u00a0€`;
+  const texts: Record<string, string> = {
+    "wealth-home-label": t`${w.period(year)}: la casa delle 50 famiglie meno ricche`,
+    "wealth-home-value": figure(bottom.home),
+    "wealth-home-note": t`ogni 100\u00a0euro posseduti. Per le 10 più ricche, ${figure(top.home)}.`
+  };
+  for (const tile of SHARE_TILES) {
+    const parts = assetParts(data, tile, year);
+    if (parts === null) return null;
+    for (const part of ASSET_PARTS) texts[`wealth-home-${tile}-${part}-value`] = w.decimal.format(parts[part]);
+  }
+  return texts;
+}
+
+// Le larghezze delle barre della prima, della terza e della quinta domanda, per nome di data-lead-width.
+export function wealthWidths(data: WealthSnapshot): Readonly<Record<string, string>> | null {
+  const thresholds = latestThresholds(data);
+  const span = topShareSpan(data);
+  if (thresholds === null) return null;
+  const bars = rankBars(THRESHOLD_KEYS.map(key => thresholds[key]));
+  if (bars === null) return null;
+  const lines = rankBarWidths("wealth-line", bars);
+  if (span === null) return lines;
+  // Come le frasi: se manca un gruppo, le barre della casa restano com'erano, mai a zero.
+  const homes = SHARE_TILES.map(tile => ({ tile, parts: assetParts(data, tile, span.last.year) }));
+  const complete = homes.every(({ parts }) => parts !== null);
+  return {
+    ...lines,
+    "wealth-share-first-fill": widthStyle(span.first.top10),
+    "wealth-share-last-fill": widthStyle(span.last.top10),
+    ...Object.fromEntries(
+      homes.flatMap(({ tile, parts }) => (complete && parts !== null ? ASSET_PARTS.map(part => [`wealth-home-${tile}-${part}`, widthStyle(parts[part])]) : []))
+    )
+  };
+}
+
+// Il risultato di ricerca apre con le parole di chi cerca («ricchezza delle famiglie italiane») e con la
+// quota del 10% più ricco; la mediana, la risposta della prima scheda, e la media se pubblicata per lo
+// stesso periodo stanno nella descrizione.
 export function wealthHead(t: Translate, locale: string, data: WealthSnapshot): SearchHead | null {
   const row = latestMedianRow(data);
   if (row === null) return null;
   const w = words(t, locale, data);
   const mean = row.meanWealth;
   const period = w.short(row.year);
-  const median = t`Metà delle famiglie aveva un patrimonio netto fino a ${w.figure(row.medianWealth)}.`;
-  const compare = t`Dove si colloca la tua famiglia? Stime della Banca d’Italia.`;
-  if (mean === null || !Number.isFinite(mean)) {
-    return { title: t`Patrimonio mediano delle famiglie italiane · ${period}`, description: `${median} ${compare}` };
+  const source = t`Stime della Banca d’Italia.`;
+  const median =
+    mean === null || !Number.isFinite(mean)
+      ? t`Metà delle famiglie ha un patrimonio netto fino a ${w.figure(row.medianWealth)} (la mediana).`
+      : t`Metà delle famiglie ha un patrimonio netto fino a ${w.figure(row.medianWealth)} (la mediana), la media è ${w.figure(mean)}.`;
+  const shares = latestConcentration(data);
+  // La quota e la mediana stanno nello stesso risultato solo se sono dello stesso periodo.
+  if (shares?.year !== row.year) {
+    return { title: t`Ricchezza delle famiglie italiane: metà ha fino a ${w.figure(row.medianWealth)}`, description: `${period}. ${median} ${source}` };
   }
   return {
-    title: t`Quanto possiede una famiglia italiana? Media ${w.figure(mean)}, mediana ${w.figure(row.medianWealth)}`,
-    description: t`Patrimonio netto delle famiglie italiane, ${period}: in media ${w.figure(mean)} (il totale diviso per il numero di famiglie), ma metà delle famiglie ha fino a ${w.figure(row.medianWealth)} (la mediana). Dove si colloca la tua famiglia? Stime della Banca d’Italia.`
+    title: t`Ricchezza delle famiglie italiane: ${percent(w, shares.top10)} al 10% più ricco`,
+    description: t`Il 10% più ricco delle famiglie italiane possiede il ${percent(w, shares.top10)} della ricchezza netta, la metà meno ricca il ${percent(w, shares.bottom50)} (${period}). ${median} ${source}`
   };
 }
 
 // Tutte le frasi e le cifre della pagina, per nome di data-lead; `year` è l'anno scelto sulla linea della
-// seconda domanda. null se lo snapshot non basta.
-export function wealthTexts(t: Translate, locale: string, data: WealthSnapshot, year: number | null = null): Readonly<Record<string, string>> | null {
+// quarta domanda. null se lo snapshot non basta.
+export function wealthTexts(
+  t: Translate,
+  locale: string,
+  data: WealthSnapshot,
+  inflation: InflationSnapshot | null = null,
+  year: number | null = null
+): Readonly<Record<string, string>> | null {
   const row = latestMedianRow(data);
   const shares = latestConcentration(data);
   const thresholds = latestThresholds(data);
   if (row === null || shares === null || thresholds === null) return null;
   const w = words(t, locale, data);
-  const history = historyTexts(t, w, historySeries(data), year);
+  const history = historyTexts(t, w, historyLine(data, inflation), year);
+  const topShare = topShareTexts(t, w, data);
+  const home = homeTexts(t, w, data, shares.year);
   if (history === null) return null;
-  return { ...medianTexts(t, w, data, row), ...history, ...concentrationTexts(t, w, shares) };
+  const [half, rest] = medianSegments(t, locale, row.medianWealth);
+  return {
+    ...medianTexts(t, w, data, row),
+    ...lineTexts(t, w, thresholds),
+    ...history,
+    ...concentrationTexts(t, w, shares),
+    // Se a una di queste due schede manca un dato, resta la sua ultima frase, con il suo periodo; le altre
+    // si aggiornano, e scripts/build-leads.ts si ferma.
+    ...(topShare ?? {}),
+    ...(home ?? {}),
+    "wealth-split-less": half.label,
+    "wealth-split-more": rest.label
+  };
 }
 
 // Le altezze delle tre pile dei 100 euro, per nome di data-lead-height: le monete di ognuna sono la sua
@@ -322,7 +480,7 @@ export function wealthHeights(data: WealthSnapshot): Readonly<Record<string, str
   return Object.fromEntries(SHARE_TILES.map(tile => [`wealth-pile-${tile}`, pileHeight(tileShare(shares, tile))]));
 }
 
-// --- La serie della seconda domanda, per la tabella dei dettagli ------------------------------------------
+// --- La serie della quarta domanda, per la tabella dei dettagli ------------------------------------------
 
 // Anno per anno la cifra pubblicata e, accanto, la stessa tolti gli aumenti dei prezzi.
 export interface WealthPanel {
@@ -352,6 +510,15 @@ export interface PlacementSegment {
   readonly kind: "less" | "band" | "more";
   readonly count: number;
   readonly label: string;
+}
+
+// Prima che il lettore scriva un importo la fila dice già dove si divide: le due metà e la mediana.
+export function medianSegments(t: Translate, locale: string, median: number): readonly [PlacementSegment, PlacementSegment] {
+  const figure = numberFormat(locale, { maximumFractionDigits: 0 }).format(median);
+  return [
+    { kind: "less", count: 50, label: t`con meno di ${figure}\u00a0€` },
+    { kind: "more", count: 50, label: t`con di più` }
+  ];
 }
 
 export interface PlacementText {
@@ -427,7 +594,7 @@ export interface WealthTables {
 }
 
 // Le quattro tabelle, dal periodo più recente, con gli stessi numeri delle risposte e dei disegni. Un dato
-// che manca è «n.d.», mai zero. La tabella della seconda domanda affianca alla cifra pubblicata quella
+// che manca è «n.d.», mai zero. La tabella della quarta domanda affianca alla cifra pubblicata quella
 // tolti gli aumenti dei prezzi, calcolo del portale, solo per gli anni che l'indice ISTAT copre.
 export function wealthTables(t: Translate, locale: string, data: WealthSnapshot, inflation: InflationSnapshot | null = null): WealthTables | null {
   const first = data.series[0];
