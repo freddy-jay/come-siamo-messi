@@ -243,15 +243,7 @@ void test("la pagina del debito apre con la risposta e cinque domande che si seg
     );
     assert.equal((html.match(/class="thread-question"/g) ?? []).length, 5, `${page}: cinque domande numerate`);
     assert.equal((html.match(/analysis-card-dark/g) ?? []).length, 1, `${page}: al più una scheda scura`);
-    for (const name of [
-      "debt-stock-key",
-      "debt-holders-value",
-      "debt-interest-value",
-      "debt-history-value",
-      "debt-interest-state",
-      "italy-cost-value",
-      "italy-cost-year"
-    ])
+    for (const name of ["debt-stock-key", "debt-holders-value", "debt-interest-value", "debt-history-value", "debt-interest-state", "italy-cost-value"])
       assert.match(html, new RegExp(`data-lead="${name}">[^<]*\\d`), `${page}: ${name} già nell'HTML`);
     // «Il dato parla da sé» (13 dicembre 2026): una forma per domanda, nell'ordine delle domande: due
     // barre sulla stessa scala (dal 14 dicembre, al posto dei due punti), pile di monete (dal 14 dicembre, al posto dei tasselli), una linea, tre barre, una linea. Nessuna riga a barre in vista nelle

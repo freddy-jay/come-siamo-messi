@@ -855,7 +855,8 @@ check(run, "DEB-29", "domanda 4: gli interessi accanto a sanità e istruzione, s
     "gli interessi di quell'anno"
   ).euro;
   assert.equal(await textOf(card.locator('[data-lead="italy-cost-value"]')), `${num(interest / 1e9, 1)}${NBSP}miliardi${NBSP}€`);
-  if (year < LATEST_INTEREST.year) assert.ok((await textOf(card.locator('[data-lead="italy-cost-year"]'))).includes(String(year)), "l'anno diverso è detto");
+  const why = await textOf(card.locator('[data-lead="italy-cost-year"]'));
+  assert.equal(why.includes(String(year)), year < LATEST_INTEREST.year, `l'anno diverso è detto solo quando c'è: ${why}`);
   const bars = await card.locator(".scale-bar").evaluateAll(nodes =>
     nodes.map(node => ({
       figure: node.querySelector(".scale-bar-value")?.textContent ?? "",
