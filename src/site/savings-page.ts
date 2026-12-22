@@ -130,7 +130,7 @@ export function createSavingsController(data: WealthSnapshot, inflation: Inflati
     render() {
       writeLeads({
         texts: savingsTexts(t, LOCALE_TAG, data, inflation),
-        widths: savingsWidths(data),
+        widths: savingsWidths(data, inflation),
         heights: savingsHeights(data),
         classes: savingsClasses(data)
       });

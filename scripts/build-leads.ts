@@ -419,7 +419,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...executionLeads((_t, _locale, data) => assessedWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
-  ...wealthLeads((_t, _locale, data) => savingsWidths(data)),
+  ...wealthLeads((_t, _locale, data) => savingsWidths(data, snapshot("inflation.json", isInflationSnapshot))),
   ...savingsDebtLeads((_t, _locale, data) => savingsDebtWidths(data)),
   ...italyLeads(italyWidths)
 };

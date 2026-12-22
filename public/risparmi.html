@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=385">
-    <link rel="stylesheet" href="/styles.css?v=385">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=386">
+    <link rel="stylesheet" href="/styles.css?v=386">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -69,7 +69,7 @@
     </header>
 
     <main id="contenuto">
-      <!-- /risparmi: la domanda, la risposta in una frase, poi quattro domande. Frasi, cifre, barre e
+      <!-- /risparmi: la domanda, la risposta in una frase, poi altre quattro domande. Frasi, cifre, barre e
            pile le scrive scripts/build-leads.ts da src/site/savings-model.ts; src/site/savings-page.ts
            disegna la linea della seconda domanda. Stesso snapshot di /ricchezza (wealth.json). -->
       <section class="home-hero" id="risparmi">
@@ -79,7 +79,7 @@
           <p class="home-lead"><b id="risparmi-intro-answer" data-lead="savings-lead">Nel primo trimestre 2026 le famiglie italiane avevano 1.356,3 miliardi di euro di depositi: in media 54.130 euro per famiglia, 15.758 euro nella metà con meno patrimonio e 234.357 euro nel 10% con più patrimonio.</b></p>
         </div>
         <article class="analysis-card thread-card" id="risparmi-depositi" aria-labelledby="risparmi-title">
-          <p class="thread-question">Domanda 1 di 4</p>
+          <p class="thread-question">Domanda 1 di 5</p>
           <div class="playground-answer"><div><span data-lead="savings-deposits-label">Depositi per famiglia, 1° trimestre 2026: media di tutte le famiglie</span><b data-lead="savings-deposits-value">54.130 €</b></div></div>
           <div class="chart-panel">
             <p class="unit-key">100 famiglie in fila per patrimonio netto (quello che possiedono meno i debiti), dalla meno ricca alla più ricca. Ogni barra è la media del gruppo.</p>
@@ -94,26 +94,26 @@
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-deposits-scale-mid">125.000</span><span data-lead="savings-deposits-scale-high">250.000 €</span></p><p class="chart-axis-title">Depositi per famiglia, media del gruppo, in euro</p></div>
           </div>
-          <div class="reading-links" data-reading="risparmi"><a href="#senza-casa">Quanto resta senza casa e mutuo?<span aria-hidden="true">↓</span></a></div>
+          <div class="reading-links" data-reading="risparmi"><a href="#senza-casa">Chi ha la ricchezza, senza la casa?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details" id="risparmi-depositi-dettagli">
             <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="risparmi-chart-source">Stime della Banca d’Italia</span></span></summary>
             <div class="card-details-body"><p>Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie italiane (DWA), voce «Depositi» (codice F2M): valore medio per famiglia, in euro correnti, di tutte le famiglie e di ogni gruppo di patrimonio netto. La Banca d’Italia ripartisce i conti patrimoniali nazionali fra le famiglie integrandoli con l’indagine campionaria europea sulle famiglie (HFCS), e classifica queste statistiche come sperimentali. I gruppi sono ordinati per patrimonio netto, non per reddito né per depositi: una famiglia con molti depositi e pochi altri beni può stare in un gruppo basso.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
           </details>
         </article>
         <div class="reading-notes">
-          <p class="home-source">Depositi: conti correnti, conti deposito e libretti. Sono <a class="term-link" href="/vocabolario#media">medie</a>: la fonte non dice quanto ha la famiglia tipica.</p>
+          <p class="home-source">Depositi: conti correnti, conti deposito e libretti. Sono <a class="term-link" href="/vocabolario#media">medie</a>: chi ha di più le alza. La fonte non dice quanti soldi in banca ha una famiglia a metà classifica.</p>
           <div class="reading-links is-related" data-reading="risparmi"><a href="/ricchezza#soglie">Dove si colloca il tuo patrimonio?<span aria-hidden="true">→</span></a></div>
         </div>
       </section>
 
       <ol class="question-thread">
         <li class="thread-step" id="storia">
-          <p class="thread-question">Domanda 2 di 4</p>
+          <p class="thread-question">Domanda 2 di 5</p>
           <h2 id="storia-title">Sono di più o di meno che nel 2010?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-history-label">Depositi per famiglia, dal 2010 al 2025, tolta l’inflazione</span><b data-lead="savings-history-value">−0,3%</b><small data-lead="savings-history-note">Nel 2010 erano 41.375 euro di allora, pari a 54.468 euro del 2025.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-history-label">Depositi per famiglia, dal 2010 al 2025, tolta l’inflazione</span><b data-lead="savings-history-value">−0,3%</b><small data-lead="savings-history-note">A fine 2010 erano 54.468 euro, a fine 2025 54.291 euro, contati ai prezzi del 2025.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <h3 data-lead="savings-history-title">Depositi per famiglia, in euro del 2025</h3>
+              <h3 data-lead="savings-history-title">Depositi per famiglia a fine anno, ai prezzi del 2025</h3>
               <div class="stage-echart chart-panel-chart" id="savings-history-chart" data-reveal role="img" aria-label="Depositi medi per famiglia dal 2010 al 2025 in euro del 2025, con il primo anno, il più alto e l’ultimo segnati. I valori nominali sono nel file dei dati."></div>
             </div></div>
             <details class="card-details">
@@ -122,11 +122,30 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="prezzi">
+          <p class="thread-question">Domanda 3 di 5</p>
+          <h2 id="prezzi-title"><span data-lead="savings-prices-question">Dal 2021 al 2025 sono scesi i soldi o sono saliti i prezzi?</span></h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="prezzi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-prices-label">Prezzi, dal 2021 al 2025</span><b data-lead="savings-prices-value">+17,1%</b><small data-lead="savings-prices-note">I soldi in banca per famiglia sono passati da 55.001 euro a 54.291 euro. Prezzi: indice ISTAT, calcolo di questo sito.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <ol class="scale-bars is-tight" data-reveal aria-label="Tre barre sulla stessa scala che parte da zero: i depositi medi per famiglia nel primo anno, quelli dell’ultimo anno e quanti euro dell’ultimo anno servivano per comprare le stesse cose del primo">
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-prices-before-name">Soldi in banca a fine 2021, in euro di allora</span> <span class="scale-bar-value" data-lead="savings-prices-before">55.001 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-prices-before" style="width:68.8%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-prices-after-name">Soldi in banca a fine 2025</span> <span class="scale-bar-value" data-lead="savings-prices-after">54.291 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-prices-after" style="width:67.9%"></span></span></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-prices-needed-name">Quanti ne servivano nel 2025 per comprare le stesse cose del 2021</span> <span class="scale-bar-value" data-lead="savings-prices-needed">64.426 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-prices-needed" style="width:80.5%"></span></span></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-prices-scale-mid">40.000</span><span data-lead="savings-prices-scale-high">80.000 €</span></p><p class="chart-axis-title">Euro per famiglia, media di tutte le famiglie</p></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Gli stessi depositi medi per famiglia della domanda precedente, a fine anno, prima in euro correnti (come li pubblica la Banca d’Italia) e poi con i prezzi. Il confronto parte dall’anno più alto della linea. L’aumento dei prezzi è il rapporto fra i due indici annui ISTAT NIC; la terza barra sono i depositi del primo anno moltiplicati per quel rapporto: calcoli del portale. È un conto sulle due serie, non una spiegazione: la fonte non dice quanti soldi sono entrati, usciti o passati ad altri investimenti.</p><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, prezzi al consumo (NIC)&nbsp;↗</a> · <a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="attivita">
-          <p class="thread-question">Domanda 3 di 4</p>
+          <p class="thread-question">Domanda 4 di 5</p>
           <h2 id="attivita-title">Quanto pesano i depositi su tutto quello che possiedono?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="attivita-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-assets-label">Depositi, 1° trimestre 2026: su 100 euro di tutto quello che le famiglie possiedono</span><b data-lead="savings-assets-value">11,2 €</b><small data-lead="savings-assets-note">Calcolo di questo sito: 1.356,3 miliardi di euro su 12.104,4.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-assets-label">Depositi, 1° trimestre 2026: su 100 euro di tutto quello che le famiglie possiedono</span><b data-lead="savings-assets-value">11,2 €</b><small>Calcolo di questo sito.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
               <p class="unit-key">Una moneta: 1&nbsp;euro ogni 100 di quello che le famiglie possiedono.</p>
               <ol class="coin-stacks is-four" data-reveal aria-label="Tutto quello che le famiglie possiedono: cento monete in quattro pile, ogni pila è alta quanto la sua parte">
@@ -138,31 +157,26 @@
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Banca d’Italia, DWA: totali delle attività di tutte le famiglie per strumento, in euro correnti. Voci e codici della fonte: abitazioni (NUN), depositi (F2M), azioni non quotate e altre partecipazioni (F51M), ricchezza delle imprese familiari (NUB), quote di fondi comuni (F52), polizze vita e rendite (F62), titoli di debito (F3), azioni quotate (F511). Debiti: mutui (F4B) e altri prestiti (F4X). Le quote sul totale delle attività sono un calcolo del portale.</p><p>Nel disegno le voci sono riunite in quattro pile: case (NUN); imprese di famiglia e quote di società (NUB, F51M); depositi (F2M); fondi, polizze, titoli e azioni (F52, F62, F3, F511). Le monete sono 100, tutte dello stesso spessore. La cifra di «Fondi, polizze, titoli e azioni» è quello che resta di 100 tolte le altre tre, così le cifre scritte sommano a 100.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: totali delle attività di tutte le famiglie per strumento, in euro correnti. Voci e codici della fonte: abitazioni (NUN), depositi (F2M), azioni non quotate e altre partecipazioni (F51M), ricchezza delle imprese familiari (NUB), quote di fondi comuni (F52), polizze vita e rendite (F62), titoli di debito (F3), azioni quotate (F511). Debiti: mutui (F4B) e altri prestiti (F4X). Le quote sul totale delle attività sono un calcolo del portale; i debiti non sono sottratti. <span data-lead="savings-assets-note">Depositi: 1.356,3 miliardi di euro su 12.104,4.</span></p><p>Nel disegno le voci sono riunite in quattro pile: case (NUN); imprese di famiglia e quote di società (NUB, F51M); depositi (F2M); fondi, polizze, titoli e azioni (F52, F62, F3, F511). Le monete sono 100, tutte dello stesso spessore. La cifra di «Fondi, polizze, titoli e azioni» è quello che resta di 100 tolte le altre tre, così le cifre scritte sommano a 100.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="senza-casa">
-          <p class="thread-question">Domanda 4 di 4</p>
-          <h2 id="senza-casa-title">E senza la casa e il suo mutuo, quanto resta?</h2>
+          <p class="thread-question">Domanda 5 di 5</p>
+          <h2 id="senza-casa-title">Senza contare case e mutui, chi ha la ricchezza?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="senza-casa-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-nohouse-label">Ricchezza senza la casa e il suo mutuo, media, 1° trimestre 2026</span><b data-lead="savings-nohouse-value">247.811 €</b><small data-lead="savings-nohouse-note">per famiglia. Le 10 più ricche su 100: 7,7 volte la media.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-nohouse-label">Ogni 100 euro, alle 10 famiglie più ricche su 100, 1° trimestre 2026</span><b data-lead="savings-nohouse-value">77,2 €</b><small data-lead="savings-nohouse-note">Media di tutte le famiglie: 247.811 euro fra depositi, investimenti e imprese, tolti i debiti diversi dal mutuo. Calcolo di questo sito.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key">100 famiglie in fila per patrimonio netto (quello che possiedono meno i debiti), dalla meno ricca alla più ricca. Ogni barra è la media del gruppo.</p>
-              <ol class="scale-bars is-tight" data-reveal aria-label="Patrimonio senza la casa e il suo mutuo, media per famiglia, di tutte le famiglie e di ogni gruppo: una barra per gruppo sulla stessa scala che parte da zero">
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Media di tutte le famiglie</span> <span class="scale-bar-value" data-lead="savings-nohouse-all">247.811 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-all" style="width:12.4%"></span></span></li>
-              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-b50-name">Le 50 meno ricche</span> <span class="scale-bar-value" data-lead="savings-nohouse-b50-value">16.849 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-b50" style="width:0.8%"></span></span></li>
-              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d6-name">Dalla 51ª alla 60ª</span> <span class="scale-bar-value" data-lead="savings-nohouse-d6-value">44.204 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d6" style="width:2.2%"></span></span></li>
-              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d7-name">Dalla 61ª alla 70ª</span> <span class="scale-bar-value" data-lead="savings-nohouse-d7-value">62.289 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d7" style="width:3.1%"></span></span></li>
-              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d8-name">Dalla 71ª all’80ª</span> <span class="scale-bar-value" data-lead="savings-nohouse-d8-value">125.822 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d8" style="width:6.3%"></span></span></li>
-              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d9-name">Dall’81ª alla 90ª</span> <span class="scale-bar-value" data-lead="savings-nohouse-d9-value">246.286 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d9" style="width:12.3%"></span></span></li>
-              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d10-name">Le 10 più ricche</span> <span class="scale-bar-value" data-lead="savings-nohouse-d10-value">1.912.265 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d10" style="width:95.6%"></span></span></li>
+              <p class="unit-key">Una moneta: 1&nbsp;euro ogni 100 di ricchezza senza case e mutui.</p>
+              <ol class="coin-stacks is-tall" data-reveal aria-label="100 euro di ricchezza senza la casa e il suo mutuo divisi fra tre gruppi di famiglie, dalle 50 meno ricche su 100 alle 10 più ricche: tre pile di monete, ognuna alta quanto la parte del gruppo">
+                <li class="coin-stack tone-soft"><b class="coin-count" data-lead="savings-rest-bottom-value">3,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-rest-bottom" style="height:calc(3.4 * var(--coin))"></span><span class="coin-name" data-lead="savings-rest-bottom-name">Le 50 famiglie meno ricche</span></li>
+                <li class="coin-stack tone-soft"><b class="coin-count" data-lead="savings-rest-middle-value">19,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-rest-middle" style="height:calc(19.31 * var(--coin))"></span><span class="coin-name" data-lead="savings-rest-middle-name">Le 40 famiglie in mezzo</span></li>
+                <li class="coin-stack is-answer"><b class="coin-count" data-lead="savings-rest-top-value">77,2 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-rest-top" style="height:calc(77.17 * var(--coin))"></span><span class="coin-name" data-lead="savings-rest-top-name">Le 10 famiglie più ricche</span></li>
               </ol>
-              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-nohouse-scale-mid">1.000.000</span><span data-lead="savings-nohouse-scale-high">2.000.000 €</span></p><p class="chart-axis-title">Patrimonio senza la casa e il suo mutuo, per famiglia, media del gruppo, in euro</p></div>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Banca d’Italia, DWA: patrimonio netto, abitazioni (NUN) e mutui (F4B) per famiglia, medie di ogni gruppo. Calcolo del portale: patrimonio netto meno abitazioni più mutui, cioè la casa tolta insieme al debito contratto per comprarla. La fonte non lega ogni mutuo a una casa: i mutui sono tutti trattati come mutui sulle case tolte. Per tutte le famiglie i mutui per famiglia sono il totale dei mutui diviso per il numero di famiglie implicito nella fonte. La ricchezza delle imprese familiari (NUB) resta compresa.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: patrimonio netto, abitazioni (NUN) e mutui (F4B) per famiglia, medie di ogni gruppo. Calcolo del portale: patrimonio netto meno abitazioni più mutui, cioè la casa tolta insieme al debito contratto per comprarla. La fonte non lega ogni mutuo a una casa: i mutui sono tutti trattati come mutui sulle case tolte. Per tutte le famiglie i mutui per famiglia sono il totale dei mutui diviso per il numero di famiglie implicito nella fonte. La ricchezza delle imprese familiari (NUB) resta compresa.</p><p>Nel disegno le monete sono 100, tutte dello stesso spessore, e ogni gruppo ne ha quante dice la sua parte: la media del gruppo per il numero di famiglie su 100, divisa per il totale. La media delle 40 in mezzo è la media dei quattro gruppi da 10 fra la metà meno ricca e le 10 più ricche. La cifra delle 40 in mezzo è quello che resta di 100, così le cifre scritte sommano a 100.</p><div class="card-table is-whole"><table><caption>Ricchezza media per famiglia senza la casa e il suo mutuo, per gruppo di patrimonio netto</caption><thead><tr><th scope="col">Gruppo</th><th scope="col">Media per famiglia</th></tr></thead><tbody><tr><th scope="row">Tutte le famiglie</th><td data-lead="savings-nohouse-all">247.811 €</td></tr><tr><th scope="row" data-lead="savings-nohouse-b50-name">Le 50 meno ricche</th><td data-lead="savings-nohouse-b50-value">16.849 €</td></tr><tr><th scope="row" data-lead="savings-nohouse-d6-name">Dalla 51ª alla 60ª</th><td data-lead="savings-nohouse-d6-value">44.204 €</td></tr><tr><th scope="row" data-lead="savings-nohouse-d7-name">Dalla 61ª alla 70ª</th><td data-lead="savings-nohouse-d7-value">62.289 €</td></tr><tr><th scope="row" data-lead="savings-nohouse-d8-name">Dalla 71ª all’80ª</th><td data-lead="savings-nohouse-d8-value">125.822 €</td></tr><tr><th scope="row" data-lead="savings-nohouse-d9-name">Dall’81ª alla 90ª</th><td data-lead="savings-nohouse-d9-value">246.286 €</td></tr><tr><th scope="row" data-lead="savings-nohouse-d10-name">Le 10 più ricche</th><td data-lead="savings-nohouse-d10-value">1.912.265 €</td></tr></tbody></table></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -223,7 +237,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=385" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=386" }));
     </script>
     <!-- caricatore:fine -->
   </body>

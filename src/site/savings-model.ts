@@ -19,6 +19,12 @@ import type { InflationSnapshot, Translate, WealthGroupKey, WealthGroupPerHouseh
 // alla volta fino al 10% più ricco.
 const GROUP_KEYS = ["b50", "d6", "d7", "d8", "d9", "d10"] as const satisfies readonly WealthGroupKey[];
 
+// Le quattro decine fra la metà meno ricca e il 10% più ricco.
+const MIDDLE_KEYS = ["d6", "d7", "d8", "d9"] as const satisfies readonly WealthGroupKey[];
+
+// Quanto può scostarsi dalla parte piena una cifra scritta come «quello che resta di 100».
+const REST_TOLERANCE = 0.25;
+
 // Le otto voci delle attività: insieme fanno il totale delle attività pubblicato (sync-wealth.ts lo
 // verifica sull'identità attività − passività = patrimonio netto). Il codice è quello del file della fonte.
 const ASSET_KEYS = [
@@ -96,7 +102,7 @@ export interface RealDeposits {
   readonly first: { readonly year: number; readonly value: number; readonly nominal: number };
   readonly peak: { readonly year: number; readonly value: number };
   readonly last: { readonly year: number; readonly value: number; readonly nominal: number };
-  readonly points: readonly { readonly year: number; readonly value: number }[];
+  readonly points: readonly { readonly year: number; readonly value: number; readonly nominal: number }[];
 }
 
 export function realDeposits(data: WealthSnapshot, inflation: InflationSnapshot | null): RealDeposits | null {
@@ -124,6 +130,74 @@ export function realDeposits(data: WealthSnapshot, inflation: InflationSnapshot 
 // tornano fuori dai debiti insieme alla casa. Resta il resto dei beni meno gli altri prestiti.
 function withoutHome(values: WealthGroupPerHousehold): number {
   return values.netWealth - (values.housing ?? 0) + (values.mortgages ?? 0);
+}
+
+// Domanda 3: dall'anno più alto della linea all'ultimo, che cosa è cambiato: gli euro sul conto o i prezzi.
+// È aritmetica sulle due serie della domanda 2, non una causa: dove siano andati i soldi la fonte non lo
+// dice. Se l'anno più alto è l'ultimo il confronto parte dal primo anno, così la domanda resta in piedi.
+interface PriceGap {
+  readonly from: number;
+  readonly to: number;
+  readonly before: number;
+  readonly after: number;
+  // Quanti euro dell'ultimo anno comprano quello che compravano i depositi del primo.
+  readonly needed: number;
+  readonly prices: number;
+}
+
+function priceGap(real: RealDeposits): PriceGap | null {
+  const start = real.points.find(point => point.year === (real.peak.year === real.last.year ? real.first.year : real.peak.year));
+  if (start === undefined || !(start.nominal > 0)) return null;
+  return {
+    from: start.year,
+    to: real.last.year,
+    before: start.nominal,
+    after: real.last.nominal,
+    needed: start.value,
+    prices: (start.value / start.nominal - 1) * 100
+  };
+}
+
+// Domanda 5: il patrimonio senza la casa e il suo mutuo di tutte le famiglie detto come 100 euro, diviso fra
+// la metà meno ricca, le quaranta in mezzo e le dieci più ricche. Un gruppo con più
+// debiti che beni ha una cifra sotto zero, scritta, e nessuna moneta (pileHeight).
+interface RestPile {
+  readonly key: "bottom" | "middle" | "top";
+  readonly coins: number;
+  readonly printed: number;
+}
+
+function restPiles(s: SavingsData): readonly RestPile[] | null {
+  const all = s.netWealth - s.housing + s.mortgages;
+  const means = new Map(s.groups.map(([key, values]) => [key, withoutHome(values)] as const));
+  const bottom = means.get("b50");
+  const top = means.get("d10");
+  if (!(all > 0) || bottom === undefined || top === undefined) return null;
+  // Quattro decimi con lo stesso numero di famiglie: la media del gruppo è la media delle quattro.
+  const middle = MIDDLE_KEYS.reduce((sum, key) => sum + (means.get(key) ?? 0), 0) / MIDDLE_KEYS.length;
+  const share = (mean: number, households: number): number => (mean * households) / all;
+  const tenth = (coins: number): number => Math.round(coins * 10);
+  const coins = { bottom: share(bottom, 50), middle: share(middle, 40), top: share(top, 10) };
+  // La cifra delle famiglie in mezzo è quello che resta di 100, così le cifre stampate sommano a 100; se la
+  // differenza è più di un arrotondamento resta la sua parte, come per le pile della domanda 4.
+  const left = (1000 - tenth(coins.bottom) - tenth(coins.top)) / 10;
+  const fits = Math.abs(left - coins.middle) <= REST_TOLERANCE;
+  return [
+    { key: "bottom", coins: coins.bottom, printed: tenth(coins.bottom) / 10 },
+    { key: "middle", coins: coins.middle, printed: fits ? left : tenth(coins.middle) / 10 },
+    { key: "top", coins: coins.top, printed: tenth(coins.top) / 10 }
+  ];
+}
+
+function restPileLabel(t: Translate, key: RestPile["key"]): string {
+  switch (key) {
+    case "bottom":
+      return t`Le 50 famiglie meno ricche`;
+    case "middle":
+      return t`Le 40 famiglie in mezzo`;
+    case "top":
+      return t`Le 10 famiglie più ricche`;
+  }
 }
 
 interface Words {
@@ -191,7 +265,7 @@ function savingsLead(t: Translate, w: Words, data: WealthSnapshot, s: SavingsDat
     : t`${period} le famiglie italiane avevano ${w.billions(total)} di depositi: in media ${w.euros(s.deposits)} per famiglia${groups}.`;
 }
 
-// Le pile della terza domanda: tutto quello che le famiglie possiedono detto come 100 euro, in quattro
+// Le pile della quarta domanda: tutto quello che le famiglie possiedono detto come 100 euro, in quattro
 // gruppi di voci della fonte: le case, le imprese (quote di società e aziende di famiglia), i depositi e
 // le altre voci (fondi, polizze, titoli, azioni). Una moneta è un euro ogni 100: le monete di una pila sono
 // la sua parte del totale delle attività, senza riscalare, dalla più alta alla più bassa.
@@ -206,8 +280,6 @@ interface Pile {
   // così le cifre stampate sommano a 100 (entro un quarto di euro dalla parte piena).
   readonly printed: number;
 }
-
-const REST_TOLERANCE = 0.25;
 
 function pileOf(key: AssetKey): PileKey {
   switch (key) {
@@ -253,8 +325,8 @@ function pileLabel(t: Translate, key: PileKey): string {
   }
 }
 
-// Le barre della prima e della quarta domanda: tutte le famiglie, poi i sei gruppi, sulla stessa scala da
-// zero. La scala finisce su un numero tondo sopra la barra più lunga (roundedLimit), con la tacca a metà.
+// Le barre della prima e della terza domanda, sulla stessa scala da zero. La scala finisce su un
+// numero tondo sopra la barra più lunga (roundedLimit), con la tacca a metà.
 function barLimit(values: readonly number[]): number {
   return roundedLimit(values);
 }
@@ -264,7 +336,9 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot,
   const s = savingsData(data);
   const real = realDeposits(data, inflation);
   const stack = s === null ? null : piles(s);
-  if (s === null || real === null || stack === null) return null;
+  const rest = s === null ? null : restPiles(s);
+  const gap = real === null ? null : priceGap(real);
+  if (s === null || real === null || stack === null || rest === null || gap === null) return null;
   const w = words(t, locale);
   const period = wealthPeriodLabel(t, data.coverage, s.row.year);
   const groupDeposits = s.groups.map(([, values]) => values.deposits ?? 0);
@@ -290,35 +364,51 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot,
   texts["savings-history-label"] = t`Depositi per famiglia, dal ${real.first.year} al ${real.last.year}, tolta l’inflazione`;
   texts["savings-history-value"] = `${sign}${w.percent(Math.abs(change))}`;
   texts["savings-history-note"] =
-    t`Nel ${real.first.year} erano ${w.euros(real.first.nominal)} di allora, pari a ${w.euros(real.first.value)} del ${real.baseYear}.`;
-  texts["savings-history-title"] = t`Depositi per famiglia, in euro del ${real.baseYear}`;
+    t`A fine ${real.first.year} erano ${w.euros(real.first.value)}, a fine ${real.last.year} ${w.euros(real.last.value)}, contati ai prezzi del ${real.baseYear}.`;
+  texts["savings-history-title"] = t`Depositi per famiglia a fine anno, ai prezzi del ${real.baseYear}`;
 
-  // Domanda 3: tutto quello che le famiglie possiedono come 100 euro, in quattro pile; i depositi sono la
+  // Domanda 3: gli euro in banca e i prezzi, dall'anno più alto all'ultimo.
+  const priceSign = gap.prices > 0 ? "+" : gap.prices < 0 ? MINUS : "";
+  texts["savings-prices-question"] = t`Dal ${gap.from} al ${gap.to} sono scesi i soldi o sono saliti i prezzi?`;
+  texts["savings-prices-label"] = t`Prezzi, dal ${gap.from} al ${gap.to}`;
+  texts["savings-prices-value"] = `${priceSign}${w.percent(Math.abs(gap.prices))}`;
+  texts["savings-prices-note"] =
+    t`I soldi in banca per famiglia sono passati da ${w.euros(gap.before)} a ${w.euros(gap.after)}. Prezzi: indice ISTAT, calcolo di questo sito.`;
+  texts["savings-prices-before-name"] = t`Soldi in banca a fine ${gap.from}, in euro di allora`;
+  texts["savings-prices-before"] = w.figure(gap.before);
+  texts["savings-prices-after-name"] = t`Soldi in banca a fine ${gap.to}`;
+  texts["savings-prices-after"] = w.figure(gap.after);
+  texts["savings-prices-needed-name"] = t`Quanti ne servivano nel ${gap.to} per comprare le stesse cose del ${gap.from}`;
+  texts["savings-prices-needed"] = w.figure(gap.needed);
+  const pricesLimit = barLimit([gap.before, gap.after, gap.needed]);
+  texts["savings-prices-scale-mid"] = w.number(pricesLimit / 2);
+  texts["savings-prices-scale-high"] = w.figure(pricesLimit);
+
+  // Domanda 4: tutto quello che le famiglie possiedono come 100 euro, in quattro pile; i depositi sono la
   // risposta.
   const deposits = stack.find(pile => pile.key === "deposits");
   const depositsTotal = s.assets.find(([key]) => key === "deposits")?.[1];
   if (deposits === undefined || depositsTotal === undefined) return null;
   texts["savings-assets-label"] = t`Depositi, ${period}: su 100 euro di tutto quello che le famiglie possiedono`;
   texts["savings-assets-value"] = t`${w.decimal(deposits.printed)}\u00a0€`;
-  texts["savings-assets-note"] = t`Calcolo di questo sito: ${w.billionsNumber(depositsTotal)}\u00a0miliardi di euro su ${w.billionsNumber(s.totalAssets)}.`;
+  texts["savings-assets-note"] = t`Depositi: ${w.billionsNumber(depositsTotal)}\u00a0miliardi di euro su ${w.billionsNumber(s.totalAssets)}.`;
   stack.forEach((pile, index) => {
     const n = String(index + 1);
     texts[`savings-pile-${n}-name`] = pileLabel(t, pile.key);
     texts[`savings-pile-${n}-value`] = t`${w.decimal(pile.printed)}\u00a0€`;
   });
 
-  // Domanda 4: il patrimonio senza la casa e il suo mutuo, per famiglia.
+  // Domanda 5: il patrimonio senza la casa e il suo mutuo, per famiglia, e a chi va.
   const all = s.netWealth - s.housing + s.mortgages;
-  const groupNoHouse = s.groups.map(([, values]) => withoutHome(values));
-  const noHouseLimit = barLimit([all, ...groupNoHouse]);
-  texts["savings-nohouse-label"] = t`Ricchezza senza la casa e il suo mutuo, media, ${period}`;
-  texts["savings-nohouse-value"] = w.figure(all);
-  const richest = s.groups.find(([key]) => key === "d10")?.[1];
-  const times = richest === undefined || all <= 0 ? null : withoutHome(richest) / all;
-  texts["savings-nohouse-note"] = times === null ? t`per famiglia.` : t`per famiglia. Le 10 più ricche su 100: ${w.decimal(times)} volte la media.`;
+  texts["savings-nohouse-label"] = t`Ogni 100 euro, alle 10 famiglie più ricche su 100, ${period}`;
+  texts["savings-nohouse-note"] =
+    t`Media di tutte le famiglie: ${w.euros(all)} fra depositi, investimenti e imprese, tolti i debiti diversi dal mutuo. Calcolo di questo sito.`;
   texts["savings-nohouse-all"] = w.figure(all);
-  texts["savings-nohouse-scale-mid"] = w.number(noHouseLimit / 2);
-  texts["savings-nohouse-scale-high"] = w.figure(noHouseLimit);
+  for (const pile of rest) {
+    texts[`savings-rest-${pile.key}-value`] = t`${w.decimal(pile.printed)}\u00a0€`;
+    if (pile.key === "top") texts["savings-nohouse-value"] = t`${w.decimal(pile.printed)}\u00a0€`;
+    texts[`savings-rest-${pile.key}-name`] = restPileLabel(t, pile.key);
+  }
   for (const [key, values] of s.groups) {
     texts[`savings-nohouse-${key}-name`] = groupLabel(t, key);
     texts[`savings-nohouse-${key}-value`] = w.figure(withoutHome(values));
@@ -326,9 +416,9 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot,
   return texts;
 }
 
-// Le larghezze, per nome di data-lead-width: le barre della prima e della quarta domanda, ognuna sulla
+// Le larghezze, per nome di data-lead-width: le barre della prima e della terza domanda, ognuna sulla
 // scala da zero della sua domanda.
-export function savingsWidths(data: WealthSnapshot): Readonly<Record<string, string>> | null {
+export function savingsWidths(data: WealthSnapshot, inflation: InflationSnapshot | null): Readonly<Record<string, string>> | null {
   const s = savingsData(data);
   if (s === null) return null;
   const widths: Record<string, string> = {};
@@ -342,21 +432,28 @@ export function savingsWidths(data: WealthSnapshot): Readonly<Record<string, str
   const depositsLimit = barLimit([s.deposits, ...groupDeposits.map(([, value]) => value)]);
   if (!put("savings-deposits-all", s.deposits, depositsLimit)) return null;
   for (const [key, value] of groupDeposits) if (!put(`savings-group-${key}`, value, depositsLimit)) return null;
-  const all = s.netWealth - s.housing + s.mortgages;
-  const groupNoHouse = s.groups.map(([key, values]) => [key, withoutHome(values)] as const);
-  const noHouseLimit = barLimit([all, ...groupNoHouse.map(([, value]) => value)]);
-  if (!put("savings-nohouse-all", Math.max(0, all), noHouseLimit)) return null;
-  for (const [key, value] of groupNoHouse) if (!put(`savings-nohouse-${key}`, Math.max(0, value), noHouseLimit)) return null;
+  const real = realDeposits(data, inflation);
+  const gap = real === null ? null : priceGap(real);
+  if (gap === null) return null;
+  const pricesLimit = barLimit([gap.before, gap.after, gap.needed]);
+  if (!put("savings-prices-before", gap.before, pricesLimit)) return null;
+  if (!put("savings-prices-after", gap.after, pricesLimit)) return null;
+  if (!put("savings-prices-needed", gap.needed, pricesLimit)) return null;
   return widths;
 }
 
-// Le altezze delle quattro pile, per nome di data-lead-height: le monete di ognuna sono la sua parte, per
+// Le altezze delle pile della quarta e della quinta domanda, per nome di data-lead-height: le monete
+// di ognuna sono la sua parte, per
 // lo spessore di una moneta.
 export function savingsHeights(data: WealthSnapshot): Readonly<Record<string, string>> | null {
   const s = savingsData(data);
   const stack = s === null ? null : piles(s);
-  if (stack === null) return null;
-  return Object.fromEntries(stack.map((pile, index) => [`savings-pile-${String(index + 1)}`, pileHeight(pile.coins)]));
+  const rest = s === null ? null : restPiles(s);
+  if (stack === null || rest === null) return null;
+  return Object.fromEntries([
+    ...stack.map((pile, index) => [`savings-pile-${String(index + 1)}`, pileHeight(pile.coins)] as const),
+    ...rest.map(pile => [`savings-rest-${pile.key}`, pileHeight(pile.coins)] as const)
+  ]);
 }
 
 // Il dato per famiglia è una media. Le due estremità aiutano a non scambiarla
