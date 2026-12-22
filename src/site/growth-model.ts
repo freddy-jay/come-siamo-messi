@@ -344,7 +344,7 @@ function gapAnswer(
   const eu = figures.eu.kind === "recovered" ? period(snapshot, figures.eu.index) : null;
   if (opened === null || start === null || italy === null || eu === null) return recoveryAnswer(t, snapshot, figures);
   return {
-    label: t`Da quando la crescita dell’Italia, contata dal ${start.year}, è sempre sotto quella dell’UE`,
+    label: t`Contando dal ${start.year}, siamo sempre dietro all’UE dal`,
     value: String(opened.year),
     context: t`L’Italia è tornata a produrre più che a inizio 2008 solo nel ${italy.year}, l’UE già nel ${eu.year}.`
   };

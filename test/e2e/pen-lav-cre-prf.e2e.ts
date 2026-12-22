@@ -1220,7 +1220,7 @@ check(
       assert.equal(await readText(card.locator(".playground-answer b")), must(GDP_QUARTERS[behind], "sotto l'UE").slice(0, 4));
       assert.equal(
         await readText(card.locator(".playground-answer span")),
-        `Da quando la crescita dell’Italia, contata dal ${must(GDP_QUARTERS[PAIR_RANGE.start], "primo").slice(0, 4)}, è sempre sotto quella dell’UE`
+        `Contando dal ${must(GDP_QUARTERS[PAIR_RANGE.start], "primo").slice(0, 4)}, siamo sempre dietro all’UE dal`
       );
       assert.equal(
         await readText(card.locator(".playground-answer small")),

@@ -1043,9 +1043,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto è cresciuto quello che l’Italia produce per ogni ora lavorata": "How much Italy’s output per hour worked has grown",
   "Anche per abitante l’Italia è l’ultima, dal {0} al {1}.": "Per person too, Italy is last, from {0} to {1}.",
   "Per abitante l’Italia è al {0}º posto, dal {1} al {2}.": "Per person, Italy is No. {0}, from {1} to {2}.",
-  "Da quando la crescita dell’Italia, contata dal {0}, è sempre sotto quella dell’UE": "The year since which Italy’s growth, counted from {0}, has always been below the EU’s",
-  "L’Italia è tornata a produrre più che a inizio 2008 solo nel {0}, l’UE già nel {1}.": "Italy got back above its early 2008 output only in {0}, the EU already in {1}.",
-  "L’Italia è sempre sotto l’UE dal trimestre {0}: è un calcolo del portale, contando dal primo trimestre del confronto.": "Italy has always been below the EU since the quarter {0}: this is a portal calculation, counting from the first quarter compared.",
+  "Contando dal {0}, siamo sempre dietro all’UE dal": "Counting from {0}, Italy has always been behind the EU since",
+  "L’Italia è tornata a produrre più che a inizio 2008 solo nel {0}, l’UE già nel {1}.":
+    "Italy got back above its early 2008 output only in {0}, the EU already in {1}.",
+  "L’Italia è sempre sotto l’UE dal trimestre {0}: è un calcolo del portale, contando dal primo trimestre del confronto.":
+    "Italy has always been below the EU since the quarter {0}: this is a portal calculation, counting from the first quarter compared.",
   "Dal {0} al {1}, l’ultimo anno pubblicato, tolti gli aumenti dei prezzi.": "From {0} to {1}, the last published year, with price rises removed.",
   "PIL reale per abitante rispetto al {0}, in %: calcolo del portale. Dall’anno più recente.":
     "Real GDP per person compared with {0}, in %: portal calculation. Latest year first.",
