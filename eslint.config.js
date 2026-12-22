@@ -8,7 +8,8 @@ import importPlugin from "eslint-plugin-import";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["public/**", "dist/**", "node_modules/**", "docs/**", "marketing/**", ".arena/**"] },
+  // .claude/skills/**/*.js sono flussi di Claude Code: JavaScript con `return` in cima al file, che qui non si legge.
+  { ignores: ["public/**", "dist/**", "node_modules/**", "docs/**", "marketing/**", ".arena/**", ".claude/skills/**/*.js"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
