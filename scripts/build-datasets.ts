@@ -47,7 +47,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   "debito-pubblico": { sources: [EUROSTAT, BDAP], files: ["debt.json", "europe-debt.json", "state-account.json"] },
   "risparmio-e-debito": { sources: [EUROSTAT], files: ["savings-debt.json", "debt.json"] },
   pensioni: { sources: [EUROSTAT], files: ["pensions.json"] },
-  crescita: { sources: [EUROSTAT], files: ["come-va.json"] },
+  crescita: { sources: [EUROSTAT], files: ["come-va.json", "growth-rates.json"] },
   lavoro: { sources: [EUROSTAT], files: ["come-va.json", "pensions.json"] },
   "pressione-fiscale": { sources: [EUROSTAT], files: ["come-va.json"] },
   europa: { sources: [EUROSTAT], files: ["europe.json"] },

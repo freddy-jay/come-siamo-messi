@@ -38,6 +38,7 @@ import type {
   StateAccountSnapshot,
   TerritorialAccountsSnapshot,
   Translate,
+  GrowthRatesSnapshot,
   WagesSnapshot,
   WealthSnapshot
 } from "./types.ts";
@@ -64,6 +65,7 @@ export interface SourceSnapshots {
   readonly "inequality.json": InequalitySnapshot;
   readonly "savings-debt.json": SavingsDebtSnapshot;
   readonly "wages.json": WagesSnapshot;
+  readonly "growth-rates.json": GrowthRatesSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
@@ -233,6 +235,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
     case "inequality.json":
     case "savings-debt.json":
     case "wages.json":
+    case "growth-rates.json":
     case "europe.json":
     case "europe-debt.json":
       return eurostat(data[file].source.datasets);
@@ -514,6 +517,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     page: "growth",
     uses: [
       { file: "come-va.json", keys: ["gdp"], about: t => t`PIL in volume, indice 2015 = 100, per trimestre, nei 27 paesi e nell’UE-27` },
+      { file: "growth-rates.json", keys: ["perPerson"], about: t => t`PIL per abitante, tolti gli aumenti dei prezzi, per anno, nei 27 paesi e nell’UE-27` },
+      { file: "growth-rates.json", keys: ["perHour"], about: t => t`Prodotto per ora lavorata, tolti gli aumenti dei prezzi, per anno, Italia e UE-27` },
       { file: "come-va.json", keys: ["governments"], about: t => t`Inizio e fine di ogni governo, per i periodi dei governi` }
     ]
   },
@@ -827,6 +832,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "inequality.json":
     case "savings-debt.json":
     case "wages.json":
+    case "growth-rates.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");

@@ -2504,3 +2504,30 @@ export function isWagesSnapshot(value: unknown): value is WagesSnapshot {
   const prices = recordAt(value, "prices");
   return wages !== undefined && prices !== undefined && hasRecordArrays(wages, ["italy", "eu27"]) && hasRecordArrays(prices, ["italy", "eu27"]);
 }
+
+// ---------------------------------------------------------------------------
+// public/data/growth-rates.json — PIL reale per abitante e per ora lavorata (Eurostat), scripts/sync-growth-rates.ts
+// ---------------------------------------------------------------------------
+
+// Un valore per anno di years (null dove manca) e i flag della fonte solo dove ci sono.
+export interface AnnualSeries {
+  readonly values: readonly (number | null)[];
+  readonly flags: Readonly<Record<string, string>>;
+}
+
+export interface GrowthRatesSnapshot {
+  readonly source: WagesSnapshot["source"];
+  readonly years: readonly number[];
+  // Euro a prezzi del 2020 per abitante: i 27 paesi e l'UE-27.
+  readonly perPerson: Readonly<Record<string, AnnualSeries>>;
+  // Indice, 2020 = 100: Italia e UE-27.
+  readonly perHour: Readonly<Record<string, AnnualSeries>>;
+}
+
+export function isGrowthRatesSnapshot(value: unknown): value is GrowthRatesSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !Array.isArray(value["years"])) return false;
+  return ["perPerson", "perHour"].every(name => {
+    const block = recordAt(value, name);
+    return block !== undefined && Object.values(block).every(item => isRecord(item) && Array.isArray(item["values"]) && isRecord(item["flags"]));
+  });
+}

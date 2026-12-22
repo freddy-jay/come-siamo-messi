@@ -15,7 +15,7 @@ import { EN } from "../../src/site/i18n/en.ts";
 import { translator } from "../../src/site/leads.ts";
 import { pensionsTexts, SPENDING_CATEGORIES } from "../../src/site/pensions-model.ts";
 import { numberFormat } from "../../src/site/text.ts";
-import { isComeVaSnapshot, isPensionsSnapshot } from "../../src/site/types.ts";
+import { isComeVaSnapshot, isGrowthRatesSnapshot, isPensionsSnapshot } from "../../src/site/types.ts";
 import type { ComeVaSnapshot, Government, PensionsSnapshot, Translate } from "../../src/site/types.ts";
 import {
   LANGS,
@@ -47,6 +47,7 @@ async function loadSnapshot<T>(name: string, guard: (value: unknown) => value is
 
 const pensions: PensionsSnapshot = await loadSnapshot("pensions", isPensionsSnapshot);
 const comeVa: ComeVaSnapshot = await loadSnapshot("come-va", isComeVaSnapshot);
+const growthRates = await loadSnapshot("growth-rates", isGrowthRatesSnapshot);
 
 const MINUS = String.fromCharCode(0x2212);
 
@@ -981,8 +982,8 @@ check(run, "LAV-23", "nessuna causa, nessun conteggio in migliaia e nessun tasso
 // ─── CRE ─────────────────────────────────────────────────────────────────────────────────────
 // /crescita sul modello A2 (29 ottobre 2026, consegna in docs/design/developer-handoff, «Crescita»); dal
 // 13 dicembre 2026 su «Il dato parla da sé»: l'apertura con la risposta, poi quattro domande, ognuna con
-// la sua forma (quadratini, due strisce nel tempo, due file di quadratini). Le cifre attese si rifanno
-// qui a mano da come-va.json, senza src/site/growth-model.ts, così un errore del modello non si copia
+// la sua forma (barre, classifica, due linee, righe per governo). Le cifre attese si rifanno
+// qui a mano da come-va.json e growth-rates.json, senza src/site/growth-model.ts, così un errore del modello non si copia
 // nel test.
 
 const CRE_PATH = "/crescita";
@@ -1041,23 +1042,12 @@ function quarterEndedBy(date: string): number {
 const GOVERNMENT_GROWTH = GOVERNMENTS.map(government => {
   const from = quarterEndedBy(government.start);
   const to = government.end === null ? PAIR_RANGE.end : quarterEndedBy(government.end);
-  const years = [from, to].map(index => String(quarterPeriod(must(GDP_QUARTERS[index], "trimestre")).year));
   return {
     government,
-    years: years[0] === years[1] ? must(years[0], "anno") : years.join("-"),
     italy: growthBetween(GDP_IT, from, to),
     eu: growthBetween(GDP_EU, from, to)
   };
 });
-
-// Anni e mesi fra due trimestri, come li scrive la pagina: «14 anni e 3 mesi».
-function quartersSpan(quarters: number): string {
-  const years = Math.floor(quarters / 4);
-  const months = (quarters % 4) * 3;
-  const yearWords = years === 1 ? "1 anno" : `${String(years)} anni`;
-  if (years === 0) return `${String(months)} mesi`;
-  return months === 0 ? yearWords : `${yearWords} e ${String(months)} mesi`;
-}
 
 // Il primo trimestre dopo il T1 2008 in cui una serie torna sopra quel livello dopo esserci scesa sotto.
 function backAbove(values: readonly (number | null)[], base: number): number {
@@ -1117,12 +1107,12 @@ check(run, "CRE-17", "a 390×844 il primo schermo ha h1 e frase, e prima della f
 check(
   run,
   "CRE-18",
-  "in ordine le quattro domande, numerate, un disegno per domanda, senza scheda scura, poi «Continua» e le altre domande del gruppo",
+  "in ordine le sei domande, numerate, un disegno per domanda, senza scheda scura, poi «Continua» e le altre domande del gruppo",
   async ({ open }) => {
     const page = await open(CRE_PATH, { width: 1280, height: 800 });
     // L'ordine del documento, che è l'ordine di lettura sul telefono: dal computer la prima domanda sta
     // accanto alla frase, nella colonna di destra.
-    const order = ["#crescita-intro-answer", "#italia-ue", "#recupero-2008", "#paesi", "#governi", ".related-questions"];
+    const order = ["#crescita-intro-answer", "#italia-ue", "#per-abitante", "#paesi", "#recupero-2008", "#governi", "#per-ora", ".related-questions"];
     const positions = await page.evaluate(selectors => {
       const nodes = selectors.map(selector => document.querySelector(selector));
       return nodes.map((node, index) => {
@@ -1134,16 +1124,21 @@ check(
       });
     }, order);
     assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"], `in ordine: ${order.join(", ")}`);
-    assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+    assert.deepEqual(
+      await page.locator("main .thread-question").allInnerTexts(),
+      Array.from({ length: 6 }, (_, index) => `Domanda ${String(index + 1)} di 6`)
+    );
     assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), [
-      "Quando siamo tornati a produrre quanto nel 2008?",
+      "E per abitante?",
       "E gli altri paesi?",
-      "E nei periodi dei governi?"
+      "Quando siamo rimasti indietro?",
+      "Con tutti i governi?",
+      "E per ogni ora di lavoro?"
     ]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
     // «Il dato parla da sé»: un disegno per domanda, nessun grafico ECharts, nessuna riga a barre e nessun
     // riquadro o didascalia sotto un disegno.
-    assert.equal(await page.locator("main [data-reveal]").count(), 4, "un disegno per domanda");
+    assert.equal(await page.locator("main [data-reveal]").count(), 6, "un disegno per domanda");
     assert.equal(await page.locator("main .stage-echart, main canvas, main .bar-row").count(), 0, "nessun grafico a linee e nessuna riga a barre");
     assert.equal(await page.locator("main .card-callout, main .analysis-card > .card-caption, main .step-visual .card-caption").count(), 0);
     // «Continua» viaggia nel blocco finale con le altre domande del gruppo (renderRelatedQuestions).
@@ -1206,7 +1201,7 @@ check(
 check(
   run,
   "CRE-20",
-  "domanda 2: il trimestre del ritorno viene dai punti veri; due strisce piene fino al ritorno, con la durata, la data e una scala di anni",
+  "domanda 4: l'anno del ritorno viene dai punti veri; due linee dal 2000 con la scala e il livello di inizio 2008; i trimestri nei dettagli",
   async ({ open }) => {
     const base = GDP_QUARTERS.indexOf("2008-Q1");
     const total = GDP_QUARTERS.length - base;
@@ -1215,73 +1210,55 @@ check(
       back.every(index => index > base),
       "con lo snapshot di oggi Italia e UE sono tornate sopra il livello del T1 2008"
     );
+    let behind = PAIR_RANGE.end;
+    while (growthBetween(GDP_IT, PAIR_RANGE.start, behind - 1) < growthBetween(GDP_EU, PAIR_RANGE.start, behind - 1)) behind -= 1;
+    const [italy, eu] = back.map(index => must(GDP_QUARTERS[index], "trimestre del ritorno"));
     for (const width of [390, 1280]) {
       const page = await open(CRE_PATH, { width, height: 844 });
       const card = page.locator("#recupero-2008");
       await card.scrollIntoViewIfNeeded();
-      const answer = lavMonths(must(GDP_QUARTERS[must(back[0], "Italia")], "trimestre del ritorno"));
-      assert.equal(await readText(card.locator(".playground-answer b")), answer.charAt(0).toUpperCase() + answer.slice(1));
-      assert.equal(await readText(card.locator(".playground-answer span")), `Italia: quando è tornata a produrre più che a ${lavMonths("2008-Q1")}`);
-      assert.equal(norm(await card.locator(".unit-key").innerText()), "Il tempo che ci è voluto per tornare.");
-      const strips = card.locator(".time-strip");
-      assert.equal(await strips.count(), 2);
-      assert.deepEqual(
-        (await strips.locator(".time-strip-head").allInnerTexts()).map(norm),
-        back.map((index, at) => `${at === 0 ? "Italia" : "UE"} ${quartersSpan(index - base)}`)
+      assert.equal(await readText(card.locator(".playground-answer b")), must(GDP_QUARTERS[behind], "sotto l'UE").slice(0, 4));
+      assert.equal(
+        await readText(card.locator(".playground-answer span")),
+        `Contando dal ${must(GDP_QUARTERS[PAIR_RANGE.start], "primo").slice(0, 4)}, siamo sempre dietro all’UE dal`
       );
-      assert.deepEqual(
-        (await strips.locator(".time-strip-label").allInnerTexts()).map(norm),
-        back.map(index => lavMonths(must(GDP_QUARTERS[index], "ritorno")))
+      assert.equal(
+        await readText(card.locator(".playground-answer small")),
+        `L’Italia è tornata a produrre più che a inizio 2008 solo nel ${must(italy, "Italia").slice(0, 4)}, l’UE già nel ${must(eu, "UE").slice(0, 4)}.`
       );
-      assert.equal(await card.locator(".time-strip.is-answer").count(), 1, "solo l'Italia in primario");
-      // Il tratto pieno arriva al trimestre del ritorno, sulla stessa scala di tempo per le due strisce,
-      // e la data sta dove finisce il tratto pieno senza uscire dalla striscia.
-      const shapes = await strips.evaluateAll(nodes =>
+      const pair = card.locator(".line-pair");
+      const ends = [growthBetween(GDP_EU, PAIR_RANGE.start, PAIR_RANGE.end), growthBetween(GDP_IT, PAIR_RANGE.start, PAIR_RANGE.end)];
+      assert.deepEqual((await pair.locator(".line-pair-end").allInnerTexts()).map(norm), [
+        `UE ${signedPercent(must(ends[0], "UE"))}`,
+        `Italia ${signedPercent(must(ends[1], "Italia"))}`
+      ]);
+      assert.deepEqual((await pair.locator("em").allInnerTexts()).map(norm), ["0%", "20%", "40%", "Inizio 2008"]);
+      // I due punti del tratto stanno al trimestre di confronto e a quello del ritorno, alla stessa altezza.
+      const box = must(await pair.locator("svg").boundingBox(), "disegno");
+      const dots = await pair.locator("i").evaluateAll(nodes =>
         nodes.map(node => {
-          const track = node.querySelector(".time-strip-track")?.getBoundingClientRect();
-          const fill = node.querySelector(".time-fill")?.getBoundingClientRect();
-          const mark = node.querySelector(".time-strip-mark");
-          const label = node.querySelector(".time-strip-label")?.getBoundingClientRect();
-          if (!track || !fill || !mark || !label) return null;
-          const end = mark.classList.contains("is-end");
-          return {
-            left: track.left,
-            width: track.width,
-            share: fill.width / track.width,
-            offset: (end ? label.right : label.left) - fill.right,
-            inside: label.left >= track.left - 1 && label.right <= track.right + 1
-          };
+          const dot = node.getBoundingClientRect();
+          return { x: dot.left + dot.width / 2, y: dot.top + dot.height / 2 };
         })
       );
-      shapes.forEach((shape, at) => {
-        const found = must(shape, "striscia");
-        const expected = (must(back[at], "ritorno") - base) / total;
-        assert.ok(Math.abs(found.share - expected) * found.width <= 1, `a ${String(width)} px il tratto pieno è ${String(found.share)} della striscia`);
-        assert.ok(Math.abs(found.offset) <= 2, `a ${String(width)} px la data sta dove finisce il tratto pieno (${String(found.offset)} px)`);
-        assert.ok(found.inside, "la data resta dentro la striscia");
+      const steps = PAIR_RANGE.end - PAIR_RANGE.start;
+      [base, must(back[0], "Italia")].forEach((index, at) => {
+        const expected = box.x + ((index - PAIR_RANGE.start) / steps) * box.width;
+        assert.ok(Math.abs(must(dots[at], "punto").x - expected) <= 1.5, `a ${String(width)} px il punto ${String(at + 1)} sta al suo trimestre`);
       });
-      // La scala: tre anni dove comincia il loro primo trimestre, a passo uguale, e l'anno dell'ultimo trimestre.
-      const years = GDP_QUARTERS.slice(base).flatMap((key, at) => (key.endsWith("-Q1") ? [{ year: key.slice(0, 4), at }] : []));
-      const step = Math.max(1, Math.round((years.length - 1) / 3));
-      const ticks = years.filter((_, index) => index % step === 0).slice(0, 3);
-      const ends = must(GDP_QUARTERS.at(-1), "ultimo trimestre").slice(0, 4);
-      assert.deepEqual((await card.locator(".time-tick").allInnerTexts()).map(norm), [
-        ...ticks.slice(0, 2).map(tick => tick.year),
-        `${must(ticks[2], "terzo anno").year} ${ends}`
-      ]);
-      const lefts = await card.locator(".time-tick").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left));
-      const track = must(shapes[0], "striscia");
-      ticks.forEach((tick, at) => {
-        assert.ok(Math.abs(must(lefts[at], "segno") - (track.left + (tick.at / total) * track.width)) <= 1.5, `${tick.year} sta dove comincia`);
-      });
-      assert.equal(await card.locator("#growth-recovery-chart").count(), 0, "nessun grafico a linee");
+      assert.ok(Math.abs(must(dots[0], "primo").y - must(dots[1], "secondo").y) <= 1, "stesso livello");
       const rows = card.locator('[data-growth-table="recovery"] tbody tr');
       assert.equal(await rows.count(), total, "un trimestre per riga, dal T1 2008");
       const level = must(GDP_IT[base], "livello");
-      const row = await rows.filter({ hasText: answer }).first().locator("th, td").allTextContents();
+      const row = await rows
+        .filter({ hasText: new RegExp(lavMonths(must(italy, "Italia")), "i") })
+        .first()
+        .locator("th, td")
+        .allTextContents();
       assert.equal(norm(must(row[1], "Italia")), signedPercent((must(GDP_IT[must(back[0], "Italia")], "ritorno") / level - 1) * 100));
       const details = norm((await card.locator(".card-details-body").last().textContent()) ?? "");
-      assert.match(details, /calcolo del portale/, "anni e mesi sono un calcolo del portale");
+      assert.match(details, /calcolo del portale/);
+      for (const quarter of [italy, eu]) assert.ok(details.includes(lavMonths(must(quarter, "ritorno"))), "i trimestri esatti stanno nei dettagli");
     }
   }
 );
@@ -1299,7 +1276,10 @@ check(
       const card = page.locator("#paesi");
       await card.scrollIntoViewIfNeeded();
       assert.equal(await readText(card.locator(".playground-answer b")), `${String(place + 1)}º su 27`);
-      assert.match(await readText(card.locator(".playground-answer span")), /^Posto dell’Italia per crescita fra i 27 paesi dell’UE, dal \d{4} al \d{4}$/);
+      assert.match(
+        await readText(card.locator(".playground-answer span")),
+        /^Posto dell’Italia per crescita di tutto il paese fra i 27 paesi dell’UE, dal \d{4} al \d{4}$/
+      );
       const bars = card.locator(".rank-bars");
       assert.equal(await bars.getAttribute("class"), "rank-bars has-reference has-wide-values");
       await settle(page);
@@ -1353,14 +1333,13 @@ check(run, "CRE-23", "domanda 3: nei dettagli la tabella ha tutti i 27 paesi, da
 check(
   run,
   "CRE-24",
-  "domanda 4: un quadratino per periodo di governo in ordine di tempo, in primario dove l'Italia è cresciuta meno dell'UE; le cifre di ogni periodo nei dettagli",
+  "domanda 5: una riga per periodo di governo in ordine di tempo, con gli anni in carica e le due crescite, in primario dove l'Italia è cresciuta meno dell'UE",
   async ({ open }) => {
     const lower = GOVERNMENT_GROWTH.map(row => row.italy < row.eu);
     const others = lower.flatMap((less, index) => (less ? [] : [index]));
-    const first = must(GOVERNMENT_GROWTH[0], "primo governo");
-    const last = must(GOVERNMENT_GROWTH.at(-1), "ultimo governo");
     assert.equal(others.length, 1, "con lo snapshot di oggi l'eccezione è una sola");
     const pick = must(GOVERNMENT_GROWTH[must(others[0], "eccezione")], "eccezione");
+    const lastYear = must(GDP_QUARTERS[PAIR_RANGE.end], "ultimo trimestre").slice(0, 4);
     for (const width of [390, 1280]) {
       const page = await open(CRE_PATH, { width, height: 844 });
       const card = page.locator("#governi");
@@ -1368,39 +1347,23 @@ check(
       assert.equal(await readText(card.locator(".playground-answer b")), `${String(lower.filter(Boolean).length)} su ${String(GOVERNMENTS.length)}`);
       assert.equal(await readText(card.locator(".playground-answer span")), "Periodi di governo in cui l’Italia è cresciuta meno dell’UE");
       assert.equal(await readText(card.locator(".playground-answer small")), `L’eccezione è il periodo del governo ${pick.government.name}.`);
-      assert.equal(
-        norm(await card.locator(".unit-key").innerText()),
-        `${String(GOVERNMENTS.length)} quadratini, uno per periodo di governo, dal più lontano al più recente. L’Italia è cresciuta meno dell’UE. Più dell’UE.`
+      assert.equal(norm(await card.locator(".unit-key").innerText()), "L’Italia è cresciuta meno dell’UE Più dell’UE");
+      const periods = card.locator(".period-rows .period-row");
+      assert.deepEqual(
+        await periods.evaluateAll(nodes => nodes.map(node => node.classList.contains("is-answer"))),
+        lower,
+        "il numero grande conta le righe in primario"
       );
-      // Il numero grande conta i quadratini in primario: quelli dei periodi in cui l'Italia è cresciuta meno.
-      const cells = card.locator(".rank-cell");
-      assert.equal(await cells.count(), GOVERNMENTS.length, "un quadratino per governo della cronologia");
-      assert.deepEqual(await cells.evaluateAll(nodes => nodes.map(node => node.classList.contains("is-answer"))), lower);
-      assert.deepEqual(await card.locator(".unit-key .rank-swatch").evaluateAll(nodes => nodes.map(node => node.classList.contains("is-answer"))), [
-        true,
-        false
-      ]);
-      assert.deepEqual((await card.locator(".rank-strip-ends > span").allInnerTexts()).map(norm), [
-        `${first.government.name} ${first.years}`,
-        `${last.government.name} ${last.years}, governo attuale`
-      ]);
-      assert.equal(norm(await card.locator(".rank-pick-label").innerText()), `${pick.government.name} ${pick.years}`);
-      const shape = await card.locator(".rank-strip").evaluate(node => {
-        const box = node.getBoundingClientRect();
-        const boxes = [...node.querySelectorAll(".rank-cell")].map(cell => cell.getBoundingClientRect());
-        const odd = node.querySelector(".rank-cell:not(.is-answer)")?.getBoundingClientRect();
-        const label = node.querySelector(".rank-pick-label")?.getBoundingClientRect();
-        const end = node.querySelector(".rank-strip-pick")?.classList.contains("is-end") ?? false;
-        return {
-          widths: boxes.map(cell => Math.round(cell.width * 10) / 10),
-          offset: odd && label ? (end ? label.right - odd.right : label.left - odd.left) : NaN,
-          inside: label ? label.left >= box.left - 1 && label.right <= box.right + 1 : false
-        };
-      });
-      assert.ok(Math.max(...shape.widths) - Math.min(...shape.widths) <= 0.5, "quadratini tutti uguali: nessuna lunghezza dice un valore");
-      assert.ok(Math.abs(shape.offset) <= 2, `a ${String(width)} px il nome dell'eccezione sta sotto il suo quadratino (${String(shape.offset)} px)`);
-      assert.ok(shape.inside, "il nome resta dentro la fila");
-      assert.equal(await card.locator(".card-callout:visible").count(), 0, "nessun riquadro sotto il disegno");
+      assert.deepEqual(
+        (await periods.allInnerTexts()).map(norm),
+        GOVERNMENT_GROWTH.map(({ government, italy, eu }) => {
+          const from = government.start.slice(0, 4);
+          const to = government.end === null ? lastYear : government.end.slice(0, 4);
+          const years = `${from === to ? from : `${from}-${to}`}${government.end === null ? ", in carica" : ""}`;
+          return `${government.name} ${years} ${signedPercent(italy)} ${signedPercent(eu)}`;
+        })
+      );
+      assert.match(await readText(card.locator(".rank-bars-foot")), /durata diversa.*non un governo con un altro/);
       // Nei dettagli: le cifre di ogni periodo, la durata dalle date, il periodo in corso detto, e i limiti di lettura.
       const rows = (await card.locator('[data-growth-table="governments"] tbody tr').allTextContents()).map(norm);
       assert.equal(rows.length, GOVERNMENTS.length);
@@ -1417,6 +1380,38 @@ check(
     }
   }
 );
+
+check(run, "CRE-27", "domande 2 e 6: per abitante e per ora lavorata, due barre da zero sulla stessa scala, e la tabella anno per anno", async ({ open }) => {
+  const page = await open(CRE_PATH, { width: 390, height: 844 });
+  const scales: string[] = [];
+  for (const [id, table, series] of [
+    ["#per-abitante", "person", growthRates.perPerson],
+    ["#per-ora", "hour", growthRates.perHour]
+  ] as const) {
+    const card = page.locator(id);
+    const at = (geo: string): number => {
+      const { values } = must(series[geo], geo);
+      return (must(values.at(-1), "ultimo anno") / must(values[0], "primo anno") - 1) * 100;
+    };
+    const values = [at("IT"), at("EU27_2020")];
+    assert.equal(await readText(card.locator(".playground-answer b")), signedPercent(must(values[0], "Italia")));
+    const limit = Number.parseFloat(norm(await card.locator(".bar-scale > span").last().innerText()));
+    scales.push(String(limit));
+    const rows = await scaleBarRows(card);
+    assert.deepEqual(
+      rows.map(row => [norm(row.name), norm(row.value), row.answer]),
+      [
+        ["Italia", signedPercent(must(values[0], "Italia")), true],
+        ["UE", signedPercent(must(values[1], "UE")), false]
+      ]
+    );
+    rows.forEach((row, index) => {
+      assert.ok(Math.abs(row.fill - (must(values[index], "valore") / limit) * 100) <= 0.5, `${id}: barra ${String(index + 1)} lunga quanto la crescita`);
+    });
+    assert.equal(await card.locator(`[data-growth-table="${table}"] tbody tr`).count(), growthRates.years.length, "una riga per anno");
+  }
+  assert.equal(new Set(scales).size, 1, "una scala sola per le due domande");
+});
 
 check(run, "CRE-25", "i link della pagina di prima (?governo=, ?paesi=, #come-va-card) portano alle domande nuove", async ({ open }) => {
   for (const [address, hash] of [
