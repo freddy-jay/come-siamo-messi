@@ -23,8 +23,10 @@ async function countRound(): Promise<void> {
   const [round] = process.argv.slice(2);
   if (round === undefined) throw new ScriptError("indica la cartella del giro: node scripts/blind-counts.ts /tmp/lettura-xxxxxx");
   const files = await readdir(join(round, "notes"));
-  for (const page of await readdir(join(round, "kept"))) {
-    const sections = (await readdir(join(round, "kept", page))).length;
+  // Chi apre le immagini con il Finder lascia un .DS_Store in ogni cartella: non è una pagina né una sezione.
+  const pages = (await readdir(join(round, "kept"), { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name);
+  for (const page of pages) {
+    const sections = (await readdir(join(round, "kept", page))).filter(name => /^\d+\.(png|txt)$/.test(name)).length;
     const own = files.filter(name => name.replace(/^[^-]+-/, "") === `${page}.json`);
     const readers = await Promise.all(own.map(name => readAnswers(join(round, "notes", name))));
     console.log(`\n${page}: ${readers.length} lettori\n\n| Passaggio | Sezione attesa: sì | in parte | no | risposte |\n|---|---|---|---|---|`);
