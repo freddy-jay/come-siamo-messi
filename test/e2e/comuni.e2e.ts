@@ -20,14 +20,14 @@ for (const lang of LANGS) {
 
   check(run, "COM-02", `${path} (${lang}): cinque pile che fanno 100 con le cifre stampate, la più alta in primario`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });
-    const values = await page.locator(".coin-stacks .coin-count").allTextContents();
+    const values = await page.locator("#destinazioni .coin-stacks .coin-count").allTextContents();
     assert.equal(values.length, 5);
     const numbers = values.map(value => Number((/(\d+)[,.](\d)/.exec(value) ?? []).slice(1, 3).join(".")));
     assert.equal(Math.round(numbers.reduce((sum, value) => sum + value, 0) * 10), 1000);
     assert.equal(Math.max(...numbers), numbers[0]);
     assert.equal(
       await page
-        .locator(".coin-stacks .coin-stack")
+        .locator("#destinazioni .coin-stacks .coin-stack")
         .first()
         .evaluate(node => node.classList.contains("is-answer")),
       true
@@ -123,10 +123,10 @@ for (const lang of LANGS) {
     await page.locator('[data-lead="comuni-pair-name-1"]', { hasText: "Torino" }).waitFor();
   });
 
-  check(run, "COM-09", `${path} (${lang}): cinque domande, nessuna sui mesi, e «Altri beni immobili» con un nome che si capisce`, async ({ open }) => {
+  check(run, "COM-09", `${path} (${lang}): sei domande, nessuna sui mesi, e «Altri beni immobili» con un nome che si capisce`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });
-    assert.equal(await page.locator(".thread-question").count(), 5);
-    assert.match(text(await page.locator(".thread-question").last().textContent()), lang === "it" ? /5 di 5$/ : /5 of 5$/);
+    assert.equal(await page.locator(".thread-question").count(), 6);
+    assert.match(text(await page.locator(".thread-question").last().textContent()), lang === "it" ? /6 di 6$/ : /6 of 6$/);
     const search = page.locator("#comuni-search:enabled");
     await search.fill("Modena (MO)");
     await search.press("Enter");
@@ -151,6 +151,38 @@ for (const lang of LANGS) {
       assert.ok(mark !== null && box !== null && mark.x >= box.x - 1 && mark.x + mark.width <= box.x + box.width + 1);
     }
   });
+
+  check(
+    run,
+    "COM-11",
+    `${path} (${lang}): da dove vengono i soldi: le pile fanno 100, la fonte più alta nella risposta, e cambiano con il comune`,
+    async ({ open }) => {
+      const page = await open(path, { lang, width: 390 });
+      const values = page.locator("#incassi .coin-stack:not(.is-absent) .coin-count");
+      const read = async (): Promise<readonly number[]> =>
+        (await values.allTextContents()).map(value => Number((/(\d+)[,.](\d)/.exec(value) ?? []).slice(1, 3).join(".")));
+      const search = page.locator("#comuni-search:enabled");
+      // A Roma la fonte più alta sono le tasse locali, a Bolzano la provincia autonoma e gli altri enti. A San Sosti
+      // quasi tutto è ancora da classificare.
+      for (const [query, first, piles] of [
+        ["Roma (RM)", lang === "it" ? "Tasse locali" : "Local taxes", 6],
+        ["Bolzano/Bozen (BZ)", lang === "it" ? "Regioni e altri enti" : "Regions and other bodies", 5],
+        ["San Sosti (CS)", lang === "it" ? "Da classificare" : "Not yet classified", 6]
+      ] as const) {
+        await search.fill(query);
+        await search.press("Enter");
+        await page.locator("#incassi .coin-stack.is-answer .coin-name", { hasText: first }).waitFor();
+        assert.match(text(await page.locator('[data-lead="comuni-income-label"]').textContent()), new RegExp(`^${query.replace(/[ /].*/, "")}`));
+        const numbers = await read();
+        assert.equal(numbers.length, piles, "la pila dei prestiti solo per chi ne ha presi");
+        assert.equal(Math.round(numbers.reduce((sum, value) => sum + value, 0) * 10), 1000);
+        assert.equal(Math.max(...numbers.slice(0, -1)), numbers[0]);
+        assert.equal(text(await page.locator('[data-lead="comuni-income-value"]').textContent()), text(await values.first().textContent()));
+      }
+      assert.match(text(await page.locator('[data-comuni-table="income"]').textContent()), lang === "it" ? /Prestiti/ : /Loans/);
+      assert.equal(await page.locator('a[data-comuni-csv="income"]').getAttribute("download"), "comune-078128-incassi-2025.csv");
+    }
+  );
 
   check(run, "COM-06", `${path} (${lang}): mai «ha speso», mai un comune detto migliore o peggiore`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });

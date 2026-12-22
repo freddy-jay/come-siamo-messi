@@ -13,19 +13,7 @@
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { cardTableMarkup } from "./card-table.ts";
 import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
-import {
-  axisLine,
-  axisTicks,
-  chartGrid,
-  chartName,
-  chartTooltip,
-  gridLines,
-  markedPoint,
-  pointSize,
-  timeAxisName,
-  valueAxis,
-  valueScale
-} from "./chart-theme.ts";
+import { axisLine, axisTicks, chartGrid, chartName, chartTooltip, gridLines, markedPoint, timeAxisName, valueAxis, valueScale } from "./chart-theme.ts";
 import { echartsFailed, echartsReady, type EChartsScatterPoint } from "./echarts.ts";
 import { writeLeads } from "./lead-writer.ts";
 import {
@@ -145,7 +133,7 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
     return {
       value: [point.debt, point.saving],
       name: point.geo,
-      symbolSize: pointSize(theme, kind === "other" ? "scatter" : "scatterMarked", narrow),
+      symbolSize: kind === "other" ? theme.chart.pointScatter : theme.chart.pointScatterMarked,
       itemStyle: kind === "italy" ? markedPoint(theme, theme.primary) : kind === "peer" ? markedPoint(theme, theme.ink) : markedPoint(theme, theme.barGrey)
     };
   });
@@ -161,7 +149,7 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
         name: point.geo,
         // Lo stesso punto della serie sotto, disegnato sopra uguale: la serie non riceve eventi, quindi il
         // tocco arriva al punto sotto.
-        symbolSize: pointSize(theme, "scatterMarked", narrow),
+        symbolSize: theme.chart.pointScatterMarked,
         itemStyle: markedPoint(theme, italy ? theme.primary : theme.ink),
         label: {
           show: true,
@@ -205,8 +193,8 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
     },
     { notMerge: true }
   );
-  // Un tocco o un clic mette accanto all'Italia il paese con il punto più vicino al dito, e la scelta resta; passarci sopra mostra
-  // solo il riquadro. Il gestore si lega una volta per grafico.
+  // Un tocco o un clic mette accanto all'Italia il paese con il punto più vicino al dito, e la scelta
+  // resta; passarci sopra mostra solo il riquadro. Il gestore si lega una volta per grafico.
   if (node.dataset["clickBound"] !== "true") {
     node.dataset["clickBound"] = "true";
     instance.getZr().on("click", event => {
