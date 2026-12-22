@@ -59,6 +59,8 @@ export interface PairExtras {
   readonly span?: LevelSpan | null;
   // Un punto della linea italiana con la sua cifra (il massimo).
   readonly note?: { readonly at: number; readonly figure: string } | null;
+  // Il nome del livello da cui parte il tratto, sopra il tratto.
+  readonly spanName?: string | null;
 }
 
 // scale scrive il valore di una riga della scala.
@@ -85,6 +87,11 @@ export function linePair(italy: PairLine, eu: PairLine, scale: (value: number) =
     level = line("is-level", `M${round(x(span.from))} ${round(y(value))}L${round(x(span.to))} ${round(y(value))}`);
     marks = [span.from, span.to].map(index => dot(index, value)).join("");
     marks += `<b class="line-pair-note is-under" style="left:${round(x((span.from + span.to) / 2))}%;top:${round(y(value))}%">${escapeHtml(span.label)}</b>`;
+  }
+  // Finisce un po' prima del secondo punto, dove le due linee gli lasciano posto.
+  if (span !== null && extras.spanName != null) {
+    const right = 100 - x(span.to) + (x(span.to) - x(span.from)) * 0.13;
+    marks += `<em style="right:${round(right)}%;top:${round(y(must(italy.values[span.from], "il livello di partenza")))}%">${escapeHtml(extras.spanName)}</em>`;
   }
   if (note !== null) {
     const value = must(italy.values[note.at], "il valore del punto");

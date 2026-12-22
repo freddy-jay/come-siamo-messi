@@ -14,6 +14,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Compared with the European Union (EU), Italy is higher on {0}, and lower on {1}.",
   "Rispetto all’Unione europea (UE), in Italia sono più alti {0}.": "Compared with the European Union (EU), Italy is higher on {0}.",
   "Rispetto all’Unione europea (UE), in Italia sono più bassi {0}.": "Compared with the European Union (EU), Italy is lower on {0}.",
+  "Inizio 2008": "Early 2008",
   "In Italia queste misure sono come nell’Unione europea (UE).": "In Italy these measures are the same as in the European Union (EU).",
   "1° gennaio {0}": "1 January {0}",
   crescita: "growth",
@@ -1049,6 +1050,33 @@ export const EN: Readonly<Record<string, string>> = {
 
   "Variazione del PIL reale, %: calcolo del portale.": "Change in real GDP, %: portal calculation.",
   Variazione: "Change",
+  "L’Italia ci è tornata nel trimestre {0}, l’UE nel trimestre {1}.": "Italy got back there in {0}, the EU in {1}.",
+  "Posto dell’Italia per crescita di tutto il paese fra i {0} paesi dell’UE, dal {1} al {2}":
+    "Italy’s place for whole-country growth among the {0} EU countries, from {1} to {2}",
+  "{0}, in carica": "{0}, in office",
+  "per l’Italia": "for Italy",
+  "per l’UE": "for the EU",
+  "Interruzioni della serie segnalate da Eurostat: {0}.": "Breaks in the series flagged by Eurostat: {0}.",
+  "Quanto è cresciuto quello che l’Italia produce per ogni abitante": "How much Italy’s output per person has grown",
+  "Quanto è cresciuto quello che l’Italia produce per ogni ora lavorata": "How much Italy’s output per hour worked has grown",
+  "Anche per abitante l’Italia è l’ultima, dal {0} al {1}.": "Per person too, Italy is last, from {0} to {1}.",
+  "Per abitante l’Italia è al {0}º posto, dal {1} al {2}.": "Per person, Italy is No. {0}, from {1} to {2}.",
+  "Contando dal {0}, siamo sempre dietro all’UE dal": "Counting from {0}, Italy has always been behind the EU since",
+  "L’Italia è tornata a produrre più che a inizio 2008 solo nel {0}, l’UE già nel {1}.":
+    "Italy got back above its early 2008 output only in {0}, the EU already in {1}.",
+  "L’Italia è sempre sotto l’UE dal trimestre {0}: è un calcolo del portale, contando dal primo trimestre del confronto.":
+    "Italy has always been below the EU since the quarter {0}: this is a portal calculation, counting from the first quarter compared.",
+  "Dal {0} al {1}, l’ultimo anno pubblicato, tolti gli aumenti dei prezzi.": "From {0} to {1}, the last published year, with price rises removed.",
+  "PIL reale per abitante rispetto al {0}, in %: calcolo del portale. Dall’anno più recente.":
+    "Real GDP per person compared with {0}, in %: portal calculation. Latest year first.",
+  "Prodotto reale per ora lavorata rispetto al {0}, in %: calcolo del portale. Dall’anno più recente.":
+    "Real output per hour worked compared with {0}, in %: portal calculation. Latest year first.",
+  "Italia, % rispetto al {0}": "Italy, % compared with {0}",
+  "UE-27, % rispetto al {0}": "EU-27, % compared with {0}",
+  "PIL per abitante, tolti gli aumenti dei prezzi, per anno, nei 27 paesi e nell’UE-27":
+    "GDP per person, with price rises removed, per year, in the 27 countries and the EU-27",
+  "Prodotto per ora lavorata, tolti gli aumenti dei prezzi, per anno, Italia e UE-27":
+    "Output per hour worked, with price rises removed, per year, Italy and the EU-27",
   "Variazione del PIL reale fra i trimestri confrontati, %, e divario in punti percentuali: calcolo del portale. In ordine di tempo.":
     "Change in real GDP between the quarters compared, %, and gap in percentage points: portal calculation. In chronological order.",
   Trimestri: "Quarters",
@@ -1562,26 +1590,19 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel trimestre {0} l’Italia produce {1} in meno che nel trimestre {2}.": "In {0} Italy produces {1} less than in {2}.",
   "Non ancora tornata": "Not back yet",
   "Mai scesa sotto": "Never fell below",
-  "Posto dell’Italia per crescita fra i {0} paesi dell’UE, dal {1} al {2}": "Italy’s place for growth among the {0} EU countries, from {1} to {2}",
   "I trimestri confrontati sono {0} e {1}.": "The quarters compared are {0} and {1}.",
   "Periodi di governo in cui l’Italia è cresciuta meno dell’UE": "Government terms in which Italy grew less than the EU",
-  "{0}, governo attuale": "{0}, current government",
   "PIL reale rispetto al trimestre {0}, in %: calcolo del portale sull’indice Eurostat. Dal trimestre più recente.":
     "Real GDP against {0}, in %: portal calculation on the Eurostat index. From the latest quarter.",
   "Variazione del PIL reale fra {0} e {1}, %: calcolo del portale. Dalla più alta.":
     "Change in real GDP between {0} and {1}, %: portal calculation. From the highest.",
   "Italia, % rispetto al T1 2008": "Italy, % against Q1 2008",
   "UE-27, % rispetto al T1 2008": "EU-27, % against Q1 2008",
-  "Italia: quando è tornata a produrre più che a {0}": "Italy: when it produced more than in {0} again",
   "Italia, rispetto a {0}": "Italy, compared with {0}",
   "nel trimestre {0}": "in {0}",
   "per {0} trimestri, da {1}": "for {0} quarters, from {1}",
   "Dopo il ritorno, l’Italia ha prodotto di nuovo meno di allora {0}.": "After the return, Italy again produced less than then {0}.",
   "Dopo il ritorno, l’UE ha prodotto di nuovo meno di allora {0}.": "After the return, the EU again produced less than then {0}.",
-  "1\u00a0anno": "1\u00a0year",
-  "{0}\u00a0anni": "{0}\u00a0years",
-  "{0} quadratini, uno per periodo di governo, dal più lontano al più recente.": "{0} squares, one per government’s term, from the earliest to the latest.",
-  "Il tempo che ci è voluto per tornare.": "The time it took to get back.",
   "In tutti i periodi l’Italia è cresciuta meno.": "In every term Italy grew less.",
   "L’eccezione è il periodo del governo {0}.": "The exception is the {0} government’s term.",
   "uffici dello Stato, interessi sul debito": "State offices, interest on the debt",

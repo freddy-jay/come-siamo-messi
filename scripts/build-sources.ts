@@ -36,6 +36,7 @@ import {
   isStateAccountSnapshot,
   isTaxItemsSnapshot,
   isTerritorialAccountsSnapshot,
+  isGrowthRatesSnapshot,
   isWagesSnapshot,
   isWealthSnapshot
 } from "../src/site/types.ts";
@@ -74,7 +75,8 @@ export function sourceSnapshots(): SourceSnapshots {
     "inequality.json": read("inequality.json", isInequalitySnapshot),
     "savings-debt.json": read("savings-debt.json", isSavingsDebtSnapshot),
     "wages.json": read("wages.json", isWagesSnapshot),
-    "tax-items.json": read("tax-items.json", isTaxItemsSnapshot)
+    "tax-items.json": read("tax-items.json", isTaxItemsSnapshot),
+    "growth-rates.json": read("growth-rates.json", isGrowthRatesSnapshot)
   };
 }
 

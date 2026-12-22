@@ -37,6 +37,7 @@ import {
   isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
   isTaxItemsSnapshot,
+  isGrowthRatesSnapshot,
   isWagesSnapshot,
   isWealthSnapshot,
   type EuropeMetric,
@@ -76,7 +77,8 @@ export const SNAPSHOT_FILES = [
   "savings-debt.json",
   "wages.json",
   "public-spending.json",
-  "tax-items.json"
+  "tax-items.json",
+  "growth-rates.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -291,6 +293,10 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         acquiredAt: value.source.retrievedAt,
         period: `tasse e contributi per voce fino al ${String(value.items.total.italy.at(-1)?.year ?? "n.d.")}`
       };
+    }
+    case "growth-rates.json": {
+      if (!isGrowthRatesSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `PIL per abitante e per ora lavorata fino al ${String(value.years.at(-1) ?? "n.d.")}` };
     }
     default:
       return assertNever(file, "snapshot");

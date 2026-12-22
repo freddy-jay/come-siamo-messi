@@ -50,7 +50,7 @@ All of these are plain HTML written by `scripts/build-leads.ts` from the page's 
 | The same part for a few groups | one bar each on the same 0–100 scale | `.scale-bars.is-share.is-tight` |
 | A value against its own reference (women and men, each against the EU) | bars with the reference as a line and the distance in words | `.ref-bars` |
 | A ratio («per ogni euro del 20% più povero») | countable squares, one per euro | `.ratio-blocks` |
-| A duration (when did we get back to 2008) | time strips on one scale of years | `.time-strips` |
+| When a gap opened or closed (when did we fall behind) | two lines from one zero, the levels named in the drawing | `.line-pair` |
 | Parts of a total, up to six | piles of coins, 100 coins in all, the largest in primary | `.coin-stacks`, `src/site/coin-piles.ts` |
 | Parts of a total that are people or households | coin piles over one icon per person or per household | `.coin-stacks.has-who` |
 | 100 people in groups | person icons, twenty per row, one icon per person | `.crowd-groups`, `src/site/people-rows.ts` |
