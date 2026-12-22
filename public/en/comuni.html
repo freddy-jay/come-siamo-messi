@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=391">
-    <link rel="stylesheet" href="/styles.css?v=391">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=392">
+    <link rel="stylesheet" href="/styles.css?v=392">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -80,7 +80,7 @@
           <p class="home-lead"><b id="comuni-intro-answer" data-lead="comuni-lead">In 2025 Italian municipalities paid €89.3 billion to run and to invest: €1,515 per resident.</b></p>
         </div>
         <article class="analysis-card thread-card" id="destinazioni" aria-labelledby="destinazioni-title">
-          <p class="thread-question">Question 1 of 5</p>
+          <p class="thread-question">Question 1 of 6</p>
           <h2 id="destinazioni-title">What do municipalities pay for?</h2>
           <div class="chart-panel">
             <p class="unit-key" data-lead="comuni-coins-key">Every €100 paid by municipalities in 2025</p>
@@ -95,7 +95,7 @@
           <div class="reading-links" data-reading="comuni"><a href="#confronto" data-tool>Find your municipality<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
             <summary><span class="source-line"><span>Details, method and source</span> <span class="chart-source" data-lead="comuni-chart-source">SIOPE and ISTAT</span></span></summary>
-            <div class="card-details-body"><p>SIOPE records the actual payments of municipalities, month by month, as their treasurers report them. Counted here are current spending (title 1) and capital spending (title 2): what a municipality pays to run and to invest. Loan repayments, cash advances and clearing items are left out. The portal divides each macro-aggregate by the total and multiplies by 100; the figure for “Everything else” is 100 minus the other four, so the printed figures add up to 100. Euros per resident divide the total by residents on 1 January (Eurostat, ISTAT data): it is a share-out, not a sum paid by each person.</p><div data-comuni-table="mix"></div><p><a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, open data&nbsp;↗</a> · <a href="/data/comuni.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+            <div class="card-details-body"><p>SIOPE records the actual payments of municipalities, month by month, as their treasurers report them. Counted here are current spending (title 1) and capital spending (title 2): what a municipality pays to run and to invest. Loan repayments, cash advances and clearing items are left out. The portal divides each macro-aggregate by the total and multiplies by 100; the figure for “Everything else” is 100 minus the other four, so the printed figures add up to 100. Euros per resident divide the total by residents on 1 January (Eurostat, ISTAT data): it is a share-out, not a sum paid by each person.</p><div data-comuni-table="mix"></div><p><a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE open data&nbsp;↗</a> · <a href="/data/comuni.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
           </details>
         </article>
         <div class="reading-notes">
@@ -106,7 +106,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="confronto">
-          <p class="thread-question">Question 2 of 5</p>
+          <p class="thread-question">Question 2 of 6</p>
           <h2 id="confronto-title">What about your municipality?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="confronto-title">
             <div class="step-intro has-field">
@@ -122,12 +122,12 @@
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>For each municipality the portal divides title 1 and 2 payments by ISTAT residents on 1 January. The Italian figure divides everything paid by all residents: it is the one in the opening. The table also has the median, the middle value once the municipalities are lined up: half paid more, half less, and each one counts once, large or small. The gap is between the figures rounded to the euro. The comparison is between amounts: a municipality that pays more does not necessarily offer more services.</p><div data-comuni-table="pair"></div><p><a href="https://demo.istat.it/" target="_blank" rel="noreferrer">ISTAT, resident population&nbsp;↗</a> · <a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, open data&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>For each municipality the portal divides title 1 and 2 payments by ISTAT residents on 1 January. The Italian figure divides everything paid by all residents: it is the one in the opening. The table also has the median, the middle value once the municipalities are lined up: half paid more, half less, and each one counts once, large or small. The gap is between the figures rounded to the euro. The comparison is between amounts: a municipality that pays more does not necessarily offer more services.</p><div data-comuni-table="pair"></div><p><a href="https://demo.istat.it/" target="_blank" rel="noreferrer">ISTAT, resident population&nbsp;↗</a> · <a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE open data&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="tutti">
-          <p class="thread-question">Question 3 of 5</p>
+          <p class="thread-question">Question 3 of 6</p>
           <h2 id="tutti-title">And compared with all the other municipalities?</h2>
           <article class="analysis-card step-card" aria-labelledby="tutti-title">
             <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, for example, in 2025: €2,361 per resident. Its place, counting from the municipality that paid most:</span><b data-lead="comuni-rank-value">No. 1,989 of 7,896</b></div></div>
@@ -144,7 +144,7 @@
           </article>
         </li>
         <li class="thread-step" id="voci">
-          <p class="thread-question">Question 4 of 5</p>
+          <p class="thread-question">Question 4 of 6</p>
           <h2 id="voci-title">Where does your municipality’s money go?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="voci-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-receipt-label">In Roma, for example, the largest item in 2025 is “Waste collection”</span><b data-lead="comuni-receipt-value">€344.75 per resident</b></div></div></div>
@@ -177,8 +177,31 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="incassi">
+          <p class="thread-question">Question 5 of 6</p>
+          <h2 id="incassi-title">Where does your municipality’s money come from?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="incassi-title">
+            <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-income-label">Roma, for example, in 2025: out of every €100 received, the amount from local taxes, such as property tax and waste charges, was</span><b data-lead="comuni-income-value">€41.4</b></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key" data-lead="comuni-income-key">Where every €100 comes from</p>
+              <ol data-lead-class="comuni-income-piles" class="coin-stacks is-five is-six" data-reveal aria-label="Where every €100 received by the municipality comes from: one pile of coins per source, each as tall as its part">
+                <li data-lead-class="comuni-income-1" class="coin-stack is-answer"><b class="coin-count" data-lead="comuni-income-1-value">€41.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-1" style="height:calc(41.38 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-1-name">Local taxes</span></li>
+                <li data-lead-class="comuni-income-2" class="coin-stack tone-1"><b class="coin-count" data-lead="comuni-income-2-value">€20.9</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-2" style="height:calc(20.93 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-2-name">State</span></li>
+                <li data-lead-class="comuni-income-3" class="coin-stack tone-2"><b class="coin-count" data-lead="comuni-income-3-value">€11.9</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-3" style="height:calc(11.88 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-3-name">Services, rents and fines</span></li>
+                <li data-lead-class="comuni-income-4" class="coin-stack tone-3"><b class="coin-count" data-lead="comuni-income-4-value">€8.7</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-4" style="height:calc(8.72 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-4-name">Regions and other bodies</span></li>
+                <li data-lead-class="comuni-income-5" class="coin-stack tone-4"><b class="coin-count" data-lead="comuni-income-5-value">€6.9</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-5" style="height:calc(6.92 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-5-name">Loans</span></li>
+                <li data-lead-class="comuni-income-6" class="coin-stack tone-soft is-absent"><b class="coin-count" data-lead="comuni-income-6-value">€0.0</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-6" style="height:calc(0 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-6-name">Not yet classified</span></li>
+                <li data-lead-class="comuni-income-7" class="coin-stack tone-rest"><b class="coin-count" data-lead="comuni-income-7-value">€10.2</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-7" style="height:calc(10.17 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-7-name">Everything else</span></li>
+              </ol>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>SIOPE also records what municipalities actually receive. Titles 0 (to be settled), 1 (taxes), 2 (current transfers), 3 (non-tax revenue), 4 (capital revenue) and 6 (new loans) count here. Treasury advances, sales of financial assets and clearing entries are left out. The portal groups the SIOPE codes by who pays the money to the municipality, divides each group by the total and multiplies it by 100; the figure for “Everything else” is 100 minus the others. The loans pile appears only for municipalities that took out loans in the year. “Not yet classified” appears only where the municipality has receipts it has not yet assigned to an item: there the other piles may be lower than the true figure.</p><p>“Local taxes” are the municipality’s own taxes, such as the property tax (IMU), waste charges and the municipal income tax surcharge. European funds that pass through a ministry or a region are counted with whoever pays them to the municipality; those paid by the European Union are in “Everything else”, with interest, dividends, refunds, building permits, sales of assets and payments from households and businesses. Receipts and payments in the same year do not match: the difference is neither a profit nor a loss.</p><div data-comuni-table="income"></div><p><a data-comuni-csv="income" download hidden>Download the municipality’s receipts (CSV)&nbsp;↓</a> · <a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE open data&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="storia">
-          <p class="thread-question">Question 5 of 5</p>
+          <p class="thread-question">Question 6 of 6</p>
           <h2 id="storia-title">Do municipalities pay more than before?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">From 2017 to 2025, after inflation, municipal payments per resident rose by</span><b data-lead="comuni-history-value">€235</b><small data-lead="comuni-history-note">Sardegna left out: its data for 2023 is missing. That is why 2025 shows €1,498 and not €1,515.</small></div></div></div>
@@ -255,8 +278,8 @@
         "/theme.js",
         "/treemap.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=391" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=391" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=392" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=392" }));
     </script>
     <!-- caricatore:fine -->
   </body>

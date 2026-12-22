@@ -2280,6 +2280,45 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto spende il mio comune? {0} per residente nel {1}": "How much does my municipality spend? {0} per resident in {1}",
   "Nel {0} i comuni italiani hanno pagato {1} per funzionare e investire. Cerca il tuo comune: pagamenti SIOPE per residente, voce per voce.":
     "In {0} Italian municipalities paid {1} to run and to invest. Find your municipality: SIOPE payments per resident, item by item.",
+  "Tasse locali": "Local taxes",
+  "dalle tasse locali, come IMU e rifiuti,": "from local taxes, such as property tax and waste charges,",
+  "Tributi (1.01): IMU, rifiuti, addizionale IRPEF, imposta di soggiorno e altri":
+    "Taxes (1.01): property tax (IMU), waste charges, income tax surcharge, tourist tax and others",
+  Stato: "State",
+  "dallo Stato": "from the State",
+  "Fondi perequativi dallo Stato (1.03.01), trasferimenti e contributi agli investimenti da amministrazioni centrali (titoli 2 e 4)":
+    "Equalisation funds from the State (1.03.01), transfers and investment grants from central government bodies (titles 2 and 4)",
+  "Regioni e altri enti": "Regions and other bodies",
+  "da regioni e altri enti pubblici": "from regions and other public bodies",
+  "Fondi perequativi dalla regione (1.03.02), trasferimenti e contributi agli investimenti da amministrazioni locali e enti di previdenza (titoli 2 e 4)":
+    "Equalisation funds from the region (1.03.02), transfers and investment grants from local government and social security bodies (titles 2 and 4)",
+  "Servizi, affitti e multe": "Services, rents and fines",
+  "da servizi, affitti e multe": "from services, rents and fines",
+  "Vendita di beni e servizi e gestione dei beni (3.01), controllo e repressione delle irregolarità e degli illeciti (3.02)":
+    "Sale of goods and services and management of assets (3.01), control and sanctioning of irregularities and offences (3.02)",
+  "da tutto il resto": "from everything else",
+  "Interessi, dividendi e rimborsi (3.03, 3.04, 3.05), permessi di costruire, vendite di beni, Unione europea, famiglie e imprese (titoli 2 e 4)":
+    "Interest, dividends and refunds (3.03, 3.04, 3.05), building permits, sales of assets, European Union, households and businesses (titles 2 and 4)",
+  "{0}, per esempio, nel {1}: ogni 100 euro incassati, {2} ne sono arrivati": "{0}, for example, in {1}: out of every €100 received, the amount {2} was",
+  "{0} nel {1}: ogni 100 euro incassati, {2} ne sono arrivati": "{0} in {1}: out of every €100 received, the amount {2} was",
+  "Da chi arrivano 100 euro": "Where every €100 comes from",
+  "da prestiti": "from loans",
+  "Accensione prestiti (titolo 6)": "New loans (title 6)",
+  "Da classificare": "Not yet classified",
+  "Incassi da regolarizzare (titolo 0): arrivati, ma senza ancora una voce": "Receipts to be settled (title 0): received, but not yet assigned to an item",
+  "Titoli 0, 1, 2, 3, 4 e 6": "Titles 0, 1, 2, 3, 4 and 6",
+  "{0} nel {1}: ogni 100 euro incassati, quelli senza ancora una provenienza registrata sono":
+    "{0} in {1}: out of every €100 received, the amount with no source recorded yet was",
+  "{0}, {1}: incassi dei titoli 0, 1, 2, 3, 4 e 6 per fonte. Le fonti, gli euro per residente e le quote su 100 sono calcoli del portale.":
+    "{0}, {1}: receipts of titles 0, 1, 2, 3, 4 and 6 by source. The sources, euros per resident and shares of 100 are portal calculations.",
+  "Voci SIOPE": "SIOPE items",
+  "Euro incassati": "Euros received",
+  "Tutti i comuni, euro su 100": "All municipalities, euros out of 100",
+  fonte: "source",
+  "voci SIOPE": "SIOPE items",
+  "euro incassati {0}": "euros received {0}",
+  "euro su 100 (calcolo del portale)": "euros out of 100 (portal calculation)",
+  "Incassi dei comuni, titoli 1, 2, 3, 4 e 6, divisi dal portale per fonte": "Municipal receipts, titles 1, 2, 3, 4 and 6, grouped by source by the portal",
   "Comuni italiani, {0}: titoli 1 e 2, per macroaggregato del piano dei conti. Le quote su 100 sono calcoli del portale.":
     "Italian municipalities, {0}: titles 1 and 2, by macro-aggregate of the chart of accounts. Shares of 100 are portal calculations.",
   "Nome ufficiale": "Official name",

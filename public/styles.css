@@ -3026,11 +3026,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Cinque pile in ordine (/disuguaglianza, dal gruppo più ricco al più povero): su una riga anche sul
    telefono, così la scala si vede; cifre e nomi più piccoli per starci. */
 .coin-stacks.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; }
+/* Una sesta e una settima pila (/comuni, i prestiti e gli incassi non ancora classificati), solo per chi ne ha:
+   altrimenti .is-absent. Sei stanno su una riga; sette, sul telefono, vanno su due righe da quattro. */
+.coin-stacks.is-six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.coin-stacks.is-seven { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.coin-stack.is-absent { display: none; }
 .coin-stacks.is-five > .coin-stack:not(.is-answer) { --coin-fill: var(--tone, var(--group-other)); }
 @media (max-width: 767px) {
   .coin-stacks.is-five .coin-count { font-size: 14px; }
   .coin-stacks:is(.is-four, .is-five) .coin-name { font-size: 12px; line-height: 16px; }
   .coin-stacks.is-five .coin-name { hyphens: auto; }
+  .coin-stacks.is-six > :last-child > .coin-name { margin-inline: -5px; }
 }
 /* Chi sta sotto la pila (.has-who): fra la pila e il nome le persone o le famiglie del gruppo, una figura
    per ciascuna, sopra una linea che fa da terra: venti persone in quattro righe da cinque, le famiglie
@@ -3062,7 +3068,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-split.is-band { border-top-color: var(--primary); color: var(--primary); font-weight: 700; }
 .rank-split.is-band > b { color: var(--primary); }
 @media (min-width: 768px) {
-  .coin-stacks, .coin-stacks.is-four, .coin-stacks.is-five { --coin: 5px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .coin-stacks, .coin-stacks.is-four, .coin-stacks.is-five, .coin-stacks.is-six, .coin-stacks.is-seven { --coin: 5px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
   .coin-stacks.has-who { grid-template-rows: auto auto auto auto; }
   .coin-name { font-size: 14px; line-height: 20px; }
   .coin-who { --who: 16px; }

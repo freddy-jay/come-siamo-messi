@@ -16,7 +16,12 @@
 // - public/data/comuni-elenco.json: ogni comune con pagamenti nell'anno, con codice ISTAT, nome, sigla
 //   della provincia, regione, residenti al 1° gennaio (ISTAT, POSAS) ed euro pagati.
 // - public/data/comuni-voci-<regione>.json: per ogni comune della regione le dodici voci SIOPE più alte e
-//   la somma delle altre, con i nomi ufficiali dei codici.
+//   la somma delle altre, con i nomi ufficiali dei codici, e gli incassi dell'anno per fonte.
+//
+// Gli incassi vengono da SIOPE_ENTRATE.<anno>.zip, stesso formato: solo i titoli 1 (tributi), 2
+// (trasferimenti correnti), 3 (extratributarie), 4 (conto capitale) e 6 (prestiti), divisi per chi paga il
+// comune (incomeSource). Anticipazioni di cassa, partite di giro e titoli finanziari (5) restano fuori.
+//
 // Gli importi restano come pubblicati, in euro con i centesimi. Le quote, gli euro per residente, la
 // mediana e le rivalutazioni li calcola la pagina e li dichiara come calcoli del portale.
 //
@@ -35,7 +40,7 @@ import { Readable } from "node:stream";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createInflateRaw, inflateRawSync } from "node:zlib";
-import { SIZE_LIMITS, sizeIndex } from "../src/site/comuni-size.ts";
+import { INCOME_SOURCES, SIZE_LIMITS, sizeIndex, type IncomeSource } from "../src/site/comuni-size.ts";
 import { must } from "../src/site/errors.ts";
 import type {
   ComuneRow,
@@ -64,6 +69,7 @@ export const SIOPE_BASE = "https://www.siope.it/documenti/siope2/open/last/";
 export const REGISTRY_URL = "https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-italiani.csv";
 export const residentsUrl = (year: number): string => `https://demo.istat.it/data/posas/POSAS_${year}_it_Comuni.zip`;
 export const paymentsUrl = (year: number): string => `${SIOPE_BASE}SIOPE_USCITE.${year}.zip`;
+export const receiptsUrl = (year: number): string => `${SIOPE_BASE}SIOPE_ENTRATE.${year}.zip`;
 export const REGISTRY_FILE_URL = `${SIOPE_BASE}SIOPE_ANAGRAFICHE.zip`;
 
 // Il primo anno con i codici gestionali armonizzati per tutti gli enti (piano dei conti integrato).
@@ -413,6 +419,51 @@ export function addPaymentLine(payments: YearPayments, comuni: ReadonlySet<strin
   payments.byEnte.set(ente, items);
 }
 
+// --- Incassi -------------------------------------------------------------------------------------------
+
+// Trasferimenti e contributi agli investimenti da amministrazioni pubbliche: il terzo livello dice «da
+// amministrazioni pubbliche», il quarto quali (01 centrali, 02 locali, 03 previdenza, 04 interne).
+const PUBLIC_TRANSFERS: ReadonlySet<string> = new Set(["2.01.01", "4.02.01", "4.02.06", "4.03.01", "4.03.04", "4.03.07", "4.03.10"]);
+
+// Da chi arriva un incasso, dal suo codice gestionale; null per i titoli che la pagina lascia fuori.
+export function incomeSource(code: string): IncomeSource | null {
+  if (code.startsWith("0.")) return "unclassified";
+  if (code.startsWith("6.")) return "loans";
+  if (!/^[1-4]\./.test(code)) return null;
+  const second = code.slice(0, 4);
+  const third = code.slice(0, 7);
+  if (second === "1.01") return "taxes";
+  if (third === "1.03.01") return "state";
+  if (third === "1.03.02") return "regions";
+  if (PUBLIC_TRANSFERS.has(third)) return code.slice(8, 10) === "01" ? "state" : "regions";
+  if (second === "3.01" || second === "3.02") return "services";
+  return "rest";
+}
+
+// Per ente SIOPE, i centesimi incassati da ogni fonte.
+export type Receipts = Map<string, Map<string, number>>;
+
+// Una riga del CSV degli incassi, nello stesso formato dei pagamenti. Il titolo 0 (incassi da
+// regolarizzare: arrivati, ma senza una voce) è una fonte a parte, perché altrimenti le altre sembrerebbero zero;
+// «9999» è il suo vecchio codice. Ogni altro codice non armonizzato ferma tutto.
+export function addReceiptLine(receipts: Receipts, comuni: ReadonlySet<string>, year: number, line: string): void {
+  const cells = line.replace(/^"|"$/g, "").split('","');
+  const ente = cells[0];
+  if (ente === undefined || !comuni.has(ente)) return;
+  const [, lineYear, , code, amount] = cells;
+  if (lineYear === undefined || code === undefined || amount === undefined || cells.length !== 5)
+    throw new SnapshotShapeError(SNAPSHOT_PATH, `Riga degli incassi inattesa: ${line.slice(0, 80)}`);
+  if (Number(lineYear) !== year) throw new SnapshotShapeError(SNAPSHOT_PATH, `Anno ${lineYear} nel file degli incassi del ${year}`);
+  if (code !== "9999" && !HARMONIZED_CODE.test(code)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Codice d'incasso non armonizzato per un comune: ${code}`);
+  const cents = Number(amount);
+  if (amount === "" || !Number.isInteger(cents)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Importo non valido: ${line.slice(0, 80)}`);
+  const source = code === "9999" ? "unclassified" : incomeSource(code);
+  if (source === null) return;
+  const own = receipts.get(ente) ?? new Map<string, number>();
+  add(own, source, cents);
+  receipts.set(ente, own);
+}
+
 // --- Gli snapshot --------------------------------------------------------------------------------------
 
 const euros = (cents: number): number => cents / 100;
@@ -433,7 +484,7 @@ export function median(values: readonly number[]): number {
 }
 
 // Le voci di un comune: le dodici più alte (a parità d'importo, per codice) e la somma delle altre.
-export function topItems(items: ReadonlyMap<string, number>): ComuniItems {
+export function topItems(items: ReadonlyMap<string, number>): Omit<ComuniItems, "income"> {
   const sorted = [...items].filter(([, cents]) => cents !== 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const shown: ComuniItemRow[] = sorted.slice(0, ITEMS_PER_COMUNE).map(([code, cents]) => [code, euros(cents)]);
   return { items: shown, rest: euros(sum(sorted.slice(ITEMS_PER_COMUNE).map(([, cents]) => cents))) };
@@ -441,6 +492,7 @@ export function topItems(items: ReadonlyMap<string, number>): ComuniItems {
 
 export interface BuildInput {
   readonly years: readonly YearPayments[];
+  readonly receipts: Receipts;
   readonly partialYear: number | null;
   readonly enti: readonly SiopeEnte[];
   readonly matched: ReadonlyMap<string, string>;
@@ -452,6 +504,7 @@ export interface BuildInput {
   readonly regionResidents: ReadonlyMap<string, ReadonlyMap<number, number>>;
   readonly codeNames: ReadonlyMap<string, string>;
   readonly files: readonly ComuniSourceFile[];
+  readonly receiptsFile: ComuniSourceFile;
   readonly residentsFile: ComuniSourceFile;
   readonly registryFile: ComuniSourceFile;
   readonly nationalResidentsUrl: string;
@@ -469,7 +522,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
   const byEnte = latest.byEnte;
   if (byEnte === null) throw new ScriptError("Mancano i pagamenti per comune dell'ultimo anno");
   const enteNames = new Map(input.enti.map(ente => [ente.code, ente.name]));
-  const unmatched = [...byEnte.keys()].filter(code => !input.matched.has(code));
+  const unmatched = [...new Set([...byEnte.keys(), ...input.receipts.keys()])].filter(code => !input.matched.has(code));
   if (unmatched.length)
     throw new SnapshotShapeError(
       SNAPSHOT_PATH,
@@ -504,6 +557,20 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     for (const [code, cents] of items) add(target, code, cents);
     byComune.set(istat, target);
   }
+  // Gli incassi per comune ISTAT, sommati come i pagamenti.
+  const receiptsByComune = new Map<string, Map<string, number>>();
+  for (const [ente, sources] of input.receipts) {
+    const istat = must(input.matched.get(ente), `comune di ${ente}`);
+    const target = receiptsByComune.get(istat) ?? new Map<string, number>();
+    for (const [source, cents] of sources) add(target, source, cents);
+    receiptsByComune.set(istat, target);
+  }
+  const incomeOf = (istat: string): readonly number[] => {
+    const own = must(receiptsByComune.get(istat), `incassi di ${istat}`);
+    return INCOME_SOURCES.map(source => euros(own.get(source) ?? 0));
+  };
+  const withoutPayments = [...receiptsByComune.keys()].filter(istat => !byComune.has(istat));
+  if (withoutPayments.length) throw new SnapshotShapeError(SNAPSHOT_PATH, `Comuni con incassi e senza pagamenti: ${withoutPayments.join(", ")}`);
   const registry = new Map(input.registry.map(comune => [comune.istat, comune]));
   const rows: ComuneRow[] = [...byComune]
     .map(([istat, items]): ComuneRow => {
@@ -603,11 +670,12 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
   const national: ComuniSnapshot = {
     source: {
       label: "SIOPE, pagamenti degli enti pubblici (MEF-RGS e Banca d'Italia)",
-      note: "Pagamenti dei comuni per codice gestionale, mese per mese, come registrati dai tesorieri. Euro con i centesimi.",
+      note: "Pagamenti e incassi dei comuni per codice gestionale, mese per mese, come registrati dai tesorieri. Euro con i centesimi.",
       url: "https://www.siope.it/",
       license: LICENSE,
       retrievedAt,
       files: input.files,
+      receipts: input.receiptsFile,
       residents: input.residentsFile,
       registry: input.registryFile,
       nationalResidents: {
@@ -626,6 +694,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     sizes,
     groups: [...named, other],
     excluded,
+    income: INCOME_SOURCES.map(source => euros(sum([...receiptsByComune.values()].map(own => own.get(source) ?? 0)))),
     series,
     seriesWithout: leftOut.map(region => ({
       region: must(regionNames.get(region), `nome della regione ${region}`),
@@ -638,6 +707,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
       residents: must(exampleRow[4], "residenti del comune d'esempio"),
       euros: exampleRow[5],
       ...exampleTop,
+      income: incomeOf(EXAMPLE_COMUNE),
       names: namesOf(exampleTop.items),
       peers: Object.fromEntries(
         exampleTop.items.map(([code]) => [code, must(peersOf(code)[sizeIndex(must(exampleRow[4], "residenti del comune d'esempio"))], `pari di ${code}`)])
@@ -652,7 +722,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     for (const row of rows) {
       if (row[3] !== region) continue;
       const top = topItems(must(byComune.get(row[0]), `voci di ${row[0]}`));
-      comuni[row[0]] = top;
+      comuni[row[0]] = { ...top, income: incomeOf(row[0]) };
       Object.assign(names, namesOf(top.items));
     }
     const peers = Object.fromEntries(
@@ -697,6 +767,7 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
     for (const code of Object.keys(region.names)) if (region.peers[code]?.length !== national.sizes.length) fail(`Mediane fra pari mancanti per ${code}`);
   const listed = new Map(list.rows.map(row => [row[0], row]));
   let comuni = 0;
+  const income = INCOME_SOURCES.map(() => 0);
   for (const region of items) {
     for (const [istat, entry] of Object.entries(region.comuni)) {
       comuni += 1;
@@ -704,8 +775,11 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
       if (row[3] !== region.region) fail(`Comune ${istat} nella regione sbagliata`);
       if (cents(entry.rest) + sum(entry.items.map(([, euros]) => cents(euros))) !== cents(row[5])) fail(`Le voci di ${istat} non fanno il suo totale`);
       if (entry.items.some(([code, euros]) => euros <= 0 || region.names[code] === undefined)) fail(`Voce senza nome o non positiva in ${istat}`);
+      if (entry.income.some(euros => euros < 0) || !(sum(entry.income) > 0)) fail(`Incassi non validi in ${istat}: la pagina non può disegnarli`);
+      entry.income.forEach((euros, index) => (income[index] = (income[index] ?? 0) + cents(euros)));
     }
   }
+  if (national.income.some((euros, index) => cents(euros) !== income[index])) fail("Gli incassi dei comuni non fanno quelli dell'Italia");
   if (comuni !== list.rows.length) fail("Non tutti i comuni hanno le loro voci");
   const residentsSum = sum(list.rows.map(row => row[4] ?? 0));
   if (Math.abs(residentsSum - national.residents) / national.residents > 0.001)
@@ -847,8 +921,19 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
     files.push({ label: `SIOPE, uscite ${year}`, url, lastModified: download.lastModified });
   }
 
+  const incomeUrl = receiptsUrl(latestYear);
+  console.log(`SIOPE: scarico ${incomeUrl}…`);
+  const incomeZip = await fetchFrom(incomeUrl, SIOPE_HOST, readDownload, fetchImpl);
+  // Lo stesso anno chiuso dei pagamenti: un file degli incassi rimasto indietro non si mescola.
+  if (!isClosedYear(latestYear, incomeZip.lastModified)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Incassi ${latestYear} non ancora chiusi`);
+  const receipts: Receipts = new Map();
+  await forEachZipLine(zipEntry(zipEntries(incomeZip.buffer), "ENTRATE_"), line => {
+    addReceiptLine(receipts, comuni, latestYear, line);
+  });
+
   const snapshots = buildSnapshots({
     years,
+    receipts,
     partialYear,
     enti,
     matched: matchEnti(enti, registry, regionByProvince),
@@ -859,6 +944,7 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
     regionResidents,
     codeNames,
     files,
+    receiptsFile: { label: `SIOPE, entrate ${latestYear}`, url: incomeUrl, lastModified: incomeZip.lastModified },
     residentsFile: {
       label: `ISTAT, popolazione residente al 1° gennaio ${latestYear}`,
       url: residentsUrl(latestYear),

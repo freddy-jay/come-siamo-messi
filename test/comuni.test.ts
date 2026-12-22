@@ -3,19 +3,23 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   addPaymentLine,
+  addReceiptLine,
   comparableName,
   looseName,
   emptyYear,
+  incomeSource,
   isClosedYear,
   ISTAT_HOST,
   matchEnti,
   median,
   SIOPE_HOST,
   topItems,
+  type Receipts,
   type RegistryComune,
   type SiopeEnte
 } from "../scripts/sync-comuni.ts";
 import {
+  comuniClasses,
   comuniHeights,
   bySize,
   comuniOf,
@@ -24,6 +28,8 @@ import {
   DEFAULT_VIEW,
   exampleChoice,
   findComune,
+  incomeCsv,
+  incomePiles,
   perHundred,
   place,
   ranking,
@@ -33,7 +39,7 @@ import {
   suggestComuni,
   type ComuniData
 } from "../src/site/comuni-model.ts";
-import { sizeIndex } from "../src/site/comuni-size.ts";
+import { INCOME_SOURCES, sizeIndex } from "../src/site/comuni-size.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
@@ -73,6 +79,7 @@ void test("ogni file viene da un dominio ufficiale: SIOPE, ISTAT, Eurostat", asy
   const { data: national } = await data();
   const hostOf = (url: string): string => new URL(url).hostname;
   for (const file of national.source.files) assert.match(hostOf(file.url), SIOPE_HOST, file.url);
+  assert.match(hostOf(national.source.receipts.url), SIOPE_HOST);
   assert.match(hostOf(national.source.residents.url), ISTAT_HOST);
   assert.match(hostOf(national.source.registry.url), ISTAT_HOST);
   assert.equal(hostOf(national.source.nationalResidents.url), "ec.europa.eu");
@@ -315,4 +322,103 @@ void test("il confronto della seconda domanda è con la cifra dell'apertura", as
   const texts = must(comuniTexts(it, "it-IT", input), "testi");
   assert.equal(texts["comuni-pair-value-2"], texts["comuni-phone-value"]);
   assert.match(texts["comuni-pair-note"] ?? "", /dell’Italia$/);
+});
+
+void test("gli incassi dei comuni fanno quelli dell'Italia per ogni fonte, al centesimo, e nessuno è negativo", async () => {
+  const { data: national, list } = await data();
+  const sums = INCOME_SOURCES.map(() => 0);
+  let seen = 0;
+  for (const region of COMUNI_REGIONS) {
+    for (const [istat, comune] of Object.entries((await regionItems(region)).comuni)) {
+      seen += 1;
+      assert.equal(comune.income.length, INCOME_SOURCES.length, istat);
+      comune.income.forEach((euros, index) => {
+        assert.ok(euros >= 0, istat);
+        sums[index] = (sums[index] ?? 0) + cents(euros);
+      });
+      const piles = incomePiles(comune.income);
+      assert.equal(Math.round(piles.reduce((sum, pile) => sum + pile.printed, 0) * 10), 1000, istat);
+      assert.ok(
+        piles.every(pile => pile.printed >= 0),
+        istat
+      );
+      assert.equal(piles.at(-1)?.source, "rest", istat);
+    }
+  }
+  assert.equal(seen, list.rows.length);
+  assert.deepEqual(sums, national.income.map(cents));
+  assert.deepEqual((await regionItems("12")).comuni[national.example.istat]?.income, national.example.income);
+});
+
+void test("la risposta della quinta domanda è la fonte con un nome più alta, e il file la ripete", async () => {
+  const input = await data();
+  const choice = exampleChoice(input.data);
+  const texts = must(comuniTexts(it, "it-IT", input), "testi");
+  assert.equal(texts["comuni-income-value"], texts["comuni-income-1-value"]);
+  assert.match(texts["comuni-income-label"] ?? "", /^Roma, per esempio, nel \d{4}: ogni 100 euro incassati, da/);
+  const rows = incomeCsv(it, input.data, choice).rows;
+  assert.equal(rows.length, INCOME_SOURCES.length + 1);
+  assert.equal(total(rows.slice(0, -1).map(row => Number(row[3]))), cents(Number(rows.at(-1)?.[3])));
+  // La fonte più alta può essere «Tutto il resto»: resta in fondo e la frase non la dice prima.
+  assert.deepEqual(
+    incomePiles([10, 20, 5, 5, 40, 20, 0]).map(pile => pile.source),
+    ["state", "loans", "taxes", "regions", "services", "unclassified", "rest"]
+  );
+});
+
+void test("gli incassi non ancora classificati si vedono: a San Sosti sono la risposta, e le tasse non passano per zero", async () => {
+  const input = await data();
+  const row = must(
+    input.list.rows.find(([istat]) => istat === "078128"),
+    "San Sosti"
+  );
+  const { income } = must((await regionItems(row[3])).comuni[row[0]], "voci di San Sosti");
+  const first = must(incomePiles(income)[0], "prima pila");
+  assert.equal(first.source, "unclassified");
+  assert.ok(first.printed > 80);
+  const example = exampleChoice(input.data);
+  const view = { ...DEFAULT_VIEW, items: { ...example, istat: row[0], name: row[1], items: { ...example.items, income } } };
+  const label = must(comuniTexts(it, "it-IT", input, view), "testi")["comuni-income-label"];
+  assert.match(label ?? "", /^San Sosti nel \d{4}: .* senza ancora una provenienza registrata sono$/);
+  assert.equal(must(comuniClasses(input, view), "classi")["comuni-income-1"], "coin-stack is-answer");
+});
+
+void test("sync: un incasso va a chi versa i soldi; anticipazioni e partite di giro restano fuori, quelli da regolarizzare sono a parte", () => {
+  const expected = [
+    ["1.01.01.06.001", "taxes"],
+    ["1.03.01.01.001", "state"],
+    ["1.03.02.01.001", "regions"],
+    ["2.01.01.01.001", "state"],
+    ["2.01.01.02.001", "regions"],
+    ["2.01.01.03.001", "regions"],
+    ["2.01.05.01.004", "rest"],
+    ["3.01.02.01.008", "services"],
+    ["3.02.02.01.004", "services"],
+    ["3.04.02.03.002", "rest"],
+    ["4.02.01.01.001", "state"],
+    ["4.03.10.02.001", "regions"],
+    ["4.05.01.01.001", "rest"],
+    ["0.00.00.99.999", "unclassified"],
+    ["6.03.01.04.003", "loans"],
+    ["7.01.01.01.001", null],
+    ["9.01.02.01.001", null]
+  ] as const;
+  for (const [code, source] of expected) assert.equal(incomeSource(code), source, code);
+  const receipts: Receipts = new Map();
+  const comuni = new Set(["000024685"]);
+  addReceiptLine(receipts, comuni, 2025, '"000024685","2025","03","1.01.01.06.001","12345"');
+  addReceiptLine(receipts, comuni, 2025, '"000024685","2025","03","7.01.01.01.001","100"');
+  addReceiptLine(receipts, comuni, 2025, '"000024685","2025","03","9999","70"');
+  addReceiptLine(receipts, comuni, 2025, '"999","2025","03","1.01.01.06.001","500"');
+  assert.deepEqual(
+    [...(receipts.get("000024685") ?? [])],
+    [
+      ["taxes", 12345],
+      ["unclassified", 70]
+    ]
+  );
+  for (const line of ['"000024685","2025","03","1310","100"', '"000024685","2024","03","1.01.01.06.001","100"', '"000024685","2025","03","1.01.01.06.001",""'])
+    assert.throws(() => {
+      addReceiptLine(receipts, comuni, 2025, line);
+    });
 });

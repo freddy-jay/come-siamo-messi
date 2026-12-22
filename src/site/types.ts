@@ -2092,6 +2092,8 @@ export interface ComuniSource {
   readonly license: { readonly name: string; readonly url: string };
   readonly retrievedAt: string;
   readonly files: readonly ComuniSourceFile[];
+  // Gli incassi dell'ultimo anno, dallo stesso archivio SIOPE.
+  readonly receipts: ComuniSourceFile;
   // I residenti di ogni comune al 1° gennaio dell'anno (ISTAT, POSAS) e l'elenco dei comuni con
   // nome e sigla della provincia (ISTAT).
   readonly residents: ComuniSourceFile;
@@ -2132,10 +2134,12 @@ export interface ComuniLeftOut {
 // Una voce SIOPE di un comune: il codice gestionale e gli euro pagati.
 export type ComuniItemRow = readonly [code: string, euros: number];
 
-// Le voci di un comune: le dodici più alte e la somma di tutte le altre, in euro.
+// Le voci di un comune: le dodici più alte e la somma di tutte le altre, in euro. Poi gli incassi dei
+// titoli 0-4 e 6 per fonte, in euro, nell'ordine di INCOME_SOURCES (src/site/comuni-size.ts).
 export interface ComuniItems {
   readonly items: readonly ComuniItemRow[];
   readonly rest: number;
+  readonly income: readonly number[];
 }
 
 // Una classe di grandezza (residenti da from, compreso, a to, escluso; null: senza limite): quanti comuni
@@ -2183,6 +2187,8 @@ export interface ComuniSnapshot {
   readonly sizes: readonly ComuniSize[];
   readonly groups: readonly ComuniGroup[];
   readonly excluded: readonly ComuniExcludedTitle[];
+  // Gli incassi di tutti i comuni per fonte, come in ComuniItems.
+  readonly income: readonly number[];
   readonly series: readonly ComuniYear[];
   // Le regioni tolte da tutti gli anni della serie: quelle che il file SIOPE di qualche anno non ha
   // (nel 2023 la Sardegna), con quegli anni. Vuoto se ogni anno ha tutte le regioni.
@@ -2212,13 +2218,14 @@ export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
   if (!Array.isArray(series) || !series.every(row => isRecord(row) && hasNumbers(row, ["year", "core", "residents"]))) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "note", "url", "retrievedAt"]) || !hasRecordArrays(source, ["files"])) return false;
-  if (!hasRecords(source, ["license", "residents", "registry", "nationalResidents"])) return false;
+  if (!hasRecords(source, ["license", "receipts", "residents", "registry", "nationalResidents"]) || !isIncome(value["income"])) return false;
   const example = recordAt(value, "example");
   return (
     example !== undefined &&
     hasStrings(example, ["istat", "name", "province"]) &&
     hasNumbers(example, ["residents", "euros", "rest"]) &&
     isItemRows(example["items"]) &&
+    isIncome(example["income"]) &&
     isRecord(example["names"]) &&
     isRecord(example["peers"]) &&
     Object.values(example["peers"]).every(peer => typeof peer === "number")
@@ -2227,6 +2234,10 @@ export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
 
 function isItemRows(value: unknown): value is readonly ComuniItemRow[] {
   return Array.isArray(value) && value.every(row => Array.isArray(row) && row.length === 2 && typeof row[0] === "string" && typeof row[1] === "number");
+}
+
+function isIncome(value: unknown): value is readonly number[] {
+  return Array.isArray(value) && value.length > 0 && value.every(euros => typeof euros === "number");
 }
 
 // Un comune nell'elenco: codice ISTAT, nome, sigla della provincia, codice ISTAT della regione,
@@ -2278,7 +2289,7 @@ export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnaps
   const peers = recordAt(value, "peers");
   if (names === undefined || comuni === undefined || peers === undefined) return false;
   if (!Object.values(peers).every(row => Array.isArray(row) && row.every(peer => typeof peer === "number"))) return false;
-  return Object.values(comuni).every(entry => isRecord(entry) && typeof entry["rest"] === "number" && isItemRows(entry["items"]));
+  return Object.values(comuni).every(entry => isRecord(entry) && typeof entry["rest"] === "number" && isItemRows(entry["items"]) && isIncome(entry["income"]));
 }
 
 // ---------------------------------------------------------------------------
