@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=384">
-    <link rel="stylesheet" href="/styles.css?v=384">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=385">
+    <link rel="stylesheet" href="/styles.css?v=385">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -68,9 +68,9 @@
 
     <main id="contenuto">
       <!-- /europa sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»
-           (13 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna con la
-           sua forma (due barre sulla stessa scala, 27 righe con il nome, una colonna per anno attorno
-           allo zero, righe attorno allo zero) e una frase sola. Frasi, cifre, larghezze e classi le scrive
+           (13 dicembre 2026): la domanda, la risposta in una frase, poi cinque domande in tutto, ognuna
+           con la sua forma (due barre, 27 righe con il nome, righe attorno allo zero, due barre, una colonna
+           per anno attorno allo zero) e una frase sola. Frasi, cifre, larghezze e classi le scrive
            scripts/build-leads.ts da src/site/europe-page-model.ts: la pagina si legge senza
            JavaScript e non ha grafici ECharts; le colonne degli anni, le tabelle dei dettagli e l'entrata dei disegni allo
            scorrimento sono di src/site/europe-page.ts. -->
@@ -81,9 +81,9 @@
           <p class="home-lead"><b id="europa-intro-answer" data-lead="eu-lead">In 2024 public spending in Italy was 50.4 euros for every 100 euros the country produces in a year (GDP). In the European Union (EU) it was 48.8 euros.</b></p>
         </div>
         <article class="analysis-card thread-card" id="spesa-ue" aria-labelledby="europa-title">
-          <p class="thread-question">Question 1 of 4</p>
+          <p class="thread-question">Question 1 of 5</p>
           <div class="chart-panel">
-            <ol data-lead-class="eu-level-strip" class="scale-bars is-pair" data-reveal aria-label="Euros of public spending per 100 euros of GDP: Italy and the European Union in the same year, on a scale that starts at zero">
+            <ol data-lead-class="eu-level-strip" class="scale-bars is-pair is-joined" data-reveal aria-label="Euros of public spending per 100 euros of GDP: Italy and the European Union in the same year, on a scale that starts at zero">
               <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italy</span> <span class="scale-bar-value" data-lead="eu-level-it-value">€50.4</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="eu-level-gap-start" style="width:48.8%"></span><span class="scale-bar-gap" data-lead-width="eu-level-gap" style="width:1.6%"></span></span><p class="scale-bar-note"><span data-lead-width="eu-level-gap-start" style="width:48.8%"></span><b data-lead="eu-level-gap-value">€1.6 more than the EU</b></p></li>
               <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">EU</span> <span class="scale-bar-value" data-lead="eu-level-eu-value">€48.8</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="eu-level-eu" style="width:48.8%"></span></span></li>
             </ol>
@@ -96,14 +96,14 @@
           </details>
         </article>
         <div class="reading-notes">
-          <p class="home-source">Spending by the State, regions, municipalities and social security funds together, over <a class="term-link" href="/en/vocabolario#pil">GDP</a>. It is not the State budget.</p>
+          <p class="home-source">Spending by the State, regions, municipalities and social security funds, per €100 the country produces in a year (<a class="term-link" href="/en/vocabolario#pil">GDP</a>). It is not the State budget.</p>
           <div class="reading-links is-related" data-reading="europa"><a href="/en/pressione-fiscale">How do taxes compare across Europe?<span aria-hidden="true">→</span></a></div>
         </div>
       </section>
 
       <ol class="question-thread">
         <li class="thread-step" id="paesi">
-          <p class="thread-question">Question 2 of 4</p>
+          <p class="thread-question">Question 2 of 5</p>
           <h2 id="paesi-title">What about other countries?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="paesi-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="eu-countries-label">Italy’s place among the 27 EU countries, 2024</span><b data-lead="eu-countries-value">No. 5 of 27</b></div></div></div>
@@ -116,18 +116,64 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="funzioni">
+          <p class="thread-question">Question 3 of 5</p>
+          <h2 id="funzioni-title">Where does it spend more than the EU, and where less?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="funzioni-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="eu-functions-label">Interest on the debt, 2024</span><b data-lead="eu-functions-value">€2.1 more than the EU</b></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <ul class="gap-rows gap-rows-named has-gloss has-zero-line" data-reveal aria-label="Difference between Italian and European Union spending for each item, in euros per 100 euros of GDP, on a shared scale with zero in the middle">
+                <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Euros more or fewer than the EU, per 100 euros produced</span><span class="gap-scale-ticks"><span data-lead="eu-functions-scale-low">−3</span><span>0</span><span data-lead="eu-functions-scale-high">+€3</span></span></span><span></span></li>
+                <li class="gap-sides" aria-hidden="true"><span><span>← less than the EU</span><span>more than the EU →</span></span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-1-name">Interest on the debt</span> <small data-lead="eu-function-1-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-1-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-1-positive" style="width:70%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-1-value">+€2.1</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-2-name">Social protection</span> <small data-lead="eu-function-2-gloss">pensions, benefits, welfare</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-2-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-2-positive" style="width:60%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-2-value">+€1.8</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-3-name">Public order and safety</span> <small data-lead="eu-function-3-gloss">police, courts, prisons</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-3-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-3-positive" style="width:3.3%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-3-value">close to the EU</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-4-name">Environmental protection</span> <small data-lead="eu-function-4-gloss">waste, sewers, pollution</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-4-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-4-positive" style="width:3.3%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-4-value">close to the EU</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-5-name">Housing and community amenities</span> <small data-lead="eu-function-5-gloss">housing, water, street lighting</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-5-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-5-positive" style="width:3.3%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-5-value">close to the EU</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-6-name">Defence</span> <small data-lead="eu-function-6-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-6-negative" style="width:6.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-6-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-6-value">−€0.2</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-7-name">Economic affairs</span> <small data-lead="eu-function-7-gloss">transport, energy, agriculture</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-7-negative" style="width:6.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-7-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-7-value">−€0.2</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-8-name">Recreation, culture and religion</span> <small data-lead="eu-function-8-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-8-negative" style="width:10%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-8-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-8-value">−€0.3</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-9-name">Other general public services</span> <small data-lead="eu-function-9-gloss">government, parliament, offices</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-9-negative" style="width:13.3%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-9-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-9-value">−€0.4</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-10-name">Healthcare</span> <small data-lead="eu-function-10-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-10-negative" style="width:23.3%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-10-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-10-value">−€0.7</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-11-name">Education</span> <small data-lead="eu-function-11-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-11-negative" style="width:23.3%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-11-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-11-value">−€0.7</span></li>
+              </ul>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, gov_10a_exp: general government (sector S13) expenditure by function, following the European COFOG classification, as a percentage of GDP, said in euros per 100 euros produced. The portal takes the latest year in which Italy and the EU-27 have all ten items and subtracts the EU-27 value from the Italian one, on the published values with one decimal: a portal calculation, with the same scale for every row. The ten items are parts of the total spending of the first question. <span data-lead="eu-functions-split">General public services (GF01) are split into two rows: interest on the debt (group GF0107), +2.1 points, and all the rest, −0.4 points. The second is a portal calculation, the whole item minus interest. The other items have groups inside them too, and one of those groups may have a larger difference.</span> Where the difference is 0.1 or less the row says “close to the EU”: the two values are rounded to one decimal, and the figure is in the table. The differences are not per resident and do not measure the quality of services.</p><p>COFOG items do not match the missions of the State budget; social protection covers more than pensions alone. The words under six names are examples of what the item contains, chosen by the portal among the groups of the classification.</p><div data-europe-table="functions"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_exp_esms.htm" target="_blank" rel="noreferrer">Eurostat methodology&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="interessi">
+          <p class="thread-question">Question 4 of 5</p>
+          <h2 id="interessi-title">How much does interest on the debt weigh?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="interessi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="eu-interest-label">Interest per €100 produced in Italy, 2024</span><b data-lead="eu-interest-value">€4.0</b><small data-lead="eu-interest-note">Without interest, Italian spending is €0.5 less than the EU.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+            <ol data-lead-class="eu-interest-strip" class="scale-bars is-pair is-joined" data-reveal aria-label="Euros of interest on the debt per 100 euros of GDP: Italy and the European Union in the same year, on a scale that starts from zero">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italy</span> <span class="scale-bar-value" data-lead="eu-interest-it-value">€4.0</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="eu-interest-gap-start" style="width:47.5%"></span><span class="scale-bar-gap" data-lead-width="eu-interest-gap" style="width:52.5%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">EU</span> <span class="scale-bar-value" data-lead="eu-interest-eu-value">€1.9</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="eu-interest-eu" style="width:47.5%"></span></span></li>
+            </ol>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="eu-interest-scale-mid">2</span><span data-lead="eu-interest-scale-high">€4</span></p><p class="chart-axis-title">Euros of interest per 100 euros the country produces</p></div>
+            </div></div>
+            <p class="step-card-link"><a href="/en/debito-pubblico#confronto-europeo">How big is the debt compared with other countries?</a></p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, gov_10a_exp: public debt transactions (COFOG group GF0107), that is interest and the costs of the loans, of general government (sector S13), as a percentage of GDP (PC_GDP), said in euros per 100 euros produced. It is a part of the general public services of the previous question. The differences and spending without interest are portal calculations, on the published values with one decimal. <span data-lead="eu-interest-details">In 2024 interest is 4.0% of GDP in Italy and 1.9% in the EU-27: +2.1 points. Total spending minus interest is 46.4% of GDP in Italy and 46.9% in the EU-27.</span></p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="storia">
-          <p class="thread-question">Question 3 of 4</p>
-          <h2 id="storia-title">Has it always been above the EU?</h2>
+          <p class="thread-question">Question 5 of 5</p>
+          <h2 id="storia-title">Has spending always been above the EU?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="eu-history-label">Italy and the EU, from 2010 to 2024</span><b data-lead="eu-history-value">Above the EU since 2012</b><small data-lead="eu-history-note">In 2010 and in 2011 it was below.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <p class="unit-key">One column per year: by how much Italy is above the EU. Below the line: by how much it is below.</p>
+              <div class="chart-scale dot-strip-scale"><p class="chart-axis-title">Euros more or fewer than the EU, per 100 euros produced</p></div>
+              <p class="unit-key">↑ more than the EU &nbsp; ↓ less than the EU</p>
               <div class="rank-strip is-columns is-signed" data-reveal>
-                <p class="rank-strip-ends"><span data-lead="eu-history-first-gap">2010: €0.9 less than the EU</span><span data-lead="eu-history-last-gap">2024: €1.6 more than the EU</span></p>
                 <div class="rank-columns has-years" id="europe-history-chart" role="img" aria-label="Difference between the public spending of Italy and that of the European Union, year by year, in euros per 100 euros of GDP: one column per year, above the zero line when Italy is above the EU, below it when Italy is below. The values are in the details table."></div>
               </div>
-              <div class="chart-scale dot-strip-scale"><p class="chart-axis-title">Italy minus EU, in euros per 100 euros produced</p></div>
             </div></div>
             <details class="card-details">
               <summary>The values, year by year</summary>
@@ -136,33 +182,6 @@
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Same Eurostat series (gov_10a_exp, TE, S13, PC_GDP), year by year: the percentage of GDP, said in euros per 100 euros produced. The portal counts the years that have both the Italian and the EU-27 figure and looks at the year from which Italy has been above without a break, on values with one decimal: a tie does not count as above. No year is interpolated: where a figure is missing there is no column, and the table says “n.a.”. The chart describes the values, not their causes. <span data-lead="eu-history-missing">The EU-27 has data from 2010: earlier years have Italy’s figure only, are not counted and have no column.</span></p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
-            </details>
-          </article>
-        </li>
-        <li class="thread-step" id="funzioni">
-          <p class="thread-question">Question 4 of 4</p>
-          <h2 id="funzioni-title">Where does it spend more than the EU, and where less?</h2>
-          <article class="analysis-card step-card has-side-visual" aria-labelledby="funzioni-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="eu-functions-label">The largest difference, 2024: social protection</span><b data-lead="eu-functions-value">€1.8 more than the EU</b></div></div></div>
-            <div class="step-visual"><div class="chart-panel">
-              <ul class="gap-rows gap-rows-named has-gloss has-zero-line" data-reveal aria-label="Difference between Italian and European Union spending for each of the ten items, in euros per 100 euros of GDP, on a shared scale with zero in the middle">
-                <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Euros more or fewer than the EU, per 100 euros produced</span><span class="gap-scale-ticks"><span data-lead="eu-functions-scale-low">−2</span><span>0</span><span data-lead="eu-functions-scale-high">+€2</span></span></span><span></span></li>
-                <li class="gap-sides" aria-hidden="true"><span><span>← less than the EU</span><span>more than the EU →</span></span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-1-name">Social protection</span> <small data-lead="eu-function-1-gloss">pensions, benefits, welfare</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-1-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-1-positive" style="width:90%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-1-value">+€1.8</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-2-name">General public services</span> <small data-lead="eu-function-2-gloss">State offices, interest on the debt</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-2-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-2-positive" style="width:85%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-2-value">+€1.7</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-3-name">Public order and safety</span> <small data-lead="eu-function-3-gloss">police, courts, prisons</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-3-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-3-positive" style="width:5%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-3-value">close to the EU</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-4-name">Environmental protection</span> <small data-lead="eu-function-4-gloss">waste, sewers, pollution</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-4-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-4-positive" style="width:5%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-4-value">close to the EU</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-5-name">Housing and community amenities</span> <small data-lead="eu-function-5-gloss">housing, water, street lighting</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-5-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-5-positive" style="width:5%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-5-value">close to the EU</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-6-name">Defence</span> <small data-lead="eu-function-6-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-6-negative" style="width:10%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-6-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-6-value">−€0.2</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-7-name">Economic affairs</span> <small data-lead="eu-function-7-gloss">transport, energy, agriculture</small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-7-negative" style="width:10%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-7-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-7-value">−€0.2</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-8-name">Recreation, culture and religion</span> <small data-lead="eu-function-8-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-8-negative" style="width:15%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-8-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-8-value">−€0.3</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-9-name">Healthcare</span> <small data-lead="eu-function-9-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-9-negative" style="width:35%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-9-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-9-value">−€0.7</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="eu-function-10-name">Education</span> <small data-lead="eu-function-10-gloss"></small></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-10-negative" style="width:35%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="eu-function-10-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-10-value">−€0.7</span></li>
-              </ul>
-            </div></div>
-            <details class="card-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Eurostat, gov_10a_exp: general government (sector S13) expenditure by function, following the European COFOG classification, as a percentage of GDP, said in euros per 100 euros produced. The portal takes the latest year in which Italy and the EU-27 have all ten items and subtracts the EU-27 value from the Italian one, on the published values with one decimal: a portal calculation, with the same scale for every row. The ten items are parts of the total spending of the first question. Where the difference is 0.1 or less the row says “close to the EU”: the two values are rounded to one decimal, and the figure is in the table. The differences are not per resident and do not measure the quality of services.</p><p>COFOG items do not match the missions of the State budget; social protection covers more than pensions alone and general public services also include interest on the debt. The words under six names are examples of what the item contains, chosen by the portal among the groups of the classification.</p><div data-europe-table="functions"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_exp_esms.htm" target="_blank" rel="noreferrer">Eurostat methodology&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -229,7 +248,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=384" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=385" }));
     </script>
     <!-- caricatore:fine -->
   </body>

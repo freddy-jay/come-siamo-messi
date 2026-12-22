@@ -574,6 +574,12 @@ const EUR_GAPS = COFOG.map(code => ({
   code,
   gap: tenths(must(cofogShare(code, "IT", EUR_COFOG_YEAR), code) - must(cofogShare(code, EU27, EUR_COFOG_YEAR), code))
 }));
+// Nel disegno i servizi generali (GF01) sono due righe: gli interessi sul debito (GF0107) e il resto.
+const EUR_DRAWN = ((): readonly { readonly gap: number }[] => {
+  const interest = (geo: string): number => must(europe.series.GF0107?.PC_GDP?.[geo]?.[String(EUR_COFOG_YEAR)]?.value ?? undefined, `interessi ${geo}`);
+  const gap = tenths(interest("IT") - interest(EU27));
+  return EUR_GAPS.flatMap(row => (row.code === "GF01" ? [{ gap }, { gap: tenths(row.gap - gap) }] : [{ gap: row.gap }]));
+})();
 
 // «+1,8 punti», «−0,7 punti», «±0,0 punti»: le differenze nelle tabelle dei dettagli.
 const eurPoints = (value: number): string => `${value > 0 ? "+" : value < 0 ? MINUS : "±"}${italian(Math.abs(value), 1)} punti`;
@@ -602,7 +608,7 @@ check(
     assert.equal(plain(prerendered), plain(await page.locator("#europa-intro-answer").innerText()), "la frase dell'HTML è quella dei dati");
     // Che cosa è questa spesa si legge senza aprire nulla, nella riga sotto la frase.
     const scope = plain(await page.locator("#europa .home-source").innerText());
-    assert.match(scope, /Stato, regioni, comuni ed enti di previdenza insieme/);
+    assert.match(scope, /Stato, regioni, comuni ed enti di previdenza come l’INPS, ogni 100 € prodotti in un anno \(il PIL\)/);
     assert.match(scope, /Non è il bilancio dello Stato\./);
   }
 );
@@ -621,10 +627,10 @@ check(run, "EUR-04", "in inglese a 390 px la risposta sta nella prima schermata"
 check(
   run,
   "EUR-27",
-  "in ordine le quattro domande, numerate, ognuna con la sua forma, senza scheda scura, righe di barre o riquadri sotto i disegni; poi «Continua» e le altre domande del gruppo",
+  "in ordine le cinque domande, numerate, ognuna con la sua forma, senza scheda scura, righe di barre o riquadri sotto i disegni; poi «Continua» e le altre domande del gruppo",
   async ({ open }) => {
     const page = await open(EUR_PATH, { width: 1280, height: HEIGHTS[1280] });
-    const order = ["#europa-intro-answer", "#spesa-ue", "#paesi", "#storia", "#funzioni", ".related-questions"];
+    const order = ["#europa-intro-answer", "#spesa-ue", "#paesi", "#funzioni", "#interessi", "#storia", ".related-questions"];
     const positions = await page.evaluate(selectors => {
       const nodes = selectors.map(selector => document.querySelector(selector));
       return nodes.map((node, index) => {
@@ -636,19 +642,27 @@ check(
       });
     }, order);
     assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"]);
-    assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+    assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), [
+      "Domanda 1 di 5",
+      "Domanda 2 di 5",
+      "Domanda 3 di 5",
+      "Domanda 4 di 5",
+      "Domanda 5 di 5"
+    ]);
     assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(plain), [
       "E negli altri paesi?",
-      "È sempre stata sopra l’UE?",
-      "Dove spende più dell’UE, e dove meno?"
+      "Dove spende più dell’UE, e dove meno?",
+      "Quanto pesano gli interessi sul debito?",
+      "La spesa è sempre stata sopra l’UE?"
     ]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
     assert.equal(await page.locator("#spesa-ue .scale-bars.is-pair").count(), 1, "domanda 1: due barre da zero sulla stessa scala");
     assert.equal(await page.locator("#paesi .rank-bars").count(), 1, "domanda 2: una riga con il nome per paese");
-    assert.equal(await page.locator("#storia .rank-strip.is-columns.is-signed").count(), 1, "domanda 3: una colonna per anno attorno allo zero");
+    assert.equal(await page.locator("#interessi .scale-bars.is-pair").count(), 1, "domanda 4: due barre da zero sulla stessa scala");
+    assert.equal(await page.locator("#storia .rank-strip.is-columns.is-signed").count(), 1, "domanda 5: una colonna per anno attorno allo zero");
     assert.equal(await page.locator("#storia :is(.stage-echart, svg, canvas)").count(), 0, "nessun grafico a linee");
-    assert.equal(await page.locator("#funzioni .gap-rows").count(), 1, "domanda 4: righe attorno allo zero");
-    assert.equal(await page.locator("main [data-reveal]").count(), 4, "i quattro disegni entrano allo scorrimento");
+    assert.equal(await page.locator("#funzioni .gap-rows").count(), 1, "domanda 3: righe attorno allo zero");
+    assert.equal(await page.locator("main [data-reveal]").count(), 5, "i cinque disegni entrano allo scorrimento");
     assert.equal(await page.locator("main :is(.bar-row, .card-callout, .card-caption, .bar-reference-note)").count(), 0);
   }
 );
@@ -744,7 +758,7 @@ check(
 check(
   run,
   "EUR-30",
-  "domanda 3: da quale anno l'Italia è sopra l'UE, contando dove ci sono tutti e due i dati; una colonna per anno, sopra la riga dello zero di quanto l'Italia supera l'UE e sotto di quanto è sotto",
+  "domanda 5: da quale anno l'Italia è sopra l'UE, contando dove ci sono tutti e due i dati; una colonna per anno, sopra la riga dello zero di quanto l'Italia supera l'UE e sotto di quanto è sotto",
   async ({ open }) => {
     const years = Object.keys(europe.series.TOTAL?.PC_GDP?.["IT"] ?? {})
       .map(Number)
@@ -828,12 +842,17 @@ check(
     shape.years.forEach((text, at) => {
       if (text !== "") assert.equal(text, String(must(span[at], "anno")), "l'anno scritto è quello della sua colonna");
     });
-    const words = (gap: number | null | undefined): string =>
-      gap == null ? "" : gap === 0 ? "come l’UE" : `${eurEuro(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`;
+    // La cifra sta sulla sua colonna: la prima, la più lontana dallo zero e l'ultima.
+    const size = (at: number): number => Math.abs(gaps[at] ?? 0);
+    const peak = gaps.reduce<number>((best, _, at) => (size(at) > size(best) ? at : best), 0);
+    const written = [...new Set([0, peak, gaps.length - 1])].filter(at => at === peak || Math.abs(at - peak) > 1).sort((a, b) => a - b);
     assert.deepEqual(
-      (await strip.locator(".rank-strip-ends > span").allInnerTexts()).map(plain),
-      [`${String(first)}: ${words(gaps[0])}`, `${String(last)}: ${words(gaps.at(-1))}`],
-      "ogni capo dice il suo anno"
+      (await strip.locator(".rank-cell > b").allInnerTexts()).map(plain),
+      written.map(at => {
+        const gap = must(gaps[at], "differenza");
+        return `${gap > 0 ? "+" : gap < 0 ? MINUS : "±"}${italian(Math.abs(gap), 1)}`;
+      }),
+      "le cifre sulle colonne"
     );
     assert.ok(plain(await card.locator(".chart-axis-title").innerText()).length > 0, "la scala dice che cosa misura");
     await card.locator("details.card-details > summary").first().click();
@@ -848,29 +867,29 @@ check(
 check(
   run,
   "EUR-29",
-  "domanda 4: Italia meno UE per ognuna delle dieci voci, in euro con il segno, su una scala con lo zero al centro, la stessa per tutte le righe; la risposta è la differenza più grande, a parole",
+  "domanda 3: Italia meno UE per ogni voce, con gli interessi in una riga loro, in euro con il segno, su una scala con lo zero al centro, la stessa per tutte le righe; la risposta è la differenza più grande, a parole",
   async ({ open }) => {
     for (const width of [390, 1280]) {
       const page = await open(EUR_PATH, { width, height: HEIGHTS[1280] });
       const card = page.locator("#funzioni");
       await card.scrollIntoViewIfNeeded();
-      const largest = [...EUR_GAPS].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap) || b.gap - a.gap)[0];
+      const largest = [...EUR_DRAWN].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap) || b.gap - a.gap)[0];
       const headline = must(largest, "differenza più grande");
       assert.equal(
         plain(await card.locator(".playground-answer b").innerText()),
         `${eurEuro(Math.abs(headline.gap))} in ${headline.gap < 0 ? "meno" : "più"} dell’UE`,
         "la risposta è la differenza più grande, a parole"
       );
-      assert.match(plain(await card.locator(".playground-answer span").innerText()), new RegExp(`^La differenza più grande, ${String(EUR_COFOG_YEAR)}: `));
+      assert.match(plain(await card.locator(".playground-answer span").innerText()), new RegExp(`, ${String(EUR_COFOG_YEAR)}$`));
       const figures = (await card.locator(".gap-row-figure").allInnerTexts()).map(plain);
-      assert.equal(figures.length, COFOG.length, "tutte e dieci le voci, nessuna scelta");
+      assert.equal(figures.length, EUR_DRAWN.length, "tutte le voci, nessuna scelta");
       // Dalla differenza più alta; fino a 0,1 la riga dice «quasi come l’UE», senza cifra (la differenza
       // sta dentro l'arrotondamento dei due valori, e la stessa cifra non si ripete su tre righe).
-      const values = EUR_GAPS.map(row => row.gap).sort((a, b) => b - a);
+      const values = EUR_DRAWN.map(row => row.gap).sort((a, b) => b - a);
       assert.deepEqual(
         figures,
         values.map(gap => (gap === 0 ? "come l’UE" : Math.abs(gap) <= 0.1 ? "quasi come l’UE" : `${gap > 0 ? "+" : MINUS}${italian(Math.abs(gap), 1)} €`)),
-        "le dieci differenze, dalla più alta"
+        "le differenze, dalla più alta"
       );
       assert.match(plain(await card.locator(".gap-scale .chart-axis-title").innerText()), /^Euro in più o in meno dell’UE, ogni 100 euro prodotti$/);
       const limit = Number(
@@ -894,18 +913,46 @@ check(
       // Sotto sei nomi, che cosa contiene la voce: su una riga sua.
       const glosses = (await card.locator(".gap-row-name small").allInnerTexts()).map(plain).filter(Boolean);
       assert.equal(glosses.length, 6);
-      assert.ok(glosses.includes("pensioni, sussidi, assistenza") && glosses.includes("uffici dello Stato, interessi sul debito"));
+      assert.ok(glosses.includes("pensioni, sussidi, assistenza") && glosses.includes("governo, parlamento, uffici"));
       await openCardDetails(page, "#funzioni");
       const rows = card.locator('[data-europe-table="functions"] tbody tr');
-      assert.equal(await rows.count(), 10, "tutte e dieci le voci");
+      assert.equal(await rows.count(), 11, "tutte e dieci le voci, e gli interessi sotto la loro");
       const cells = (await rows.first().locator("td").allInnerTexts()).map(plain);
       assert.equal(cells.at(-1), eurPoints(Math.max(...EUR_GAPS.map(row => row.gap))));
       const details = plain((await card.locator(".card-details-body").textContent()) ?? "");
       assert.match(details, /Le differenze non sono per abitante e non misurano la qualità dei servizi/);
-      assert.match(details, /servizi pubblici generali comprende anche gli interessi sul debito/);
+      assert.match(details, /I servizi pubblici generali \(GF01\) sono divisi in due righe/);
     }
   }
 );
+
+check(run, "EUR-34", "domanda 4: gli interessi sul debito di Italia e UE come due barre, e la spesa senza interessi", async ({ open }) => {
+  const share = (metric: "TOTAL" | "GF0107", geo: string): number =>
+    must(europe.series[metric]?.PC_GDP?.[geo]?.[String(EUR_COFOG_YEAR)]?.value ?? undefined, `${metric} ${geo}`);
+  const words = (gap: number): string => `${eurEuro(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`;
+  for (const width of [390, 1280]) {
+    const page = await open(EUR_PATH, { width, height: 844 });
+    const card = page.locator("#interessi");
+    const italy = share("GF0107", "IT");
+    const union = share("GF0107", EU27);
+    assert.equal(plain(await card.locator(".playground-answer b").innerText()), eurEuro(italy));
+    assert.equal(await card.locator(".step-card-link a").getAttribute("href"), "/debito-pubblico#confronto-europeo");
+    const without = tenths(share("TOTAL", "IT") - italy - (share("TOTAL", EU27) - union));
+    assert.ok(Math.abs(without) > 0.1, "oggi la differenza senza interessi supera l'arrotondamento");
+    assert.equal(plain(await card.locator(".playground-answer small").innerText()), `Senza interessi, la spesa italiana è ${words(without)}.`);
+    const rows = await scaleBarRows(card);
+    assert.deepEqual(
+      rows.map(row => `${plain(row.name)} ${plain(row.value)}`),
+      [`Italia ${eurEuro(italy)}`, `UE ${eurEuro(union)}`]
+    );
+    const limit = Number(
+      plain(await card.locator('[data-lead="eu-interest-scale-high"]').innerText())
+        .split(" ")[0]
+        ?.replace(",", ".")
+    );
+    assertPairBars(rows, italy, union, limit, `/europa a ${String(width)} px, domanda 4`);
+  }
+});
 
 check(
   run,

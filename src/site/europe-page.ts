@@ -1,6 +1,6 @@
 // /europa sul modello A2, su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, larghezze
 // e classi le scrive scripts/build-leads.ts da src/site/europe-page-model.ts, e i dettagli si aprono da
-// soli (<details>). Qui resta quello che ha bisogno del browser: le colonne della terza domanda (Italia
+// soli (<details>). Qui resta quello che ha bisogno del browser: le colonne della quinta domanda (Italia
 // meno UE, una per anno, quante ne ha lo snapshot), le tre tabelle dei dettagli, la riscrittura delle frasi dallo
 // snapshot arrivato e l'entrata dei disegni allo scorrimento. I valori sono di Eurostat; differenze,
 // conteggi degli anni e posto in fila sono calcoli del portale, e la pagina lo dice nei dettagli. Il
@@ -9,7 +9,7 @@
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import { cardTableMarkup } from "./card-table.ts";
-import { crossingYear, europePageClasses, europePageTexts, europePageWidths, europeTables, historyGaps } from "./europe-page-model.ts";
+import { columnLabel, crossingYear, europePageClasses, europePageTexts, europePageWidths, europeTables, historyGaps } from "./europe-page-model.ts";
 import { gapColumnsMarkup } from "./gap-columns.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
@@ -44,13 +44,13 @@ function renderTables(data: EuropeWireSnapshot): void {
   }
 }
 
-// Le colonne della terza domanda: una per anno, Italia meno UE, sopra o sotto la riga dello zero
+// Le colonne della quinta domanda: una per anno, Italia meno UE, sopra o sotto la riga dello zero
 // (src/site/gap-columns.ts). Il riquadro tiene il posto (aria-busy) finché non ci sono.
 function renderGaps(data: EuropeWireSnapshot): void {
   const node = document.getElementById("europe-history-chart");
   if (!(node instanceof HTMLElement)) return;
   node.innerHTML =
-    gapColumnsMarkup(historyGaps(data), crossingYear(data)) ??
+    gapColumnsMarkup(historyGaps(data), crossingYear(data), gap => columnLabel(t, LOCALE_TAG, gap)) ??
     `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
   node.closest(".chart-panel")?.removeAttribute("aria-busy");
 }
