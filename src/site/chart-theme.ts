@@ -540,7 +540,9 @@ export function chartLine(theme: Theme, color: string, role: LineRole = "series"
 // i punti dei paesi scendono di un pixel. "quiet" è un punto qualunque della linea nella scheda
 // leggera (D38): non si disegna, si disegnano solo il punto scelto e quelli che dicono qualcosa
 // (previsione, interruzione).
-export type PointRole = "series" | "selected" | "focus" | "peer" | "quiet";
+// "scatter" e "scatterMarked" sono i grafici a punti: senza una linea il punto è il dato, quindi è
+// grande il doppio, e l'elemento da guardare di più.
+export type PointRole = "series" | "selected" | "focus" | "peer" | "scatter" | "scatterMarked" | "quiet";
 
 export function pointSize(theme: Theme, role: PointRole, dense = false): number {
   const shrink = dense ? 1 : 0;
@@ -553,6 +555,10 @@ export function pointSize(theme: Theme, role: PointRole, dense = false): number 
       return theme.chart.pointFocus - shrink;
     case "peer":
       return theme.chart.pointPeer - shrink;
+    case "scatter":
+      return theme.chart.pointScatter - 2 * shrink;
+    case "scatterMarked":
+      return theme.chart.pointScatterMarked - 2 * shrink;
     case "quiet":
       return 0;
     default:

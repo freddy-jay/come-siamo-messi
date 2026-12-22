@@ -2083,12 +2083,10 @@ export const EN: Readonly<Record<string, string>> = {
   Estero: "Rest of the world",
   "nel {0}": "in {0}",
   "Banche, assicurazioni e fondi italiani": "Italian banks, insurers and funds",
-  "Famiglie e imprese italiane": "Italian households and firms",
   "Conti, depositi e contanti": "Accounts, deposits and cash",
   "Obbligazioni e titoli di Stato": "Bonds and government securities",
   "Azioni e fondi": "Shares and funds",
   "Polizze e fondi pensione": "Insurance and pension funds",
-  "In nessun anno.": "In no year.",
   "Nell’area dell’euro: {0}.": "In the euro area: {0}.",
   "può ancora cambiare": "may still change",
   stima: "estimate",
@@ -2143,24 +2141,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Famiglie e imprese insieme hanno risparmiato, al lordo, {0}.": "Households and firms together saved {0} gross.",
   "Estero: l’Italia gli ha prestato": "Rest of the world: Italy lent to it",
   "Estero: ha prestato all’Italia": "Rest of the world: it lent to Italy",
-  "In quanti anni l’Italia ha prestato all’estero?": "In how many years did Italy lend abroad?",
-  "Tutto il paese, non solo lo Stato, dal {0} al {1}": "The whole country, not just the State, from {0} to {1}",
-  "Italia prende in prestito: 1 anno": "Italy borrows: 1 year",
-  "Italia prende in prestito: {0} anni": "Italy borrows: {0} years",
-  "Italia presta: 1 anno": "Italy lends: 1 year",
-  "Italia presta: {0} anni": "Italy lends: {0} years",
-  "Nel {0} l’estero ha prestato all’Italia {1}: troppo poco perché la colonna si veda, ma l’anno conta.":
-    "In {0} other countries lent Italy {1}: too little for the column to show, but the year counts.",
-  "Nel {0} l’Italia ha prestato all’estero {1}: troppo poco perché la colonna si veda, ma l’anno conta.":
-    "In {0} Italy lent abroad {1}: too little for the column to show, but the year counts.",
-  "In pari: {0}.": "Balanced: {0}.",
-  "Senza dato: {0}.": "No data: {0}.",
-  "Ogni colonna è alta quanto il suo saldo.": "Each column is as tall as its balance.",
+  "Dal {0} al {1} l’Italia non ha prestato all’estero in nessun anno.": "From {0} to {1}, Italy did not lend abroad in any year.",
+  "Dal {0} al {1} l’Italia ha prestato all’estero in {2} anni su {3}: {4}.": "From {0} to {1}, Italy lent abroad in {2} years out of {3}: {4}.",
+  "prestato {0}": "lent {0}",
+  "Con l’estero, ogni 100\u00a0€ di PIL, nel {0} l’Italia ha {1}; l’area dell’euro, nel {2}, ha {3}.":
+    "With the rest of the world, per €100 of GDP, Italy {1} in {0}; the euro area {3} in {2}.",
+  "Famiglie italiane, fine {0}": "Italian households, end of {0}",
+  "Sono {0} ogni 100\u00a0€ di debito pubblico. A fine {1} erano {2}.": "That is {0} per €100 of public debt. At the end of {1} it was {2}.",
+  "Interessi sul debito di tutte le amministrazioni pubbliche in un anno": "Interest on the debt of all public bodies in one year",
+  "Spesa pubblica per sanità e istruzione, accanto agli interessi": "Public spending on health and education, next to interest",
   "preso in prestito {0}": "borrowed {0}",
-  "Prestato al resto del mondo ogni 100\u00a0€ di PIL, {0}: area dell’euro": "Lent to the rest of the world per €100 of GDP, {0}: euro area",
-  "Italia: {0}.": "Italy: {0}.",
-  "In miliardi, nel {0}: {1} prestati dall’area dell’euro al resto del mondo, {2} dall’Italia (negativo vuol dire preso in prestito).":
-    "In billions, in {0}: {1} lent by the euro area to the rest of the world, {2} by Italy (negative means borrowed).",
   "{0}, fine {1}": "{0}, end of {1}",
   "ogni 100\u00a0€ di debito pubblico a fine {0}. Eurostat può ancora correggere questi dati.":
     "per €100 of public debt at the end of {0}. Eurostat may still revise these figures.",
@@ -2174,8 +2164,6 @@ export const EN: Readonly<Record<string, string>> = {
   "area euro {0}": "euro area {0}",
   "Italia, saldo netto di ogni settore (+ avanzo, − disavanzo) e PIL, miliardi di euro correnti":
     "Italy, net balance of each sector (+ surplus, − deficit) and GDP, billions of current euros",
-  "Area dell’euro ({0}), saldo netto di ogni settore (+ avanzo, − disavanzo) e PIL, miliardi di euro correnti":
-    "Euro area ({0}), net balance of each sector (+ surplus, − deficit) and GDP, billions of current euros",
   "Senza dati nel {0}: {1}. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.":
     "No data for {0}: {1}. Eurostat does not yet have all four figures for that year.",
   "Calcoli del portale su dati Eurostat.": "Calculations by this site using Eurostat data.",
