@@ -70,7 +70,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Come si confrontano le tasse in Europa?": "How do taxes compare across Europe?",
   "Quanti pensionati ogni 100 occupati?": "How many pensioners per 100 workers?",
   "Quanto pesano le tasse negli altri paesi?": "How high are taxes in other countries?",
-  "Chi ha chiuso l’anno in avanzo in Italia?": "Which sectors ran a surplus in Italy?",
+  "Chi presta e chi prende in prestito in Italia?": "Who lends and who borrows in Italy?",
   "Chi detiene il debito italiano?": "Who holds Italy’s debt?",
   "Cosa cambia con uno stipendio diverso?": "What changes with a different salary?",
   "Da finanziare nel bilancio dello Stato per il {0}.": "Left to finance in Italy’s {0} State budget.",
@@ -1950,8 +1950,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Ogni 100\u00a0€ di PIL, famiglie e imprese hanno risparmiato {0} {1} e {2} {3}.": "Households and firms saved {0} per €100 of GDP {1} and {2} {3}.",
   "{0} negli {1} paesi con più debito e {2} negli {3} con meno": "{0} in the {1} countries with the most debt and {2} in the {3} with the least",
   "{0} nei {1} paesi con più debito e {2} nei {3} con meno": "{0} in the {1} countries with the most debt and {2} in the {3} with the least",
-  "Risparmio lordo di famiglie e imprese ogni 100\u00a0€ di PIL, {0}. Accanto al nome, il debito pubblico ogni 100\u00a0€ di PIL.":
-    "Gross saving of households and firms per €100 of GDP, {0}. Next to the name, public debt per €100 of GDP.",
+  "Risparmio di famiglie e imprese nel {0}, ogni 100\u00a0€ prodotti dal paese (il PIL). Accanto al nome, il debito pubblico.":
+    "Saving of households and firms in {0}, per €100 the country produces (GDP). Next to the name, public debt.",
+  "Media dei {0} paesi": "Average of the {0} countries",
   "Un punto per ciascuno dei {0} paesi. Debito e risparmio ogni 100\u00a0€ di PIL. Tocca un punto per confrontarlo con l’Italia.":
     "One dot per country ({0} in total). Debt and savings per €100 of GDP. Tap a dot to compare it with Italy.",
   "Media semplice del risparmio, ogni paese conta uno: {0}; dividendo i paesi a metà, {1}.":
@@ -1962,14 +1963,16 @@ export const EN: Readonly<Record<string, string>> = {
   "La correlazione fra debito e risparmio è {0}: vicino a zero vuol dire nessun legame lineare. Medie e correlazione sono calcoli del portale sui valori pieni.":
     "The correlation between debt and saving is {0}: close to zero means no linear link. Averages and correlation are portal calculations on unrounded values.",
   "Nel {0} tutti i paesi UE hanno le quattro cifre.": "In {0} every EU country has the four figures.",
-  "Quali settori hanno chiuso il {0} in avanzo?": "Which sectors ended {0} in surplus?",
-  "Famiglie e imprese insieme, avanzo nel {0}": "Households and firms together, surplus in {0}",
-  "Famiglie e imprese insieme, disavanzo nel {0}": "Households and firms together, deficit in {0}",
-  "È un saldo netto: quello che hanno risparmiato meno gli investimenti e le altre operazioni in conto capitale. Il loro risparmio lordo è stato di {0}.":
-    "It is a net balance: what they saved minus investment and other capital operations. Their gross saving was {0}.",
-  "È un saldo netto: quello che hanno risparmiato meno gli investimenti e le altre operazioni in conto capitale.":
-    "It is a net balance: what they saved minus investment and other capital operations.",
-  "In quanti anni l’Italia ha preso in prestito dall’estero?": "In how many years did Italy borrow from abroad?",
+  "In Italia, chi ha prestato e chi ha preso in prestito nel {0}?": "In Italy, who lent and who borrowed in {0}?",
+  "Famiglie e imprese insieme hanno prestato, nel {0}": "Households and firms together lent, in {0}",
+  "Famiglie e imprese insieme hanno preso in prestito, nel {0}": "Households and firms together borrowed, in {0}",
+  "Quello che resta del loro risparmio dopo gli investimenti.": "What is left of their saving after investment.",
+  "Hanno investito più di quanto hanno risparmiato.": "They invested more than they saved.",
+  "Famiglie e imprese insieme hanno risparmiato, al lordo, {0}.": "Households and firms together saved {0} gross.",
+  "Estero: l’Italia gli ha prestato": "Rest of the world: Italy lent to it",
+  "Estero: ha prestato all’Italia": "Rest of the world: it lent to Italy",
+  "In quanti anni l’Italia ha prestato all’estero?": "In how many years did Italy lend abroad?",
+  "Tutto il paese, non solo lo Stato, dal {0} al {1}": "The whole country, not just the State, from {0} to {1}",
   "Italia prende in prestito: 1 anno": "Italy borrows: 1 year",
   "Italia prende in prestito: {0} anni": "Italy borrows: {0} years",
   "Italia presta: 1 anno": "Italy lends: 1 year",
@@ -1987,15 +1990,15 @@ export const EN: Readonly<Record<string, string>> = {
   "In miliardi, nel {0}: {1} prestati dall’area dell’euro al resto del mondo, {2} dall’Italia (negativo vuol dire preso in prestito).":
     "In billions, in {0}: {1} lent by the euro area to the rest of the world, {2} by Italy (negative means borrowed).",
   "{0}, fine {1}": "{0}, end of {1}",
-  "ogni 100\u00a0€ di debito pubblico a fine {0}. Dati che possono ancora cambiare.":
-    "per €100 of public debt at the end of {0}. Figures that may still change.",
+  "ogni 100\u00a0€ di debito pubblico a fine {0}. Eurostat può ancora correggere questi dati.":
+    "per €100 of public debt at the end of {0}. Eurostat may still revise these figures.",
   "ogni 100\u00a0€ di debito pubblico a fine {0}.": "per €100 of public debt at the end of {0}.",
   "Ogni cifra è arrotondata da sola.": "Each figure is rounded on its own.",
   "Ogni cifra è arrotondata da sola: per questo sommano a {0} e non a 100\u00a0€.":
     "Each figure is rounded on its own: that is why they add up to {0} and not €100.",
   "Estero e Banca d’Italia insieme: {0}.": "Abroad and Banca d’Italia together: {0}.",
-  "{0}, ogni 100\u00a0€ di attività finanziarie delle famiglie italiane a fine {1}": "{0}, per €100 of Italian households’ financial assets at the end of {1}",
-  "Ogni 100\u00a0€ di attività finanziarie delle famiglie a fine {0}": "Per €100 of household financial assets at the end of {0}",
+  "{0}, ogni 100\u00a0€ delle famiglie italiane": "{0}, per €100 of Italian households’ money",
+  "Ogni 100\u00a0€ sul conto o investiti, case escluse, a fine {0}": "Per €100 in accounts or investments, homes excluded, at the end of {0}",
   "area euro {0}": "euro area {0}",
   "Italia, saldo netto di ogni settore (+ avanzo, − disavanzo) e PIL, miliardi di euro correnti":
     "Italy, net balance of each sector (+ surplus, − deficit) and GDP, billions of current euros",
@@ -2003,7 +2006,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Euro area ({0}), net balance of each sector (+ surplus, − deficit) and GDP, billions of current euros",
   "Senza dati nel {0}: {1}. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.":
     "No data for {0}: {1}. Eurostat does not yet have all four figures for that year.",
-  "Dal {0} al {1}": "From {0} to {1}",
   "Calcoli del portale su dati Eurostat.": "Calculations by this site using Eurostat data.",
   "Dati del bilancio dello Stato, MEF su BDAP.": "State budget data, MEF on BDAP.",
   "Dati MEF, Dipartimento delle Finanze.": "MEF Dipartimento delle Finanze data.",

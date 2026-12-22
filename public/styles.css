@@ -3327,9 +3327,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ref-key-line { width: 0; height: 16px; margin-left: 8px; border-right: 2px dashed var(--ink); }
 /* Un menu dentro il pannello del disegno, dopo la risposta (il paese accanto all'Italia). */
 .chart-panel > .field-box { margin: 16px 0 0; max-width: 360px; }
-/* Le caselle uguali, una per anno (.rank-strip.is-tiles): contano gli anni, non la loro misura, quindi
-   bastano due file basse; la scritta di ogni lato sta accanto alla sua fila. */
-.rank-strip.is-tiles .rank-columns { height: 96px; }
+/* Un quadratino per anno (.rank-strip.is-tiles): conta gli anni. Alte 48 px le caselle sembravano
+   barre con un importo (12 lettori su 14, 22 dicembre 2026): 16 a 1 le tiene quasi quadrate con una
+   trentina d'anni, a ogni larghezza. */
+.rank-strip.is-tiles .rank-columns { height: auto; aspect-ratio: 16 / 1; }
 .rank-strip.is-tiles .rank-strip-ends b { font-weight: 700; }
 /* Una tabella dei dettagli con la prima colonna ferma quando scorre di lato (l'anno, il paese). */
 .card-table.has-sticky-first th[scope="row"] { position: sticky; left: 0; background: var(--card); }

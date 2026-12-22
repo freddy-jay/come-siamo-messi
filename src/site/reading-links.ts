@@ -102,7 +102,7 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
     },
     "risparmio-e-debito": {
       source: t`Dati Eurostat`,
-      step: { href: "#chi-presta", label: t`Chi ha chiuso l’anno in avanzo in Italia?` },
+      step: { href: "#chi-presta", label: t`Chi presta e chi prende in prestito in Italia?` },
       related: { href: "/debito-pubblico#chi-lo-detiene", label: t`Chi detiene il debito italiano?` }
     },
     "viaggio-di-un-euro": {
