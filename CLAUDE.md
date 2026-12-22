@@ -102,10 +102,13 @@ Under `public/` edit only `.html`, `.css` and `data/*.json`: every `.js` there i
 8. A TypeScript sync script with an official-host check, snapshot types in
    `src/site/types.ts`, the snapshot in `public/data/`, a snapshot test, and in `package.json`
    both `sync:<name>` and its link in the `sync` chain (`test/sync-chain.test.ts`).
-9. `docs/metodo.md` (source, method, limits) and `docs/analyses.md`.
-10. Visual check at 390, 820 and 1280 px, Italian and English, light and dark.
-11. Data pages follow «Il modello A2» below.
-12. Text, chart form and motion follow principle 11.
+9. A share image of its own: `scripts/social-cards/<name>.ts` and its line in `registry.ts`, then
+   `npm run build:social`. No two pages share a look; figures come from the snapshot; colours and
+   fonts are free (`@fontsource` dev packages, never downloaded by a page).
+10. `docs/metodo.md` (source, method, limits) and `docs/analyses.md`.
+11. Visual check at 390, 820 and 1280 px, Italian and English, light and dark.
+12. Data pages follow «Il modello A2» below.
+13. Text, chart form and motion follow principle 11.
 
 ## How work flows
 
@@ -156,6 +159,7 @@ npm run build             # build:site + scripts/build-site.ts: dist/ from the s
 SITE_ROOT=dist node server.ts   # serve dist/, the tree Vercel publishes
 npm run build:preloads    # rewrite preloads and the module loader in every page head
 npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmods; run after every sync, commit the HTML
+npm run build:social      # the share image of every page, IT and EN (public/social/, drawn by scripts/social-cards/<page>.ts from the snapshots), and the og:/twitter: image metas; run after every sync or change of a drawing, look at the images, commit them
 npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
 npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, tax-items, euro-journey, inequality, savings-debt, wages, public-spending, growth-rates, inactivity, regions, comuni, population-grid, income-map, italians-abroad
