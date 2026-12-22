@@ -4,9 +4,9 @@
 // scripts/build-italy.ts; questo modulo non si pubblica. Foglia senza DOM.
 
 import { must } from "./errors.ts";
-import { linePair } from "./line-pair.ts";
+import { changeScale, linePair } from "./line-pair.ts";
 import { numberFormat } from "./text.ts";
-import type { Translate, WagePoint, WagesSnapshot } from "./types.ts";
+import type { Translate, YearPoint, WagesSnapshot } from "./types.ts";
 
 export interface WageYear {
   readonly year: number;
@@ -15,7 +15,7 @@ export interface WageYear {
   readonly eu: number;
 }
 
-const valueIn = (points: readonly WagePoint[], year: number): number | undefined => points.find(point => point.year === year)?.value;
+const valueIn = (points: readonly YearPoint[], year: number): number | undefined => points.find(point => point.year === year)?.value;
 
 export function wageYears({ wages, prices }: WagesSnapshot): readonly WageYear[] {
   const real = wages.eu27.flatMap(({ year, value }) => {
@@ -45,16 +45,16 @@ export function wageTexts(t: Translate, locale: string, data: WagesSnapshot): Re
   const first = must(years[0], "il primo anno");
   const last = must(years.at(-1), "l'ultimo anno");
   const top = highest(years);
-  const euros = (points: readonly WagePoint[], year: number): string =>
+  const euros = (points: readonly YearPoint[], year: number): string =>
     `${numberFormat(locale, { maximumFractionDigits: 0 }).format(must(valueIn(points, year), `lo stipendio del ${String(year)}`))}\u00a0€`;
   return {
-    "italy-wages-label": t`Con lo stipendio medio lordo del ${last.year}, rispetto al ${first.year}, si compra`,
+    "italy-wages-label": t`Con lo stipendio medio del ${last.year}, prima delle tasse (lordo), rispetto al ${first.year} si compra`,
     "italy-wages-value": moreOrLess(t, locale, last.italy),
     "italy-wages-context":
       top === last || top === first
         ? t`Nell’Unione europea ${moreOrLess(t, locale, last.eu)}.`
-        : t`Nel ${top.year} si comprava ${moreOrLess(t, locale, top.italy)}. Nell’Unione europea, nel ${last.year}, ${moreOrLess(t, locale, last.eu)}.`,
-    "italy-wages-unit": t`Quanto si compra con lo stipendio medio lordo. La riga è il livello del ${first.year}`,
+        : t`Sempre rispetto al ${first.year}: nel ${top.year} ${moreOrLess(t, locale, top.italy)}; nell’Unione europea, nel ${last.year}, ${moreOrLess(t, locale, last.eu)}.`,
+    "italy-wages-unit": t`Quanto si compra in più o in meno rispetto al ${first.year}`,
     "italy-wages-raw": t`Senza togliere i prezzi, dal ${first.year} al ${last.year} lo stipendio medio lordo è passato da ${euros(data.wages.italy, first.year)} a ${euros(data.wages.italy, last.year)} in Italia e da ${euros(data.wages.eu27, first.year)} a ${euros(data.wages.eu27, last.year)} nell’UE.`
   };
 }
@@ -75,7 +75,7 @@ export function wageLines(t: Translate, locale: string, data: WagesSnapshot): st
   return linePair(
     { name: t`Italia`, figure: signed(locale, end.italy), values: years.map(item => item.italy) },
     { name: t`UE`, figure: signed(locale, end.eu), values: years.map(item => item.eu) },
-    null,
+    changeScale(locale),
     ticks
   );
 }

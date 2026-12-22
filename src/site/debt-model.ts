@@ -1,5 +1,5 @@
 // /debito-pubblico sul modello A2 (CLAUDE.md, «Il modello A2»): «Quanto debito abbiamo e chi lo
-// possiede?» risposto con lo stock di fine anno, poi quattro domande che si seguono, ognuna con la
+// possiede?» risposto con lo stock di fine anno, poi cinque domande che si seguono, ognuna con la
 // cifra della risposta prima. Frasi, cifre e larghezze delle barre escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati (src/site/debt-page.ts) e
 // test/leads.test.ts controlla che dicano quello che dicono gli snapshot. Foglia senza DOM.
@@ -70,7 +70,8 @@ export interface DebtStock {
 }
 
 // Il riferimento della prima domanda: 100 euro di debito ogni 100 euro di PIL, cioè un debito pari a
-// tutto quello che il paese produce in un anno.
+// tutto quello che il paese produce in un anno. È una tacca della scala, non una linea sulle barre: con
+// la linea dell'UE vicina erano due, e sette lettori su sette ci si fermavano (22 dicembre 2026).
 export const YEAR_OF_GDP = 100;
 
 export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtPageData): DebtStock | null {
@@ -91,8 +92,8 @@ export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtP
     year: choice.year,
     italy,
     eu,
-    // La scala arriva sempre almeno a 100: lì il debito è pari a un anno di PIL, la linea che il disegno
-    // segna su tutte e due le barre.
+    // La scala arriva sempre almeno a 100: lì il debito è pari a un anno di PIL, la tacca che la
+    // scala porta sotto le due barre.
     limit: roundedLimit([italy, eu, YEAR_OF_GDP]),
     key: t`Debito di tutti gli enti pubblici ogni 100\u00a0€ di PIL, fine ${choice.year}.`,
     gap: gap === 0 ? "" : gap > 0 ? t`${euros(t, formatters, Math.abs(gap))} in più dell’UE` : t`${euros(t, formatters, Math.abs(gap))} in meno dell’UE`,
@@ -101,7 +102,7 @@ export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtP
   };
 }
 
-// Domanda 2, «È sempre stato così?», la scheda scura: il debito ogni 100 euro di PIL nel primo e
+// Domanda 5, «Il debito è sempre stato così?», la scheda scura: il debito ogni 100 euro di PIL nel primo e
 // nell'ultimo anno. Il salto più grande fra due anni consecutivi (anno e cifra dalla serie, senza
 // cause) lo dice la nota sul grafico, una volta sola; senza quel salto la scheda scura non ha motivo
 // e la risposta non si scrive. Il debito in euro di ogni anno sta nella tabella dei dettagli.
@@ -117,13 +118,13 @@ export function debtHistory(t: Translate, formatters: MoneyFormatters, data: Deb
   const step = debtShareNote(t, formatters, data);
   if (first === undefined || last === undefined || step === null || first === last) return null;
   return {
-    label: t`Italia, debito ogni 100\u00a0euro prodotti: dal ${first.year} al ${last.year}`,
+    label: t`Debito ogni 100\u00a0€ di PIL, dal ${first.year} al ${last.year}`,
     // Due cifre: l'unità una volta sola in italiano, davanti a tutte e due in inglese.
     value: t`Da ${formatters.decimal.format(first.gdpShare)} a ${formatters.decimal.format(last.gdpShare)}\u00a0€`
   };
 }
 
-// La tabella nei dettagli della seconda domanda: il debito di ogni anno in euro e ogni 100 euro di
+// La tabella nei dettagli della quinta domanda: il debito di ogni anno in euro e ogni 100 euro di
 // PIL, come pubblicati, dal più recente.
 export type DebtTable = CardTable;
 
@@ -137,7 +138,7 @@ export function debtStockTable(t: Translate, formatters: MoneyFormatters, data: 
   };
 }
 
-// Domanda 3, «Chi detiene il debito?»: i sei gruppi di detentori di Eurostat nell'ultimo anno, dal più
+// Domanda 2, «Chi detiene il debito?»: i sei gruppi di detentori di Eurostat nell'ultimo anno, dal più
 // grande, con la quota sul totale ufficiale della stessa pubblicazione e l'importo.
 // Le pile del disegno: con sei gruppi ognuno ha la sua, e nessuno è sommato con un altro.
 export const HOLDER_PILES = 6;
@@ -188,8 +189,8 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
   const total = data.compositionTotals.find(item => item.year === row.year)?.euro;
   if (total === undefined || !(total > 0)) return null;
   const keys = [...DEBT_HOLDER_KEYS].sort((a, b) => row[b] - row[a]);
-  const top = keys[0];
-  if (top === undefined) return null;
+  const [top, second] = keys;
+  if (top === undefined || second === undefined) return null;
   const geometry = waterfallRows(
     total,
     keys.map(key => row[key]),
@@ -215,8 +216,8 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
     topShare: share(top),
     provisional,
     shareNote: provisional
-      ? t`Quota più alta a fine ${row.year}, calcolata dal sito su dati provvisori Eurostat.`
-      : t`Quota più alta a fine ${row.year}, calcolata dal sito su dati Eurostat.`,
+      ? t`del debito a fine ${row.year}. Secondo gruppo: ${debtHolderShort(t, second)}, ${share(second)}. Calcolo del sito su dati provvisori Eurostat.`
+      : t`del debito a fine ${row.year}. Secondo gruppo: ${debtHolderShort(t, second)}, ${share(second)}. Calcolo del sito su dati Eurostat.`,
     label: t`${debtHolderShort(t, top)}: la parte più grande del debito, fine ${row.year}`,
     value: euros(t, formatters, (row[top] / total) * 100),
     note: provisional ? `${unit} ${t`Dati che possono ancora cambiare.`}` : unit,
@@ -254,7 +255,7 @@ function pileName(t: Translate, pile: CoinPile<DebtHolderKey>): string {
   return only !== undefined && pile.keys.length === 1 ? debtHolderShort(t, only) : t`Altri detentori`;
 }
 
-// Domanda 4, «Quanto costano gli interessi?»: gli interessi passivi di tutta la PA (Eurostat, D.41,
+// Domanda 3, «Quanto costano gli interessi?»: gli interessi passivi di tutta la PA (Eurostat, D.41,
 // competenza economica, consolidati) e, separata, la voce interessi del bilancio dello Stato (BDAP),
 // che è un'autorizzazione del solo Stato centrale. Nessuna differenza fra le due.
 export interface DebtInterest {
@@ -268,7 +269,7 @@ export interface DebtInterest {
 
 function stockNote(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot, year: number): string {
   const stock = data.stock.find(item => item.year === year);
-  const scope = t`Maturati sul debito di tutti gli enti pubblici, non solo dello Stato.`;
+  const scope = t`Sul debito di Stato, Regioni, Comuni e altri enti pubblici.`;
   return stock === undefined ? scope : `${scope} ${t`Il debito accumulato negli anni, a fine ${year}: ${compactMoney(t, formatters, stock.euro)}.`}`;
 }
 
@@ -580,6 +581,8 @@ export function debtClasses(t: Translate, formatters: MoneyFormatters, data: Deb
   const longest = Math.max(0, ...holders.piles.map(pile => pile.coins));
   const classes: Record<string, string> = {
     "debt-ratio-strip": `${pairBarsClass(stock.italy, stock.eu)} has-marks`,
+    // La stessa coppia sulla home, senza la linea del PIL: tre linee sulla stessa barra non si leggevano (22 dicembre 2026).
+    "home-debt-strip": pairBarsClass(stock.italy, stock.eu),
     "debt-piles": longest <= ROLL_COINS ? "coin-stacks has-rolls" : "coin-stacks"
   };
   for (let index = 0; index < HOLDER_PILES; index += 1)

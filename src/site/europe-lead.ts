@@ -25,7 +25,8 @@ export function europeMetricNames(t: Translate): Record<EuropeChartMetric, strin
     GF07: t`Sanità`,
     GF08: t`Cultura, ricreazione e religione`,
     GF09: t`Istruzione`,
-    GF10: t`Protezione sociale`
+    GF10: t`Protezione sociale`,
+    GF0107: t`Interessi sul debito`
   };
 }
 

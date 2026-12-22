@@ -48,7 +48,7 @@ function lineSpecs(data: DebtPageData): readonly LineSpec[] {
       id: "debt-history-ratio",
       points: data.debt.stock.map(row => ({ year: row.year, value: row.gdpShare, flag: row.flags?.["gdpShare"] ?? null })),
       ariaTitle: t`Debito pubblico ogni 100 euro di PIL, anno per anno`,
-      valueLabel: t`Debito ogni 100\u00a0€ prodotti`,
+      valueLabel: t`Debito ogni 100\u00a0€ di PIL`,
       kind: "share",
       dark: true,
       annotation: debtShareNote(t, moneyFormatters(LOCALE_TAG), data.debt)
@@ -97,7 +97,7 @@ function renderLine(ctx: AppContext, spec: LineSpec, selected: Map<string, numbe
   });
 }
 
-// Il debito di ogni anno in euro, nei dettagli della seconda domanda: la linea disegna gli euro ogni
+// Il debito di ogni anno in euro, nei dettagli della quinta domanda: la linea disegna gli euro ogni
 // 100 euro di PIL, gli importi pubblicati restano a un tocco.
 function renderStockTable(data: DebtPageData): void {
   const node = document.querySelector('[data-debt-table="stock"]');

@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=384">
-    <link rel="stylesheet" href="/styles.css?v=384">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=386">
+    <link rel="stylesheet" href="/styles.css?v=386">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -77,18 +77,22 @@
       <section class="home-hero" id="ricchezza">
         <div class="home-hero-copy">
           <h1 id="ricchezza-title">Quanto possiede una famiglia italiana?</h1>
-          <p class="phone-answer"><strong data-lead="wealth-phone-value">178.262 €</strong> <span data-lead="wealth-phone-context">Tolti i debiti, metà delle famiglie possedeva fino a questa cifra nel primo trimestre 2026 (stima).</span></p>
-          <p class="home-lead"><b id="ricchezza-intro-answer" data-lead="wealth-lead">Nel primo trimestre 2026, metà delle famiglie italiane aveva un patrimonio netto fino a 178.262 euro, l’altra metà da lì in su.</b></p>
+          <p class="phone-answer"><strong data-lead="wealth-phone-value">178.262 €</strong> <span data-lead="wealth-phone-context">È il patrimonio della famiglia di mezzo, tolti i debiti, nel primo trimestre 2026 (stima): metà ne ha di meno, metà di più.</span></p>
+          <p class="home-lead"><b id="ricchezza-intro-answer" data-lead="wealth-lead">Nel primo trimestre 2026 la famiglia italiana di mezzo aveva un patrimonio netto di 178.262 euro: metà delle famiglie ne aveva di meno, metà di più.</b></p>
         </div>
         <article class="analysis-card thread-card" id="mediana" aria-labelledby="ricchezza-title">
-          <p class="thread-question">Domanda 1 di 4</p>
+          <p class="thread-question">Domanda 1 di 6</p>
           <div class="chart-panel">
-            <p class="unit-key">Una casa per famiglia, in fila per patrimonio.</p>
-            <div class="rank-strip is-short is-homes" data-reveal>
-              <p class="rank-strip-ends"><span><span class="rank-swatch is-answer tone-1" aria-hidden="true"></span> Le 50 con meno</span><span><span class="rank-swatch" aria-hidden="true"></span> Le 50 con più</span></p>
-              <ol class="rank-strip-cells" aria-label="100 famiglie in fila per patrimonio netto, una casa per famiglia: colorate le 50 con meno patrimonio"><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell is-answer tone-1"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
-              <p class="rank-strip-mid"><span>Soglia tra le due metà</span><b data-lead="wealth-median-value">178.262 €</b></p>
-            </div>
+            <p class="unit-key">100 famiglie in fila, da chi ha meno a chi ha di più: quanto hanno queste sette.</p>
+            <div class="rank-bars has-amounts" data-reveal><div class="rank-bars-body"><div class="rank-bars-guide" aria-hidden="true"><span class="is-zero" data-lead-width="wealth-line-zero" style="width:0%"></span></div><ol class="rank-bars-list" aria-label="Sette famiglie di una fila di 100 ordinata per patrimonio netto, con quanto possiede ognuna, su una scala che parte da zero">
+                <li class="rank-bar"><span class="rank-bar-name" data-lead="wealth-line-p20-name">20ª famiglia</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="wealth-line-offset-1" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="wealth-line-bar-1" style="width:3.4%"></span></span><span class="rank-bar-value" data-lead="wealth-line-p20-value">26.016 €</span></li>
+                <li class="rank-bar"><span class="rank-bar-name" data-lead="wealth-line-p40-name">40ª famiglia</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="wealth-line-offset-2" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="wealth-line-bar-2" style="width:16.9%"></span></span><span class="rank-bar-value" data-lead="wealth-line-p40-value">129.273 €</span></li>
+                <li class="rank-bar is-answer"><span class="rank-bar-name" data-lead="wealth-line-p50-name">50ª, di mezzo</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="wealth-line-offset-3" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="wealth-line-bar-3" style="width:23.3%"></span></span><span class="rank-bar-value" data-lead="wealth-median-value">178.262 €</span></li>
+                <li class="rank-bar"><span class="rank-bar-name" data-lead="wealth-line-p60-name">60ª famiglia</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="wealth-line-offset-4" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="wealth-line-bar-4" style="width:30.5%"></span></span><span class="rank-bar-value" data-lead="wealth-line-p60-value">233.753 €</span></li>
+                <li class="rank-bar"><span class="rank-bar-name" data-lead="wealth-line-p70-name">70ª famiglia</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="wealth-line-offset-5" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="wealth-line-bar-5" style="width:41.9%"></span></span><span class="rank-bar-value" data-lead="wealth-line-p70-value">321.476 €</span></li>
+                <li class="rank-bar"><span class="rank-bar-name" data-lead="wealth-line-p80-name">80ª famiglia</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="wealth-line-offset-6" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="wealth-line-bar-6" style="width:60.5%"></span></span><span class="rank-bar-value" data-lead="wealth-line-p80-value">463.431 €</span></li>
+                <li class="rank-bar"><span class="rank-bar-name" data-lead="wealth-line-p90-name">90ª famiglia</span><span class="rank-bar-track" aria-hidden="true"><span data-lead-width="wealth-line-offset-7" style="width:0%"></span><span class="rank-bar-fill" data-lead-width="wealth-line-bar-7" style="width:100%"></span></span><span class="rank-bar-value" data-lead="wealth-line-p90-value">766.481 €</span></li>
+              </ol></div></div>
           </div>
           <div class="reading-links" data-reading="ricchezza"><a href="#soglie" data-tool>Confronta il tuo patrimonio<span aria-hidden="true">↓</span></a></div>
           <details class="flow-more" id="patrimonio-medio">
@@ -107,27 +111,8 @@
       </section>
 
       <ol class="question-thread">
-        <li class="thread-step" id="storia">
-          <p class="thread-question">Domanda 2 di 4</p>
-          <h2 id="storia-title">È più o meno che nel 2010?</h2>
-          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Metà delle famiglie aveva fino a: dal 2010 al 1° trimestre 2026</span><b data-lead="wealth-history-value">Da 200.104 a 178.262 €</b></div></div></div>
-            <div class="step-visual"><div class="chart-panel">
-              <h3>Metà delle famiglie aveva fino a: euro come pubblicati, senza togliere l’inflazione</h3>
-              <div class="stage-echart chart-panel-chart" id="wealth-history-chart" data-reveal role="img" aria-label="La cifra sotto cui sta metà delle famiglie, anno per anno dal 2010, in euro come pubblicati, su una scala che parte da zero. I valori sono nella tabella sotto il grafico."></div>
-              <details class="card-details">
-                <summary>I valori, anno per anno</summary>
-                <div class="card-details-body"></div>
-              </details>
-            </div></div>
-            <details class="card-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>La stessa cifra della prima domanda (la mediana), anno per anno. Per ogni anno l’ultimo trimestre pubblicato: il quarto, salvo l’anno più recente, che si ferma al trimestre scritto accanto. La linea sono i valori nominali, come pubblicati: la serie non separa l’effetto dei prezzi delle case, dei debiti o della composizione delle famiglie. Nessun anno è stimato. Scegliendo un anno sulla linea, la risposta sopra il grafico arriva a quell’anno. La tabella affianca agli stessi valori quelli tolti gli aumenti dei prezzi.</p><div data-wealth-table="history"></div><p data-lead="wealth-real-note">Calcolo del portale con i prezzi al consumo ISTAT. Corretto per l’inflazione, il confronto arriva al 2025: da 263.425 euro nel 2010 a 178.112 euro nel 2025, tutti espressi in euro del 2025. Per gli anni successivi manca ancora l’indice annuo.</p><p data-lead="wealth-real-method">Calcolo del portale: patrimonio dell’anno × indice dei prezzi del 2025 ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.</p><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT · Prezzi al consumo&nbsp;↗</a></p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
-            </details>
-          </article>
-        </li>
         <li class="thread-step" id="concentrazione">
-          <p class="thread-question">Domanda 3 di 4</p>
+          <p class="thread-question">Domanda 2 di 6</p>
           <h2 id="concentrazione-title">Quanto patrimonio ha il 10% più ricco?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="concentrazione-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-top-label">1° trimestre 2026: alle 10 famiglie più ricche su 100</span><b data-lead="wealth-top-value">60,4 €</b><small data-lead="wealth-top-note">ogni 100 euro di patrimonio.</small></div></div></div>
@@ -145,12 +130,69 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="quota-2010">
+          <p class="thread-question">Domanda 3 di 6</p>
+          <h2 id="quota-2010-title">E nel 2010 quanto ne aveva?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="quota-2010-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-share-label">Alle 10 famiglie più ricche su 100: dal 2010 al 1° trimestre 2026</span><b data-lead="wealth-share-value">Da 52,0 a 60,4 €</b><small data-lead="wealth-top-note">ogni 100 euro di patrimonio.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <ol class="scale-bars is-share is-tight" data-reveal aria-label="Quanti euro ogni 100 di patrimonio aveva il 10% più ricco delle famiglie nel primo e nell’ultimo periodo pubblicati: due barre su una scala da 0 a 100">
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="wealth-share-first-name">2010</span> <span class="scale-bar-value" data-lead="wealth-share-first-value">52,0 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="wealth-share-first-fill" style="width:52%"></span></span></li>
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="wealth-share-last-name">1° trimestre 2026</span> <span class="scale-bar-value" data-lead="wealth-share-last-value">60,4 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="wealth-share-last-fill" style="width:60.4%"></span></span></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p><p class="chart-axis-title">Euro ogni 100 di patrimonio di tutte le famiglie</p></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Le due quote sono della Banca d’Italia (DWA), pubblicate con un decimale: la parte del patrimonio netto di tutte le famiglie che va al 10% con il patrimonio netto più alto, a fine 2010 e nell’ultimo trimestre pubblicato. Fra i due periodi la quota non è salita ogni anno: la serie intera è nella tabella della domanda precedente. Le famiglie del 10% più ricco non sono per forza le stesse nei due periodi.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Domanda 4 di 6</p>
+          <h2 id="storia-title">E la famiglia di mezzo, ha più o meno che nel 2010?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">La famiglia di mezzo: dal 2010 al 2025</span><b data-lead="wealth-history-value">Da 263 a 178 mila €</b></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key" data-lead="wealth-history-unit">Euro del 2025: gli aumenti dei prezzi sono già tolti (calcolo di questo sito).</p>
+              <div class="stage-echart chart-panel-chart" id="wealth-history-chart" data-reveal role="img" aria-label="Il patrimonio della famiglia di mezzo, anno per anno dal 2010, tolti gli aumenti dei prezzi, su una scala che parte da zero. I valori sono nella tabella sotto il grafico."></div>
+              <details class="card-details">
+                <summary>I valori, anno per anno</summary>
+                <div class="card-details-body"></div>
+              </details>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>La stessa cifra della prima domanda (la mediana), anno per anno. Per ogni anno l’ultimo trimestre pubblicato: il quarto, salvo l’anno più recente, che si ferma al trimestre scritto accanto. <span data-lead="wealth-history-method">La linea è un calcolo del portale: i valori pubblicati, portati ai prezzi dell’ultimo anno che l’indice ISTAT copre.</span> La serie non separa l’effetto dei prezzi delle case, dei debiti o della composizione delle famiglie. Nessun anno è stimato. Scegliendo un anno sulla linea, la risposta sopra il grafico arriva a quell’anno. La tabella affianca i valori come pubblicati, fino all’ultimo trimestre, e quelli tolti gli aumenti dei prezzi.</p><div data-wealth-table="history"></div><p data-lead="wealth-real-note">Calcolo del portale con i prezzi al consumo ISTAT. Corretto per l’inflazione, il confronto arriva al 2025: da 263.425 euro nel 2010 a 178.112 euro nel 2025, tutti espressi in euro del 2025. Per gli anni successivi manca ancora l’indice annuo.</p><p data-lead="wealth-real-method">Calcolo del portale: patrimonio dell’anno × indice dei prezzi del 2025 ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.</p><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT · Prezzi al consumo&nbsp;↗</a></p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="casa">
+          <p class="thread-question">Domanda 5 di 6</p>
+          <h2 id="casa-title">Quanto pesa la casa?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="casa-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-home-label">1° trimestre 2026: la casa delle 50 famiglie meno ricche</span><b data-lead="wealth-home-value">73,6 €</b><small data-lead="wealth-home-note">ogni 100 euro posseduti. Per le 10 più ricche, 30,7 €.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key parts-key"><span><span class="rank-swatch is-answer" aria-hidden="true"></span> Casa</span><span><span class="rank-swatch tone-soft" aria-hidden="true"></span> Conti in banca</span><span><span class="rank-swatch" aria-hidden="true"></span> Imprese, azioni, polizze e altro</span></p>
+              <ol class="scale-bars is-share is-tight has-parts" data-reveal aria-label="Che cosa possiedono, ogni 100 euro, tre gruppi di famiglie dalle 50 meno ricche su 100 alle 10 più ricche: una barra di 100 per gruppo, divisa in casa, conti in banca e imprese, azioni, polizze e altro">
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="wealth-pile-bottom-name">Le 50 famiglie meno ricche</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill tone-primary" data-lead-width="wealth-home-bottom-home" style="width:73.6%"></span><span class="scale-bar-fill tone-soft" data-lead-width="wealth-home-bottom-deposits" style="width:17.5%"></span><span class="scale-bar-fill tone-rest" data-lead-width="wealth-home-bottom-other" style="width:8.9%"></span></span><p class="scale-bar-parts"><span data-lead-width="wealth-home-bottom-home" style="width:73.6%"><span class="visually-hidden">Casa </span><span data-lead="wealth-home-bottom-home-value">73,6</span></span><span data-lead-width="wealth-home-bottom-deposits" style="width:17.5%"><span class="visually-hidden">Conti in banca </span><span data-lead="wealth-home-bottom-deposits-value">17,5</span></span><span data-lead-width="wealth-home-bottom-other" style="width:8.9%"><span class="visually-hidden">Imprese, azioni, polizze e altro </span><span data-lead="wealth-home-bottom-other-value">8,9</span></span></p></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="wealth-pile-middle-name">Le 40 famiglie in mezzo</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill tone-primary" data-lead-width="wealth-home-middle-home" style="width:67%"></span><span class="scale-bar-fill tone-soft" data-lead-width="wealth-home-middle-deposits" style="width:14.7%"></span><span class="scale-bar-fill tone-rest" data-lead-width="wealth-home-middle-other" style="width:18.3%"></span></span><p class="scale-bar-parts"><span data-lead-width="wealth-home-middle-home" style="width:67%"><span class="visually-hidden">Casa </span><span data-lead="wealth-home-middle-home-value">67,0</span></span><span data-lead-width="wealth-home-middle-deposits" style="width:14.7%"><span class="visually-hidden">Conti in banca </span><span data-lead="wealth-home-middle-deposits-value">14,7</span></span><span data-lead-width="wealth-home-middle-other" style="width:18.3%"><span class="visually-hidden">Imprese, azioni, polizze e altro </span><span data-lead="wealth-home-middle-other-value">18,3</span></span></p></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="wealth-pile-top-name">Le 10 famiglie più ricche</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill tone-primary" data-lead-width="wealth-home-top-home" style="width:30.7%"></span><span class="scale-bar-fill tone-soft" data-lead-width="wealth-home-top-deposits" style="width:8.3%"></span><span class="scale-bar-fill tone-rest" data-lead-width="wealth-home-top-other" style="width:61%"></span></span><p class="scale-bar-parts"><span data-lead-width="wealth-home-top-home" style="width:30.7%"><span class="visually-hidden">Casa </span><span data-lead="wealth-home-top-home-value">30,7</span></span><span data-lead-width="wealth-home-top-deposits" style="width:8.3%"><span class="visually-hidden">Conti in banca </span><span data-lead="wealth-home-top-deposits-value">8,3</span></span><span data-lead-width="wealth-home-top-other" style="width:61%"><span class="visually-hidden">Imprese, azioni, polizze e altro </span><span data-lead="wealth-home-top-other-value">61,0</span></span></p></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p><p class="chart-axis-title">Euro ogni 100 posseduti</p></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Calcolo del portale sui valori medi per famiglia dei Conti distributivi (DWA): abitazioni, depositi e tutte le altre attività, divisi per il totale delle attività del gruppo, prima di togliere mutui e altri debiti. «Imprese, azioni, polizze e altro» comprende le imprese di famiglia e le quote di società, gli altri beni non finanziari, azioni, fondi, obbligazioni, assicurazioni e fondi pensione. Le 40 famiglie in mezzo sono la somma di quattro decimi pubblicati, dal sesto al nono, con lo stesso numero di famiglie ciascuno. Il resto è 100 meno casa e depositi, così le cifre sommano 100. Sono medie di gruppo: non dicono che cosa possiede una singola famiglia, né perché il patrimonio è cambiato.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="soglie">
-          <p class="thread-question">Domanda 4 di 4</p>
+          <p class="thread-question">Domanda 6 di 6</p>
           <h2 id="soglie-title">E la tua famiglia, dove si colloca?</h2>
           <article class="analysis-card step-card" aria-labelledby="soglie-title">
             <form id="wealth-search" class="income-search" aria-busy="true">
-              <label for="wealth-amount" class="field-box"><span>Patrimonio netto della famiglia</span><div class="field-number"><input id="wealth-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="wealth-search-result" disabled><b>€</b></div></label>
+              <label for="wealth-amount" class="field-box"><span>Case al valore di mercato, conti e risparmi, meno i debiti</span><div class="field-number"><input id="wealth-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="wealth-search-result" disabled><b>€</b></div></label>
               <div class="amount-examples"><span>Esempi</span><button type="button" value="100.000" disabled>100.000 €</button><button type="button" value="300.000" disabled>300.000 €</button><button type="button" value="" disabled>Svuota</button></div>
             </form>
             <div id="wealth-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Scrivi il patrimonio netto della tua famiglia, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.</p></div>
@@ -159,7 +201,7 @@
               <div class="rank-strip is-short is-homes" id="wealth-line" data-reveal>
                 <p class="rank-strip-ends"><span>Meno patrimonio</span><span>Più patrimonio</span></p>
                 <ol class="rank-strip-cells" aria-label="100 famiglie in fila per patrimonio netto, una casa per famiglia; scritto un importo, si colorano le famiglie del suo intervallo"><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
-                <p class="rank-strip-split" id="wealth-line-split" aria-hidden="true" hidden></p>
+                <p class="rank-strip-split" id="wealth-line-split" aria-hidden="true" style="grid-template-columns:50fr 50fr"><span class="rank-split is-less"><b>50</b> <span data-lead="wealth-split-less">con meno di 178.262 €</span></span><span class="rank-split is-more"><b>50</b> <span data-lead="wealth-split-more">con di più</span></span></p>
               </div>
             </div>
             <details class="card-details">
@@ -218,6 +260,7 @@
         "/page-module.js",
         "/page-start.js",
         "/pages.js",
+        "/rank-bars.js",
         "/reveal.js",
         "/snapshots.js",
         "/text.js",
@@ -227,7 +270,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=384" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=386" }));
     </script>
     <!-- caricatore:fine -->
   </body>

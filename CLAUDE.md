@@ -158,7 +158,7 @@ npm run build:preloads    # rewrite preloads and the module loader in every page
 npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmods; run after every sync, commit the HTML
 npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
-npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, wages, regions, population-grid, income-map, italians-abroad
+npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, tax-items, euro-journey, inequality, savings-debt, wages, public-spending, growth-rates, inactivity, regions, population-grid, income-map, italians-abroad
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
 npm run e2e               # Playwright click-through against docs/comportamento-atteso.md; not part of check
 npm run e2e:smoke         # short development check; does not replace e2e
@@ -219,14 +219,18 @@ URLs found in fetched data. Every sync script is reachable from `npm run sync`
 | `sync-income` | `income.json` | MEF Finanze CSV by income band and age; amounts in **euros**; unpublished cells stay `null`. |
 | `sync-irpef` | `irpef.json` | MEF Finanze «Calcolo dell'IRPEF»; amounts in **thousands of euros**; a hidden «***» cell in a read column stops the sync. |
 | `sync-come-va` | `come-va.json` | Eurostat labour, GDP index, tax burden, corporate taxes. |
-| `sync-euro-journey` | `euro-journey.json` | Eurostat earnings and taxes, Weekly Oil Bulletin (host exactly `energy.ec.europa.eu`), hand-curated legal rates each with article and official URL. |
+| `sync-tax-items` | `tax-items.json` | Eurostat `gov_10a_taxag`: total taxes and contributions and four items, Italy and EU-27 (`/pressione-fiscale`). Same dataset as the tax burden of `come-va.json`: refresh both together. |
+| `sync-euro-journey` | `euro-journey.json` | Eurostat earnings and taxes, public spending by function, net pay in the 27 EU countries, Weekly Oil Bulletin (host exactly `energy.ec.europa.eu`), hand-curated legal rates each with article and official URL. |
 | `sync-inequality` | `inequality.json` | Eurostat EU-SILC from 2004. |
 | `sync-savings-debt` | `savings-debt.json` | Eurostat sector accounts; the four sector balances must add up to zero. |
 | `sync-wages` | `wages.json` | Eurostat average full-time-equivalent gross wage (`nama_10_fte`) and HICP (`prc_hicp_aind`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
+| `sync-public-spending` | `public-spending.json` | Eurostat general-government spending by function (`gov_10a_exp`: total, old age, survivors, health, education) and interest (`gov_10a_main`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
+| `sync-growth-rates` | `growth-rates.json` | Eurostat real GDP per person (`nama_10_pc`, 27 states and EU-27) and output per hour worked (`nama_10_lp_ulc`, Italy and EU-27), yearly from 2000 (`/crescita`). |
+| `sync-inactivity` | `inactivity.json` | ISTAT (`esploradati.istat.it`): inactive people aged 15-64 by reason given, thousands, not seasonally adjusted; Eurostat unemployment rate (`une_rt_q`, 15-74). Read only at build time by `/lavoro`. |
 | `sync:regions` | `territorial-accounts.json`, `state-spending-regions.json` | CPT plus Eurostat population (shown on `/regioni`); BDAP state spending by region (synced, not shown). |
 | `sync-population-grid` | `population-grid.json` | Eurostat GISCO 2021 census grid, 1 km squares (`/mappa-italia`); host exactly `gisco-services.ec.europa.eu`, read with Range requests. After a change run `npm run build:relief` for the two still images. |
 | `sync-income-map` | `income-map.json` | MEF Finanze tax returns by municipality (host exactly `www1.finanze.gov.it`) and ISTAT municipal borders (`www.istat.it`): average income and salary per comune on the squares of `population-grid.json`, so run it after that sync. |
-| `sync-italians-abroad` | `italians-abroad.json` | ISTAT (`www.istat.it`, `demo.istat.it`): Italian citizens abroad by country and Italian region, births, moves since 2022 and age of leavers (`/italiani-nel-mondo`); region residents from Eurostat; country points from GISCO only to draw the islands too small for the borders; `npm run build:world` rebuilds the country shapes (`public/data/world-shapes.json`, GISCO borders, same host) and the still images. They are registered citizens, not emigrants. |
+| `sync-italians-abroad` | `italians-abroad.json` | ISTAT (`www.istat.it`, `demo.istat.it`): Italian citizens abroad by country and Italian region, births, moves since 2022 and age of leavers (`/italiani-nel-mondo`); graduates among leavers copied by hand from a figure in an ISTAT PDF (update with each yearly report); region residents and resident graduates from Eurostat; country points from GISCO only to draw the islands too small for the borders; `npm run build:world` rebuilds the country shapes (`public/data/world-shapes.json`, GISCO borders, same host) and the still images. They are registered citizens, not emigrants. |
 
 **BDAP downloads go through `scripts/bdap-fetch.ts`.** BDAP sometimes answers 200 with a JSON
 error body, or hangs until a 502. `fetchBdapCsv`/`fetchBdapJson` retry those (2, 4, 8, 16 s),

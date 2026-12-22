@@ -10,8 +10,8 @@
 
 import { escapeHtml } from "./text.ts";
 
-// L'ordine è quello della pagina: bilancio, tasse, debito ed economia, famiglie, cioè
-// l'ordine in cui un lettore incontra le parole scorrendo il sito.
+// L'ordine è quello della pagina: bilancio, debito ed economia, tasse, famiglie. Il
+// debito viene subito dopo il bilancio perché chi legge il saldo da finanziare chiede quello.
 export const GLOSSARY_IDS = [
   "previsione-definitiva",
   "saldo-netto-da-finanziare",
@@ -21,17 +21,18 @@ export const GLOSSARY_IDS = [
   "accertato",
   "riscosso",
   "versato",
-  "irpef",
-  "scaglione",
-  "contributi-sociali",
-  "pressione-fiscale",
-  "residuo-fiscale",
   "debito-pubblico",
+  "deficit",
   "interessi",
   "pil",
   "inflazione",
   "rivalutato-a-oggi",
   "occupati",
+  "irpef",
+  "scaglione",
+  "contributi-sociali",
+  "pressione-fiscale",
+  "residuo-fiscale",
   "media",
   "mediana",
   "decile",

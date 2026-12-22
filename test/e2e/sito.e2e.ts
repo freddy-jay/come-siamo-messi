@@ -428,7 +428,7 @@ async function answerYearOf(card: Locator): Promise<string> {
   return [...label.matchAll(/\d{4}/g)].at(-1)?.[0] ?? `etichetta senza anno: «${label}»`;
 }
 
-// SITO-13: le scelte del lettore dopo un cambio di tema. Si prova sulla seconda domanda di /ricchezza
+// SITO-13: le scelte del lettore dopo un cambio di tema. Si prova sulla quarta domanda di /ricchezza
 // (sul modello A2 dal 29 ottobre 2026: l'anno si sceglie sulla linea e la risposta lo segue).
 check(run, "SITO-13", "/ricchezza: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
   const page = await open("/ricchezza", { ...sizeFor(1280) });
@@ -646,7 +646,7 @@ for (const lang of ALL_LANGS) {
   }
 }
 
-// SITO-17 e SITO-19 con una scelta fatta: l'anno della seconda domanda di /ricchezza (fino al 29 ottobre 2026
+// SITO-17 e SITO-19 con una scelta fatta: l'anno della quarta domanda di /ricchezza (fino al 29 ottobre 2026
 // /pensioni, poi la prima scheda di /ricchezza prima del modello A2).
 check(run, "SITO-17", "/ricchezza: l'anno scelto nella seconda domanda arriva sulla pagina inglese, che resta sul titolo", async ({ open }) => {
   const page = await open("/ricchezza", { ...sizeFor(1280) });

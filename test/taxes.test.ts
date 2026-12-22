@@ -199,34 +199,42 @@ void test("le cinque fasce: rapporti di totali, quote sui totali ufficiali, ness
   assert.ok(Math.abs(figures.bands.reduce((sum, band) => sum + band.taxpayerShare, 0) - 100) < 1e-9);
   assert.ok(Math.abs(figures.bands.reduce((sum, band) => sum + band.taxShare, 0) - 100) < 0.001);
   const texts = must(taxesTexts(it, "it-IT", data), "testi");
-  assert.equal(plain(texts["tax-bands-label"]), "Su 100 euro di reddito di chi ha dichiarato oltre 100.000 euro nel 2024, IRPEF");
-  assert.equal(texts["tax-bands-value"], "34,2\u00a0€");
+  assert.equal(plain(texts["tax-bands-label"]), "IRPEF ogni 100 euro di reddito nel 2024, dai redditi più bassi ai più alti");
+  assert.equal(plain(texts["tax-bands-value"]), "da 6,7 € a 30,2 €");
+  // I disegni hanno quattro gruppi, gli stessi della terza domanda; le cinque fasce restano nella tabella.
+  const groups = pairGroups(figures);
+  assert.equal(texts["tax-band-5-value"], undefined);
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(n => plain(texts[`tax-band-${String(n)}-name`])),
-    ["Fino a 20.000 €", "20.000–35.000 €", "35.000–50.000 €", "50.000–100.000 €", "Oltre 100.000 €"]
+    [1, 2, 3, 4].map(n => plain(texts[`tax-band-${String(n)}-name`])),
+    ["Fino a 20.000 €", "20.000–35.000 €", "35.000–50.000 €", "Oltre 50.000 €"]
   );
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(n => plain(texts[`tax-band-${String(n)}-value`])),
-    ["6,7 €", "14,6 €", "21,2 €", "26,9 €", "34,2 €"]
+    [1, 2, 3, 4].map(n => texts[`tax-band-${String(n)}-name`]),
+    [1, 2, 3, 4].map(n => texts[`tax-pair-${String(n)}-name`]),
+    "gli stessi nomi nelle due domande"
+  );
+  assert.deepEqual(
+    [1, 2, 3, 4].map(n => plain(texts[`tax-band-${String(n)}-value`])),
+    ["6,7 €", "14,6 €", "21,2 €", "30,2 €"]
   );
   assert.equal(texts["tax-bands-missing"], "", "tutte le fasce hanno un rapporto");
   const classes = must(taxesClasses(data), "classi");
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(n => classes[`tax-band-${String(n)}-block`]),
-    ["scale-bar tone-1", "scale-bar tone-2", "scale-bar tone-3", "scale-bar tone-soft", "scale-bar is-answer tone-primary"],
-    "la fascia con il rapporto più alto è la risposta; ogni fascia ha il colore del suo gruppo nella terza domanda"
+    [1, 2, 3, 4].map(n => classes[`tax-band-${String(n)}-block`]),
+    ["scale-bar tone-1", "scale-bar tone-2", "scale-bar tone-3", "scale-bar is-answer tone-primary"],
+    "ogni gruppo ha il colore che ha nella terza domanda, il più alto in primario"
   );
   // Una barra per fascia sulla stessa scala da zero: il limite è la cifra tonda che contiene il rapporto
   // più alto (40), scritto in fondo alla scala con la sua metà, e ogni barra è il rapporto su quel limite.
   assert.deepEqual([texts["tax-bands-scale-mid"], texts["tax-bands-scale-high"]], ["20", "40\u00a0€"]);
   const widths = must(taxesWidths(data), "larghezze");
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(n => widths[`tax-band-${String(n)}-fill`]),
-    figures.bands.map(band => `${String(Math.round(((band.ratio ?? NaN) / 40) * 1000) / 10)}%`)
+    [1, 2, 3, 4].map(n => widths[`tax-band-${String(n)}-fill`]),
+    groups.map(band => `${String(Math.round(((band.ratio ?? NaN) / 40) * 1000) / 10)}%`)
   );
   assert.deepEqual(
-    [1, 2, 3, 4, 5].map(n => widths[`tax-band-${String(n)}-fill`]),
-    ["16.7%", "36.5%", "53%", "67.4%", "85.4%"]
+    [1, 2, 3, 4].map(n => widths[`tax-band-${String(n)}-fill`]),
+    ["16.7%", "36.5%", "53%", "75.4%"]
   );
 });
 
@@ -261,9 +269,9 @@ void test("da chi viene l'IRPEF: su 100 persone e su 100 euro di IRPEF, la parte
   // La stessa persona di gruppo in due griglie allineate: 100 contribuenti e 100 euro di IRPEF.
   assert.equal(plain(texts["tax-shares-note"]), "Sono 7,7 contribuenti su 100.");
   // Tutte e due le parentesi portano il nome del gruppo, lo stesso della chiave.
-  assert.equal(plain(texts["tax-top-people-value"]), "Oltre 50.000 €: 7,7 persone");
-  assert.equal(plain(texts["tax-top-tax-value"]), "Oltre 50.000 €: 44,8 € di IRPEF");
-  assert.ok(plain(texts["tax-top-people-value"] ?? "").startsWith(plain(texts["tax-pair-4-name"] ?? "-")), "lo stesso nome della chiave");
+  assert.equal(plain(texts["tax-top-people-value"]), "Oltre 50.000 €");
+  assert.equal(plain(texts["tax-top-tax-value"]), "Oltre 50.000 €");
+  assert.equal(texts["tax-top-people-value"], texts["tax-pair-4-name"], "lo stesso nome della chiave");
   // Quattro gruppi, gli stessi nelle due griglie e nella chiave: le tre fasce basse e il gruppo più alto,
   // ognuno con le sue due quote sui totali ufficiali; le quote di ogni griglia fanno 100.
   const groups = pairGroups(figures);

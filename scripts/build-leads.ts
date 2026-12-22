@@ -30,7 +30,7 @@ import { withCoverStories } from "./cover-stories.ts";
 import { readingLinks } from "../src/site/reading-links.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { journeyClasses, journeyHeights, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
-import { cityTexts, incomeCityTexts, incomeRegionTexts } from "../src/site/map-steps.ts";
+import { cityTexts, densityTexts, emptyTexts, incomeCityTexts, incomeRegionTexts } from "../src/site/map-steps.ts";
 import {
   type MoneyFormatters,
   moneyFormatters,
@@ -49,6 +49,7 @@ import {
   type ExecutionSnapshot,
   type IncomeSnapshot,
   type IrpefSnapshot,
+  type GrowthRatesSnapshot,
   type ItaliansAbroadSnapshot,
   type InequalitySnapshot,
   type PensionsSnapshot,
@@ -64,13 +65,18 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeMapSnapshot,
+  isInactivitySnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
+  isTaxItemsSnapshot,
+  type TaxItemsSnapshot,
+  isGrowthRatesSnapshot,
   isWagesSnapshot,
   isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPublicSpendingSnapshot,
   isPopulationGridSnapshot,
   isStateAccountSnapshot,
   type StateAccountSnapshot,
@@ -88,11 +94,14 @@ import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni
 import { TEXT_HEAD_PAGES, textHead } from "../src/site/search-heads.ts";
 import { savingsClasses, savingsHead, savingsHeights, savingsTexts, savingsWidths } from "../src/site/savings-model.ts";
 import { savingsDebtClasses, savingsDebtHeights, savingsDebtTexts, savingsDebtWidths, type SavingsDebtData } from "../src/site/savings-debt-model.ts";
-import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
+import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
+import { ratesTexts, ratesWidths } from "../src/site/growth-rates-model.ts";
 import { growthClasses, growthHeadFigures, growthTexts, growthWidths } from "../src/site/growth-model.ts";
+import { inactivityTexts, inactivityWidths } from "../src/site/inactivity-model.ts";
 import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
+import { taxItemTexts, taxItemWidths } from "../src/site/tax-items-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { italyTexts, italyWidths, type ItalyData } from "../src/site/italy-model.ts";
@@ -151,6 +160,22 @@ function debtLeads(
 // src/site/tax-burden-model.ts, che usa anche il browser. Le chiavi si leggono in italiano.
 function comeVaLeads(read: (t: Translate, locale: string, data: ComeVaSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
   const data = (): ComeVaSnapshot => snapshot("come-va.json", isComeVaSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
+// La composizione di tasse e contributi (/pressione-fiscale), da tax-items.json.
+function taxItemLeads(read: (t: Translate, locale: string, data: TaxItemsSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
+  const data = (): TaxItemsSnapshot => snapshot("tax-items.json", isTaxItemsSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
+// Le domande per abitante e per ora lavorata di /crescita, da growth-rates.json.
+function ratesLeads(
+  read: (t: Translate, locale: string, data: GrowthRatesSnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): GrowthRatesSnapshot => snapshot("growth-rates.json", isGrowthRatesSnapshot);
   const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
@@ -263,6 +288,8 @@ function mapLeads(): Readonly<Record<string, Lead>> {
   const read = (t: Translate, locale: string): Readonly<Record<string, string>> => ({
     ...mapTexts(t, locale, data),
     ...cityTexts(t, locale, data, grid),
+    ...emptyTexts(t, locale, data),
+    ...densityTexts(t, locale, grid, income),
     ...incomeCityTexts(t, locale, income),
     ...incomeRegionTexts(t, locale, income)
   });
@@ -284,7 +311,8 @@ export function italyData(): ItalyData {
     pensions: snapshot("pensions.json", isPensionsSnapshot),
     debt: debtData(),
     europe: snapshot("europe.json", isEuropeWireSnapshot),
-    wages: snapshot("wages.json", isWagesSnapshot)
+    wages: snapshot("wages.json", isWagesSnapshot),
+    spending: snapshot("public-spending.json", isPublicSpendingSnapshot)
   };
 }
 
@@ -342,8 +370,11 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...Object.fromEntries(Object.entries(HEADS).filter(([name]) => name.endsWith("-head-title"))),
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
+  ...ratesLeads((t, locale, data) => ratesTexts(t, locale, data, snapshot("come-va.json", isComeVaSnapshot))),
   // /lavoro sul modello A2, come /crescita: stesso snapshot, frasi e larghezze da src/site/labour-model.ts.
   ...comeVaLeads(labourTexts),
+  // La quinta domanda di /lavoro e il tasso di disoccupazione sotto la quarta (src/site/inactivity-model.ts).
+  ...comeVaLeads((t, locale, data) => inactivityTexts(t, locale, data.labour, snapshot("inactivity.json", isInactivitySnapshot))),
   // Il numero di occupati è una serie annuale distinta dal tasso trimestrale. Lo scriviamo
   // solo qui, senza scaricare le pensioni nel browser né aspettare l'anno dei pensionati.
   ...pensionsLeads((_t, locale, data) => {
@@ -354,6 +385,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /pressione-fiscale sul modello A2, come /crescita: frasi, cifre e schede dei governi da
   // src/site/tax-burden-model.ts.
   ...comeVaLeads(taxBurdenTexts),
+  ...taxItemLeads(taxItemTexts),
   // /pensioni sul modello A2, come /disuguaglianza: frasi, cifre e righe da src/site/pensions-model.ts.
   ...pensionsLeads(pensionsTexts),
   ...debtLeads(debtTexts),
@@ -362,7 +394,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...regionsLeads(regionsTexts),
   // /ricchezza sul modello A2, come /regioni: frasi, cifre e righe da src/site/wealth-model.ts, all'ultimo
   // anno della mediana.
-  ...wealthLeads(wealthTexts),
+  ...wealthLeads((t, locale, data) => wealthTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
   ...wealthLeads((t, locale, data) => wealthRealTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
   // /risparmi, sullo stesso snapshot di /ricchezza: frasi, cifre e righe da src/site/savings-model.ts.
   ...wealthLeads((t, locale, data) => savingsTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
@@ -408,8 +440,11 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeWidths),
   ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data)),
   ...comeVaLeads((_t, _locale, data) => growthWidths(data)),
+  ...ratesLeads((_t, _locale, data) => ratesWidths(data)),
   ...comeVaLeads((_t, _locale, data) => labourWidths(data)),
+  ...comeVaLeads((_t, _locale, data) => inactivityWidths(data.labour, snapshot("inactivity.json", isInactivitySnapshot))),
   ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data)),
+  ...taxItemLeads((_t, _locale, data) => taxItemWidths(data)),
   ...europeLeads((_t, _locale, data) => europePageWidths(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityWidths(data)),
   ...abroadLeads((_t, _locale, data) => abroadWidths(data)),
@@ -419,7 +454,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...executionLeads((_t, _locale, data) => assessedWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
-  ...wealthLeads((_t, _locale, data) => savingsWidths(data)),
+  ...wealthLeads((_t, _locale, data) => wealthWidths(data)),
+  ...wealthLeads((_t, _locale, data) => savingsWidths(data, snapshot("inflation.json", isInflationSnapshot))),
   ...savingsDebtLeads((_t, _locale, data) => savingsDebtWidths(data)),
   ...italyLeads(italyWidths)
 };

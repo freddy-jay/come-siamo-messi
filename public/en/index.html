@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=384">
-    <link rel="stylesheet" href="/styles.css?v=384">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=386">
+    <link rel="stylesheet" href="/styles.css?v=386">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -70,21 +70,21 @@
 
     <main id="contenuto">
       <!-- La home sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda del sito, la risposta in una
-           frase, poi quattro domande che si seguono. Frasi, cifre e larghezze delle barre le scrive
+           frase, poi cinque domande che si seguono. Frasi, cifre e larghezze delle barre le scrive
            scripts/build-leads.ts da src/site/home-model.ts: la pagina si legge senza JavaScript. -->
       <section class="home-hero" id="conti">
         <div class="home-hero-copy">
           <h1>How are we doing?</h1>
-          <p class="phone-answer"><strong data-lead="home-phone-value">€186.9bn</strong> <span data-lead="home-phone-context">Left to finance in Italy’s 2025 State budget.</span></p>
-          <p class="home-lead"><b data-lead="home-lead">In 2025 the State authorised €941.6bn of spending and expects €754.6bn of revenue: €186.9bn is left to finance.</b></p>
+          <p class="phone-answer"><strong data-lead="home-phone-value">€186.9bn</strong> <span data-lead="home-phone-context">To be covered with new borrowing in Italy’s 2025 State budget.</span></p>
+          <p class="home-lead"><b data-lead="home-lead">In 2025 the State authorised €941.6bn of spending and expects €754.6bn of revenue: €186.9bn is left to finance with new borrowing.</b></p>
         </div>
         <article class="analysis-card thread-card" id="da-finanziare" aria-labelledby="da-finanziare-title">
-          <p class="thread-question">Question 1 of 4</p>
+          <p class="thread-question">Question 1 of 5</p>
           <h2 id="da-finanziare-title">Does revenue cover spending?</h2>
           <div class="chart-panel">
             <ol class="scale-bars is-share is-cover" data-reveal aria-label="On a scale from 0 to 100 euros: authorised spending, 100 euros, and below it expected revenue per 100 euros of spending; hatched, what revenue lacks to reach spending, left to finance">
               <li class="scale-bar is-base"><p class="scale-bar-head"><span class="scale-bar-name">Authorised spending</span> <span class="scale-bar-amount" data-lead="home-cover-spending">€941.6bn</span> <b class="scale-bar-value">€100</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:100%"></span></span></li>
-              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Expected revenue</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">€754.6bn</span> <b class="scale-bar-value" data-lead="home-gap-value">€80.1</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">€19.9 left to finance</b></p></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Expected revenue</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">€754.6bn</span> <b class="scale-bar-value" data-lead="home-gap-value">€80.1</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">€19.9 to be borrowed</b></p></li>
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>€100</span></p><p class="chart-axis-title">Euros per 100 euros of authorised spending</p></div>
           </div>
@@ -180,12 +180,12 @@
   <path fill="currentColor" d="M73 24h9v7h-9zM37 72h12v3H37z"/>
   <circle class="etch-paper" cx="92" cy="71" r="24"/><circle class="etch-tint" cx="92" cy="71" r="20"/>
   <path stroke-width="3.5" d="M100 61a12 12 0 1 0 0 20M79 68h17m-17 6h15"/>
-  <path d="M7 94h72m-56 4h43m4 0h34m-89-51v13m-5-7h10m85-30v12m-5-6h10"/></svg><span><small>My taxes <span aria-hidden="true">→</span></small><strong>How much IRPEF is reported relative to declared income?</strong></span></a>
+  <path d="M7 94h72m-56 4h43m4 0h34m-89-51v13m-5-7h10m85-30v12m-5-6h10"/></svg><span><small>My taxes <span aria-hidden="true">→</span></small><strong>How much of declared income goes to IRPEF?</strong></span></a>
       </nav>
 
       <ol class="question-thread">
         <li class="thread-step" id="dove-vanno">
-          <p class="thread-question">Question 2 of 4</p>
+          <p class="thread-question">Question 2 of 5</p>
           <h2 id="dove-vanno-title" data-lead="home-missions-question">And where does the €941.6bn go?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="dove-vanno-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="home-missions-label">Regions and towns, with health: the largest area, 2025</span><b data-lead="home-missions-value">€16.4</b><small data-lead="home-missions-note">in every 100 euros of authorised spending.</small></div></div></div>
@@ -214,32 +214,32 @@
           </article>
         </li>
         <li class="thread-step" id="da-dove-arrivano">
-          <p class="thread-question">Question 3 of 4</p>
+          <p class="thread-question">Question 3 of 5</p>
           <h2 id="da-dove-arrivano-title" data-lead="home-taxes-question">And where does the €754.6bn come from?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="da-dove-arrivano-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="home-taxes-label">IRPEF, the personal income tax: the largest revenue, 2025</span><b data-lead="home-taxes-value">€32.4</b><small data-lead="home-taxes-note">in every 100 euros of expected revenue. That is €244.8 billion.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key is-new-base">Now the base is revenue: <b>€100 of expected revenue</b>. One coin: 1&nbsp;euro.</p>
+              <p class="unit-key is-new-base">Here the <b>€100 is expected revenue</b>, not spending. One coin: 1&nbsp;euro.</p>
               <ol class="coin-stacks is-four" data-reveal aria-label="The State’s expected revenue: one hundred coins in four piles, each pile as tall as its part">
                 <li data-lead-class="home-tax-pile-1" class="coin-stack is-answer"><b class="coin-count" data-lead="home-tax-pile-1-value">€32.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-1" style="height:calc(32.44 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-1-name">IRPEF, on incomes</span></li>
                 <li data-lead-class="home-tax-pile-2" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-2-value">€27.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-2" style="height:calc(27.36 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-2-name">VAT, on what people buy</span></li>
-                <li data-lead-class="home-tax-pile-3" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-3-value">€26.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-3" style="height:calc(26.59 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-3-name">Other taxes</span></li>
-                <li data-lead-class="home-tax-pile-4" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-4-value">€13.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-4" style="height:calc(13.61 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-4-name">Fines, dividends, refunds</span></li>
+                <li data-lead-class="home-tax-pile-3" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-3-value">€26.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-3" style="height:calc(26.59 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-3-name">Other taxes: profits, energy…</span></li>
+                <li data-lead-class="home-tax-pile-4" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-4-value">€13.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-4" style="height:calc(13.61 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-4-name">Fines, dividends and more</span></li>
               </ol>
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><div class="card-table is-whole"><table><thead><tr><th scope="col">Revenue</th><th scope="col">Amount</th></tr></thead><tbody><tr><th scope="row"><b data-lead="home-tax-1-name">IRPEF, the personal income tax</b><small>In the final accounts: «<span data-lead="home-tax-1-official">Imposta sul reddito delle persone fisiche</span>».</small></th><td data-lead="home-tax-1-value">€244.8bn</td></tr><tr><th scope="row"><b data-lead="home-tax-2-name">VAT, the tax on what you buy</b><small>In the final accounts: «<span data-lead="home-tax-2-official">Imposta sul valore aggiunto</span>».</small></th><td data-lead="home-tax-2-value">€206.5bn</td></tr><tr><th scope="row"><b data-lead="home-tax-3-name">IRES, the tax on company profits</b><small>In the final accounts: «<span data-lead="home-tax-3-official">Imposta sul reddito delle società</span>».</small></th><td data-lead="home-tax-3-value">€64.0bn</td></tr><tr><th scope="row"><b data-lead="home-tax-4-name">Substitute taxes on income</b><small>In the final accounts: «<span data-lead="home-tax-4-official">Imposte sostitutive sui redditi</span>».</small></th><td data-lead="home-tax-4-value">€44.9bn</td></tr><tr><th scope="row"><b data-lead="home-tax-5-name">Excise duties on fuel and energy</b><small>In the final accounts: «<span data-lead="home-tax-5-official">Accise su energia e oli minerali</span>».</small></th><td data-lead="home-tax-5-value">€31.6bn</td></tr><tr><th scope="row"><b data-lead="home-tax-rest-1-name">Other taxes, difference from the tax revenue total</b></th><td data-lead="home-tax-rest-1-value">€60.1bn</td></tr><tr><th scope="row"><b data-lead="home-tax-rest-2-name">Other revenue, excluding taxes</b></th><td data-lead="home-tax-rest-2-value">€102.7bn</td></tr><tr><th scope="row"><b data-lead="home-tax-total-name">Total expected revenue</b></th><td data-lead="home-tax-total-value">€754.6bn</td></tr></tbody></table></div><p data-lead="home-taxes-rest">The drawing has 100 coins, all of the same thickness. “Other taxes” adds up every tax except the two shown by name: a calculation by this portal. Revenue that is not tax is fines, dividends, refunds and sales of assets.</p><p>Taxes are the tax revenue of the final accounts by item, final forecasts. The names are rewritten by the portal; the official name is in the table. “Other revenue” is final revenue that is not tax: fines, dividends, refunds and sales of assets.</p><p class="step-card-link"><a href="/en/le-mie-tasse">How much IRPEF is reported relative to declared income?&nbsp;→</a></p></div>
+              <div class="card-details-body"><div class="card-table is-whole"><table><thead><tr><th scope="col">Revenue</th><th scope="col">Amount</th></tr></thead><tbody><tr><th scope="row"><b data-lead="home-tax-1-name">IRPEF, the personal income tax</b><small>In the final accounts: «<span data-lead="home-tax-1-official">Imposta sul reddito delle persone fisiche</span>».</small></th><td data-lead="home-tax-1-value">€244.8bn</td></tr><tr><th scope="row"><b data-lead="home-tax-2-name">VAT, the tax on what you buy</b><small>In the final accounts: «<span data-lead="home-tax-2-official">Imposta sul valore aggiunto</span>».</small></th><td data-lead="home-tax-2-value">€206.5bn</td></tr><tr><th scope="row"><b data-lead="home-tax-3-name">IRES, the tax on company profits</b><small>In the final accounts: «<span data-lead="home-tax-3-official">Imposta sul reddito delle società</span>».</small></th><td data-lead="home-tax-3-value">€64.0bn</td></tr><tr><th scope="row"><b data-lead="home-tax-4-name">Substitute taxes on income</b><small>In the final accounts: «<span data-lead="home-tax-4-official">Imposte sostitutive sui redditi</span>».</small></th><td data-lead="home-tax-4-value">€44.9bn</td></tr><tr><th scope="row"><b data-lead="home-tax-5-name">Excise duties on fuel and energy</b><small>In the final accounts: «<span data-lead="home-tax-5-official">Accise su energia e oli minerali</span>».</small></th><td data-lead="home-tax-5-value">€31.6bn</td></tr><tr><th scope="row"><b data-lead="home-tax-rest-1-name">Other taxes, difference from the tax revenue total</b></th><td data-lead="home-tax-rest-1-value">€60.1bn</td></tr><tr><th scope="row"><b data-lead="home-tax-rest-2-name">Other revenue, excluding taxes</b></th><td data-lead="home-tax-rest-2-value">€102.7bn</td></tr><tr><th scope="row"><b data-lead="home-tax-total-name">Total expected revenue</b></th><td data-lead="home-tax-total-value">€754.6bn</td></tr></tbody></table></div><p data-lead="home-taxes-rest">The drawing has 100 coins, all of the same thickness. “Other taxes” adds up every tax except the two shown by name: a calculation by this portal. Revenue that is not tax is fines, dividends, refunds and sales of assets.</p><p>Taxes are the tax revenue of the final accounts by item, final forecasts. The names are rewritten by the portal; the official name is in the table. “Other revenue” is final revenue that is not tax: fines, dividends, refunds and sales of assets.</p><p class="step-card-link"><a href="/en/le-mie-tasse">How much of declared income goes to IRPEF?&nbsp;→</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="sempre-cosi">
-          <p class="thread-question">Question 4 of 4</p>
+          <p class="thread-question">Question 4 of 5</p>
           <h2 id="sempre-cosi-title">Has it always been like this?</h2>
           <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
-            <div class="playground-answer"><div><span data-lead="home-history-label">Left to finance: spending minus revenue, 2003 to 2025</span><b class="wordy" data-lead="home-history-answer">No. Until 2019, between €18bn and €78bn a year; since 2020, never below €178bn.</b></div></div>
+            <div class="playground-answer"><div><span data-lead="home-history-label">Forecast borrowing: spending minus revenue, 2003 to 2025</span><b class="wordy" data-lead="home-history-answer">No. Until 2019, between €18bn and €78bn a year; since 2020, never below €178bn.</b></div></div>
             <div class="chart-panel">
-              <h3>The State’s spending minus revenue, billions of euros</h3>
+              <h3>State spending minus revenue, billions of euros, not adjusted for inflation</h3>
               <div class="stage-echart" id="home-history-chart" role="img" aria-label="Left to finance, year by year"></div>
             </div>
             <details class="card-details">
@@ -255,9 +255,30 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="debito-in-tutto">
+          <p class="thread-question">Question 5 of 5</p>
+          <h2 id="debito-in-tutto-title">And how much debt do we have in all?</h2>
+          <!-- Le cifre e le larghezze sono quelle della domanda 1 di /debito-pubblico (src/site/debt-model.ts):
+               le scrive solo scripts/build-leads.ts, la home non scarica gli snapshot del debito. -->
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="debito-in-tutto-title">
+            <div class="step-intro"><div class="playground-answer"><div><b data-lead="debt-phone-value">€3,097.1bn</b><small data-lead="debt-phone-context">Italy’s public debt at the end of 2025.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key" data-lead="debt-stock-key">Debt of all public bodies per €100 of GDP, end of 2025.</p>
+              <ol data-lead-class="home-debt-strip" class="scale-bars is-pair" data-reveal aria-label="Euros of public debt per 100 euros of GDP: Italy and the European Union in the same year, on a scale starting from zero">
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italy</span> <span class="scale-bar-value" data-lead="debt-ratio-it-value">€136.7</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="debt-ratio-gap-start" style="width:54.3%"></span><span class="scale-bar-gap" data-lead-width="debt-ratio-gap" style="width:36.8%"></span></span><p class="scale-bar-note"><span data-lead-width="debt-ratio-gap-start" style="width:54.3%"></span><b data-lead="debt-ratio-gap-value">€55.2 more than the EU</b></p></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">EU</span> <span class="scale-bar-value" data-lead="debt-ratio-eu-value">€81.5</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="debt-ratio-eu" style="width:54.3%"></span></span></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="debt-ratio-scale-high">€150</span></p><p class="chart-axis-title">GDP is what a country produces in a year.</p></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Question 4 covers the State budget only, with expected and authorised amounts; the debt is that of all public bodies, as Eurostat measures it at year end. That is why the figures of question 4, added up, do not give the increase in debt.</p><p>Source: Eurostat, with data supplied by ISTAT. It is the gross debt of all general government (State, local authorities, social security funds: sector S.13) at year end; debts between public bodies are not counted (gov_10dd_edpt1, item GD). The EU is the value for today’s 27 countries (EU-27) published by Eurostat, not the average of the countries, in the same year as Italy.</p><p>“Euros per 100 euros produced” is debt as a percentage of GDP (gross domestic product: what the economy produces in a year) as Eurostat publishes it, said in euros. The figure under Italy’s bar is the difference between the two percentages: a portal calculation.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_edpt1&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
       </ol>
 
-      <!-- Il percorso sul bilancio continua in altre pagine: i due rimandi stanno qui, dopo la quarta
+      <!-- Il percorso sul bilancio continua in altre pagine: i due rimandi stanno qui, dopo l’ultima
            domanda, così nessuno lascia la home prima di averne letto la storia. -->
       <nav class="home-path" aria-label="Budget guide">
         <!-- percorso:revenue:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="revenue"><a href="/en/previsto-e-speso">Budget guide. Continue: how much of the authorised amount was paid?&nbsp;→</a></p><!-- percorso:continua:fine -->
@@ -280,7 +301,7 @@
           <a href="/en/lavoro"><span>Jobs</span><h3>How many people are employed in Italy?</h3></a>
           <a href="/en/crescita"><span>Growth</span><h3>Are we growing as much as other countries?</h3></a>
           <a href="/en/pressione-fiscale"><span>Tax burden</span><h3>How much do taxes and contributions weigh on GDP?</h3></a>
-          <a href="/en/le-mie-tasse"><span>My taxes</span><h3>How much IRPEF is reported relative to declared income?</h3></a>
+          <a href="/en/le-mie-tasse"><span>My taxes</span><h3>How much of declared income goes to IRPEF?</h3></a>
           <a href="/en/viaggio-di-un-euro"><span>The journey of a euro</span><h3>How much of €100 in labour cost ends up in the basket?</h3></a>
           <a href="/en/redditi"><span>Income</span><h3>How is reported income distributed?</h3></a>
           <a href="/en/ricchezza"><span>Wealth</span><h3>How much does an Italian household own?</h3></a>
@@ -345,7 +366,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=384" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=386" }));
     </script>
     <!-- caricatore:fine -->
   </body>

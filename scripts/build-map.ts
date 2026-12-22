@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { incomeRegionRows } from "../src/site/income-map.ts";
 import { keyHeight, mapLabels } from "../src/site/map-model.ts";
-import { cityRows, incomeRows } from "../src/site/map-steps.ts";
+import { cityRows, densityRows, incomeRows } from "../src/site/map-steps.ts";
 import { decodeGrid, fitView, FRAME, type ReliefGrid } from "../src/site/population-relief.ts";
 import { type IncomeMapSnapshot, isIncomeMapSnapshot, isPopulationGridSnapshot, type PopulationGridSnapshot } from "../src/site/types.ts";
 import { leadContext } from "./build-leads.ts";
@@ -45,7 +45,8 @@ export function withMap(html: string, lang: PageLanguage, grid: ReliefGrid, inco
   const key = `<span class="relief-key-bar" data-relief-key style="height:${keyHeight(fitView(grid, 0, FRAME, FRAME))}"></span>`;
   const opening = block(block(html, "nomi", mapLabels(t, grid)), "misura", key);
   const cities = block(block(opening, "citta", cityRows(t, locale, grid)), "redditi", incomeRows(t, locale, income));
-  return block(cities, "regioni", incomeRegionRows(locale, income));
+  const crowding = block(cities, "densita", densityRows(t, locale, grid, income));
+  return block(crowding, "regioni", incomeRegionRows(locale, income));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

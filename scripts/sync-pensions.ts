@@ -45,6 +45,7 @@ type PensionSeriesId =
   | "gdpShareEu27"
   | "beneficiariesTotal"
   | "employed"
+  | `expenditure${OtherCountry}`
   | `beneficiaries${OtherCountry}`
   | `employed${OtherCountry}`;
 
@@ -113,8 +114,8 @@ export type PensionSeriesByMeasure = Readonly<Record<string, readonly EurostatOb
 //
 // La quota sul PIL (PC_GDP) è la stessa misura, totale, per l'Italia e l'UE-27: spr_exp_pens con
 // spdepb=TOTAL e spdepm=TOTAL. Gli stessi beneficiari e occupati dell'Italia si scaricano anche per
-// Francia, Germania e Spagna (PENSION_COUNTRIES), una serie per paese, per il confronto dell'ultima
-// domanda della pagina.
+// Francia, Germania e Spagna (PENSION_COUNTRIES), una serie per paese, con la spesa totale: servono ai
+// confronti delle ultime due domande della pagina. I quattro paesi hanno l'euro: MIO_NAC sono euro.
 export const SOURCE_DATASETS = [
   { id: "expenditureTotal", code: "spr_exp_pens", key: "A.TOTAL.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, totale" },
   { id: "expenditureOldAge", code: "spr_exp_pens", key: "A.OLD.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, vecchiaia" },
@@ -148,6 +149,7 @@ export const SOURCE_DATASETS = [
   },
   { id: "employed", code: "lfsi_emp_a", key: "A.EMP_LFS.T.Y15-64.THS_PER.IT", label: "Occupati da 15 a 64 anni, media annua (indagine sulle forze di lavoro)" },
   ...OTHER_COUNTRIES.flatMap((geo): PensionDataset[] => [
+    { id: `expenditure${geo}`, code: "spr_exp_pens", key: `A.TOTAL.TOTAL.MIO_NAC.${geo}`, label: `Spesa pensionistica, totale (${geo})` },
     {
       id: `beneficiaries${geo}`,
       code: "spr_pns_ben",
@@ -320,41 +322,57 @@ export function buildGdpShare(seriesByMeasure: PensionSeriesByMeasure): readonly
 interface CountrySeriesIds {
   readonly beneficiaries: PensionSeriesId;
   readonly employed: PensionSeriesId;
+  readonly expenditure: PensionSeriesId;
 }
 
 function countrySeries(geo: PensionCountry): CountrySeriesIds {
-  return geo === "IT" ? { beneficiaries: "beneficiariesTotal", employed: "employed" } : { beneficiaries: `beneficiaries${geo}`, employed: `employed${geo}` };
+  return geo === "IT"
+    ? { beneficiaries: "beneficiariesTotal", employed: "employed", expenditure: "expenditureTotal" }
+    : { beneficiaries: `beneficiaries${geo}`, employed: `employed${geo}`, expenditure: `expenditure${geo}` };
 }
 
 // I beneficiari e gli occupati dei quattro paesi, un paese e un anno per riga, negli anni di tutte e
 // due le serie: null dove una manca, mai uno zero. Gli occupati arrivano in migliaia (THS_PER) e
-// diventano persone, come i beneficiari: il rapporto della pagina si fa fra persone.
+// diventano persone, come i beneficiari: il rapporto della pagina si fa fra persone. La spesa arriva in
+// milioni e diventa euro; un anno con la sola spesa non ha niente da dividere e non fa una riga.
 export function buildCountries(seriesByMeasure: PensionSeriesByMeasure): readonly PensionCountryRow[] {
   return PENSION_COUNTRIES.flatMap(geo => {
     const ids = countrySeries(geo);
     const beneficiariesSeries = seriesFor(seriesByMeasure, ids.beneficiaries);
     const employedSeries = seriesFor(seriesByMeasure, ids.employed);
-    const flags = { beneficiaries: seriesFlags(beneficiariesSeries), employed: seriesFlags(employedSeries) };
+    const expenditureSeries = seriesFor(seriesByMeasure, ids.expenditure);
+    const expenditureByYear = seriesToRows(expenditureSeries, { scale: 1_000_000 });
+    const flags = {
+      beneficiaries: seriesFlags(beneficiariesSeries),
+      employed: seriesFlags(employedSeries),
+      expenditure: seriesFlags(expenditureSeries)
+    };
     return mergeYearRows({
       beneficiaries: seriesToRows(beneficiariesSeries),
       employed: seriesToRows(employedSeries, { scale: 1000 })
     }).map((row): PensionCountryRow => {
-      const values = { geo, year: row.year, beneficiaries: numberColumn(row, "beneficiaries") ?? null, employed: numberColumn(row, "employed") ?? null };
+      const values = {
+        geo,
+        year: row.year,
+        beneficiaries: numberColumn(row, "beneficiaries") ?? null,
+        employed: numberColumn(row, "employed") ?? null,
+        expenditure: expenditureByYear[row.year] ?? null
+      };
       const flagsOfYear = flagsForYear(flags, row.year);
       return flagsOfYear === undefined ? values : { ...values, flags: flagsOfYear };
     });
   });
 }
 
-// L'ultimo anno in cui tutti e quattro i paesi hanno beneficiari e occupati: il confronto si fa sullo
-// stesso anno per tutti, o non si fa. null se non c'è.
+// L'ultimo anno in cui tutti e quattro i paesi hanno beneficiari, occupati e spesa: i confronti si fanno
+// sullo stesso anno per tutti, o non si fanno. null se non c'è.
 export function commonCountryYear(rows: readonly PensionCountryRow[]): number | null {
   const years = [...new Set(rows.map(row => row.year))].sort((left, right) => right - left);
   return (
     years.find(year =>
       PENSION_COUNTRIES.every(geo => {
         const row = rows.find(item => item.geo === geo && item.year === year);
-        return row?.beneficiaries != null && row.employed !== null;
+        return row?.beneficiaries != null && row.employed !== null && row.expenditure !== null;
       })
     ) ?? null
   );
@@ -369,6 +387,10 @@ export function validateCountries(rows: readonly PensionCountryRow[]): void {
     const perHundred = (row.beneficiaries / row.employed) * 100;
     if (!(perHundred > 20 && perHundred < 200))
       throw new SnapshotShapeError(DEFAULT_OUTPUT, `Beneficiari per 100 occupati fuori scala per ${row.geo} nel ${String(row.year)}: ${perHundred.toFixed(1)}`);
+    // Una spesa rimasta in milioni darebbe pochi centesimi per pensionato.
+    const monthly = row.expenditure === null ? null : row.expenditure / row.beneficiaries / 12;
+    if (monthly !== null && !(monthly > 300 && monthly < 10_000))
+      throw new SnapshotShapeError(DEFAULT_OUTPUT, `Euro al mese per pensionato fuori scala per ${row.geo} nel ${String(row.year)}: ${monthly.toFixed(0)}`);
   }
 }
 
@@ -420,7 +442,10 @@ export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): Pensions
   // Senza un anno in comune ai quattro paesi l'ultima domanda della pagina non ha un confronto: la
   // lettura da Eurostat è andata storta, e la scrittura atomica lascia in piedi lo snapshot buono.
   if (commonCountryYear(countries) === null)
-    throw new SnapshotShapeError(DEFAULT_OUTPUT, "Nessun anno con beneficiari e occupati di tutti e quattro i paesi: la lettura da Eurostat è incompleta");
+    throw new SnapshotShapeError(
+      DEFAULT_OUTPUT,
+      "Nessun anno con beneficiari, occupati e spesa di tutti e quattro i paesi: la lettura da Eurostat è incompleta"
+    );
   validateCountries(countries);
   const observedYears = [...expenditure, ...receipts].map(row => row.year);
 

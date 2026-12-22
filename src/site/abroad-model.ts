@@ -1,5 +1,5 @@
 // /italiani-nel-mondo, «Quanti italiani vivono all'estero?»: il mondo in rilievo (src/site/world-relief.ts),
-// anche per una regione sola, e le frasi delle cinque domande. I dati sono di ISTAT
+// anche per una regione sola, e le sue frasi. I dati sono di ISTAT
 // (scripts/sync-italians-abroad.ts), gli abitanti delle regioni di Eurostat; le quote su 100 sono divisioni
 // del portale.
 //
@@ -118,11 +118,19 @@ export function namesMarkup(places: readonly NamePlace[], names: readonly Countr
 }
 
 const PHONE_WIDTH = 350;
+// Sul telefono, con il mondo intero, si scrivono solo i primi nomi: dieci cartellini coprivano l'Europa, e
+// sette lettori alla cieca su sette trovavano la carta affollata. Gli altri si leggono con un tocco.
+const NARROW_MAP = 500;
+const NARROW_NAMES = 4;
+
+export function namesToWrite(names: readonly CountryName[], view: AbroadView, width: number): readonly CountryName[] {
+  return view === "world" && width < NARROW_MAP ? names.slice(0, NARROW_NAMES) : names;
+}
 
 export function worldNames(locale: string, data: ItaliansAbroadSnapshot, shapes: CountryShapes): string {
   const scene = abroadScene(locale, data, null, "world");
   const grid = countryGrid(shapes, heightsOf(scene.people), scene.highest, scene.top);
-  return namesMarkup(namePlaces(shapes, grid, stillView(grid), scene.names, PHONE_WIDTH), scene.names);
+  return namesMarkup(namePlaces(shapes, grid, stillView(grid), namesToWrite(scene.names, "world", PHONE_WIDTH), PHONE_WIDTH), scene.names);
 }
 
 export function worldKey(data: ItaliansAbroadSnapshot, shapes: CountryShapes): string {
@@ -144,8 +152,8 @@ export function regionOptions(t: Translate, data: ItaliansAbroadSnapshot): strin
 function reliefTexts(t: Translate, locale: string, data: ItaliansAbroadSnapshot, region: RegionPick, view: AbroadView): Readonly<Record<string, string>> {
   const { highest } = abroadScene(locale, data, region, view);
   return {
-    "abroad-key": t`Un paese alto così: ${integerFormat(locale).format(keyPeople(highest))} italiani`,
-    "abroad-legend": t`Più italiani ci vivono, più il paese è alto. In blu i paesi con più italiani.`
+    "abroad-key": t`Questa altezza: ${integerFormat(locale).format(keyPeople(highest))} italiani`,
+    "abroad-legend": t`Più italiani ci vivono, più il paese è alto. In blu i primi dieci paesi.`
   };
 }
 

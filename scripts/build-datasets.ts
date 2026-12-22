@@ -44,12 +44,12 @@ interface DatasetPage {
 export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   "previsto-e-speso": { sources: [BDAP], files: ["execution.json"] },
   "le-mie-tasse": { sources: [FINANZE], files: ["irpef.json"] },
-  "debito-pubblico": { sources: [EUROSTAT, BDAP], files: ["debt.json", "europe-debt.json", "state-account.json"] },
+  "debito-pubblico": { sources: [EUROSTAT, BDAP], files: ["debt.json", "europe-debt.json", "europe.json", "state-account.json"] },
   "risparmio-e-debito": { sources: [EUROSTAT], files: ["savings-debt.json", "debt.json"] },
   pensioni: { sources: [EUROSTAT], files: ["pensions.json"] },
-  crescita: { sources: [EUROSTAT], files: ["come-va.json"] },
-  lavoro: { sources: [EUROSTAT], files: ["come-va.json", "pensions.json"] },
-  "pressione-fiscale": { sources: [EUROSTAT], files: ["come-va.json"] },
+  crescita: { sources: [EUROSTAT], files: ["come-va.json", "growth-rates.json"] },
+  lavoro: { sources: [EUROSTAT, ISTAT], files: ["come-va.json", "inactivity.json", "pensions.json"] },
+  "pressione-fiscale": { sources: [EUROSTAT], files: ["come-va.json", "tax-items.json"] },
   europa: { sources: [EUROSTAT], files: ["europe.json"] },
   disuguaglianza: { sources: [EUROSTAT], files: ["inequality.json"] },
   redditi: { sources: [FINANZE], files: ["income.json"] },
@@ -61,7 +61,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] },
   "italia-in-numeri": {
     sources: [EUROSTAT],
-    files: ["come-va.json", "debt.json", "europe-debt.json", "europe.json", "pensions.json", "wages.json"]
+    files: ["come-va.json", "debt.json", "europe-debt.json", "europe.json", "pensions.json", "wages.json", "public-spending.json"]
   }
 };
 

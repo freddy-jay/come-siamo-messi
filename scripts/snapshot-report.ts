@@ -25,16 +25,20 @@ import {
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
   isIncomeMapSnapshot,
+  isInactivitySnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
   isWorldShapes,
   isInflationSnapshot,
   isPensionsSnapshot,
+  isPublicSpendingSnapshot,
   isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
+  isTaxItemsSnapshot,
+  isGrowthRatesSnapshot,
   isWagesSnapshot,
   isWealthSnapshot,
   type EuropeMetric,
@@ -72,7 +76,11 @@ export const SNAPSHOT_FILES = [
   "state-spending-regions.json",
   "inequality.json",
   "savings-debt.json",
-  "wages.json"
+  "wages.json",
+  "public-spending.json",
+  "tax-items.json",
+  "growth-rates.json",
+  "inactivity.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -275,6 +283,26 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "wages.json": {
       if (!isWagesSnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `stipendi e prezzi fino al ${String(value.wages.italy.at(-1)?.year ?? "n.d.")}` };
+    }
+    case "public-spending.json": {
+      if (!isPublicSpendingSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `spesa per funzione fino al ${String(value.series.health.italy.at(-1)?.year ?? "n.d.")}` };
+    }
+    case "tax-items.json": {
+      if (!isTaxItemsSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `tasse e contributi per voce fino al ${String(value.items.total.italy.at(-1)?.year ?? "n.d.")}`
+      };
+    }
+    case "growth-rates.json": {
+      if (!isGrowthRatesSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `PIL per abitante e per ora lavorata fino al ${String(value.years.at(-1) ?? "n.d.")}` };
+    }
+    case "inactivity.json": {
+      if (!isInactivitySnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `motivi degli inattivi fino al ${value.quarters.at(-1)?.quarter ?? "n.d."}` };
     }
     default:
       return assertNever(file, "snapshot");

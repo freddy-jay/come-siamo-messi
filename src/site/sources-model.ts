@@ -17,6 +17,7 @@
 
 import { PortalError, assertNever } from "./errors.ts";
 import type { MainPageId } from "./page-start.ts";
+import { sourceYear } from "./source-years.ts";
 import { escapeHtml } from "./text.ts";
 import type {
   ComeVaSnapshot,
@@ -26,6 +27,7 @@ import type {
   EuropeWireSnapshot,
   ExecutionSnapshot,
   IncomeMapSnapshot,
+  InactivitySnapshot,
   IncomeSnapshot,
   InequalitySnapshot,
   InflationSnapshot,
@@ -36,8 +38,11 @@ import type {
   PopulationGridSnapshot,
   SavingsDebtSnapshot,
   StateAccountSnapshot,
+  TaxItemsSnapshot,
   TerritorialAccountsSnapshot,
   Translate,
+  PublicSpendingSnapshot,
+  GrowthRatesSnapshot,
   WagesSnapshot,
   WealthSnapshot
 } from "./types.ts";
@@ -64,6 +69,10 @@ export interface SourceSnapshots {
   readonly "inequality.json": InequalitySnapshot;
   readonly "savings-debt.json": SavingsDebtSnapshot;
   readonly "wages.json": WagesSnapshot;
+  readonly "public-spending.json": PublicSpendingSnapshot;
+  readonly "tax-items.json": TaxItemsSnapshot;
+  readonly "growth-rates.json": GrowthRatesSnapshot;
+  readonly "inactivity.json": InactivitySnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
@@ -86,8 +95,11 @@ export const SOURCE_FAMILIES = [
 
 interface FamilyInfo {
   readonly name: string;
-  // Il nome corto, per la testata di una colonna della tabella pagine × fonti.
+  // Il nome corto, per la testata di una colonna della tabella pagine × fonti: dice che cosa dà la
+  // fonte, senza sigle da sapere già. Il nome ufficiale sta in «Chi pubblica i dati?».
   readonly short: string;
+  // Chi è, con le sigle sciolte.
+  readonly who: string;
   readonly covers: string;
   // La pagina ufficiale da cui partire per controllare.
   readonly url: string;
@@ -100,8 +112,9 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "bdap":
       return {
         name: t`MEF · Ragioneria Generale dello Stato (BDAP)`,
-        short: t`MEF · BDAP`,
-        covers: t`Il bilancio dello Stato: previsioni definitive, pagamenti e riscossioni`,
+        short: t`MEF · Bilancio`,
+        who: t`Ministero dell’Economia e delle Finanze (MEF); BDAP è la Banca Dati delle Amministrazioni Pubbliche`,
+        covers: t`Il bilancio dello Stato: spese autorizzate, entrate previste, pagamenti e incassi`,
         url: "https://bdap-opendata.rgs.mef.gov.it/",
         data: true
       };
@@ -109,6 +122,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
       return {
         name: t`Eurostat`,
         short: t`Eurostat`,
+        who: t`L’ufficio statistico dell’Unione europea`,
         covers: t`Debito, crescita, lavoro, tasse, pensioni, disuguaglianza e spesa dei paesi UE; stipendi, consumi e abitanti`,
         url: "https://ec.europa.eu/eurostat/databrowser/",
         data: true
@@ -117,6 +131,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
       return {
         name: t`Banca d’Italia`,
         short: t`Banca d’Italia`,
+        who: t`La banca centrale italiana`,
         covers: t`La ricchezza delle famiglie`,
         url: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
         data: true
@@ -124,7 +139,8 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "finanze":
       return {
         name: t`MEF · Dipartimento delle Finanze`,
-        short: t`MEF · Finanze`,
+        short: t`MEF · Redditi`,
+        who: t`Ministero dell’Economia e delle Finanze (MEF), l’ufficio che raccoglie i dati delle dichiarazioni`,
         covers: t`Redditi e IRPEF dichiarati`,
         url: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes",
         data: true
@@ -132,7 +148,8 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "cpt":
       return {
         name: t`Conti Pubblici Territoriali · Presidenza del Consiglio`,
-        short: t`CPT`,
+        short: t`Conti territoriali`,
+        who: t`Il sistema che divide per regione entrate e spese pubbliche`,
         covers: t`Entrate e spese pubbliche attribuite alle regioni`,
         url: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
         data: true
@@ -141,6 +158,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
       return {
         name: t`Commissione europea · Bollettino petrolifero settimanale`,
         short: t`Commissione UE`,
+        who: t`L’organo esecutivo dell’Unione europea`,
         covers: t`Il prezzo della benzina, con e senza tasse`,
         url: "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
         data: true
@@ -149,7 +167,8 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
       return {
         name: t`ISTAT`,
         short: t`ISTAT`,
-        covers: t`I prezzi al consumo, per «Rivalutato a oggi»`,
+        who: t`L’Istituto nazionale di statistica`,
+        covers: t`Prezzi al consumo, italiani all’estero, confini dei comuni`,
         url: "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/",
         data: true
       };
@@ -157,6 +176,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
       return {
         name: t`Presidenza del Consiglio · i governi`,
         short: t`Governi`,
+        who: t`Un riferimento, non una fonte di dati`,
         covers: t`Inizio e fine dei governi`,
         url: "https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html",
         data: false
@@ -165,6 +185,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
       return {
         name: t`Normattiva ed EUR-Lex · le norme`,
         short: t`Norme`,
+        who: t`Un riferimento, non una fonte di dati`,
         covers: t`Le regole su IVA e accise`,
         url: "https://www.normattiva.it/",
         data: false
@@ -233,6 +254,9 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
     case "inequality.json":
     case "savings-debt.json":
     case "wages.json":
+    case "public-spending.json":
+    case "tax-items.json":
+    case "growth-rates.json":
     case "europe.json":
     case "europe-debt.json":
       return eurostat(data[file].source.datasets);
@@ -243,6 +267,12 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         ...source.governments.map(url => ({ key: "governments", family: "governments" as const, code: t`Governi cessati e in carica`, url, year: null }))
       ];
     }
+    case "inactivity.json":
+      return data[file].source.datasets.map(item =>
+        item.id === "reasons"
+          ? { key: item.id, family: "istat", code: t`Inattivi per motivo`, url: data[file].source.url, year: null }
+          : { key: item.id, family: "eurostat", code: item.code, url: eurostatPage(item.code), year: null }
+      );
     case "euro-journey.json": {
       const { source, rates } = data[file];
       const rate = (key: "vatStandard" | "vatReduced" | "vatSuperReduced"): SourceEntry[] =>
@@ -284,13 +314,15 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       ];
     }
     case "population-grid.json": {
-      const { source, year } = data[file];
-      return [{ key: "grid", family: "eurostat", code: "ESTAT_Census_2021_V3", url: source.url, year }];
+      const { source } = data[file];
+      return [{ key: "grid", family: "eurostat", code: "ESTAT_Census_2021_V3", url: source.url, year: null }];
     }
     case "italians-abroad.json": {
       const { source, year } = data[file];
       return [
         { key: "abroad", family: "istat", code: t`Popolazione italiana residente all’estero, ${year}`, url: source.url, year: null },
+        { key: "graduates", family: "istat", code: t`Migrazioni interne e internazionali, figura 6`, url: source.graduatesUrl, year: null },
+        { key: "residentGraduates", family: "eurostat", code: "edat_lfs_9911", url: source.residentGraduatesUrl, year: null },
         { key: "places", family: "eurostat", code: "CNTR_LB_2024", url: source.placesUrl, year: null }
       ];
     }
@@ -354,7 +386,14 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       },
       { file: "state-account.json", keys: ["spending-deep"], about: t => t`Spese autorizzate per missione` },
       { file: "state-account.json", keys: ["revenue-deep"], about: t => t`Entrate previste per imposta` },
-      { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per «Rivalutato a oggi»: la rivalutazione è un calcolo del portale` }
+      { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per «Rivalutato a oggi»: la rivalutazione è un calcolo del portale` },
+      {
+        file: "debt.json",
+        buildOnly: true,
+        keys: ["stockEuro", "stockGdpShare"],
+        about: t => t`Debito delle amministrazioni pubbliche a fine anno, in euro e in % del PIL`
+      },
+      { file: "europe-debt.json", buildOnly: true, keys: ["debt_PC_GDP"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` }
     ]
   },
   {
@@ -398,7 +437,13 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
           t`Spese autorizzate dal bilancio dello Stato per le missioni «Istruzione scolastica» (022) e «Istruzione universitaria e formazione post-universitaria» (023), confrontate con gli interessi dello stesso anno`
       },
       { file: "europe-debt.json", keys: ["debt_PC_GDP", "debt_MIO_EUR"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` },
-      { file: "europe-debt.json", keys: ["populationJanuary"], about: t => t`Abitanti al 1° gennaio, per il debito per abitante calcolato dal portale` }
+      { file: "europe-debt.json", keys: ["populationJanuary"], about: t => t`Abitanti al 1° gennaio, per il debito per abitante calcolato dal portale` },
+      {
+        file: "europe.json",
+        buildOnly: true,
+        keys: ["spending_MIO_EUR"],
+        about: t => t`Spesa pubblica per sanità e istruzione in euro, accanto agli interessi dello stesso anno`
+      }
     ]
   },
   {
@@ -425,6 +470,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "pensions.json",
         keys: ["employed", "employedFR", "employedDE", "employedES"],
         about: t => t`Occupati da 15 a 64 anni, media dell’anno, negli stessi quattro paesi`
+      },
+      {
+        file: "pensions.json",
+        keys: ["expenditureFR", "expenditureDE", "expenditureES"],
+        about: t => t`Spesa per pensioni in euro di Francia, Germania e Spagna`
       }
     ]
   },
@@ -441,7 +491,13 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       { file: "europe.json", buildOnly: true, keys: ["spending_PC_GDP"], about: t => t`Spesa pubblica in % del PIL, Italia e UE-27` },
       { file: "pensions.json", buildOnly: true, keys: ["gdpShareItaly", "gdpShareEu27"], about: t => t`Spesa per pensioni in % del PIL, Italia e UE-27` },
       { file: "wages.json", buildOnly: true, keys: ["wages"], about: t => t`Stipendio medio lordo per dipendente, Italia e UE-27` },
-      { file: "wages.json", buildOnly: true, keys: ["prices"], about: t => t`Prezzi al consumo, per dire quanto si compra con lo stipendio` }
+      { file: "wages.json", buildOnly: true, keys: ["prices"], about: t => t`Prezzi al consumo, per dire quanto si compra con lo stipendio` },
+      {
+        file: "public-spending.json",
+        buildOnly: true,
+        keys: ["total", "oldAge", "survivors", "health", "school", "interest"],
+        about: t => t`Spesa pubblica totale, per vecchiaia, superstiti, sanità e istruzione, e interessi sul debito, Italia e UE-27`
+      }
     ]
   },
   {
@@ -476,6 +532,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         keys: ["abroad"],
         about: t => t`Cittadini italiani all’estero per paese e per regione italiana, nati in Italia e all’estero, partiti e tornati`
       },
+      { file: "italians-abroad.json", keys: ["graduates"], about: t => t`Laureati fra chi parte` },
+      { file: "italians-abroad.json", keys: ["residentGraduates"], about: t => t`Laureati fra gli italiani che vivono in Italia` },
       { file: "italians-abroad.json", keys: ["places"], about: t => t`Il punto di ogni paese sulla carta` },
       { file: "world-shapes.json", keys: ["shapes"], about: t => t`Confini dei paesi, per disegnare il rilievo` }
     ]
@@ -506,7 +564,14 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "come-va.json",
         keys: ["activityRate"],
         about: t => t`Tasso di attività da 15 a 64 anni (chi lavora, oppure cerca lavoro ed è disponibile), per distinguere disoccupati e inattivi`
-      }
+      },
+      {
+        file: "inactivity.json",
+        buildOnly: true,
+        keys: ["reasons"],
+        about: t => t`Persone inattive da 15 a 64 anni in Italia per motivo dichiarato, donne e uomini`
+      },
+      { file: "inactivity.json", buildOnly: true, keys: ["unemploymentRate"], about: t => t`Tasso di disoccupazione da 15 a 74 anni in Italia, per trimestre` }
     ]
   },
   {
@@ -514,6 +579,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     page: "growth",
     uses: [
       { file: "come-va.json", keys: ["gdp"], about: t => t`PIL in volume, indice 2015 = 100, per trimestre, nei 27 paesi e nell’UE-27` },
+      { file: "growth-rates.json", keys: ["perPerson"], about: t => t`PIL per abitante, tolti gli aumenti dei prezzi, per anno, nei 27 paesi e nell’UE-27` },
+      { file: "growth-rates.json", keys: ["perHour"], about: t => t`Prodotto per ora lavorata, tolti gli aumenti dei prezzi, per anno, Italia e UE-27` },
       { file: "come-va.json", keys: ["governments"], about: t => t`Inizio e fine di ogni governo, per i periodi dei governi` }
     ]
   },
@@ -526,6 +593,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "come-va.json",
         keys: ["corporateTaxes"],
         about: t => t`Imposte sui redditi delle società in % del PIL: Italia, Germania, Francia, Spagna, UE-27`
+      },
+      {
+        file: "tax-items.json",
+        keys: ["total", "contributions", "personal", "vat", "corporate"],
+        about: t => t`Contributi, imposte sui redditi delle persone e delle società, IVA e totale in % del PIL, Italia e UE-27`
       },
       { file: "come-va.json", keys: ["governments"], about: t => t`Inizio e fine di ogni governo, per i periodi dei governi` }
     ]
@@ -550,6 +622,12 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         about: t => t`Gettito annuo di IVA e accise nei conti nazionali, per la parte di tasse nel carrello stimata dal portale`
       },
       { file: "euro-journey.json", keys: ["consumption"], about: t => t`Spesa per consumi delle famiglie, l’altra metà della stessa stima` },
+      {
+        file: "euro-journey.json",
+        keys: ["spending"],
+        about: t => t`Spesa di tutte le amministrazioni pubbliche per funzione, riportata a 100 euro`
+      },
+      { file: "euro-journey.json", keys: ["countries"], about: t => t`Lo stesso lavoratore single con lo stipendio medio negli altri paesi dell’UE` },
       { file: "euro-journey.json", keys: ["oilBulletin"], about: t => t`Prezzo della benzina in Italia con e senza tasse, settimana per settimana` },
       { file: "euro-journey.json", keys: ["vatStandard", "vatReduced", "vatSuperReduced"], about: t => t`Aliquote IVA ordinaria, ridotta e minima` },
       { file: "euro-journey.json", keys: ["petrolVat"], about: t => t`La benzina paga l’aliquota IVA ordinaria` },
@@ -624,9 +702,15 @@ export interface SourceRow {
   readonly links: readonly SourceEntry[];
   // Il primo e l'ultimo anno dei rendiconti BDAP (un file per anno); null per gli altri.
   readonly years: readonly [number, number] | null;
+  // Gli anni più recenti dei dataset della riga, in ordine; vuoto per norme, governi e confini.
+  readonly latest: readonly number[];
   readonly url: string;
   readonly about: string;
   readonly file: SnapshotFile;
+}
+
+function distinctYears(years: readonly (number | null)[]): readonly number[] {
+  return [...new Set(years.filter(year => year !== null))].sort((a, b) => a - b);
 }
 
 function rowOf(t: Translate, href: string, use: SourceUse, data: SourceSnapshots): SourceRow {
@@ -651,6 +735,7 @@ function rowOf(t: Translate, href: string, use: SourceUse, data: SourceSnapshots
         picked.findIndex(other => other.code === entry.code && other.url === entry.url) === index
     ),
     years: years.length ? [Math.min(...years), Math.max(...years)] : null,
+    latest: distinctYears(use.keys.map(key => sourceYear(data, use.file, key))),
     url: last.url,
     about: use.about(t),
     file: use.file
@@ -677,7 +762,7 @@ export interface SourcesInput {
 }
 
 // I blocchi che scripts/build-sources.ts scrive nella pagina, fra i segnaposto con lo stesso nome.
-export type SourcesBlock = "lead" | "figure" | "matrix" | "example" | "families" | "map" | "files";
+export type SourcesBlock = "lead" | "figure" | "matrix" | "families" | "map" | "files";
 
 const ARROW = `&nbsp;<span aria-hidden="true">↗</span>`;
 
@@ -714,17 +799,50 @@ export function sourcesCounts(t: Translate, rows: readonly SourceRow[]): { reado
 // La frase d'apertura: quante pagine, quante fonti di dati, e le tre che si confondono più spesso.
 export function sourcesLead(t: Translate, rows: readonly SourceRow[]): string {
   const { pages, sources } = sourcesCounts(t, rows);
-  return t`Le ${pages} pagine di dati usano ${sources} fonti ufficiali: il bilancio dello Stato viene dal MEF (BDAP), debito e confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.`;
+  return t`Le ${pages} pagine di dati usano ${sources} fonti ufficiali: il bilancio dello Stato viene dal Ministero dell’Economia (MEF), debito e confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.`;
 }
 
+// Fino a che anno arrivano i dati, quando i dataset di una pagina o di una fonte si fermano ad anni
+// diversi: fino a tre anni si scrivono tutti, di più il primo e l'ultimo. Non è la data di lettura, che
+// sta accanto ai file.
+function latestText(t: Translate, rows: readonly SourceRow[]): string | null {
+  const years = distinctYears(rows.flatMap(row => row.latest));
+  const first = years[0];
+  const last = years.at(-1);
+  if (first === undefined || last === undefined) return null;
+  if (first === last) return t`Dati più recenti: ${last}`;
+  if (years.length <= 3) return t`Dati più recenti: ${years.slice(0, -1).join(", ")} e ${last}`;
+  return t`Dati più recenti: dal ${first} al ${last}, a seconda della pagina`;
+}
+
+// Chi pubblica i dati: una riga per fonte, con chi è, che cosa dà e fino a che anno; in fondo i due
+// riferimenti (governi e norme), che spiegano i punti vuoti della tabella. Le pagine che la
+// usano le dice già la tabella di punti qui sopra: ripeterle era la cosa che i lettori non si
+// aspettavano (lettura alla cieca del 22 dicembre 2026).
 function familiesMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
+  const { t } = input;
   return familiesUsed(rows)
     .map(family => {
-      const info = sourceFamily(input.t, family);
-      const pages = [...new Set(rows.filter(row => row.family === family).map(row => row.href))];
-      return `<tr><th scope="row">${outLink(info.url, escapeHtml(info.name))}<small>${escapeHtml(info.covers)}</small></th><td>${pages.map(href => pageLink(input, href)).join(" · ")}</td></tr>`;
+      const info = sourceFamily(t, family);
+      const latest = latestText(
+        t,
+        rows.filter(row => row.family === family)
+      );
+      return `<tr><th scope="row">${outLink(info.url, escapeHtml(info.name))}<small>${escapeHtml(info.who)}</small></th><td>${escapeHtml(info.covers)}${latest === null ? "" : `<small>${escapeHtml(latest)}</small>`}</td></tr>`;
     })
     .join("");
+}
+
+// La cifra della prima domanda: la fonte che regge più pagine, dalla riga in fondo alla tabella di punti.
+function topSource(t: Translate, rows: readonly SourceRow[]): string {
+  const { pages } = sourcesCounts(t, rows);
+  const ranked = familiesUsed(rows)
+    .filter(family => sourceFamily(t, family).data)
+    .map(family => ({ family, used: new Set(rows.filter(row => row.family === family).map(row => row.href)).size }))
+    .sort((a, b) => b.used - a.used);
+  const top = ranked[0];
+  if (top === undefined) throw new PortalError("La mappa delle fonti non ha nessuna fonte di dati");
+  return t`${sourceFamily(t, top.family).name}, in ${top.used} pagine su ${pages}`;
 }
 
 function codesMarkup(row: SourceRow): string {
@@ -736,24 +854,23 @@ function codesMarkup(row: SourceRow): string {
   return row.years === null ? codes : `${codes}, ${row.years[0]}-${row.years[1]}`;
 }
 
-// Pagina per pagina: una riga chiusa per pagina, con il nome, la domanda e le fonti; aperta, i dataset,
-// che cosa misurano e il file. È la prima strada di chi arriva da un grafico (revisione grafica del 14
-// dicembre 2026): la tabella qui sopra porta a ognuna con #fonte-<pagina>, che la apre.
+// Pagina per pagina: una riga chiusa per pagina, con il nome e l'anno dei dati; aperta, i dataset, che
+// cosa misurano e il file. È la strada di chi arriva da un grafico (revisione grafica del 14 dicembre
+// 2026) e la risposta a «Come posso controllarli?»: la tabella di punti in cima porta a ognuna con
+// #fonte-<pagina>, che la apre.
 function mapMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
   const { t } = input;
   return SOURCE_PAGES.map(spec => {
     const page = pageName(input, spec.href);
     const own = rows.filter(row => row.href === spec.href);
-    const families = familiesUsed(own)
-      .map(family => escapeHtml(sourceFamily(t, family).short))
-      .join(", ");
+    const latest = latestText(t, own);
     const items = own
       .map(
         row =>
           `<li><p>${escapeHtml(row.about)}</p><p class="sources-map-meta">${escapeHtml(sourceFamily(t, row.family).name)}: ${codesMarkup(row)} · ${t`file`} <a href="/data/${row.file}">${row.file}</a></p></li>`
       )
       .join("");
-    return `<details class="sources-page" id="fonte-${spec.page}"><summary><b>${escapeHtml(page.label)}</b><span>${families}</span></summary><div class="sources-page-body"><p>${pageLink(input, spec.href)}: ${escapeHtml(page.question)}</p><ul>${items}</ul></div></details>`;
+    return `<details class="sources-page" id="fonte-${spec.page}"><summary><b>${escapeHtml(page.label)}</b>${latest === null ? "" : `<span>${escapeHtml(latest)}</span>`}</summary><div class="sources-page-body"><p>${pageLink(input, spec.href)}: ${escapeHtml(page.question)}</p><ul>${items}</ul></div></details>`;
   }).join("");
 }
 
@@ -784,16 +901,6 @@ function matrixMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
     .map(family => `<td class="${kind(family)}">${new Set(rows.filter(row => row.family === family).map(row => row.href)).size}</td>`)
     .join("");
   return `<table class="source-matrix" aria-label="${escapeHtml(t`Quali fonti usa ogni pagina`)}"><thead><tr><td><span class="visually-hidden">${escapeHtml(t`Pagina`)}</span></td><th scope="colgroup" colspan="${data.length}" class="is-data">${escapeHtml(t`Fonti di dati`)}</th><th scope="colgroup" colspan="${references.length}" class="is-reference">${escapeHtml(t`Riferimenti`)}</th></tr><tr><th scope="col"><span class="visually-hidden">${escapeHtml(t`Pagina`)}</span></th>${head}</tr></thead><tbody>${body}</tbody><tfoot><tr><th scope="row">${escapeHtml(t`Pagine`)}</th>${totals}</tr></tfoot></table>`;
-}
-
-// Un percorso d'esempio, dal grafico al file: la pagina delle pensioni, la sua fonte e il suo file.
-const EXAMPLE_PAGE = "/pensioni";
-
-function exampleMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
-  const row = rows.find(item => item.href === EXAMPLE_PAGE);
-  if (row === undefined) throw new PortalError(`${EXAMPLE_PAGE}: pagina d'esempio assente dalla mappa delle fonti`);
-  const arrow = `<span aria-hidden="true">→</span>`;
-  return `${pageLink(input, EXAMPLE_PAGE)} ${arrow} ${escapeHtml(sourceFamily(input.t, row.family).short)} ${arrow} <a href="/data/${row.file}">${row.file}</a>`;
 }
 
 // Quando il portale ha letto il file e, dove la fonte lo dichiara, quando la fonte l'ha pubblicato.
@@ -827,6 +934,10 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "inequality.json":
     case "savings-debt.json":
     case "wages.json":
+    case "public-spending.json":
+    case "tax-items.json":
+    case "growth-rates.json":
+    case "inactivity.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
@@ -852,12 +963,10 @@ function filesMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
 export function sourcesMarkup(input: SourcesInput): Readonly<Record<SourcesBlock, string>> {
   const { t } = input;
   const rows = sourceRows(t, input.data);
-  const { pages, sources } = sourcesCounts(t, rows);
   return {
     lead: escapeHtml(sourcesLead(t, rows)),
-    figure: escapeHtml(t`${sources} fonti → ${pages} pagine`),
+    figure: escapeHtml(topSource(t, rows)),
     matrix: matrixMarkup(input, rows),
-    example: exampleMarkup(input, rows),
     families: familiesMarkup(input, rows),
     map: mapMarkup(input, rows),
     files: filesMarkup(input, rows)

@@ -106,7 +106,15 @@ function renderHistory(ctx: AppContext, selected: { year: number | null }): void
       ctx.state.valueMode === "real"
         ? t`Saldo netto da finanziare, previsioni definitive del rendiconto. Grafico in euro del ${ctx.state.inflationBaseYear}, rivalutazione del portale con l’indice ISTAT dei prezzi. La frase in cima resta in euro dell’anno, come pubblicati.`
         : t`Saldo netto da finanziare, previsioni definitive del rendiconto. Grafico e frase in cima in euro dell’anno, come pubblicati.`;
+  // Il titolo del grafico dice in quali euro è la linea: nella lettura alla cieca cinque lettori su sette
+  // non sapevano se gli anni lontani fossero corretti per l'inflazione (22 dicembre 2026).
   const stage = chart.parentElement;
+  const heading = stage?.querySelector("h3");
+  if (heading)
+    heading.textContent =
+      ctx.state.valueMode === "real"
+        ? t`Spese meno entrate dello Stato, miliardi di euro del ${ctx.state.inflationBaseYear}, corretti per l’inflazione`
+        : t`Spese meno entrate dello Stato, miliardi di euro, non corretti per l’inflazione`;
   // Il grafico sta in un riquadro con il suo titolo; i dettagli sono quelli della scheda.
   const details = chart.closest("article")?.querySelector(":scope > .card-details > .card-details-body");
   if (stage && details instanceof HTMLElement) ctx.cardDetails.set(stage, details);

@@ -149,13 +149,13 @@ export function foreignYears(rows: readonly { readonly year: number; readonly re
   return { borrowed: pick("borrowed"), lent: pick("lent"), balanced: pick("balanced"), missing: pick("missing") };
 }
 
-// Una casella uguale per anno, sopra la riga quando l'Italia ha preso in prestito, sotto quando ha
-// prestato: il disegno dice quante volte, non quanto. Lo zero esatto e il dato mancante non hanno
-// casella e tengono il loro posto.
+// Una casella uguale per anno, sopra la riga quando l'Italia ha prestato, sotto quando ha preso in
+// prestito (prestare è positivo, come nella seconda domanda): il disegno dice quante volte, non quanto.
+// Lo zero esatto e il dato mancante non hanno casella e tengono il loro posto.
 export function foreignTiles(rows: readonly SectorBalanceRow[]): readonly YearGap[] {
   return rows.map(row => {
     const side = foreignSide(row.restOfWorld);
-    return { year: String(row.year), gap: side === "borrowed" ? 1 : side === "lent" ? -1 : side === "balanced" ? 0 : null };
+    return { year: String(row.year), gap: side === "lent" ? 1 : side === "borrowed" ? -1 : side === "balanced" ? 0 : null };
   });
 }
 
@@ -163,7 +163,7 @@ export function foreignTiles(rows: readonly SectorBalanceRow[]): readonly YearGa
 export function foreignGaps(rows: readonly SectorBalanceRow[]): readonly YearGap[] {
   return rows.map(row => ({
     year: String(row.year),
-    gap: Number.isFinite(row.restOfWorld) && row.gdp > 0 ? (row.restOfWorld / row.gdp) * 100 : null
+    gap: Number.isFinite(row.restOfWorld) && row.gdp > 0 ? lentAbroad(row) : null
   }));
 }
 
@@ -213,6 +213,11 @@ export function defaultPeer(points: readonly CountryPoint[]): string | null {
   return byDebt(points).find(point => point.geo !== "IT")?.geo ?? null;
 }
 
+// La media semplice del risparmio: ogni paese conta uno, sui valori pieni.
+export function meanSaving(points: readonly CountryPoint[]): number {
+  return points.reduce((sum, point) => sum + point.saving, 0) / points.length;
+}
+
 export interface GroupMeans {
   readonly size: number;
   readonly high: number;
@@ -224,8 +229,7 @@ export interface GroupMeans {
 export function groupMeans(points: readonly CountryPoint[], size: number): GroupMeans | null {
   if (size < 2 || points.length < 2 * size) return null;
   const sorted = byDebt(points);
-  const mean = (list: readonly CountryPoint[]): number => list.reduce((sum, point) => sum + point.saving, 0) / list.length;
-  return { size, high: mean(sorted.slice(0, size)), low: mean(sorted.slice(-size)) };
+  return { size, high: meanSaving(sorted.slice(0, size)), low: meanSaving(sorted.slice(-size)) };
 }
 
 // La correlazione di Pearson fra debito e risparmio, sui valori pieni.
@@ -267,7 +271,11 @@ export function pairTexts(t: Translate, locale: string, data: SavingsDebtData, p
   if (found === null) return null;
   const w = words(t, locale);
   const limit = roundedLimit(found.all.map(point => point.saving));
-  const texts: Record<string, string> = { "sd-pair-limit": t`${tick(w, limit)}\u00a0€`, "sd-pair-half": tick(w, limit / 2) };
+  const texts: Record<string, string> = {
+    "sd-pair-limit": t`${tick(w, limit)}\u00a0€`,
+    "sd-pair-half": tick(w, limit / 2),
+    "sd-pair-mean-value": w.euros(meanSaving(found.all))
+  };
   for (const [key, point] of [
     ["peer", found.peer],
     ["italy", found.italy]
@@ -283,7 +291,11 @@ export function pairWidths(data: SavingsDebtData, peerGeo: string): Readonly<Rec
   const found = pairPoints(data, peerGeo);
   if (found === null) return null;
   const limit = roundedLimit(found.all.map(point => point.saving));
-  return { "sd-pair-peer": barWidth(found.peer.saving, limit), "sd-pair-italy": barWidth(found.italy.saving, limit) };
+  return {
+    "sd-pair-peer": barWidth(found.peer.saving, limit),
+    "sd-pair-italy": barWidth(found.italy.saving, limit),
+    "sd-pair-mean": barWidth(meanSaving(found.all), limit)
+  };
 }
 
 // --- Chi possiede il debito ------------------------------------------------------------------------
@@ -430,8 +442,9 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
     "sd-lead": lead,
     "sd-phone-value": Math.abs(r) < WEAK_LINK ? t`Non è chiaro` : r > 0 ? t`In genere sì` : t`In genere no`,
     "sd-phone-context": t`Il portale ha confrontato debito e risparmio in ${points.length} paesi UE nel ${year}, senza stabilire cause ed effetti.`,
-    "sd-pair-key": t`Risparmio lordo di famiglie e imprese ogni 100\u00a0€ di PIL, ${year}. Accanto al nome, il debito pubblico ogni 100\u00a0€ di PIL.`,
+    "sd-pair-key": t`Risparmio di famiglie e imprese nel ${year}, ogni 100\u00a0€ prodotti dal paese (il PIL). Accanto al nome, il debito pubblico.`,
     ...pair,
+    "sd-pair-mean-name": t`Media dei ${points.length} paesi`,
     "sd-countries-key": t`Un punto per ciascuno dei ${points.length} paesi. Debito e risparmio ogni 100\u00a0€ di PIL. Tocca un punto per confrontarlo con l’Italia.`
   };
   const flips = Math.sign(third.high - third.low) !== Math.sign(half.high - half.low);
@@ -447,62 +460,32 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
       ? t`Nel ${year} tutti i paesi UE hanno le quattro cifre.`
       : t`Senza dati nel ${year}: ${sectors.countries.missing.map(geo => countryName(locale, geo)).join(", ")}. Eurostat non ha ancora tutte e quattro le cifre di quell’anno.`;
 
-  // Domanda 2: quali settori hanno chiuso l'anno in avanzo, in Italia.
+  // Domanda 2: chi ha prestato e chi ha preso in prestito, in Italia (il saldo B9 di ogni settore).
   const lent = privateBalance(italy);
   const italyRow = sectors.countries.rows.find(row => row.geo === "IT");
-  texts["sd-italy-question"] = t`Quali settori hanno chiuso il ${italy.year} in avanzo?`;
-  texts["sd-italy-label"] = lent >= 0 ? t`Famiglie e imprese insieme, avanzo nel ${italy.year}` : t`Famiglie e imprese insieme, disavanzo nel ${italy.year}`;
+  texts["sd-italy-question"] = t`In Italia, chi ha prestato e chi ha preso in prestito nel ${italy.year}?`;
+  texts["sd-italy-label"] =
+    lent >= 0 ? t`Famiglie e imprese insieme hanno prestato, nel ${italy.year}` : t`Famiglie e imprese insieme hanno preso in prestito, nel ${italy.year}`;
   texts["sd-italy-value"] = w.short(Math.abs(lent));
-  texts["sd-italy-note"] =
+  texts["sd-italy-note"] = lent >= 0 ? t`Quello che resta del loro risparmio dopo gli investimenti.` : t`Hanno investito più di quanto hanno risparmiato.`;
+  texts["sd-italy-saved"] =
     italyRow !== undefined && sectors.countries.year === italy.year
-      ? t`È un saldo netto: quello che hanno risparmiato meno gli investimenti e le altre operazioni in conto capitale. Il loro risparmio lordo è stato di ${w.billions(italyRow.nationalSaving - italyRow.governmentSaving)}.`
-      : t`È un saldo netto: quello che hanno risparmiato meno gli investimenti e le altre operazioni in conto capitale.`;
+      ? t`Famiglie e imprese insieme hanno risparmiato, al lordo, ${w.billions(italyRow.nationalSaving - italyRow.governmentSaving)}.`
+      : "";
   Object.assign(texts, sectorRowTexts("sd-italy", t, w, italy));
+  // Il segno dell'estero si legge al contrario (meno vuol dire che gli abbiamo prestato noi): la riga lo dice.
+  const abroadSide = foreignSide(italy.restOfWorld);
+  if (abroadSide === "lent") texts["sd-italy-restOfWorld-name"] = t`Estero: l’Italia gli ha prestato`;
+  if (abroadSide === "borrowed") texts["sd-italy-restOfWorld-name"] = t`Estero: ha prestato all’Italia`;
 
-  // Domanda 3: in quanti anni l'Italia ha preso in prestito dall'estero.
-  const years = foreignYears(sectors.balances.italy);
-  const counted = years.borrowed.length + years.lent.length + years.balanced.length;
-  texts["sd-history-question"] = t`In quanti anni l’Italia ha preso in prestito dall’estero?`;
-  texts["sd-history-label"] = t`Dal ${firstItaly.year} al ${italy.year}`;
-  texts["sd-history-value"] = t`${years.borrowed.length} su ${counted}`;
-  texts["sd-history-note"] = years.borrowed.length === 0 ? t`In nessun anno.` : `${capitalize(yearRuns(t, years.borrowed))}.`;
-  texts["sd-history-up"] = years.borrowed.length === 1 ? t`Italia prende in prestito: 1 anno` : t`Italia prende in prestito: ${years.borrowed.length} anni`;
-  texts["sd-history-down"] = years.lent.length === 1 ? t`Italia presta: 1 anno` : t`Italia presta: ${years.lent.length} anni`;
-  const tiny = sectors.balances.italy.filter(row => row.restOfWorld !== 0 && row.gdp > 0 && Math.abs((row.restOfWorld / row.gdp) * 100) < TINY_SHARE);
-  const notes = [
-    ...tiny.map(row =>
-      row.restOfWorld > 0
-        ? t`Nel ${row.year} l’estero ha prestato all’Italia ${w.millions(row.restOfWorld)}: troppo poco perché la colonna si veda, ma l’anno conta.`
-        : t`Nel ${row.year} l’Italia ha prestato all’estero ${w.millions(row.restOfWorld)}: troppo poco perché la colonna si veda, ma l’anno conta.`
-    ),
-    years.balanced.length > 0 ? t`In pari: ${years.balanced.join(", ")}.` : "",
-    years.missing.length > 0 ? t`Senza dato: ${years.missing.join(", ")}.` : ""
-  ].filter(Boolean);
-  texts["sd-history-tiny"] = notes.length > 0 ? notes.join(" ") : t`Ogni colonna è alta quanto il suo saldo.`;
-
-  // Domanda 4: l'area dell'euro accanto all'Italia, su una scala.
-  const italyAbroad = lentAbroad(italy);
-  const areaAbroad = lentAbroad(area);
-  const abroad = (value: number): string => (value >= 0 ? w.cents(value) : t`preso in prestito ${w.cents(value)}`);
-  texts["sd-area-label"] = t`Prestato al resto del mondo ogni 100\u00a0€ di PIL, ${area.year}: area dell’euro`;
-  texts["sd-area-value"] = abroad(areaAbroad);
-  texts["sd-area-note"] = t`Italia: ${abroad(italyAbroad)}.`;
-  texts["sd-area-bar-area"] = abroad(areaAbroad);
-  texts["sd-area-bar-italy"] = abroad(italyAbroad);
-  const abroadLimit = roundedLimit([italyAbroad, areaAbroad]);
-  texts["sd-area-limit"] = t`${two.format(abroadLimit).replace(/[,.]00$/, "")}\u00a0€`;
-  texts["sd-area-half"] = two.format(abroadLimit / 2).replace(/[,.]?0+$/, "");
-  texts["sd-area-amounts"] =
-    t`In miliardi, nel ${area.year}: ${w.short(-area.restOfWorld)} prestati dall’area dell’euro al resto del mondo, ${w.short(-italy.restOfWorld)} dall’Italia (negativo vuol dire preso in prestito).`;
-
-  // Domanda 5: chi possiede il debito italiano.
+  // Domanda 3: chi possiede il debito italiano.
   const top = owners.piles[0];
   const topKey = top === undefined ? null : pileKey(top);
   if (top === undefined || topKey === null) return null;
   texts["sd-holders-label"] = t`${holderGroupLabel(t, topKey)}, fine ${owners.year}`;
   texts["sd-holders-value"] = w.euros(tenth(top.coins));
   texts["sd-holders-note"] = owners.provisional
-    ? t`ogni 100\u00a0€ di debito pubblico a fine ${owners.year}. Dati che possono ancora cambiare.`
+    ? t`ogni 100\u00a0€ di debito pubblico a fine ${owners.year}. Eurostat può ancora correggere questi dati.`
     : t`ogni 100\u00a0€ di debito pubblico a fine ${owners.year}.`;
   owners.piles.forEach((pile, index) => {
     const n = String(index + 1);
@@ -522,20 +505,56 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
     t`Estero e Banca d’Italia insieme: ${w.euros(tenth(outside))}.`
   ].join(" ");
 
-  // Domanda 6: dove tengono le attività finanziarie le famiglie.
+  // Domanda 4: dove tengono le attività finanziarie le famiglie.
   const ranked = rankedAssets(assets.italy);
   const largest = ranked[0];
   if (largest === undefined) return null;
-  texts["sd-assets-label"] = t`${assetLabel(t, largest)}, ogni 100\u00a0€ di attività finanziarie delle famiglie italiane a fine ${assets.year}`;
+  texts["sd-assets-label"] = t`${assetLabel(t, largest)}, ogni 100\u00a0€ delle famiglie italiane`;
   texts["sd-assets-value"] = w.euros(assetShare(assets.italy, largest));
   texts["sd-assets-note"] = t`Nell’area dell’euro: ${w.euros(assetShare(assets.euroArea, largest))}.`;
-  texts["sd-assets-key"] = t`Ogni 100\u00a0€ di attività finanziarie delle famiglie a fine ${assets.year}`;
+  texts["sd-assets-key"] = t`Ogni 100\u00a0€ sul conto o investiti, case escluse, a fine ${assets.year}`;
   ranked.forEach((key, index) => {
     const n = String(index + 1);
     texts[`sd-asset-${n}-name`] = assetLabel(t, key);
     texts[`sd-asset-${n}-it`] = w.euros(assetShare(assets.italy, key));
     texts[`sd-asset-${n}-ea`] = t`area euro ${w.euros(assetShare(assets.euroArea, key))}`;
   });
+
+  // Domanda 5: in quanti anni l'Italia ha prestato all'estero.
+  const years = foreignYears(sectors.balances.italy);
+  const counted = years.borrowed.length + years.lent.length + years.balanced.length;
+  texts["sd-history-question"] = t`In quanti anni l’Italia ha prestato all’estero?`;
+  texts["sd-history-label"] = t`Tutto il paese, non solo lo Stato, dal ${firstItaly.year} al ${italy.year}`;
+  texts["sd-history-value"] = t`${years.lent.length} su ${counted}`;
+  texts["sd-history-note"] = years.lent.length === 0 ? t`In nessun anno.` : `${capitalize(yearRuns(t, years.lent))}.`;
+  texts["sd-history-up"] = years.borrowed.length === 1 ? t`Italia prende in prestito: 1 anno` : t`Italia prende in prestito: ${years.borrowed.length} anni`;
+  texts["sd-history-down"] = years.lent.length === 1 ? t`Italia presta: 1 anno` : t`Italia presta: ${years.lent.length} anni`;
+  const tiny = sectors.balances.italy.filter(row => row.restOfWorld !== 0 && row.gdp > 0 && Math.abs((row.restOfWorld / row.gdp) * 100) < TINY_SHARE);
+  const notes = [
+    ...tiny.map(row =>
+      row.restOfWorld > 0
+        ? t`Nel ${row.year} l’estero ha prestato all’Italia ${w.millions(row.restOfWorld)}: troppo poco perché la colonna si veda, ma l’anno conta.`
+        : t`Nel ${row.year} l’Italia ha prestato all’estero ${w.millions(row.restOfWorld)}: troppo poco perché la colonna si veda, ma l’anno conta.`
+    ),
+    years.balanced.length > 0 ? t`In pari: ${years.balanced.join(", ")}.` : "",
+    years.missing.length > 0 ? t`Senza dato: ${years.missing.join(", ")}.` : ""
+  ].filter(Boolean);
+  texts["sd-history-tiny"] = notes.length > 0 ? notes.join(" ") : t`Ogni colonna è alta quanto il suo saldo.`;
+
+  // Domanda 6: l'area dell'euro accanto all'Italia, su una scala.
+  const italyAbroad = lentAbroad(italy);
+  const areaAbroad = lentAbroad(area);
+  const abroad = (value: number): string => (value >= 0 ? w.cents(value) : t`preso in prestito ${w.cents(value)}`);
+  texts["sd-area-label"] = t`Prestato al resto del mondo ogni 100\u00a0€ di PIL, ${area.year}: area dell’euro`;
+  texts["sd-area-value"] = abroad(areaAbroad);
+  texts["sd-area-note"] = t`Italia: ${abroad(italyAbroad)}.`;
+  texts["sd-area-bar-area"] = abroad(areaAbroad);
+  texts["sd-area-bar-italy"] = abroad(italyAbroad);
+  const abroadLimit = roundedLimit([italyAbroad, areaAbroad]);
+  texts["sd-area-limit"] = t`${two.format(abroadLimit).replace(/[,.]00$/, "")}\u00a0€`;
+  texts["sd-area-half"] = two.format(abroadLimit / 2).replace(/[,.]?0+$/, "");
+  texts["sd-area-amounts"] =
+    t`In miliardi, nel ${area.year}: ${w.short(-area.restOfWorld)} prestati dall’area dell’euro al resto del mondo, ${w.short(-italy.restOfWorld)} dall’Italia (negativo vuol dire preso in prestito).`;
   return texts;
 }
 
