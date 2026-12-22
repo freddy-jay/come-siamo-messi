@@ -158,7 +158,7 @@ npm run build:preloads    # rewrite preloads and the module loader in every page
 npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmods; run after every sync, commit the HTML
 npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
-npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, wages, regions, population-grid, income-map, italians-abroad
+npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, euro-journey, inequality, savings-debt, wages, inactivity, regions, population-grid, income-map, italians-abroad
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
 npm run e2e               # Playwright click-through against docs/comportamento-atteso.md; not part of check
 npm run e2e:smoke         # short development check; does not replace e2e
@@ -223,6 +223,7 @@ URLs found in fetched data. Every sync script is reachable from `npm run sync`
 | `sync-inequality` | `inequality.json` | Eurostat EU-SILC from 2004. |
 | `sync-savings-debt` | `savings-debt.json` | Eurostat sector accounts; the four sector balances must add up to zero. |
 | `sync-wages` | `wages.json` | Eurostat average full-time-equivalent gross wage (`nama_10_fte`) and HICP (`prc_hicp_aind`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
+| `sync-inactivity` | `inactivity.json` | ISTAT (`esploradati.istat.it`): inactive people aged 15-64 by reason given, thousands, not seasonally adjusted; Eurostat unemployment rate (`une_rt_q`, 15-74). Read only at build time by `/lavoro`. |
 | `sync:regions` | `territorial-accounts.json`, `state-spending-regions.json` | CPT plus Eurostat population (shown on `/regioni`); BDAP state spending by region (synced, not shown). |
 | `sync-population-grid` | `population-grid.json` | Eurostat GISCO 2021 census grid, 1 km squares (`/mappa-italia`); host exactly `gisco-services.ec.europa.eu`, read with Range requests. After a change run `npm run build:relief` for the two still images. |
 | `sync-income-map` | `income-map.json` | MEF Finanze tax returns by municipality (host exactly `www1.finanze.gov.it`) and ISTAT municipal borders (`www.istat.it`): average income and salary per comune on the squares of `population-grid.json`, so run it after that sync. |

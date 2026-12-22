@@ -50,6 +50,7 @@
   "data/europe.json",
   "data/execution.json",
   "data/households.json",
+  "data/inactivity.json",
   "data/income-map.json",
   "data/income.json",
   "data/inequality.json",
