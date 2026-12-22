@@ -40,6 +40,7 @@ import type {
   StateAccountSnapshot,
   TerritorialAccountsSnapshot,
   Translate,
+  WagesSnapshot,
   WealthSnapshot
 } from "./types.ts";
 
@@ -66,6 +67,7 @@ export interface SourceSnapshots {
   readonly "savings-debt.json": SavingsDebtSnapshot;
   readonly "comuni.json": ComuniSnapshot;
   readonly "comuni-elenco.json": ComuniListSnapshot;
+  readonly "wages.json": WagesSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
@@ -243,6 +245,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
     case "pensions.json":
     case "inequality.json":
     case "savings-debt.json":
+    case "wages.json":
     case "europe.json":
     case "europe-debt.json":
       return eurostat(data[file].source.datasets);
@@ -466,7 +469,9 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       { file: "debt.json", buildOnly: true, keys: ["stockGdpShare"], about: t => t`Debito delle amministrazioni pubbliche in % del PIL` },
       { file: "europe-debt.json", buildOnly: true, keys: ["debt_PC_GDP"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` },
       { file: "europe.json", buildOnly: true, keys: ["spending_PC_GDP"], about: t => t`Spesa pubblica in % del PIL, Italia e UE-27` },
-      { file: "pensions.json", buildOnly: true, keys: ["gdpShareItaly", "gdpShareEu27"], about: t => t`Spesa per pensioni in % del PIL, Italia e UE-27` }
+      { file: "pensions.json", buildOnly: true, keys: ["gdpShareItaly", "gdpShareEu27"], about: t => t`Spesa per pensioni in % del PIL, Italia e UE-27` },
+      { file: "wages.json", buildOnly: true, keys: ["wages"], about: t => t`Stipendio medio lordo per dipendente, Italia e UE-27` },
+      { file: "wages.json", buildOnly: true, keys: ["prices"], about: t => t`Prezzi al consumo, per dire quanto si compra con lo stipendio` }
     ]
   },
   {
@@ -868,6 +873,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "inequality.json":
     case "savings-debt.json":
     case "comuni.json":
+    case "wages.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     case "comuni-elenco.json":
       return t`Letto il ${day(locale, data[file].retrievedAt)}.`;

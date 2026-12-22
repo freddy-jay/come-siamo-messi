@@ -36,6 +36,7 @@ import {
   isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
+  isWagesSnapshot,
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { canonicalHref, navPages, type VocabularyLanguage } from "./build-vocabulary.ts";
@@ -72,7 +73,8 @@ export function sourceSnapshots(): SourceSnapshots {
     "inequality.json": read("inequality.json", isInequalitySnapshot),
     "savings-debt.json": read("savings-debt.json", isSavingsDebtSnapshot),
     "comuni.json": read("comuni.json", isComuniSnapshot),
-    "comuni-elenco.json": read("comuni-elenco.json", isComuniListSnapshot)
+    "comuni-elenco.json": read("comuni-elenco.json", isComuniListSnapshot),
+    "wages.json": read("wages.json", isWagesSnapshot)
   };
 }
 

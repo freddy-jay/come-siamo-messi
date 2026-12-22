@@ -134,7 +134,8 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // confronto fra comuni della stessa grandezza della sesta domanda, 7,3 KB con i mesi del comune scelto
   // accanto all'Italia nella quarta (revisione del proprietario, 21 dicembre 2026).
   // Il 22 dicembre, dopo le pagine nuove di main, la pagina intera pesa 66,0 KB.
-  "/comuni-page.js": 8.3 * KB,
+  // Il 22 dicembre 2026 la mediana dei comuni simili accanto a ogni voce dello scontrino: 66,4 KB in tutto.
+  "/comuni-page.js": 8.5 * KB,
   // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
   // pagina intera pesa 59,9 KB, due e mezzo più del grafo condiviso. Il 22 dicembre la ricerca del proprio
   // comune fra le regioni, con province-regions.js, la porta a 61,5 KB; le frasi e le classifiche che non

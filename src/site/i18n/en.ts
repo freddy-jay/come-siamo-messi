@@ -656,8 +656,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Lavorano, fra le persone da 15 a 64 anni": "In work, among people aged 15 to 64",
   "Nel {0} erano {1}. Nell’Unione europea sono {2}.": "In {0} they were {1}. In the European Union they are {2}.",
   "L’Italia e gli altri": "Italy and beyond",
-  "Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, e come sono cambiati debito e crescita dal 2000. Dati Eurostat.":
-    "Growth, jobs, debt, taxes, public spending and pensions next to the European Union average, and how debt and growth have changed since 2000. Eurostat data.",
+  "Crescita, lavoro, debito, tasse, spesa pubblica e pensioni accanto alla media dell’Unione europea, e come sono cambiati crescita, stipendi e debito. Dati Eurostat.":
+    "Growth, jobs, debt, taxes, public spending and pensions next to the European Union average, and how growth, wages and debt have changed. Eurostat data.",
   "Gli italiani all’estero paese per paese, anche per la tua regione: quanti sono nati in Italia, quanti partono, a che età e quanti tornano. Dati ISTAT.":
     "Italians abroad country by country, also for each Italian region: how many were born in Italy, how many leave, at what age, and how many come back. ISTAT data.",
   "Nel {0} è salito. Debito ogni 100\u00a0€ prodotti dal paese:": "In {0} it rose. Debt per €100 produced by the country:",
@@ -733,6 +733,17 @@ export const EN: Readonly<Record<string, string>> = {
     "The employment rate since 2009, Italy next to the EU-27, women and men, and who is not employed out of 100 people. Eurostat data.",
   Crescita: "Growth",
   "E la crescita, quando siamo rimasti indietro?": "And growth: when did we fall behind?",
+  "lo stesso": "the same",
+  "il {0} in più": "{0} more",
+  "il {0} in meno": "{0} less",
+  "Con lo stipendio medio lordo del {0}, rispetto al {1}, si compra": "The average gross wage of {0} buys, compared with {1},",
+  "Quanto si compra con lo stipendio medio lordo. La riga è il livello del {0}": "What the average gross wage buys. The straight line is the level of {0}",
+  "Nell’Unione europea {0}.": "In the European Union, {0}.",
+  "Nel {0} si comprava {1}. Nell’Unione europea, nel {2}, {3}.": "In {0} it bought {1}. In the European Union, in {2}, {3}.",
+  "Senza togliere i prezzi, dal {0} al {1} lo stipendio medio lordo è passato da {2} a {3} in Italia e da {4} a {5} nell’UE.":
+    "Before taking prices out, from {0} to {1} the average gross wage went from {2} to {3} in Italy and from {4} to {5} in the EU.",
+  "Stipendio medio lordo per dipendente, Italia e UE-27": "Average gross wage per employee, Italy and EU-27",
+  "Prezzi al consumo, per dire quanto si compra con lo stipendio": "Consumer prices, to say what the wage buys",
   "Cresciamo quanto gli altri?": "Are we growing as much as other countries?",
   "Pressione fiscale": "Tax burden",
   "Tasse e contributi in rapporto al PIL dal 1995, l’Italia accanto all’UE-27 e agli altri paesi, nei periodi dei governi, e le imposte sulle società. Dati Eurostat.":

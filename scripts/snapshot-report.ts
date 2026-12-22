@@ -38,6 +38,7 @@ import {
   isStateAccountSnapshot,
   isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
+  isWagesSnapshot,
   isWealthSnapshot,
   type EuropeMetric,
   type EuropeSnapshot
@@ -95,7 +96,8 @@ export const SNAPSHOT_FILES = [
   "comuni-voci-17.json",
   "comuni-voci-18.json",
   "comuni-voci-19.json",
-  "comuni-voci-20.json"
+  "comuni-voci-20.json",
+  "wages.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -329,6 +331,10 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         acquiredAt: value.source.retrievedAt,
         period: `saldi dei settori fino al ${value.balances.italy.at(-1)?.year ?? "n.d."}, paesi UE ${value.countries.year}, attività delle famiglie ${value.households.year}`
       };
+    }
+    case "wages.json": {
+      if (!isWagesSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.source.retrievedAt, period: `stipendi e prezzi fino al ${String(value.wages.italy.at(-1)?.year ?? "n.d.")}` };
     }
     default:
       return assertNever(file, "snapshot");
