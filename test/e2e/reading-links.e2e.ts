@@ -43,11 +43,11 @@ for (const lang of LANGS) {
   for (const slug of Object.keys(readingLinks(translator({})))) {
     const path = slug === "index" ? "/" : `/${slug}`;
     check(run, lang === "it" ? "SITO-01" : "SITO-02", `${path} (${lang}): domanda, risposta, disegno e un solo invito prima dei dettagli`, async ({ open }) => {
-      // /risparmio-e-debito non è nel registro della suite. La sua scelta si abilita all’arrivo dei dati.
-      const comparison = path === "/risparmio-e-debito";
+      // /risparmio-e-debito non è nel registro della suite: le sue tabelle si scrivono all’arrivo dei dati.
+      const unregistered = path === "/risparmio-e-debito";
       // /italia-in-numeri è tutta nell'HTML: non chiede dati, quindi non sta nel registro.
-      const page = await open(path, { lang, width: 390, height: 844, waitForData: !comparison && path !== "/italia-in-numeri" });
-      if (comparison) await page.locator("#sd-compare:enabled").waitFor();
+      const page = await open(path, { lang, width: 390, height: 844, waitForData: !unregistered && path !== "/italia-in-numeri" });
+      if (unregistered) await page.locator('[data-sd-table="countries"] table').waitFor({ state: "attached" });
       const long = page.locator(".home-lead");
       const answer = page.locator(".phone-answer");
       const chart = page.locator(".thread-card .chart-panel").first();
@@ -78,7 +78,7 @@ for (const lang of LANGS) {
         assert.equal(await answer.locator("strong").textContent(), await page.locator('[data-lead="wealth-median-value"]').textContent());
         assert.ok(action.y + action.height < 844);
       }
-      if (slug === "index" || slug === "previsto-e-speso" || comparison) {
+      if (slug === "index" || slug === "previsto-e-speso") {
         const amounts = chart.locator(".scale-bars.is-cover .scale-bar-amount:visible");
         assert.equal(await amounts.count(), 2);
         for (const width of [820, 1280]) {

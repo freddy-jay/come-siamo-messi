@@ -84,11 +84,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Il dato UE è una stima": "The EU figure is an estimate",
   "Ogni 100\u00a0€ prodotti in Italia nel {0}.": "For every €100 of output in Italy in {0}.",
   "In pensioni ogni 100\u00a0€ prodotti in Italia nel {0}, per un totale di {1}.": "Spent on pensions per €100 of output in Italy in {0}, for a total of {1}.",
-  "Non è chiaro": "No clear link",
   "In genere sì": "Generally yes",
   "In genere no": "Generally no",
-  "Il portale ha confrontato debito e risparmio in {0} paesi UE nel {1}, senza stabilire cause ed effetti.":
-    "We compared debt and savings across {0} EU countries in {1}. The comparison cannot establish cause and effect.",
   "In Italia nel {0} il 20% più ricco ha ricevuto questa cifra per ogni euro del 20% più povero.":
     "In Italy in {0}, the richest 20% received this much for each euro received by the poorest 20%.",
   "Circa {0}": "About {0}",
@@ -2098,35 +2095,19 @@ export const EN: Readonly<Record<string, string>> = {
   "Area dell’euro": "Euro area",
   "Altro (prestiti, crediti commerciali, altre voci)": "Other (loans, trade credit, other items)",
   "Totale, miliardi di euro": "Total, billions of euros",
-  "Debito pubblico: {0}\u00a0€": "Public debt: €{0}",
-  "Risparmio di famiglie e imprese: {0}\u00a0€": "Saving of households and firms: €{0}",
-  "Debito pubblico, € ogni 100 di PIL": "Public debt, € per 100 of GDP",
-  "Debito pubblico, euro ogni 100 euro di PIL": "Public debt, euros per 100 euros of GDP",
-  "Risparmio, €": "Saving, €",
   "Quanto ogni settore presta o prende in prestito in un anno, Italia e area dell’euro, e il PIL":
     "How much each sector lends or borrows in a year, Italy and the euro area, and GDP",
   "Risparmio lordo e debito pubblico dei paesi UE": "Gross saving and public debt of EU countries",
   "Attività finanziarie delle famiglie per voce, Italia e area dell’euro": "Household financial assets by item, Italy and the euro area",
   "Chi detiene il debito italiano": "Who holds Italy's debt",
-  "nei {0}": "in the {0}",
-  "in {0}": "in {0}",
   "{0}\u00a0mln\u00a0€": "€{0}\u00a0mn",
-  "debito {0}": "debt {0}",
   "Nel {0} non emerge un legame chiaro nei {1} paesi UE con dati disponibili.": "In {0}, the {1} EU countries with available data showed no clear pattern.",
   "Nel {0}, nei {1} paesi UE con dati disponibili, dove il debito è più alto si tende a risparmiare di più.":
     "In {0}, across the {1} EU countries with available data, countries with higher debt tended to save more.",
   "Nel {0}, nei {1} paesi UE con dati disponibili, dove il debito è più alto si tende a risparmiare di meno.":
     "In {0}, across the {1} EU countries with available data, countries with higher debt tended to save less.",
-  "Ogni 100\u00a0€ di PIL, famiglie e imprese hanno risparmiato {0} {1} e {2} {3}.": "Households and firms saved {0} per €100 of GDP {1} and {2} {3}.",
   "{0} negli {1} paesi con più debito e {2} negli {3} con meno": "{0} in the {1} countries with the most debt and {2} in the {3} with the least",
   "{0} nei {1} paesi con più debito e {2} nei {3} con meno": "{0} in the {1} countries with the most debt and {2} in the {3} with the least",
-  "Risparmio di famiglie e imprese nel {0}, ogni 100\u00a0€ prodotti dal paese (il PIL). Accanto al nome, il debito pubblico.":
-    "Saving of households and firms in {0}, per €100 the country produces (GDP). Next to the name, public debt.",
-  "Media dei {0} paesi": "Average of the {0} countries",
-  "Un punto per ciascuno dei {0} paesi. Debito e risparmio ogni 100\u00a0€ di PIL. Tocca un punto per confrontarlo con l’Italia.":
-    "One dot per country ({0} in total). Debt and savings per €100 of GDP. Tap a dot to compare it with Italy.",
-  "Media semplice del risparmio, ogni paese conta uno: {0}; dividendo i paesi a metà, {1}.":
-    "Simple average of saving, each country counting once: {0}; splitting the countries in half, {1}.",
   "L’ordine delle due medie cambia con i gruppi: anche per questo la pagina non ne trae una regola.":
     "The order of the two averages changes with the groups: that is another reason the page draws no rule from them.",
   "L’ordine delle due medie non cambia con i gruppi.": "The order of the two averages does not change with the groups.",
@@ -2141,6 +2122,23 @@ export const EN: Readonly<Record<string, string>> = {
   "Risparmio delle famiglie": "Household saving",
   "Euro risparmiati dalle famiglie ogni 100 di reddito, anno per anno": "Euros saved by households per 100 of income, year by year",
   "Risparmio delle famiglie ogni 100 euro di reddito, paesi UE": "Household saving per 100 euros of income, EU countries",
+  "Le medie del disegno sono semplici: ogni paese conta uno. Con gruppi più piccoli: {0}.":
+    "The averages in the drawing are simple: each country counts once. With smaller groups: {0}.",
+  "Non c’è un legame chiaro": "No clear link",
+  "Il portale ha diviso in due gruppi, per debito, i {0} paesi UE con i dati del {1}.":
+    "The portal split the {0} EU countries with {1} data into two groups by debt.",
+  "Il portale ha diviso in due gruppi, per debito, i {0} paesi UE con i dati del {1}. Quello nel mezzo, {2}, resta fuori dai gruppi.":
+    "The portal split the {0} EU countries with {1} data into two groups by debt. The one in the middle, {2}, is in neither group.",
+  "Quanto hanno risparmiato famiglie e imprese nel {0}, ogni 100\u00a0€ prodotti dal paese (il PIL). Per i due gruppi, la media.":
+    "What households and firms saved in {0} per €100 the country produced (GDP). For the two groups, the average.",
+  "{0} paesi con più debito": "{0} countries with the most debt",
+  "{0} paesi con meno debito": "{0} countries with the least debt",
+  "Italia, il debito più alto": "Italy, the highest debt",
+  "Italia, il secondo debito più alto": "Italy, the second-highest debt",
+  "Italia, il terzo debito più alto": "Italy, the third-highest debt",
+  "L’Italia ha la sua barra e conta anche nella media del suo gruppo.": "Italy has its own bar and also counts in its group’s average.",
+  "Ogni 100\u00a0€ di PIL, famiglie e imprese hanno risparmiato in media {0}.": "Per €100 of GDP, households and firms saved on average {0}.",
+  "Debito pubblico e risparmio nell’UE: c’è un legame?": "Are public debt and saving linked in EU countries?",
   Reddito: "Income",
   Risparmio: "Saving",
   "Spendono di più": "They spend more",
@@ -2532,7 +2530,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The map cannot be turned right now: the data did not arrive. Try reloading the page.",
   "Residenti al censimento 2021 in quadrati di un chilometro di lato": "Residents in the 2021 census in squares one kilometre wide",
   // Risultati di ricerca con il fatto e la cifra davanti.
-  "Debito pubblico e risparmio nell’UE: c’è un legame? {0}": "Are public debt and saving linked in EU countries? {0}",
   "IRPEF: {0} ogni 100\u00a0€ di reddito. Quanto paga ogni fascia": "Italian income tax (IRPEF): {0} per €100 of income, by income group",
   "Quanto costano le pensioni in Italia? {0} nel {1}": "How much do pensions cost Italy? {0} in {1}",
   "Crescita del PIL in Italia: {0} dal {1}, UE {2}": "Italy’s GDP growth: {0} since {1}, EU {2}",

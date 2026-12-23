@@ -135,12 +135,12 @@ export const START = {
     modules: ["/savings-page.js"]
   },
   // /risparmio-e-debito: frasi, barre e pile sono nell'HTML (scripts/build-leads.ts, da
-  // src/site/savings-debt-model.ts); il modulo scrive le colonne degli anni, disegna i paesi e le tabelle.
+  // src/site/savings-debt-model.ts); il modulo riscrive le frasi e scrive le tabelle.
   savingsDebt: {
-    selector: "#sd-countries-chart",
+    selector: "#sd-groups",
     snapshots: get => Promise.all([get(SNAPSHOTS.savingsDebt), get(SNAPSHOTS.debt)]),
     later: [],
-    charts: true,
+    charts: false,
     modules: ["/savings-debt-page.js"]
   },
   // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.

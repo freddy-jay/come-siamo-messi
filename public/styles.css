@@ -417,8 +417,6 @@
   --chart-point-focus: 7px;       /* i punti della linea dell'Italia */
   --chart-point-peer: 5px;        /* i punti degli altri paesi */
   --chart-point-aggregate: 9px;   /* la UE-27 nel grafico a punti di /europa: più piccola dell'Italia */
-  --chart-point-scatter: 14px;    /* un paese nel grafico a punti di /risparmio-e-debito: il punto è il dato, senza linea, e si tocca */
-  --chart-point-scatter-marked: 20px; /* lì, l'Italia e il paese scelto */
   --chart-ring: 2px;              /* il filo intorno al punto scelto o segnalato dalla fonte */
   --chart-bar: 22px;
   --chart-bar-compact: 18px;      /* sotto --chart-narrow */

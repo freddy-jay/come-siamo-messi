@@ -339,20 +339,9 @@ export interface EChartsSankeyLink {
   readonly lineStyle?: { readonly color: string; readonly opacity: number } | undefined;
 }
 
-// Un punto di un grafico a dispersione su due assi di valori (il grafico a punti della spesa per
-// funzione di /europa): la coppia [x, y] con il suo stile, quando il punto ne ha uno suo (vuoto se
-// segnalato dalla fonte) o porta un'etichetta.
-export interface EChartsScatterPoint {
-  readonly value: readonly [number, number];
-  readonly name?: string | undefined;
-  readonly symbolSize?: number | undefined;
-  readonly itemStyle?: EChartsItemStyle | undefined;
-  readonly label?: EChartsLabel | undefined;
-}
-
 // Un punto della serie può essere il valore nudo, il punto scritto per esteso o la coppia
 // [istante, valore] delle serie sull'asse dei tempi.
-export type EChartsSeriesDatum = EChartsDataPoint | EChartsScatterPoint | number | null | readonly (number | null | undefined)[];
+export type EChartsSeriesDatum = EChartsDataPoint | number | null | readonly (number | null | undefined)[];
 
 export interface EChartsSeries {
   // L'id serve a ritrovare una serie per aggiornarla senza ridisegnare tutto il grafico.
