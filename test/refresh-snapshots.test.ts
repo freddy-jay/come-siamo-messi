@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { failureReason, leadChanges, renderBody, renderSources, syncChain } from "../scripts/refresh-snapshots.ts";
+import { failureReason, leadChanges, leadSentences, renderBody, renderSources, syncChain } from "../scripts/refresh-snapshots.ts";
 import { ScriptError } from "../scripts/errors.ts";
 
 void test("l'aggiornamento esegue gli script di npm run sync nell'ordine, anche quelli dei comandi richiamati", () => {
@@ -38,6 +38,7 @@ void test("delle pagine si riportano solo le frasi di risposta cambiate", () => 
     { page: "/lavoro", before: "In Italia il 63,2% lavora.", after: "In Italia il 63,0% lavora." }
   ]);
   assert.deepEqual(leadChanges("/lavoro", page("63,2%"), page("63,2%")), []);
+  assert.deepEqual(leadSentences('<p class="lead">Fino al <<b>script>2026</b></p>'), ["Fino al 2026"]);
 });
 
 void test("la pull request dice se il controllo non passa", () => {

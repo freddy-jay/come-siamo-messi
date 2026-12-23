@@ -84,14 +84,18 @@ export interface LeadChange {
   readonly after: string;
 }
 
+// Il testo fra i tag: si raccolgono i tratti senza «<» né «>», così nel testo della PR non può restare un tag.
+function visibleText(html: string): string {
+  return [...`>${html}<`.matchAll(/>([^<>]*)(?=<)/g)]
+    .map(([, text = ""]) => text)
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // Le frasi di risposta di una pagina: i paragrafi con classe `…lead`, senza i tag.
 export function leadSentences(html: string): string[] {
-  return [...html.matchAll(/<p[^>]*class="[^"]*\blead\b[^"]*"[^>]*>([\s\S]*?)<\/p>/g)].map(([, inner = ""]) =>
-    inner
-      .replace(/<[^>]+>/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-  );
+  return [...html.matchAll(/<p[^>]*class="[^"]*\blead\b[^"]*"[^>]*>([\s\S]*?)<\/p>/g)].map(([, inner = ""]) => visibleText(inner));
 }
 
 export function leadChanges(page: string, before: string, after: string): LeadChange[] {
