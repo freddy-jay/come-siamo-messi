@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { changesContent, contentLine, pageFile, withLastmods } from "../scripts/build-sitemap.ts";
+import { changesContent, contentLine, pageFile, readLastmods, staleLastmods, withLastmods } from "../scripts/build-sitemap.ts";
 import { SITE_ORIGIN } from "../scripts/site.ts";
 
 // I lastmod della sitemap vengono dalla storia git (scripts/build-sitemap.ts); la CI ha un clone
@@ -55,4 +55,22 @@ void test("withLastmods sostituisce solo la data degli URL dati, su una riga o s
   assert.ok(next.includes(`<loc>${SITE_ORIGIN}/</loc>\n  <lastmod>2026-12-19</lastmod>`));
   assert.match(next, /crescita<\/loc><lastmod>2026-12-18</);
   assert.match(next, /europa<\/loc><lastmod>2026-09-09</);
+});
+
+void test("staleLastmods nomina solo le pagine cambiate dopo la data scritta nella sitemap", () => {
+  const written = readLastmods(
+    [
+      `<url>\n  <loc>${SITE_ORIGIN}/</loc>\n  <lastmod>2026-12-22</lastmod>\n</url>`,
+      `<url><loc>${SITE_ORIGIN}/crescita</loc><lastmod>2026-12-18</lastmod></url>`,
+      `<url><loc>${SITE_ORIGIN}/europa</loc><lastmod>2026-12-23</lastmod></url>`
+    ].join("\n")
+  );
+  assert.equal(written.size, 3);
+  const changed = new Map([
+    [`${SITE_ORIGIN}/`, "2026-12-22"],
+    [`${SITE_ORIGIN}/crescita`, "2026-12-22"],
+    [`${SITE_ORIGIN}/europa`, "2026-12-22"]
+  ]);
+  assert.deepEqual(staleLastmods(written, changed), [`${SITE_ORIGIN}/crescita`]);
+  assert.deepEqual(staleLastmods(written, new Map([[`${SITE_ORIGIN}/nuova`, "2026-12-22"]])), [`${SITE_ORIGIN}/nuova`], "senza data scritta è vecchia");
 });

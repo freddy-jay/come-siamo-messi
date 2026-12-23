@@ -175,7 +175,7 @@ SITE_ROOT=dist node server.ts   # serve dist/, the tree Vercel publishes
 npm run build:preloads    # rewrite preloads and the module loader in every page head
 npm run build:leads       # write answer sentences, search titles, sources and Dataset JSON-LD into the HTML, then the sitemap lastmods; run after every sync, commit the HTML
 npm run build:social      # the share image of every page, IT and EN (public/social/, drawn by scripts/social-cards/<page>.ts from the snapshots), and the og:/twitter: image metas; run after every sync or change of a drawing, look at the images, commit them
-npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history, skips in a shallow clone
+npm run build:sitemap     # sitemap lastmod = last commit that changed a page's content (not ?v= bumps); needs full git history (`git fetch --unshallow`), skips in a shallow clone; on a PR, CI runs it with `--since HEAD^1` and fails if a changed page kept its old date
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
 npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, tax-items, euro-journey, inequality, savings-debt, wages, public-spending, growth-rates, inactivity, regions, comuni, population-grid, income-map, italians-abroad
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
