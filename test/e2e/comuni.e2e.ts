@@ -184,42 +184,43 @@ for (const lang of LANGS) {
     }
   );
 
-  check(
-    run,
-    "COM-12",
-    `${path} (${lang}): la ruota dei rifiuti ha un raggio per vicino e cambia con il comune; sotto i 50 € nessun cerchio`,
-    async ({ open }) => {
-      const page = await open(path, { lang, width: 390 });
-      const wheel = page.locator("#comuni-wheel svg");
-      await wheel.waitFor();
-      assert.match(
-        text(await page.locator('[data-lead="comuni-waste-label"]').textContent()),
-        lang === "it" ? /^Il comune di Roma/ : /^The municipality of Roma/
-      );
-      assert.equal(await wheel.locator(".wheel-spoke.is-chosen").count(), 1);
-      assert.ok((await wheel.locator(".wheel-spoke").count()) > 15);
-      const search = page.locator("#comuni-search:enabled");
-      await search.fill("Cilavegna (PV)");
-      await search.press("Enter");
-      await wheel.locator(".wheel-name.is-chosen", { hasText: "Cilavegna" }).waitFor();
-      assert.equal(await wheel.locator(".wheel-ring").count(), 1);
-      const names = await wheel.locator(".wheel-name").allTextContents();
-      assert.ok(names.some(name => name.startsWith("Vigevano")));
-      // Nessun nome esce dalla scheda.
-      const card = await page.locator("#rifiuti .analysis-card").boundingBox();
-      for (const name of await wheel.locator(".wheel-name").all()) {
-        const box = await name.boundingBox();
-        assert.ok(card !== null && box !== null && box.x >= card.x && box.x + box.width <= card.x + card.width);
-      }
-      assert.equal(await page.locator('a[data-comuni-csv="waste"]').getAttribute("download"), "comune-018050-rifiuti-2025.csv");
-      await search.fill("Bolzano/Bozen (BZ)");
-      await search.press("Enter");
-      await page.locator('[data-lead="comuni-waste-label"]', { hasText: "Bolzano" }).waitFor();
-      assert.match(text(await page.locator('[data-lead="comuni-waste-label"]').textContent()), /50/);
-      assert.equal(await wheel.locator(".wheel-ring, .is-chosen").count(), 0);
-      assert.match(text(await page.locator('[data-comuni-table="waste"]').textContent()), lang === "it" ? /non confrontato/ : /not compared/);
+  check(run, "COM-12", `${path} (${lang}): la ruota ha un raggio per ogni comune vicino, cambia con il comune e sta in una schermata`, async ({ open }) => {
+    const page = await open(path, { lang, width: 390 });
+    const wheel = page.locator("#comuni-wheel svg");
+    await wheel.waitFor();
+    assert.match(
+      text(await page.locator('[data-lead="comuni-near-label"]').textContent()),
+      lang === "it" ? /comune di Roma, per esempio/ : /municipality of Roma, for example/
+    );
+    assert.equal(await wheel.locator(".wheel-spoke.is-chosen").count(), 1);
+    assert.ok((await wheel.locator(".wheel-spoke").count()) > 15);
+    const search = page.locator("#comuni-search:enabled");
+    await search.fill("Cilavegna (PV)");
+    await search.press("Enter");
+    await wheel.locator(".wheel-name.is-chosen", { hasText: "Cilavegna" }).waitFor();
+    assert.equal(await wheel.locator(".wheel-ring").count(), 1);
+    const names = await wheel.locator(".wheel-name").allTextContents();
+    assert.ok(names.some(name => name.startsWith("Vigevano")));
+    // Nessun nome esce dalla scheda.
+    const card = await page.locator("#vicini .analysis-card").boundingBox();
+    for (const name of await wheel.locator(".wheel-name").all()) {
+      const box = await name.boundingBox();
+      assert.ok(card !== null && box !== null && box.x >= card.x && box.x + box.width <= card.x + card.width);
     }
-  );
+    assert.equal(await page.locator('a[data-comuni-csv="near"]').getAttribute("download"), "comune-018050-vicini-2025.csv");
+    // Modena confina con tredici comuni: nessuno sparisce.
+    await search.fill("Modena (MO)");
+    await search.press("Enter");
+    await wheel.locator(".wheel-name.is-chosen", { hasText: "Modena" }).waitFor();
+    assert.equal(await wheel.locator(".wheel-spoke").count(), 14);
+    assert.equal(await page.locator("#comuni-wheel-list li").count(), 14);
+    assert.equal(text(await page.locator('[data-lead="comuni-near-value"]').textContent()), lang === "it" ? "tutti i 13 vicini" : "all 13 neighbours");
+    // Un'isola non ha vicini: la scheda lo dice e non disegna.
+    await search.fill("Lampedusa e Linosa (AG)");
+    await search.press("Enter");
+    await page.locator('[data-lead="comuni-near-label"]', { hasText: "Lampedusa" }).waitFor();
+    assert.equal(await page.locator("#vicini .step-visual").isVisible(), false);
+  });
 
   check(run, "COM-13", `${path} (${lang}): la mappa della fonte più alta segna il comune scelto e dice in quanti altri è così`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });

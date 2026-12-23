@@ -61,7 +61,7 @@ import {
   suggestComuni,
   tableRows
 } from "./comuni-model.ts";
-import { wasteCsv, wasteWheel } from "./comuni-waste.ts";
+import { neighbourCsv, neighbourWheel, wheelList } from "./comuni-neighbours.ts";
 import type { AppContext } from "./context.ts";
 import { serializeCsv, type CsvFile } from "./csv.ts";
 import { echartsFailed, echartsReady, type EChartsAxisTooltipParams } from "./echarts.ts";
@@ -246,15 +246,19 @@ function renderAllTable(state: ComuniState): void {
   if (box instanceof HTMLElement) bindScrollEdge(box);
 }
 
-// --- La ruota dei rifiuti e il comune sulla mappa -------------------------------------------------------
+// --- La ruota dei vicini e il comune sulla mappa --------------------------------------------------------
 
 function renderWheel(choice: ComuneChoice): void {
   const node = document.getElementById("comuni-wheel");
   if (!(node instanceof HTMLElement)) return;
-  const wheel = wasteWheel(t, LOCALE_TAG, choice);
+  const wheel = neighbourWheel(t, LOCALE_TAG, choice);
   node.innerHTML = wheel;
   node.closest(".step-visual")?.toggleAttribute("hidden", wheel === "");
   node.removeAttribute("aria-busy");
+  const list = document.getElementById("comuni-wheel-list");
+  if (!(list instanceof HTMLElement)) return;
+  list.innerHTML = wheelList(LOCALE_TAG, choice);
+  list.hidden = list.childElementCount === 0;
 }
 
 function renderMark(choice: ComuneChoice): void {
@@ -300,12 +304,12 @@ function render(data: ComuniSnapshot, inflation: InflationSnapshot, state: Comun
   writeTable("mix", tables.mix);
   writeTable("pair", tables.pair);
   writeTable("receipt", tables.receipt);
-  writeTable("waste", tables.waste);
+  writeTable("near", tables.near);
   writeTable("income", tables.income);
   writeTable("top", tables.top);
   writeTable("history", tables.history);
   writeFile("receipt", receiptCsv(t, data, choice));
-  writeFile("waste", wasteCsv(t, data.year, choice.istat, choice));
+  writeFile("near", neighbourCsv(t, data.year, choice.istat, choice));
   writeFile("income", incomeCsv(t, data, choice));
   writeFile("all", state.list === null ? null : comuniCsv(t, data, state.list));
   renderWheel(choice);
@@ -351,7 +355,6 @@ export function createComuniController(context: AppContext, data: ComuniSnapshot
           items,
           names: file.names,
           peers: peerItems(file, comune.residents),
-          waste: items.waste,
           neighbours: neighboursOf(file, state.comuni, comune.istat)
         }
       };

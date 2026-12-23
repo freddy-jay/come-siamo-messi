@@ -2544,9 +2544,10 @@ export const EN: Readonly<Record<string, string>> = {
     "{0} left out: its data for {1} is missing. That is why {2} shows {3} and not {4}.",
   "{0} escluse: nel {1} i loro dati mancano. Per questo il {2} segna {3} e non {4}.":
     "{0} left out: their data for {1} is missing. That is why {2} shows {3} and not {4}.",
-  "quanto l’Italia": "the same as Italy",
-  "{0} in meno dell’Italia": "{0} less than Italy",
-  "{0} in più dell’Italia": "{0} more than Italy",
+  "Media italiana": "Italian average",
+  "quanto la media": "the same as the average",
+  "{0} in meno della media": "{0} below the average",
+  "{0} in più della media": "{0} above the average",
   "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni con {1} residenti o più":
     "“Similar” and the mark on the bar: the middle value of the {0} municipalities with {1} residents or more",
   "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni con meno di {1} residenti":
@@ -2569,33 +2570,21 @@ export const EN: Readonly<Record<string, string>> = {
   "Fonte più alta": "Largest source",
   "Su 100 comuni": "Out of 100 municipalities",
   "Non si può dire (troppi incassi da classificare)": "Cannot be said (too many receipts not yet classified)",
-  "Nessun comune confinante ha un dato da confrontare": "No neighbouring municipality has a figure to compare",
-  "Troppo poco per un confronto. Nella ruota ci sono solo i vicini": "Too little for a comparison. The wheel shows only the neighbours",
-  "Il comune vicino nella ruota ha pagato di più": "The neighbour in the wheel paid more",
-  "Il comune vicino nella ruota ha pagato uguale": "The neighbour in the wheel paid the same",
-  "Il comune vicino nella ruota ha pagato di meno": "The neighbour in the wheel paid less",
-  "Tutti i {0} comuni vicini nella ruota hanno pagato di più": "All {0} neighbours in the wheel paid more",
-  "Tutti i {0} comuni vicini nella ruota hanno pagato di meno": "All {0} neighbours in the wheel paid less",
-  "Nessuno dei {0} comuni vicini nella ruota ha pagato di più": "None of the {0} neighbours in the wheel paid more",
-  "1 dei {0} comuni vicini nella ruota ha pagato di più": "1 of the {0} neighbours in the wheel paid more",
-  "{0} dei {1} comuni vicini nella ruota hanno pagato di più": "{0} of the {1} neighbours in the wheel paid more",
-  "Il comune di {0} nel {1}: meno di {2}\u00a0€ per residente pagati per raccolta e discarica dei rifiuti":
-    "The municipality of {0} in {1}: less than €{2} per resident paid for waste collection and landfill",
-  "Il comune di {0}, per esempio, nel {1} ha pagato per raccolta e discarica dei rifiuti, per residente":
-    "The municipality of {0}, for example, paid for waste collection and landfill in {1}, per resident",
-  "Il comune di {0} nel {1} ha pagato per raccolta e discarica dei rifiuti, per residente":
-    "The municipality of {0} paid for waste collection and landfill in {1}, per resident",
-  "{0} e i comuni confinanti: un raggio per comune, lungo quanto gli euro per residente pagati per i rifiuti. I valori sono nella tabella dei dettagli.":
-    "{0} and its neighbouring municipalities: one spoke each, as long as the euros per resident paid for waste. The values are in the table in the details.",
-  "{0} e i comuni confinanti, {1}: euro per residente pagati per raccolta dei rifiuti e discarica. Calcoli del portale su SIOPE e ISTAT.":
-    "{0} and its neighbouring municipalities, {1}: euros per resident paid for waste collection and landfill. Calculations by the portal on SIOPE and ISTAT data.",
-  "meno di {0}, non confrontato": "less than {0}, not compared",
-  "euro pagati {0} per i rifiuti (1.03.02.15.004 e 1.03.02.15.005)": "euros paid {0} for waste (1.03.02.15.004 and 1.03.02.15.005)",
-  "Euro per residente. Il cerchio è la cifra di {0}: chi ne esce ha pagato di più":
-    "Euros per resident. The circle is the figure for {0}: whoever sticks out paid more",
-  "Confini dei comuni, per sapere chi confina con chi e per la mappa": "Municipal borders, to know who borders whom and for the map",
-  "Euro per residente. Il cerchio è la cifra di {0}": "Euros per resident. The circle is the figure for {0}",
-  "Non confina con nessun comune": "It borders no other municipality",
-  "Il comune di {0}: residenti non pubblicati, nessun confronto": "The municipality of {0}: residents not published, no comparison",
-  "residenti non pubblicati": "residents not published"
+  "{0} non confina con nessun altro comune": "{0} borders no other municipality",
+  "tutti i {0} vicini": "all {0} neighbours",
+  "1 vicino su {0}": "1 of its {0} neighbours",
+  "{0} vicini su {1}": "{0} of its {1} neighbours",
+  "{0}, per esempio,": "{0}, for example,",
+  "Per ogni residente, nel {0} il comune di {1} ha pagato più di": "Per resident, in {0} the municipality of {1} paid more than",
+  "Per ogni residente, nel {0} il comune di {1} ha pagato meno di": "Per resident, in {0} the municipality of {1} paid less than",
+  "Per ogni residente, nel {0} il comune di {1} ha pagato quanto": "Per resident, in {0} the municipality of {1} paid the same as",
+  "{0} e i comuni confinanti: un raggio per comune, lungo quanto gli euro pagati per residente. I valori sono nella tabella dei dettagli.":
+    "{0} and its neighbouring municipalities: one spoke each, as long as the euros paid per resident. The values are in the table in the details.",
+  "{0} e i comuni confinanti, {1}: pagamenti dei titoli 1 e 2 per residente. Calcoli del portale su SIOPE e ISTAT.":
+    "{0} and its neighbouring municipalities, {1}: title 1 and 2 payments per resident. Calculations by the portal on SIOPE and ISTAT data.",
+  "Pagamenti del comune, in euro per residente. Il cerchio è la cifra di {0}: chi ne esce ha pagato di più":
+    "Payments by the municipality, in euros per resident. The circle is the figure for {0}: whoever sticks out paid more",
+  "Pagamenti del comune, in euro per residente. Il cerchio è la cifra di {0}: nessun vicino ne esce":
+    "Payments by the municipality, in euros per resident. The circle is the figure for {0}: no neighbour sticks out",
+  "Confini dei comuni, per sapere chi confina con chi e per la mappa": "Municipal borders, to know who borders whom and for the map"
 };

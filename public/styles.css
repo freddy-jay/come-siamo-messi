@@ -942,7 +942,7 @@ html.nav-locked body { overflow-x: clip; }
 .inflation-panel :is(h2, h3), .atlas-card h3, .vocabulary-entry h3 {
   font: 700 var(--type-title-3)/1.15 var(--font-sans); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
-.next-grid h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3, .page-detail > summary, .chart-panel > h3, .next-chapter a {
+.next-grid h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3, .page-detail > summary, .chart-panel > h3, .step-card.is-tall h3, .next-chapter a {
   font: 700 var(--type-title-4)/1.2 var(--font-sans); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 /* La frase-risposta accanto al titolo della pagina: scritta dal codice con i numeri veri. È un
@@ -1443,6 +1443,7 @@ a.term-link { padding-block: 12px; }
 .chart-panels { margin-top: 16px; display: grid; gap: 24px; }
 .chart-panel { min-width: 0; }
 .chart-panel > h3 { margin: 0 0 4px; }
+.step-card.is-tall h3 { margin: 12px 0 4px; }
 /* I nomi delle linee sopra una tela più stretta di --chart-narrow (lineKey in src/site/app/charts.ts):
    in fondo alle linee mangiavano fino a metà del disegno. Il tratto pieno è la serie, quello
    tratteggiato grigio il contesto, come sulla tela. */
@@ -2622,6 +2623,26 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .step-intro > h3 { grid-column: 1 / -1; grid-row: 1; }
   .step-intro:has(> h3) > .card-callout { grid-row: 2; }
 }
+/* Un disegno alto quanto largo, o più alto (.is-tall: la ruota dei vicini e le mappe dei comuni): oltre il telefono
+   sta accanto alla risposta e alla legenda, alto quanto basta perché la scheda intera stia in una schermata. */
+.step-card.is-tall { --tall: max(340px, min(100svh - 300px, 50vw - 70px, 620px)); }
+@media (min-width: 768px) {
+  .step-card.is-tall { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 32px; align-items: start; }
+  .step-card.is-tall > .step-intro { grid-column: 1; display: block; align-self: center; }
+  .step-card.is-tall > .step-visual { grid-column: 2; align-self: center; }
+  .step-card.is-tall > .wheel-list { margin-top: 16px; }
+  .step-card.is-tall > .card-details { grid-column: 1 / -1; }
+  .step-card.is-tall .source-key { margin-top: 20px; grid-template-columns: minmax(0, 1fr); gap: 16px; font-size: 16px; }
+  .step-card.is-tall .source-key-bar { display: block; }
+  .step-card.is-tall :is(.wheel-box, .source-map) { height: var(--tall); margin: 0; }
+}
+@media (min-width: 1100px) {
+  .step-card.is-tall > .step-visual { grid-row: 1 / span 2; }
+  .step-card.is-tall .source-key { gap: 40px; }
+  .step-card.is-tall > .wheel-list { grid-column: 1; align-self: center; }
+  .step-card.is-tall > .wheel-list:not(:has(> :nth-child(15))) { columns: 1; }
+  .step-card.is-tall:not(:has(> .wheel-list:not([hidden]))) > .step-intro { grid-row: 1 / span 2; }
+}
 /* Una scheda che apre con un campo (/regioni, il menu del territorio): la risposta sta sotto il campo e,
    dal computer, accanto a lui, così il disegno sotto prende tutta la larghezza. */
 .step-intro.has-field > .playground-answer { margin-top: 12px; }
@@ -3031,12 +3052,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .coin-stacks.is-five .coin-name { hyphens: auto; }
   .coin-stacks.is-six > :last-child > .coin-name { margin-inline: -5px; }
 }
-/* La ruota dei rifiuti (.neighbour-wheel, src/site/comuni-waste.ts, /comuni): un raggio per comune confinante,
+/* La ruota dei vicini (.neighbour-wheel, src/site/comuni-neighbours.ts, /comuni): un raggio per comune confinante,
    dal bordo del mozzo; il cerchio è alto quanto il comune scelto, e chi ne esce ha pagato di più. */
 .wheel-box { margin: 16px -12px 8px; aspect-ratio: 1; }
 .neighbour-wheel { width: 100%; display: block; overflow: visible; }
 .neighbour-wheel text { fill: var(--ink); font-family: var(--font-sans); font-size: 14px; font-weight: 600; }
-.neighbour-wheel.is-radial text { font-size: 13px; }
+.wheel-list { margin: 0 0 12px; padding: 0; list-style: none; columns: 2; column-gap: 24px; font-size: 14px; line-height: 20px; }
+@media (min-width: 768px) and (max-width: 1099px) { .step-card.is-tall > .wheel-list { columns: 3; grid-column: 1 / -1; } }
+.wheel-list li { padding: 2px 0; display: flex; justify-content: space-between; gap: 8px; break-inside: avoid; }
+.wheel-list b { flex: none; font-variant-numeric: tabular-nums; }
+.wheel-list .is-chosen { color: var(--primary); font-weight: 700; }
 .wheel-disc { fill: var(--primary); fill-opacity: .12; }
 .wheel-hub { fill: var(--card); }
 .wheel-ring { fill: none; stroke: var(--primary); stroke-width: 2px; }
@@ -3044,12 +3069,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .wheel-spoke.is-chosen { fill: var(--primary); }
 .neighbour-wheel .wheel-figure { fill: var(--card); font-weight: 700; }
 .neighbour-wheel .wheel-name.is-chosen { fill: var(--primary); font-weight: 700; }
-.wheel-bin { fill: none; stroke: var(--ink-secondary); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+.neighbour-wheel .wheel-euro { fill: var(--ink-secondary); font-size: 26px; }
 /* La mappa delle fonti (.source-map, /comuni): un'immagine per tema (scripts/build-comuni-map.ts), la legenda
    con i conti e un segno sul comune scelto. */
 .source-key { margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 6px 16px; font-size: 14px; line-height: 20px; }
 .source-key-item::before { content: ""; width: 12px; height: 12px; margin-right: 6px; display: inline-block; border-radius: 3px; background: var(--source); }
 .source-key-item b { font-variant-numeric: tabular-nums; }
+.source-key-bar { height: 16px; margin-top: 6px; display: none; background: var(--source); }
 .source-key-item.is-taxes { --source: var(--primary); }
 .source-key-item.is-state { --source: var(--part-1); }
 .source-key-item.is-regions { --source: var(--part-3); }

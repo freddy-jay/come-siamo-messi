@@ -274,7 +274,7 @@ each page's snapshots and module; `snapshots.ts` names every snapshot path and g
   into the HTML and `lead-writer.ts` rewrites them in the browser from the arrived snapshot.
 - DOM-free leaves shared by pages, build scripts and tests: `leads.ts`, `search-heads.ts`,
   `chart-notes.ts`, `series-break.ts`, `unit-grid.ts`, `coin-piles.ts`, `people-rows.ts`,
-  `class-position.ts`, `comuni-waste.ts`, `treemap.ts`, `rank-bars.ts`, `scale-bars.ts`, `gap-columns.ts`,
+  `class-position.ts`, `comuni-neighbours.ts`, `treemap.ts`, `rank-bars.ts`, `scale-bars.ts`, `gap-columns.ts`,
   `breakdown.ts`, `glossary.ts`, `budget-items.ts`, `irpef.ts`, `csv.ts`, `card-table.ts`,
   `country-name.ts`, `population-relief.ts`, `world-relief.ts`, `reveal.ts`.
 - `place-search.ts`: the comune search field with its own suggestion list, on `/comuni` and

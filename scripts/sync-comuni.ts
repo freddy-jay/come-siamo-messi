@@ -16,8 +16,8 @@
 // - public/data/comuni-elenco.json: ogni comune con pagamenti nell'anno, con codice ISTAT, nome, sigla
 //   della provincia, regione, residenti al 1° gennaio (ISTAT, POSAS) ed euro pagati.
 // - public/data/comuni-voci-<regione>.json: per ogni comune della regione le dodici voci SIOPE più alte e
-//   la somma delle altre, con i nomi ufficiali dei codici, gli incassi dell'anno per fonte, gli euro per i
-//   rifiuti, i comuni confinanti e il punto sulla mappa (confini di Eurostat GISCO, con le fusioni dette da ISTAT).
+//   la somma delle altre, con i nomi ufficiali dei codici, gli incassi dell'anno per fonte,
+//   i comuni confinanti e il punto sulla mappa (confini di Eurostat GISCO, con le fusioni dette da ISTAT).
 //
 // Gli incassi vengono da SIOPE_ENTRATE.<anno>.zip, stesso formato: solo i titoli 1 (tributi), 2
 // (trasferimenti correnti), 3 (extratributarie), 4 (conto capitale) e 6 (prestiti), divisi per chi paga il
@@ -99,9 +99,6 @@ export const EXAMPLE_COMUNE = "058091";
 
 // Quante voci per comune nei file delle regioni; le altre si sommano in una riga.
 export const ITEMS_PER_COMUNE = 12;
-
-// I rifiuti nel confronto con i confinanti: raccolta e conferimento in discarica.
-export const WASTE_CODES = ["1.03.02.15.004", "1.03.02.15.005"] as const;
 
 // Quanti macroaggregati hanno un nome nelle monete della prima domanda; gli altri si sommano.
 export const NAMED_GROUPS = 4;
@@ -636,10 +633,6 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     const own = must(receiptsByComune.get(istat), `incassi di ${istat}`);
     return INCOME_SOURCES.map(source => euros(own.get(source) ?? 0));
   };
-  const wasteOf = (istat: string): number => {
-    const own = must(byComune.get(istat), `pagamenti di ${istat}`);
-    return euros(sum(WASTE_CODES.map(code => own.get(code) ?? 0)));
-  };
   // I confinanti e il punto sulla mappa, dai confini di Eurostat GISCO. Ogni comune con pagamenti deve averne uno.
   const bordering = borderingShapes(input.borders.map(border => border.rings));
   const shapeAt = new Map(input.borders.map((border, index) => [border.code, index]));
@@ -808,11 +801,10 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
       euros: exampleRow[5],
       ...exampleTop,
       income: incomeOf(EXAMPLE_COMUNE),
-      waste: wasteOf(EXAMPLE_COMUNE),
       ...examplePlace,
       neighbours: examplePlace.near.map(istat => {
         const row = must(rowOf.get(istat), `confinante ${istat}`);
-        return { name: row[1], residents: must(row[4], `residenti di ${istat}`), waste: wasteOf(istat) };
+        return { name: row[1], residents: must(row[4], `residenti di ${istat}`), euros: row[5] };
       }),
       names: namesOf(exampleTop.items),
       peers: Object.fromEntries(
@@ -828,7 +820,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     for (const row of rows) {
       if (row[3] !== region) continue;
       const top = topItems(must(byComune.get(row[0]), `voci di ${row[0]}`));
-      comuni[row[0]] = { ...top, income: incomeOf(row[0]), waste: wasteOf(row[0]), ...placeOf(row[0]) };
+      comuni[row[0]] = { ...top, income: incomeOf(row[0]), ...placeOf(row[0]) };
       Object.assign(names, namesOf(top.items));
     }
     const peers = Object.fromEntries(
@@ -836,13 +828,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
         .sort()
         .map(code => [code, peersOf(code)])
     );
-    const outside = Object.fromEntries(
-      [...new Set(Object.values(comuni).flatMap(entry => entry.near))]
-        .filter(istat => comuni[istat] === undefined)
-        .sort()
-        .map(istat => [istat, wasteOf(istat)])
-    );
-    return { year: latest.year, retrievedAt, region, names, peers, comuni, outside };
+    return { year: latest.year, retrievedAt, region, names, peers, comuni };
   });
 
   const snapshots: ComuniSnapshots = { national, list: { year: latest.year, retrievedAt, rows }, items };
@@ -890,12 +876,8 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
       if (cents(entry.rest) + sum(entry.items.map(([, euros]) => cents(euros))) !== cents(row[5])) fail(`Le voci di ${istat} non fanno il suo totale`);
       if (entry.items.some(([code, euros]) => euros <= 0 || region.names[code] === undefined)) fail(`Voce senza nome o non positiva in ${istat}`);
       if (entry.income.some(euros => euros < 0) || !(sum(entry.income) > 0)) fail(`Incassi non validi in ${istat}: la pagina non può disegnarli`);
-      if (!(entry.waste >= 0)) fail(`Rifiuti negativi in ${istat}: la pagina non può disegnarli`);
       if (entry.at.some(part => !(part >= 0 && part <= 100))) fail(`Il comune ${istat} cade fuori dalla mappa`);
-      for (const other of entry.near) {
-        if (near.get(other)?.has(istat) !== true) fail(`${istat} confina con ${other}, ma non il contrario`);
-        if (region.comuni[other] === undefined && region.outside[other] === undefined) fail(`Rifiuti mancanti per ${other}, che confina con ${istat}`);
-      }
+      for (const other of entry.near) if (near.get(other)?.has(istat) !== true) fail(`${istat} confina con ${other}, ma non il contrario`);
       entry.income.forEach((euros, index) => (income[index] = (income[index] ?? 0) + cents(euros)));
     }
   }

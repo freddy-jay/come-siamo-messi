@@ -2142,8 +2142,6 @@ export interface ComuniItems {
   readonly items: readonly ComuniItemRow[];
   readonly rest: number;
   readonly income: readonly number[];
-  // Gli euro pagati per la raccolta dei rifiuti e il conferimento in discarica (WASTE_CODES in sync-comuni.ts).
-  readonly waste: number;
   // I codici ISTAT dei comuni confinanti, dai confini di Eurostat GISCO.
   readonly near: readonly string[];
   // Dove sta sulla mappa d'Italia: per cento della larghezza e dell'altezza della griglia di population-grid.json.
@@ -2160,11 +2158,11 @@ export interface ComuniTopSources {
   readonly undecided: number;
 }
 
-// Un comune confinante, con quello che serve a confrontarlo sui rifiuti.
+// Un comune confinante, con quello che serve a confrontarlo: residenti ed euro pagati (titoli 1 e 2).
 export interface ComuniNeighbour {
   readonly name: string;
   readonly residents: number | null;
-  readonly waste: number;
+  readonly euros: number;
 }
 
 // Una classe di grandezza (residenti da from, compreso, a to, escluso; null: senza limite): quanti comuni
@@ -2258,7 +2256,7 @@ export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
     hasPlace(example) &&
     Array.isArray(example["neighbours"]) &&
     example["neighbours"].every(
-      row => isRecord(row) && hasStrings(row, ["name"]) && hasNumbers(row, ["waste"]) && (row["residents"] === null || typeof row["residents"] === "number")
+      row => isRecord(row) && hasStrings(row, ["name"]) && hasNumbers(row, ["euros"]) && (row["residents"] === null || typeof row["residents"] === "number")
     ) &&
     isRecord(example["names"]) &&
     isRecord(example["peers"]) &&
@@ -2270,16 +2268,11 @@ function isItemRows(value: unknown): value is readonly ComuniItemRow[] {
   return Array.isArray(value) && value.every(row => Array.isArray(row) && row.length === 2 && typeof row[0] === "string" && typeof row[1] === "number");
 }
 
-// I rifiuti, i confinanti e il punto sulla mappa di un comune.
+// I confinanti e il punto sulla mappa di un comune.
 function hasPlace(value: Readonly<Record<string, unknown>>): boolean {
   const { near, at } = value;
   return (
-    hasNumbers(value, ["waste"]) &&
-    Array.isArray(near) &&
-    near.every(istat => typeof istat === "string") &&
-    Array.isArray(at) &&
-    at.length === 2 &&
-    at.every(part => typeof part === "number")
+    Array.isArray(near) && near.every(istat => typeof istat === "string") && Array.isArray(at) && at.length === 2 && at.every(part => typeof part === "number")
   );
 }
 
@@ -2327,8 +2320,6 @@ export interface ComuniItemsSnapshot {
   // Per codice, la mediana di ogni classe di grandezza, nell'ordine di ComuniSnapshot.sizes.
   readonly peers: Readonly<Record<string, readonly number[]>>;
   readonly comuni: Readonly<Record<string, ComuniItems>>;
-  // Gli euro per i rifiuti dei comuni di altre regioni che confinano con uno di questi, per codice ISTAT.
-  readonly outside: Readonly<Record<string, number>>;
 }
 
 export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnapshot {
@@ -2336,9 +2327,7 @@ export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnaps
   const names = recordAt(value, "names");
   const comuni = recordAt(value, "comuni");
   const peers = recordAt(value, "peers");
-  const outside = recordAt(value, "outside");
-  if (names === undefined || comuni === undefined || peers === undefined || outside === undefined) return false;
-  if (!Object.values(outside).every(euros => typeof euros === "number")) return false;
+  if (names === undefined || comuni === undefined || peers === undefined) return false;
   if (!Object.values(peers).every(row => Array.isArray(row) && row.every(peer => typeof peer === "number"))) return false;
   return Object.values(comuni).every(
     entry => isRecord(entry) && typeof entry["rest"] === "number" && isItemRows(entry["items"]) && isIncome(entry["income"]) && hasPlace(entry)

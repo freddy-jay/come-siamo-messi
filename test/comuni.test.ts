@@ -46,7 +46,7 @@ import {
   type ComuniData
 } from "../src/site/comuni-model.ts";
 import { INCOME_SOURCES, sizeIndex, TOP_SOURCES, topSource } from "../src/site/comuni-size.ts";
-import { compareWaste, MIN_WASTE, nameLines, wasteCsv, wasteTexts, wasteWheel, type WasteSubject } from "../src/site/comuni-waste.ts";
+import { compareNeighbours, nameLines, neighbourCsv, neighbourTexts, neighbourWheel, wheelList, type NeighbourSubject } from "../src/site/comuni-neighbours.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
@@ -329,7 +329,7 @@ void test("il confronto della seconda domanda è con la cifra dell'apertura", as
   const input = await data();
   const texts = must(comuniTexts(it, "it-IT", input), "testi");
   assert.equal(texts["comuni-pair-value-2"], texts["comuni-phone-value"]);
-  assert.match(texts["comuni-pair-note"] ?? "", /dell’Italia$/);
+  assert.match(texts["comuni-pair-note"] ?? "", /della media$/);
 });
 
 void test("gli incassi dei comuni fanno quelli dell'Italia per ogni fonte, al centesimo, e nessuno è negativo", async () => {
@@ -431,77 +431,58 @@ void test("sync: un incasso va a chi versa i soldi; anticipazioni e partite di g
     });
 });
 
-const wheelOf = (waste: number, neighbours: readonly (readonly [string, number])[]): WasteSubject => ({
+const wheelOf = (own: number, neighbours: readonly (readonly [string, number])[]): NeighbourSubject => ({
   name: "Prova",
   residents: 10,
-  waste: waste * 10,
-  neighbours: neighbours.map(([name, value]) => ({ name, residents: 10, waste: value * 10 }))
+  euros: own * 10,
+  neighbours: neighbours.map(([name, value]) => ({ name, residents: 10, euros: value * 10 }))
 });
 
-void test("la ruota dei rifiuti: dal più alto, chi ha quasi zero resta fuori e la frase conta solo chi ha il dato", () => {
-  const subject = wheelOf(200, [
-    ["Alto", 300],
-    ["Basso", 100],
-    ["Zero", 0],
-    ["Pari", 200.2]
-  ]);
-  const waste = compareWaste(subject);
+void test("la ruota dei vicini: tutti, dal più alto, e il posto del comune scelto", () => {
+  const near = [
+    ["Alto", 3000],
+    ["Basso", 1],
+    ["Pari", 2000.2]
+  ] as const;
+  const found = compareNeighbours(wheelOf(2000, near));
   assert.deepEqual(
-    waste.shown.map(row => row.name),
+    found.shown.map(row => row.name),
     ["Alto", "Pari", "Prova", "Basso"]
   );
-  assert.deepEqual(
-    waste.missing.map(row => row.name),
-    ["Zero"]
+  assert.equal(found.rank, 2, "a parità di cifra stampata lo stesso posto");
+  const texts = (subject: NeighbourSubject): Readonly<Record<string, string>> => neighbourTexts(it, "it-IT", 2025, subject, false);
+  const answer = (subject: NeighbourSubject): string => [texts(subject)["comuni-near-label"], texts(subject)["comuni-near-value"]].join(" ");
+  assert.match(answer(wheelOf(2000, near)), /il comune di Prova ha pagato più di 1 vicino su 3$/);
+  assert.match(answer(wheelOf(4000, near)), /ha pagato più di tutti i 3 vicini$/);
+  assert.match(answer(wheelOf(2500, near)), /ha pagato più di 2 vicini su 3$/);
+  assert.match(answer(wheelOf(0.4, near)), /ha pagato meno di tutti i 3 vicini$/);
+  assert.match(answer(wheelOf(2000, [["Solo", 1000]])), /ha pagato più di Solo$/);
+  assert.match(answer(wheelOf(2000, [["Solo", 2000.1]])), /ha pagato quanto Solo$/);
+  const alone = wheelOf(2000, []);
+  assert.equal(texts(alone)["comuni-near-label"], "Prova non confina con nessun altro comune");
+  assert.equal(texts(alone)["comuni-near-value"], "");
+  for (const subject of [alone, { ...wheelOf(2000, near), residents: null }]) assert.equal(neighbourWheel(it, "it-IT", subject), "");
+  // Fino a otto raggi i nomi stanno nella ruota; oltre, un elenco li dice tutti.
+  assert.equal(wheelList("it-IT", wheelOf(2000, near)), "");
+  const many = wheelOf(
+    2000,
+    Array.from({ length: 13 }, (_, index) => [`Vicino ${String(index)}`, 1000 + index] as const)
   );
-  assert.equal(waste.higher, 1, "a parità di cifra stampata nessuno ha pagato di più");
-  const note = (own: number, near: readonly (readonly [string, number])[]): string =>
-    must(wasteTexts(it, "it-IT", 2025, wheelOf(own, near), false)["comuni-waste-note"], "frase");
-  assert.equal(
-    note(200, [
-      ["A", 300],
-      ["B", 100]
-    ]),
-    "1 dei 2 comuni vicini nella ruota ha pagato di più"
-  );
-  assert.equal(
-    note(200, [
-      ["A", 300],
-      ["B", 250]
-    ]),
-    "Tutti i 2 comuni vicini nella ruota hanno pagato di più"
-  );
-  assert.equal(
-    note(200, [
-      ["A", 100],
-      ["B", 150]
-    ]),
-    "Tutti i 2 comuni vicini nella ruota hanno pagato di meno"
-  );
-  assert.equal(
-    note(200, [
-      ["A", 200],
-      ["B", 150]
-    ]),
-    "Nessuno dei 2 comuni vicini nella ruota ha pagato di più"
-  );
-  assert.equal(note(200, [["A", 200]]), "Il comune vicino nella ruota ha pagato uguale");
-  assert.match(note(MIN_WASTE - 1, [["A", 200]]), /^Troppo poco per un confronto/);
-  assert.equal(wasteWheel(it, "it-IT", wheelOf(200, [["A", 0]])), "", "nessun vicino con il dato, nessuna ruota");
-  assert.doesNotMatch(wasteWheel(it, "it-IT", wheelOf(10, [["A", 200]])), /wheel-ring|is-chosen/, "senza il dato del comune, nessun cerchio");
+  assert.equal(wheelList("it-IT", many).match(/<li/g)?.length, 14);
+  assert.equal(neighbourWheel(it, "it-IT", many).match(/wheel-spoke/g)?.length, 14);
 });
 
 void test("la ruota: raggi in proporzione dal bordo del mozzo, e il cerchio passa per la punta del comune scelto", () => {
-  const svg = wasteWheel(
+  const svg = neighbourWheel(
     it,
     "it-IT",
-    wheelOf(200, [
-      ["A", 400],
-      ["B", 100]
+    wheelOf(2000, [
+      ["A", 4000],
+      ["B", 1000]
     ])
   );
   const ends = [...svg.matchAll(/A([\d.]+) \1 0 0 1/g)].map(match => Number(match[1]));
-  const hub = Number(must(/wheel-hub"[^>]* r="(\d+)"/.exec(svg)?.[1], "mozzo"));
+  const hub = Number(must(/wheel-hub"[^>]* r="([\d.]+)"/.exec(svg)?.[1], "mozzo"));
   const ring = Number(must(/wheel-ring"[^>]* r="([\d.]+)"/.exec(svg)?.[1], "cerchio"));
   const [high, own, low] = ends.map(end => end - hub);
   assert.ok(Math.abs(must(high, "A") - 2 * must(own, "Prova")) < 0.2);
@@ -515,25 +496,18 @@ void test("la ruota: raggi in proporzione dal bordo del mozzo, e il cerchio pass
 void test("i vicini sono reciproci, hanno tutti un dato, e la mappa ha un posto per ogni comune", async () => {
   const { data: national, list } = await data();
   const near = new Map<string, readonly string[]>();
-  const waste = new Map<string, number>();
-  const outside = new Map<string, number>();
   for (const region of COMUNI_REGIONS) {
     const file = await regionItems(region);
     for (const [istat, comune] of Object.entries(file.comuni)) {
       near.set(istat, comune.near);
-      waste.set(istat, comune.waste);
-      assert.ok(comune.waste >= 0, istat);
       assert.ok(
         comune.at.every(value => value >= 0 && value <= 100),
         istat
       );
-      for (const other of comune.near) assert.ok(file.comuni[other] !== undefined || file.outside[other] !== undefined, `${istat}: ${other} senza dato`);
     }
-    for (const [istat, value] of Object.entries(file.outside)) outside.set(istat, value);
   }
   assert.equal(near.size, list.rows.length);
   for (const [istat, others] of near) for (const other of others) assert.ok(near.get(other)?.includes(istat), `${istat} e ${other}`);
-  for (const [istat, value] of outside) assert.equal(value, waste.get(istat), istat);
   // L'esempio in comuni.json è lo stesso comune dei file delle regioni.
   const example = exampleChoice(national);
   const lazio = await regionItems("12");
@@ -542,7 +516,7 @@ void test("i vicini sono reciproci, hanno tutti un dato, e la mappa ha un posto 
     [...neighboursOf(lazio, comuniOf(list), example.istat)].sort((a, b) => a.name.localeCompare(b.name))
   );
   assert.ok(example.neighbours.length > 20, "Roma confina con più di venti comuni");
-  const csv = wasteCsv(it, national.year, example.istat, example);
+  const csv = neighbourCsv(it, national.year, example.istat, example);
   assert.equal(csv.rows.length, example.neighbours.length + 1);
   assert.ok(Number.parseFloat(mapMark(example).left) > 40 && Number.parseFloat(mapMark(example).left) < 60, "Roma è a metà della carta");
 });
