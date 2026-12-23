@@ -1,9 +1,10 @@
-// Le immagini dei due rilievi, chiare e scure: quello che /mappa-italia e /italiani-nel-mondo mostrano prima
+// Le immagini dei due rilievi e delle carte piatte, chiare e scure: quello che /mappa-italia e /italiani-nel-mondo mostrano prima
 // che arrivi la griglia, senza JavaScript e nelle ricerche per immagini. I pixel li fa la stessa funzione del
 // browser (src/site/population-relief.ts), con i colori letti dal foglio di stile; Chromium serve solo a
 // rimpicciolire e a scrivere in WebP. Da rifare se cambiano la griglia, i dati, il disegno o i colori:
 //
 //   npm run build:relief
+//   npm run build:relief -- comuni   (solo la mappa delle fonti di /comuni)
 
 import { writeFile } from "node:fs/promises";
 import { chromium, type Page } from "playwright";
@@ -12,6 +13,7 @@ import { FIRST_TENTHS, tenthsThreshold } from "../src/site/map-model.ts";
 import { decodeGrid, fitView, OUTSIDE, paintRelief, type ReliefGrid, reliefPalette } from "../src/site/population-relief.ts";
 import { countryGrid, heightsOf, WORLD_FRAME, WORLD_TURN } from "../src/site/world-relief.ts";
 import { readItaliansAbroad, readWorld } from "./build-abroad.ts";
+import { sourceSquares, type SourceSquares } from "./build-comuni-map.ts";
 import { readPopulationGrid } from "./build-map.ts";
 import { readThemeDeclarations, resolveColor, type ThemeName } from "./contrast.ts";
 
@@ -67,6 +69,24 @@ function paintEmpty(grid: ReliefGrid, colors: { readonly empty: string; readonly
   return Uint32Array.from(grid.cells, residents => (residents === OUTSIDE ? 0 : residents === 0 ? empty : lived));
 }
 
+// La mappa delle fonti di /comuni: ogni quadrato del colore della fonte più alta del suo comune, gli stessi colori
+// delle pile di monete quando le tasse locali sono la prima.
+const SOURCE_FILES: Readonly<Record<ThemeName, string>> = { light: "comuni-fonti.webp", dark: "comuni-fonti-scuro.webp" };
+const SOURCE_COLORS = { taxes: "--primary", state: "--part-1", regions: "--part-3", other: "--aggregate-grey" } as const;
+
+function paintSources({ sources, edges }: SourceSquares, color: (name: string) => string): Uint32Array<ArrayBuffer> {
+  const pixel = (value: string): number => Number.parseInt(`ff${value.slice(5, 7)}${value.slice(3, 5)}${value.slice(1, 3)}`, 16) >>> 0;
+  const card = pixel(color("--card"));
+  const unknown = pixel(color("--line"));
+  const fills = {
+    taxes: pixel(color(SOURCE_COLORS.taxes)),
+    state: pixel(color(SOURCE_COLORS.state)),
+    regions: pixel(color(SOURCE_COLORS.regions)),
+    other: pixel(color(SOURCE_COLORS.other))
+  };
+  return Uint32Array.from(sources, (source, index) => (source === undefined ? 0 : edges.has(index) ? card : source === null ? unknown : fills[source]));
+}
+
 interface Size {
   readonly width: number;
   readonly height: number;
@@ -95,10 +115,11 @@ async function writeImage(page: Page, file: string, pixels: Uint32Array<ArrayBuf
   console.log(`${file}: ${String(Math.round(image.length / 1024))} KB`);
 }
 
+const onlyComuni = process.argv.includes("comuni");
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  for (const { files, grid, threshold, ratio, turn } of drawings)
+  for (const { files, grid, threshold, ratio, turn } of onlyComuni ? [] : drawings)
     for (const theme of ["light", "dark"] as const) {
       const color = await themeColor(theme);
       const palette = reliefPalette({
@@ -115,11 +136,13 @@ try {
       await writeImage(page, files[theme], pixels, { width: DRAWN_WIDTH, height }, to);
     }
   const flat = decodeGrid(residents);
+  const squares = sourceSquares(flat);
   for (const theme of ["light", "dark"] as const) {
     const color = await themeColor(theme);
     const size = { width: flat.width, height: flat.height };
     const colors = { empty: color("--part-1"), lived: color("--line") };
-    await writeImage(page, EMPTY_FILES[theme], paintEmpty(flat, colors), size, size);
+    if (!onlyComuni) await writeImage(page, EMPTY_FILES[theme], paintEmpty(flat, colors), size, size);
+    await writeImage(page, SOURCE_FILES[theme], paintSources(squares, color), size, size);
   }
 } finally {
   await browser.close();

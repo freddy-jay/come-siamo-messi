@@ -7,17 +7,21 @@ import {
   comparableName,
   looseName,
   emptyYear,
+  GISCO_HOST,
   incomeSource,
   isClosedYear,
   ISTAT_HOST,
   matchEnti,
   median,
+  parseChanges,
+  parseLauBorders,
   SIOPE_HOST,
   topItems,
   type Receipts,
   type RegistryComune,
   type SiopeEnte
 } from "../scripts/sync-comuni.ts";
+import { borderingShapes, shapeCentre, type Ring } from "../scripts/comune-borders.ts";
 import {
   comuniClasses,
   comuniHeights,
@@ -30,6 +34,8 @@ import {
   findComune,
   incomeCsv,
   incomePiles,
+  mapMark,
+  neighboursOf,
   perHundred,
   place,
   ranking,
@@ -39,7 +45,8 @@ import {
   suggestComuni,
   type ComuniData
 } from "../src/site/comuni-model.ts";
-import { INCOME_SOURCES, sizeIndex } from "../src/site/comuni-size.ts";
+import { INCOME_SOURCES, sizeIndex, TOP_SOURCES, topSource } from "../src/site/comuni-size.ts";
+import { compareNeighbours, nameLines, neighbourCsv, neighbourTexts, neighbourWheel, wheelList, type NeighbourSubject } from "../src/site/comuni-neighbours.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
@@ -82,8 +89,9 @@ void test("ogni file viene da un dominio ufficiale: SIOPE, ISTAT, Eurostat", asy
   assert.match(hostOf(national.source.receipts.url), SIOPE_HOST);
   assert.match(hostOf(national.source.residents.url), ISTAT_HOST);
   assert.match(hostOf(national.source.registry.url), ISTAT_HOST);
+  assert.match(hostOf(national.source.borders.url), GISCO_HOST);
   assert.equal(hostOf(national.source.nationalResidents.url), "ec.europa.eu");
-  for (const file of [...national.source.files, national.source.residents, national.source.registry])
+  for (const file of [...national.source.files, national.source.residents, national.source.registry, national.source.borders])
     assert.ok(new URL(file.url).protocol === "https:", file.url);
 });
 
@@ -321,7 +329,7 @@ void test("il confronto della seconda domanda è con la cifra dell'apertura", as
   const input = await data();
   const texts = must(comuniTexts(it, "it-IT", input), "testi");
   assert.equal(texts["comuni-pair-value-2"], texts["comuni-phone-value"]);
-  assert.match(texts["comuni-pair-note"] ?? "", /dell’Italia$/);
+  assert.match(texts["comuni-pair-note"] ?? "", /della media$/);
 });
 
 void test("gli incassi dei comuni fanno quelli dell'Italia per ogni fonte, al centesimo, e nessuno è negativo", async () => {
@@ -380,7 +388,7 @@ void test("gli incassi non ancora classificati si vedono: a San Sosti sono la ri
   const view = { ...DEFAULT_VIEW, items: { ...example, istat: row[0], name: row[1], items: { ...example.items, income } } };
   const label = must(comuniTexts(it, "it-IT", input, view), "testi")["comuni-income-label"];
   assert.match(label ?? "", /^San Sosti nel \d{4}: .* senza ancora una provenienza registrata sono$/);
-  assert.equal(must(comuniClasses(input, view), "classi")["comuni-income-1"], "coin-stack is-answer");
+  assert.equal(must(comuniClasses(input, view), "classi")["comuni-income-1"], "coin-stack is-answer tone-soft");
 });
 
 void test("sync: un incasso va a chi versa i soldi; anticipazioni e partite di giro restano fuori, quelli da regolarizzare sono a parte", () => {
@@ -421,4 +429,177 @@ void test("sync: un incasso va a chi versa i soldi; anticipazioni e partite di g
     assert.throws(() => {
       addReceiptLine(receipts, comuni, 2025, line);
     });
+});
+
+const wheelOf = (own: number, neighbours: readonly (readonly [string, number])[]): NeighbourSubject => ({
+  name: "Prova",
+  residents: 10,
+  euros: own * 10,
+  neighbours: neighbours.map(([name, value]) => ({ name, residents: 10, euros: value * 10 }))
+});
+
+void test("la ruota dei vicini: tutti, dal più alto, e il posto del comune scelto", () => {
+  const near = [
+    ["Alto", 3000],
+    ["Basso", 1],
+    ["Pari", 2000.2]
+  ] as const;
+  const found = compareNeighbours(wheelOf(2000, near));
+  assert.deepEqual(
+    found.shown.map(row => row.name),
+    ["Alto", "Pari", "Prova", "Basso"]
+  );
+  assert.equal(found.rank, 2, "a parità di cifra stampata lo stesso posto");
+  const texts = (subject: NeighbourSubject): Readonly<Record<string, string>> => neighbourTexts(it, "it-IT", 2025, subject, false);
+  const answer = (subject: NeighbourSubject): string => [texts(subject)["comuni-near-label"], texts(subject)["comuni-near-value"]].join(" ");
+  assert.match(answer(wheelOf(2000, near)), /il comune di Prova ha pagato più di 1 vicino su 3$/);
+  assert.match(answer(wheelOf(4000, near)), /ha pagato più di tutti i 3 vicini$/);
+  assert.match(answer(wheelOf(2500, near)), /ha pagato più di 2 vicini su 3$/);
+  assert.match(answer(wheelOf(0.4, near)), /ha pagato meno di tutti i 3 vicini$/);
+  assert.match(answer(wheelOf(2000, [["Solo", 1000]])), /ha pagato più di Solo$/);
+  assert.match(answer(wheelOf(2000, [["Solo", 2000.1]])), /ha pagato quanto Solo$/);
+  const alone = wheelOf(2000, []);
+  assert.equal(texts(alone)["comuni-near-label"], "Prova non confina con nessun altro comune");
+  assert.equal(texts(alone)["comuni-near-value"], "");
+  for (const subject of [alone, { ...wheelOf(2000, near), residents: null }]) assert.equal(neighbourWheel(it, "it-IT", subject), "");
+  // Fino a otto raggi i nomi stanno nella ruota; oltre, un elenco li dice tutti.
+  assert.equal(wheelList("it-IT", wheelOf(2000, near)), "");
+  const many = wheelOf(
+    2000,
+    Array.from({ length: 13 }, (_, index) => [`Vicino ${String(index)}`, 1000 + index] as const)
+  );
+  assert.equal(wheelList("it-IT", many).match(/<li/g)?.length, 14);
+  assert.equal(neighbourWheel(it, "it-IT", many).match(/wheel-spoke/g)?.length, 14);
+});
+
+void test("la ruota: raggi in proporzione dal bordo del mozzo, e il cerchio passa per la punta del comune scelto", () => {
+  const svg = neighbourWheel(
+    it,
+    "it-IT",
+    wheelOf(2000, [
+      ["A", 4000],
+      ["B", 1000]
+    ])
+  );
+  const ends = [...svg.matchAll(/A([\d.]+) \1 0 0 1/g)].map(match => Number(match[1]));
+  const hub = Number(must(/wheel-hub"[^>]* r="([\d.]+)"/.exec(svg)?.[1], "mozzo"));
+  const ring = Number(must(/wheel-ring"[^>]* r="([\d.]+)"/.exec(svg)?.[1], "cerchio"));
+  const [high, own, low] = ends.map(end => end - hub);
+  assert.ok(Math.abs(must(high, "A") - 2 * must(own, "Prova")) < 0.2);
+  assert.ok(Math.abs(must(own, "Prova") - 2 * must(low, "B")) < 0.2);
+  assert.equal(ring, ends[1]);
+  assert.deepEqual(nameLines("Bolzano/Bozen"), ["Bolzano"]);
+  assert.deepEqual(nameLines("San Donato Milanese"), ["San Donato", "Milanese"]);
+  assert.deepEqual(nameLines("Saint-Rhémy-en-Bosses"), ["Saint-Rhémy-", "en-Bosses"]);
+});
+
+void test("i vicini sono reciproci, hanno tutti un dato, e la mappa ha un posto per ogni comune", async () => {
+  const { data: national, list } = await data();
+  const near = new Map<string, readonly string[]>();
+  for (const region of COMUNI_REGIONS) {
+    const file = await regionItems(region);
+    for (const [istat, comune] of Object.entries(file.comuni)) {
+      near.set(istat, comune.near);
+      assert.ok(
+        comune.at.every(value => value >= 0 && value <= 100),
+        istat
+      );
+    }
+  }
+  assert.equal(near.size, list.rows.length);
+  for (const [istat, others] of near) for (const other of others) assert.ok(near.get(other)?.includes(istat), `${istat} e ${other}`);
+  // L'esempio in comuni.json è lo stesso comune dei file delle regioni.
+  const example = exampleChoice(national);
+  const lazio = await regionItems("12");
+  assert.deepEqual(
+    [...example.neighbours].sort((a, b) => a.name.localeCompare(b.name)),
+    [...neighboursOf(lazio, comuniOf(list), example.istat)].sort((a, b) => a.name.localeCompare(b.name))
+  );
+  assert.ok(example.neighbours.length > 20, "Roma confina con più di venti comuni");
+  const csv = neighbourCsv(it, national.year, example.istat, example);
+  assert.equal(csv.rows.length, example.neighbours.length + 1);
+  assert.ok(Number.parseFloat(mapMark(example).left) > 40 && Number.parseFloat(mapMark(example).left) < 60, "Roma è a metà della carta");
+});
+
+void test("il nome di ogni comune sta nella mappa di un telefono, dalla parte con più posto", async () => {
+  const { data: national, list } = await data();
+  const names = new Map(list.rows.map(row => [row[0], row[1]]));
+  const example = exampleChoice(national);
+  for (const region of COMUNI_REGIONS)
+    for (const [istat, comune] of Object.entries((await regionItems(region)).comuni)) {
+      const mark = mapMark({ ...example, name: names.get(istat) ?? "", items: { ...example.items, at: comune.at } });
+      const left = Number.parseFloat(mark.left);
+      const room = ((mark.side === "left" ? left : 100 - left) / 100) * 324;
+      const wide = Math.max(...mark.name.split("\n").map(line => line.length)) * 8.4 + 18;
+      // La scheda ha 17 px di margine oltre la mappa.
+      assert.ok(wide <= room + 17, `${mark.name}: ${wide} su ${room}`);
+    }
+});
+
+void test("la fonte più alta: i conti della legenda sono quelli dei file delle regioni e fanno tutti i comuni", async () => {
+  const input = await data();
+  const counts = { taxes: 0, state: 0, regions: 0, other: 0, undecided: 0 };
+  for (const region of COMUNI_REGIONS)
+    for (const { income } of Object.values((await regionItems(region)).comuni)) counts[topSource(income) ?? "undecided"] += 1;
+  assert.deepEqual(input.data.topSources, counts);
+  assert.equal(
+    Object.values(counts).reduce((sum, count) => sum + count, 0),
+    input.list.rows.length
+  );
+  // Nell’ordine di INCOME_SOURCES: gli ultimi due sono il resto e gli incassi da classificare.
+  assert.equal(topSource([10, 5, 1, 0, 0, 0, 0]), "taxes");
+  assert.equal(topSource([1, 5, 10, 0, 0, 0, 0]), "regions");
+  assert.equal(topSource([1, 5, 2, 0, 0, 9, 0]), "other");
+  assert.equal(topSource([10, 5, 1, 0, 0, 0, 5]), null, "gli incassi da classificare basterebbero a cambiare il primo posto");
+  const texts = must(comuniTexts(it, "it-IT", input), "testi");
+  assert.match(texts["comuni-top-label"] ?? "", /^Roma, per esempio, nel \d{4} ha incassato di più dalle tasse locali\. È così in$/);
+  assert.match(texts["comuni-top-value"] ?? "", /^[\d.]+ comuni su [\d.]+$/);
+  for (const key of TOP_SOURCES) assert.ok((texts[`comuni-top-${key}-count`] ?? "") !== "", key);
+});
+
+void test("sync: confina chi ha un lato in comune, non chi si tocca in un punto; il centro è quello dell'anello più grande", () => {
+  const square = (x: number, y: number, size = 1000): Ring => [
+    [x, y],
+    [x, y + size],
+    [x + size, y + size],
+    [x + size, y],
+    [x, y]
+  ];
+  assert.deepEqual(borderingShapes([[square(0, 0)], [square(1000, 0)], [square(1000, 1000)]]), [[1], [0, 2], [1]]);
+  const [big, both] = [shapeCentre([square(800000, 4600000, 20000)]), shapeCentre([square(700000, 4500000), square(800000, 4600000, 20000)])];
+  assert.deepEqual(both, big);
+});
+
+void test("sync: i confini di Eurostat prendono i codici di arrivo, e i comuni fusi diventano una forma sola", () => {
+  const row = (from: string, to: string): Record<string, string> => ({ PRO_COM_T_DT_IN: from, PRO_COM_T_DT_FI: to });
+  const filler = Array.from({ length: 7000 }, (_unused, index) => row(`F${String(index)}`, `F${String(index)}`));
+  const changes = parseChanges({ resultset: [row("000001", "000009"), row("000002", "000009"), row("000003", "000003"), ...filler] });
+  assert.throws(() => parseChanges({ resultset: [row("000001", "000008"), row("000001", "000009"), ...filler] }), /più di un comune/);
+  const square = (x: number): Ring => [
+    [x, 0],
+    [x, 1000],
+    [x + 1000, 1000],
+    [x + 1000, 0],
+    [x, 0]
+  ];
+  const feature = (id: string, type: string, coordinates: unknown, country = "IT"): unknown => ({
+    properties: { GISCO_ID: `${country}_${id}`, CNTR_CODE: country, LAU_NAME: id },
+    geometry: { type, coordinates }
+  });
+  const features = [
+    feature("000001", "Polygon", [square(0)]),
+    feature("000002", "MultiPolygon", [[square(1000)], [square(9000)]]),
+    feature("000003", "Polygon", [square(2000)]),
+    feature("000001", "Polygon", [square(3000)], "FR")
+  ];
+  const borders = parseLauBorders({ features }, changes);
+  assert.deepEqual(
+    borders.map(border => [border.code, border.rings.length]),
+    [
+      ["000009", 3],
+      ["000003", 1]
+    ]
+  );
+  assert.deepEqual(borderingShapes(borders.map(border => border.rings)), [[1], [0]], "un comune fuso non confina con sé stesso");
+  assert.throws(() => parseLauBorders({ features: [feature("999999", "Polygon", [square(0)])] }, changes), /999999/);
 });

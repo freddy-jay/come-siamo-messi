@@ -1,8 +1,10 @@
 // /comuni su «Il dato parla da sé» (CLAUDE.md p.11): «Quanto spende il mio comune?» risposto con i
-// pagamenti dei comuni italiani per residente nell'ultimo anno chiuso, poi sei domande: per che cosa
+// pagamenti dei comuni italiani per residente nell'ultimo anno chiuso, poi otto domande: per che cosa
 // pagano (cinque pile di monete), il tuo comune contro l'Italia (due barre), il posto fra tutti i
 // comuni (un istogramma e una classifica), le sue voci accanto a quelle dei comuni
-// della stessa grandezza (uno scontrino), da chi arrivano i suoi incassi (altre pile), gli anni
+// della stessa grandezza (uno scontrino), i rifiuti accanto ai comuni confinanti (una ruota,
+// src/site/comuni-neighbours.ts), da chi arrivano i suoi incassi (altre pile), la fonte più alta di ogni comune (una
+// mappa, scripts/build-comuni-map.ts), gli anni
 // tolta l'inflazione (una linea). L'ordine viene dalla lettura alla cieca del 22 dicembre 2026. Frasi, cifre, larghezze, altezze e classi escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati e a ogni scelta (src/site/comuni-page.ts),
 // e test/comuni.test.ts controlla che dicano quello che dicono gli snapshot. Foglia senza DOM.
@@ -20,7 +22,8 @@
 import { barWidths, dotStrip, roundedLimit, widthStyle } from "./answer-bars.ts";
 import type { CardTable } from "./card-table.ts";
 import { pileHeight } from "./coin-piles.ts";
-import { INCOME_SOURCES, sizeIndex, type IncomeSource } from "./comuni-size.ts";
+import { INCOME_SOURCES, sizeIndex, TOP_SOURCES, topSource, type IncomeSource, type TopSource } from "./comuni-size.ts";
+import { neighbourTable, neighbourTexts, nameLines } from "./comuni-neighbours.ts";
 import { translator } from "./leads.ts";
 import type { CsvFile } from "./csv.ts";
 import { assertNever, must } from "./errors.ts";
@@ -33,6 +36,7 @@ import type {
   ComuniItemsSnapshot,
   ComuniLeftOut,
   ComuniListSnapshot,
+  ComuniNeighbour,
   ComuniPeerItems,
   ComuniSize,
   ComuniSnapshot,
@@ -40,7 +44,7 @@ import type {
   Translate
 } from "./types.ts";
 
-// Quante righe ha lo scontrino della quarta domanda.
+// Quante righe ha lo scontrino della quinta domanda.
 export const RECEIPT_LINES = 12;
 // Quante pile ha la prima domanda (le quattro voci più alte e tutto il resto).
 export const COIN_PILES = 5;
@@ -189,6 +193,8 @@ export interface ComuneChoice {
   readonly names: Readonly<Record<string, string>>;
   // Per codice, la mediana dei comuni della stessa grandezza (euro per residente).
   readonly peers: ComuniPeerItems;
+  // I comuni confinanti, per la ruota della quarta domanda.
+  readonly neighbours: readonly ComuniNeighbour[];
 }
 
 // Il comune d'esempio dello scontrino, quando chi legge non ne ha scelto uno.
@@ -200,10 +206,20 @@ export function exampleChoice(data: ComuniSnapshot): ComuneChoice {
     province: example.province,
     residents: example.residents,
     euros: example.euros,
-    items: { items: example.items, rest: example.rest, income: example.income },
+    items: { items: example.items, rest: example.rest, income: example.income, near: example.near, at: example.at },
     names: example.names,
-    peers: example.peers
+    peers: example.peers,
+    neighbours: example.neighbours
   };
+}
+
+// I confinanti di un comune: nome e residenti dall'elenco, gli euro per i rifiuti dal file della sua regione
+// (outside per quelli di un'altra).
+export function neighboursOf(file: ComuniItemsSnapshot, comuni: readonly Comune[], istat: string): readonly ComuniNeighbour[] {
+  const near = new Set(file.comuni[istat]?.near ?? []);
+  return comuni.flatMap(comune => {
+    return near.has(comune.istat) ? [{ name: comune.name, residents: comune.residents, euros: comune.euros }] : [];
+  });
 }
 
 // Le mediane della classe di grandezza di un comune, dal file della sua regione.
@@ -311,7 +327,16 @@ function piles(t: Translate, data: ComuniSnapshot): readonly Pile[] {
 }
 
 const PILE_TONES = ["is-answer", "tone-1", "tone-2", "tone-3", "tone-rest"] as const;
-const INCOME_TONES = ["is-answer", "tone-1", "tone-2", "tone-3", "tone-4", "tone-soft", "tone-rest"] as const;
+// Una fonte tiene il suo colore in tutte le pile e nella mappa della domanda dopo (.source-key-item).
+const INCOME_TONES: Readonly<Record<IncomeSource, string>> = {
+  taxes: "tone-primary",
+  state: "tone-1",
+  regions: "tone-3",
+  services: "tone-2",
+  loans: "tone-4",
+  unclassified: "tone-soft",
+  rest: "tone-rest"
+};
 
 function pileTexts(t: Translate, w: Words, data: ComuniSnapshot): Record<string, string> {
   const texts: Record<string, string> = {
@@ -344,7 +369,7 @@ function pair(t: Translate, data: ComuniSnapshot, subject: PairSubject): Pair | 
   if (subject.residents === null || !(subject.residents > 0)) return null;
   const answer = Math.round(subject.euros / subject.residents);
   const reference = Math.round(nationalPerResident(data));
-  return { answerName: subject.name, referenceName: t`Italia`, answer, reference, limit: roundedLimit([answer, reference]) };
+  return { answerName: subject.name, referenceName: t`Media italiana`, answer, reference, limit: roundedLimit([answer, reference]) };
 }
 
 // Con la linea del riferimento oltre la metà del binario la frase della distanza sta alla sua sinistra: a
@@ -372,7 +397,7 @@ function pairTexts(t: Translate, w: Words, data: ComuniSnapshot, subject: PairSu
       "comuni-pair-value": "",
       "comuni-pair-name-1": name,
       "comuni-pair-value-1": "",
-      "comuni-pair-name-2": t`Italia`,
+      "comuni-pair-name-2": t`Media italiana`,
       "comuni-pair-value-2": w.euro(nationalPerResident(data)),
       "comuni-pair-note": "",
       "comuni-pair-scale-mid": tickLabel(w, italyLimit(data) / 2),
@@ -389,16 +414,16 @@ function pairTexts(t: Translate, w: Words, data: ComuniSnapshot, subject: PairSu
     "comuni-pair-value-2": w.euro(bars.reference),
     "comuni-pair-note":
       bars.answer === bars.reference
-        ? t`quanto l’Italia`
+        ? t`quanto la media`
         : bars.answer < bars.reference
-          ? t`${w.euro(gap)} in meno dell’Italia`
-          : t`${w.euro(gap)} in più dell’Italia`,
+          ? t`${w.euro(gap)} in meno della media`
+          : t`${w.euro(gap)} in più della media`,
     "comuni-pair-scale-mid": tickLabel(w, bars.limit / 2),
     "comuni-pair-scale-high": t`${w.integer.format(bars.limit)}\u00a0€`
   };
 }
 
-// --- Domanda 4: le voci del comune ---------------------------------------------------------------------
+// --- Domanda 5: le voci del comune ---------------------------------------------------------------------
 
 export interface ReceiptLine {
   readonly code: string;
@@ -511,7 +536,7 @@ function receiptTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: Comu
   };
 }
 
-// --- Domanda 5: da dove vengono i soldi --------------------------------------------------------------
+// --- Domanda 6: da dove vengono i soldi --------------------------------------------------------------
 
 export interface IncomePile {
   readonly source: IncomeSource;
@@ -610,7 +635,73 @@ function incomeTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: Comun
   return texts;
 }
 
-// --- Domanda 6: gli anni, tolta l'inflazione -------------------------------------------------------------
+// --- Domanda 7: la fonte più alta di ogni comune, sulla mappa ------------------------------------------
+
+function topWords(t: Translate, source: TopSource): { readonly name: string; readonly from: string } {
+  switch (source) {
+    case "taxes":
+      return { name: t`Tasse locali`, from: t`dalle tasse locali` };
+    case "state":
+      return { name: t`Stato`, from: t`dallo Stato` };
+    case "regions":
+      return { name: t`Regioni e altri enti`, from: t`da regioni e altri enti pubblici` };
+    case "other":
+      return { name: t`Altro`, from: t`da servizi, prestiti o altro` };
+    default:
+      return assertNever(source, "fonte più alta");
+  }
+}
+
+function topTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: ComuneChoice, example: boolean): Record<string, string> {
+  const source = topSource(choice.items.income);
+  const count = (value: number): string => w.integer.format(value);
+  const all = count(data.count);
+  return {
+    "comuni-top-label":
+      source === null
+        ? t`${choice.name} nel ${data.year} ha troppi incassi da classificare per dire quale fonte è la più alta. Succede in`
+        : example
+          ? t`${choice.name}, per esempio, nel ${data.year} ha incassato di più ${topWords(t, source).from}. È così in`
+          : t`${choice.name} nel ${data.year} ha incassato di più ${topWords(t, source).from}. È così in`,
+    "comuni-top-value": t`${count(source === null ? data.topSources.undecided : data.topSources[source])} comuni su ${all}`,
+    ...Object.fromEntries(
+      TOP_SOURCES.flatMap(key => [
+        [`comuni-top-${key}-name`, topWords(t, key).name],
+        [`comuni-top-${key}-count`, count(data.topSources[key])]
+      ])
+    )
+  };
+}
+
+export interface MapMark {
+  readonly name: string;
+  readonly left: string;
+  readonly top: string;
+  // Da che parte scrivere il nome, perché non esca dalla mappa.
+  readonly side: "left" | "right";
+}
+
+// Dove sta il comune scelto sulla mappa.
+export function mapMark(choice: ComuneChoice): MapMark {
+  const [left, top] = choice.items.at;
+  // Un nome lungo va su due righe, dalla parte con più posto.
+  return { name: nameLines(choice.name).join("\n"), left: `${String(left)}%`, top: `${String(top)}%`, side: left > 48 ? "left" : "right" };
+}
+
+function topTable(t: Translate, w: Words, data: ComuniSnapshot): CardTable {
+  const share = (value: number): string => w.one.format((100 * value) / data.count);
+  return {
+    caption: t`Comuni italiani, ${data.year}: quanti hanno incassato di più da ogni fonte. Le fonti e il conto sono calcoli del portale.`,
+    head: [t`Fonte più alta`, t`Comuni`, t`Su 100 comuni`],
+    rows: [
+      ...TOP_SOURCES.map(key => [topWords(t, key).name, w.integer.format(data.topSources[key]), share(data.topSources[key])]),
+      [t`Non si può dire (troppi incassi da classificare)`, w.integer.format(data.topSources.undecided), share(data.topSources.undecided)],
+      [t`Totale`, w.integer.format(data.count), w.one.format(100)]
+    ]
+  };
+}
+
+// --- Domanda 8: gli anni, tolta l'inflazione -------------------------------------------------------------
 
 export interface RealYear {
   readonly year: number;
@@ -1062,7 +1153,9 @@ export function comuniTexts(t: Translate, locale: string, input: ComuniData, vie
     ...pileTexts(t, w, data),
     ...pairTexts(t, w, data, view.chosen ?? exampleChoice(data), view.chosen === null),
     ...receiptTexts(t, w, data, choice, example),
+    ...neighbourTexts(t, locale, data.year, choice, example),
     ...incomeTexts(t, w, data, choice, example),
+    ...topTexts(t, w, data, choice, example),
     ...historyTexts(t, w, realHistory(data, input.inflation), perResident)
   };
   if (input.list !== null) {
@@ -1081,7 +1174,8 @@ export function comuniHead(t: Translate, locale: string, data: ComuniSnapshot): 
   };
 }
 
-// Le larghezze, per nome di data-lead-width: le due barre della seconda domanda e le righe dello scontrino.
+// Le larghezze, per nome di data-lead-width: le due barre della seconda domanda, le righe dello scontrino
+// e, dal computer, la legenda della mappa.
 export function comuniWidths(input: ComuniData, view: ComuniView = DEFAULT_VIEW): Readonly<Record<string, string>> | null {
   const { data } = input;
   const t = translator({});
@@ -1095,6 +1189,8 @@ export function comuniWidths(input: ComuniData, view: ComuniView = DEFAULT_VIEW)
     "comuni-pair-gap": widthStyle(strip.gap),
     "comuni-pair-reference": widthStyle(strip.reference)
   };
+  const largest = Math.max(...TOP_SOURCES.map(key => data.topSources[key]));
+  for (const key of TOP_SOURCES) widths[`comuni-top-${key}-width`] = widthStyle((100 * data.topSources[key]) / largest);
   const bill = receipt(t, view.items ?? exampleChoice(data));
   for (let index = 1; index <= RECEIPT_LINES; index += 1) {
     const line = bill?.lines[index - 1];
@@ -1104,7 +1200,7 @@ export function comuniWidths(input: ComuniData, view: ComuniView = DEFAULT_VIEW)
   return widths;
 }
 
-// Le altezze, per nome di data-lead-height: le pile della prima e della quinta domanda.
+// Le altezze, per nome di data-lead-height: le pile della prima e della sesta domanda.
 export function comuniHeights(input: ComuniData, view: ComuniView = DEFAULT_VIEW): Readonly<Record<string, string>> | null {
   const { data } = input;
   const heights: Record<string, string> = {};
@@ -1128,8 +1224,9 @@ export function comuniClasses(input: ComuniData, view: ComuniView = DEFAULT_VIEW
   });
   // Le pile dei prestiti e degli incassi non classificati ci sono solo per chi ne ha.
   const income = incomePiles((view.items ?? exampleChoice(data)).items.income);
-  INCOME_TONES.forEach((tone, index) => {
-    classes[`comuni-income-${String(index + 1)}`] = `coin-stack ${tone}${isAbsent(must(income[index], "fonte")) ? " is-absent" : ""}`;
+  income.forEach((pile, index) => {
+    classes[`comuni-income-${String(index + 1)}`] =
+      `coin-stack${index === 0 ? " is-answer" : ""} ${INCOME_TONES[pile.source]}${isAbsent(pile) ? " is-absent" : ""}`;
   });
   classes["comuni-income-piles"] = `coin-stacks is-five${["", " is-six", " is-seven"][income.length - income.filter(isAbsent).length - 5] ?? ""}`;
   const t = translator({});
@@ -1145,7 +1242,9 @@ export interface ComuniTables {
   readonly mix: CardTable;
   readonly pair: CardTable;
   readonly receipt: CardTable | null;
+  readonly near: CardTable;
   readonly income: CardTable;
+  readonly top: CardTable;
   readonly history: CardTable | null;
 }
 
@@ -1187,7 +1286,9 @@ export function comuniTables(t: Translate, locale: string, input: ComuniData, vi
               ["", t`Totale`, w.two.format(bill.total), w.two.format(bill.totalPerResident), billSize === undefined ? "" : w.two.format(billSize.median)]
             ]
           },
+    near: neighbourTable(t, locale, data.year, view.items ?? exampleChoice(data)),
     income: incomeTable(t, w, data, view.items ?? exampleChoice(data)),
+    top: topTable(t, w, data),
     history:
       history === null
         ? null

@@ -247,6 +247,8 @@
 !/public/mappa-italia.webp
 !/public/mappa-italia-scuro.webp
 !/public/mappa-vuota.webp
+!/public/comuni-fonti.webp
+!/public/comuni-fonti-scuro.webp
 !/public/mappa-vuota-scuro.webp
 !/public/italiani-nel-mondo.webp
 !/public/italiani-nel-mondo-scuro.webp
@@ -304,6 +306,7 @@
 
 # Comuni (/comuni): pagine, modulo, modello e snapshot SIOPE (Italia, elenco, voci per regione).
 !/public/comuni-model.js
+!/public/comuni-neighbours.js
 !/public/comuni-page.js
 !/public/comuni-size.js
 !/public/comuni.html

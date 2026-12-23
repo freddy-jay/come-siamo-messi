@@ -360,6 +360,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         { key: "receipts", family: "siope", code: source.receipts.label, url: source.receipts.url, year: null },
         { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null },
         { key: "registry", family: "istat", code: source.registry.label, url: source.registry.url, year: null },
+        { key: "borders", family: "eurostat", code: source.borders.label, url: source.borders.url, year: null },
         { key: "population", family: "eurostat", code: source.nationalResidents.code, url: eurostatPage(source.nationalResidents.code), year: null }
       ];
     }
@@ -732,12 +733,13 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     page: "comuni",
     uses: [
       { file: "comuni.json", keys: ["payments"], about: t => t`Pagamenti dei comuni, titoli 1 e 2, per voce e macroaggregato; dal 2017 per anno` },
-      { file: "comuni.json", keys: ["receipts"], about: t => t`Incassi dei comuni, titoli 1, 2, 3, 4 e 6, divisi dal portale per fonte` },
+      { file: "comuni.json", keys: ["receipts"], about: t => t`Incassi dei comuni, titoli 0, 1, 2, 3, 4 e 6, divisi dal portale per fonte` },
       {
         file: "comuni.json",
         keys: ["residents", "registry"],
         about: t => t`Elenco dei comuni e residenti al 1° gennaio, per gli euro per residente calcolati dal portale`
       },
+      { file: "comuni.json", keys: ["borders"], about: t => t`Confini dei comuni, per sapere chi confina con chi e per la mappa` },
       { file: "comuni.json", keys: ["population"], about: t => t`Residenti in Italia al 1° gennaio, per la serie per residente` },
       { file: "comuni-elenco.json", keys: ["payments"], about: t => t`Pagamenti di ogni comune, per la ricerca e il confronto fra i comuni` },
       { file: "comuni-elenco.json", keys: ["residents"], about: t => t`Residenti di ogni comune, per la ricerca e il confronto fra i comuni` },

@@ -194,7 +194,7 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       throw unknownKey(file, key);
     case "comuni.json":
       if (key === "population") return lastYear(data[file].series);
-      return key === "registry" ? null : data[file].year;
+      return key === "registry" || key === "borders" ? null : data[file].year;
     case "comuni-elenco.json":
       return data[file].year;
     default:
