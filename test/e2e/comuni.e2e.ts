@@ -239,8 +239,14 @@ for (const lang of LANGS) {
     await search.press("Enter");
     await page.locator("#comuni-map-mark", { hasText: "Bolzano" }).waitFor({ state: "attached" });
     assert.ok(text(await value.textContent()).startsWith(await count("regions")));
-    const [box, map] = [await mark.boundingBox(), await image.boundingBox()];
-    assert.ok(box !== null && map !== null && box.x >= map.x && box.x + box.width <= map.x + map.width && box.y < map.y + map.height / 5);
+    // Una misura sola: dopo la scelta la pagina scorre ancora, e due misure di seguito vedrebbero due punti diversi.
+    const [box, map] = await page.evaluate(() =>
+      ["#comuni-map-mark", "#fonti .relief-image.is-light"].map(selector => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect();
+        return rect === undefined ? null : { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      })
+    );
+    assert.ok(box && map && box.x >= map.x && box.x + box.width <= map.x + map.width && box.y >= map.y && box.y < map.y + map.height / 5);
   });
 
   check(run, "COM-06", `${path} (${lang}): mai «ha speso», mai un comune detto migliore o peggiore`, async ({ open }) => {
