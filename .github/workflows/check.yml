@@ -31,6 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Tutta la storia (circa 60 MB): le date della sitemap vengono da lì.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           # La stessa versione dichiarata in engines.node di package.json.
@@ -40,3 +43,8 @@ jobs:
       # non quello del deploy, che invece installa solo le dependencies (vercel.json).
       - run: npm ci
       - run: npm run check
+      # Una pagina cambiata porta la sua data nella sitemap. Solo sulle pull request, dove HEAD^1 è
+      # la base: gli altri test non lo vedono, perché build:leads in un clone superficiale non scrive
+      # le date e non fallisce.
+      - if: github.event_name == 'pull_request'
+        run: node scripts/build-sitemap.ts --since HEAD^1
