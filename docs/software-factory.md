@@ -46,6 +46,7 @@ always written by a PR the owner reads, never by the watch.
   `npm ci`: `scripts/indexnow.ts` sends IndexNow (Bing, Yandex) the pages whose HTML changed
   since the previous production deploy. The rules on minutes are in `CLAUDE.md`, «Minuti di
   GitHub Actions».
+  `refresh-data` once a week (see «Settled decisions»).
 - **Search reporting**: `npm run domanda:ricerca` (`scripts/search-demand.ts`) prints the weekly
   report from Search Console (`GSC_SERVICE_ACCOUNT_JSON`) and Bing Webmaster Tools
   (`BING_WEBMASTER_KEY`, `scripts/bing-webmaster.ts`); either source may be missing, the
@@ -76,12 +77,16 @@ anything are removed. The skills and `REVIEW.md` are pruned when they grow, not 
   merges, enables auto-merge or pushes to `main` without the owner's written OK in the
   conversation, and a comment on GitHub is never that OK.
 
-- **One weekly scheduled job** (owner, 12 December 2026): every Monday at 07:47 Rome time a
-  fresh cloud session runs `npm run sync`; if `node scripts/snapshot-report.ts --since
-  origin/main` shows changed values it opens a `data:` PR (never merges it), then runs
-  `npm run verifica:visiva -- --origin https://www.comesiamomessi.it --widths 390` on every
-  page and reports the findings in its project thread. The schedule and its prompt live in the
-  claude.ai project, not in this repository.
+- **The weekly refresh is a GitHub workflow** (owner, 23 December 2026; before, a cloud session did
+  it): every Monday at 04:17 UTC `refresh-data.yml` runs `scripts/refresh-snapshots.ts`. Each sync
+  script runs on its own, so a source that does not answer keeps its old snapshot and is listed;
+  if a value changed, the workflow regenerates sentences and share images, runs `npm run check` and
+  opens a `data:` PR with the snapshot table and the sentences before and after. A red check opens
+  a draft and fails the run. It never merges. GitHub starts `check` on that PR only after
+  «Approve workflows to run», because a workflow opened it. No personal access token: the
+  workflow's own token is enough, with «Allow GitHub Actions to create and approve pull requests» on
+  in the repository settings. What needs judgement (a source that moved, a red draft, the look of
+  production) stays with Claude.
 
 ## Open decisions
 

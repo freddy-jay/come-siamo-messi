@@ -179,6 +179,7 @@ npm run build:sitemap     # sitemap lastmod = last commit that changed a page's 
 npm run sync              # every sync script in order, then build:leads; stops at the first failure
 npm run sync:<name>       # one source: catalog, accounts, analyses, inflation, households, pensions, debt, wealth, europe, income, irpef, come-va, tax-items, euro-journey, inequality, savings-debt, wages, public-spending, growth-rates, inactivity, regions, comuni, population-grid, income-map, italians-abroad
 node scripts/snapshot-report.ts [--since <ref>]   # acquisition date and latest period per snapshot; paste in a data-refresh commit
+node scripts/refresh-snapshots.ts --out <dir> [--only sync-debt]   # what refresh-data.yml runs every Monday: each sync on its own, a failed one keeps its old snapshot; then leads, share images, check and the PR text
 npm run e2e               # Playwright click-through against docs/comportamento-atteso.md; not part of check
 npm run e2e:smoke         # short development check; does not replace e2e
 npm run verifica:visiva -- --port 4173 --pages pensioni,en/pensioni   # full-page PNGs at 390/820/1280/1440 x light/dark, exits 1 on any finding
