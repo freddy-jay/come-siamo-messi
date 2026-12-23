@@ -9,6 +9,8 @@ export interface ChartColumn {
   readonly tone: "answer" | "rest";
   // La cifra sopra la colonna; vuota quando la dice un'altra scritta.
   readonly figure: string;
+  // La cifra sta all'altezza di questo valore: quello della colonna accanto, quando è più alta e la coprirebbe.
+  readonly clears?: number;
 }
 
 export interface ColumnGroup {
@@ -24,8 +26,9 @@ export function columnChart(groups: readonly ColumnGroup[]): string {
   const height = (value: number): string => `${String(Math.round((value / highest) * 1000) / 10)}%`;
   return groups
     .map(({ tick, columns }) => {
-      const drawn = columns.map(({ value, tone, figure }) => {
-        const text = figure === "" ? "" : `<b>${escapeHtml(figure)}</b>`;
+      const drawn = columns.map(({ value, tone, figure, clears = 0 }) => {
+        const lift = clears > value ? ` style="bottom:${String(Math.round((clears / value) * 1000) / 10)}%"` : "";
+        const text = figure === "" ? "" : `<b${lift}>${escapeHtml(figure)}</b>`;
         return `<span class="column-bar${tone === "answer" ? " is-answer" : ""}" style="height:${height(value)}">${text}</span>`;
       });
       return `<li><span class="column-bars">${drawn.join("")}</span><small>${escapeHtml(tick)}</small></li>`;

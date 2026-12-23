@@ -72,7 +72,8 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // brotli misurati su /risparmi, che stava a 57,0 KB meno 291 byte. Il tetto sale di mezzo KB.
 // 58 dal 22 dicembre 2026: /comuni nel registro delle pagine e la fonte SIOPE nel piè di pagina.
 // 58,5 lo stesso giorno: il ?v= in ogni import (scripts/version-modules.ts), che costa qualche decina di byte.
-const SHARED_JS_CEILING = 58.5 * KB;
+// 59 dal 23 dicembre 2026: la guardia di savings-debt.json legge anche il risparmio e i titoli delle famiglie.
+const SHARED_JS_CEILING = 59 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
   // /debito-pubblico sul modello A2 (29 ottobre 2026): debt-page.js con debt-model.js, chart-notes.js e

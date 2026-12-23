@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=396">
-    <link rel="stylesheet" href="/styles.css?v=396">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=397">
+    <link rel="stylesheet" href="/styles.css?v=397">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/savings-debt.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -80,7 +80,7 @@
           <p class="home-lead"><b id="risparmio-debito-answer" data-lead="sd-lead">In 2025, the 26 EU countries with available data showed no clear pattern. Households and firms saved €5.8 per €100 of GDP in Greece and €21.2 in Italy.</b></p>
         </div>
         <article class="analysis-card thread-card" id="paesi" aria-labelledby="risparmio-debito-title">
-          <p class="thread-question">Question 1 of 6</p>
+          <p class="thread-question">Question 1 of 7</p>
           <div class="chart-panel">
             <p class="unit-key" data-lead="sd-countries-key">One dot per country (26 in total). Debt and savings per €100 of GDP. Tap a dot to compare it with Italy.</p>
             <div class="stage-echart chart-panel-chart" id="sd-countries-chart" role="img" aria-label="EU countries as dots: public debt across, saving of households and firms up, both in euros per 100 euros of GDP. The values are in the details table."></div>
@@ -93,7 +93,7 @@
             </ol>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="sd-pair-half">15</span><span data-lead="sd-pair-limit">€30</span></p><p class="chart-axis-title">Saving of households and firms, euros per 100 of GDP</p></div>
           </div>
-          <div class="reading-links" data-reading="risparmio-e-debito"><a href="#chi-presta">Who lends and who borrows in Italy?<span aria-hidden="true">↓</span></a></div>
+          <div class="reading-links" data-reading="risparmio-e-debito"><a href="#famiglie-europa">How much do Italian households save?<span aria-hidden="true">↓</span></a></div>
           <details class="card-details">
             <summary>The values, country by country</summary>
             <div class="card-details-body" data-sd-table="countries"></div>
@@ -110,34 +110,27 @@
       </section>
 
       <ol class="question-thread">
-        <li class="thread-step" id="chi-presta">
-          <p class="thread-question">Question 2 of 6</p>
-          <h2 id="chi-presta-title"><span data-lead="sd-italy-question">In Italy, who has savings to lend and who borrows?</span></h2>
-          <article class="analysis-card step-card has-side-visual" aria-labelledby="chi-presta-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-italy-label">Households and firms together lent, in 2025</span><b data-lead="sd-italy-value">€88.6bn</b><small data-lead="sd-italy-note">What is left of their saving after investment.</small></div></div></div>
-            <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key">Every euro lent is borrowed by someone else.</p>
-              <ul class="gap-rows gap-rows-named has-zero-line" aria-label="Italy: how much each sector lent (right of zero) or borrowed (left) in one year, in billions of euros">
-                <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Billions of euros in one year</span><span class="gap-scale-ticks"><span data-lead="sd-italy-scale-low">−100</span><span>0</span><span data-lead="sd-italy-scale-high">+100</span></span></span><span></span></li>
-                <li class="gap-sides" aria-hidden="true"><span><span>← borrows</span><span>lends →</span></span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-households-name">Households</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-households-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-households-positive" style="width:41%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-households-value">+€41.0bn</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-corporations-name">Firms, banks and insurers</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-corporations-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-corporations-positive" style="width:47.6%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-corporations-value">+€47.6bn</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-government-name">Public bodies</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-government-negative" style="width:69.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-government-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-government-value">−€69.7bn</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-restOfWorld-name">Rest of the world: it borrowed from Italy</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-restOfWorld-negative" style="width:18.8%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-restOfWorld-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-restOfWorld-value">−€18.8bn</span></li>
-              </ul>
-            </div></div>
+        <li class="thread-step" id="famiglie-europa">
+          <p class="thread-question">Question 2 of 7</p>
+          <h2 id="famiglie-europa-title">And households alone, do Italy’s save more than others?</h2>
+          <article class="analysis-card step-card" aria-labelledby="famiglie-europa-title">
+            <div class="playground-answer"><div><span data-lead="sd-rate-label">Italian households, in 2025</span><b data-lead="sd-rate-value">€10.8</b><small data-lead="sd-rate-note">saved per €100 of income after tax. In the European Union €14.3.</small></div></div>
+            <div class="chart-panel">
+              <p class="unit-key" data-lead="sd-rate-key">Euros saved per 100 of income. Broken line: from 2010 the calculation changes for Italy.</p>
+              <div class="line-pair" role="img" aria-label="Two lines from zero, one for Italy and one for the European Union: euros saved by households per 100 of income, year by year. The values are in the table below"><!-- numeri:risparmio:inizio (scritta da scripts/build-italy.ts) --><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="is-zero" d="M0 100L100 100" vector-effect="non-scaling-stroke"></path><path class="is-grid" d="M0 72.71L100 72.71" vector-effect="non-scaling-stroke"></path><path class="is-grid" d="M0 45.41L100 45.41" vector-effect="non-scaling-stroke"></path><path class="is-grid" d="M0 18.12L100 18.12" vector-effect="non-scaling-stroke"></path><path class="is-eu" d="M0 28.22L3.85 30.68L7.69 27.51L11.54 27.89L15.38 27.29L19.23 29.09L23.08 32.75L26.92 33.57L30.77 35.59L34.62 32.53L38.46 25.49L42.31 31L46.15 33.62L50 36.63L53.85 36.24L57.69 36.9L61.54 37.34L65.38 35.86L69.23 36.74L73.08 36.52L76.92 33.35L80.77 0L84.62 10.92L88.46 30.02L92.31 25.44L96.15 19.92L100 21.89" vector-effect="non-scaling-stroke"></path><path class="is-answer" d="M0 10.48L3.85 19.43L7.69 14.08L11.54 8.84L15.38 10.37L19.23 8.19L23.08 11.14L26.92 14.03L30.77 16.38L34.62 18.4L38.46 19.76M42.31 32.37L46.15 35.32L50 44.81L53.85 37.66L57.69 36.24L61.54 39.9L65.38 39.14L69.23 41.1L73.08 42.47L76.92 43.67L80.77 3.77L84.62 14.14L88.46 36.79L92.31 38.26L96.15 39.47L100 41.16" vector-effect="non-scaling-stroke"></path></svg><span class="line-pair-scale" style="top:100%">0</span><span class="line-pair-scale" style="top:72.71%">€5</span><span class="line-pair-scale" style="top:45.41%">€10</span><span class="line-pair-scale" style="top:18.12%">€15</span><b class="line-pair-end" style="top:21.89%">EU<span>€14.3</span></b><b class="line-pair-end is-answer" style="top:41.16%">Italy<span>€10.8</span></b><small style="left:0%">1999</small><small style="left:42.31%">2010</small><small style="left:80.77%">2020</small><small style="left:100%">2025</small><!-- numeri:risparmio:fine --></div>
+            </div>
             <details class="card-details">
-              <summary>Year by year, and the euro area</summary>
-              <div class="card-details-body"><p><span data-lead="sd-history-years">From 1995 to 2025, Italy lent abroad in 18 years out of 31: from 1995 to 1999, in 2001, from 2013 to 2021 and from 2023 to 2025.</span> <span data-lead="sd-area-amounts">With the rest of the world, per €100 of GDP, Italy lent €0.83 in 2025; the euro area lent €1.90 in 2025.</span> Portal calculations on the published balance: a year counts as lent when the rest of the world’s balance is negative, however small. The euro area is the 21 countries using the euro from 2026, and for it abroad is the rest of the world outside the area.</p><div data-sd-table="italy"></div></div>
+              <summary>The values, country by country and year by year</summary>
+              <div class="card-details-body"><div data-sd-table="rateCountries"></div><p data-lead="sd-rate-missing">No data in 2025: Bulgaria. Eurostat does not have that year’s figure yet.</p><div data-sd-table="rateYears"></div></div>
             </details>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Eurostat, non-financial accounts by sector (nasa_10_nf_tr), item B9: net lending (+, surplus) or net borrowing (−, deficit) of each sector, in millions of current euros, latest published year. Households include non-profit institutions (S14_S15); firms, banks and insurers are non-financial and financial corporations (S11 and S12, added up by the portal); public bodies are the whole general government (S13), not just the State; abroad is the rest of the world (S2), negative when Italy lends to it. The net balance is saving minus investment and other capital operations: it is not gross saving, which is much larger. <span data-lead="sd-italy-saved">Households and firms together saved €480.2 billion gross.</span> For public bodies it is the deficit. The four rows add up to zero within rounding: it is an accounting identity, true in every country and every year, and it does not say who lent to whom or who caused what.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/nasa_10_nf_tr/default/table" target="_blank" rel="noreferrer">Eurostat, nasa_10_nf_tr&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Eurostat, key indicators of the sector accounts (nasa_10_ki, SRG_S14_S15): gross household saving rate, as published, given in euros per 100. It is gross saving divided by gross disposable income, that is income after taxes and contributions and with pensions and other cash benefits, adjusted for pension rights accrued. “Households” includes non-profit institutions. In the first question saving is that of households and firms together and is divided by GDP: the two figures are not comparable. The lines start in 1999, the first year with a total for the 27-country European Union. <span data-lead="sd-rate-breaks">Eurostat flags a change in how the Italian series is calculated: 2010. Compare the years before and after with care.</span></p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/nasa_10_ki/default/table" target="_blank" rel="noreferrer">Eurostat, nasa_10_ki&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="famiglie">
-          <p class="thread-question">Question 3 of 6</p>
+          <p class="thread-question">Question 3 of 7</p>
           <h2 id="famiglie-title">And households, where do they keep their savings?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="famiglie-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-assets-label">Shares and funds, per €100 of Italian households’ money</span><b data-lead="sd-assets-value">€45.6</b><small data-lead="sd-assets-note">In the euro area: €37.8.</small></div></div></div>
@@ -163,30 +156,27 @@
           </article>
         </li>
         <li class="thread-step" id="debito-famiglie">
-          <p class="thread-question">Question 4 of 6</p>
-          <h2 id="debito-famiglie-title">How much public debt do households hold?</h2>
+          <p class="thread-question">Question 4 of 7</p>
+          <h2 id="debito-famiglie-title">And how much do households hold in government bonds?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="debito-famiglie-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-held-label">Italian households, end of 2025</span><b data-lead="sd-held-value">€365.3bn</b><small data-lead="sd-held-note">That is €11.8 per €100 of public debt. At the end of 2020 it was €6.9.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-held-label">Italian households, end of 2025</span><b data-lead="sd-held-value">€343.2bn</b><small data-lead="sd-held-note">They were €217.4bn at the end of 2012, down to €127.1bn at the end of 2021.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
               <p class="unit-key">Billions of euros at year end</p>
-              <ol class="column-chart" aria-label="Italy’s public debt held by households at year end, one column per year, in billions of euros, on a scale starting at zero">
-                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-1" style="height:49%"><b data-lead="sd-held-1-value">178.8</b></span></span><small data-lead="sd-held-1-year">2020</small></li>
-                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-2" style="height:45.4%"><b data-lead="sd-held-2-value">165.9</b></span></span><small data-lead="sd-held-2-year">2021</small></li>
-                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-3" style="height:57.3%"><b data-lead="sd-held-3-value">209.4</b></span></span><small data-lead="sd-held-3-year">2022</small></li>
-                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-4" style="height:85.8%"><b data-lead="sd-held-4-value">313.5</b></span></span><small data-lead="sd-held-4-year">2023</small></li>
-                <li><span class="column-bars"><span class="column-bar" data-lead-height="sd-held-5" style="height:93.6%"><b data-lead="sd-held-5-value">342.1</b></span></span><small data-lead="sd-held-5-year">2024</small></li>
-                <li><span class="column-bars"><span class="column-bar is-answer" data-lead-height="sd-held-6" style="height:100%"><b data-lead="sd-held-6-value">365.3</b></span></span><small data-lead="sd-held-6-year">2025</small></li>
-              </ol>
+              <ol class="column-chart" role="img" aria-label="Columns from zero, one per year: households’ government bonds at year end, in billions of euros. The values are in the table below"><!-- numeri:titoli:inizio (scritte da scripts/build-italy.ts) --><li><span class="column-bars"><span class="column-bar" style="height:63.4%"><b style="bottom:101.4%">217.4</b></span></span><small>2012</small></li><li><span class="column-bars"><span class="column-bar" style="height:64.3%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:63.4%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:54.7%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:44.6%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:40.1%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:43.3%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:38%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:39.4%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:37%"><b style="bottom:119.4%">127.1</b></span></span><small>2021</small></li><li><span class="column-bars"><span class="column-bar" style="height:44.2%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:79.6%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar" style="height:90.3%"></span></span><small></small></li><li><span class="column-bars"><span class="column-bar is-answer" style="height:100%"><b>343.2</b></span></span><small>2025</small></li><!-- numeri:titoli:fine --></ol>
             </div></div>
             <details class="card-details">
+              <summary>The values, year by year</summary>
+              <div class="card-details-body"><div data-sd-table="bondYears"></div></div>
+            </details>
+            <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Eurostat, general government debt by holding sector (gov_10dd_ggd, the same data as the next question), at year end, from 2020, the first year of these data in the portal. “Households” include non-profit institutions. This is the debt they hold directly: what they hold through funds, insurance policies and banks is counted under the intermediaries. Euros of each year, not adjusted for prices. The latest year’s figures are provisional. The share per €100 of debt is a portal calculation. It cannot be compared with “Bonds and government securities” in the previous question, which covers bonds from any issuer and comes from other statistics.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_ggd&nbsp;↗</a> · <a href="/data/debt.json" download>Download the data (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Eurostat, financial accounts by counterpart (nasq_10_f_cp): securities issued by Italian general government (S13, F3) that households (S14_S15) hold directly, fourth-quarter stocks, from 2012, the first year published. Almost all are State bonds; those of regions and local bodies are included. “Households” include non-profit institutions. Bonds are counted at year-end market prices, so part of the changes comes from prices and not from buying and selling. Euros of each year, not adjusted for inflation. Bonds that households hold through funds, insurance policies and banks are not included. This cannot be compared with the households’ part in the next question: that is a different statistic, which counts all of the debt, at the value to be repaid.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/nasq_10_f_cp/default/table" target="_blank" rel="noreferrer">Eurostat, nasq_10_f_cp&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Download the page’s data (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="detentori">
-          <p class="thread-question">Question 5 of 6</p>
-          <h2 id="detentori-title">And the rest of the public debt, who holds it?</h2>
+          <p class="thread-question">Question 5 of 7</p>
+          <h2 id="detentori-title">And all of the public debt, who holds it?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="detentori-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-holders-label">Rest of the world, end of 2025</span><b data-lead="sd-holders-value">€34.3</b><small data-lead="sd-holders-note">per €100 of public debt at the end of 2025.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
@@ -199,6 +189,20 @@
                 <li data-lead-class="sd-pile-5" class="coin-stack tone-rest"><b class="coin-count" data-lead="sd-pile-5-value">€2.7</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-5" style="height:calc(2.7 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-5-name">Italian businesses</span></li>
               </ol>
             </div></div>
+            <details class="card-details" id="chi-presta">
+              <summary>Who lends and who borrows in a year, in Italy</summary>
+              <div class="card-details-body"><p><span data-lead="sd-italy-label">Households and firms together lent, in 2025</span>: <b data-lead="sd-italy-value">€88.6bn</b>. <span data-lead="sd-italy-note">What is left of their saving after investment.</span></p>
+              <p class="unit-key">Every euro lent is borrowed by someone else.</p>
+              <ul class="gap-rows gap-rows-named has-zero-line" aria-label="Italy: how much each sector lent (right of zero) or borrowed (left) in one year, in billions of euros">
+                <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Billions of euros in one year</span><span class="gap-scale-ticks"><span data-lead="sd-italy-scale-low">−100</span><span>0</span><span data-lead="sd-italy-scale-high">+100</span></span></span><span></span></li>
+                <li class="gap-sides" aria-hidden="true"><span><span>← borrows</span><span>lends →</span></span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-households-name">Households</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-households-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-households-positive" style="width:41%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-households-value">+€41.0bn</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-corporations-name">Firms, banks and insurers</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-corporations-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-corporations-positive" style="width:47.6%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-corporations-value">+€47.6bn</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-government-name">Public bodies</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-government-negative" style="width:69.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-government-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-government-value">−€69.7bn</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-restOfWorld-name">Rest of the world: it borrowed from Italy</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-restOfWorld-negative" style="width:18.8%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-restOfWorld-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-restOfWorld-value">−€18.8bn</span></li>
+              </ul>
+              <p><span data-lead="sd-history-years">From 1995 to 2025, Italy lent abroad in 18 years out of 31: from 1995 to 1999, in 2001, from 2013 to 2021 and from 2023 to 2025.</span> <span data-lead="sd-area-amounts">With the rest of the world, per €100 of GDP, Italy lent €0.83 in 2025; the euro area lent €1.90 in 2025.</span> Portal calculations on the published balance: a year counts as lent when the rest of the world’s balance is negative, however small. The euro area is the 21 countries using the euro from 2026, and for it abroad is the rest of the world outside the area.</p><div data-sd-table="italy"></div><p>Eurostat, non-financial accounts by sector (nasa_10_nf_tr), item B9: net lending (+, surplus) or net borrowing (−, deficit) of each sector, in millions of current euros, latest published year. Households include non-profit institutions (S14_S15); firms, banks and insurers are non-financial and financial corporations (S11 and S12, added up by the portal); public bodies are the whole general government (S13), not just the State; abroad is the rest of the world (S2), negative when Italy lends to it. The net balance is saving minus investment and other capital operations: it is not gross saving, which is much larger. <span data-lead="sd-italy-saved">Households and firms together saved €480.2 billion gross.</span> For public bodies it is the deficit. The four rows add up to zero within rounding: it is an accounting identity, true in every country and every year, and it does not say who lent to whom or who caused what.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/nasa_10_nf_tr/default/table" target="_blank" rel="noreferrer">Eurostat, nasa_10_nf_tr&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+            </details>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, general government debt by holding sector (the same data as the Public debt page), at year end. The portal groups the source’s six groups into five, adding up banks and other financial intermediaries. “Households” include non-profit institutions; “businesses” are non-financial corporations. Banca d’Italia bought most of its bonds under the European Central Bank’s purchase programmes, as part of the Eurosystem. Abroad includes holders based outside Italy, among them the European Central Bank and investors from other euro countries. How much is held in the European Union and how much in the rest of the world is not known: Eurostat publishes one total for abroad, and in the European Central Bank’s accounts the split for Italy is empty. The shares per 100 are a portal calculation. <span data-lead="sd-holders-rounding">Each figure is rounded on its own: that is why they add up to €99.9 and not €100. Abroad and Banca d’Italia together: €52.9.</span></p><p><a href="/en/debito-pubblico#chi-lo-detiene">Public debt: who holds it&nbsp;→</a> · <a href="/data/debt.json" download>Download the data (JSON)&nbsp;↓</a></p></div>
@@ -206,7 +210,7 @@
           </article>
         </li>
         <li class="thread-step" id="interessi">
-          <p class="thread-question">Question 6 of 6</p>
+          <p class="thread-question">Question 6 of 7</p>
           <h2 id="interessi-title">What does this debt cost in interest, compared with schools and health?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="interessi-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="italy-cost-scope">Interest on the debt, 2024</span><b data-lead="italy-cost-value">€85.5 billion</b><small data-lead="italy-cost-year">2024 is the latest year with figures for health and education.</small></div></div></div>
@@ -220,6 +224,25 @@
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>The three figures cover the same bodies: the State, Regions, municipalities, social security funds and the other public bodies (sector S.13). Interest is Eurostat’s interest payable (gov_10a_main, item D41PAY). Health and education are total spending by function (Eurostat, gov_10a_exp, COFOG GF07 and GF09): education runs from nursery school to university.</p><p>The year is the latest with all three figures: Eurostat publishes spending by function later than interest. Euros of that year, not revalued.</p><p><a href="/en/debito-pubblico#interessi">Public debt: interest year by year&nbsp;→</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="interessi-europa">
+          <p class="thread-question">Question 7 of 7</p>
+          <h2 id="interessi-europa-title">And does Italy pay more interest than the European average?</h2>
+          <article class="analysis-card step-card" aria-labelledby="interessi-europa-title">
+            <div class="playground-answer"><div><span data-lead="sd-interest-label">Interest on Italy’s debt, in 2025</span><b data-lead="sd-interest-value">€3.8</b><small data-lead="sd-interest-note">per €100 of GDP. In the European Union €1.9.</small></div></div>
+            <div class="chart-panel">
+              <p class="unit-key" data-lead="sd-interest-key">Interest, euros per 100 of GDP. Broken line: from 2010 the calculation changes for Italy.</p>
+              <div class="line-pair" role="img" aria-label="Two lines from zero, one for Italy and one for the European Union: interest on the debt, euros per 100 of GDP, year by year. The values are in the table below"><!-- numeri:interessi:inizio (scritta da scripts/build-italy.ts) --><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="is-zero" d="M0 100L100 100" vector-effect="non-scaling-stroke"></path><path class="is-grid" d="M0 54.95L100 54.95" vector-effect="non-scaling-stroke"></path><path class="is-grid" d="M0 9.91L100 9.91" vector-effect="non-scaling-stroke"></path><path class="is-eu" d="M0 52.25L3.33 52.25L6.67 55.86L10 59.46L13.33 64.86L16.67 65.77L20 67.57L23.33 69.37L26.67 72.07L30 72.97L33.33 74.77L36.67 75.68L40 75.68L43.33 74.77L46.67 75.68L50 75.68L53.33 73.87L56.67 73.87L60 75.68L63.33 77.48L66.67 80.18L70 81.98L73.33 83.78L76.67 84.68L80 86.49L83.33 87.39L86.67 87.39L90 85.59L93.33 84.68L96.67 82.88L100 82.88" vector-effect="non-scaling-stroke"></path><path class="is-answer" d="M0 0L3.33 0.9L6.67 18.02L10 29.73L13.33 42.34L16.67 45.05L20 45.95L23.33 51.35L26.67 55.86L30 58.56L33.33 59.46L36.67 60.36L40 57.66L43.33 55.86L46.67 60.36M50 61.26L53.33 58.56L56.67 54.05L60 56.76L63.33 58.56L66.67 63.06L70 64.86L73.33 65.77L76.67 67.57L80 70.27L83.33 69.37L86.67 69.37L90 63.06L93.33 67.57L96.67 64.86L100 65.77" vector-effect="non-scaling-stroke"></path></svg><span class="line-pair-scale" style="top:100%">0</span><span class="line-pair-scale" style="top:54.95%">€5</span><span class="line-pair-scale" style="top:9.91%">€10</span><b class="line-pair-end" style="top:82.88%">EU<span>€1.9</span></b><b class="line-pair-end is-answer" style="top:65.77%">Italy<span>€3.8</span></b><small style="left:0%">1995</small><small style="left:50%">2010</small><small style="left:83.33%">2020</small><small style="left:100%">2025</small><!-- numeri:interessi:fine --></div>
+            </div>
+            <details class="card-details">
+              <summary>The values, year by year</summary>
+              <div class="card-details-body"><div data-sd-table="interestYears"></div></div>
+            </details>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, general government accounts (gov_10a_main, D41PAY): interest paid by the State, regions, municipalities, social security bodies and other public bodies, as a percentage of GDP as published, with one decimal, stated in euros per 100. GDP is the value of everything the country produces in a year. The European Union is today’s 27 countries, Italy included. The lines start in 1995, the first year published. <span data-lead="sd-interest-breaks">Eurostat flags a change in how the Italian series is calculated: 2010. Compare the years before and after with care.</span></p><p><a href="/en/debito-pubblico#interessi">Public debt: interest in billions, year by year&nbsp;→</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_main&nbsp;↗</a> · <a href="/data/savings-debt.json" download>Download the page’s data (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -270,7 +293,6 @@
         "/page-module.js",
         "/page-start.js",
         "/pages.js",
-        "/rank-columns.js",
         "/savings-debt-model.js",
         "/savings-debt-page.js",
         "/snapshots.js",
@@ -278,8 +300,8 @@
         "/theme.js",
         "/treemap.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=396" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=396" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=397" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=397" }));
     </script>
     <!-- caricatore:fine -->
   </body>

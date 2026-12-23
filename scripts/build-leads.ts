@@ -328,6 +328,7 @@ export function italyData(): ItalyData {
     debt: debtData(),
     europe: snapshot("europe.json", isEuropeWireSnapshot),
     wages: snapshot("wages.json", isWagesSnapshot),
+    savings: snapshot("savings-debt.json", isSavingsDebtSnapshot),
     spending: snapshot("public-spending.json", isPublicSpendingSnapshot)
   };
 }
