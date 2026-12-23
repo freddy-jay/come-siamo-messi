@@ -28,7 +28,8 @@ import {
   savingsDebtTexts,
   savingsDebtWidths,
   type CountryPoint,
-  type SavingsDebtData
+  type SavingsDebtData,
+  type SavingsDebtTables
 } from "./savings-debt-model.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { siteTheme } from "./theme.ts";
@@ -54,12 +55,27 @@ function renderTexts(data: SavingsDebtData): void {
   });
 }
 
+const TABLE_KINDS: readonly (keyof SavingsDebtTables)[] = [
+  "italy",
+  "countries",
+  "assets",
+  "rateCountries",
+  "rateYears",
+  "bondYears",
+  "budgetYears",
+  "interestYears"
+];
+
+function isTableKind(value: string | undefined): value is keyof SavingsDebtTables {
+  return TABLE_KINDS.some(kind => kind === value);
+}
+
 function renderTables(data: SavingsDebtData): void {
   const tables = savingsDebtTables(t, LOCALE_TAG, data);
   for (const node of document.querySelectorAll("[data-sd-table]")) {
     if (!(node instanceof HTMLElement)) continue;
     const kind = node.dataset["sdTable"];
-    const table = kind === "italy" ? tables.italy : kind === "countries" ? tables.countries : kind === "assets" ? tables.assets : null;
+    const table = isTableKind(kind) ? tables[kind] : null;
     if (table === null) continue;
     node.innerHTML = cardTableMarkup(table);
     const box = node.querySelector(".card-table");

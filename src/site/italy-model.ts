@@ -10,6 +10,7 @@
 // comune è il valore dell'UE, uguale a 1 in ogni riga e quindi allo stesso punto. La barra dell'Italia,
 // da zero, dice quante volte il valore dell'UE. Con un valore negativo, o l'UE a zero, non si disegna.
 
+import { type ColumnGroup, columnChart } from "./column-chart.ts";
 import { roundedLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, quarterMonths, quarterPeriod } from "./come-va-model.ts";
 import type { DebtPageData } from "./debt-model.ts";
@@ -24,8 +25,18 @@ import { moneyFormatters } from "./leads.ts";
 import { weightFigures } from "./pensions-model.ts";
 import { spendingSplit, type SpendingSplit, spendingTexts, spendingWidths } from "./public-spending-model.ts";
 import { levelFigures as taxLevel } from "./tax-burden-model.ts";
+import { realBudget } from "./savings-debt-model.ts";
 import { numberFormat } from "./text.ts";
-import type { ComeVaSnapshot, EuropeWireSnapshot, PensionsSnapshot, PublicSpendingSnapshot, Translate, WagesSnapshot } from "./types.ts";
+import type {
+  ComeVaSnapshot,
+  EuropeWireSnapshot,
+  ItalyEuYear,
+  PensionsSnapshot,
+  PublicSpendingSnapshot,
+  SavingsDebtSnapshot,
+  Translate,
+  WagesSnapshot
+} from "./types.ts";
 import { wageTexts } from "./wages-model.ts";
 
 export interface ItalyData {
@@ -34,6 +45,8 @@ export interface ItalyData {
   readonly debt: DebtPageData;
   readonly europe: EuropeWireSnapshot;
   readonly wages: WagesSnapshot;
+  // Solo per i disegni negli anni di /risparmio-e-debito.
+  readonly savings: SavingsDebtSnapshot;
   readonly spending: PublicSpendingSnapshot;
 }
 
@@ -277,6 +290,66 @@ export function debtLines(t: Translate, locale: string, data: DebtPageData): str
     value => (value === 0 ? "0" : t`${whole.format(value)}\u00a0€`),
     ticks,
     { note: top === last ? null : { at: top, figure: euro(must(years[top], "l'anno più alto").italy) } }
+  );
+}
+
+// I titoli di Stato delle famiglie, una colonna per anno da zero: la cifra solo sul primo anno, sul più
+// basso e sull'ultimo, che sono quelli della frase.
+export function householdBondColumns(locale: string, savings: SavingsDebtSnapshot): string {
+  const years = savings.householdBonds;
+  const { decimal } = moneyFormatters(locale);
+  const lowest = Math.min(...years.map(item => item.millions));
+  const groups = years.map(({ year, millions }, index): ColumnGroup => {
+    const last = index === years.length - 1;
+    const named = last || index === 0 || millions === lowest;
+    const clears = Math.max(years[index - 1]?.millions ?? 0, years[index + 1]?.millions ?? 0);
+    return {
+      tick: named ? String(year) : "",
+      columns: [{ value: millions, tone: last ? "answer" : "rest", figure: named ? decimal.format(millions / 1000) : "", clears }]
+    };
+  });
+  return columnChart(groups);
+}
+
+// Il reddito delle famiglie, una colonna per anno a prezzi dell'ultimo anno: in cima la parte che resta dopo le
+// spese, con la cifra sul primo anno, sul più alto e sull'ultimo.
+export function householdBudgetColumns(locale: string, savings: SavingsDebtSnapshot): string {
+  const years = realBudget(savings);
+  const whole = numberFormat(locale, { maximumFractionDigits: 0 });
+  const highest = Math.max(...years.map(item => item.income - item.spending));
+  const groups = years.map(({ year, income, spending }, index): ColumnGroup => {
+    const saved = income - spending;
+    const named = index === 0 || index === years.length - 1 || saved === highest;
+    return {
+      tick: named ? String(year) : "",
+      columns: [
+        { value: income, tone: "rest", top: saved, figure: named ? whole.format(saved / 1000) : "", clears: Math.max(...years.map(item => item.income)) }
+      ]
+    };
+  });
+  return columnChart(groups);
+}
+
+// /risparmio-e-debito: una misura anno per anno, Italia e UE, da zero. Dove Eurostat segnala un cambio nel
+// calcolo della serie italiana la linea si interrompe, e la chiave del disegno dice perché.
+export function italyEuLines(
+  t: Translate,
+  locale: string,
+  series: { readonly years: readonly ItalyEuYear[]; readonly italyBreaks: readonly number[] }
+): string {
+  const { years, italyBreaks } = series;
+  const last = must(years.at(-1), "l'ultimo anno delle due linee");
+  const { decimal } = moneyFormatters(locale);
+  const whole = numberFormat(locale, { maximumFractionDigits: 0 });
+  const euro = (value: number): string => t`${decimal.format(value)}\u00a0€`;
+  const end = years.length - 1;
+  const ticks = years.flatMap(({ year }, at) => (at === 0 || at === end || (year % 10 === 0 && at > 5 && end - at > 3) ? [{ at, label: String(year) }] : []));
+  return linePair(
+    { name: t`Italia`, figure: euro(last.italy), values: years.map(item => item.italy) },
+    { name: t`UE`, figure: euro(last.eu), values: years.map(item => item.eu) },
+    value => (value === 0 ? "0" : t`${whole.format(value)}\u00a0€`),
+    ticks,
+    { restarts: years.flatMap(({ year }, at) => (italyBreaks.includes(year) ? [at] : [])) }
   );
 }
 

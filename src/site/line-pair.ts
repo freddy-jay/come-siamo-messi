@@ -26,8 +26,8 @@ export interface LineTick {
 
 const round = (value: number): string => String(Math.round(value * 100) / 100);
 
-// Il percorso di una linea, a tratti dove manca un valore.
-function path(values: readonly (number | null)[], x: (index: number) => number, y: (value: number) => number): string {
+// Il percorso di una linea, a tratti dove manca un valore o dove la serie ricomincia (restarts).
+function path(values: readonly (number | null)[], x: (index: number) => number, y: (value: number) => number, restarts: readonly number[] = []): string {
   let pen = "M";
   return values
     .map((value, index) => {
@@ -35,6 +35,7 @@ function path(values: readonly (number | null)[], x: (index: number) => number, 
         pen = "M";
         return "";
       }
+      if (restarts.includes(index)) pen = "M";
       const step = `${pen}${round(x(index))} ${round(y(value))}`;
       pen = "L";
       return step;
@@ -61,6 +62,8 @@ export interface PairExtras {
   readonly note?: { readonly at: number; readonly figure: string } | null;
   // Il nome del livello da cui parte il tratto, sopra il tratto.
   readonly spanName?: string | null;
+  // I momenti da cui la linea italiana ricomincia: chi pubblica la serie ha cambiato il calcolo.
+  readonly restarts?: readonly number[];
 }
 
 // scale scrive il valore di una riga della scala.
@@ -100,7 +103,7 @@ export function linePair(italy: PairLine, eu: PairLine, scale: (value: number) =
   const rows = scaleValues(top, bottom);
   const grid = rows.map(value => line(value === 0 ? "is-zero" : "is-grid", `M0 ${round(y(value))}L100 ${round(y(value))}`)).join("");
   const labels = rows.map(value => `<span class="line-pair-scale" style="top:${round(y(value))}%">${escapeHtml(scale(value))}</span>`).join("");
-  const lines = `${grid}${line("is-eu", path(eu.values, x, y))}${level}${line("is-answer", path(italy.values, x, y))}`;
+  const lines = `${grid}${line("is-eu", path(eu.values, x, y))}${level}${line("is-answer", path(italy.values, x, y, extras.restarts))}`;
   const years = ticks.map(({ at, label }) => `<small style="left:${round(x(at))}%">${escapeHtml(label)}</small>`).join("");
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${labels}${marks}${end(eu, "")}${end(italy, " is-answer")}${years}`;
 }

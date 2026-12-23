@@ -3337,6 +3337,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .column-bar.is-answer { background: var(--primary); }
 .column-bar b { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .column-chart small { position: relative; height: 24px; padding-top: 4px; display: flex; justify-content: center; color: var(--ink-secondary); font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.column-bar > i { position: absolute; inset: 0 0 auto; background: var(--primary); border-radius: inherit; }
+.column-bar.has-top b { color: var(--primary); }
 .column-chart.is-pairs { gap: 16px; }
 .column-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .column-key > span { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; }
