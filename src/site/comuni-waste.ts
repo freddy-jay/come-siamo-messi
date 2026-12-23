@@ -121,12 +121,18 @@ const CENTRE = SIZE / 2;
 const HUB = 34;
 // Dal mozzo alla punta del raggio più lungo: si accorcia, fino a SHORTEST, se un nome lungo non starebbe nel riquadro.
 const REACH = 75;
-const SHORTEST = 36;
-// Larghezza media di un carattere, in parti del corpo: 12 per un vicino, 14 per il comune scelto (.wheel-name).
+const REACH_UPRIGHT = 100;
+const SHORTEST = 28;
+// Larghezza media di un carattere, in parti del corpo del testo (.neighbour-wheel text).
 const GLYPH = 0.56;
+const NAME_SIZE = 14;
+const NAME_SIZE_RADIAL = 13;
+const NAME_LINE = 14;
+// Fino a otto raggi, 94 comuni su 100, i nomi stanno dritti; oltre si toccherebbero e seguono il raggio.
+const UPRIGHT = 8;
 const NAME_GAP = 6;
 // Sotto questa lunghezza la cifra non sta nel raggio: va accanto al nome.
-const FIGURE_ROOM = 24;
+const FIGURE_ROOM = 25;
 
 // «Castel San Pietro Romano» su due righe il più possibile uguali; di un nome bilingue resta la prima lingua.
 export function nameLines(name: string): readonly string[] {
@@ -162,6 +168,25 @@ function along(radius: number, degrees: number, text: string, className: string,
   return `<text class="${className}" transform="translate(${point(radius, degrees)}) rotate(${(degrees + (flipped ? 90 : -90)).toFixed(1)})" y="${shift.toFixed(1)}" text-anchor="${anchor}">${escapeHtml(text)}</text>`;
 }
 
+// Un testo orizzontale fuori dalla ruota: a destra del centro comincia dal raggio, a sinistra ci finisce.
+type Anchor = "start" | "middle" | "end";
+const anchorAt = (degrees: number): Anchor => {
+  const side = Math.sin((degrees * Math.PI) / 180);
+  return side > 0.3 ? "start" : side < -0.3 ? "end" : "middle";
+};
+
+function upright(radius: number, degrees: number, lines: readonly string[], className: string): string {
+  // Il blocco di righe si sposta verso fuori: tutto sopra il punto in alto, tutto sotto in basso, a metà di lato.
+  const down = -Math.cos((degrees * Math.PI) / 180);
+  const first = (down * lines.length * NAME_LINE) / 2 - ((lines.length - 1) * NAME_LINE) / 2 + 4.8;
+  return lines
+    .map(
+      (line, at) =>
+        `<text class="${className}" transform="translate(${point(radius, degrees)})" y="${(first + at * NAME_LINE).toFixed(1)}" text-anchor="${anchorAt(degrees)}">${escapeHtml(line)}</text>`
+    )
+    .join("");
+}
+
 // Il disegno come SVG, vuoto se non c'è un confinante con il dato.
 export function wasteWheel(t: Translate, locale: string, subject: WasteSubject): string {
   const waste = compareWaste(subject);
@@ -170,15 +195,24 @@ export function wasteWheel(t: Translate, locale: string, subject: WasteSubject):
   const integer = numberFormat(locale, { maximumFractionDigits: 0 });
   const step = 360 / waste.shown.length;
   const half = Math.min(step * 0.45, 14);
+  const straight = waste.shown.length <= UPRIGHT;
   // Il raggio con cui ogni nome, scritto fuori dal più lungo fra il suo raggio e il cerchio, resta nel riquadro.
   const room = waste.shown.map((row, index) => {
     const lines = nameLines(row.name);
-    // Un raggio corto porta la cifra accanto al nome: quattro caratteri in più.
-    const figure = (REACH * row.value) / highest < FIGURE_ROOM && lines.length > 1 ? 4 : 0;
-    const wide = (Math.max(...lines.map(line => line.length)) + figure) * GLYPH * (row.chosen ? 14 : 12);
-    return ((edge(index * step) - HUB - NAME_GAP - wide) * highest) / Math.max(row.value, waste.own ?? 0);
+    // Lungo il raggio una cifra che non ci sta va in coda al nome: quattro caratteri in più.
+    const figure = !straight && (REACH * row.value) / highest < FIGURE_ROOM && lines.length > 1 ? 4 : 0;
+    const wide = (Math.max(...lines.map(line => line.length)) + figure) * GLYPH * (straight ? NAME_SIZE : NAME_SIZE_RADIAL);
+    const degrees = index * step;
+    const [across, up] = [Math.abs(Math.sin((degrees * Math.PI) / 180)), Math.abs(Math.cos((degrees * Math.PI) / 180))];
+    const free = straight
+      ? Math.min(
+          anchorAt(degrees) === "middle" ? CENTRE : (CENTRE - wide) / Math.max(across, 0.01),
+          (CENTRE - (lines.length + 1) * NAME_LINE) / Math.max(up, 0.01)
+        )
+      : edge(degrees) - wide;
+    return ((free - HUB - NAME_GAP) * highest) / Math.max(row.value, waste.own ?? 0);
   });
-  const reach = Math.max(SHORTEST, Math.min(REACH, ...room));
+  const reach = Math.max(SHORTEST, Math.min(straight ? REACH_UPRIGHT : REACH, ...room));
   const length = (value: number): number => HUB + (reach * value) / highest;
   const ring = waste.own === null ? null : length(waste.own);
   const spokes = waste.shown.map((row, index) => {
@@ -190,18 +224,25 @@ export function wasteWheel(t: Translate, locale: string, subject: WasteSubject):
     const lines = nameLines(row.name);
     // Una cifra che non sta nel raggio va sotto un nome di una riga, o in coda alla più corta delle due.
     const short = (lines[0]?.length ?? 0) < (lines[1]?.length ?? 0) ? 0 : 1;
-    const names = inside ? lines : lines.length === 1 ? [...lines, figure] : lines.map((line, at) => (at === short ? `${line} ${figure}` : line));
+    const names = inside ? lines : straight || lines.length === 1 ? [...lines, figure] : lines.map((line, at) => (at === short ? `${line} ${figure}` : line));
     const start = Math.max(end, ring ?? 0) + NAME_GAP;
     return {
       bar: `<path class="wheel-spoke${mine}" d="M${point(HUB, angle - half)}L${point(end, angle - half)}A${end.toFixed(1)} ${end.toFixed(1)} 0 0 1 ${point(end, angle + half)}L${point(HUB, angle + half)}A${String(HUB)} ${String(HUB)} 0 0 0 ${point(HUB, angle - half)}z"/>`,
       words: [
-        inside ? along(end - 4, angle, figure, `wheel-figure${mine}`, 4.3, true) : "",
-        ...names.map((line, at) => along(start, angle, line, `wheel-name${mine}`, (at - (names.length - 1) / 2) * 11.5 + 4, false))
+        !inside
+          ? ""
+          : straight
+            ? `<text class="wheel-figure${mine}" transform="translate(${point(end - 14, angle)})" y="4.8" text-anchor="middle">${figure}</text>`
+            : along(end - 4, angle, figure, `wheel-figure${mine}`, 4.4, true),
+        ...(straight ? [upright(start, angle, names, `wheel-name${mine}`)] : []),
+        ...(straight ? [] : names).map((line, at) =>
+          along(start, angle, line, `wheel-name${mine}`, (at - (names.length - 1) / 2) * (NAME_LINE - 2) + 4.4, false)
+        )
       ].join("")
     };
   });
   const label = t`${waste.name} e i comuni confinanti: un raggio per comune, lungo quanto gli euro per residente pagati per i rifiuti. I valori sono nella tabella dei dettagli.`;
-  return `<svg class="neighbour-wheel" viewBox="0 0 ${String(SIZE)} ${String(SIZE)}" role="img" aria-label="${escapeHtml(label)}">
+  return `<svg class="neighbour-wheel${straight ? "" : " is-radial"}" viewBox="0 0 ${String(SIZE)} ${String(SIZE)}" role="img" aria-label="${escapeHtml(label)}">
 ${ring === null ? "" : `<circle class="wheel-disc" cx="${String(CENTRE)}" cy="${String(CENTRE)}" r="${ring.toFixed(1)}"/>`}<circle class="wheel-hub" cx="${String(CENTRE)}" cy="${String(CENTRE)}" r="${String(HUB)}"/>
 ${spokes.map(spoke => spoke.bar).join("")}${ring === null ? "" : `<circle class="wheel-ring" cx="${String(CENTRE)}" cy="${String(CENTRE)}" r="${ring.toFixed(1)}"/>`}
 ${spokes.map(spoke => spoke.words).join("")}

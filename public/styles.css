@@ -3033,16 +3033,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 }
 /* La ruota dei rifiuti (.neighbour-wheel, src/site/comuni-waste.ts, /comuni): un raggio per comune confinante,
    dal bordo del mozzo; il cerchio è alto quanto il comune scelto, e chi ne esce ha pagato di più. */
-.wheel-box { margin: 16px 0 8px; aspect-ratio: 1; }
+.wheel-box { margin: 16px -12px 8px; aspect-ratio: 1; }
 .neighbour-wheel { width: 100%; display: block; overflow: visible; }
-.neighbour-wheel text { fill: var(--ink); font-family: var(--font-sans); font-size: 12px; font-weight: 600; }
+.neighbour-wheel text { fill: var(--ink); font-family: var(--font-sans); font-size: 14px; font-weight: 600; }
+.neighbour-wheel.is-radial text { font-size: 13px; }
 .wheel-disc { fill: var(--primary); fill-opacity: .12; }
 .wheel-hub { fill: var(--card); }
 .wheel-ring { fill: none; stroke: var(--primary); stroke-width: 2px; }
 .wheel-spoke { fill: var(--aggregate-grey); }
 .wheel-spoke.is-chosen { fill: var(--primary); }
 .neighbour-wheel .wheel-figure { fill: var(--card); font-weight: 700; }
-.neighbour-wheel .wheel-name.is-chosen { fill: var(--primary); font-size: 14px; font-weight: 700; }
+.neighbour-wheel .wheel-name.is-chosen { fill: var(--primary); font-weight: 700; }
 .wheel-bin { fill: none; stroke: var(--ink-secondary); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
 /* La mappa delle fonti (.source-map, /comuni): un'immagine per tema (scripts/build-comuni-map.ts), la legenda
    con i conti e un segno sul comune scelto. */
