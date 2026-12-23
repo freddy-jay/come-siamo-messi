@@ -26,12 +26,6 @@ export function countryName(locale: string, geo: string): string {
   return new Intl.DisplayNames([locale], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
 }
 
-// «in Grecia», «nei Paesi Bassi»; «in Greece», «in the Netherlands».
-function inCountry(t: Translate, locale: string, geo: string): string {
-  const name = countryName(locale, geo);
-  return geo === "NL" ? t`nei ${name}` : t`in ${name}`;
-}
-
 export interface SavingsDebtData {
   readonly sectors: SavingsDebtSnapshot;
   readonly debt: DebtSnapshot;
@@ -179,11 +173,6 @@ function byDebt(points: readonly CountryPoint[]): readonly CountryPoint[] {
   return [...points].sort((a, b) => b.debt - a.debt);
 }
 
-// Il paese messo accanto all'Italia all'apertura: quello con il debito più alto, Italia esclusa.
-export function defaultPeer(points: readonly CountryPoint[]): string | null {
-  return byDebt(points).find(point => point.geo !== "IT")?.geo ?? null;
-}
-
 // La media semplice del risparmio: ogni paese conta uno, sui valori pieni.
 export function meanSaving(points: readonly CountryPoint[]): number {
   return points.reduce((sum, point) => sum + point.saving, 0) / points.length;
@@ -223,49 +212,52 @@ export function correlation(points: readonly CountryPoint[]): number | null {
 // Sotto questa soglia, in valore assoluto, la pagina dice che non emerge un legame chiaro.
 const WEAK_LINK = 0.3;
 
-// --- La coppia della prima domanda: un paese e l'Italia ---------------------------------------------
+// --- Le tre barre della prima domanda: la metà dei paesi con più debito, l'altra metà, l'Italia -------
 
-function pairPoints(
-  data: SavingsDebtData,
-  peerGeo: string
-): { readonly all: readonly CountryPoint[]; readonly peer: CountryPoint; readonly italy: CountryPoint } | null {
-  const all = countryPoints(data.sectors);
-  const italy = all.find(point => point.geo === "IT");
-  const peer = all.find(point => point.geo === peerGeo && point.geo !== "IT");
-  return italy === undefined || peer === undefined ? null : { all, peer, italy };
+// Con un numero dispari di paesi quello di mezzo non sta in nessuna delle due metà, e la pagina lo nomina.
+interface OpeningBars {
+  readonly half: GroupMeans;
+  readonly middle: CountryPoint | null;
+  readonly italy: CountryPoint;
+  // Il posto dell'Italia fra i paesi, dal debito più alto.
+  readonly place: number;
+  readonly limit: number;
 }
 
-// Le scritte delle due righe della prima scheda (il paese scelto e l'Italia), sulla stessa scala del
-// risparmio di tutti i paesi: la scala non cambia quando si cambia paese.
-export function pairTexts(t: Translate, locale: string, data: SavingsDebtData, peerGeo: string): Readonly<Record<string, string>> | null {
-  const found = pairPoints(data, peerGeo);
-  if (found === null) return null;
-  const w = words(t, locale);
-  const limit = roundedLimit(found.all.map(point => point.saving));
-  const texts: Record<string, string> = {
-    "sd-pair-limit": t`${tick(w, limit)}\u00a0€`,
-    "sd-pair-half": tick(w, limit / 2),
-    "sd-pair-mean-value": w.euros(meanSaving(found.all))
-  };
-  for (const [key, point] of [
-    ["peer", found.peer],
-    ["italy", found.italy]
-  ] as const) {
-    texts[`sd-pair-${key}-name`] = countryName(locale, point.geo);
-    texts[`sd-pair-${key}-debt`] = t`debito ${w.euros(point.debt)}`;
-    texts[`sd-pair-${key}-value`] = w.euros(point.saving);
-  }
-  return texts;
+function openingBars(points: readonly CountryPoint[]): OpeningBars | null {
+  const half = groupMeans(points, Math.floor(points.length / 2));
+  const sorted = byDebt(points);
+  const index = sorted.findIndex(point => point.geo === "IT");
+  const italy = sorted[index];
+  if (half === null || italy === undefined) return null;
+  const middle = sorted.length % 2 === 1 ? (sorted[half.size] ?? null) : null;
+  return { half, middle, italy, place: index + 1, limit: roundedLimit(points.map(point => point.saving)) };
 }
 
-export function pairWidths(data: SavingsDebtData, peerGeo: string): Readonly<Record<string, string>> | null {
-  const found = pairPoints(data, peerGeo);
-  if (found === null) return null;
-  const limit = roundedLimit(found.all.map(point => point.saving));
+function italyName(t: Translate, place: number): string {
+  if (place === 1) return t`Italia, il debito più alto`;
+  if (place === 2) return t`Italia, il secondo debito più alto`;
+  if (place === 3) return t`Italia, il terzo debito più alto`;
+  return t`Italia`;
+}
+
+function splitText(t: Translate, locale: string, year: number, count: number, middle: CountryPoint | null): string {
+  return middle === null
+    ? t`Il portale ha diviso in due gruppi, per debito, i ${count} paesi UE con i dati del ${year}.`
+    : t`Il portale ha diviso in due gruppi, per debito, i ${count} paesi UE con i dati del ${year}. Quello nel mezzo, ${countryName(locale, middle.geo)}, resta fuori dai gruppi.`;
+}
+
+function openingTexts(t: Translate, w: Words, year: number, bars: OpeningBars): Record<string, string> {
   return {
-    "sd-pair-peer": barWidth(found.peer.saving, limit),
-    "sd-pair-italy": barWidth(found.italy.saving, limit),
-    "sd-pair-mean": barWidth(meanSaving(found.all), limit)
+    "sd-groups-key": t`Quanto hanno risparmiato famiglie e imprese nel ${year}, ogni 100\u00a0€ prodotti dal paese (il PIL). Per i due gruppi, la media.`,
+    "sd-group-high-name": t`${bars.half.size} paesi con più debito`,
+    "sd-group-high-value": w.euros(bars.half.high),
+    "sd-group-low-name": t`${bars.half.size} paesi con meno debito`,
+    "sd-group-low-value": w.euros(bars.half.low),
+    "sd-group-italy-name": italyName(t, bars.place),
+    "sd-group-italy-value": w.euros(bars.italy.saving),
+    "sd-group-half": tick(w, bars.limit / 2),
+    "sd-group-limit": t`${tick(w, bars.limit)}\u00a0€`
   };
 }
 
@@ -415,18 +407,17 @@ function sectorRowTexts(prefix: string, t: Translate, w: Words, row: SectorBalan
   return texts;
 }
 
-function countriesLead(t: Translate, locale: string, w: Words, year: number, points: readonly CountryPoint[]): string | null {
-  const [first, second] = byDebt(points);
+function countriesLead(t: Translate, w: Words, year: number, points: readonly CountryPoint[]): string | null {
+  const half = groupMeans(points, Math.floor(points.length / 2));
   const r = correlation(points);
-  if (first === undefined || second === undefined || r === null) return null;
+  if (half === null || r === null) return null;
   const opening =
     Math.abs(r) < WEAK_LINK
       ? t`Nel ${year} non emerge un legame chiaro nei ${points.length} paesi UE con dati disponibili.`
       : r > 0
         ? t`Nel ${year}, nei ${points.length} paesi UE con dati disponibili, dove il debito è più alto si tende a risparmiare di più.`
         : t`Nel ${year}, nei ${points.length} paesi UE con dati disponibili, dove il debito è più alto si tende a risparmiare di meno.`;
-  const pair = t`Ogni 100\u00a0€ di PIL, famiglie e imprese hanno risparmiato ${w.euros(first.saving)} ${inCountry(t, locale, first.geo)} e ${w.euros(second.saving)} ${inCountry(t, locale, second.geo)}.`;
-  return `${opening} ${pair}`;
+  return `${opening} ${t`Ogni 100\u00a0€ di PIL, famiglie e imprese hanno risparmiato in media ${groupPhrase(t, w, half)}.`}`;
 }
 
 // «negli 8», «nei 13»: l'articolo davanti al numero dei paesi.
@@ -459,35 +450,31 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
   const lastHeld = bonds.at(-1);
   const assets = sectors.households;
   const firstItaly = sectors.balances.italy[0];
-  const peer = defaultPeer(points);
-  if (italy === null || area === null || owners === null || firstHeld === undefined || lastHeld === undefined || firstItaly === undefined || peer === null)
-    return null;
+  if (italy === null || area === null || owners === null || firstHeld === undefined || lastHeld === undefined || firstItaly === undefined) return null;
   const w = words(t, locale);
   const two = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const year = sectors.countries.year;
-  const lead = countriesLead(t, locale, w, year, points);
-  const pair = pairTexts(t, locale, data, peer);
+  const lead = countriesLead(t, w, year, points);
+  const bars = openingBars(points);
   const third = groupMeans(points, Math.floor(points.length / 3));
   const half = groupMeans(points, Math.floor(points.length / 2));
   const r = correlation(points);
-  if (lead === null || pair === null || third === null || half === null || r === null) return null;
+  if (lead === null || bars === null || third === null || half === null || r === null) return null;
 
   // Domanda 1: debito e risparmio nei paesi UE.
   const texts: Record<string, string> = {
     "sd-lead": lead,
-    "sd-phone-value": Math.abs(r) < WEAK_LINK ? t`Non è chiaro` : r > 0 ? t`In genere sì` : t`In genere no`,
-    "sd-phone-context": t`Il portale ha confrontato debito e risparmio in ${points.length} paesi UE nel ${year}, senza stabilire cause ed effetti.`,
-    "sd-pair-key": t`Risparmio di famiglie e imprese nel ${year}, ogni 100\u00a0€ prodotti dal paese (il PIL). Accanto al nome, il debito pubblico.`,
-    ...pair,
-    "sd-pair-mean-name": t`Media dei ${points.length} paesi`,
-    "sd-countries-key": t`Un punto per ciascuno dei ${points.length} paesi. Debito e risparmio ogni 100\u00a0€ di PIL. Tocca un punto per confrontarlo con l’Italia.`
+    "sd-phone-value": Math.abs(r) < WEAK_LINK ? t`Non c’è un legame chiaro` : r > 0 ? t`In genere sì` : t`In genere no`,
+    "sd-phone-context": splitText(t, locale, year, points.length, bars.middle),
+    ...openingTexts(t, w, year, bars)
   };
   const flips = Math.sign(third.high - third.low) !== Math.sign(half.high - half.low);
   texts["sd-countries-groups"] = [
-    t`Media semplice del risparmio, ogni paese conta uno: ${groupPhrase(t, w, third)}; dividendo i paesi a metà, ${groupPhrase(t, w, half)}.`,
+    t`Le medie del disegno sono semplici: ogni paese conta uno. Con gruppi più piccoli: ${groupPhrase(t, w, third)}.`,
     flips
       ? t`L’ordine delle due medie cambia con i gruppi: anche per questo la pagina non ne trae una regola.`
       : t`L’ordine delle due medie non cambia con i gruppi.`,
+    t`L’Italia ha la sua barra e conta anche nella media del suo gruppo.`,
     t`La correlazione fra debito e risparmio è ${two.format(r)}: vicino a zero vuol dire nessun legame lineare. Medie e correlazione sono calcoli del portale sui valori pieni.`
   ].join(" ");
   texts["sd-countries-missing"] =
@@ -616,10 +603,13 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
 // Le larghezze, per nome di data-lead-width.
 export function savingsDebtWidths(data: SavingsDebtData): Readonly<Record<string, string>> | null {
   const italy = latest(data.sectors.balances.italy);
-  const peer = defaultPeer(countryPoints(data.sectors));
-  const pair = peer === null ? null : pairWidths(data, peer);
-  if (italy === null || pair === null) return null;
-  const widths: Record<string, string> = { ...pair };
+  const bars = openingBars(countryPoints(data.sectors));
+  if (italy === null || bars === null) return null;
+  const widths: Record<string, string> = {
+    "sd-group-high": barWidth(bars.half.high, bars.limit),
+    "sd-group-low": barWidth(bars.half.low, bars.limit),
+    "sd-group-italy": barWidth(bars.italy.saving, bars.limit)
+  };
   const limit = sectorLimit(italy);
   for (const key of SECTOR_KEYS) {
     const half = halfWidths(italy[key] / 1000, limit);

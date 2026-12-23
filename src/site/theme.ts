@@ -75,8 +75,6 @@ export interface ChartGeometry {
   // L’UE-27 nel grafico a punti di /europa: fra l'Italia (pointSelected) e gli altri Stati.
   readonly pointAggregate: number;
   // I grafici a punti senza linee (/risparmio-e-debito): un paese, e l'Italia o il paese scelto.
-  readonly pointScatter: number;
-  readonly pointScatterMarked: number;
   readonly ring: number;
   readonly bar: number;
   readonly barCompact: number;
@@ -313,8 +311,6 @@ function readTheme(): Theme {
       pointFocus: readNumber("--chart-point-focus"),
       pointPeer: readNumber("--chart-point-peer"),
       pointAggregate: readNumber("--chart-point-aggregate"),
-      pointScatter: readNumber("--chart-point-scatter"),
-      pointScatterMarked: readNumber("--chart-point-scatter-marked"),
       ring: readNumber("--chart-ring"),
       bar: readNumber("--chart-bar"),
       barCompact: readNumber("--chart-bar-compact"),

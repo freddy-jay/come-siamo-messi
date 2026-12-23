@@ -49,7 +49,7 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
       };
     case "sd":
       return {
-        title: t`Debito pubblico e risparmio nell’UE: c’è un legame? ${read("sd-phone-value")}`,
+        title: t`Debito pubblico e risparmio nell’UE: c’è un legame?`,
         lead: read("sd-lead"),
         source: t`Calcoli del portale su dati Eurostat.`
       };

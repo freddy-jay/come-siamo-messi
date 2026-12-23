@@ -10,13 +10,10 @@ import {
   budgetAnswer,
   ASSET_KEYS,
   countryPoints,
-  defaultPeer,
   foreignSide,
   foreignYears,
   groupMeans,
   lentAbroad,
-  meanSaving,
-  pairTexts,
   realBudget,
   savingsDebtClasses,
   savingsDebtTables,
@@ -103,7 +100,7 @@ void test("dal 1995 l'Italia ha prestato all'estero in 18 anni su 31 e preso in 
   );
 });
 
-void test("debito e risparmio dei paesi: Francia, Irlanda, il paese di partenza e le medie dei gruppi", async () => {
+void test("debito e risparmio dei paesi: Francia, Irlanda, le medie dei gruppi", async () => {
   const snapshots = await data();
   const points = countryPoints(snapshots.sectors);
   assert.equal(points.length, 26);
@@ -118,24 +115,39 @@ void test("debito e risparmio dei paesi: Francia, Irlanda, il paese di partenza 
     "IE"
   );
   assert.deepEqual([round(ireland.debt), round(ireland.saving)], [34.8, 27.7]);
-  assert.equal(defaultPeer(points), "EL");
   const third = must(groupMeans(points, 8), "terzi");
   assert.ok(Math.abs(third.high - 20.9842) < 0.001 && Math.abs(third.low - 23.0485) < 0.001, JSON.stringify(third));
   const half = must(groupMeans(points, 13), "metà");
   assert.ok(half.high > half.low, "con le metà l'ordine si inverte");
-  const fr = must(pairTexts(translator({}), "it-IT", snapshots, "FR"), "Francia");
-  assert.equal(fr["sd-pair-peer-name"], "Francia");
-  assert.equal(fr["sd-pair-peer-debt"], "debito 115,7\u00a0€");
-  assert.equal(fr["sd-pair-peer-value"], "21,9\u00a0€");
-  const ie = must(pairTexts(translator(EN), "en-GB", snapshots, "IE"), "Ireland");
-  assert.equal(ie["sd-pair-peer-name"], "Ireland");
-  assert.match(must(ie["sd-pair-peer-value"], "value"), /27\.7/);
-  // La media semplice dei 26 paesi non cambia con il paese scelto.
-  assert.equal(Math.round(meanSaving(points) * 10) / 10, 21);
-  assert.equal(fr["sd-pair-mean-value"], "21,0\u00a0€");
-  assert.equal(ie["sd-pair-mean-value"], "€21.0");
-  assert.equal(pairTexts(translator({}), "it-IT", snapshots, "IT"), null);
-  assert.equal(pairTexts(translator({}), "it-IT", snapshots, "XX"), null);
+  // Le tre barre della prima domanda: le due metà e l'Italia, sulla scala di tutti i paesi.
+  const it = must(savingsDebtTexts(translator({}), "it-IT", snapshots), "scritte");
+  const en = must(savingsDebtTexts(translator(EN), "en-GB", snapshots), "texts");
+  assert.deepEqual(
+    ["high", "low", "italy"].map(key => [it[`sd-group-${key}-name`], it[`sd-group-${key}-value`]]),
+    [
+      ["13 paesi con più debito", "21,2\u00a0€"],
+      ["13 paesi con meno debito", "20,7\u00a0€"],
+      ["Italia, il secondo debito più alto", "21,2\u00a0€"]
+    ]
+  );
+  assert.equal(en["sd-group-high-value"], "€21.2");
+  assert.equal(it["sd-group-limit"], "30\u00a0€");
+  const widths = must(savingsDebtWidths(snapshots), "larghezze");
+  assert.equal(widths["sd-group-high"], `${String(round((half.high / 30) * 100))}%`);
+});
+
+void test("con un numero dispari di paesi quello nel mezzo è nominato, e non sparisce", async () => {
+  const snapshots = await data();
+  const { countries } = snapshots.sectors;
+  const first = must(countries.rows[0], "un paese");
+  const rows = [...countries.rows, { ...first, geo: "BG", debt: 59.2 }];
+  const odd = { ...snapshots, sectors: { ...snapshots.sectors, countries: { ...countries, rows, missing: [] } } };
+  const it = must(savingsDebtTexts(translator({}), "it-IT", odd), "scritte");
+  assert.equal(
+    it["sd-phone-context"],
+    "Il portale ha diviso in due gruppi, per debito, i 27 paesi UE con i dati del 2025. Quello nel mezzo, Bulgaria, resta fuori dai gruppi."
+  );
+  assert.equal(it["sd-group-high-name"], "13 paesi con più debito");
 });
 
 void test("l'area dell'euro e l'Italia prestano al resto del mondo 1,90 e 0,83 euro ogni 100 di PIL", async () => {
@@ -161,11 +173,11 @@ void test("la pagina si scrive in italiano e in inglese, con ogni cifra e larghe
   assert.deepEqual(Object.keys(en).sort(), Object.keys(it).sort());
   assert.equal(
     it["sd-lead"],
-    "Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100\u00a0€ di PIL, famiglie e imprese hanno risparmiato 5,8\u00a0€ in Grecia e 21,2\u00a0€ in Italia."
+    "Nel 2025 non emerge un legame chiaro nei 26 paesi UE con dati disponibili. Ogni 100\u00a0€ di PIL, famiglie e imprese hanno risparmiato in media 21,2\u00a0€ nei 13 paesi con più debito e 20,7\u00a0€ nei 13 con meno."
   );
   assert.equal(
     en["sd-lead"],
-    "In 2025, the 26 EU countries with available data showed no clear pattern. Households and firms saved €5.8 per €100 of GDP in Greece and €21.2 in Italy."
+    "In 2025, the 26 EU countries with available data showed no clear pattern. Per €100 of GDP, households and firms saved on average €21.2 in the 13 countries with the most debt and €20.7 in the 13 with the least."
   );
   // Domanda 2: il saldo B9 detto come prestito; il segno dell'estero è spiegato nella sua riga.
   assert.equal(it["sd-italy-value"], "88,6\u00a0mld\u00a0€");
