@@ -40,7 +40,10 @@ export const EU = "EU27_2020";
 //   amministrazioni pubbliche italiane (S13) che le famiglie (S14_S15) hanno fra le attività: consistenze a
 //   valore di mercato, trimestrali dal 2012 (la versione annuale non pubblica l'Italia; verificata lo stesso giorno);
 // gov_10a_main freq.unit.sector.na_item.geo, D41PAY interessi passivi delle amministrazioni pubbliche in % del
-//   PIL, con un decimale come li pubblica Eurostat (verificata lo stesso giorno).
+//   PIL, con un decimale come li pubblica Eurostat (verificata lo stesso giorno);
+// nasa_10_nf_tr delle famiglie: B6G reddito disponibile lordo, D8 correzione per i diritti pensionistici (quella
+//   ricevuta meno quella pagata), P31 consumi, B8G risparmio; B6G + D8 − P31 = B8G, controllato ogni anno;
+// nama_10_gdp PD15_EUR di P31_S14_S15, i prezzi dei consumi delle famiglie nei conti nazionali (2015 = 100).
 export const SOURCE_DATASETS = [
   {
     id: "balances",
@@ -97,6 +100,20 @@ export const SOURCE_DATASETS = [
     key: `A.PC_GDP.S13.D41PAY.IT+${EU}`,
     start: "1995",
     label: "Interessi passivi delle amministrazioni pubbliche, % del PIL"
+  },
+  {
+    id: "budget",
+    code: "nasa_10_nf_tr",
+    key: "A.CP_MEUR.PAID+RECV.B6G+B8G+D8+P31.S14_S15.IT",
+    start: "1995",
+    label: "Reddito disponibile, consumi e risparmio delle famiglie, milioni di euro"
+  },
+  {
+    id: "consumerPrices",
+    code: "nama_10_gdp",
+    key: "A.PD15_EUR.P31_S14_S15.IT",
+    start: "1995",
+    label: "Prezzi impliciti dei consumi delle famiglie, 2015 = 100"
   }
 ] as const;
 
@@ -237,6 +254,40 @@ function interestFor(table: Table): SavingsDebtSnapshot["interest"] {
   return { years, italyBreaks: flaggedBreaks(table, years) };
 }
 
+// Reddito (B6G più la correzione D8 netta) e consumi delle famiglie, a prezzi di ogni anno, con i prezzi dei
+// consumi: la loro differenza è il risparmio pubblicato (B8G), entro due milioni di arrotondamenti.
+function budgetFor(csv: string, prices: Table): SavingsDebtSnapshot["householdBudget"] {
+  const received = tablesBy(splitByColumn(csv, "direct").get("RECV") ?? "", "na_item", "bilancio delle famiglie, entrate");
+  const paid = tablesBy(splitByColumn(csv, "direct").get("PAID") ?? "", "na_item", "bilancio delle famiglie, uscite");
+  const years = [...(paid.get("P31")?.get("IT")?.values() ?? [])].flatMap(({ period, flag }) => {
+    const year = Number(period);
+    const [disposable, pensionsIn, pensionsOut, spending, saving] = [
+      pick(received, "B6G", "IT", year)?.value,
+      pick(received, "D8", "IT", year)?.value,
+      pick(paid, "D8", "IT", year)?.value,
+      pick(paid, "P31", "IT", year)?.value,
+      pick(paid, "B8G", "IT", year)?.value
+    ];
+    const price = prices.get("IT")?.get(year)?.value;
+    if (
+      disposable === undefined ||
+      pensionsIn === undefined ||
+      pensionsOut === undefined ||
+      spending === undefined ||
+      saving === undefined ||
+      price === undefined
+    )
+      return [];
+    const income = disposable + pensionsIn - pensionsOut;
+    if (Math.abs(income - spending - saving) > 2) throw new SnapshotShapeError(OUTPUT, `Reddito meno consumi non è il risparmio pubblicato: ${year}`);
+    return [{ year, income, spending, price, breaks: flag.includes("b") }];
+  });
+  return {
+    years: years.map(({ year, income, spending, price }) => ({ year, income, spending, price })).sort((a, b) => a.year - b.year),
+    breaks: years.filter(row => row.breaks).map(row => row.year)
+  };
+}
+
 function updatedOf(rows: readonly SdmxObservation[], id: string): string {
   const first = rows[0];
   if (first === undefined) throw new SnapshotShapeError(OUTPUT, `Nessuna osservazione per ${id}`);
@@ -270,7 +321,8 @@ export function buildSnapshot(csvByDataset: CsvByDataset, retrievedAt: string = 
     households: householdsFor(items),
     householdRate: householdRateFor(tableOf(rowsOf(csvOf(csvByDataset, "householdRate"), "tasso di risparmio"))),
     householdBonds: householdBondsFor(rowsOf(csvOf(csvByDataset, "householdBonds"), "titoli pubblici delle famiglie")),
-    interest: interestFor(tableOf(rowsOf(csvOf(csvByDataset, "interest"), "interessi")))
+    interest: interestFor(tableOf(rowsOf(csvOf(csvByDataset, "interest"), "interessi"))),
+    householdBudget: budgetFor(csvOf(csvByDataset, "budget"), tableOf(rowsOf(csvOf(csvByDataset, "consumerPrices"), "prezzi dei consumi")))
   };
   validateSnapshot(snapshot);
   return snapshot;
@@ -332,6 +384,9 @@ export function validateSnapshot(snapshot: SavingsDebtSnapshot): void {
   const interest = snapshot.interest.years;
   if (interest.length < 20 || interest.some((row, index) => row.year !== (interest[0]?.year ?? 0) + index)) fail("Interessi con anni mancanti");
   if (interest.some(row => [row.italy, row.eu].some(share => !(share > 0 && share < 20)))) fail("Interessi fuori misura");
+  const budget = snapshot.householdBudget.years;
+  if (budget.length < 20 || budget.some((row, index) => row.year !== (budget[0]?.year ?? 0) + index)) fail("Bilancio delle famiglie con anni mancanti");
+  if (budget.some(row => !(row.income > 0 && row.spending > 0 && row.price > 0))) fail("Bilancio delle famiglie fuori misura");
 }
 
 export interface SyncSavingsDebtOptions {

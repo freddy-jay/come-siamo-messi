@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { debtLines, growthLines, householdBondColumns, italyEuLines, type ItalyData } from "../src/site/italy-model.ts";
+import { debtLines, growthLines, householdBondColumns, householdBudgetColumns, italyEuLines, type ItalyData } from "../src/site/italy-model.ts";
 import { wageLines } from "../src/site/wages-model.ts";
 import { italyData, leadContext } from "./build-leads.ts";
 import type { PageLanguage } from "./build-preloads.ts";
@@ -30,6 +30,7 @@ export function withItaly(html: string, lang: PageLanguage, data: ItalyData): st
     : html.includes("numeri:risparmio:inizio")
       ? {
           risparmio: italyEuLines(t, locale, data.savings.householdRate),
+          bilancio: householdBudgetColumns(locale, data.savings),
           titoli: householdBondColumns(locale, data.savings),
           interessi: italyEuLines(t, locale, data.savings.interest)
         }

@@ -16,6 +16,7 @@
 // cifra arrotondata a un decimale ogni 100 di PIL era zero.
 import { halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { coinPiles, pileHeight, type CoinPile } from "./coin-piles.ts";
+import { assertNever } from "./errors.ts";
 import { MINUS, numberFormat } from "./text.ts";
 import type { DebtHoldersRow, DebtSnapshot, HouseholdFinancialAssets, SavingCountryRow, SavingsDebtSnapshot, SectorBalanceRow, Translate } from "./types.ts";
 
@@ -315,6 +316,52 @@ function pileKey(pile: CoinPile<HolderGroup>): HolderGroup | null {
   return pile.keys.length === 1 ? (pile.keys[0] ?? null) : null;
 }
 
+// --- Reddito e spese delle famiglie --------------------------------------------------------------------
+
+export interface RealBudgetYear {
+  readonly year: number;
+  // Milioni di euro dell'ultimo anno pubblicato.
+  readonly income: number;
+  readonly spending: number;
+}
+
+// Reddito e spese a prezzi dell'ultimo anno (con i prezzi dei consumi delle famiglie nei conti nazionali), dall'anno
+// dell'ultimo cambio di calcolo segnalato da Eurostat, così tutti gli anni si confrontano: un calcolo del portale.
+export function realBudget(sectors: SavingsDebtSnapshot): readonly RealBudgetYear[] {
+  const { years } = sectors.householdBudget;
+  const last = years.at(-1);
+  const start = sectors.householdBudget.breaks.at(-1) ?? years[0]?.year;
+  if (last === undefined || start === undefined) return [];
+  return years
+    .filter(row => row.year >= start)
+    .map(({ year, income, spending, price }) => ({ year, income: (income * last.price) / price, spending: (spending * last.price) / price }));
+}
+
+export type BudgetAnswer = "spendMore" | "earnLess" | "both" | "neither";
+
+// Perché resta meno: solo quando il risparmio in euro è sceso.
+export function budgetAnswer(first: RealBudgetYear, last: RealBudgetYear): BudgetAnswer {
+  if (last.income - last.spending >= first.income - first.spending) return "neither";
+  const more = last.spending > first.spending;
+  const less = last.income < first.income;
+  return more && less ? "both" : more ? "spendMore" : "earnLess";
+}
+
+function budgetAnswerText(t: Translate, answer: BudgetAnswer): string {
+  switch (answer) {
+    case "spendMore":
+      return t`Spendono di più`;
+    case "earnLess":
+      return t`Guadagnano meno`;
+    case "both":
+      return t`Tutte e due le cose`;
+    case "neither":
+      return t`Né l’una né l’altra`;
+    default:
+      return assertNever(answer, "risposta sul bilancio delle famiglie");
+  }
+}
+
 // --- Le attività finanziarie delle famiglie -----------------------------------------------------------
 
 export type AssetKey = "deposits" | "debtSecurities" | "sharesAndFunds" | "insurancePensions" | "other";
@@ -461,6 +508,18 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
       ? ""
       : t`Senza dati nel ${rate.year}: ${absent.map(geo => countryName(locale, geo)).join(", ")}. Eurostat non ha ancora la cifra di quell’anno.`;
   texts["sd-rate-breaks"] = breaksNote(t, sectors.householdRate.italyBreaks);
+
+  // Dentro la domanda 2: reddito e spese, tolta l'inflazione, anno per anno. Le colonne le scrive build-italy.ts.
+  const budget = realBudget(sectors);
+  const from = budget[0];
+  const to = budget.at(-1);
+  if (from === undefined || to === undefined) return null;
+  const percent = numberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
+  const change = (value: number, base: number): string => percent.format(value / base - 1);
+  texts["sd-budget-value"] = budgetAnswerText(t, budgetAnswer(from, to));
+  texts["sd-budget-note"] =
+    t`Dal ${from.year} al ${to.year}, tolta l’inflazione, in tutto: spese ${change(to.spending, from.spending)}, reddito ${change(to.income, from.income)}.`;
+  texts["sd-budget-key"] = t`Ogni colonna è il reddito di un anno. In blu, con la cifra, quello che resta dopo le spese, in miliardi di euro del ${to.year}.`;
 
   // Domanda 7: gli interessi accanto all'UE. Le due linee le scrive scripts/build-italy.ts.
   const interest = sectors.interest.years.at(-1);
@@ -632,6 +691,7 @@ export interface SavingsDebtTables {
   readonly rateCountries: SavingsDebtTable;
   readonly rateYears: SavingsDebtTable;
   readonly bondYears: SavingsDebtTable;
+  readonly budgetYears: SavingsDebtTable;
   readonly interestYears: SavingsDebtTable;
 }
 
@@ -679,6 +739,11 @@ export function savingsDebtTables(t: Translate, locale: string, data: SavingsDeb
       caption: t`Titoli di Stato delle famiglie a fine anno`,
       head: [t`Anno`, t`Valore`],
       rows: [...sectors.householdBonds].reverse().map(row => [String(row.year), w.short(row.millions)])
+    },
+    budgetYears: {
+      caption: t`Reddito, spese e risparmio delle famiglie, a prezzi dell’ultimo anno`,
+      head: [t`Anno`, t`Reddito`, t`Spese`, t`Risparmio`],
+      rows: [...realBudget(sectors)].reverse().map(row => [String(row.year), w.short(row.income), w.short(row.spending), w.short(row.income - row.spending)])
     },
     interestYears: {
       caption: t`Interessi sul debito, euro ogni 100 di PIL, anno per anno`,

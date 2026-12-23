@@ -55,7 +55,16 @@ function renderTexts(data: SavingsDebtData): void {
   });
 }
 
-const TABLE_KINDS: readonly (keyof SavingsDebtTables)[] = ["italy", "countries", "assets", "rateCountries", "rateYears", "bondYears", "interestYears"];
+const TABLE_KINDS: readonly (keyof SavingsDebtTables)[] = [
+  "italy",
+  "countries",
+  "assets",
+  "rateCountries",
+  "rateYears",
+  "bondYears",
+  "budgetYears",
+  "interestYears"
+];
 
 function isTableKind(value: string | undefined): value is keyof SavingsDebtTables {
   return TABLE_KINDS.some(kind => kind === value);

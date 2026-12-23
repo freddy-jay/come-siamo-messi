@@ -2461,6 +2461,14 @@ export interface HouseholdRateCountry {
   readonly flag: string;
 }
 
+// Milioni di euro di ogni anno; price è l'indice dei prezzi dei consumi delle famiglie (2015 = 100).
+export interface HouseholdBudgetYear {
+  readonly year: number;
+  readonly income: number;
+  readonly spending: number;
+  readonly price: number;
+}
+
 export interface HouseholdBondsYear {
   readonly year: number;
   readonly millions: number;
@@ -2508,6 +2516,8 @@ export interface SavingsDebtSnapshot {
   };
   // I titoli pubblici italiani in mano alle famiglie a fine anno, a valore di mercato (nasq_10_f_cp).
   readonly householdBonds: readonly HouseholdBondsYear[];
+  // Reddito e consumi delle famiglie: la differenza è il risparmio. breaks: gli anni segnati da un'interruzione (b).
+  readonly householdBudget: { readonly years: readonly HouseholdBudgetYear[]; readonly breaks: readonly number[] };
   // Interessi passivi delle amministrazioni pubbliche ogni 100 euro di PIL (gov_10a_main, D41PAY).
   readonly interest: { readonly years: readonly ItalyEuYear[]; readonly italyBreaks: readonly number[] };
 }
@@ -2519,6 +2529,7 @@ export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnaps
   const households = recordAt(value, "households");
   const rate = recordAt(value, "householdRate");
   const interest = recordAt(value, "interest");
+  const budget = recordAt(value, "householdBudget");
   const assets = ["total", "deposits", "debtSecurities", "sharesAndFunds", "insurancePensions"];
   const italy = households === undefined ? undefined : recordAt(households, "italy");
   const area = households === undefined ? undefined : recordAt(households, "euroArea");
@@ -2540,7 +2551,9 @@ export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnaps
     hasStringArrays(rate, ["missing"]) &&
     hasRecordArrays(value, ["householdBonds"]) &&
     interest !== undefined &&
-    hasRecordArrays(interest, ["years"])
+    hasRecordArrays(interest, ["years"]) &&
+    budget !== undefined &&
+    hasRecordArrays(budget, ["years"])
   );
 }
 

@@ -710,6 +710,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       { file: "savings-debt.json", keys: ["saving", "debt"], about: t => t`Risparmio lordo e debito pubblico dei paesi UE` },
       { file: "savings-debt.json", keys: ["householdRate"], about: t => t`Risparmio delle famiglie ogni 100 euro di reddito, paesi UE` },
       { file: "savings-debt.json", keys: ["householdBonds"], about: t => t`Titoli di Stato italiani in mano alle famiglie, dal 2012` },
+      {
+        file: "savings-debt.json",
+        keys: ["budget", "consumerPrices"],
+        about: t => t`Reddito e spese delle famiglie italiane, e i prezzi di quello che comprano`
+      },
       { file: "savings-debt.json", keys: ["interest"], about: t => t`Interessi sul debito ogni 100 euro di PIL, Italia e UE` },
       { file: "savings-debt.json", keys: ["households"], about: t => t`Attività finanziarie delle famiglie per voce, Italia e area dell’euro` },
       { file: "debt.json", keys: DEBT_HOLDERS, about: t => t`Chi detiene il debito italiano` },

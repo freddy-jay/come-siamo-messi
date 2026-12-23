@@ -11,6 +11,8 @@ export interface ChartColumn {
   readonly figure: string;
   // La cifra sta all'altezza di questo valore: quello della colonna accanto, quando è più alta e la coprirebbe.
   readonly clears?: number;
+  // La parte in cima alla colonna, dentro il suo valore, che è la risposta (il risparmio dentro il reddito).
+  readonly top?: number;
 }
 
 export interface ColumnGroup {
@@ -26,10 +28,11 @@ export function columnChart(groups: readonly ColumnGroup[]): string {
   const height = (value: number): string => `${String(Math.round((value / highest) * 1000) / 10)}%`;
   return groups
     .map(({ tick, columns }) => {
-      const drawn = columns.map(({ value, tone, figure, clears = 0 }) => {
+      const drawn = columns.map(({ value, tone, figure, clears = 0, top }) => {
         const lift = clears > value ? ` style="bottom:${String(Math.round((clears / value) * 1000) / 10)}%"` : "";
+        const slice = top === undefined ? "" : `<i style="height:${String(Math.round((top / value) * 1000) / 10)}%"></i>`;
         const text = figure === "" ? "" : `<b${lift}>${escapeHtml(figure)}</b>`;
-        return `<span class="column-bar${tone === "answer" ? " is-answer" : ""}" style="height:${height(value)}">${text}</span>`;
+        return `<span class="column-bar${tone === "answer" ? " is-answer" : ""}${top === undefined ? "" : " has-top"}" style="height:${height(value)}">${slice}${text}</span>`;
       });
       return `<li><span class="column-bars">${drawn.join("")}</span><small>${escapeHtml(tick)}</small></li>`;
     })

@@ -25,6 +25,7 @@ import { moneyFormatters } from "./leads.ts";
 import { weightFigures } from "./pensions-model.ts";
 import { spendingSplit, type SpendingSplit, spendingTexts, spendingWidths } from "./public-spending-model.ts";
 import { levelFigures as taxLevel } from "./tax-burden-model.ts";
+import { realBudget } from "./savings-debt-model.ts";
 import { numberFormat } from "./text.ts";
 import type {
   ComeVaSnapshot,
@@ -305,6 +306,25 @@ export function householdBondColumns(locale: string, savings: SavingsDebtSnapsho
     return {
       tick: named ? String(year) : "",
       columns: [{ value: millions, tone: last ? "answer" : "rest", figure: named ? decimal.format(millions / 1000) : "", clears }]
+    };
+  });
+  return columnChart(groups);
+}
+
+// Il reddito delle famiglie, una colonna per anno a prezzi dell'ultimo anno: in cima la parte che resta dopo le
+// spese, con la cifra sul primo anno, sul più alto e sull'ultimo.
+export function householdBudgetColumns(locale: string, savings: SavingsDebtSnapshot): string {
+  const years = realBudget(savings);
+  const whole = numberFormat(locale, { maximumFractionDigits: 0 });
+  const highest = Math.max(...years.map(item => item.income - item.spending));
+  const groups = years.map(({ year, income, spending }, index): ColumnGroup => {
+    const saved = income - spending;
+    const named = index === 0 || index === years.length - 1 || saved === highest;
+    return {
+      tick: named ? String(year) : "",
+      columns: [
+        { value: income, tone: "rest", top: saved, figure: named ? whole.format(saved / 1000) : "", clears: Math.max(...years.map(item => item.income)) }
+      ]
     };
   });
   return columnChart(groups);

@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
-import { householdBondColumns, italyEuLines } from "../src/site/italy-model.ts";
+import { householdBondColumns, householdBudgetColumns, italyEuLines } from "../src/site/italy-model.ts";
 import { DEBT_HOLDER_KEYS, translator, type DebtHolderKey } from "../src/site/leads.ts";
 import {
   assetShare,
+  budgetAnswer,
   ASSET_KEYS,
   countryPoints,
   defaultPeer,
@@ -16,6 +17,7 @@ import {
   lentAbroad,
   meanSaving,
   pairTexts,
+  realBudget,
   savingsDebtClasses,
   savingsDebtTables,
   savingsDebtTexts,
@@ -223,6 +225,34 @@ void test("gli interessi accanto all'UE: 3,8 euro ogni 100 di PIL contro 1,9, tu
   assert.match(must(it["sd-interest-key"], "chiave"), /dal 2010 cambia il calcolo/);
   assert.match(must(it["sd-rate-key"], "chiave"), /dal 2010 cambia il calcolo/);
   assert.match(must(it["sd-rate-missing"], "paesi senza dati"), /Bulgaria/);
+});
+
+void test("reddito e spese delle famiglie: tolta l'inflazione, dal 2010 il reddito è fermo e le spese salgono", async () => {
+  const snapshots = await data();
+  const budget = realBudget(snapshots.sectors);
+  assert.equal(budget[0]?.year, 2010);
+  const last = must(snapshots.sectors.householdBudget.years.at(-1), "ultimo anno");
+  // Nell'ultimo anno i prezzi sono i suoi: le cifre sono quelle pubblicate, e la differenza è il risparmio.
+  assert.deepEqual(budget.at(-1), { year: last.year, income: last.income, spending: last.spending });
+  assert.equal(last.income - last.spending, 157_983);
+  const it = must(savingsDebtTexts(translator({}), "it-IT", snapshots), "scritte");
+  assert.equal(it["sd-budget-value"], "Spendono di più");
+  assert.equal(it["sd-budget-note"], "Dal 2010 al 2025, tolta l’inflazione, in tutto: spese +1,9%, reddito +0,1%.");
+  const columns = householdBudgetColumns("it-IT", snapshots.sectors);
+  assert.equal(columns.match(/<li/g)?.length, budget.length);
+  assert.deepEqual(
+    [...columns.matchAll(/<b[^>]*>([^<]+)<\/b>/g)].map(match => match[1]),
+    ["181", "243", "158"]
+  );
+});
+
+void test("perché resta meno: quattro casi, e nessuno quando il risparmio non è sceso", () => {
+  const first = { year: 2010, income: 100, spending: 90 };
+  const answer = (income: number, spending: number): string => budgetAnswer(first, { year: 2020, income, spending });
+  assert.equal(answer(101, 95), "spendMore");
+  assert.equal(answer(95, 88), "earnLess");
+  assert.equal(answer(98, 92), "both");
+  assert.equal(answer(110, 95), "neither");
 });
 
 // /debito-pubblico colora le sue sei pile in ordine: primario, parte 1, 2, 3, 4, grigio. Qui ogni gruppo ha
