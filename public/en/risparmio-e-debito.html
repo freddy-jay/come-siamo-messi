@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=395">
-    <link rel="stylesheet" href="/styles.css?v=395">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=396">
+    <link rel="stylesheet" href="/styles.css?v=396">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/savings-debt.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -112,18 +112,18 @@
       <ol class="question-thread">
         <li class="thread-step" id="chi-presta">
           <p class="thread-question">Question 2 of 6</p>
-          <h2 id="chi-presta-title"><span data-lead="sd-italy-question">In Italy, who lent and who borrowed in 2025?</span></h2>
+          <h2 id="chi-presta-title"><span data-lead="sd-italy-question">In Italy, who has savings to lend and who borrows?</span></h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="chi-presta-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="sd-italy-label">Households and firms together lent, in 2025</span><b data-lead="sd-italy-value">€88.6bn</b><small data-lead="sd-italy-note">What is left of their saving after investment.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key">Every euro lent is borrowed by someone else: the sum is zero.</p>
+              <p class="unit-key">Every euro lent is borrowed by someone else.</p>
               <ul class="gap-rows gap-rows-named has-zero-line" aria-label="Italy: how much each sector lent (right of zero) or borrowed (left) in one year, in billions of euros">
                 <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Billions of euros in one year</span><span class="gap-scale-ticks"><span data-lead="sd-italy-scale-low">−100</span><span>0</span><span data-lead="sd-italy-scale-high">+100</span></span></span><span></span></li>
                 <li class="gap-sides" aria-hidden="true"><span><span>← borrows</span><span>lends →</span></span></li>
                 <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-households-name">Households</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-households-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-households-positive" style="width:41%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-households-value">+€41.0bn</span></li>
                 <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-corporations-name">Firms, banks and insurers</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-corporations-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-corporations-positive" style="width:47.6%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-corporations-value">+€47.6bn</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-government-name">Public bodies</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-government-negative" style="width:69.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-government-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-government-value">−€69.7bn</span></li>
-                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-restOfWorld-name">Rest of the world: Italy lent to it</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-restOfWorld-negative" style="width:18.8%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="sd-italy-restOfWorld-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-restOfWorld-value">−€18.8bn</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-government-name">Public bodies</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-government-negative" style="width:69.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-government-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-government-value">−€69.7bn</span></li>
+                <li class="gap-row"><span class="gap-row-name"><span data-lead="sd-italy-restOfWorld-name">Rest of the world: it borrowed from Italy</span></span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-restOfWorld-negative" style="width:18.8%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-context" data-lead-width="sd-italy-restOfWorld-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="sd-italy-restOfWorld-value">−€18.8bn</span></li>
               </ul>
             </div></div>
             <details class="card-details">
@@ -193,10 +193,10 @@
               <p class="unit-key">One coin: 1&nbsp;euro per 100 of public debt.</p>
               <ol class="coin-stacks is-five" aria-label="Italy’s public debt by holder: coins in five piles, each pile as tall as its share">
                 <li data-lead-class="sd-pile-1" class="coin-stack is-answer"><b class="coin-count" data-lead="sd-pile-1-value">€34.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-1" style="height:calc(34.33 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-1-name">Rest of the world</span></li>
-                <li data-lead-class="sd-pile-2" class="coin-stack"><b class="coin-count" data-lead="sd-pile-2-value">€32.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-2" style="height:calc(32.64 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-2-name">Italian banks, insurers and funds</span></li>
-                <li data-lead-class="sd-pile-3" class="coin-stack"><b class="coin-count" data-lead="sd-pile-3-value">€18.5</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-3" style="height:calc(18.54 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-3-name">Banca d’Italia</span></li>
-                <li data-lead-class="sd-pile-4" class="coin-stack"><b class="coin-count" data-lead="sd-pile-4-value">€11.8</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-4" style="height:calc(11.8 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-4-name">Italian households</span></li>
-                <li data-lead-class="sd-pile-5" class="coin-stack"><b class="coin-count" data-lead="sd-pile-5-value">€2.7</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-5" style="height:calc(2.7 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-5-name">Italian businesses</span></li>
+                <li data-lead-class="sd-pile-2" class="coin-stack tone-1"><b class="coin-count" data-lead="sd-pile-2-value">€32.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-2" style="height:calc(32.64 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-2-name">Italian banks, insurers and funds</span></li>
+                <li data-lead-class="sd-pile-3" class="coin-stack tone-2"><b class="coin-count" data-lead="sd-pile-3-value">€18.5</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-3" style="height:calc(18.54 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-3-name">Banca d’Italia</span></li>
+                <li data-lead-class="sd-pile-4" class="coin-stack tone-4"><b class="coin-count" data-lead="sd-pile-4-value">€11.8</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-4" style="height:calc(11.8 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-4-name">Italian households</span></li>
+                <li data-lead-class="sd-pile-5" class="coin-stack tone-rest"><b class="coin-count" data-lead="sd-pile-5-value">€2.7</b><span class="coin-pile" aria-hidden="true" data-lead-height="sd-pile-5" style="height:calc(2.7 * var(--coin))"></span><span class="coin-name" data-lead="sd-pile-5-name">Italian businesses</span></li>
               </ol>
             </div></div>
             <details class="card-details">
@@ -278,8 +278,8 @@
         "/theme.js",
         "/treemap.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=395" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=395" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=396" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=396" }));
     </script>
     <!-- caricatore:fine -->
   </body>
