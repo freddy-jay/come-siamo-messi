@@ -11,14 +11,22 @@
 //
 //   node scripts/build-sitemap.ts          riscrive i lastmod di public/sitemap.xml
 //   node scripts/build-sitemap.ts --check  esce con 1 se un lastmod non è quello della storia
+//   node scripts/build-sitemap.ts --since <ref>  esce con 1 se una pagina cambiata dopo <ref> ha un
+//                                          lastmod più vecchio del suo cambiamento
+//
+// --since gira nella CI delle pull request (check.yml), con <ref> il commit di base: guarda solo le
+// pagine che la PR cambia, perché dopo un merge fatto il giorno dopo la data in main resta indietro
+// di un giorno, e quella non è colpa della PR seguente.
 //
 // In un clone superficiale (le sessioni cloud, il checkout della CI) la storia non c'è: lo script
-// lo dice e lascia la sitemap com'è, invece di scrivere la data del primo commit visibile.
+// lo dice e lascia la sitemap com'è, invece di scrivere la data del primo commit visibile. I due
+// controlli invece lì falliscono: un controllo che non può controllare non è verde.
 // Gira in coda a npm run build:leads, cioè dopo ogni sync.
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 import { ScriptError } from "./errors.ts";
 import { SITE_ORIGIN } from "./site.ts";
 
@@ -65,6 +73,16 @@ export function withLastmods(xml: string, lastmods: ReadonlyMap<string, string>)
   });
 }
 
+// Gli URL della sitemap con la data che portano, nell'ordine del file.
+export function readLastmods(xml: string): ReadonlyMap<string, string> {
+  return new Map([...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map(([, loc = "", date = ""]) => [loc.trim(), date.trim()]));
+}
+
+// Gli URL la cui data è più vecchia dell'ultimo cambiamento della pagina (date AAAA-MM-GG).
+export function staleLastmods(written: ReadonlyMap<string, string>, changed: ReadonlyMap<string, string>): string[] {
+  return [...changed].filter(([location, date]) => (written.get(location) ?? "") < date).map(([location]) => location);
+}
+
 function git(args: readonly string[]): string {
   return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 }
@@ -89,8 +107,33 @@ export function lastContentChange(file: string): string | null {
   return null;
 }
 
+function isShallow(): boolean {
+  return git(["rev-parse", "--is-shallow-repository"]).trim() === "true";
+}
+
+async function checkSince(ref: string): Promise<void> {
+  if (isShallow()) throw new ScriptError("sitemap: serve la storia intera (git fetch --unshallow)");
+  const written = readLastmods(await readFile(resolve(REPO_ROOT, "public/sitemap.xml"), "utf8"));
+  const changed = new Map<string, string>();
+  for (const location of written.keys()) {
+    const file = pageFile(location);
+    if (!changesContent(git(["diff", ref, "--", file]))) continue;
+    const date = lastContentChange(file);
+    if (date !== null) changed.set(location, date);
+  }
+  const stale = staleLastmods(written, changed);
+  for (const location of stale) console.log(`${location}: pagina cambiata il ${changed.get(location) ?? ""}, lastmod ${written.get(location) ?? ""}`);
+  if (stale.length > 0) {
+    console.log("Sitemap: date da aggiornare con npm run build:sitemap (in un clone superficiale prima git fetch --unshallow)");
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`Sitemap: ${String(changed.size)} pagine cambiate, tutte con la data aggiornata`);
+}
+
 async function buildSitemap(check: boolean): Promise<void> {
-  if (git(["rev-parse", "--is-shallow-repository"]).trim() === "true") {
+  if (isShallow()) {
+    if (check) throw new ScriptError("sitemap: serve la storia intera (git fetch --unshallow)");
     console.log("Sitemap: clone superficiale, lastmod lasciati com'erano (git fetch --unshallow per ricalcolarli)");
     return;
   }
@@ -117,4 +160,7 @@ async function buildSitemap(check: boolean): Promise<void> {
   console.log("Sitemap: lastmod riscritti dalla storia delle pagine");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await buildSitemap(process.argv.includes("--check"));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { values } = parseArgs({ options: { check: { type: "boolean", default: false }, since: { type: "string" } } });
+  await (values.since === undefined ? buildSitemap(values.check) : checkSince(values.since));
+}
