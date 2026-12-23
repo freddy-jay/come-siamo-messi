@@ -2550,7 +2550,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} in meno dell’Italia": "{0} less than Italy",
   "{0} in più dell’Italia": "{0} more than Italy",
   "«Simili» e il segno sulla barra: il valore di mezzo dei {0}": "“Similar” and the mark on the bar: the middle value of the {0}",
-  "Colonne vuote e «simili»: la media dei {0}, fra cui {1}": "Empty columns and “similar”: the average of the {0}, including {1}",
+  "In più o in meno della media dei {0}, fra cui {1}": "More or less than the average of the {0}, including {1}",
   "{0} comuni con {1} residenti o più": "{0} municipalities with {1} residents or more",
   "{0} comuni con meno di {1} residenti": "{0} municipalities with fewer than {1} residents",
   "{0} comuni da {1} a {2} residenti": "{0} municipalities with {1} to {2} residents",
@@ -2558,7 +2558,7 @@ export const EN: Readonly<Record<string, string>> = {
   "euro su 100, media dei comuni della stessa grandezza (calcolo del portale)":
     "euros out of 100, average of municipalities of the same size (portal calculation)",
   "simili {0}": "similar {0}",
-  "simili {0}\u00a0€": "similar €{0}",
+  uguale: "the same",
   "Comune di mezzo (mediana di {0} comuni)": "Middle municipality (median of {0} municipalities)",
   "Comuni simili (mediana)": "Similar municipalities (median)",
   "mediana dei comuni della stessa grandezza (calcolo del portale)": "median of municipalities of the same size (calculated by the portal)"

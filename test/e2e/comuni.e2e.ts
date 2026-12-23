@@ -179,7 +179,9 @@ for (const lang of LANGS) {
         const peers = page.locator("#incassi .coin-stack:not(.is-absent) .coin-peer");
         // A San Sosti il confronto non c'è: quasi nessun incasso ha una voce.
         assert.equal(await peers.filter({ visible: true }).count(), query.startsWith("San Sosti") ? 0 : piles);
-        assert.equal(await page.locator("#incassi .coin-peer-bar:visible").count(), query.startsWith("San Sosti") ? 0 : piles);
+        if (!query.startsWith("San Sosti"))
+          for (const gap of await peers.allTextContents())
+            assert.match(text(gap), lang === "it" ? /^(uguale|\d+,\d.€ in (più|meno))$/ : /^(the same|€\d+\.\d (more|less))$/);
         assert.equal(Math.max(...numbers.slice(0, -1)), numbers[0]);
         assert.equal(text(await page.locator('[data-lead="comuni-income-value"]').textContent()), text(await values.first().textContent()));
       }

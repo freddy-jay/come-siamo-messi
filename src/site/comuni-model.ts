@@ -606,7 +606,7 @@ function peerSize(data: ComuniSnapshot, choice: ComuneChoice): ComuniSize | null
 }
 
 function incomeKey(t: Translate, w: Words, choice: ComuneChoice, size: ComuniSize | null): string {
-  if (size !== null) return t`Colonne vuote e «simili»: la media dei ${sizeGroup(t, w, size)}, fra cui ${choice.name}`;
+  if (size !== null) return t`In più o in meno della media dei ${sizeGroup(t, w, size)}, fra cui ${choice.name}`;
   const unclassified = unclassifiedOf(choice.items.income);
   return unclassified > COMPARABLE_UNCLASSIFIED
     ? t`Con ${w.one.format(unclassified)}\u00a0€ su 100 ancora da classificare, le altre cifre possono essere più basse del vero: niente confronto con i comuni simili`
@@ -620,6 +620,15 @@ const peerPile = (size: ComuniSize, source: IncomeSource): IncomePile =>
     incomePiles(size.income).find(pile => pile.source === source),
     `media, ${source}`
   );
+
+// Quanto una fonte pesa in più o in meno che nei comuni simili: la differenza fra le due cifre stampate, quelle
+// che il lettore trova nella tabella dei dettagli.
+function peerGap(t: Translate, w: Words, size: ComuniSize, pile: IncomePile): string {
+  const tenths = Math.round((pile.printed - peerPile(size, pile.source).printed) * 10);
+  const euros = t`${w.one.format(Math.abs(tenths) / 10)}\u00a0€`;
+  if (tenths === 0) return t`uguale`;
+  return tenths > 0 ? t`${euros} in più` : t`${euros} in meno`;
+}
 
 function incomeTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: ComuneChoice, example: boolean): Record<string, string> {
   const drawn = incomePiles(choice.items.income);
@@ -638,7 +647,7 @@ function incomeTexts(t: Translate, w: Words, data: ComuniSnapshot, choice: Comun
   };
   drawn.forEach((pile, index) => {
     texts[`comuni-income-${String(index + 1)}-value`] = t`${w.one.format(pile.printed)}\u00a0€`;
-    texts[`comuni-income-${String(index + 1)}-peer`] = size === null ? "" : t`simili ${w.one.format(peerPile(size, pile.source).printed)}\u00a0€`;
+    texts[`comuni-income-${String(index + 1)}-peer`] = size === null ? "" : peerGap(t, w, size, pile);
     texts[`comuni-income-${String(index + 1)}-name`] = sourceWords(t, pile.source).name;
   });
   return texts;
@@ -1147,10 +1156,8 @@ export function comuniHeights(input: ComuniData, view: ComuniView = DEFAULT_VIEW
     heights[`comuni-coin-${String(index + 1)}`] = pileHeight(pile.coins);
   });
   const choice = view.items ?? exampleChoice(data);
-  const size = peerSize(data, choice);
   incomePiles(choice.items.income).forEach((pile, index) => {
     heights[`comuni-income-${String(index + 1)}`] = pileHeight(pile.coins);
-    heights[`comuni-income-${String(index + 1)}-peer`] = pileHeight(size === null ? 0 : peerPile(size, pile.source).coins);
   });
   return heights;
 }

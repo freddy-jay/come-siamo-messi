@@ -411,9 +411,20 @@ void test("ogni fonte ha accanto la media delle quote dei comuni della stessa gr
     [80, 6.67, 13.33, 0, 0, 0, 0]
   );
   const texts = must(comuniTexts(it, "it-IT", input), "testi");
-  assert.match(texts["comuni-income-key"] ?? "", /^Colonne vuote e «simili»: la media dei 6 comuni con 500\.000 residenti o più, fra cui Roma$/);
+  assert.match(texts["comuni-income-key"] ?? "", /^In più o in meno della media dei 6 comuni con 500\.000 residenti o più, fra cui Roma$/);
   for (const size of input.data.sizes) assert.equal(Math.round(incomePiles(size.income).reduce((sum, pile) => sum + pile.printed, 0) * 10), 1000);
-  assert.match(texts["comuni-income-1-peer"] ?? "", /^simili \d+,\d\u00a0€$/);
+  // La differenza scritta è quella fra le due cifre stampate, col verso giusto.
+  const example = exampleChoice(input.data);
+  const similar = incomePiles(must(input.data.sizes[sizeIndex(must(example.residents, "residenti"))], "classe").income);
+  incomePiles(example.items.income).forEach((pile, index) => {
+    const other = must(
+      similar.find(item => item.source === pile.source),
+      pile.source
+    );
+    const tenths = Math.round((pile.printed - other.printed) * 10);
+    const euros = `${(Math.abs(tenths) / 10).toFixed(1).replace(".", ",")}\u00a0€`;
+    assert.equal(texts[`comuni-income-${String(index + 1)}-peer`], tenths === 0 ? "uguale" : `${euros} in ${tenths > 0 ? "più" : "meno"}`);
+  });
   const alone = { ...DEFAULT_VIEW, items: { ...exampleChoice(input.data), residents: null } };
   assert.equal(must(comuniTexts(it, "it-IT", input, alone), "testi")["comuni-income-1-peer"], "");
   assert.doesNotMatch(must(comuniClasses(input, alone), "classi")["comuni-income-piles"] ?? "", /has-peers/);
