@@ -166,9 +166,9 @@ void test("la pagina si scrive in italiano e in inglese, con ogni cifra e larghe
     "In 2025, the 26 EU countries with available data showed no clear pattern. Households and firms saved €5.8 per €100 of GDP in Greece and €21.2 in Italy."
   );
   // Domanda 2: il saldo B9 detto come prestito; il segno dell'estero è spiegato nella sua riga.
-  assert.equal(it["sd-italy-question"], "In Italia, chi ha prestato e chi ha preso in prestito nel 2025?");
+  assert.equal(it["sd-italy-question"], "In Italia, chi ha risparmi da prestare e chi prende in prestito?");
   assert.equal(it["sd-italy-value"], "88,6\u00a0mld\u00a0€");
-  assert.equal(it["sd-italy-restOfWorld-name"], "Estero: l’Italia gli ha prestato");
+  assert.equal(it["sd-italy-restOfWorld-name"], "Estero: ha preso in prestito dall’Italia");
   assert.equal(it["sd-italy-saved"], "Famiglie e imprese insieme hanno risparmiato, al lordo, 480,2\u00a0miliardi di euro.");
   // Chi possiede il debito: ogni cifra arrotondata da sola, la più grande per prima.
   assert.deepEqual(

@@ -473,7 +473,7 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
   // Domanda 2: chi ha prestato e chi ha preso in prestito, in Italia (il saldo B9 di ogni settore).
   const lent = privateBalance(italy);
   const italyRow = sectors.countries.rows.find(row => row.geo === "IT");
-  texts["sd-italy-question"] = t`In Italia, chi ha prestato e chi ha preso in prestito nel ${italy.year}?`;
+  texts["sd-italy-question"] = t`In Italia, chi ha risparmi da prestare e chi prende in prestito?`;
   texts["sd-italy-label"] =
     lent >= 0 ? t`Famiglie e imprese insieme hanno prestato, nel ${italy.year}` : t`Famiglie e imprese insieme hanno preso in prestito, nel ${italy.year}`;
   texts["sd-italy-value"] = w.short(Math.abs(lent));
@@ -483,9 +483,10 @@ export function savingsDebtTexts(t: Translate, locale: string, data: SavingsDebt
       ? t`Famiglie e imprese insieme hanno risparmiato, al lordo, ${w.billions(italyRow.nationalSaving - italyRow.governmentSaving)}.`
       : "";
   Object.assign(texts, sectorRowTexts("sd-italy", t, w, italy));
-  // Il segno dell'estero si legge al contrario (meno vuol dire che gli abbiamo prestato noi): la riga lo dice.
+  // La riga dell'estero dice che cosa ha fatto l'estero, come il segno e il lato della barra: «l'Italia gli
+  // ha prestato» accanto a un meno si leggeva al contrario (14 lettori alla cieca su 14, 23 dicembre 2026).
   const abroadSide = foreignSide(italy.restOfWorld);
-  if (abroadSide === "lent") texts["sd-italy-restOfWorld-name"] = t`Estero: l’Italia gli ha prestato`;
+  if (abroadSide === "lent") texts["sd-italy-restOfWorld-name"] = t`Estero: ha preso in prestito dall’Italia`;
   if (abroadSide === "borrowed") texts["sd-italy-restOfWorld-name"] = t`Estero: ha prestato all’Italia`;
 
   // Nei dettagli della domanda 2: gli anni in cui l'Italia ha prestato all'estero, e l'area dell'euro.
