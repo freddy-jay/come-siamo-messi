@@ -17,7 +17,7 @@
 //   della provincia, regione, residenti al 1° gennaio (ISTAT, POSAS) ed euro pagati.
 // - public/data/comuni-voci-<regione>.json: per ogni comune della regione le dodici voci SIOPE più alte e
 //   la somma delle altre, con i nomi ufficiali dei codici, gli incassi dell'anno per fonte, gli euro per i
-//   rifiuti, i comuni confinanti e il punto sulla mappa (confini ISTAT).
+//   rifiuti, i comuni confinanti e il punto sulla mappa (confini di Eurostat GISCO, con le fusioni dette da ISTAT).
 //
 // Gli incassi vengono da SIOPE_ENTRATE.<anno>.zip, stesso formato: solo i titoli 1 (tributi), 2
 // (trasferimenti correnti), 3 (extratributarie), 4 (conto capitale) e 6 (prestiti), divisi per chi paga il
@@ -34,6 +34,9 @@
 // del 2026), ISTAT pubblica i residenti al 1° gennaio con i codici di quella data. Il collegamento passa
 // dal codice quando il nome coincide, altrimenti dal nome dentro la stessa regione. Un comune con
 // pagamenti che non si collega ferma la sincronizzazione.
+//
+// I confini di Eurostat hanno i comuni della fine del 2023: SITUAS, l'API di ISTAT, dice in quale comune del 1° gennaio
+// dell'anno è finito ognuno, e i comuni che si sono fusi diventano una forma sola.
 
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
@@ -58,20 +61,31 @@ import {
   type ComuniYear,
   type PopulationGridSnapshot
 } from "../src/site/types.ts";
-import { borderingShapes, shapeCentre } from "./comune-borders.ts";
+import { borderingShapes, shapeCentre, type Point, type Ring } from "./comune-borders.ts";
 import { ScriptError, SnapshotShapeError, SourceHttpError } from "./errors.ts";
+import { isRecord, isUnknownArray } from "./guards.ts";
 import { fetchOfficialBody, type BodyReader } from "./official-fetch.ts";
 import { decodeDataset, officialEurostatUrl, type EurostatSpec } from "./sync-europe.ts";
-import { bordersUrl, readBorders, type ComuneBorder } from "./sync-income-map.ts";
+import type { ComuneBorder } from "./sync-income-map.ts";
 import { parseDelimited } from "./sync-state-account.ts";
 
 const DATA_DIRECTORY = fileURLToPath(new URL("../public/data/", import.meta.url));
 const SNAPSHOT_PATH = "public/data/comuni.json";
 
 export const SIOPE_HOST = /^www\.siope\.it$/i;
-export const ISTAT_HOST = /^(demo|www)\.istat\.it$/i;
+export const ISTAT_HOST = /^(demo|situas-servizi)\.istat\.it$/i;
 export const SIOPE_BASE = "https://www.siope.it/documenti/siope2/open/last/";
-export const REGISTRY_URL = "https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-italiani.csv";
+export const GISCO_HOST = /^gisco-services\.ec\.europa\.eu$/i;
+// SITUAS, l'API di ISTAT sul territorio: i comuni in vigore a una data (61) e il comune in cui ognuno è finito fra
+// due date (99).
+const SITUAS = "https://situas-servizi.istat.it/publish/reportspooljson";
+export const registryUrl = (year: number): string => `${SITUAS}?pfun=61&pdata=01/01/${year}`;
+export const changesUrl = (from: string, year: number): string => `${SITUAS}?pfun=99&pdatada=${from}&pdataa=01/01/${year}`;
+// I confini dei comuni di tutta l'Unione (LAU) di Eurostat GISCO: l'edizione più recente, il 2024, ha i comuni
+// italiani in vigore alla fine del 2023.
+const LAU_YEAR = 2024;
+const LAU_DATE = `31/12/${LAU_YEAR - 1}`;
+export const LAU_URL = `https://gisco-services.ec.europa.eu/distribution/v2/lau/geojson/LAU_RG_01M_${LAU_YEAR}_3035.geojson`;
 export const residentsUrl = (year: number): string => `https://demo.istat.it/data/posas/POSAS_${year}_it_Comuni.zip`;
 export const paymentsUrl = (year: number): string => `${SIOPE_BASE}SIOPE_USCITE.${year}.zip`;
 export const receiptsUrl = (year: number): string => `${SIOPE_BASE}SIOPE_ENTRATE.${year}.zip`;
@@ -281,25 +295,67 @@ export interface RegistryComune {
   readonly regionName: string;
 }
 
-// L'elenco dei comuni ISTAT: codice, nome (italiano e straniero), nome italiano, sigla, regione.
-export function parseRegistry(text: string): readonly RegistryComune[] {
-  const [head, ...rows] = parseDelimited(text, ";");
-  if (head === undefined || !/Codice Regione/i.test(head[0] ?? "") || !/Sigla automobilistica/i.test(head[14] ?? ""))
-    throw new SnapshotShapeError(SNAPSHOT_PATH, "Elenco dei comuni ISTAT con colonne inattese");
-  return rows.flatMap(row => {
-    const istat = row[4] ?? "";
-    if (!/^\d{6}$/.test(istat)) return [];
-    return [
-      {
-        istat,
-        name: must(row[5], "nome"),
-        italianName: must(row[6], "nome italiano"),
-        province: must(row[14], "sigla"),
-        region: must(row[0], "regione"),
-        regionName: must(row[10], "nome della regione")
-      }
-    ];
-  });
+function situasRows(body: unknown): readonly Readonly<Record<string, unknown>>[] {
+  const rows = isRecord(body) ? body["resultset"] : null;
+  if (!isUnknownArray(rows) || rows.length < 7000 || !rows.every(isRecord)) throw new SnapshotShapeError(SNAPSHOT_PATH, "SITUAS non dà le righe dei comuni");
+  return rows;
+}
+
+function situasText(row: Readonly<Record<string, unknown>>, field: string): string {
+  const value = row[field];
+  if (typeof value !== "string" || value === "") throw new SnapshotShapeError(SNAPSHOT_PATH, `SITUAS: manca ${field}`);
+  return value;
+}
+
+// I comuni ISTAT in vigore a una data: codice, nome (italiano e straniero), nome italiano, sigla, regione.
+export function parseRegistry(body: unknown): readonly RegistryComune[] {
+  return situasRows(body).map(row => ({
+    istat: situasText(row, "PRO_COM_T"),
+    name: situasText(row, "COMUNE"),
+    italianName: situasText(row, "COMUNE_IT"),
+    province: situasText(row, "SIGLA_AUTOMOBILISTICA"),
+    region: situasText(row, "COD_REG"),
+    regionName: situasText(row, "DEN_REG")
+  }));
+}
+
+// Il comune di arrivo per ogni comune di una data passata: le fusioni ne portano più di uno nello stesso codice. Un
+// comune diviso in due non ha una risposta sola, e ferma tutto.
+export function parseChanges(body: unknown): ReadonlyMap<string, string> {
+  const changes = new Map<string, string>();
+  for (const row of situasRows(body)) {
+    const [from, to] = [situasText(row, "PRO_COM_T_DT_IN"), situasText(row, "PRO_COM_T_DT_FI")];
+    if ((changes.get(from) ?? to) !== to)
+      throw new SnapshotShapeError(SNAPSHOT_PATH, `Il comune ${from} è finito in più di un comune: servono confini più recenti`);
+    changes.set(from, to);
+  }
+  return changes;
+}
+
+const isPoint = (value: unknown): value is Point => isUnknownArray(value) && value.length >= 2 && value.every(part => typeof part === "number");
+const isRing = (value: unknown): value is Ring => isUnknownArray(value) && value.length > 3 && value.every(isPoint);
+
+// I confini dei comuni italiani dal GeoJSON dei comuni europei (metri EPSG:3035), con i codici di arrivo: i comuni che
+// si sono fusi diventano una forma sola.
+export function parseLauBorders(body: unknown, changes: ReadonlyMap<string, string>): readonly ComuneBorder[] {
+  const features = isRecord(body) ? body["features"] : null;
+  if (!isUnknownArray(features)) throw new SnapshotShapeError(LAU_URL, "mancano i comuni");
+  const shapes = new Map<string, { readonly name: string; readonly rings: Ring[] }>();
+  for (const feature of features) {
+    const [properties, geometry] = isRecord(feature) ? [feature["properties"], feature["geometry"]] : [null, null];
+    if (!isRecord(properties) || properties["CNTR_CODE"] !== "IT") continue;
+    const [id, name] = [properties["GISCO_ID"], properties["LAU_NAME"]];
+    if (typeof id !== "string" || typeof name !== "string" || !isRecord(geometry)) throw new SnapshotShapeError(LAU_URL, "comune non leggibile");
+    const code = changes.get(id.replace(/^IT_/, ""));
+    if (code === undefined) throw new SnapshotShapeError(LAU_URL, `${id} non è fra i comuni di ISTAT al ${LAU_DATE}`);
+    const coordinates = geometry["coordinates"];
+    const rings = isUnknownArray(coordinates) ? (geometry["type"] === "MultiPolygon" ? coordinates.flat() : coordinates) : [];
+    if (rings.length === 0 || !rings.every(isRing)) throw new SnapshotShapeError(LAU_URL, `confini di ${id} non leggibili`);
+    const shape = shapes.get(code) ?? { name, rings: [] };
+    shape.rings.push(...rings);
+    shapes.set(code, shape);
+  }
+  return [...shapes].map(([code, shape]) => ({ code, ...shape }));
 }
 
 // I residenti al 1° gennaio per codice ISTAT (POSAS: una riga per età, 999 è il totale, l'ultima
@@ -584,7 +640,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     const own = must(byComune.get(istat), `pagamenti di ${istat}`);
     return euros(sum(WASTE_CODES.map(code => own.get(code) ?? 0)));
   };
-  // I confinanti e il punto sulla mappa, dai confini ISTAT. Ogni comune con pagamenti deve averne uno.
+  // I confinanti e il punto sulla mappa, dai confini di Eurostat GISCO. Ogni comune con pagamenti deve averne uno.
   const bordering = borderingShapes(input.borders.map(border => border.rings));
   const shapeAt = new Map(input.borders.map((border, index) => [border.code, index]));
   const placeOf = (istat: string): Pick<ComuniItems, "near" | "at"> => {
@@ -865,6 +921,15 @@ function lastModifiedOf(response: Response): string {
 }
 
 const readDownload: BodyReader<Download> = async response => ({ buffer: Buffer.from(await response.arrayBuffer()), lastModified: lastModifiedOf(response) });
+const readJson: BodyReader<{ readonly body: unknown; readonly lastModified: string }> = async response => {
+  const text = await response.text();
+  try {
+    const body: unknown = JSON.parse(text);
+    return { body, lastModified: lastModifiedOf(response) };
+  } catch (error) {
+    throw new SnapshotShapeError(response.url, `non è JSON (${String(error)}): ${text.slice(0, 80)}`);
+  }
+};
 const readDate: BodyReader<string> = async response => {
   await response.body?.cancel();
   return lastModifiedOf(response);
@@ -923,8 +988,8 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
   const comuni = new Set(enti.map(ente => ente.code));
   console.log(`SIOPE: ${comuni.size} enti di tipo comune nelle anagrafiche`);
 
-  const registryCsv = await fetchFrom(REGISTRY_URL, ISTAT_HOST, readDownload, fetchImpl);
-  const registry = parseRegistry(new TextDecoder("windows-1252").decode(registryCsv.buffer));
+  const registryJson = await fetchFrom(registryUrl(latestYear), ISTAT_HOST, readJson, fetchImpl);
+  const registry = parseRegistry(registryJson.body);
   const residentsZip = await fetchFrom(residentsUrl(latestYear), ISTAT_HOST, readDownload, fetchImpl);
   const residentsEntries = zipEntries(residentsZip.buffer);
   const residents = parseResidents(
@@ -995,18 +1060,19 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
     addReceiptLine(receipts, comuni, latestYear, line);
   });
 
-  // I confini dello stesso 1° gennaio dei residenti, o i codici dei comuni cambiano.
-  const bordersZip = await fetchFrom(bordersUrl(latestYear), ISTAT_HOST, readDownload, fetchImpl);
+  // I confini con i codici dello stesso 1° gennaio dei residenti: le fusioni nel mezzo le dice ISTAT.
+  const changes = parseChanges((await fetchFrom(changesUrl(LAU_DATE, latestYear), ISTAT_HOST, readJson, fetchImpl)).body);
+  const lau = await fetchFrom(LAU_URL, GISCO_HOST, readJson, fetchImpl);
   const gridPath = resolve(DATA_DIRECTORY, "population-grid.json");
   const grid: unknown = JSON.parse(await readFile(gridPath, "utf8"));
   if (!isPopulationGridSnapshot(grid)) throw new SnapshotShapeError(gridPath, "manca la griglia: prima npm run sync:population-grid");
 
   const snapshots = buildSnapshots({
-    borders: readBorders(bordersZip.buffer, latestYear),
+    borders: parseLauBorders(lau.body, changes),
     bordersFile: {
-      label: `ISTAT, confini dei comuni al 1° gennaio ${latestYear}, versione generalizzata`,
-      url: bordersUrl(latestYear),
-      lastModified: bordersZip.lastModified
+      label: `Eurostat GISCO, confini dei comuni (LAU) ${LAU_YEAR}, © EuroGeographics`,
+      url: LAU_URL,
+      lastModified: lau.lastModified
     },
     grid,
     years,
@@ -1027,7 +1093,7 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
       url: residentsUrl(latestYear),
       lastModified: residentsZip.lastModified
     },
-    registryFile: { label: "ISTAT, elenco dei comuni italiani", url: REGISTRY_URL, lastModified: registryCsv.lastModified },
+    registryFile: { label: `ISTAT, comuni al 1° gennaio ${latestYear} (SITUAS)`, url: registryUrl(latestYear), lastModified: registryJson.lastModified },
     nationalResidentsUrl: populationUrl.href
   });
 

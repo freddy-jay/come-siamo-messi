@@ -2098,7 +2098,7 @@ export interface ComuniSource {
   // nome e sigla della provincia (ISTAT).
   readonly residents: ComuniSourceFile;
   readonly registry: ComuniSourceFile;
-  // I confini dei comuni (ISTAT, versione generalizzata): chi confina con chi e dove sta sulla mappa.
+  // I confini dei comuni (Eurostat GISCO, versione semplificata): chi confina con chi e dove sta sulla mappa.
   readonly borders: ComuniSourceFile;
   // I residenti dell'Italia al 1° gennaio di ogni anno della serie (Eurostat, demo_pjan, che pubblica
   // i dati ISTAT).
@@ -2144,7 +2144,7 @@ export interface ComuniItems {
   readonly income: readonly number[];
   // Gli euro pagati per la raccolta dei rifiuti e il conferimento in discarica (WASTE_CODES in sync-comuni.ts).
   readonly waste: number;
-  // I codici ISTAT dei comuni confinanti, dai confini ISTAT.
+  // I codici ISTAT dei comuni confinanti, dai confini di Eurostat GISCO.
   readonly near: readonly string[];
   // Dove sta sulla mappa d'Italia: per cento della larghezza e dell'altezza della griglia di population-grid.json.
   readonly at: readonly [left: number, top: number];

@@ -7,11 +7,14 @@ import {
   comparableName,
   looseName,
   emptyYear,
+  GISCO_HOST,
   incomeSource,
   isClosedYear,
   ISTAT_HOST,
   matchEnti,
   median,
+  parseChanges,
+  parseLauBorders,
   SIOPE_HOST,
   topItems,
   type Receipts,
@@ -86,8 +89,9 @@ void test("ogni file viene da un dominio ufficiale: SIOPE, ISTAT, Eurostat", asy
   assert.match(hostOf(national.source.receipts.url), SIOPE_HOST);
   assert.match(hostOf(national.source.residents.url), ISTAT_HOST);
   assert.match(hostOf(national.source.registry.url), ISTAT_HOST);
+  assert.match(hostOf(national.source.borders.url), GISCO_HOST);
   assert.equal(hostOf(national.source.nationalResidents.url), "ec.europa.eu");
-  for (const file of [...national.source.files, national.source.residents, national.source.registry])
+  for (const file of [...national.source.files, national.source.residents, national.source.registry, national.source.borders])
     assert.ok(new URL(file.url).protocol === "https:", file.url);
 });
 
@@ -590,4 +594,38 @@ void test("sync: confina chi ha un lato in comune, non chi si tocca in un punto;
   assert.deepEqual(borderingShapes([[square(0, 0)], [square(1000, 0)], [square(1000, 1000)]]), [[1], [0, 2], [1]]);
   const [big, both] = [shapeCentre([square(800000, 4600000, 20000)]), shapeCentre([square(700000, 4500000), square(800000, 4600000, 20000)])];
   assert.deepEqual(both, big);
+});
+
+void test("sync: i confini di Eurostat prendono i codici di arrivo, e i comuni fusi diventano una forma sola", () => {
+  const row = (from: string, to: string): Record<string, string> => ({ PRO_COM_T_DT_IN: from, PRO_COM_T_DT_FI: to });
+  const filler = Array.from({ length: 7000 }, (_unused, index) => row(`F${String(index)}`, `F${String(index)}`));
+  const changes = parseChanges({ resultset: [row("000001", "000009"), row("000002", "000009"), row("000003", "000003"), ...filler] });
+  assert.throws(() => parseChanges({ resultset: [row("000001", "000008"), row("000001", "000009"), ...filler] }), /più di un comune/);
+  const square = (x: number): Ring => [
+    [x, 0],
+    [x, 1000],
+    [x + 1000, 1000],
+    [x + 1000, 0],
+    [x, 0]
+  ];
+  const feature = (id: string, type: string, coordinates: unknown, country = "IT"): unknown => ({
+    properties: { GISCO_ID: `${country}_${id}`, CNTR_CODE: country, LAU_NAME: id },
+    geometry: { type, coordinates }
+  });
+  const features = [
+    feature("000001", "Polygon", [square(0)]),
+    feature("000002", "MultiPolygon", [[square(1000)], [square(9000)]]),
+    feature("000003", "Polygon", [square(2000)]),
+    feature("000001", "Polygon", [square(3000)], "FR")
+  ];
+  const borders = parseLauBorders({ features }, changes);
+  assert.deepEqual(
+    borders.map(border => [border.code, border.rings.length]),
+    [
+      ["000009", 3],
+      ["000003", 1]
+    ]
+  );
+  assert.deepEqual(borderingShapes(borders.map(border => border.rings)), [[1], [0]], "un comune fuso non confina con sé stesso");
+  assert.throws(() => parseLauBorders({ features: [feature("999999", "Polygon", [square(0)])] }, changes), /999999/);
 });

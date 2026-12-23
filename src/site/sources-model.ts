@@ -360,7 +360,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         { key: "receipts", family: "siope", code: source.receipts.label, url: source.receipts.url, year: null },
         { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null },
         { key: "registry", family: "istat", code: source.registry.label, url: source.registry.url, year: null },
-        { key: "borders", family: "istat", code: source.borders.label, url: source.borders.url, year: null },
+        { key: "borders", family: "eurostat", code: source.borders.label, url: source.borders.url, year: null },
         { key: "population", family: "eurostat", code: source.nationalResidents.code, url: eurostatPage(source.nationalResidents.code), year: null }
       ];
     }

@@ -128,7 +128,7 @@ const GLYPH = 0.56;
 const NAME_SIZE = 14;
 const NAME_SIZE_RADIAL = 13;
 const NAME_LINE = 14;
-// Fino a otto raggi, 94 comuni su 100, i nomi stanno dritti; oltre si toccherebbero e seguono il raggio.
+// Fino a otto raggi, 93 comuni su 100, i nomi stanno dritti; oltre si toccherebbero e seguono il raggio.
 const UPRIGHT = 8;
 const NAME_GAP = 6;
 // Sotto questa lunghezza la cifra non sta nel raggio: va accanto al nome.

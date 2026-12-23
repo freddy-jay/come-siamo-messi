@@ -120,8 +120,8 @@ export function toEurope([latitude, longitude]: Point): Point {
 
 // --- Chi confina con chi --------------------------------------------------------------------------------
 
-// Per ogni poligono gli indici dei poligoni con almeno un lato in comune: nel file ISTAT due comuni confinanti
-// hanno gli stessi vertici lungo il confine. Toccarsi in un punto solo non basta.
+// Per ogni poligono gli indici dei poligoni con almeno un lato in comune: nel file di Eurostat (e in quello di
+// ISTAT) due comuni confinanti hanno gli stessi vertici lungo il confine. Toccarsi in un punto solo non basta.
 export function borderingShapes(shapes: readonly (readonly Ring[])[]): readonly (readonly number[])[] {
   const near = shapes.map(() => new Set<number>());
   const sides = new Map<string, number>();
@@ -145,7 +145,7 @@ export function borderingShapes(shapes: readonly (readonly Ring[])[]): readonly 
   return near.map(found => [...found].sort((a, b) => a - b));
 }
 
-// Il centro dell'anello più grande di un comune, in metri EPSG:3035.
+// Il centro dell'anello più grande di un comune, nella stessa proiezione dei confini.
 export function shapeCentre(rings: readonly Ring[]): Point {
   let best: { readonly area: number; readonly centre: Point } | null = null;
   for (const ring of rings) {
@@ -161,7 +161,7 @@ export function shapeCentre(rings: readonly Ring[]): Point {
     if (area !== 0 && (best === null || Math.abs(area) > Math.abs(best.area))) best = { area, centre: [ox + x / (3 * area), oy + y / (3 * area)] };
   }
   if (best === null) throw new ScriptError("Un comune senza confini");
-  return toEurope(fromUtm32(best.centre[0], best.centre[1]));
+  return best.centre;
 }
 
 // --- Dai confini ai quadrati ---------------------------------------------------------------------------
