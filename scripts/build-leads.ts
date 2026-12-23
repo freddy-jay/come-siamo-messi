@@ -46,6 +46,8 @@ import {
   type ComeVaSnapshot,
   type EuroJourneySnapshot,
   type EuropeWireSnapshot,
+  type ComuniTransfersSnapshot,
+  isComuniTransfersSnapshot,
   type ExecutionSnapshot,
   type IncomeSnapshot,
   type IrpefSnapshot,
@@ -93,6 +95,7 @@ import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
+import { transfersTexts, transfersWidths } from "../src/site/regioni-transfers.ts";
 import { comuniClasses, comuniHead, comuniHeights, comuniTexts, comuniWidths, type ComuniData } from "../src/site/comuni-model.ts";
 import { TEXT_HEAD_PAGES, textHead } from "../src/site/search-heads.ts";
 import { savingsClasses, savingsHead, savingsHeights, savingsTexts, savingsWidths } from "../src/site/savings-model.ts";
@@ -254,6 +257,18 @@ function regionsLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// La domanda sui comuni di /regioni, da comuni-transfers.json (src/site/regioni-transfers.ts).
+const transfersData = (): ComuniTransfersSnapshot => snapshot("comuni-transfers.json", isComuniTransfersSnapshot);
+function transfersLeads(): Readonly<Record<string, Lead>> {
+  const data = transfersData;
+  return Object.fromEntries(
+    Object.keys(transfersTexts(translator({}), "it-IT", data())).map(key => [
+      key,
+      ({ t, locale }: LeadContext) => transfersTexts(t, locale, data())[key] ?? null
+    ])
+  );
+}
+
 // /comuni, come /regioni: frasi, cifre, larghezze, altezze e classi da comuni.json (con l'indice dei prezzi
 // e l'elenco dei comuni per il posto dell'esempio), con le funzioni di src/site/comuni-model.ts, che usa
 // anche il browser, senza un comune scelto. Le chiavi si leggono in italiano.
@@ -410,6 +425,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /regioni sul modello A2, come /previsto-e-speso: frasi, cifre e righe da src/site/regioni-model.ts,
   // per il territorio di partenza.
   ...regionsLeads(regionsTexts),
+  ...transfersLeads(),
   // /comuni, come /regioni: frasi, cifre e righe da src/site/comuni-model.ts, senza un comune scelto.
   ...comuniLeads(comuniTexts),
   // /ricchezza sul modello A2, come /regioni: frasi, cifre e righe da src/site/wealth-model.ts, all'ultimo
@@ -456,6 +472,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
 
 // Le larghezze scritte nello stile, una per nome: le barre del modello A2 di ogni pagina.
 export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
+  ...Object.fromEntries(Object.keys(transfersWidths(transfersData())).map(key => [key, () => transfersWidths(transfersData())[key] ?? null])),
   ...journeyLeads((_t, _locale, data) => journeyWidths(data)),
   ...homeLeads(homeWidths),
   ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data)),

@@ -23,6 +23,7 @@ import type {
   ComeVaSnapshot,
   ComuniListSnapshot,
   ComuniSnapshot,
+  ComuniTransfersSnapshot,
   DebtSnapshot,
   EuroJourneySnapshot,
   EuropeDebtSnapshot,
@@ -72,6 +73,7 @@ export interface SourceSnapshots {
   readonly "savings-debt.json": SavingsDebtSnapshot;
   readonly "comuni.json": ComuniSnapshot;
   readonly "comuni-elenco.json": ComuniListSnapshot;
+  readonly "comuni-transfers.json": ComuniTransfersSnapshot;
   readonly "wages.json": WagesSnapshot;
   readonly "public-spending.json": PublicSpendingSnapshot;
   readonly "tax-items.json": TaxItemsSnapshot;
@@ -372,6 +374,10 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         { key: "residents", family: "istat", code: source.residents.label, url: source.residents.url, year: null }
       ];
     }
+    case "comuni-transfers.json": {
+      const { receipts } = data["comuni.json"].source;
+      return [{ key: "receipts", family: "siope", code: receipts.label, url: receipts.url, year: null }];
+    }
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
   }
@@ -544,6 +550,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "territorial-accounts.json",
         keys: ["population"],
         about: t => t`Abitanti di ogni regione al 1° gennaio, per i valori per abitante calcolati dal portale`
+      },
+      {
+        file: "comuni-transfers.json",
+        keys: ["receipts"],
+        about: t => t`Incassi dei comuni, titoli 1, 2 e 3: quanti ne hanno avuto più di metà da altri enti pubblici`
       }
     ]
   },
@@ -1007,6 +1018,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "inactivity.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     case "comuni-elenco.json":
+    case "comuni-transfers.json":
       return t`Letto il ${day(locale, data[file].retrievedAt)}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");

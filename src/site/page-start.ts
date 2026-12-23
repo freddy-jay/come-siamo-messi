@@ -149,10 +149,11 @@ export const START = {
   // domanda e scrive le tabelle. execution.json è il ritaglio di analyses.json che scrive sync-analyses.ts.
   execution: { selector: "#execution-history-chart", snapshots: get => get(SNAPSHOTS.execution), later: [], charts: true, modules: ["/execution-page.js"] },
   // /regioni sul modello A2, come /previsto-e-speso: il modulo riscrive frasi e barre per il territorio
-  // scelto, disegna la storia e scrive tabelle e file. Una sola fonte: i CPT con gli abitanti Eurostat.
+  // scelto, disegna la storia e scrive tabelle e file. Le fonti: i CPT con gli abitanti
+  // Eurostat e, per la mappa dei comuni, SIOPE.
   regions: {
     selector: "#regions-history-chart",
-    snapshots: get => get(SNAPSHOTS.territorialAccounts),
+    snapshots: get => Promise.all([get(SNAPSHOTS.territorialAccounts), get(SNAPSHOTS.comuniTransfers)]),
     later: [],
     charts: true,
     modules: ["/regioni-page.js"]

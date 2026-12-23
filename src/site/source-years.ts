@@ -196,6 +196,7 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       if (key === "population") return lastYear(data[file].series);
       return key === "registry" || key === "borders" ? null : data[file].year;
     case "comuni-elenco.json":
+    case "comuni-transfers.json":
       return data[file].year;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");

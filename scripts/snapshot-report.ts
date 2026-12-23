@@ -25,6 +25,7 @@ import {
   isInequalitySnapshot,
   isSavingsDebtSnapshot,
   isComuniSnapshot,
+  isComuniTransfersSnapshot,
   isComuniListSnapshot,
   isComuniItemsSnapshot,
   isIncomeMapSnapshot,
@@ -81,6 +82,7 @@ export const SNAPSHOT_FILES = [
   "savings-debt.json",
   "comuni.json",
   "comuni-elenco.json",
+  "comuni-transfers.json",
   "comuni-voci-01.json",
   "comuni-voci-02.json",
   "comuni-voci-03.json",
@@ -308,6 +310,10 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "comuni-elenco.json": {
       if (!isComuniListSnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.retrievedAt, period: `${value.rows.length} comuni, pagamenti ${value.year}` };
+    }
+    case "comuni-transfers.json": {
+      if (!isComuniTransfersSnapshot(value)) throw shapeError(file);
+      return { file, acquiredAt: value.retrievedAt, period: `${value.count} comuni, incassi ${value.year}` };
     }
     case "comuni-voci-01.json":
     case "comuni-voci-02.json":

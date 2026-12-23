@@ -26,8 +26,9 @@ import {
   territoryCsv,
   territoryCsvName
 } from "./regioni-model.ts";
+import { lensMarkup, lensTerritory, transfersTable, transfersTexts, transfersWidths, type RegionsData } from "./regioni-transfers.ts";
 import { bindReveals } from "./reveal.ts";
-import type { PlaygroundController, TerritorialAccountsSnapshot } from "./types.ts";
+import type { ComuniTransfersSnapshot, PlaygroundController, TerritorialAccountsSnapshot } from "./types.ts";
 import { echartsReady } from "./echarts.ts";
 
 // Il parametro dell'indirizzo: lo stesso della pagina di prima, con gli stessi codici CPT, così i link
@@ -112,9 +113,23 @@ function renderHistory(ctx: AppContext, data: TerritorialAccountsSnapshot, state
   if (box instanceof HTMLElement) bindScrollEdge(box);
 }
 
+// La mappa dei comuni: la lente ha un menu suo e segue anche quello della terza domanda; finché nessuno sceglie sta sul
+// territorio con la parte più alta.
+function renderTransfers(data: RegionsData, chosen: string | null): void {
+  writeLeads({ texts: transfersTexts(t, LOCALE_TAG, data.transfers), widths: transfersWidths(data.transfers) });
+  const lens = document.getElementById("regions-lens");
+  if (lens) lens.innerHTML = lensMarkup(t, LOCALE_TAG, data, chosen);
+  const select = document.getElementById("regions-lens-territory");
+  if (select instanceof HTMLSelectElement) select.value = lensTerritory(data.transfers, chosen)?.code ?? "";
+  const table = document.getElementById("regions-transfers-table");
+  if (table) table.innerHTML = cardTableMarkup(transfersTable(t, LOCALE_TAG, data));
+}
+
 interface RegionsState {
   // Il territorio scelto, sempre un codice dello snapshot.
   code: string;
+  // Il territorio nella lente della mappa dei comuni; null finché nessuno sceglie, da un menu o dall'indirizzo.
+  lens: string | null;
   // L'anno scelto sul grafico della storia.
   year: number | null;
 }
@@ -139,8 +154,10 @@ function writeTerritory(code: string): void {
   window.history.replaceState(window.history.state, "", url);
 }
 
-export function createRegionsController(ctx: AppContext, data: TerritorialAccountsSnapshot): PlaygroundController {
-  const state: RegionsState = { code: askedTerritory(data), year: null };
+export function createRegionsController(ctx: AppContext, data: TerritorialAccountsSnapshot, transfers: ComuniTransfersSnapshot): PlaygroundController {
+  // askedTerritory toglie dall'indirizzo un codice ignoto: se il parametro resta, è una scelta.
+  const code = askedTerritory(data);
+  const state: RegionsState = { code, lens: new URL(window.location.href).searchParams.has(PARAM) ? code : null, year: null };
   let rankingWritten = false;
   let bound = false;
   // Tutto quello che dipende dal territorio, insieme: frasi, punti, tabelle, file e storia.
@@ -150,6 +167,7 @@ export function createRegionsController(ctx: AppContext, data: TerritorialAccoun
     rankingWritten = true;
     renderFiles(data, state.code);
     renderHistory(ctx, data, state);
+    renderTransfers({ accounts: data, transfers }, state.lens);
   };
   return {
     render,
@@ -164,6 +182,14 @@ export function createRegionsController(ctx: AppContext, data: TerritorialAccoun
           const details = document.getElementById("residuo-dettagli");
           if (details instanceof HTMLDetailsElement) details.open = true;
         });
+      const lens = document.getElementById("regions-lens-territory");
+      if (lens instanceof HTMLSelectElement) {
+        lens.disabled = false;
+        lens.addEventListener("change", () => {
+          state.lens = territoryCode(data, lens.value);
+          renderTransfers({ accounts: data, transfers }, state.lens);
+        });
+      }
       const select = document.getElementById("regions-territory");
       if (!(select instanceof HTMLSelectElement)) return;
       select.value = state.code;
@@ -172,6 +198,7 @@ export function createRegionsController(ctx: AppContext, data: TerritorialAccoun
         const code = territoryCode(data, select.value);
         if (code === state.code) return;
         state.code = code;
+        state.lens = code;
         writeTerritory(code);
         render();
       });
@@ -217,8 +244,8 @@ export function restoreRegionsLocation(): void {
 }
 
 // A dati arrivati (src/site/pages.ts): frasi e barre per il territorio chiesto, la storia, tabelle e file.
-export function startPage(context: AppContext, data: TerritorialAccountsSnapshot): void {
-  const page = createRegionsController(context, data);
+export function startPage(context: AppContext, [data, transfers]: readonly [TerritorialAccountsSnapshot, ComuniTransfersSnapshot]): void {
+  const page = createRegionsController(context, data, transfers);
   context.playgrounds.set("regions", page);
   page.render();
   page.bind();

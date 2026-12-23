@@ -32,8 +32,10 @@ import { E2EError } from "./services.ts";
 import {
   isEuropeWireSnapshot,
   isInflationSnapshot,
+  isComuniTransfersSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot,
+  type ComuniTransfersSnapshot,
   type EuropeSnapshot,
   type InflationSnapshot,
   type TerritorialAccountsSnapshot,
@@ -50,6 +52,7 @@ async function loadSnapshot<Snapshot>(name: string, guard: (value: unknown) => v
   return parsed;
 }
 
+const transfers: ComuniTransfersSnapshot = await loadSnapshot("comuni-transfers", isComuniTransfersSnapshot);
 const territorial: TerritorialAccountsSnapshot = await loadSnapshot("territorial-accounts", isTerritorialAccountsSnapshot);
 // europe.json è il formato compatto di trasporto: le serie si ricavano con la stessa funzione del sito.
 const europe: EuropeSnapshot = decodeEuropeSnapshot(await loadSnapshot("europe", isEuropeWireSnapshot));
@@ -238,20 +241,25 @@ check(run, "REG-04", "a 390×844 il primo schermo ha h1 e frase, e prima della f
   }
 });
 
-check(run, "REG-24", "in ordine le quattro domande, numerate, senza scheda scura e senza «Rivalutato a oggi»", async ({ open }) => {
+check(run, "REG-24", "in ordine le cinque domande, numerate, senza scheda scura e senza «Rivalutato a oggi»", async ({ open }) => {
   const page = await open(REG_PATH, { width: 1280, height: HEIGHTS[1280] });
-  assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+  assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), [
+    "Domanda 1 di 5",
+    "Domanda 2 di 5",
+    "Domanda 3 di 5",
+    "Domanda 4 di 5",
+    "Domanda 5 di 5"
+  ]);
   assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(plain), [
     `Fra ${regShort(must(REG_RANKING[0], "primo").name)} e ${regShort(must(REG_RANKING.at(-1), "ultimo").name)} cambiano le entrate o le spese?`,
     "E nel tuo territorio?",
-    "È sempre stato così?"
+    "È sempre stato così?",
+    "Quali comuni vivono soprattutto di soldi di Stato e regioni?"
   ]);
-  assert.deepEqual(await page.locator("main #residuo, main #divario, main #componenti, main #storia").evaluateAll(nodes => nodes.map(node => node.id)), [
-    "residuo",
-    "divario",
-    "componenti",
-    "storia"
-  ]);
+  assert.deepEqual(
+    await page.locator("main #residuo, main #divario, main #componenti, main #storia, main #comuni-enti").evaluateAll(nodes => nodes.map(node => node.id)),
+    ["residuo", "divario", "componenti", "storia", "comuni-enti"]
+  );
   assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
   assert.equal(await page.getByText("Rivalutato a oggi").count(), 0, "gli euro restano correnti");
 });
@@ -458,6 +466,43 @@ check(run, "REG-27", "un link con ?regione= riapre il territorio; un codice igno
     assert.deepEqual(await consoleErrors(unknown), []);
   }
 });
+
+for (const lang of ["it", "en"] as const)
+  check(
+    run,
+    "REG-31",
+    `domanda 5 (${lang}): la lente parte dal territorio con la parte più alta, segue il menu e dice quanti comuni sono oltre la metà`,
+    async ({ open }) => {
+      const page = await open(REG_PATH, { lang, width: 390 });
+      const [card, name] = [page.locator("#comuni-enti"), page.locator("#comuni-enti .lens-name")];
+      const share = (row: { readonly over: number; readonly comuni: number }): number => row.over / row.comuni;
+      const said = async (): Promise<(string | undefined)[]> =>
+        (plain(await name.innerText()).match(/\d[\d.,]*/g) ?? []).map(value => value.replace(/[.,]/g, ""));
+      const highest = must([...transfers.territories].sort((a, b) => share(b) - share(a))[0], "il primo");
+      await name.waitFor();
+      assert.deepEqual(await said(), [String(highest.over), String(highest.comuni)]);
+      assert.match(
+        plain(await card.locator('[data-lead="regions-transfers-value"]').innerText()),
+        new RegExp(`^${String(Math.round((100 * transfers.over) / transfers.count))} `)
+      );
+      const menu = page.locator("#regions-lens-territory:enabled");
+      assert.equal(await menu.inputValue(), highest.code);
+      for (const row of transfers.territories) {
+        await menu.selectOption(row.code);
+        assert.deepEqual(await said(), [String(row.over), String(row.comuni)], row.code);
+        const [label, lens, key] = [await name.boundingBox(), await card.locator(".lens").boundingBox(), await card.locator(".band-key").boundingBox()];
+        assert.ok(label !== null && lens !== null && key !== null, row.code);
+        assert.ok(label.y + label.height <= lens.y + 2, `${row.code}: il nome non copre la lente`);
+        assert.ok(label.y >= key.y + key.height, `${row.code}: il nome sta sotto la legenda`);
+        assert.ok(label.x + label.width <= 390, `${row.code}: il nome sta nello schermo`);
+      }
+      await page.locator("#regions-territory").selectOption("03");
+      assert.equal(await menu.inputValue(), "03", "la lente segue anche il menu della terza domanda");
+      await openAllDetails(page);
+      assert.equal(await card.locator("#regions-transfers-table tbody tr").count(), 21);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, "nessuno scorrimento di lato");
+    }
+  );
 
 check(
   run,

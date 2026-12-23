@@ -55,7 +55,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   europa: { sources: [EUROSTAT], files: ["europe.json"] },
   disuguaglianza: { sources: [EUROSTAT], files: ["inequality.json"] },
   redditi: { sources: [FINANZE], files: ["income.json"] },
-  regioni: { sources: [CPT, EUROSTAT], files: ["territorial-accounts.json"] },
+  regioni: { sources: [CPT, EUROSTAT, SIOPE], files: ["territorial-accounts.json", "comuni-transfers.json"] },
   "mappa-italia": { sources: [EUROSTAT, ISTAT, FINANZE], files: ["population-grid.json", "income-map.json"] },
   "italiani-nel-mondo": { sources: [ISTAT, EUROSTAT], files: ["italians-abroad.json", "world-shapes.json"] },
   ricchezza: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },

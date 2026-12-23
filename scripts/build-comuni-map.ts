@@ -1,13 +1,13 @@
-// La mappa della settima domanda di /comuni: ogni comune sui suoi quadrati di 1 km, del colore della fonte da cui
+// Due mappe di comuni. Quella della settima domanda di /comuni: ogni comune sui suoi quadrati di 1 km, del colore della fonte da cui
 // ha incassato di più (topSource). Un pixel per chilometro quadrato, con le regioni separate da una linea del
-// colore della scheda. I quadrati e i nomi dei comuni vengono da income-map.json, gli incassi dai file delle voci;
+// colore della scheda; quella di /regioni, con i soldi da altri enti in quattro passi. I quadrati e i nomi dei comuni vengono da income-map.json, gli incassi dai file delle voci;
 // le immagini le scrive scripts/build-relief-images.ts (npm run build:relief), da rifare dopo sync:comuni.
 
 import { readFileSync } from "node:fs";
 import { COMUNI_REGIONS } from "../src/site/snapshots.ts";
 import { topSource, type TopSource } from "../src/site/comuni-size.ts";
 import type { ReliefGrid } from "../src/site/population-relief.ts";
-import { isComuniItemsSnapshot, isComuniListSnapshot, isIncomeMapSnapshot } from "../src/site/types.ts";
+import { type ComuniItems, type TransferBand, isComuniItemsSnapshot, isComuniListSnapshot, isIncomeMapSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "./errors.ts";
 import { comparableName, looseName } from "./sync-comuni.ts";
 
@@ -18,16 +18,16 @@ function read<T>(file: string, guard: (value: unknown) => value is T): T {
   return value;
 }
 
-export interface SourceSquares {
-  // Per ogni quadrato della griglia: la fonte del suo comune, null se non si può dire, undefined fuori dall'Italia.
-  readonly sources: readonly (TopSource | null | undefined)[];
+export interface ComuniSquares<T> {
+  // Per ogni quadrato della griglia: il valore del suo comune, null se non si può dire, undefined fuori dall'Italia.
+  readonly values: readonly (T | null | undefined)[];
   // I quadrati lungo il confine fra due regioni.
   readonly edges: ReadonlySet<number>;
 }
 
 // I comuni di income-map.json non hanno il codice ISTAT: il collegamento passa da provincia e nome, poi dal nome
 // scritto in modo più largo («Ionadi» e «Jonadi»). Chi non si collega ferma tutto.
-export function sourceSquares(grid: ReliefGrid): SourceSquares {
+function comuniSquares<T>(grid: ReliefGrid, valueOf: (items: ComuniItems) => T | null): ComuniSquares<T> {
   const map = read("income-map.json", isIncomeMapSnapshot);
   const list = read("comuni-elenco.json", isComuniListSnapshot);
   const items = new Map(COMUNI_REGIONS.flatMap(region => Object.entries(read(`comuni-voci-${region}.json`, isComuniItemsSnapshot).comuni)));
@@ -50,8 +50,11 @@ export function sourceSquares(grid: ReliefGrid): SourceSquares {
     return only;
   });
   if (new Set(codes).size !== codes.length) throw new SnapshotShapeError("income-map.json", "due comuni della mappa con lo stesso codice");
-  const tops = codes.map(code => topSource(items.get(code)?.income ?? []));
-  const sources: (TopSource | null | undefined)[] = [];
+  const byComune = codes.map(code => {
+    const own = items.get(code);
+    return own === undefined ? null : valueOf(own);
+  });
+  const values: (T | null | undefined)[] = [];
   const regionAt: number[] = [];
   for (let line = 0; line < grid.height; line += 1) {
     const runs = map.rows[line] ?? [];
@@ -60,7 +63,7 @@ export function sourceSquares(grid: ReliefGrid): SourceSquares {
     for (let column = 0; column < grid.width; column += 1) {
       const index = line * grid.width + column;
       if ((grid.cells[index] ?? -1) < 0) {
-        sources[index] = undefined;
+        values[index] = undefined;
         regionAt[index] = 0;
         continue;
       }
@@ -70,7 +73,7 @@ export function sourceSquares(grid: ReliefGrid): SourceSquares {
       }
       left -= 1;
       const owner = runs[run] ?? -1;
-      sources[index] = tops[owner] ?? null;
+      values[index] = byComune[owner] ?? null;
       regionAt[index] = regions.get(codes[owner] ?? "") ?? 0;
     }
   }
@@ -81,5 +84,8 @@ export function sourceSquares(grid: ReliefGrid): SourceSquares {
       if (region > 0 && next > 0 && next !== region) edges.add(index).add(other);
     }
   });
-  return { sources, edges };
+  return { values, edges };
 }
+
+export const sourceSquares = (grid: ReliefGrid): ComuniSquares<TopSource> => comuniSquares(grid, items => topSource(items.income));
+export const bandSquares = (grid: ReliefGrid): ComuniSquares<TransferBand> => comuniSquares(grid, items => items.band);

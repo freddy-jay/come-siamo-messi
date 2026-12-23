@@ -233,6 +233,11 @@
      blue-77 e blue-67, 1,8 e 2,5:1, e i primi gruppi quasi sparivano; nessun blu più chiaro di questo
      arriva a 3:1, quindi la scala non può avere quattro passi. */
   --group-other: var(--it-color-blue-57);
+  /* I quattro passi della mappa dei soldi da altri enti (/regioni): due grigi sotto la metà, due blu sopra. */
+  --band-1: var(--it-color-slate-85);
+  --band-2: var(--it-color-slate-68);
+  --band-3: var(--it-color-blue-40);
+  --band-4: var(--it-color-blue-20);
   --aggregate-grey: var(--it-color-gray-32);    /* gray-32: UE-27, area euro e le barre "altri paesi". Su --card
                                    7,81:1, su --paper 7,17:1, su --surface-soft 7,25:1, su
                                    --surface-track 6,61:1: regge l'etichetta "UE-27" (la markLine
@@ -646,6 +651,10 @@
   --part-3: var(--it-color-red-60);
   --part-4: var(--it-color-red-80);
   --group-other: var(--it-color-blue-48); /* 3,46:1 su --card */
+  --band-1: var(--it-color-gray-32);
+  --band-2: var(--it-color-slate-44);
+  --band-3: var(--it-color-blue-67);
+  --band-4: var(--it-color-blue-87);
   --aggregate-grey: var(--it-color-gray-64); /* su --card 6,00:1, su --paper 6,90:1: regge
                                l'etichetta "UE-27" della markLine */
   --context-mark: var(--it-color-gray-45);   /* gli altri Stati come contesto: 3,19:1 su --card, sotto il
@@ -2634,14 +2643,26 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .step-card.is-tall > .card-details { grid-column: 1 / -1; }
   .step-card.is-tall .source-key { margin-top: 20px; grid-template-columns: minmax(0, 1fr); gap: 16px; font-size: 16px; }
   .step-card.is-tall .source-key-bar { display: block; }
+  /* La legenda in passi diventa una barra per passo, con il conto dei comuni. */
+  .step-card.is-tall .band-key { margin-top: 16px; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 16px; }
+  .step-card.is-tall .band-key li::before { display: none; }
+  .step-card.is-tall .band-key b { display: inline; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .step-card.is-tall .band-bar { height: 16px; margin-top: 4px; display: block; background: var(--band); }
   .step-card.is-tall :is(.wheel-box, .source-map) { height: var(--tall); margin: 0; }
+  .step-card.is-tall .source-map:has(.lens-box) { height: calc(var(--tall) + 30px); margin-top: 40px; }
+  /* Il menu della lente: sotto la mappa sul telefono, dal computer in fondo alla colonna della risposta. */
+  .step-card.is-tall:has(> .lens-field) { grid-template-rows: 1fr auto; }
+  .step-card.is-tall:has(> .lens-field) > .step-intro { grid-row: 1; }
+  .step-card.is-tall:has(> .lens-field) > .step-visual { grid-row: 1 / span 2; }
 }
 @media (min-width: 1100px) {
+  .step-card.is-tall .source-map:has(.lens-box) { height: calc(var(--tall) - 40px); }
   .step-card.is-tall > .step-visual { grid-row: 1 / span 2; }
   .step-card.is-tall .source-key { gap: 40px; }
+  .step-card.is-tall .band-key { gap: 20px; }
   .step-card.is-tall > .wheel-list { grid-column: 1; align-self: center; }
   .step-card.is-tall > .wheel-list:not(:has(> :nth-child(15))) { columns: 1; }
-  .step-card.is-tall:not(:has(> .wheel-list:not([hidden]))) > .step-intro { grid-row: 1 / span 2; }
+  .step-card.is-tall:not(:has(> :is(.wheel-list:not([hidden]), .lens-field))) > .step-intro { grid-row: 1 / span 2; }
 }
 /* Una scheda che apre con un campo (/regioni, il menu del territorio): la risposta sta sotto il campo e,
    dal computer, accanto a lui, così il disegno sotto prende tutta la larghezza. */
@@ -3085,6 +3106,26 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .source-map-mark::before { content: ""; position: absolute; top: 50%; left: 0; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 2px var(--card), inset 0 0 0 2px var(--card); transform: translate(-50%, -50%); }
 .source-map-mark.is-left { text-align: right; padding: 0 18px 0 0; transform: translate(-100%, -50%); }
 .source-map-mark.is-left::before { left: 100%; }
+/* La mappa dei soldi da altri enti (/regioni): la legenda in quattro passi e la lente sul territorio scelto
+   (src/site/regioni-transfers.ts), con la stessa mappa ingrandita. */
+.band-key { margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; font-size: 14px; line-height: 20px; }
+.band-key li::before { content: ""; height: 14px; margin-bottom: 4px; display: block; background: var(--band); }
+.band-key b, .band-bar { display: none; }
+.band-key li:nth-child(1) { --band: var(--band-1); }
+.band-key li:nth-child(2) { --band: var(--band-2); }
+.band-key li:nth-child(3) { --band: var(--band-3); }
+.band-key li:nth-child(4) { --band: var(--band-4); }
+.lens-box { position: absolute; inset: 0; }
+.lens, .lens-ring { position: absolute; aspect-ratio: 1; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; transform: translate(-50%, -50%); }
+.lens { top: 23.3%; left: 77%; width: 44%; border-width: 3px; overflow: hidden; background: var(--card); }
+.lens-ring { border-width: 1px; }
+.lens-line { position: absolute; border-top: 1px solid var(--ink); transform-origin: 0 0; }
+.lens-map { position: absolute; aspect-ratio: 994 / 1280; background: url("/comuni-enti.webp") 0 0 / 100% 100% no-repeat; }
+:root[data-theme="dark"] .lens-map { background-image: url("/comuni-enti-scuro.webp"); }
+.source-map:has(.lens-box) { margin-top: 40px; }
+.lens-name { position: absolute; bottom: 97%; left: 75%; width: max-content; transform: translateX(-50%); font-size: 14px; line-height: 18px; text-align: center; }
+.lens-name b { display: block; font-size: 16px; }
+.lens-field { margin-top: 16px; }
 /* Chi sta sotto la pila (.has-who): fra la pila e il nome le persone o le famiglie del gruppo, una figura
    per ciascuna, sopra una linea che fa da terra: venti persone in quattro righe da cinque, le famiglie
    in righe da dieci case. Ogni <i> è una riga, una maschera che si ripete. Le figure si contano: non
