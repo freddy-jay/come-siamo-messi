@@ -118,6 +118,52 @@ export function toEurope([latitude, longitude]: Point): Point {
   ];
 }
 
+// --- Chi confina con chi --------------------------------------------------------------------------------
+
+// Per ogni poligono gli indici dei poligoni con almeno un lato in comune: nel file di Eurostat (e in quello di
+// ISTAT) due comuni confinanti hanno gli stessi vertici lungo il confine. Toccarsi in un punto solo non basta.
+export function borderingShapes(shapes: readonly (readonly Ring[])[]): readonly (readonly number[])[] {
+  const near = shapes.map(() => new Set<number>());
+  const sides = new Map<string, number>();
+  const key = ([x, y]: Point): string => `${x.toFixed(1)},${y.toFixed(1)}`;
+  shapes.forEach((rings, owner) => {
+    for (const ring of rings)
+      ring.forEach((point, index) => {
+        const next = ring[index + 1];
+        if (next === undefined) return;
+        const [a, b] = [key(point), key(next)];
+        if (a === b) return;
+        const side = a < b ? `${a}|${b}` : `${b}|${a}`;
+        const other = sides.get(side);
+        if (other === undefined) sides.set(side, owner);
+        else if (other !== owner) {
+          near[owner]?.add(other);
+          near[other]?.add(owner);
+        }
+      });
+  });
+  return near.map(found => [...found].sort((a, b) => a - b));
+}
+
+// Il centro dell'anello più grande di un comune, nella stessa proiezione dei confini.
+export function shapeCentre(rings: readonly Ring[]): Point {
+  let best: { readonly area: number; readonly centre: Point } | null = null;
+  for (const ring of rings) {
+    const [ox, oy] = ring[0] ?? [0, 0];
+    let [area, x, y] = [0, 0, 0];
+    ring.forEach((point, index) => {
+      const next = ring[index + 1] ?? point;
+      const cross = (point[0] - ox) * (next[1] - oy) - (next[0] - ox) * (point[1] - oy);
+      area += cross;
+      x += (point[0] + next[0] - 2 * ox) * cross;
+      y += (point[1] + next[1] - 2 * oy) * cross;
+    });
+    if (area !== 0 && (best === null || Math.abs(area) > Math.abs(best.area))) best = { area, centre: [ox + x / (3 * area), oy + y / (3 * area)] };
+  }
+  if (best === null) throw new ScriptError("Un comune senza confini");
+  return best.centre;
+}
+
 // --- Dai confini ai quadrati ---------------------------------------------------------------------------
 
 export interface GridFrame {

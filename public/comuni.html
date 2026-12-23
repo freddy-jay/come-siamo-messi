@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=398">
-    <link rel="stylesheet" href="/styles.css?v=398">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=400">
+    <link rel="stylesheet" href="/styles.css?v=400">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -83,7 +83,7 @@
           <p class="home-lead"><b id="comuni-intro-answer" data-lead="comuni-lead">Nel 2025 i comuni italiani hanno pagato 89,3 miliardi di euro per funzionare e investire: 1.515 euro per residente.</b></p>
         </div>
         <article class="analysis-card thread-card" id="destinazioni" aria-labelledby="destinazioni-title">
-          <p class="thread-question">Domanda 1 di 6</p>
+          <p class="thread-question">Domanda 1 di 8</p>
           <h2 id="destinazioni-title">Per che cosa pagano i comuni?</h2>
           <div class="chart-panel">
             <p class="unit-key" data-lead="comuni-coins-key">Ogni 100 euro pagati dai comuni nel 2025</p>
@@ -109,7 +109,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="confronto">
-          <p class="thread-question">Domanda 2 di 6</p>
+          <p class="thread-question">Domanda 2 di 8</p>
           <h2 id="confronto-title">E il tuo comune?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="confronto-title">
             <div class="step-intro has-field">
@@ -117,20 +117,20 @@
               <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-pair-label">Roma, per esempio, nel 2025 ha pagato per residente</span><b data-lead="comuni-pair-value">2.361 €</b></div></div>
             </div>
             <div class="step-visual"><div class="chart-panel">
-              <ol data-lead-class="comuni-pair-strip" class="scale-bars is-pair has-marks is-note-before" data-reveal aria-label="Euro per residente: il comune scelto e l’Italia, due barre sulla stessa scala che parte da zero">
-                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-1">Roma</span> <span class="scale-bar-value" data-lead="comuni-pair-value-1">2.361 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-gap-start" style="width:60.6%"></span><span class="scale-bar-gap" data-lead-width="comuni-pair-gap" style="width:33.8%"></span></span><p class="scale-bar-note"><span data-lead-width="comuni-pair-gap-start" style="width:60.6%"></span><b data-lead="comuni-pair-note">846 € in più dell’Italia</b></p></li>
-                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-2">Italia</span> <span class="scale-bar-value" data-lead="comuni-pair-value-2">1.515 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-reference" style="width:60.6%"></span></span></li>
+              <ol data-lead-class="comuni-pair-strip" class="scale-bars is-pair has-marks is-note-before" data-reveal aria-label="Euro per residente: il comune scelto e la media italiana, due barre sulla stessa scala che parte da zero">
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-1">Roma</span> <span class="scale-bar-value" data-lead="comuni-pair-value-1">2.361 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-gap-start" style="width:60.6%"></span><span class="scale-bar-gap" data-lead-width="comuni-pair-gap" style="width:33.8%"></span></span><p class="scale-bar-note"><span data-lead-width="comuni-pair-gap-start" style="width:60.6%"></span><b data-lead="comuni-pair-note">846 € in più della media</b></p></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="comuni-pair-name-2">Media italiana</span> <span class="scale-bar-value" data-lead="comuni-pair-value-2">1.515 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="comuni-pair-reference" style="width:60.6%"></span></span></li>
               </ol>
               <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="comuni-pair-scale-mid">1.250</span><span data-lead="comuni-pair-scale-high">2.500 €</span></p><p class="chart-axis-title">Euro per residente</p></div>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Per ogni comune il portale divide i pagamenti dei titoli 1 e 2 per i residenti ISTAT al 1° gennaio. Il dato italiano divide tutto il pagato per tutti i residenti: è quello dell’apertura. La tabella ha anche la mediana, il valore di mezzo dei comuni messi in fila: metà ha pagato di più, metà di meno, e ogni comune conta una volta, grande o piccolo. La distanza è fra le cifre arrotondate all’euro. Il confronto è fra importi: un comune che paga di più non offre per forza più servizi.</p><div data-comuni-table="pair"></div><p><a href="https://demo.istat.it/" target="_blank" rel="noreferrer">ISTAT, popolazione residente&nbsp;↗</a> · <a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, dati aperti&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Per ogni comune il portale divide i pagamenti dei titoli 1 e 2 per i residenti ISTAT al 1° gennaio. La media italiana è tutto il pagato diviso per tutti i residenti: è quello dell’apertura. La tabella ha anche la mediana, il valore di mezzo dei comuni messi in fila: metà ha pagato di più, metà di meno, e ogni comune conta una volta, grande o piccolo. La distanza è fra le cifre arrotondate all’euro. Il confronto è fra importi: un comune che paga di più non offre per forza più servizi.</p><div data-comuni-table="pair"></div><p><a href="https://demo.istat.it/" target="_blank" rel="noreferrer">ISTAT, popolazione residente&nbsp;↗</a> · <a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, dati aperti&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="tutti">
-          <p class="thread-question">Domanda 3 di 6</p>
+          <p class="thread-question">Domanda 3 di 8</p>
           <h2 id="tutti-title">E rispetto a tutti gli altri comuni?</h2>
           <article class="analysis-card step-card" aria-labelledby="tutti-title">
             <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, per esempio, nel 2025: 2.361 € per residente. Il suo posto, dal comune che ha pagato di più:</span><b data-lead="comuni-rank-value">1.989º su 7.896</b></div></div>
@@ -146,8 +146,24 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="vicini">
+          <p class="thread-question">Domanda 4 di 8</p>
+          <h2 id="vicini-title">E rispetto ai comuni vicini?</h2>
+          <article class="analysis-card step-card has-side-visual is-tall" aria-labelledby="vicini-title">
+            <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-near-label">Per ogni residente, nel 2025 il comune di Roma, per esempio, ha pagato più di</span><b data-lead="comuni-near-value">26 vicini su 27</b></div></div>
+              <p class="unit-key" data-lead="comuni-near-key">Pagamenti del comune, in euro per residente. Il cerchio è la cifra di Roma: chi ne esce ha pagato di più</p></div>
+            <div class="step-visual"><div class="chart-panel">
+              <div class="wheel-box" id="comuni-wheel" data-reveal aria-busy="true"></div>
+            </div></div>
+            <ol class="wheel-list" id="comuni-wheel-list" hidden></ol>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Per ogni comune il portale divide i pagamenti dei titoli 1 e 2 per i residenti ISTAT al 1° gennaio, come nelle domande prima. I vicini sono i comuni che hanno un tratto di confine in comune, secondo i confini di Eurostat (GISCO, © EuroGeographics) con le fusioni di comuni comunicate da ISTAT. È una versione semplificata: può mancare qualche vicino, dove il confine è molto corto o passa in laguna.</p><p>Pagare di più non vuol dire amministrare meglio o peggio. Un capoluogo paga anche servizi usati da chi arriva da fuori, e nei comuni piccoli basta un’opera grande. Dove i residenti pagano i rifiuti direttamente al gestore, quei soldi non passano dal comune e il suo totale è più basso.</p><div data-comuni-table="near"></div><p><a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, pagamenti e incassi&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units" target="_blank" rel="noreferrer">Eurostat, confini dei comuni&nbsp;↗</a> · <a data-comuni-csv="near" download hidden>Scarica i comuni vicini (CSV)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="voci">
-          <p class="thread-question">Domanda 4 di 6</p>
+          <p class="thread-question">Domanda 5 di 8</p>
           <h2 id="voci-title">Dove vanno i soldi del tuo comune?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="voci-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-receipt-label">A Roma, per esempio, la voce più alta nel 2025 è «Raccolta dei rifiuti»</span><b data-lead="comuni-receipt-value">344,75 € per residente</b></div></div></div>
@@ -181,14 +197,14 @@
           </article>
         </li>
         <li class="thread-step" id="incassi">
-          <p class="thread-question">Domanda 5 di 6</p>
+          <p class="thread-question">Domanda 6 di 8</p>
           <h2 id="incassi-title">Da dove vengono i soldi del tuo comune?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="incassi-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-income-label">Roma, per esempio, nel 2025: ogni 100 euro incassati, dalle tasse locali, come IMU e rifiuti, ne sono arrivati</span><b data-lead="comuni-income-value">41,4 €</b></div></div></div>
             <div class="step-visual"><div class="chart-panel">
               <p class="unit-key" data-lead="comuni-income-key">Da chi arrivano 100 euro</p>
               <ol data-lead-class="comuni-income-piles" class="coin-stacks is-five is-six" data-reveal aria-label="Da chi arrivano 100 euro incassati dal comune: una pila di monete per fonte, ognuna pila è alta quanto la sua parte">
-                <li data-lead-class="comuni-income-1" class="coin-stack is-answer"><b class="coin-count" data-lead="comuni-income-1-value">41,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-1" style="height:calc(41.38 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-1-name">Tasse locali</span></li>
+                <li data-lead-class="comuni-income-1" class="coin-stack is-answer tone-primary"><b class="coin-count" data-lead="comuni-income-1-value">41,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-1" style="height:calc(41.38 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-1-name">Tasse locali</span></li>
                 <li data-lead-class="comuni-income-2" class="coin-stack tone-1"><b class="coin-count" data-lead="comuni-income-2-value">20,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-2" style="height:calc(20.93 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-2-name">Stato</span></li>
                 <li data-lead-class="comuni-income-3" class="coin-stack tone-2"><b class="coin-count" data-lead="comuni-income-3-value">11,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-3" style="height:calc(11.88 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-3-name">Servizi, affitti e multe</span></li>
                 <li data-lead-class="comuni-income-4" class="coin-stack tone-3"><b class="coin-count" data-lead="comuni-income-4-value">8,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-4" style="height:calc(8.72 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-4-name">Regioni e altri enti</span></li>
@@ -203,8 +219,28 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="fonti">
+          <p class="thread-question">Domanda 7 di 8</p>
+          <h2 id="fonti-title">E negli altri comuni, da dove arrivano più soldi?</h2>
+          <article class="analysis-card step-card has-side-visual is-tall" aria-labelledby="fonti-title">
+            <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-top-label">Roma, per esempio, nel 2025 ha incassato di più dalle tasse locali. È così in</span><b data-lead="comuni-top-value">3.827 comuni su 7.896</b></div></div>
+              <h3>La fonte più alta di ogni comune</h3>
+              <ul class="source-key"><li class="source-key-item is-taxes"><span data-lead="comuni-top-taxes-name">Tasse locali</span> <b data-lead="comuni-top-taxes-count">3.827</b><span class="source-key-bar" data-lead-width="comuni-top-taxes-width" style="width:100%" aria-hidden="true"></span></li><li class="source-key-item is-state"><span data-lead="comuni-top-state-name">Stato</span> <b data-lead="comuni-top-state-count">2.303</b><span class="source-key-bar" data-lead-width="comuni-top-state-width" style="width:60.17768487065587%" aria-hidden="true"></span></li><li class="source-key-item is-regions"><span data-lead="comuni-top-regions-name">Regioni e altri enti</span> <b data-lead="comuni-top-regions-count">1.484</b><span class="source-key-bar" data-lead-width="comuni-top-regions-width" style="width:38.77711000783904%" aria-hidden="true"></span></li><li class="source-key-item is-other"><span data-lead="comuni-top-other-name">Altro</span> <b data-lead="comuni-top-other-count">270</b><span class="source-key-bar" data-lead-width="comuni-top-other-width" style="width:7.055134570159394%" aria-hidden="true"></span></li></ul></div>
+            <div class="step-visual"><div class="chart-panel">
+              <div class="source-map">
+                <img class="relief-image is-light" src="/comuni-fonti.webp" width="994" height="1280" loading="lazy" alt="L’Italia vista dall’alto: ogni comune ha il colore della fonte da cui ha incassato di più. I conti sono nella legenda.">
+                <img class="relief-image is-dark" src="/comuni-fonti-scuro.webp" width="994" height="1280" loading="lazy" alt="L’Italia vista dall’alto: ogni comune ha il colore della fonte da cui ha incassato di più. I conti sono nella legenda.">
+                <span class="source-map-mark" id="comuni-map-mark" aria-hidden="true" hidden></span>
+              </div>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Per ogni comune il portale prende gli incassi della domanda precedente e guarda quale fonte è la più alta: tasse locali, Stato, regioni e altri enti pubblici, oppure una delle altre (servizi, affitti e multe, prestiti, tutto il resto), che la mappa disegna insieme come «Altro». La più alta non è per forza più della metà.</p><p>Dove gli incassi ancora da classificare basterebbero a cambiare il primo posto il comune è in grigio chiaro e la legenda non lo conta. Ogni comune occupa i suoi quadrati di 1 km, quindi i comuni estesi si vedono di più: contano i numeri della legenda. Pochi comuni sono troppo piccoli per un quadrato. Gli incassi sono di un anno solo: un contributo grande può cambiare il colore di un comune piccolo. La mappa dice chi versa i soldi, non chi è più ricco o amministra meglio.</p><div data-comuni-table="top"></div><p><a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, pagamenti e incassi&nbsp;↗</a> · <a href="https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/" target="_blank" rel="noreferrer">ISTAT, confini dei comuni&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="storia">
-          <p class="thread-question">Domanda 6 di 6</p>
+          <p class="thread-question">Domanda 8 di 8</p>
           <h2 id="storia-title">I comuni pagano più di prima?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">Dal 2017 al 2025, tolta l’inflazione, i pagamenti dei comuni per residente sono aumentati di</span><b data-lead="comuni-history-value">235 €</b><small data-lead="comuni-history-note">Sardegna esclusa: nel 2023 i suoi dati mancano. Per questo il 2025 segna 1.498 € e non 1.515 €.</small></div></div></div>
@@ -259,6 +295,7 @@
         "/chart-theme.js",
         "/coin-piles.js",
         "/comuni-model.js",
+        "/comuni-neighbours.js",
         "/comuni-page.js",
         "/comuni-size.js",
         "/context.js",
@@ -280,8 +317,8 @@
         "/theme.js",
         "/treemap.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=398" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=398" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=400" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=400" }));
     </script>
     <!-- caricatore:fine -->
   </body>

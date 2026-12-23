@@ -2333,7 +2333,8 @@ export const EN: Readonly<Record<string, string>> = {
   "voci SIOPE": "SIOPE items",
   "euro incassati {0}": "euros received {0}",
   "euro su 100 (calcolo del portale)": "euros out of 100 (portal calculation)",
-  "Incassi dei comuni, titoli 1, 2, 3, 4 e 6, divisi dal portale per fonte": "Municipal receipts, titles 1, 2, 3, 4 and 6, grouped by source by the portal",
+  "Incassi dei comuni, titoli 0, 1, 2, 3, 4 e 6, divisi dal portale per fonte":
+    "Municipal receipts, titles 0, 1, 2, 3, 4 and 6, grouped by source by the portal",
   "Comuni italiani, {0}: titoli 1 e 2, per macroaggregato del piano dei conti. Le quote su 100 sono calcoli del portale.":
     "Italian municipalities, {0}: titles 1 and 2, by macro-aggregate of the chart of accounts. Shares of 100 are portal calculations.",
   "Nome ufficiale": "Official name",
@@ -2569,9 +2570,10 @@ export const EN: Readonly<Record<string, string>> = {
     "{0} left out: its data for {1} is missing. That is why {2} shows {3} and not {4}.",
   "{0} escluse: nel {1} i loro dati mancano. Per questo il {2} segna {3} e non {4}.":
     "{0} left out: their data for {1} is missing. That is why {2} shows {3} and not {4}.",
-  "quanto l’Italia": "the same as Italy",
-  "{0} in meno dell’Italia": "{0} less than Italy",
-  "{0} in più dell’Italia": "{0} more than Italy",
+  "Media italiana": "Italian average",
+  "quanto la media": "the same as the average",
+  "{0} in meno della media": "{0} below the average",
+  "{0} in più della media": "{0} above the average",
   "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni con {1} residenti o più":
     "“Similar” and the mark on the bar: the middle value of the {0} municipalities with {1} residents or more",
   "«Simili» e il segno sulla barra: il valore di mezzo dei {0} comuni con meno di {1} residenti":
@@ -2581,5 +2583,45 @@ export const EN: Readonly<Record<string, string>> = {
   "simili {0}": "similar {0}",
   "Comune di mezzo (mediana di {0} comuni)": "Middle municipality (median of {0} municipalities)",
   "Comuni simili (mediana)": "Similar municipalities (median)",
-  "mediana dei comuni della stessa grandezza (calcolo del portale)": "median of municipalities of the same size (calculated by the portal)"
+  "mediana dei comuni della stessa grandezza (calcolo del portale)": "median of municipalities of the same size (calculated by the portal)",
+  "dalle tasse locali": "from local taxes",
+  "da servizi, prestiti o altro": "from services, loans or other sources",
+  "{0} nel {1} ha troppi incassi da classificare per dire quale fonte è la più alta. Succede in":
+    "{0} in {1} has too many receipts not yet classified to say which source is the largest. This happens in",
+  "{0}, per esempio, nel {1} ha incassato di più {2}. È così in": "{0}, for example, received most money in {1} {2}. The same goes for",
+  "{0} nel {1} ha incassato di più {2}. È così in": "{0} received most money in {1} {2}. The same goes for",
+  "{0} comuni su {1}": "{0} municipalities out of {1}",
+  "Comuni italiani, {0}: quanti hanno incassato di più da ogni fonte. Le fonti e il conto sono calcoli del portale.":
+    "Italian municipalities, {0}: how many received most money from each source. The sources and the count are calculations by the portal.",
+  "Fonte più alta": "Largest source",
+  "Su 100 comuni": "Out of 100 municipalities",
+  "Non si può dire (troppi incassi da classificare)": "Cannot be said (too many receipts not yet classified)",
+  "{0} non confina con nessun altro comune": "{0} borders no other municipality",
+  "tutti i {0} vicini": "all {0} neighbours",
+  "1 vicino su {0}": "1 of its {0} neighbours",
+  "{0} vicini su {1}": "{0} of its {1} neighbours",
+  "{0}, per esempio,": "{0}, for example,",
+  "Per ogni residente, nel {0} il comune di {1} ha pagato più di": "Per resident, in {0} the municipality of {1} paid more than",
+  "Per ogni residente, nel {0} il comune di {1} ha pagato meno di": "Per resident, in {0} the municipality of {1} paid less than",
+  "Per ogni residente, nel {0} il comune di {1} ha pagato quanto": "Per resident, in {0} the municipality of {1} paid the same as",
+  "{0} e i comuni confinanti: un raggio per comune, lungo quanto gli euro pagati per residente. I valori sono nella tabella dei dettagli.":
+    "{0} and its neighbouring municipalities: one spoke each, as long as the euros paid per resident. The values are in the table in the details.",
+  "{0} e i comuni confinanti, {1}: pagamenti dei titoli 1 e 2 per residente. Calcoli del portale su SIOPE e ISTAT.":
+    "{0} and its neighbouring municipalities, {1}: title 1 and 2 payments per resident. Calculations by the portal on SIOPE and ISTAT data.",
+  "Pagamenti del comune, in euro per residente. Il cerchio è la cifra di {0}: chi ne esce ha pagato di più":
+    "Payments by the municipality, in euros per resident. The circle is the figure for {0}: whoever sticks out paid more",
+  "Pagamenti del comune, in euro per residente. Il cerchio è la cifra di {0}: nessun vicino ne esce":
+    "Payments by the municipality, in euros per resident. The circle is the figure for {0}: no neighbour sticks out",
+  "Confini dei comuni, per sapere chi confina con chi e per la mappa": "Municipal borders, to know who borders whom and for the map",
+  "Comuni che nel {0} hanno avuto da Stato, regioni e altri enti pubblici più di metà dei soldi per le spese di tutti i giorni":
+    "Municipalities that in {0} received from the State, regions and other public bodies more than half of the money for everyday spending",
+  "Nel {0} sono {1} comuni su {2}. Contando fra i soldi propri il fondo di solidarietà comunale, che lo Stato distribuisce fra i comuni e che in parte viene dalla loro IMU, sarebbero {3}. Per {4} comuni gli incassi ancora da classificare basterebbero a cambiare la risposta: sulla mappa hanno il colore dello sfondo, e contano nel totale ma non fra quelli oltre la metà.":
+    "In {0} they were {1} municipalities out of {2}. Counting as their own money the municipal solidarity fund, which the State shares out among municipalities and which partly comes from their own property tax (IMU), they would be {3}. For {4} municipalities the receipts not yet classified would be enough to change the answer: on the map they have the background colour, and they count in the total but not among those over half.",
+  "{0} comuni su {1} in blu": "{0} of {1} in blue",
+  "{0} comuni su 100": "{0} out of 100",
+  "Comuni che nel {0} hanno avuto da altri enti pubblici più di metà degli incassi dei titoli 1, 2 e 3, per territorio. Calcoli del portale su SIOPE.":
+    "Municipalities that in {0} received from other public bodies more than half of their receipts under titles 1, 2 and 3, by territory. Calculations by the portal on SIOPE data.",
+  "Incassi dei comuni, titoli 1, 2 e 3: quanti ne hanno avuto più di metà da altri enti pubblici":
+    "Municipal receipts, titles 1, 2 and 3: how many received more than half from other public bodies",
+  "Oltre la metà": "Over half"
 };

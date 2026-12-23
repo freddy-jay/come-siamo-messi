@@ -242,7 +242,7 @@ URLs found in fetched data. Every sync script is reachable from `npm run sync`
 | `sync-euro-journey` | `euro-journey.json` | Eurostat earnings and taxes, public spending by function, net pay in the 27 EU countries, Weekly Oil Bulletin (host exactly `energy.ec.europa.eu`), hand-curated legal rates each with article and official URL. |
 | `sync-inequality` | `inequality.json` | Eurostat EU-SILC from 2004. |
 | `sync-savings-debt` | `savings-debt.json` | Eurostat sector accounts, household saving rate (`nasa_10_ki`, Italy, EU-27 and countries), household income and spending (`nasa_10_nf_tr`, must give the published saving) with consumer prices (`nama_10_gdp`), government bonds held by households at year end from 2012 (`nasq_10_f_cp`, market value: not comparable with the holders in `debt.json`), interest as % of GDP (`gov_10a_main`, Italy and EU-27); the four sector balances must add up to zero. |
-| `sync-comuni` | `comuni.json`, `comuni-elenco.json`, `comuni-voci-01…20.json` | SIOPE open data (hosts `www.siope.it`, ISTAT, Eurostat): municipal payments, titles 1 and 2, and receipts, titles 0 to 4 and 6 grouped by who pays (`incomeSource`), latest closed year; regions missing from any year's file are left out of the whole series (`seriesWithout`). Every SIOPE body with payments must match an ISTAT comune. |
+| `sync-comuni` | `comuni.json`, `comuni-elenco.json`, `comuni-voci-01…20.json`, `comuni-transfers.json` | SIOPE open data (hosts `www.siope.it`, ISTAT, Eurostat): municipal payments, titles 1 and 2, and receipts, titles 0 to 4 and 6 grouped by who pays (`incomeSource`), latest closed year; regions missing from any year's file are left out of the whole series (`seriesWithout`). Every SIOPE body with payments must match an ISTAT comune. Eurostat GISCO municipal borders (`gisco-services.ec.europa.eu`), brought to the year's comuni with the mergers from ISTAT's SITUAS API (`situas-servizi.istat.it`), give each comune its neighbours and its place on the grid of `population-grid.json`. `comuni-transfers.json` counts, for `/regioni`, the comuni that got more than half of titles 1 to 3 from other public bodies. After a change run `npm run build:relief` for the maps of `/comuni` and `/regioni`. |
 | `sync-wages` | `wages.json` | Eurostat average full-time-equivalent gross wage (`nama_10_fte`) and HICP (`prc_hicp_aind`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
 | `sync-public-spending` | `public-spending.json` | Eurostat general-government spending by function (`gov_10a_exp`: total, old age, survivors, health, education) and interest (`gov_10a_main`), Italy and EU-27; read only at build time by `/italia-in-numeri`. |
 | `sync-growth-rates` | `growth-rates.json` | Eurostat real GDP per person (`nama_10_pc`, 27 states and EU-27) and output per hour worked (`nama_10_lp_ulc`, Italy and EU-27), yearly from 2000 (`/crescita`). |
@@ -274,9 +274,9 @@ each page's snapshots and module; `snapshots.ts` names every snapshot path and g
   into the HTML and `lead-writer.ts` rewrites them in the browser from the arrived snapshot.
 - DOM-free leaves shared by pages, build scripts and tests: `leads.ts`, `search-heads.ts`,
   `chart-notes.ts`, `series-break.ts`, `unit-grid.ts`, `coin-piles.ts`, `people-rows.ts`,
-  `class-position.ts`, `treemap.ts`, `rank-bars.ts`, `scale-bars.ts`, `gap-columns.ts`,
+  `class-position.ts`, `comuni-neighbours.ts`, `treemap.ts`, `rank-bars.ts`, `scale-bars.ts`, `gap-columns.ts`,
   `breakdown.ts`, `glossary.ts`, `budget-items.ts`, `irpef.ts`, `csv.ts`, `card-table.ts`,
-  `country-name.ts`, `population-relief.ts`, `world-relief.ts`, `reveal.ts`.
+  `country-name.ts`, `population-relief.ts`, `regioni-transfers.ts`, `world-relief.ts`, `reveal.ts`.
 - `place-search.ts`: the comune search field with its own suggestion list, on `/comuni` and
   `/mappa-italia`. No `<datalist>`: on phones it is clipped by the keyboard.
 - `types.ts` (snapshots and `AppState`), `errors.ts` (`PortalError`, `SnapshotError`,
