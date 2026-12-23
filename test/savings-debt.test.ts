@@ -3,21 +3,23 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
+import { householdBondColumns, householdBudgetColumns, italyEuLines } from "../src/site/italy-model.ts";
 import { DEBT_HOLDER_KEYS, translator, type DebtHolderKey } from "../src/site/leads.ts";
 import {
   assetShare,
+  budgetAnswer,
   ASSET_KEYS,
   countryPoints,
   defaultPeer,
   foreignSide,
   foreignYears,
   groupMeans,
-  householdsHolding,
   lentAbroad,
   meanSaving,
   pairTexts,
+  realBudget,
   savingsDebtClasses,
-  savingsDebtHeights,
+  savingsDebtTables,
   savingsDebtTexts,
   savingsDebtWidths
 } from "../src/site/savings-debt-model.ts";
@@ -166,7 +168,6 @@ void test("la pagina si scrive in italiano e in inglese, con ogni cifra e larghe
     "In 2025, the 26 EU countries with available data showed no clear pattern. Households and firms saved €5.8 per €100 of GDP in Greece and €21.2 in Italy."
   );
   // Domanda 2: il saldo B9 detto come prestito; il segno dell'estero è spiegato nella sua riga.
-  assert.equal(it["sd-italy-question"], "In Italia, chi ha risparmi da prestare e chi prende in prestito?");
   assert.equal(it["sd-italy-value"], "88,6\u00a0mld\u00a0€");
   assert.equal(it["sd-italy-restOfWorld-name"], "Estero: ha preso in prestito dall’Italia");
   assert.equal(it["sd-italy-saved"], "Famiglie e imprese insieme hanno risparmiato, al lordo, 480,2\u00a0miliardi di euro.");
@@ -184,25 +185,74 @@ void test("la pagina si scrive in italiano e in inglese, con ogni cifra e larghe
   for (const [key, value] of Object.entries(widths)) assert.match(value, /^\d+(\.\d+)?%$/, key);
 });
 
-void test("il debito pubblico delle famiglie: sei anni, da 178,8 a 365,3 miliardi, colonne da zero", async () => {
+void test("i titoli di Stato delle famiglie: un anno per colonna dal 2012, giù fino al 2021 e poi su", async () => {
   const snapshots = await data();
-  const held = must(householdsHolding(snapshots.debt), "anni");
-  assert.deepEqual(
-    held.map(item => item.year),
-    [2020, 2021, 2022, 2023, 2024, 2025]
-  );
+  const bonds = snapshots.sectors.householdBonds;
+  assert.equal(bonds[0]?.year, 2012);
+  assert.ok(bonds.every((row, index) => row.year === 2012 + index));
   const it = must(savingsDebtTexts(translator({}), "it-IT", snapshots), "scritte");
-  assert.equal(it["sd-held-value"], "365,3\u00a0mld\u00a0€");
-  assert.equal(it["sd-held-note"], "Sono 11,8\u00a0€ ogni 100\u00a0€ di debito pubblico. A fine 2020 erano 6,9\u00a0€.");
-  assert.equal(it["sd-held-1-value"], "178,8");
-  // La stessa cifra della pila delle famiglie nella domanda dopo.
-  assert.equal(it["sd-pile-4-name"], "Famiglie italiane");
-  assert.equal(it["sd-pile-4-value"], "11,8\u00a0€");
-  const heights = must(savingsDebtHeights(snapshots), "altezze");
-  assert.equal(heights["sd-held-6"], "100%");
-  assert.equal(heights["sd-held-1"], "49%");
-  const { compositionTotals, ...rest } = snapshots.debt;
-  assert.equal(householdsHolding({ ...rest, compositionTotals: compositionTotals.slice(1) }), null);
+  assert.equal(it["sd-held-value"], "343,2\u00a0mld\u00a0€");
+  assert.equal(it["sd-held-note"], "Erano 217,4\u00a0mld\u00a0€ a fine 2012, scesi a 127,1\u00a0mld\u00a0€ a fine 2021.");
+  const columns = householdBondColumns("it-IT", snapshots.sectors);
+  assert.equal(columns.match(/<li>/g)?.length, bonds.length);
+  // La cifra e l'anno solo sulle tre colonne che la frase nomina.
+  assert.deepEqual(
+    [...columns.matchAll(/<b[^>]*>([^<]+)<\/b>/g)].map(match => match[1]),
+    ["217,4", "127,1", "343,2"]
+  );
+  assert.deepEqual(
+    [...columns.matchAll(/<small>(\d+)<\/small>/g)].map(match => match[1]),
+    ["2012", "2021", "2025"]
+  );
+  assert.match(columns, /is-answer" style="height:100%"/);
+});
+
+void test("gli interessi accanto all'UE: 3,8 euro ogni 100 di PIL contro 1,9, tutti gli anni dal 1995", async () => {
+  const snapshots = await data();
+  const { years, italyBreaks } = snapshots.sectors.interest;
+  assert.deepEqual(years[0], { year: 1995, italy: 11.1, eu: 5.3 });
+  assert.ok(years.every((row, index) => row.year === 1995 + index));
+  assert.deepEqual(italyBreaks, [2010]);
+  const it = must(savingsDebtTexts(translator({}), "it-IT", snapshots), "scritte");
+  assert.equal(it["sd-interest-value"], "3,8\u00a0€");
+  assert.equal(it["sd-interest-note"], "ogni 100\u00a0€ di PIL. Nell’Unione europea 1,9\u00a0€.");
+  // Il cambio di calcolo si vede: la linea italiana riparte, quella dell'UE no, e la chiave dice da quando.
+  for (const series of [snapshots.sectors.householdRate, snapshots.sectors.interest]) {
+    const drawn = italyEuLines(translator({}), "it-IT", series);
+    assert.equal(/class="is-answer" d="([^"]+)"/.exec(drawn)?.[1]?.match(/M/g)?.length, 2);
+    assert.equal(/class="is-eu" d="([^"]+)"/.exec(drawn)?.[1]?.match(/M/g)?.length, 1);
+  }
+  assert.match(must(it["sd-interest-key"], "chiave"), /dal 2010 cambia il calcolo/);
+  assert.match(must(it["sd-rate-key"], "chiave"), /dal 2010 cambia il calcolo/);
+  assert.match(must(it["sd-rate-missing"], "paesi senza dati"), /Bulgaria/);
+});
+
+void test("reddito e spese delle famiglie: tolta l'inflazione, dal 2010 il reddito è fermo e le spese salgono", async () => {
+  const snapshots = await data();
+  const budget = realBudget(snapshots.sectors);
+  assert.equal(budget[0]?.year, 2010);
+  const last = must(snapshots.sectors.householdBudget.years.at(-1), "ultimo anno");
+  // Nell'ultimo anno i prezzi sono i suoi: le cifre sono quelle pubblicate, e la differenza è il risparmio.
+  assert.deepEqual(budget.at(-1), { year: last.year, income: last.income, spending: last.spending });
+  assert.equal(last.income - last.spending, 157_983);
+  const it = must(savingsDebtTexts(translator({}), "it-IT", snapshots), "scritte");
+  assert.equal(it["sd-budget-value"], "Spendono di più");
+  assert.equal(it["sd-budget-note"], "Dal 2010 al 2025, tolta l’inflazione, in tutto: spese +1,9%, reddito +0,1%.");
+  const columns = householdBudgetColumns("it-IT", snapshots.sectors);
+  assert.equal(columns.match(/<li/g)?.length, budget.length);
+  assert.deepEqual(
+    [...columns.matchAll(/<b[^>]*>([^<]+)<\/b>/g)].map(match => match[1]),
+    ["181", "243", "158"]
+  );
+});
+
+void test("perché resta meno: quattro casi, e nessuno quando il risparmio non è sceso", () => {
+  const first = { year: 2010, income: 100, spending: 90 };
+  const answer = (income: number, spending: number): string => budgetAnswer(first, { year: 2020, income, spending });
+  assert.equal(answer(101, 95), "spendMore");
+  assert.equal(answer(95, 88), "earnLess");
+  assert.equal(answer(98, 92), "both");
+  assert.equal(answer(110, 95), "neither");
 });
 
 // /debito-pubblico colora le sue sei pile in ordine: primario, parte 1, 2, 3, 4, grigio. Qui ogni gruppo ha
@@ -218,4 +268,30 @@ void test("chi possiede il debito: ogni gruppo ha il colore che ha in /debito-pu
     [1, 2, 3, 4, 5].map(n => classes[`sd-pile-${String(n)}`]),
     [there("restOfWorld"), there("otherBanks"), there("centralBank"), there("householdsOther"), there("nonFinancialCorp")]
   );
+});
+
+void test("il risparmio delle famiglie: 10,8 euro ogni 100 di reddito in Italia, 14,3 nell'UE, anni senza salti dal 1999", async () => {
+  const snapshots = await data();
+  const { years, countries, missing, italyBreaks } = snapshots.sectors.householdRate;
+  assert.equal(must(years[0], "primo anno").year, 1999);
+  years.forEach((row, index) => {
+    assert.equal(row.year, 1999 + index);
+  });
+  assert.deepEqual(years.at(-1), { year: 2025, italy: 10.78, eu: 14.31 });
+  assert.deepEqual(italyBreaks, [2010]);
+  assert.equal(countries.length + missing.length, 27);
+  assert.equal(
+    must(
+      countries.find(row => row.geo === "IT"),
+      "IT"
+    ).rate,
+    10.78
+  );
+  const it = must(savingsDebtTexts(translator({}), "it-IT", snapshots), "scritte");
+  assert.equal(it["sd-rate-value"], "10,8\u00a0€");
+  assert.equal(it["sd-rate-note"], "risparmiati ogni 100\u00a0€ di reddito dopo le tasse. Nell’Unione europea 14,3\u00a0€.");
+  assert.match(must(it["sd-rate-breaks"], "interruzione"), /2010/);
+  // Un tasso negativo resta negativo nella tabella, con il segno meno vero.
+  const table = savingsDebtTables(translator({}), "it-IT", snapshots).rateCountries;
+  assert.equal(must(table.rows.at(-1), "ultimo paese")[1], "−3,9\u00a0€");
 });

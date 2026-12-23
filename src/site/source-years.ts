@@ -162,6 +162,10 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       if (key === "balances" || key === "gdp") return lastYear(snapshot.balances.italy);
       if (key === "saving" || key === "debt") return snapshot.countries.year;
       if (key === "households") return snapshot.households.year;
+      if (key === "householdRate") return lastYear(snapshot.householdRate.years);
+      if (key === "householdBonds") return lastYear(snapshot.householdBonds);
+      if (key === "interest") return lastYear(snapshot.interest.years);
+      if (key === "budget" || key === "consumerPrices") return lastYear(snapshot.householdBudget.years);
       throw unknownKey(file, key);
     }
     case "wages.json":

@@ -2447,6 +2447,33 @@ export interface HouseholdFinancialAssets {
   readonly insurancePensions: number;
 }
 
+// Quanto risparmiano le famiglie ogni 100 euro di reddito (nasa_10_ki, SRG_S14_S15): il tasso di risparmio
+// lordo come pubblicato, Italia e UE-27 negli anni che hanno tutte e due le cifre.
+export interface ItalyEuYear {
+  readonly year: number;
+  readonly italy: number;
+  readonly eu: number;
+}
+
+export interface HouseholdRateCountry {
+  readonly geo: string;
+  readonly rate: number;
+  readonly flag: string;
+}
+
+// Milioni di euro di ogni anno; price è l'indice dei prezzi dei consumi delle famiglie (2015 = 100).
+export interface HouseholdBudgetYear {
+  readonly year: number;
+  readonly income: number;
+  readonly spending: number;
+  readonly price: number;
+}
+
+export interface HouseholdBondsYear {
+  readonly year: number;
+  readonly millions: number;
+}
+
 export interface SavingsDebtDataset extends EurostatDatasetRef {
   readonly updated: string;
 }
@@ -2479,6 +2506,20 @@ export interface SavingsDebtSnapshot {
     readonly italy: HouseholdFinancialAssets;
     readonly euroArea: HouseholdFinancialAssets;
   };
+  readonly householdRate: {
+    readonly years: readonly ItalyEuYear[];
+    // Gli anni in cui Eurostat segnala un'interruzione (b) nella serie italiana.
+    readonly italyBreaks: readonly number[];
+    // I paesi UE nell'ultimo anno di years; missing sono quelli che quell'anno non hanno la cifra.
+    readonly countries: readonly HouseholdRateCountry[];
+    readonly missing: readonly string[];
+  };
+  // I titoli pubblici italiani in mano alle famiglie a fine anno, a valore di mercato (nasq_10_f_cp).
+  readonly householdBonds: readonly HouseholdBondsYear[];
+  // Reddito e consumi delle famiglie: la differenza è il risparmio. breaks: gli anni segnati da un'interruzione (b).
+  readonly householdBudget: { readonly years: readonly HouseholdBudgetYear[]; readonly breaks: readonly number[] };
+  // Interessi passivi delle amministrazioni pubbliche ogni 100 euro di PIL (gov_10a_main, D41PAY).
+  readonly interest: { readonly years: readonly ItalyEuYear[]; readonly italyBreaks: readonly number[] };
 }
 
 export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnapshot {
@@ -2486,6 +2527,9 @@ export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnaps
   const balances = recordAt(value, "balances");
   const countries = recordAt(value, "countries");
   const households = recordAt(value, "households");
+  const rate = recordAt(value, "householdRate");
+  const interest = recordAt(value, "interest");
+  const budget = recordAt(value, "householdBudget");
   const assets = ["total", "deposits", "debtSecurities", "sharesAndFunds", "insurancePensions"];
   const italy = households === undefined ? undefined : recordAt(households, "italy");
   const area = households === undefined ? undefined : recordAt(households, "euroArea");
@@ -2501,7 +2545,15 @@ export function isSavingsDebtSnapshot(value: unknown): value is SavingsDebtSnaps
     italy !== undefined &&
     hasNumbers(italy, assets) &&
     area !== undefined &&
-    hasNumbers(area, assets)
+    hasNumbers(area, assets) &&
+    rate !== undefined &&
+    hasRecordArrays(rate, ["years", "countries"]) &&
+    hasStringArrays(rate, ["missing"]) &&
+    hasRecordArrays(value, ["householdBonds"]) &&
+    interest !== undefined &&
+    hasRecordArrays(interest, ["years"]) &&
+    budget !== undefined &&
+    hasRecordArrays(budget, ["years"])
   );
 }
 
