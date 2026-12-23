@@ -27,10 +27,11 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=398">
-    <link rel="stylesheet" href="/styles.css?v=398">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=399">
+    <link rel="stylesheet" href="/styles.css?v=399">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/comuni-transfers.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -40,7 +41,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"In which territories does public revenue exceed spending?","description":"In 2023, in 12 territories out of 21 public revenue exceeds spending, not counting interest on the debt. Territorial Public Accounts and Eurostat population.","url":"https://www.comesiamomessi.it/en/regioni","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/en/note-legali#licenze","creator":[{"@type":"Organization","name":"Conti Pubblici Territoriali","url":"https://politichecoesione.governo.it"},{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/territorial-accounts.json"}]}</script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"In which territories does public revenue exceed spending?","description":"In 2023, in 12 territories out of 21 public revenue exceeds spending, not counting interest on the debt. Territorial Public Accounts and Eurostat population.","url":"https://www.comesiamomessi.it/en/regioni","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/en/note-legali#licenze","creator":[{"@type":"Organization","name":"Conti Pubblici Territoriali","url":"https://politichecoesione.governo.it"},{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"},{"@type":"Organization","name":"SIOPE, Ragioneria Generale dello Stato e Banca d’Italia","url":"https://www.siope.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/territorial-accounts.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/comuni-transfers.json"}]}</script>
     <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Come siamo messi?","item":"https://www.comesiamomessi.it/en"},{"@type":"ListItem","position":2,"name":"In which territories does public revenue exceed spending?","item":"https://www.comesiamomessi.it/en/regioni"}]}</script>
   </head>
   <body>
@@ -83,7 +84,7 @@
           <p class="home-lead"><b id="regions-answer" data-lead="regions-lead">In 2023, in 12 territories out of 21 public revenue exceeds spending, not counting interest on the debt.</b></p>
         </div>
         <article class="analysis-card thread-card" id="residuo" aria-labelledby="regioni-title">
-          <p class="thread-question">Question 1 of 4</p>
+          <p class="thread-question">Question 1 of 5</p>
           <div class="chart-panel">
             <p class="unit-key" data-lead="regions-rank-axis">Revenue minus spending, euros per resident, 2023</p>
             <p class="rank-bars-head" data-lead="regions-rank-pick">In blue Piemonte, the territory of question 3.</p>
@@ -103,7 +104,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="divario">
-          <p class="thread-question">Question 2 of 4</p>
+          <p class="thread-question">Question 2 of 5</p>
           <h2 id="divario-title" data-lead="regions-ends-question">Between Lombardia and Sardegna, does revenue or spending differ?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="divario-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="regions-ends-label">Per resident, in 2023, revenue differs by</span><b data-lead="regions-ends-value">€11,116</b></div></div></div>
@@ -127,7 +128,7 @@
           </article>
         </li>
         <li class="thread-step" id="componenti">
-          <p class="thread-question">Question 3 of 4</p>
+          <p class="thread-question">Question 3 of 5</p>
           <h2 id="componenti-title">And in your area?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="componenti-title">
             <div class="step-intro has-field"><label for="regions-territory" class="field-box"><span>Territory</span><select id="regions-territory" disabled><option value="01" selected>Piemonte</option><option value="02">Valle d&#39;Aosta</option><option value="03">Lombardia</option><option value="05">Veneto</option><option value="06">Friuli Venezia Giulia</option><option value="07">Liguria</option><option value="08">Emilia Romagna</option><option value="09">Toscana</option><option value="10">Umbria</option><option value="11">Marche</option><option value="12">Lazio</option><option value="13">Abruzzo</option><option value="14">Molise</option><option value="15">Campania</option><option value="16">Puglia</option><option value="17">Basilicata</option><option value="18">Calabria</option><option value="19">Sicilia</option><option value="20">Sardegna</option><option value="21">Provincia Autonoma di Trento</option><option value="22">Provincia Autonoma di Bolzano</option></select></label>
@@ -146,7 +147,7 @@
           </article>
         </li>
         <li class="thread-step" id="storia">
-          <p class="thread-question">Question 4 of 4</p>
+          <p class="thread-question">Question 4 of 5</p>
           <h2 id="storia-title">Has it always been this way?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="regions-history-label">Piemonte, years from 2001 to 2023 with revenue higher than spending</span><b data-lead="regions-history-value">23 of 23</b></div></div></div>
@@ -165,6 +166,27 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="comuni-enti">
+          <p class="thread-question">Question 5 of 5</p>
+          <h2 id="comuni-enti-title">Which municipalities live mostly on money from the State and regions?</h2>
+          <article class="analysis-card step-card has-side-visual is-tall" aria-labelledby="comuni-enti-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="regions-transfers-label">Municipalities that in 2025 received from the State, regions and other public bodies more than half of the money for everyday spending</span><b data-lead="regions-transfers-value">17 out of 100</b></div></div>
+              <h3>Out of every €100 for everyday spending, how many come from the State, regions and other public bodies</h3>
+              <ol class="band-key"><li><span>€0-25</span> <b data-lead="regions-band-1-count">36 out of 100</b><span class="band-bar" data-lead-width="regions-band-1-width" style="width:77.1041948579161%" aria-hidden="true"></span></li><li><span>€25-50</span> <b data-lead="regions-band-2-count">47 out of 100</b><span class="band-bar" data-lead-width="regions-band-2-width" style="width:100%" aria-hidden="true"></span></li><li><span>€50-75</span> <b data-lead="regions-band-3-count">13 out of 100</b><span class="band-bar" data-lead-width="regions-band-3-width" style="width:28.146143437077132%" aria-hidden="true"></span></li><li><span>€75-100</span> <b data-lead="regions-band-4-count">4 out of 100</b><span class="band-bar" data-lead-width="regions-band-4-width" style="width:8.200270635994586%" aria-hidden="true"></span></li></ol></div>
+            <div class="step-visual"><div class="chart-panel">
+              <div class="source-map">
+                <img class="relief-image is-light" src="/comuni-enti.webp" width="994" height="1280" loading="lazy" alt="Italy seen from above: in blue, the municipalities that received more than half of their money for everyday spending from other public bodies. The counts by territory are in the table in the details.">
+                <img class="relief-image is-dark" src="/comuni-enti-scuro.webp" width="994" height="1280" loading="lazy" alt="Italy seen from above: in blue, the municipalities that received more than half of their money for everyday spending from other public bodies. The counts by territory are in the table in the details.">
+                <div class="lens-box" id="regions-lens" aria-live="polite"></div>
+              </div>
+            </div></div>
+            <label for="regions-lens-territory" class="field-box lens-field"><span>Territory to zoom in on</span><select id="regions-lens-territory" disabled><option value="01">Piemonte</option><option value="02">Valle d&#39;Aosta</option><option value="03">Lombardia</option><option value="05">Veneto</option><option value="06">Friuli Venezia Giulia</option><option value="07">Liguria</option><option value="08">Emilia Romagna</option><option value="09">Toscana</option><option value="10">Umbria</option><option value="11">Marche</option><option value="12">Lazio</option><option value="13">Abruzzo</option><option value="14">Molise</option><option value="15">Campania</option><option value="16">Puglia</option><option value="17">Basilicata</option><option value="18">Calabria</option><option value="19">Sicilia</option><option value="20" selected>Sardegna</option><option value="21">Provincia Autonoma di Trento</option><option value="22">Provincia Autonoma di Bolzano</option></select></label>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Money for everyday spending means the SIOPE receipts under titles 1, 2 and 3: local taxes, transfers, services, rents and fines. Grants for works and loans are left out. Money from other bodies is the equalisation funds (1.03) and current transfers from public administrations (2.01.01). The sum and the four steps are calculations by the portal. <span data-lead="regions-transfers-method">In 2025 they were 1,343 municipalities out of 7,896. Counting as their own money the municipal solidarity fund, which the State shares out among municipalities and which partly comes from their own property tax (IMU), they would be 711. For 9 municipalities the receipts not yet classified would be enough to change the answer: on the map they have the background colour, and they count in the total but not among those over half.</span></p><p>In Sardegna, Valle d’Aosta, Friuli Venezia Giulia, Trento and Bolzano it is mostly the region, or the autonomous province, that funds municipalities, under rules different from the rest of Italy. The map says who pays the money in, not who spends it better, and a large municipality shows more than a small one: the table is there to count them. These are the receipts of a single year. The figures for your own municipality are on the <a href="/en/comuni#incassi">Municipalities</a> page.</p><div id="regions-transfers-table"></div><p><a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, payments and receipts&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
       </ol>
 
       <section class="analysis-section">
@@ -173,7 +195,7 @@
     </main>
 
     <footer data-footer>
-      <p>Fiscal residual from the Territorial Public Accounts (Prime Minister’s Office, Department for Cohesion Policies, CC BY 3.0 licence): revenue, spending and interest come from the source, the difference and per-resident values are calculations by this portal. Population on 1 January from Eurostat (demo_r_d2jan).</p>
+      <p>Fiscal residual from the Territorial Public Accounts (Prime Minister’s Office, Department for Cohesion Policies, CC BY 3.0 licence): revenue, spending and interest come from the source, the difference and per-resident values are calculations by this portal. Population on 1 January from Eurostat (demo_r_d2jan). Municipal receipts from SIOPE (MEF and Banca d’Italia, CC BY 4.0 licence): shares and counts of municipalities are calculations by this portal.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data sources</a>
@@ -217,14 +239,15 @@
         "/rank-bars.js",
         "/regioni-model.js",
         "/regioni-page.js",
+        "/regioni-transfers.js",
         "/reveal.js",
         "/scale-bars.js",
         "/snapshots.js",
         "/text.js",
         "/theme.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=398" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=398" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=399" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=399" }));
     </script>
     <!-- caricatore:fine -->
   </body>

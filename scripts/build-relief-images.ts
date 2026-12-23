@@ -13,7 +13,9 @@ import { FIRST_TENTHS, tenthsThreshold } from "../src/site/map-model.ts";
 import { decodeGrid, fitView, OUTSIDE, paintRelief, type ReliefGrid, reliefPalette } from "../src/site/population-relief.ts";
 import { countryGrid, heightsOf, WORLD_FRAME, WORLD_TURN } from "../src/site/world-relief.ts";
 import { readItaliansAbroad, readWorld } from "./build-abroad.ts";
-import { sourceSquares, type SourceSquares } from "./build-comuni-map.ts";
+import type { TopSource } from "../src/site/comuni-size.ts";
+import type { TransferBand } from "../src/site/types.ts";
+import { bandSquares, sourceSquares, type ComuniSquares } from "./build-comuni-map.ts";
 import { readPopulationGrid } from "./build-map.ts";
 import { readThemeDeclarations, resolveColor, type ThemeName } from "./contrast.ts";
 
@@ -74,7 +76,7 @@ function paintEmpty(grid: ReliefGrid, colors: { readonly empty: string; readonly
 const SOURCE_FILES: Readonly<Record<ThemeName, string>> = { light: "comuni-fonti.webp", dark: "comuni-fonti-scuro.webp" };
 const SOURCE_COLORS = { taxes: "--primary", state: "--part-1", regions: "--part-3", other: "--aggregate-grey" } as const;
 
-function paintSources({ sources, edges }: SourceSquares, color: (name: string) => string): Uint32Array<ArrayBuffer> {
+function paintSources({ values, edges }: ComuniSquares<TopSource>, color: (name: string) => string): Uint32Array<ArrayBuffer> {
   const pixel = (value: string): number => Number.parseInt(`ff${value.slice(5, 7)}${value.slice(3, 5)}${value.slice(1, 3)}`, 16) >>> 0;
   const card = pixel(color("--card"));
   const unknown = pixel(color("--line"));
@@ -84,7 +86,17 @@ function paintSources({ sources, edges }: SourceSquares, color: (name: string) =
     regions: pixel(color(SOURCE_COLORS.regions)),
     other: pixel(color(SOURCE_COLORS.other))
   };
-  return Uint32Array.from(sources, (source, index) => (source === undefined ? 0 : edges.has(index) ? card : source === null ? unknown : fills[source]));
+  return Uint32Array.from(values, (source, index) => (source === undefined ? 0 : edges.has(index) ? card : source === null ? unknown : fills[source]));
+}
+
+const BAND_FILES: Readonly<Record<ThemeName, string>> = { light: "comuni-enti.webp", dark: "comuni-enti-scuro.webp" };
+
+// I quattro passi della legenda (.band-key in styles.css): due grigi sotto la metà, due blu sopra.
+function paintBands({ values, edges }: ComuniSquares<TransferBand>, color: (name: string) => string): Uint32Array<ArrayBuffer> {
+  const pixel = (value: string): number => Number.parseInt(`ff${value.slice(5, 7)}${value.slice(3, 5)}${value.slice(1, 3)}`, 16) >>> 0;
+  const card = pixel(color("--card"));
+  const fills = { 1: pixel(color("--band-1")), 2: pixel(color("--band-2")), 3: pixel(color("--band-3")), 4: pixel(color("--band-4")) };
+  return Uint32Array.from(values, (band, index) => (band === undefined ? 0 : edges.has(index) || band === null ? card : fills[band]));
 }
 
 interface Size {
@@ -137,12 +149,14 @@ try {
     }
   const flat = decodeGrid(residents);
   const squares = sourceSquares(flat);
+  const bands = bandSquares(flat);
   for (const theme of ["light", "dark"] as const) {
     const color = await themeColor(theme);
     const size = { width: flat.width, height: flat.height };
     const colors = { empty: color("--part-1"), lived: color("--line") };
     if (!onlyComuni) await writeImage(page, EMPTY_FILES[theme], paintEmpty(flat, colors), size, size);
     await writeImage(page, SOURCE_FILES[theme], paintSources(squares, color), size, size);
+    await writeImage(page, BAND_FILES[theme], paintBands(bands, color), size, size);
   }
 } finally {
   await browser.close();

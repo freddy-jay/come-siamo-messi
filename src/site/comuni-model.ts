@@ -206,7 +206,7 @@ export function exampleChoice(data: ComuniSnapshot): ComuneChoice {
     province: example.province,
     residents: example.residents,
     euros: example.euros,
-    items: { items: example.items, rest: example.rest, income: example.income, near: example.near, at: example.at },
+    items: { items: example.items, rest: example.rest, income: example.income, near: example.near, at: example.at, band: example.band },
     names: example.names,
     peers: example.peers,
     neighbours: example.neighbours

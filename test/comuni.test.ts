@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import {
   addPaymentLine,
   addReceiptLine,
+  addRunningLine,
   comparableName,
   looseName,
   emptyYear,
@@ -11,6 +12,7 @@ import {
   incomeSource,
   isClosedYear,
   ISTAT_HOST,
+  lensView,
   matchEnti,
   median,
   parseChanges,
@@ -19,6 +21,7 @@ import {
   topItems,
   type Receipts,
   type RegistryComune,
+  type RunningReceipts,
   type SiopeEnte
 } from "../scripts/sync-comuni.ts";
 import { borderingShapes, shapeCentre, type Ring } from "../scripts/comune-borders.ts";
@@ -45,7 +48,8 @@ import {
   suggestComuni,
   type ComuniData
 } from "../src/site/comuni-model.ts";
-import { INCOME_SOURCES, sizeIndex, TOP_SOURCES, topSource } from "../src/site/comuni-size.ts";
+import { transfersTexts } from "../src/site/regioni-transfers.ts";
+import { INCOME_SOURCES, sizeIndex, TOP_SOURCES, topSource, transferBand } from "../src/site/comuni-size.ts";
 import { compareNeighbours, nameLines, neighbourCsv, neighbourTexts, neighbourWheel, wheelList, type NeighbourSubject } from "../src/site/comuni-neighbours.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
@@ -54,6 +58,7 @@ import { COMUNI_REGIONS } from "../src/site/snapshots.ts";
 import { numberFormat } from "../src/site/text.ts";
 import {
   isComuniItemsSnapshot,
+  isComuniTransfersSnapshot,
   isComuniListSnapshot,
   isComuniSnapshot,
   isInflationSnapshot,
@@ -570,6 +575,69 @@ void test("sync: confina chi ha un lato in comune, non chi si tocca in un punto;
   assert.deepEqual(both, big);
 });
 
+void test("i soldi per funzionare: titoli 1, 2 e 3, e quelli da altri enti pubblici", () => {
+  const running = new Map<string, RunningReceipts>();
+  const line = (code: string, cents: number, ente = "000000001"): string => `"${ente}","2025","12","${code}","${String(cents)}"`;
+  for (const [code, cents] of [
+    ["1.01.01.06.001", 500],
+    ["1.03.01.01.001", 200],
+    ["2.01.01.02.001", 300],
+    ["3.01.02.01.001", 100],
+    ["4.02.01.02.001", 900],
+    ["6.03.01.04.003", 900]
+  ] as const)
+    addRunningLine(running, new Set(["000000001"]), line(code, cents));
+  addRunningLine(running, new Set(["000000001"]), line("1.01.01.06.001", 500, "000000002"));
+  assert.deepEqual([...running], [["000000001", { current: 1100, others: 500, fund: 200 }]]);
+});
+
+void test("i quattro passi dei soldi da altri enti, e nessuna risposta se gli incassi da classificare la cambiano", () => {
+  assert.deepEqual(
+    [25, 26, 50, 51, 75, 76].map(others => transferBand(others, 100, 0)),
+    [1, 2, 2, 3, 3, 4]
+  );
+  assert.equal(transferBand(48, 100, 3), 2);
+  assert.equal(transferBand(48, 100, 10), null, "tutti da altri enti: 58 su 110, oltre la metà");
+  assert.equal(transferBand(52, 100, 10), null, "nessuno da altri enti: 52 su 110, sotto la metà");
+});
+
+void test("la lente contiene i centri di tutti i comuni del territorio", () => {
+  assert.deepEqual(
+    lensView(
+      [
+        [10, 20],
+        [30, 40]
+      ],
+      { width: 100, height: 200 }
+    ),
+    [20, 30, 46.7]
+  );
+});
+
+void test("comuni-transfers.json conta gli stessi comuni e gli stessi passi delle voci", async () => {
+  const transfers = await read("comuni-transfers.json");
+  assert.ok(isComuniTransfersSnapshot(transfers));
+  const bands = (await Promise.all(COMUNI_REGIONS.map(regionItems))).flatMap(file => Object.values(file.comuni).map(items => items.band));
+  assert.equal(transfers.year, (await data()).data.year);
+  assert.equal(transfers.count, bands.length);
+  assert.equal(transfers.over, bands.filter(band => band === 3 || band === 4).length);
+  assert.equal(transfers.unknown, bands.filter(band => band === null).length);
+  assert.deepEqual(
+    transfers.bands,
+    [1, 2, 3, 4].map(step => bands.filter(band => band === step).length)
+  );
+  assert.ok(transfers.overWithoutFund < transfers.over);
+  assert.equal(transfers.territories.length, 21);
+  assert.equal(
+    transfers.territories.reduce((total, row) => total + row.comuni, 0),
+    transfers.count
+  );
+  assert.equal(
+    transfers.territories.reduce((total, row) => total + row.over, 0),
+    transfers.over
+  );
+});
+
 void test("sync: i confini di Eurostat prendono i codici di arrivo, e i comuni fusi diventano una forma sola", () => {
   const row = (from: string, to: string): Record<string, string> => ({ PRO_COM_T_DT_IN: from, PRO_COM_T_DT_FI: to });
   const filler = Array.from({ length: 7000 }, (_unused, index) => row(`F${String(index)}`, `F${String(index)}`));
@@ -602,4 +670,17 @@ void test("sync: i confini di Eurostat prendono i codici di arrivo, e i comuni f
   );
   assert.deepEqual(borderingShapes(borders.map(border => border.rings)), [[1], [0]], "un comune fuso non confina con sé stesso");
   assert.throws(() => parseLauBorders({ features: [feature("999999", "Polygon", [square(0)])] }, changes), /999999/);
+});
+
+void test("la legenda della mappa di /regioni: quattro parti di 100 che si sommano, le due blu alla risposta", async () => {
+  const transfers = await read("comuni-transfers.json");
+  assert.ok(isComuniTransfersSnapshot(transfers));
+  const texts = transfersTexts(translator({}), "it-IT", transfers);
+  const parts = [1, 2, 3, 4].map(step => Number.parseInt(texts[`regions-band-${String(step)}-count`] ?? "", 10));
+  assert.equal(
+    parts.reduce((total, part) => total + part, 0),
+    100
+  );
+  assert.equal((parts[2] ?? 0) + (parts[3] ?? 0), Number.parseInt(texts["regions-transfers-value"] ?? "", 10));
+  for (const [index, part] of parts.entries()) assert.ok(Math.abs(part - (100 * (transfers.bands[index] ?? 0)) / transfers.count) < 1.5);
 });

@@ -2615,5 +2615,16 @@ export const EN: Readonly<Record<string, string>> = {
     "Payments by the municipality, in euros per resident. The circle is the figure for {0}: whoever sticks out paid more",
   "Pagamenti del comune, in euro per residente. Il cerchio è la cifra di {0}: nessun vicino ne esce":
     "Payments by the municipality, in euros per resident. The circle is the figure for {0}: no neighbour sticks out",
-  "Confini dei comuni, per sapere chi confina con chi e per la mappa": "Municipal borders, to know who borders whom and for the map"
+  "Confini dei comuni, per sapere chi confina con chi e per la mappa": "Municipal borders, to know who borders whom and for the map",
+  "Comuni che nel {0} hanno avuto da Stato, regioni e altri enti pubblici più di metà dei soldi per le spese di tutti i giorni":
+    "Municipalities that in {0} received from the State, regions and other public bodies more than half of the money for everyday spending",
+  "Nel {0} sono {1} comuni su {2}. Contando fra i soldi propri il fondo di solidarietà comunale, che lo Stato distribuisce fra i comuni e che in parte viene dalla loro IMU, sarebbero {3}. Per {4} comuni gli incassi ancora da classificare basterebbero a cambiare la risposta: sulla mappa hanno il colore dello sfondo, e contano nel totale ma non fra quelli oltre la metà.":
+    "In {0} they were {1} municipalities out of {2}. Counting as their own money the municipal solidarity fund, which the State shares out among municipalities and which partly comes from their own property tax (IMU), they would be {3}. For {4} municipalities the receipts not yet classified would be enough to change the answer: on the map they have the background colour, and they count in the total but not among those over half.",
+  "{0} comuni su {1} in blu": "{0} of {1} in blue",
+  "{0} comuni su 100": "{0} out of 100",
+  "Comuni che nel {0} hanno avuto da altri enti pubblici più di metà degli incassi dei titoli 1, 2 e 3, per territorio. Calcoli del portale su SIOPE.":
+    "Municipalities that in {0} received from other public bodies more than half of their receipts under titles 1, 2 and 3, by territory. Calculations by the portal on SIOPE data.",
+  "Incassi dei comuni, titoli 1, 2 e 3: quanti ne hanno avuto più di metà da altri enti pubblici":
+    "Municipal receipts, titles 1, 2 and 3: how many received more than half from other public bodies",
+  "Oltre la metà": "Over half"
 };

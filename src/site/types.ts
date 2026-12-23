@@ -2138,6 +2138,8 @@ export type ComuniItemRow = readonly [code: string, euros: number];
 
 // Le voci di un comune: le dodici più alte e la somma di tutte le altre, in euro. Poi gli incassi dei
 // titoli 0-4 e 6 per fonte, in euro, nell'ordine di INCOME_SOURCES (src/site/comuni-size.ts).
+export type TransferBand = 1 | 2 | 3 | 4;
+
 export interface ComuniItems {
   readonly items: readonly ComuniItemRow[];
   readonly rest: number;
@@ -2146,6 +2148,8 @@ export interface ComuniItems {
   readonly near: readonly string[];
   // Dove sta sulla mappa d'Italia: per cento della larghezza e dell'altezza della griglia di population-grid.json.
   readonly at: readonly [left: number, top: number];
+  // Quanto degli incassi per funzionare viene da altri enti pubblici, in quarti (transferBand); null: non si può dire.
+  readonly band: TransferBand | null;
 }
 
 // Quanti comuni hanno incassato di più da ogni fonte (topSource in src/site/comuni-size.ts); undecided: quelli
@@ -2272,7 +2276,12 @@ function isItemRows(value: unknown): value is readonly ComuniItemRow[] {
 function hasPlace(value: Readonly<Record<string, unknown>>): boolean {
   const { near, at } = value;
   return (
-    Array.isArray(near) && near.every(istat => typeof istat === "string") && Array.isArray(at) && at.length === 2 && at.every(part => typeof part === "number")
+    (value["band"] === null || [1, 2, 3, 4].some(band => band === value["band"])) &&
+    Array.isArray(near) &&
+    near.every(istat => typeof istat === "string") &&
+    Array.isArray(at) &&
+    at.length === 2 &&
+    at.every(part => typeof part === "number")
   );
 }
 
@@ -2283,6 +2292,52 @@ function isIncome(value: unknown): value is readonly number[] {
 // Un comune nell'elenco: codice ISTAT, nome, sigla della provincia, codice ISTAT della regione,
 // residenti al 1° gennaio (null se ISTAT non li pubblica per quel codice) ed euro pagati (titoli 1 e 2).
 export type ComuneRow = readonly [istat: string, name: string, province: string, region: string, residents: number | null, euros: number];
+
+// Quanti comuni di un territorio hanno avuto da altri enti pubblici più di metà degli incassi per funzionare.
+export interface TransferTerritory {
+  // Il codice CPT, come in territorial-accounts.json: Trento (21) e Bolzano (22) sono due territori.
+  readonly code: string;
+  readonly comuni: number;
+  readonly over: number;
+  // Dove guarda la lente della mappa: centro, in per cento di larghezza e altezza, e lato in per cento della larghezza.
+  readonly view: readonly [left: number, top: number, size: number];
+}
+
+export interface ComuniTransfersSnapshot {
+  readonly year: number;
+  // La stessa lettura di comuni.json, che dichiara le fonti.
+  readonly retrievedAt: string;
+  readonly count: number;
+  readonly over: number;
+  // Quanti comuni in ogni quarto (transferBand), dal più basso: con unknown fanno count.
+  readonly bands: readonly [number, number, number, number];
+  // Comuni in cui gli incassi da classificare basterebbero a cambiare la risposta: non contati in over.
+  readonly unknown: number;
+  // Quanti sarebbero contando il fondo di solidarietà comunale fra i soldi del comune.
+  readonly overWithoutFund: number;
+  readonly territories: readonly TransferTerritory[];
+}
+
+export function isComuniTransfersSnapshot(value: unknown): value is ComuniTransfersSnapshot {
+  if (!isRecord(value) || !hasStrings(value, ["retrievedAt"]) || !hasNumbers(value, ["year", "count", "over", "unknown", "overWithoutFund"])) return false;
+  const { territories, bands } = value;
+  return (
+    Array.isArray(bands) &&
+    bands.length === 4 &&
+    bands.every(count => typeof count === "number") &&
+    Array.isArray(territories) &&
+    territories.length === 21 &&
+    territories.every(
+      row =>
+        isRecord(row) &&
+        hasStrings(row, ["code"]) &&
+        hasNumbers(row, ["comuni", "over"]) &&
+        Array.isArray(row["view"]) &&
+        row["view"].length === 3 &&
+        row["view"].every(part => typeof part === "number")
+    )
+  );
+}
 
 export interface ComuniListSnapshot {
   readonly year: number;

@@ -44,9 +44,10 @@ import { Readable } from "node:stream";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createInflateRaw, inflateRawSync } from "node:zlib";
-import { INCOME_SOURCES, SIZE_LIMITS, sizeIndex, topSource, type IncomeSource } from "../src/site/comuni-size.ts";
+import { INCOME_SOURCES, SIZE_LIMITS, sizeIndex, topSource, transferBand, type IncomeSource } from "../src/site/comuni-size.ts";
 import { must } from "../src/site/errors.ts";
 import {
+  isComuniTransfersSnapshot,
   isPopulationGridSnapshot,
   type ComuneRow,
   type ComuniExcludedTitle,
@@ -57,6 +58,8 @@ import {
   type ComuniListSnapshot,
   type ComuniSize,
   type ComuniSnapshot,
+  type ComuniTransfersSnapshot,
+  type TransferBand,
   type ComuniSourceFile,
   type ComuniYear,
   type PopulationGridSnapshot
@@ -96,6 +99,9 @@ export const FIRST_YEAR = 2017;
 
 // Il comune dello scontrino quando chi legge non ne ha scelto uno: Roma, il comune con più residenti.
 export const EXAMPLE_COMUNE = "058091";
+
+// Quanto spazio lascia la lente attorno ai centri dei comuni, in per cento della larghezza della mappa.
+const LENS_MARGIN = 2;
 
 // Quante voci per comune nei file delle regioni; le altre si sommano in una riga.
 export const ITEMS_PER_COMUNE = 12;
@@ -525,6 +531,30 @@ export function addReceiptLine(receipts: Receipts, comuni: ReadonlySet<string>, 
   receipts.set(ente, own);
 }
 
+// Gli incassi per funzionare, titoli 1, 2 e 3, di un ente: tutti, quelli da altri enti pubblici e, fra questi, il
+// fondo di solidarietà comunale (1.03.01). Le righe le ha già controllate addReceiptLine.
+export interface RunningReceipts {
+  readonly current: number;
+  readonly others: number;
+  readonly fund: number;
+}
+
+const NO_RECEIPTS = { current: 0, others: 0, fund: 0 } as const;
+const addRunning = (a: RunningReceipts, b: RunningReceipts): RunningReceipts => ({
+  current: a.current + b.current,
+  others: a.others + b.others,
+  fund: a.fund + b.fund
+});
+
+export function addRunningLine(running: Map<string, RunningReceipts>, comuni: ReadonlySet<string>, line: string): void {
+  const [ente, , , code, amount] = line.replace(/^"|"$/g, "").split('","');
+  if (ente === undefined || code === undefined || !comuni.has(ente) || !/^[123]\./.test(code)) return;
+  const cents = Number(amount);
+  const source = incomeSource(code);
+  const row = { current: cents, others: source === "state" || source === "regions" ? cents : 0, fund: code.startsWith("1.03.01") ? cents : 0 };
+  running.set(ente, addRunning(running.get(ente) ?? NO_RECEIPTS, row));
+}
+
 // --- Gli snapshot --------------------------------------------------------------------------------------
 
 const euros = (cents: number): number => cents / 100;
@@ -554,6 +584,7 @@ export function topItems(items: ReadonlyMap<string, number>): Pick<ComuniItems, 
 export interface BuildInput {
   readonly years: readonly YearPayments[];
   readonly receipts: Receipts;
+  readonly running: ReadonlyMap<string, RunningReceipts>;
   readonly partialYear: number | null;
   readonly enti: readonly SiopeEnte[];
   readonly matched: ReadonlyMap<string, string>;
@@ -576,6 +607,7 @@ export interface BuildInput {
 }
 
 export interface ComuniSnapshots {
+  readonly transfers: ComuniTransfersSnapshot;
   readonly national: ComuniSnapshot;
   readonly list: ComuniListSnapshot;
   readonly items: readonly ComuniItemsSnapshot[];
@@ -629,6 +661,15 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     for (const [source, cents] of sources) add(target, source, cents);
     receiptsByComune.set(istat, target);
   }
+  const runningByComune = new Map<string, RunningReceipts>();
+  for (const [ente, own] of input.running) {
+    const istat = must(input.matched.get(ente), `comune di ${ente}`);
+    runningByComune.set(istat, addRunning(runningByComune.get(istat) ?? NO_RECEIPTS, own));
+  }
+  const bandOf = (istat: string, fundIsOwn = false): TransferBand | null => {
+    const { current, others, fund } = must(runningByComune.get(istat), `incassi correnti di ${istat}`);
+    return transferBand(others - (fundIsOwn ? fund : 0), current, receiptsByComune.get(istat)?.get("unclassified") ?? 0);
+  };
   const incomeOf = (istat: string): readonly number[] => {
     const own = must(receiptsByComune.get(istat), `incassi di ${istat}`);
     return INCOME_SOURCES.map(source => euros(own.get(source) ?? 0));
@@ -801,6 +842,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
       euros: exampleRow[5],
       ...exampleTop,
       income: incomeOf(EXAMPLE_COMUNE),
+      band: bandOf(EXAMPLE_COMUNE),
       ...examplePlace,
       neighbours: examplePlace.near.map(istat => {
         const row = must(rowOf.get(istat), `confinante ${istat}`);
@@ -820,7 +862,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     for (const row of rows) {
       if (row[3] !== region) continue;
       const top = topItems(must(byComune.get(row[0]), `voci di ${row[0]}`));
-      comuni[row[0]] = { ...top, income: incomeOf(row[0]), ...placeOf(row[0]) };
+      comuni[row[0]] = { ...top, income: incomeOf(row[0]), band: bandOf(row[0]), ...placeOf(row[0]) };
       Object.assign(names, namesOf(top.items));
     }
     const peers = Object.fromEntries(
@@ -831,16 +873,56 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     return { year: latest.year, retrievedAt, region, names, peers, comuni };
   });
 
-  const snapshots: ComuniSnapshots = { national, list: { year: latest.year, retrievedAt, rows }, items };
+  // I territori dei Conti Pubblici Territoriali: le regioni, con Trento e Bolzano separati (codici 21 e 22).
+  const territoryOf = (row: ComuneRow): string => (row[2] === "TN" ? "21" : row[2] === "BZ" ? "22" : row[3]);
+  const isOver = (band: TransferBand | null): boolean => band === 3 || band === 4;
+  const territories = [...new Set(rows.map(territoryOf))].sort().map(code => {
+    const own = rows.filter(row => territoryOf(row) === code);
+    return {
+      code,
+      comuni: own.length,
+      over: own.filter(row => isOver(bandOf(row[0]))).length,
+      view: lensView(
+        own.map(row => placeOf(row[0]).at),
+        input.grid
+      )
+    };
+  });
+  const inBand = (band: TransferBand): number => rows.filter(row => bandOf(row[0]) === band).length;
+  const transfers: ComuniTransfersSnapshot = {
+    year: latest.year,
+    retrievedAt,
+    count: rows.length,
+    over: rows.filter(row => isOver(bandOf(row[0]))).length,
+    bands: [inBand(1), inBand(2), inBand(3), inBand(4)],
+    unknown: rows.filter(row => bandOf(row[0]) === null).length,
+    overWithoutFund: rows.filter(row => isOver(bandOf(row[0], true))).length,
+    territories
+  };
+
+  const snapshots: ComuniSnapshots = { national, list: { year: latest.year, retrievedAt, rows }, items, transfers };
   validateSnapshots(snapshots);
   return snapshots;
 }
 
 const cents = (value: number): number => Math.round(value * 100);
 
+// Il cerchio che contiene i centri di tutti i comuni di un territorio, con un margine: centro in per cento della
+// larghezza e dell'altezza della mappa, diametro in per cento della larghezza.
+export function lensView(
+  places: readonly (readonly [left: number, top: number])[],
+  { width, height }: { readonly width: number; readonly height: number }
+): readonly [left: number, top: number, size: number] {
+  const [xs, ys] = [places.map(([left]) => left), places.map(([, top]) => top)];
+  const [x, y] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const reach = Math.max(...places.map(([left, top]) => Math.hypot(left - x, ((top - y) * height) / width)));
+  const tenth = (value: number): number => Math.round(value * 10) / 10;
+  return [tenth(x), tenth(y), tenth(2 * reach + LENS_MARGIN)];
+}
+
 // Le identità che la pagina dà per vere: le parti fanno il tutto al centesimo, i comuni fanno l'Italia,
 // le voci fanno il comune, nessun importo negativo dove la pagina disegna una lunghezza.
-export function validateSnapshots({ national, list, items }: ComuniSnapshots): void {
+export function validateSnapshots({ national, list, items, transfers }: ComuniSnapshots): void {
   const fail = (message: string): never => {
     throw new SnapshotShapeError(SNAPSHOT_PATH, message);
   };
@@ -864,6 +946,10 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
   for (const region of items)
     for (const code of Object.keys(region.names)) if (region.peers[code]?.length !== national.sizes.length) fail(`Mediane fra pari mancanti per ${code}`);
   const listed = new Map(list.rows.map(row => [row[0], row]));
+  if (!isComuniTransfersSnapshot(transfers)) fail("I soldi da altri enti non hanno la forma attesa");
+  if (sum(transfers.territories.map(row => row.comuni)) !== list.rows.length) fail("I territori non contano tutti i comuni");
+  if (sum(transfers.territories.map(row => row.over)) !== transfers.over) fail("I territori non fanno i comuni oltre la metà");
+  if (sum(transfers.bands) + transfers.unknown !== transfers.count) fail("I quarti della mappa non contano tutti i comuni");
   if (sum(Object.values(national.topSources)) !== list.rows.length) fail("Le fonti più alte non contano tutti i comuni");
   const near = new Map(items.flatMap(region => Object.entries(region.comuni).map(([istat, entry]) => [istat, new Set(entry.near)])));
   let comuni = 0;
@@ -1038,8 +1124,10 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
   // Lo stesso anno chiuso dei pagamenti: un file degli incassi rimasto indietro non si mescola.
   if (!isClosedYear(latestYear, incomeZip.lastModified)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Incassi ${latestYear} non ancora chiusi`);
   const receipts: Receipts = new Map();
+  const running = new Map<string, RunningReceipts>();
   await forEachZipLine(zipEntry(zipEntries(incomeZip.buffer), "ENTRATE_"), line => {
     addReceiptLine(receipts, comuni, latestYear, line);
+    addRunningLine(running, comuni, line);
   });
 
   // I confini con i codici dello stesso 1° gennaio dei residenti: le fusioni nel mezzo le dice ISTAT.
@@ -1059,6 +1147,7 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
     grid,
     years,
     receipts,
+    running,
     partialYear,
     enti,
     matched: matchEnti(enti, registry, regionByProvince),
@@ -1082,6 +1171,7 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
   await mkdir(directory, { recursive: true });
   for (const region of snapshots.items) await writeJson(resolve(directory, `comuni-voci-${region.region}.json`), region);
   await writeJson(resolve(directory, "comuni-elenco.json"), snapshots.list);
+  await writeJson(resolve(directory, "comuni-transfers.json"), snapshots.transfers);
   await writeJson(resolve(directory, "comuni.json"), snapshots.national);
   console.log(`Comuni: ${snapshots.list.rows.length} comuni, ${snapshots.items.length} regioni, scritti in ${dirname(resolve(directory, "comuni.json"))}`);
   return snapshots;
