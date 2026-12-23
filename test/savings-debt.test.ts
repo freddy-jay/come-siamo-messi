@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
-import { translator } from "../src/site/leads.ts";
+import { DEBT_HOLDER_KEYS, translator, type DebtHolderKey } from "../src/site/leads.ts";
 import {
   assetShare,
   ASSET_KEYS,
@@ -16,6 +16,7 @@ import {
   lentAbroad,
   meanSaving,
   pairTexts,
+  savingsDebtClasses,
   savingsDebtHeights,
   savingsDebtTexts,
   savingsDebtWidths
@@ -202,4 +203,19 @@ void test("il debito pubblico delle famiglie: sei anni, da 178,8 a 365,3 miliard
   assert.equal(heights["sd-held-1"], "49%");
   const { compositionTotals, ...rest } = snapshots.debt;
   assert.equal(householdsHolding({ ...rest, compositionTotals: compositionTotals.slice(1) }), null);
+});
+
+// /debito-pubblico colora le sue sei pile in ordine: primario, parte 1, 2, 3, 4, grigio. Qui ogni gruppo ha
+// il colore che ha là; banche e altri intermediari, sommati, tengono quello delle banche.
+void test("chi possiede il debito: ogni gruppo ha il colore che ha in /debito-pubblico", async () => {
+  const snapshots = await data();
+  const row = must(snapshots.debt.holders.at(-1), "detentori");
+  const order = [...DEBT_HOLDER_KEYS].sort((a, b) => row[b] - row[a]);
+  const tones = ["is-answer", "tone-1", "tone-2", "tone-3", "tone-4", "tone-rest"];
+  const there = (key: DebtHolderKey): string => `coin-stack ${must(tones[order.indexOf(key)], key)}`;
+  const classes = must(savingsDebtClasses(snapshots), "classi");
+  assert.deepEqual(
+    [1, 2, 3, 4, 5].map(n => classes[`sd-pile-${String(n)}`]),
+    [there("restOfWorld"), there("otherBanks"), there("centralBank"), there("householdsOther"), there("nonFinancialCorp")]
+  );
 });

@@ -596,11 +596,35 @@ export function savingsDebtHeights(data: SavingsDebtData): Readonly<Record<strin
   ]);
 }
 
-// Le classi: la pila più grande è la risposta, le altre sono gruppi come gli altri.
+// Il colore di ogni gruppo, lo stesso che ha nelle pile di /debito-pubblico (chi detiene il debito): lì i
+// colori vanno in ordine di grandezza su sei gruppi, qui banche e altri intermediari sono uno solo e
+// l'ordine darebbe a famiglie e imprese un colore diverso. La risposta è in primario, chiunque sia.
+function holderTone(key: HolderGroup): string {
+  switch (key) {
+    case "financial":
+      return "tone-1";
+    case "centralBank":
+      return "tone-2";
+    case "restOfWorld":
+      return "tone-3";
+    case "households":
+      return "tone-4";
+    case "firms":
+      return "tone-rest";
+  }
+}
+
+function pileClass(pile: CoinPile<HolderGroup>, index: number): string {
+  if (index === 0) return "coin-stack is-answer";
+  const key = pileKey(pile);
+  return key === null ? "coin-stack" : `coin-stack ${holderTone(key)}`;
+}
+
+// Le classi: la pila più grande è la risposta, le altre hanno il colore del loro gruppo.
 export function savingsDebtClasses(data: SavingsDebtData): Readonly<Record<string, string>> | null {
   const owners = holders(data.debt);
   if (owners === null) return null;
-  return Object.fromEntries(owners.piles.map((_pile, index) => [`sd-pile-${String(index + 1)}`, index === 0 ? "coin-stack is-answer" : "coin-stack"]));
+  return Object.fromEntries(owners.piles.map((pile, index) => [`sd-pile-${String(index + 1)}`, pileClass(pile, index)]));
 }
 
 // --- Le tabelle dei dettagli ------------------------------------------------------------------------
