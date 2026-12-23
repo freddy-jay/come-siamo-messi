@@ -16,7 +16,8 @@
 // - public/data/comuni-elenco.json: ogni comune con pagamenti nell'anno, con codice ISTAT, nome, sigla
 //   della provincia, regione, residenti al 1° gennaio (ISTAT, POSAS) ed euro pagati.
 // - public/data/comuni-voci-<regione>.json: per ogni comune della regione le dodici voci SIOPE più alte e
-//   la somma delle altre, con i nomi ufficiali dei codici, e gli incassi dell'anno per fonte.
+//   la somma delle altre, con i nomi ufficiali dei codici, gli incassi dell'anno per fonte, gli euro per i
+//   rifiuti, i comuni confinanti e il punto sulla mappa (confini ISTAT).
 //
 // Gli incassi vengono da SIOPE_ENTRATE.<anno>.zip, stesso formato: solo i titoli 1 (tributi), 2
 // (trasferimenti correnti), 3 (extratributarie), 4 (conto capitale) e 6 (prestiti), divisi per chi paga il
@@ -34,30 +35,34 @@
 // dal codice quando il nome coincide, altrimenti dal nome dentro la stessa regione. Un comune con
 // pagamenti che non si collega ferma la sincronizzazione.
 
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { Readable } from "node:stream";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createInflateRaw, inflateRawSync } from "node:zlib";
-import { INCOME_SOURCES, SIZE_LIMITS, sizeIndex, type IncomeSource } from "../src/site/comuni-size.ts";
+import { INCOME_SOURCES, SIZE_LIMITS, sizeIndex, topSource, type IncomeSource } from "../src/site/comuni-size.ts";
 import { must } from "../src/site/errors.ts";
-import type {
-  ComuneRow,
-  ComuniExcludedTitle,
-  ComuniGroup,
-  ComuniItemRow,
-  ComuniItems,
-  ComuniItemsSnapshot,
-  ComuniListSnapshot,
-  ComuniSize,
-  ComuniSnapshot,
-  ComuniSourceFile,
-  ComuniYear
+import {
+  isPopulationGridSnapshot,
+  type ComuneRow,
+  type ComuniExcludedTitle,
+  type ComuniGroup,
+  type ComuniItemRow,
+  type ComuniItems,
+  type ComuniItemsSnapshot,
+  type ComuniListSnapshot,
+  type ComuniSize,
+  type ComuniSnapshot,
+  type ComuniSourceFile,
+  type ComuniYear,
+  type PopulationGridSnapshot
 } from "../src/site/types.ts";
+import { borderingShapes, shapeCentre } from "./comune-borders.ts";
 import { ScriptError, SnapshotShapeError, SourceHttpError } from "./errors.ts";
 import { fetchOfficialBody, type BodyReader } from "./official-fetch.ts";
 import { decodeDataset, officialEurostatUrl, type EurostatSpec } from "./sync-europe.ts";
+import { bordersUrl, readBorders, type ComuneBorder } from "./sync-income-map.ts";
 import { parseDelimited } from "./sync-state-account.ts";
 
 const DATA_DIRECTORY = fileURLToPath(new URL("../public/data/", import.meta.url));
@@ -80,6 +85,9 @@ export const EXAMPLE_COMUNE = "058091";
 
 // Quante voci per comune nei file delle regioni; le altre si sommano in una riga.
 export const ITEMS_PER_COMUNE = 12;
+
+// I rifiuti nel confronto con i confinanti: raccolta e conferimento in discarica.
+export const WASTE_CODES = ["1.03.02.15.004", "1.03.02.15.005"] as const;
 
 // Quanti macroaggregati hanno un nome nelle monete della prima domanda; gli altri si sommano.
 export const NAMED_GROUPS = 4;
@@ -202,7 +210,7 @@ export function zipEntry(entries: readonly ZipEntry[], prefix: string): ZipEntry
   return must(found[0], prefix);
 }
 
-// Una voce intera come testo. encoding "latin1" per i file SIOPE e l'elenco ISTAT.
+// Una voce intera come testo. encoding "latin1" per i file SIOPE.
 export function zipText(entry: ZipEntry, encoding: "utf8" | "latin1"): string {
   return (entry.method === 0 ? entry.data : inflateRawSync(entry.data)).toString(encoding);
 }
@@ -484,7 +492,7 @@ export function median(values: readonly number[]): number {
 }
 
 // Le voci di un comune: le dodici più alte (a parità d'importo, per codice) e la somma delle altre.
-export function topItems(items: ReadonlyMap<string, number>): Omit<ComuniItems, "income"> {
+export function topItems(items: ReadonlyMap<string, number>): Pick<ComuniItems, "items" | "rest"> {
   const sorted = [...items].filter(([, cents]) => cents !== 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const shown: ComuniItemRow[] = sorted.slice(0, ITEMS_PER_COMUNE).map(([code, cents]) => [code, euros(cents)]);
   return { items: shown, rest: euros(sum(sorted.slice(ITEMS_PER_COMUNE).map(([, cents]) => cents))) };
@@ -508,6 +516,9 @@ export interface BuildInput {
   readonly residentsFile: ComuniSourceFile;
   readonly registryFile: ComuniSourceFile;
   readonly nationalResidentsUrl: string;
+  readonly borders: readonly ComuneBorder[];
+  readonly bordersFile: ComuniSourceFile;
+  readonly grid: Pick<PopulationGridSnapshot, "origin" | "width" | "height">;
   readonly retrievedAt?: string;
 }
 
@@ -568,6 +579,27 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
   const incomeOf = (istat: string): readonly number[] => {
     const own = must(receiptsByComune.get(istat), `incassi di ${istat}`);
     return INCOME_SOURCES.map(source => euros(own.get(source) ?? 0));
+  };
+  const wasteOf = (istat: string): number => {
+    const own = must(byComune.get(istat), `pagamenti di ${istat}`);
+    return euros(sum(WASTE_CODES.map(code => own.get(code) ?? 0)));
+  };
+  // I confinanti e il punto sulla mappa, dai confini ISTAT. Ogni comune con pagamenti deve averne uno.
+  const bordering = borderingShapes(input.borders.map(border => border.rings));
+  const shapeAt = new Map(input.borders.map((border, index) => [border.code, index]));
+  const placeOf = (istat: string): Pick<ComuniItems, "near" | "at"> => {
+    const index = must(shapeAt.get(istat), `confini di ${istat}`);
+    const [x, y] = shapeCentre(must(input.borders[index], "confini").rings);
+    const { origin, width, height } = input.grid;
+    const percent = (value: number): number => Math.round(value * 1000) / 10;
+    return {
+      near: must(bordering[index], "confinanti").flatMap(other => {
+        const code = must(input.borders[other], "confinante").code;
+        return byComune.has(code) ? [code] : [];
+      }),
+      // north è il bordo inferiore della prima riga: la mappa comincia un chilometro più a nord.
+      at: [percent((x / 1000 - origin.east) / width), percent((origin.north + 1 - y / 1000) / height)]
+    };
   };
   const withoutPayments = [...receiptsByComune.keys()].filter(istat => !byComune.has(istat));
   if (withoutPayments.length) throw new SnapshotShapeError(SNAPSHOT_PATH, `Comuni con incassi e senza pagamenti: ${withoutPayments.join(", ")}`);
@@ -667,6 +699,16 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     Object.fromEntries(items.map(([code]) => [code, must(input.codeNames.get(code), `nome del codice ${code}`)]));
 
   const retrievedAt = input.retrievedAt ?? new Date().toISOString();
+  const tops = rows.map(row => topSource(incomeOf(row[0])));
+  const topSources = {
+    taxes: tops.filter(source => source === "taxes").length,
+    state: tops.filter(source => source === "state").length,
+    regions: tops.filter(source => source === "regions").length,
+    other: tops.filter(source => source === "other").length,
+    undecided: tops.filter(source => source === null).length
+  };
+  const rowOf = new Map(rows.map(row => [row[0], row]));
+  const examplePlace = placeOf(EXAMPLE_COMUNE);
   const national: ComuniSnapshot = {
     source: {
       label: "SIOPE, pagamenti degli enti pubblici (MEF-RGS e Banca d'Italia)",
@@ -678,6 +720,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
       receipts: input.receiptsFile,
       residents: input.residentsFile,
       registry: input.registryFile,
+      borders: input.bordersFile,
       nationalResidents: {
         label: "Eurostat, popolazione al 1° gennaio (dati ISTAT)",
         code: NATIONAL_POPULATION_SPEC.code,
@@ -695,6 +738,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     groups: [...named, other],
     excluded,
     income: INCOME_SOURCES.map(source => euros(sum([...receiptsByComune.values()].map(own => own.get(source) ?? 0)))),
+    topSources,
     series,
     seriesWithout: leftOut.map(region => ({
       region: must(regionNames.get(region), `nome della regione ${region}`),
@@ -708,6 +752,12 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
       euros: exampleRow[5],
       ...exampleTop,
       income: incomeOf(EXAMPLE_COMUNE),
+      waste: wasteOf(EXAMPLE_COMUNE),
+      ...examplePlace,
+      neighbours: examplePlace.near.map(istat => {
+        const row = must(rowOf.get(istat), `confinante ${istat}`);
+        return { name: row[1], residents: must(row[4], `residenti di ${istat}`), waste: wasteOf(istat) };
+      }),
       names: namesOf(exampleTop.items),
       peers: Object.fromEntries(
         exampleTop.items.map(([code]) => [code, must(peersOf(code)[sizeIndex(must(exampleRow[4], "residenti del comune d'esempio"))], `pari di ${code}`)])
@@ -722,7 +772,7 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
     for (const row of rows) {
       if (row[3] !== region) continue;
       const top = topItems(must(byComune.get(row[0]), `voci di ${row[0]}`));
-      comuni[row[0]] = { ...top, income: incomeOf(row[0]) };
+      comuni[row[0]] = { ...top, income: incomeOf(row[0]), waste: wasteOf(row[0]), ...placeOf(row[0]) };
       Object.assign(names, namesOf(top.items));
     }
     const peers = Object.fromEntries(
@@ -730,7 +780,13 @@ export function buildSnapshots(input: BuildInput): ComuniSnapshots {
         .sort()
         .map(code => [code, peersOf(code)])
     );
-    return { year: latest.year, retrievedAt, region, names, peers, comuni };
+    const outside = Object.fromEntries(
+      [...new Set(Object.values(comuni).flatMap(entry => entry.near))]
+        .filter(istat => comuni[istat] === undefined)
+        .sort()
+        .map(istat => [istat, wasteOf(istat)])
+    );
+    return { year: latest.year, retrievedAt, region, names, peers, comuni, outside };
   });
 
   const snapshots: ComuniSnapshots = { national, list: { year: latest.year, retrievedAt, rows }, items };
@@ -766,6 +822,8 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
   for (const region of items)
     for (const code of Object.keys(region.names)) if (region.peers[code]?.length !== national.sizes.length) fail(`Mediane fra pari mancanti per ${code}`);
   const listed = new Map(list.rows.map(row => [row[0], row]));
+  if (sum(Object.values(national.topSources)) !== list.rows.length) fail("Le fonti più alte non contano tutti i comuni");
+  const near = new Map(items.flatMap(region => Object.entries(region.comuni).map(([istat, entry]) => [istat, new Set(entry.near)])));
   let comuni = 0;
   const income = INCOME_SOURCES.map(() => 0);
   for (const region of items) {
@@ -776,6 +834,12 @@ export function validateSnapshots({ national, list, items }: ComuniSnapshots): v
       if (cents(entry.rest) + sum(entry.items.map(([, euros]) => cents(euros))) !== cents(row[5])) fail(`Le voci di ${istat} non fanno il suo totale`);
       if (entry.items.some(([code, euros]) => euros <= 0 || region.names[code] === undefined)) fail(`Voce senza nome o non positiva in ${istat}`);
       if (entry.income.some(euros => euros < 0) || !(sum(entry.income) > 0)) fail(`Incassi non validi in ${istat}: la pagina non può disegnarli`);
+      if (!(entry.waste >= 0)) fail(`Rifiuti negativi in ${istat}: la pagina non può disegnarli`);
+      if (entry.at.some(part => !(part >= 0 && part <= 100))) fail(`Il comune ${istat} cade fuori dalla mappa`);
+      for (const other of entry.near) {
+        if (near.get(other)?.has(istat) !== true) fail(`${istat} confina con ${other}, ma non il contrario`);
+        if (region.comuni[other] === undefined && region.outside[other] === undefined) fail(`Rifiuti mancanti per ${other}, che confina con ${istat}`);
+      }
       entry.income.forEach((euros, index) => (income[index] = (income[index] ?? 0) + cents(euros)));
     }
   }
@@ -860,7 +924,7 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
   console.log(`SIOPE: ${comuni.size} enti di tipo comune nelle anagrafiche`);
 
   const registryCsv = await fetchFrom(REGISTRY_URL, ISTAT_HOST, readDownload, fetchImpl);
-  const registry = parseRegistry(registryCsv.buffer.toString("latin1"));
+  const registry = parseRegistry(new TextDecoder("windows-1252").decode(registryCsv.buffer));
   const residentsZip = await fetchFrom(residentsUrl(latestYear), ISTAT_HOST, readDownload, fetchImpl);
   const residentsEntries = zipEntries(residentsZip.buffer);
   const residents = parseResidents(
@@ -931,7 +995,20 @@ export async function syncComuni({ directory = DATA_DIRECTORY, fetchImpl = fetch
     addReceiptLine(receipts, comuni, latestYear, line);
   });
 
+  // I confini dello stesso 1° gennaio dei residenti, o i codici dei comuni cambiano.
+  const bordersZip = await fetchFrom(bordersUrl(latestYear), ISTAT_HOST, readDownload, fetchImpl);
+  const gridPath = resolve(DATA_DIRECTORY, "population-grid.json");
+  const grid: unknown = JSON.parse(await readFile(gridPath, "utf8"));
+  if (!isPopulationGridSnapshot(grid)) throw new SnapshotShapeError(gridPath, "manca la griglia: prima npm run sync:population-grid");
+
   const snapshots = buildSnapshots({
+    borders: readBorders(bordersZip.buffer, latestYear),
+    bordersFile: {
+      label: `ISTAT, confini dei comuni al 1° gennaio ${latestYear}, versione generalizzata`,
+      url: bordersUrl(latestYear),
+      lastModified: bordersZip.lastModified
+    },
+    grid,
     years,
     receipts,
     partialYear,

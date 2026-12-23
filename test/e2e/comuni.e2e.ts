@@ -123,10 +123,10 @@ for (const lang of LANGS) {
     await page.locator('[data-lead="comuni-pair-name-1"]', { hasText: "Torino" }).waitFor();
   });
 
-  check(run, "COM-09", `${path} (${lang}): sei domande, nessuna sui mesi, e «Altri beni immobili» con un nome che si capisce`, async ({ open }) => {
+  check(run, "COM-09", `${path} (${lang}): otto domande, nessuna sui mesi, e «Altri beni immobili» con un nome che si capisce`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });
-    assert.equal(await page.locator(".thread-question").count(), 6);
-    assert.match(text(await page.locator(".thread-question").last().textContent()), lang === "it" ? /6 di 6$/ : /6 of 6$/);
+    assert.equal(await page.locator(".thread-question").count(), 8);
+    assert.match(text(await page.locator(".thread-question").last().textContent()), lang === "it" ? /8 di 8$/ : /8 of 8$/);
     const search = page.locator("#comuni-search:enabled");
     await search.fill("Modena (MO)");
     await search.press("Enter");
@@ -183,6 +183,64 @@ for (const lang of LANGS) {
       assert.equal(await page.locator('a[data-comuni-csv="income"]').getAttribute("download"), "comune-078128-incassi-2025.csv");
     }
   );
+
+  check(
+    run,
+    "COM-12",
+    `${path} (${lang}): la ruota dei rifiuti ha un raggio per vicino e cambia con il comune; sotto i 50 € nessun cerchio`,
+    async ({ open }) => {
+      const page = await open(path, { lang, width: 390 });
+      const wheel = page.locator("#comuni-wheel svg");
+      await wheel.waitFor();
+      assert.match(
+        text(await page.locator('[data-lead="comuni-waste-label"]').textContent()),
+        lang === "it" ? /^Il comune di Roma/ : /^The municipality of Roma/
+      );
+      assert.equal(await wheel.locator(".wheel-spoke.is-chosen").count(), 1);
+      assert.ok((await wheel.locator(".wheel-spoke").count()) > 15);
+      const search = page.locator("#comuni-search:enabled");
+      await search.fill("Cilavegna (PV)");
+      await search.press("Enter");
+      await wheel.locator(".wheel-name.is-chosen", { hasText: "Cilavegna" }).waitFor();
+      assert.equal(await wheel.locator(".wheel-ring").count(), 1);
+      const names = await wheel.locator(".wheel-name").allTextContents();
+      assert.ok(names.some(name => name.startsWith("Vigevano")));
+      // Nessun nome esce dalla scheda.
+      const card = await page.locator("#rifiuti .analysis-card").boundingBox();
+      for (const name of await wheel.locator(".wheel-name").all()) {
+        const box = await name.boundingBox();
+        assert.ok(card !== null && box !== null && box.x >= card.x && box.x + box.width <= card.x + card.width);
+      }
+      assert.equal(await page.locator('a[data-comuni-csv="waste"]').getAttribute("download"), "comune-018050-rifiuti-2025.csv");
+      await search.fill("Bolzano/Bozen (BZ)");
+      await search.press("Enter");
+      await page.locator('[data-lead="comuni-waste-label"]', { hasText: "Bolzano" }).waitFor();
+      assert.match(text(await page.locator('[data-lead="comuni-waste-label"]').textContent()), /50/);
+      assert.equal(await wheel.locator(".wheel-ring, .is-chosen").count(), 0);
+      assert.match(text(await page.locator('[data-comuni-table="waste"]').textContent()), lang === "it" ? /non confrontato/ : /not compared/);
+    }
+  );
+
+  check(run, "COM-13", `${path} (${lang}): la mappa della fonte più alta segna il comune scelto e dice in quanti altri è così`, async ({ open }) => {
+    const page = await open(path, { lang, width: 390 });
+    const [value, mark] = [page.locator('[data-lead="comuni-top-value"]'), page.locator("#comuni-map-mark")];
+    const count = async (key: string): Promise<string> => text(await page.locator(`[data-lead="comuni-top-${key}-count"]`).textContent());
+    await mark.waitFor({ state: "attached" });
+    assert.match(text(await mark.textContent()), /Roma/);
+    assert.ok(text(await value.textContent()).startsWith(await count("taxes")));
+    await page.locator("#fonti").scrollIntoViewIfNeeded();
+    const image = page.locator("#fonti .relief-image.is-light");
+    await image.evaluate(async node => {
+      if (node instanceof HTMLImageElement) await node.decode();
+    });
+    const search = page.locator("#comuni-search:enabled");
+    await search.fill("Bolzano/Bozen (BZ)");
+    await search.press("Enter");
+    await page.locator("#comuni-map-mark", { hasText: "Bolzano" }).waitFor({ state: "attached" });
+    assert.ok(text(await value.textContent()).startsWith(await count("regions")));
+    const [box, map] = [await mark.boundingBox(), await image.boundingBox()];
+    assert.ok(box !== null && map !== null && box.x >= map.x && box.x + box.width <= map.x + map.width && box.y < map.y + map.height / 5);
+  });
 
   check(run, "COM-06", `${path} (${lang}): mai «ha speso», mai un comune detto migliore o peggiore`, async ({ open }) => {
     const page = await open(path, { lang, width: 390 });

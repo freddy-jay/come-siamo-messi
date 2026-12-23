@@ -2306,7 +2306,8 @@ export const EN: Readonly<Record<string, string>> = {
   "voci SIOPE": "SIOPE items",
   "euro incassati {0}": "euros received {0}",
   "euro su 100 (calcolo del portale)": "euros out of 100 (portal calculation)",
-  "Incassi dei comuni, titoli 1, 2, 3, 4 e 6, divisi dal portale per fonte": "Municipal receipts, titles 1, 2, 3, 4 and 6, grouped by source by the portal",
+  "Incassi dei comuni, titoli 0, 1, 2, 3, 4 e 6, divisi dal portale per fonte":
+    "Municipal receipts, titles 0, 1, 2, 3, 4 and 6, grouped by source by the portal",
   "Comuni italiani, {0}: titoli 1 e 2, per macroaggregato del piano dei conti. Le quote su 100 sono calcoli del portale.":
     "Italian municipalities, {0}: titles 1 and 2, by macro-aggregate of the chart of accounts. Shares of 100 are portal calculations.",
   "Nome ufficiale": "Official name",
@@ -2555,5 +2556,46 @@ export const EN: Readonly<Record<string, string>> = {
   "simili {0}": "similar {0}",
   "Comune di mezzo (mediana di {0} comuni)": "Middle municipality (median of {0} municipalities)",
   "Comuni simili (mediana)": "Similar municipalities (median)",
-  "mediana dei comuni della stessa grandezza (calcolo del portale)": "median of municipalities of the same size (calculated by the portal)"
+  "mediana dei comuni della stessa grandezza (calcolo del portale)": "median of municipalities of the same size (calculated by the portal)",
+  "dalle tasse locali": "from local taxes",
+  "da servizi, prestiti o altro": "from services, loans or other sources",
+  "{0} nel {1} ha troppi incassi da classificare per dire quale fonte è la più alta. Succede in":
+    "{0} in {1} has too many receipts not yet classified to say which source is the largest. This happens in",
+  "{0}, per esempio, nel {1} ha incassato di più {2}. È così in": "{0}, for example, received most money in {1} {2}. The same goes for",
+  "{0} nel {1} ha incassato di più {2}. È così in": "{0} received most money in {1} {2}. The same goes for",
+  "{0} comuni su {1}": "{0} municipalities out of {1}",
+  "Comuni italiani, {0}: quanti hanno incassato di più da ogni fonte. Le fonti e il conto sono calcoli del portale.":
+    "Italian municipalities, {0}: how many received most money from each source. The sources and the count are calculations by the portal.",
+  "Fonte più alta": "Largest source",
+  "Su 100 comuni": "Out of 100 municipalities",
+  "Non si può dire (troppi incassi da classificare)": "Cannot be said (too many receipts not yet classified)",
+  "Nessun comune confinante ha un dato da confrontare": "No neighbouring municipality has a figure to compare",
+  "Troppo poco per un confronto. Nella ruota ci sono solo i vicini": "Too little for a comparison. The wheel shows only the neighbours",
+  "Il comune vicino nella ruota ha pagato di più": "The neighbour in the wheel paid more",
+  "Il comune vicino nella ruota ha pagato uguale": "The neighbour in the wheel paid the same",
+  "Il comune vicino nella ruota ha pagato di meno": "The neighbour in the wheel paid less",
+  "Tutti i {0} comuni vicini nella ruota hanno pagato di più": "All {0} neighbours in the wheel paid more",
+  "Tutti i {0} comuni vicini nella ruota hanno pagato di meno": "All {0} neighbours in the wheel paid less",
+  "Nessuno dei {0} comuni vicini nella ruota ha pagato di più": "None of the {0} neighbours in the wheel paid more",
+  "1 dei {0} comuni vicini nella ruota ha pagato di più": "1 of the {0} neighbours in the wheel paid more",
+  "{0} dei {1} comuni vicini nella ruota hanno pagato di più": "{0} of the {1} neighbours in the wheel paid more",
+  "Il comune di {0} nel {1}: meno di {2}\u00a0€ per residente pagati per raccolta e discarica dei rifiuti":
+    "The municipality of {0} in {1}: less than €{2} per resident paid for waste collection and landfill",
+  "Il comune di {0}, per esempio, nel {1} ha pagato per raccolta e discarica dei rifiuti, per residente":
+    "The municipality of {0}, for example, paid for waste collection and landfill in {1}, per resident",
+  "Il comune di {0} nel {1} ha pagato per raccolta e discarica dei rifiuti, per residente":
+    "The municipality of {0} paid for waste collection and landfill in {1}, per resident",
+  "{0} e i comuni confinanti: un raggio per comune, lungo quanto gli euro per residente pagati per i rifiuti. I valori sono nella tabella dei dettagli.":
+    "{0} and its neighbouring municipalities: one spoke each, as long as the euros per resident paid for waste. The values are in the table in the details.",
+  "{0} e i comuni confinanti, {1}: euro per residente pagati per raccolta dei rifiuti e discarica. Calcoli del portale su SIOPE e ISTAT.":
+    "{0} and its neighbouring municipalities, {1}: euros per resident paid for waste collection and landfill. Calculations by the portal on SIOPE and ISTAT data.",
+  "meno di {0}, non confrontato": "less than {0}, not compared",
+  "euro pagati {0} per i rifiuti (1.03.02.15.004 e 1.03.02.15.005)": "euros paid {0} for waste (1.03.02.15.004 and 1.03.02.15.005)",
+  "Euro per residente. Il cerchio è la cifra di {0}: chi ne esce ha pagato di più":
+    "Euros per resident. The circle is the figure for {0}: whoever sticks out paid more",
+  "Confini dei comuni, per sapere chi confina con chi e per la mappa": "Municipal borders, to know who borders whom and for the map",
+  "Euro per residente. Il cerchio è la cifra di {0}": "Euros per resident. The circle is the figure for {0}",
+  "Non confina con nessun comune": "It borders no other municipality",
+  "Il comune di {0}: residenti non pubblicati, nessun confronto": "The municipality of {0}: residents not published, no comparison",
+  "residenti non pubblicati": "residents not published"
 };

@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=396">
-    <link rel="stylesheet" href="/styles.css?v=396">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=397">
+    <link rel="stylesheet" href="/styles.css?v=397">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/comuni.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -80,7 +80,7 @@
           <p class="home-lead"><b id="comuni-intro-answer" data-lead="comuni-lead">In 2025 Italian municipalities paid €89.3 billion to run and to invest: €1,515 per resident.</b></p>
         </div>
         <article class="analysis-card thread-card" id="destinazioni" aria-labelledby="destinazioni-title">
-          <p class="thread-question">Question 1 of 6</p>
+          <p class="thread-question">Question 1 of 8</p>
           <h2 id="destinazioni-title">What do municipalities pay for?</h2>
           <div class="chart-panel">
             <p class="unit-key" data-lead="comuni-coins-key">Every €100 paid by municipalities in 2025</p>
@@ -106,7 +106,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="confronto">
-          <p class="thread-question">Question 2 of 6</p>
+          <p class="thread-question">Question 2 of 8</p>
           <h2 id="confronto-title">What about your municipality?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="confronto-title">
             <div class="step-intro has-field">
@@ -127,7 +127,7 @@
           </article>
         </li>
         <li class="thread-step" id="tutti">
-          <p class="thread-question">Question 3 of 6</p>
+          <p class="thread-question">Question 3 of 8</p>
           <h2 id="tutti-title">And compared with all the other municipalities?</h2>
           <article class="analysis-card step-card" aria-labelledby="tutti-title">
             <div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-rank-label">Roma, for example, in 2025: €2,361 per resident. Its place, counting from the municipality that paid most:</span><b data-lead="comuni-rank-value">No. 1,989 of 7,896</b></div></div>
@@ -144,7 +144,7 @@
           </article>
         </li>
         <li class="thread-step" id="voci">
-          <p class="thread-question">Question 4 of 6</p>
+          <p class="thread-question">Question 4 of 8</p>
           <h2 id="voci-title">Where does your municipality’s money go?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="voci-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-receipt-label">In Roma, for example, the largest item in 2025 is “Waste collection”</span><b data-lead="comuni-receipt-value">€344.75 per resident</b></div></div></div>
@@ -177,15 +177,30 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="rifiuti">
+          <p class="thread-question">Question 5 of 8</p>
+          <h2 id="rifiuti-title">Does your municipality pay more for waste than its neighbours?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="rifiuti-title">
+            <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-waste-label">The municipality of Roma, for example, paid for waste collection and landfill in 2025, per resident</span><b data-lead="comuni-waste-value">€345</b><small data-lead="comuni-waste-note">All 21 neighbours in the wheel paid less</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key" data-lead="comuni-waste-key">Euros per resident. The circle is the figure for Roma</p>
+              <div class="wheel-box" id="comuni-wheel" data-reveal aria-busy="true"></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>For each municipality the portal adds two SIOPE items, waste collection (1.03.02.15.004) and landfill (1.03.02.15.005), and divides them by residents on 1 January. Neighbours are the municipalities that share a stretch of border, according to the ISTAT borders.</p><p>One municipality in four has less than €50 per resident on these two items, often zero: SIOPE does not say why, and that zero does not mean the waste is not paid for. Those municipalities are left out of the comparison and the table names them; the €50 threshold is the portal’s choice. These are payments made in the year: not the waste tax a household pays, nor how much waste is collected or how. An invoice paid late moves euros from one year to the next.</p><div data-comuni-table="waste"></div><p><a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, payments and receipts&nbsp;↗</a> · <a href="https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/" target="_blank" rel="noreferrer">ISTAT, municipal borders&nbsp;↗</a> · <a data-comuni-csv="waste" download hidden>Download the waste payments (CSV)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="incassi">
-          <p class="thread-question">Question 5 of 6</p>
+          <p class="thread-question">Question 6 of 8</p>
           <h2 id="incassi-title">Where does your municipality’s money come from?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="incassi-title">
             <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-income-label">Roma, for example, in 2025: out of every €100 received, the amount from local taxes, such as property tax and waste charges, was</span><b data-lead="comuni-income-value">€41.4</b></div></div></div>
             <div class="step-visual"><div class="chart-panel">
               <p class="unit-key" data-lead="comuni-income-key">Where every €100 comes from</p>
               <ol data-lead-class="comuni-income-piles" class="coin-stacks is-five is-six" data-reveal aria-label="Where every €100 received by the municipality comes from: one pile of coins per source, each as tall as its part">
-                <li data-lead-class="comuni-income-1" class="coin-stack is-answer"><b class="coin-count" data-lead="comuni-income-1-value">€41.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-1" style="height:calc(41.38 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-1-name">Local taxes</span></li>
+                <li data-lead-class="comuni-income-1" class="coin-stack is-answer tone-primary"><b class="coin-count" data-lead="comuni-income-1-value">€41.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-1" style="height:calc(41.38 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-1-name">Local taxes</span></li>
                 <li data-lead-class="comuni-income-2" class="coin-stack tone-1"><b class="coin-count" data-lead="comuni-income-2-value">€20.9</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-2" style="height:calc(20.93 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-2-name">State</span></li>
                 <li data-lead-class="comuni-income-3" class="coin-stack tone-2"><b class="coin-count" data-lead="comuni-income-3-value">€11.9</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-3" style="height:calc(11.88 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-3-name">Services, rents and fines</span></li>
                 <li data-lead-class="comuni-income-4" class="coin-stack tone-3"><b class="coin-count" data-lead="comuni-income-4-value">€8.7</b><span class="coin-pile" aria-hidden="true" data-lead-height="comuni-income-4" style="height:calc(8.72 * var(--coin))"></span><span class="coin-name" data-lead="comuni-income-4-name">Regions and other bodies</span></li>
@@ -200,8 +215,28 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="fonti">
+          <p class="thread-question">Question 7 of 8</p>
+          <h2 id="fonti-title">And in other municipalities, where does most of the money come from?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="fonti-title">
+            <div class="step-intro"><div class="playground-answer" aria-live="polite"><div><span data-lead="comuni-top-label">Roma, for example, received most money in 2025 from local taxes. The same goes for</span><b data-lead="comuni-top-value">3,827 municipalities out of 7,896</b></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3>The largest source of each municipality</h3>
+              <ul class="source-key"><li class="source-key-item is-taxes"><span data-lead="comuni-top-taxes-name">Local taxes</span> <b data-lead="comuni-top-taxes-count">3,827</b></li><li class="source-key-item is-state"><span data-lead="comuni-top-state-name">State</span> <b data-lead="comuni-top-state-count">2,303</b></li><li class="source-key-item is-regions"><span data-lead="comuni-top-regions-name">Regions and other bodies</span> <b data-lead="comuni-top-regions-count">1,484</b></li><li class="source-key-item is-other"><span data-lead="comuni-top-other-name">Other</span> <b data-lead="comuni-top-other-count">270</b></li></ul>
+              <div class="source-map">
+                <img class="relief-image is-light" src="/comuni-fonti.webp" width="994" height="1280" loading="lazy" alt="Italy seen from above: each municipality has the colour of the source it received most money from. The counts are in the key.">
+                <img class="relief-image is-dark" src="/comuni-fonti-scuro.webp" width="994" height="1280" loading="lazy" alt="Italy seen from above: each municipality has the colour of the source it received most money from. The counts are in the key.">
+                <span class="source-map-mark" id="comuni-map-mark" aria-hidden="true" hidden></span>
+              </div>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>For each municipality the portal takes the receipts of the previous question and looks at which source is the largest: local taxes, the State, regions and other public bodies, or one of the others (services, rents and fines, loans, everything else), drawn together on the map as “Other”. The largest is not necessarily more than half.</p><p>Where receipts not yet classified would be enough to change first place, the municipality is light grey and the key does not count it. Each municipality fills its own 1 km squares, so large ones show more: the numbers in the key are what counts. A few municipalities are too small for a square. These are the receipts of a single year: one large grant can change the colour of a small municipality. The map says who pays the money in, not who is richer or better run.</p><div data-comuni-table="top"></div><p><a href="https://www.siope.it/" target="_blank" rel="noreferrer">SIOPE, payments and receipts&nbsp;↗</a> · <a href="https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/" target="_blank" rel="noreferrer">ISTAT, municipal borders&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="storia">
-          <p class="thread-question">Question 6 of 6</p>
+          <p class="thread-question">Question 8 of 8</p>
           <h2 id="storia-title">Do municipalities pay more than before?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="comuni-history-label">From 2017 to 2025, after inflation, municipal payments per resident rose by</span><b data-lead="comuni-history-value">€235</b><small data-lead="comuni-history-note">Sardegna left out: its data for 2023 is missing. That is why 2025 shows €1,498 and not €1,515.</small></div></div></div>
@@ -258,6 +293,7 @@
         "/comuni-model.js",
         "/comuni-page.js",
         "/comuni-size.js",
+        "/comuni-waste.js",
         "/context.js",
         "/csv.js",
         "/echarts.js",
@@ -278,8 +314,8 @@
         "/theme.js",
         "/treemap.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=396" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=396" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=397" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=397" }));
     </script>
     <!-- caricatore:fine -->
   </body>

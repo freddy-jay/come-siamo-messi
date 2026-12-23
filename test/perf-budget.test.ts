@@ -138,7 +138,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // Il 22 dicembre 2026 la mediana dei comuni simili accanto a ogni voce dello scontrino: 66,4 KB in tutto.
   // Con le guardie dei quattro snapshot delle 21 riletture (PR 152) in types.js arriva a 67,0 KB: mezzo KB in più.
   // Con la domanda «Da dove vengono i soldi del tuo comune?» (22 dicembre 2026) la pagina pesa 68,1 KB: un KB in più.
-  "/comuni-page.js": 10 * KB,
+  // Con la ruota dei rifiuti e la mappa della fonte più alta (23 dicembre 2026) pesa 72,4 KB: quattro KB in più
+  // per comuni-waste.js, le frasi delle due domande e le guardie dei campi nuovi.
+  "/comuni-page.js": 14 * KB,
   // /mappa-italia (21 dicembre 2026): map-page.js con map-model.js, population-relief.js e income-map.js; la
   // pagina intera pesa 59,9 KB, due e mezzo più del grafo condiviso. Il 22 dicembre la ricerca del proprio
   // comune fra le regioni, con province-regions.js, la porta a 61,5 KB; le frasi e le classifiche che non

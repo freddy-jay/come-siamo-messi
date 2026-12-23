@@ -3031,6 +3031,33 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .coin-stacks.is-five .coin-name { hyphens: auto; }
   .coin-stacks.is-six > :last-child > .coin-name { margin-inline: -5px; }
 }
+/* La ruota dei rifiuti (.neighbour-wheel, src/site/comuni-waste.ts, /comuni): un raggio per comune confinante,
+   dal bordo del mozzo; il cerchio è alto quanto il comune scelto, e chi ne esce ha pagato di più. */
+.wheel-box { margin: 16px 0 8px; aspect-ratio: 1; }
+.neighbour-wheel { width: 100%; display: block; overflow: visible; }
+.neighbour-wheel text { fill: var(--ink); font-family: var(--font-sans); font-size: 12px; font-weight: 600; }
+.wheel-disc { fill: var(--primary); fill-opacity: .12; }
+.wheel-hub { fill: var(--card); }
+.wheel-ring { fill: none; stroke: var(--primary); stroke-width: 2px; }
+.wheel-spoke { fill: var(--aggregate-grey); }
+.wheel-spoke.is-chosen { fill: var(--primary); }
+.neighbour-wheel .wheel-figure { fill: var(--card); font-weight: 700; }
+.neighbour-wheel .wheel-name.is-chosen { fill: var(--primary); font-size: 14px; font-weight: 700; }
+.wheel-bin { fill: none; stroke: var(--ink-secondary); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+/* La mappa delle fonti (.source-map, /comuni): un'immagine per tema (scripts/build-comuni-map.ts), la legenda
+   con i conti e un segno sul comune scelto. */
+.source-key { margin: 8px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 6px 16px; font-size: 14px; line-height: 20px; }
+.source-key-item::before { content: ""; width: 12px; height: 12px; margin-right: 6px; display: inline-block; border-radius: 3px; background: var(--source); }
+.source-key-item b { font-variant-numeric: tabular-nums; }
+.source-key-item.is-taxes { --source: var(--primary); }
+.source-key-item.is-state { --source: var(--part-1); }
+.source-key-item.is-regions { --source: var(--part-3); }
+.source-key-item.is-other { --source: var(--aggregate-grey); }
+.source-map { position: relative; margin-top: 12px; aspect-ratio: 994 / 1280; }
+.source-map-mark { position: absolute; padding-left: 18px; color: var(--ink); font-size: 16px; line-height: 20px; font-weight: 700; white-space: pre; transform: translateY(-50%); text-shadow: 0 0 2px var(--card), 0 0 3px var(--card), 0 0 4px var(--card), 0 0 6px var(--card); }
+.source-map-mark::before { content: ""; position: absolute; top: 50%; left: 0; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 2px var(--card), inset 0 0 0 2px var(--card); transform: translate(-50%, -50%); }
+.source-map-mark.is-left { text-align: right; padding: 0 18px 0 0; transform: translate(-100%, -50%); }
+.source-map-mark.is-left::before { left: 100%; }
 /* Chi sta sotto la pila (.has-who): fra la pila e il nome le persone o le famiglie del gruppo, una figura
    per ciascuna, sopra una linea che fa da terra: venti persone in quattro righe da cinque, le famiglie
    in righe da dieci case. Ogni <i> è una riga, una maschera che si ripete. Le figure si contano: non
@@ -3588,7 +3615,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    leggere; "pending" non nasconde niente. Mai in stampa e mai con «riduci movimento». */
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-reveal] { --reveal: .8s; }
-  [data-reveal="in"] :is(.scale-bar-gap, .scale-bar-rest, .ref-bar-gap, .split-bar-rest, .scale-bar.is-answer .scale-bar-fill, .unit-block.is-answer .unit-fill, .ratio-block.is-answer .ratio-fill:not(.is-base), .rank-cell.is-answer, .rank-bar.is-answer .rank-bar-fill, .gap-row-bar.is-answer, .period-row.is-answer .rank-swatch, .crowd-run.is-answer, .coin-stack.is-answer .coin-pile, .receipt-line.is-answer .receipt-bar) { animation: mark-emphasis var(--reveal) ease-out .1s 1; }
+  [data-reveal="in"] :is(.scale-bar-gap, .scale-bar-rest, .ref-bar-gap, .split-bar-rest, .scale-bar.is-answer .scale-bar-fill, .unit-block.is-answer .unit-fill, .ratio-block.is-answer .ratio-fill:not(.is-base), .rank-cell.is-answer, .rank-bar.is-answer .rank-bar-fill, .gap-row-bar.is-answer, .period-row.is-answer .rank-swatch, .crowd-run.is-answer, .coin-stack.is-answer .coin-pile, .receipt-line.is-answer .receipt-bar, .wheel-spoke.is-chosen) { animation: mark-emphasis var(--reveal) ease-out .1s 1; }
 }
 @keyframes mark-emphasis { 0%, 100% { filter: none; } 35% { filter: brightness(1.3) saturate(1.2); } }
 

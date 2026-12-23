@@ -2098,6 +2098,8 @@ export interface ComuniSource {
   // nome e sigla della provincia (ISTAT).
   readonly residents: ComuniSourceFile;
   readonly registry: ComuniSourceFile;
+  // I confini dei comuni (ISTAT, versione generalizzata): chi confina con chi e dove sta sulla mappa.
+  readonly borders: ComuniSourceFile;
   // I residenti dell'Italia al 1° gennaio di ogni anno della serie (Eurostat, demo_pjan, che pubblica
   // i dati ISTAT).
   readonly nationalResidents: { readonly label: string; readonly code: string; readonly url: string };
@@ -2140,6 +2142,29 @@ export interface ComuniItems {
   readonly items: readonly ComuniItemRow[];
   readonly rest: number;
   readonly income: readonly number[];
+  // Gli euro pagati per la raccolta dei rifiuti e il conferimento in discarica (WASTE_CODES in sync-comuni.ts).
+  readonly waste: number;
+  // I codici ISTAT dei comuni confinanti, dai confini ISTAT.
+  readonly near: readonly string[];
+  // Dove sta sulla mappa d'Italia: per cento della larghezza e dell'altezza della griglia di population-grid.json.
+  readonly at: readonly [left: number, top: number];
+}
+
+// Quanti comuni hanno incassato di più da ogni fonte (topSource in src/site/comuni-size.ts); undecided: quelli
+// con troppi incassi da classificare per dirlo.
+export interface ComuniTopSources {
+  readonly taxes: number;
+  readonly state: number;
+  readonly regions: number;
+  readonly other: number;
+  readonly undecided: number;
+}
+
+// Un comune confinante, con quello che serve a confrontarlo sui rifiuti.
+export interface ComuniNeighbour {
+  readonly name: string;
+  readonly residents: number | null;
+  readonly waste: number;
 }
 
 // Una classe di grandezza (residenti da from, compreso, a to, escluso; null: senza limite): quanti comuni
@@ -2166,6 +2191,7 @@ export interface ComuniExample extends ComuniItems {
   readonly names: Readonly<Record<string, string>>;
   // Le stesse voci nel comune di mezzo fra quelli della sua grandezza.
   readonly peers: ComuniPeerItems;
+  readonly neighbours: readonly ComuniNeighbour[];
 }
 
 export interface ComuniSnapshot {
@@ -2189,6 +2215,7 @@ export interface ComuniSnapshot {
   readonly excluded: readonly ComuniExcludedTitle[];
   // Gli incassi di tutti i comuni per fonte, come in ComuniItems.
   readonly income: readonly number[];
+  readonly topSources: ComuniTopSources;
   readonly series: readonly ComuniYear[];
   // Le regioni tolte da tutti gli anni della serie: quelle che il file SIOPE di qualche anno non ha
   // (nel 2023 la Sardegna), con quegli anni. Vuoto se ogni anno ha tutte le regioni.
@@ -2218,7 +2245,9 @@ export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
   if (!Array.isArray(series) || !series.every(row => isRecord(row) && hasNumbers(row, ["year", "core", "residents"]))) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "note", "url", "retrievedAt"]) || !hasRecordArrays(source, ["files"])) return false;
-  if (!hasRecords(source, ["license", "receipts", "residents", "registry", "nationalResidents"]) || !isIncome(value["income"])) return false;
+  if (!hasRecords(source, ["license", "receipts", "residents", "registry", "borders", "nationalResidents"]) || !isIncome(value["income"])) return false;
+  const top = recordAt(value, "topSources");
+  if (top === undefined || !hasNumbers(top, ["taxes", "state", "regions", "other", "undecided"])) return false;
   const example = recordAt(value, "example");
   return (
     example !== undefined &&
@@ -2226,6 +2255,11 @@ export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
     hasNumbers(example, ["residents", "euros", "rest"]) &&
     isItemRows(example["items"]) &&
     isIncome(example["income"]) &&
+    hasPlace(example) &&
+    Array.isArray(example["neighbours"]) &&
+    example["neighbours"].every(
+      row => isRecord(row) && hasStrings(row, ["name"]) && hasNumbers(row, ["waste"]) && (row["residents"] === null || typeof row["residents"] === "number")
+    ) &&
     isRecord(example["names"]) &&
     isRecord(example["peers"]) &&
     Object.values(example["peers"]).every(peer => typeof peer === "number")
@@ -2234,6 +2268,19 @@ export function isComuniSnapshot(value: unknown): value is ComuniSnapshot {
 
 function isItemRows(value: unknown): value is readonly ComuniItemRow[] {
   return Array.isArray(value) && value.every(row => Array.isArray(row) && row.length === 2 && typeof row[0] === "string" && typeof row[1] === "number");
+}
+
+// I rifiuti, i confinanti e il punto sulla mappa di un comune.
+function hasPlace(value: Readonly<Record<string, unknown>>): boolean {
+  const { near, at } = value;
+  return (
+    hasNumbers(value, ["waste"]) &&
+    Array.isArray(near) &&
+    near.every(istat => typeof istat === "string") &&
+    Array.isArray(at) &&
+    at.length === 2 &&
+    at.every(part => typeof part === "number")
+  );
 }
 
 function isIncome(value: unknown): value is readonly number[] {
@@ -2280,6 +2327,8 @@ export interface ComuniItemsSnapshot {
   // Per codice, la mediana di ogni classe di grandezza, nell'ordine di ComuniSnapshot.sizes.
   readonly peers: Readonly<Record<string, readonly number[]>>;
   readonly comuni: Readonly<Record<string, ComuniItems>>;
+  // Gli euro per i rifiuti dei comuni di altre regioni che confinano con uno di questi, per codice ISTAT.
+  readonly outside: Readonly<Record<string, number>>;
 }
 
 export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnapshot {
@@ -2287,9 +2336,13 @@ export function isComuniItemsSnapshot(value: unknown): value is ComuniItemsSnaps
   const names = recordAt(value, "names");
   const comuni = recordAt(value, "comuni");
   const peers = recordAt(value, "peers");
-  if (names === undefined || comuni === undefined || peers === undefined) return false;
+  const outside = recordAt(value, "outside");
+  if (names === undefined || comuni === undefined || peers === undefined || outside === undefined) return false;
+  if (!Object.values(outside).every(euros => typeof euros === "number")) return false;
   if (!Object.values(peers).every(row => Array.isArray(row) && row.every(peer => typeof peer === "number"))) return false;
-  return Object.values(comuni).every(entry => isRecord(entry) && typeof entry["rest"] === "number" && isItemRows(entry["items"]) && isIncome(entry["income"]));
+  return Object.values(comuni).every(
+    entry => isRecord(entry) && typeof entry["rest"] === "number" && isItemRows(entry["items"]) && isIncome(entry["income"]) && hasPlace(entry)
+  );
 }
 
 // ---------------------------------------------------------------------------

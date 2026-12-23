@@ -21,10 +21,13 @@ export const INCOME_HOST = /^www1\.finanze\.gov\.it$/i;
 export const BORDERS_HOST = /^www\.istat\.it$/i;
 // L'anno d'imposta e i confini in vigore il 1° gennaio dopo, quando si dichiara.
 const TAX_YEAR = 2024;
+const BORDERS_YEAR = TAX_YEAR + 1;
 const FILE = `Redditi_e_principali_variabili_IRPEF_su_base_comunale_CSV_${String(TAX_YEAR)}`;
-const LAYER = `Com0101${String(TAX_YEAR + 1)}_g`;
 export const INCOME_URL = `https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/${FILE}.zip?d=1615465800`;
-export const BORDERS_URL = `https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/${String(TAX_YEAR + 1)}/Limiti0101${String(TAX_YEAR + 1)}_g.zip`;
+// I confini generalizzati di un anno: li chiede anche scripts/sync-comuni.ts, per l'anno dei suoi pagamenti.
+export const bordersUrl = (year: number): string =>
+  `https://www.istat.it/storage/cartografia/confini_amministrativi/generalizzati/${String(year)}/Limiti0101${String(year)}_g.zip`;
+export const BORDERS_URL = bordersUrl(BORDERS_YEAR);
 const CATALOG_URL = "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes";
 
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data");
@@ -109,10 +112,11 @@ export interface ComuneBorder {
   readonly rings: readonly Ring[];
 }
 
-export function readBorders(archive: Buffer): readonly ComuneBorder[] {
-  const rows = readDbf(readEntry(archive, `${LAYER}/${LAYER}_WGS84.dbf`));
-  const shapes = readPolygons(readEntry(archive, `${LAYER}/${LAYER}_WGS84.shp`));
-  if (rows.length !== shapes.length) throw new SnapshotShapeError(BORDERS_URL, "la tabella e i confini non hanno le stesse righe");
+export function readBorders(archive: Buffer, year = BORDERS_YEAR): readonly ComuneBorder[] {
+  const layer = `Com0101${String(year)}_g`;
+  const rows = readDbf(readEntry(archive, `${layer}/${layer}_WGS84.dbf`));
+  const shapes = readPolygons(readEntry(archive, `${layer}/${layer}_WGS84.shp`));
+  if (rows.length !== shapes.length) throw new SnapshotShapeError(bordersUrl(year), "la tabella e i confini non hanno le stesse righe");
   return rows.map((row, index) => ({ code: row["PRO_COM_T"] ?? "", name: row["COMUNE"] ?? "", rings: shapes[index] ?? [] }));
 }
 
