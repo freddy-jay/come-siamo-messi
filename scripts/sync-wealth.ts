@@ -3,8 +3,10 @@ import { inflateRawSync } from "node:zlib";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { WealthGroup, WealthGroupPerHousehold, WealthGroupYear, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "../src/site/types.ts";
-import { ScriptError, SnapshotShapeError } from "./errors.ts";
-import { fetchOfficialBody, readBuffer, readText, type BodyReader } from "./official-fetch.ts";
+import { bodyExcerpt } from "./bdap-fetch.ts";
+import { ScriptError, SnapshotShapeError, SourceBodyError } from "./errors.ts";
+import { isRecord, isUnknownArray } from "./guards.ts";
+import { fetchOfficialBody, readText, type BodyReader } from "./official-fetch.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/wealth.json");
 
@@ -16,7 +18,16 @@ const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../publ
 // secondo la metodologia concordata nel Sistema europeo di banche centrali.
 // La Banca pubblica un unico file Excel con tutte le serie: lo scarichiamo,
 // lo leggiamo senza dipendenze esterne e ne estraiamo le serie che servono.
-const INDEX_URL = "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html";
+//
+// Dall'autunno 2026 i conti stanno nel portale delle statistiche, che è un'applicazione: la
+// pagina (PAGE_URL, quella che citiamo a chi legge) non contiene il link al file. Lo danno le due
+// API che la pagina stessa usa: la prima elenca i documenti pubblicati nella pagina, la seconda
+// restituisce un documento come JSON, con il nome e il contenuto in base64.
+const PORTAL = "https://statistiche.bancaditalia.it";
+const PAGE_PATH = "/aggiornamenti/conti-distributivi-sulla-ricchezza-delle-famiglie";
+export const PAGE_URL = `${PORTAL}${PAGE_PATH}`;
+const PAGE_API = `${PORTAL}/api/pages/find/permalink/FASCICOLO_CONGIUNTURALE?permalink=${encodeURIComponent(PAGE_PATH)}`;
+const documentApi = (id: number): string => `${PORTAL}/api/documents/getContent/${id}`;
 export const OFFICIAL_HOST = /(^|\.)bancaditalia\.it$/i;
 
 // Gli strumenti come compaiono nelle chiavi serie DWA (posizione 7 della chiave).
@@ -319,8 +330,8 @@ function hasGroupNetWealth(row: WealthGroupYearDraft): row is WealthGroupYear {
   return row.perHousehold.netWealth !== null;
 }
 
-// fileUrl è obbligatorio: syncWealth lo ricava sempre dalla pagina ufficiale prima di
-// scaricare il foglio, e senza indirizzo lo snapshot non saprebbe citare la sua fonte.
+// fileUrl è dove chi legge trova il file: oggi la pagina del portale con il pulsante «XLSX»,
+// perché l'API dei documenti risponde con un JSON e non con un file da aprire.
 export interface BuildSnapshotOptions {
   readonly fileUrl: string;
   readonly retrievedAt?: string;
@@ -458,7 +469,7 @@ export function buildSnapshot(sheets: Workbook, { fileUrl, retrievedAt = new Dat
     source: {
       label: "Banca d'Italia · Conti distributivi sulla ricchezza delle famiglie italiane (DWA)",
       note: "Serie esterna dichiarata: non proviene da BDAP. La Banca d'Italia ripartisce la ricchezza dei conti patrimoniali nazionali per decile di ricchezza netta famigliare, integrando l'indagine campionaria europea HFCS con i totali di contabilità nazionale (metodologia concordata nel Sistema europeo di banche centrali). Statistiche classificate dalla fonte come sperimentali.",
-      url: INDEX_URL,
+      url: PAGE_URL,
       fileUrl,
       retrievedAt
     },
@@ -515,32 +526,95 @@ export function fetchOfficial<T>(url: string, readBody: BodyReader<T>, fetchImpl
   return fetchOfficialBody(url, readBody, { host: OFFICIAL_HOST, timeoutMs: 60_000, fetchImpl });
 }
 
-// Il nome del file cambia a ogni trimestre (…2010q4-2025q4.xlsx): lo ricaviamo
-// dalla pagina ufficiale invece di fissarlo nel codice.
-export function findWorkbookUrl(html: string): string {
-  const matches = [...html.matchAll(/href=['"]\s*([^'"]*Conti-Distributivi-della-Ricchezza[^'"]*?\.xlsx)\s*['"]/gi)].map(match =>
-    captureGroup(match, 1).trim()
-  );
-  const stamp = (url: string): number => {
-    const period = /(\d{4})q([1-4])\.xlsx$/i.exec(url);
-    return period ? Number(captureGroup(period, 1)) * 10 + Number(captureGroup(period, 2)) : 0;
+// Il JSON di un'API del portale. Il portale risponde 200 anche con una pagina HTML di rifiuto:
+// un corpo che non è JSON ferma la sincronizzazione dicendo da dove arriva.
+function parsePortalJson(url: string, body: string): unknown {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    return parsed;
+  } catch (error) {
+    throw new SourceBodyError(url, "il corpo non è un JSON valido", bodyExcerpt(body), { cause: error });
+  }
+}
+
+// I documenti che la pagina mostra, cioè gli elementi dei suoi riquadri REPOSITORY in italiano
+// (`items.IT`: cartella → numeri dei documenti), nell'ordine della pagina e senza ripetizioni. La
+// pagina è un albero di capitoli, sezioni, righe e colonne: l'edizione corrente sta in cima, le
+// «Precedenti diffusioni di dati» in un capitolo più sotto.
+export function findDocumentIds(page: unknown): number[] {
+  const ids = new Set<number>();
+  const visit = (node: unknown): void => {
+    if (isUnknownArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (!isRecord(node)) return;
+    if (node["component"] === "REPOSITORY" && isRecord(node["items"]) && isRecord(node["items"]["IT"])) {
+      for (const folder of Object.values(node["items"]["IT"])) {
+        if (!isUnknownArray(folder)) continue;
+        for (const id of folder) if (typeof id === "number" && Number.isSafeInteger(id)) ids.add(id);
+      }
+    }
+    Object.values(node).forEach(visit);
   };
-  matches.sort((left, right) => stamp(right) - stamp(left));
-  const latest = matches[0];
-  if (latest === undefined) throw new ScriptError("Nessun file dei Conti distributivi trovato nella pagina ufficiale");
-  return new URL(latest, INDEX_URL).href;
+  visit(page);
+  if (ids.size === 0) throw new ScriptError("Nessun documento da scaricare nella pagina ufficiale dei Conti distributivi");
+  return [...ids];
+}
+
+// Il trimestre che la pagina dichiara («Periodo di riferimento: 30/06/2026»): il foglio scaricato deve
+// arrivare proprio lì, altrimenti stiamo leggendo un'edizione vecchia.
+export interface ReferenceQuarter {
+  readonly year: number;
+  readonly quarter: number;
+}
+
+export function referenceQuarter(page: unknown): ReferenceQuarter {
+  const date = isRecord(page) ? page["dataRiferimento"] : undefined;
+  const match = typeof date === "string" ? /^\d{2}\.(03|06|09|12)\.(\d{4})$/.exec(date) : null;
+  if (!match) throw new ScriptError("La pagina dei Conti distributivi non dichiara il trimestre di riferimento: il formato della fonte è cambiato");
+  return { year: Number(captureGroup(match, 2)), quarter: Number(captureGroup(match, 1)) / 3 };
+}
+
+export interface PortalDocument {
+  readonly fileName: string;
+  readonly content: Buffer;
+}
+
+export function readPortalDocument(value: unknown): PortalDocument {
+  if (!isRecord(value) || typeof value["fileName"] !== "string" || typeof value["fileContent"] !== "string")
+    throw new ScriptError("Documento della Banca d'Italia senza fileName o fileContent: il formato della fonte è cambiato");
+  return { fileName: value["fileName"], content: Buffer.from(value["fileContent"], "base64") };
 }
 
 export interface SyncWealthOptions {
   readonly output?: string;
+  // Il punto in cui i test sostituiscono la rete.
+  readonly fetchImpl?: typeof fetch;
 }
 
-export async function syncWealth({ output = DEFAULT_OUTPUT }: SyncWealthOptions = {}): Promise<WealthSnapshot> {
+export async function syncWealth({ output = DEFAULT_OUTPUT, fetchImpl = fetch }: SyncWealthOptions = {}): Promise<WealthSnapshot> {
   console.log("Lettura della pagina Banca d'Italia sui conti distributivi…");
-  const fileUrl = findWorkbookUrl(await fetchOfficial(INDEX_URL, readText));
-  console.log(`Scarico ${fileUrl}…`);
-  const buffer = await fetchOfficial(fileUrl, readBuffer);
-  const snapshot = buildSnapshot(parseWorkbook(buffer), { fileUrl });
+  const download = async (url: string): Promise<unknown> => parsePortalJson(url, await fetchOfficial(url, readText, fetchImpl));
+  const page = await download(PAGE_API);
+  const expected = referenceQuarter(page);
+  // Il primo foglio Excel nell'ordine della pagina è l'edizione corrente.
+  let workbook: PortalDocument | undefined;
+  for (const id of findDocumentIds(page)) {
+    console.log(`Scarico il documento ${id}…`);
+    const candidate = readPortalDocument(await download(documentApi(id)));
+    if (!/\.xlsx$/i.test(candidate.fileName)) continue;
+    workbook = candidate;
+    break;
+  }
+  if (workbook === undefined) throw new ScriptError("Nessun file .xlsx nella pagina ufficiale dei Conti distributivi");
+  const snapshot = buildSnapshot(parseWorkbook(workbook.content), { fileUrl: PAGE_URL });
+  const { latestYear, latestQuarter } = snapshot.coverage;
+  if (latestYear !== expected.year || latestQuarter !== expected.quarter)
+    throw new SnapshotShapeError(
+      output,
+      `Il foglio arriva al trimestre ${latestYear} Q${latestQuarter ?? "?"}, la pagina dichiara ${expected.year} Q${expected.quarter}: potrebbe essere un'edizione vecchia`
+    );
 
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.tmp`;

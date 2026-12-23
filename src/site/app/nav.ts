@@ -208,7 +208,7 @@ const NAV_SOURCES = {
   finanze: { href: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes", label: "MEF · Finanze" },
   mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
-  bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" },
+  bancaditalia: { href: "https://statistiche.bancaditalia.it/aggiornamenti/conti-distributivi-sulla-ricchezza-delle-famiglie", label: "Banca d’Italia" },
   istat: { href: "https://www.istat.it/dati/", label: "ISTAT" },
   // Conti Pubblici Territoriali: Presidenza del Consiglio, Dipartimento per le politiche di coesione.
   cpt: {

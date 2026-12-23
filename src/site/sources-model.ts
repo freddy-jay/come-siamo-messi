@@ -140,7 +140,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         short: t`Banca d’Italia`,
         who: t`La banca centrale italiana`,
         covers: t`La ricchezza delle famiglie`,
-        url: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
+        url: "https://statistiche.bancaditalia.it/aggiornamenti/conti-distributivi-sulla-ricchezza-delle-famiglie",
         data: true
       };
     case "finanze":
