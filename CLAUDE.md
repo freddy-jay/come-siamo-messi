@@ -234,7 +234,7 @@ URLs found in fetched data. Every sync script is reachable from `npm run sync`
 | `sync-households` | `households.json` | Eurostat SDMX. |
 | `sync-pensions` | `pensions.json` | Eurostat ESSPROS, beneficiaries, employed. |
 | `sync-debt` | `debt.json` | Eurostat debt stock, composition, general-government interest. |
-| `sync-wealth` | `wealth.json` | Banca d'Italia DWA Excel, parsed with no dependencies; liabilities stored positive; `p50` must equal the published median. |
+| `sync-wealth` | `wealth.json` | Banca d'Italia DWA Excel, found through the API of its statistics portal (`statistiche.bancaditalia.it`) and refused if it stops before the quarter the page declares; parsed with no dependencies; liabilities stored positive; `p50` must equal the published median. |
 | `sync-europe` | `europe.json`, `europe-debt.json` | Eurostat JSON-stat, 27 states, compact wire form (`europe-wire.ts`). |
 | `sync-income` | `income.json` | MEF Finanze CSV by income band and age; amounts in **euros**; unpublished cells stay `null`. |
 | `sync-irpef` | `irpef.json` | MEF Finanze «Calcolo dell'IRPEF»; amounts in **thousands of euros**; a hidden «***» cell in a read column stops the sync. |

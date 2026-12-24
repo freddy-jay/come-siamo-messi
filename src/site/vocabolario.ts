@@ -82,7 +82,7 @@ type GlossaryEntryBody = Omit<GlossaryEntry, "id">;
 const RGS_GLOSSARY = "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html";
 const EUROSTAT_GLOSSARY = "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:";
 const ISTAT_PRICES = "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/";
-const BANCA_ITALIA_DWA = "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html";
+const BANCA_ITALIA_DWA = "https://statistiche.bancaditalia.it/aggiornamenti/conti-distributivi-sulla-ricchezza-delle-famiglie";
 
 function rgsSource(query: string): GlossarySource {
   return { publisher: "rgs", url: `${RGS_GLOSSARY}?area=&glossario=${encodeURIComponent(query)}` };

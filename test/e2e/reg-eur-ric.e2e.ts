@@ -29,6 +29,7 @@ import { assertCoinPilesAnswerAt } from "./harness-f.ts";
 import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import { assertRankBars, rankBarsShape } from "./harness-d.ts";
 import { E2EError } from "./services.ts";
+import { escapeRegExp } from "../regexp-helpers.ts";
 import {
   isEuropeWireSnapshot,
   isInflationSnapshot,
@@ -1539,18 +1540,24 @@ check(
 );
 
 check(run, "RIC-36", "il confronto fra due anni quasi uguali dice la differenza in euro interi, mai «−0 mila €»", async ({ open }) => {
+  // I due anni con la differenza più piccola: la fonte rivede la serie a ogni edizione, quindi la coppia si cerca nei dati.
+  const years = Array.from({ length: WEALTH_REAL_YEAR - WEALTH_FIRST.year + 1 }, (_, index) => WEALTH_FIRST.year + index);
+  const closest = years
+    .flatMap(from => years.filter(to => to > from).map(to => ({ from, to, delta: Math.round(wealthReal(to) - wealthReal(from)) })))
+    .filter(pair => pair.delta !== 0)
+    .sort((left, right) => Math.abs(left.delta) - Math.abs(right.delta));
+  const { from, to, delta } = must(closest[0], "due anni diversi");
+  assert.ok(Math.abs(delta) < 1000, `${from} e ${to} differiscono di ${delta} euro`);
   const page = await open(WEALTH_PATH, { width: 1280, height: HEIGHTS[1280] });
   const chart = page.locator('#wealth-history-chart[role="slider"]');
   await chart.scrollIntoViewIfNeeded();
   await chart.focus();
   await page.keyboard.press("Home");
-  for (let year = WEALTH_FIRST.year; year < 2018; year += 1) await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Shift+ArrowLeft");
+  for (let year = WEALTH_FIRST.year; year < to; year += 1) await page.keyboard.press("ArrowRight");
+  for (let year = to; year > from; year -= 1) await page.keyboard.press("Shift+ArrowLeft");
   await settle(page);
   const text = plain(await page.locator("#storia .step-visual").innerText());
-  const delta = Math.round(wealthReal(2018) - wealthReal(2017));
-  assert.ok(Math.abs(delta) > 0 && Math.abs(delta) < 1000, `2017 e 2018 differiscono di ${delta} euro`);
-  assert.match(text, /2017 → 2018/);
+  assert.ok(text.includes(`${from} → ${to}`), text);
   assert.ok(text.includes(`${delta < 0 ? "−" : "+"}${Math.abs(delta)} €`), text);
 });
 
@@ -1622,9 +1629,12 @@ check(
     const headers = (await table.locator("thead th").allInnerTexts()).map(text => plain(text));
     assert.deepEqual(headers, ["Periodo", "In euro di ogni anno", "Tolti gli aumenti dei prezzi (euro del 2025)"]);
     const first = table.locator("tbody tr").filter({ has: page.getByText("2010", { exact: true }) });
-    assert.match(plain(await first.innerText()), /200\.104.*263\.425/);
+    assert.match(
+      plain(await first.innerText()),
+      new RegExp(`${escapeRegExp(italian(must(WEALTH_FIRST.medianWealth, "mediana 2010"), 0))}.*${escapeRegExp(italian(wealthReal(WEALTH_FIRST.year), 0))}`)
+    );
     const latest = table.locator("tbody tr").filter({ hasText: "2026" });
     assert.match(plain(await latest.innerText()), /n\.d\./, "senza indice annuo il 2026 non ha un valore rivalutato");
-    assert.doesNotMatch(plain(await latest.innerText()), /263\.425/);
+    assert.ok(!plain(await latest.innerText()).includes(italian(wealthReal(WEALTH_FIRST.year), 0)));
   }
 );

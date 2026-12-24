@@ -4,7 +4,10 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
   buildSnapshot,
-  findWorkbookUrl,
+  findDocumentIds,
+  readPortalDocument,
+  referenceQuarter,
+  syncWealth,
   validateSnapshot,
   GROUPS,
   type WealthSnapshotCheck,
@@ -12,7 +15,7 @@ import {
   type ThresholdCode
 } from "../scripts/sync-wealth.ts";
 import { isInflationSnapshot, isWealthSnapshot, type InflationSnapshot, type WealthSnapshot } from "../src/site/types.ts";
-import { SnapshotShapeError } from "../scripts/errors.ts";
+import { SnapshotShapeError, SourceBodyError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 import { SITE_DOMAIN, SITE_ORIGIN } from "../scripts/site.ts";
 import { escapeRegExp } from "./regexp-helpers.ts";
@@ -38,19 +41,47 @@ import {
   wealthWidths
 } from "../src/site/wealth-model.ts";
 
-// La pagina della Banca d'Italia usa apici singoli e va a capo dentro l'href:
-// il parser deve reggere il markup reale, non una versione ripulita.
-const SAMPLE_HTML = [
-  "<li><a href='/statistiche/tematiche/conti-patrimoniali/conti-distributivi/Conti-Distributivi-della-Ricchezza-2010q4-2024q4.xlsx",
-  "' class='accordion-link'>Conti distributivi - 4° trimestre 2024</a></li>",
-  "<li><a href='/statistiche/tematiche/conti-patrimoniali/conti-distributivi/Conti-Distributivi-della-Ricchezza-2010q4-2025q4.xlsx",
-  "' class='accordion-link'>Conti distributivi - 4° trimestre 2025</a></li>"
-].join("\n");
+// La forma del JSON che la pagina del portale riceve: il riquadro REPOSITORY elenca i documenti per
+// lingua e cartella, e sta annidato fra capitoli, righe e colonne insieme ad altri riquadri.
+const SAMPLE_PAGE = {
+  id: 522,
+  dataRiferimento: "30.06.2026",
+  content: {
+    chapters: [
+      { sections: [{ rows: [{ columns: [{ widgets: [{ component: "TEXT", text: { IT: "…" } }] }] }] }] },
+      { sections: [{ rows: [{ columns: [{ widgets: [{ component: "REPOSITORY", items: { EN: { "80": [1727] }, IT: { "80": [1728, 1728] } } }] }] }] }] },
+      {
+        sections: [
+          { rows: [{ columns: [{ widgets: [{ component: "ACCORDION", elements: [{ component: "REPOSITORY", items: { IT: { "80": [1261] } } }] }] }] }] }
+        ]
+      },
+      { sections: [{ rows: [{ columns: [{ widgets: [{ component: "CHART", reportId: 99, items: { IT: { "1": [7] } } }] }] }] }] }
+    ]
+  }
+} as const;
 
-void test("findWorkbookUrl trova il file più recente sulla pagina ufficiale", () => {
-  const url = findWorkbookUrl(SAMPLE_HTML);
-  assert.match(url, /^https:\/\/www\.bancaditalia\.it\//);
-  assert.match(url, /2010q4-2025q4\.xlsx$/, "deve scegliere il trimestre più recente, non il primo link della pagina");
+void test("findDocumentIds trova i documenti italiani della pagina ufficiale, e si ferma se non ce ne sono", () => {
+  assert.deepEqual(findDocumentIds(SAMPLE_PAGE), [1728, 1261], "l'edizione corrente prima delle precedenti, in italiano, senza ripetizioni");
+  assert.throws(() => findDocumentIds({ content: { chapters: [] } }), /Nessun documento/);
+});
+
+void test("la pagina dichiara il trimestre a cui deve arrivare il foglio", () => {
+  assert.deepEqual(referenceQuarter(SAMPLE_PAGE), { year: 2026, quarter: 2 });
+  assert.throws(() => referenceQuarter({ dataRiferimento: "15.05.2026" }), /trimestre di riferimento/);
+  assert.throws(() => referenceQuarter({}), /trimestre di riferimento/);
+});
+
+void test("un documento del portale è un nome con il contenuto in base64", () => {
+  const workbook = readPortalDocument({ fileName: "documents/dataset/docfile_1.xlsx", fileContent: Buffer.from("PK").toString("base64") });
+  assert.equal(workbook.content.toString(), "PK");
+  assert.throws(() => readPortalDocument({ fileName: "x.xlsx" }), /formato della fonte/);
+});
+
+void test("una pagina di rifiuto del portale ferma la sincronizzazione senza toccare lo snapshot", async () => {
+  const output = fileURLToPath(new URL("./non-deve-esistere-wealth.json", import.meta.url));
+  const fetchImpl: typeof fetch = () => Promise.resolve(new Response("<html><title>Request Rejected</title></html>"));
+  await assert.rejects(syncWealth({ output, fetchImpl }), SourceBodyError);
+  await assert.rejects(readFile(output), /ENOENT/);
 });
 
 void test("buildSnapshot legge le soglie ufficiali con le chiavi DWA correnti e precedenti", () => {
