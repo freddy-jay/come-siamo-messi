@@ -1,0 +1,90 @@
+# Ogni lunedì mattina rilegge le fonti ufficiali e, solo se qualche valore è cambiato, apre una pull
+# request `data:` con la tabella degli snapshot, le frasi prima e dopo e le fonti che non hanno risposto.
+# Non fa mai il merge: quello è il deploy di produzione e serve l'OK scritto del proprietario.
+# Il lavoro vero sta in scripts/refresh-snapshots.ts, che si può lanciare anche a mano.
+#
+# Nessun token da creare: basta quello del workflow. In cambio servono due cose.
+#   - Una volta sola: Settings > Actions > General > Workflow permissions, spuntare «Allow GitHub Actions
+#     to create and approve pull requests». Senza, il ramo arriva ma la pull request no.
+#   - Ogni volta: sulla pull request, «Approve workflows to run». GitHub non fa partire da solo `check` su
+#     una pull request aperta con il token di un workflow
+#     (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+#
+# Una fonte che non risponde è un avviso, non un errore: i suoi dati restano quelli di prima. Il
+# lavoro finisce in rosso solo se con i dati nuovi `npm run check` non passa (la PR è una bozza che lo
+# dice) o se qualcosa si rompe prima.
+name: refresh-data
+
+on:
+  schedule:
+    # Lunedì, 04:17 UTC (le 5:17 o le 6:17 in Italia): lontano dall'ora esatta, quando GitHub è in coda.
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Solo questi script, separati da virgola, per esempio sync-debt,sync-wealth (vuoto: tutti)"
+        type: string
+        default: ""
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          # Tutta la storia: le date della sitemap vengono da lì.
+          fetch-depth: 0
+          # Gli script che leggono le fonti non devono trovare il token nella configurazione di git.
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      # Chromium disegna le immagini di condivisione (build:social).
+      - run: npx playwright install --with-deps chromium
+      - name: Rilegge le fonti e controlla
+        id: refresh
+        env:
+          ONLY: ${{ inputs.only }}
+        run: node scripts/refresh-snapshots.ts --out "$RUNNER_TEMP/refresh" ${ONLY:+--only "$ONLY"}
+      - name: Riassunto
+        if: always()
+        run: |
+          for file in body.md sources.md; do
+            if [ -f "$RUNNER_TEMP/refresh/$file" ]; then cat "$RUNNER_TEMP/refresh/$file" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          done
+      - name: Apre la pull request
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.refresh.outputs.title }}
+          READY: ${{ steps.refresh.outputs.ready }}
+          BRANCH: data/refresh-${{ github.run_id }}-${{ github.run_attempt }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add public scripts/social-cards/rendered.json
+          git commit -q -F "$RUNNER_TEMP/refresh/commit.txt"
+          gh auth setup-git
+          git push -q origin "$BRANCH"
+          # Le pull request delle settimane prima ancora aperte: questa parte da main e le contiene.
+          older=$(gh pr list --state open --json number,headRefName --jq '[.[] | select(.headRefName | startswith("data/refresh-")) | "#\(.number)"] | join(", ")')
+          if [ -n "$older" ]; then printf '\nRiparte da `main` e sostituisce %s: si possono chiudere.\n' "$older" >> "$RUNNER_TEMP/refresh/body.md"; fi
+          draft=""; if [ "$READY" != "true" ]; then draft="--draft"; fi
+          gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/refresh/body.md" --assignee "$OWNER" $draft
+      - name: Il controllo non passa con i dati nuovi
+        if: steps.refresh.outputs.changed == 'true' && steps.refresh.outputs.ready != 'true'
+        run: exit 1

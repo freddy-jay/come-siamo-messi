@@ -467,19 +467,29 @@ function sinceRef(args: readonly string[]): string | undefined {
   return ref;
 }
 
-function main(args: readonly string[]): void {
-  const ref = sinceRef(args);
-  const after = new Map(SNAPSHOT_FILES.map((file): [SnapshotFile, unknown] => [file, readSnapshot(DATA_DIR, file)]));
-  if (ref === undefined) {
-    console.log(renderSnapshotTable(SNAPSHOT_FILES.map(file => summarizeSnapshot(file, after.get(file)))));
-    return;
-  }
+function readSnapshots(): ReadonlyMap<SnapshotFile, unknown> {
+  return new Map(SNAPSHOT_FILES.map((file): [SnapshotFile, unknown] => [file, readSnapshot(DATA_DIR, file)]));
+}
+
+// Gli snapshot su disco con valori diversi da quelli del commit `ref`: lo stesso confronto di --since,
+// per scripts/refresh-snapshots.ts.
+export function changesSince(ref: string, after: ReadonlyMap<SnapshotFile, unknown> = readSnapshots()): SnapshotChange[] {
   const before = new Map<SnapshotFile, unknown>();
   for (const file of SNAPSHOT_FILES) {
     const older = readSnapshotAt(ref, file);
     if (older !== undefined) before.set(file, older);
   }
-  console.log(renderChanges(changedSnapshots(before, after)));
+  return changedSnapshots(before, after);
+}
+
+function main(args: readonly string[]): void {
+  const ref = sinceRef(args);
+  const after = readSnapshots();
+  if (ref === undefined) {
+    console.log(renderSnapshotTable(SNAPSHOT_FILES.map(file => summarizeSnapshot(file, after.get(file)))));
+    return;
+  }
+  console.log(renderChanges(changesSince(ref, after)));
 }
 
 const entryPoint = process.argv[1];

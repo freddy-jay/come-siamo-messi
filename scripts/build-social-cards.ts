@@ -4,9 +4,11 @@
 // lo dice: confronta l'impronta di ogni scheda con quella scritta in rendered.json).
 //
 //   npm run build:social
+//   npm run build:social -- --changed   # ridisegna solo le schede con un'impronta nuova: un'altra macchina
+//                                       # scrive gli stessi disegni con byte diversi, e ogni PNG peserebbe nel commit
 //   node scripts/build-social-cards.ts --only pensioni --out /tmp/prova   # solo le immagini, senza toccare public/
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -150,9 +152,10 @@ const FALLBACK_ALT: Readonly<Record<PageLanguage, string>> = {
 };
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { only: { type: "string" }, out: { type: "string" } } });
+  const { values } = parseArgs({ options: { only: { type: "string" }, out: { type: "string" }, changed: { type: "boolean", default: false } } });
   if (values.only !== undefined && values.out === undefined) throw new ScriptError("--only vuole anche --out: public/ si riscrive solo tutta insieme");
   const names = values.only?.split(",") ?? Object.keys(SOCIAL_CARDS);
+  const drawn = values.changed && values.out === undefined ? readRendered() : {};
   const marks = new Map<string, string>();
   const metas = new Map<string, { readonly url: string; readonly alt: string }>();
   const browser = await chromium.launch();
@@ -162,11 +165,13 @@ async function main(): Promise<void> {
     const draw = async ({ name, lang }: (typeof jobs)[number]): Promise<void> => {
       const { html, alt } = await cardHtml(name, lang);
       const file = imageOf(name, lang);
-      const image = await render(context, file, html);
       const target = values.out === undefined ? fileURLToPath(new URL(file, PUBLIC)) : join(values.out, file.replace("social/", ""));
-      mkdirSync(join(target, ".."), { recursive: true });
-      writeFileSync(target, image);
-      process.stdout.write(`${target}: ${Math.round(image.length / 1024)} KB${image.length > MAX_BYTES ? ", TROPPO PESANTE (massimo 300 KB)" : ""}\n`);
+      if (drawn[file] !== fingerprint(html) || !existsSync(target)) {
+        const image = await render(context, file, html);
+        mkdirSync(join(target, ".."), { recursive: true });
+        writeFileSync(target, image);
+        process.stdout.write(`${target}: ${Math.round(image.length / 1024)} KB${image.length > MAX_BYTES ? ", TROPPO PESANTE (massimo 300 KB)" : ""}\n`);
+      }
       marks.set(file, fingerprint(html));
       metas.set(pageOf(name, lang), { url: `${SITE_ORIGIN}/${file}?d=${fingerprint(html).slice(0, 8)}`, alt });
     };
