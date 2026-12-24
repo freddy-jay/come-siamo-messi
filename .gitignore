@@ -17,6 +17,9 @@ dist/
 # (server.mjs serve solo public/) e non sono codice.
 marketing/
 
+# Chiavi e segreti locali: il repository è pubblico.
+.env*
+
 # Impostazioni personali di Claude Code (permessi locali): non fanno parte del progetto.
 .claude/settings.local.json
 

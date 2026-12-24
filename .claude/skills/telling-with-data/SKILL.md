@@ -57,7 +57,7 @@ All of these are plain HTML written by `scripts/build-leads.ts` from the page's 
 | Many parts with long names | a receipt: one line per item, figure per 100, a small bar, «Altri … insieme» that opens | `.receipt` |
 | A part of 100 counted once | 100 unit squares | `.unit-blocks`, `src/site/unit-grid.ts` |
 | One country or territory among many | ranked bars with names and the EU as a dashed reference | `.rank-bars`, `src/site/rank-bars.ts` |
-| Above or below the EU, year by year | columns above and below a zero line | `.rank-strip.is-columns.is-signed`, `src/site/gap-columns.ts` |
+| Above or below the EU, year by year | columns above and below a zero line, the crossing year marked | `.rank-strip.is-columns.is-signed`, `src/site/gap-columns.ts` |
 | A change per government or per function | signed rows on one symmetric scale | `.gap-rows-named` |
 | Level over time | one line from zero, the EU dashed, the largest step as the one note | `renderEchartsTimeLine` |
 
@@ -114,6 +114,38 @@ A new or changed drawing is read blind before it ships:
 
 A new page, or one whose sections were added, removed or reordered, is also read section by
 section: skill `blind-reading-a-page`.
+
+## 5. Il modello A2
+
+The template of the home and every data page, approved on 28 October 2026: the answer drawn in
+the opening; the question thread (`.question-thread`, «Domanda n di N», each question picking up
+the previous answer's figure); drawings whole from their first visible pixel; at most one dark
+card (`.analysis-card-dark`), only on a break the code computes from the snapshot
+(`seriesBreak` in `src/site/series-break.ts`), with figures and no causes («covid», «crisi»,
+«perché» are inferences the sources do not publish). Rows that open use
+`<details class="bar-row-more">`. The «Il bilancio in 4 domande» strip stays on
+`/previsto-e-speso` and `/debito-pubblico`.
+
+## 6. Il dato parla da sé: the rules behind the forms
+
+Principle 11 applied (PR 90, 14 December 2026): one figure, one sentence and one drawing per
+card. Where an older doc or comment speaks of `.bar-row` rows, a callout per card or a sentence
+under every chart, this section wins. The honesty rules never give way to brevity.
+
+- **One width rule.** A drawing takes the full width of its card on every screen; no drawing
+  component has its own `max-width`; where wider would lose sense it changes shape, not width.
+  No side-by-side variant. `verifica:visiva` fails on empty slots (SITO-95) and on content
+  within 16 px of the details line (SITO-96).
+- **Shares and units.** A share is drawn on its own declared base, never on a non-positive
+  total. % of GDP is absent from the State account: GDP is not published as a series in the
+  snapshots. «Come pubblicato» (nominal) vs «Rivalutato a oggi» (ISTAT-adjusted, via
+  `inflationFactor(year)`) is a global toggle, always labelled.
+- **Composition and axes.** A genuine disjoint breakdown shows the official total first and its
+  components below (`waterfallRows`). Every HTML scale has a visible unit label, baseline and
+  ticks; time charts name the time basis. Inventory and exceptions: `docs/chart-inventory.md`.
+- **Exports.** `src/site/csv.ts` serialises portal CSVs (BOM, quoting, unrounded numbers, blank
+  for missing, distinct from zero). The sync never substitutes cash (CS) for missing
+  commitment-basis forecasts (CP); mission consumers refuse partial sums.
 
 ## Check before calling it done
 

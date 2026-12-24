@@ -52,7 +52,8 @@ declared once in `src/site/echarts.ts`.
 - **Reader-facing strings go through ``t`…` ``**, tagged, never `t("…")` — the extractor
   in `scripts/i18n-keys.ts` reads the tagged form only. Italian is the source *and* the
   translation key; the English side is `src/site/i18n/en.ts`. Internal links go through
-  `localHref("/pensioni")`.
+  `localHref("/pensioni")`, catalogue labels through `dataLabel`. After removing copy,
+  `node scripts/prune-en.ts` drops the English keys no module uses.
 - **A snapshot field is declared in `src/site/types.ts` first.** Every sync script and the
   frontend import those interfaces, so writer and reader break together at typecheck time.
   Adding the field in the script alone leaves the reader untyped.

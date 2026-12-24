@@ -11,7 +11,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
   - `[#39]`: la descrizione della PR; `[#35 c.8]`: l'ottavo commit elencato nella descrizione della PR;
   - `[brief]`: il brief dei costruttori (il test del cittadino è `[brief 1]`…`[brief 5]`);
   - `[rev. #24]`: la revisione della PR #24;
-  - `[CLAUDE.md p.3]`: il principio 3 di `CLAUDE.md`, «Principles»; `[CLAUDE.md]`; `[README DS]`: il README del design system;
+  - `[CLAUDE.md p.3]`: il principio 3 di `CLAUDE.md`, «Principles»; `[CLAUDE.md]` (dal 24 dicembre 2026 il dettaglio di alcune regole sta nelle skill `styling-the-site`, `telling-with-data` e `adding-a-page`); `[README DS]`: il README del design system;
   - `[main #23]`: comportamento già in `main`, arrivato con quella PR;
   - `[integrazione 0faf054]`: correzione fatta sul ramo d'integrazione `claude/integrazione-2026-09-30` mentre le PR vi entravano;
   - `[richiesta]`: chiesto esplicitamente per questa suite;
