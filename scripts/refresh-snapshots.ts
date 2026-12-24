@@ -54,14 +54,16 @@ export function syncChain(commands: Readonly<Record<string, unknown>>, name = "s
   });
 }
 
-// La riga che spiega un fallimento: la prima che nomina un errore, altrimenti l'ultima scritta. Il testo può
+// La riga che spiega un fallimento: la causa che Node scrive sotto «fetch failed», altrimenti la prima che
+// nomina un errore, altrimenti l'ultima scritta. Il testo può
 // venire dalla fonte, quindi si toglie ciò che in Markdown uscirebbe dal codice, e si accorcia.
 export function failureReason(output: string): string {
   const lines = output
     .split("\n")
     .map(line => line.trim())
     .filter(line => line !== "");
-  const line = lines.find(text => /^(?:\w*Error\b|Uncaught\b)/.test(text)) ?? lines.at(-1) ?? "nessun messaggio";
+  const cause = lines.find(text => text.startsWith("[cause]: "))?.slice("[cause]: ".length);
+  const line = cause ?? lines.find(text => /^\[?(?:\w*Error\b|Uncaught\b)/.test(text)) ?? lines.at(-1) ?? "nessun messaggio";
   // L'inizio del corpo ricevuto è quasi sempre l'intestazione di una pagina HTML: sta nel log, qui non aiuta.
   const clean = line.replace(/\.? Inizio del corpo: .*$/, "").replace(/[`\s]+/g, " ");
   return clean.length > MAX_REASON ? `${clean.slice(0, MAX_REASON)}…` : clean;

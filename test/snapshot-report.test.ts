@@ -79,6 +79,14 @@ void test("sameValues ignora le date di acquisizione a qualunque profondità e v
   assert.ok(sameValues(null, null));
 });
 
+void test("sameValues salta il giorno di ripubblicazione della fonte, non quello di un dato del catalogo", () => {
+  const eurostat = (updated: string, value: number): unknown => ({ source: { datasets: [{ code: "x", updated }] }, value });
+  assert.ok(sameValues(eurostat("2026-12-18", 1), eurostat("2026-12-23", 1)));
+  assert.ok(!sameValues(eurostat("2026-12-18", 1), eurostat("2026-12-23", 2)));
+  const catalogue = (updated: string): unknown => ({ datasets: [{ updated }] });
+  assert.ok(!sameValues(catalogue("2026-12-18"), catalogue("2026-12-23")));
+});
+
 void test("changedSnapshots non segnala un file riletto uguale e riporta il periodo di prima e di dopo", () => {
   const debt = readDebt();
   const reread: DebtSnapshot = { ...debt, source: { ...debt.source, retrievedAt: "2030-01-01T00:00:00.000Z" } };

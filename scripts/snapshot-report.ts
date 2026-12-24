@@ -116,6 +116,10 @@ export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
 // no, quindi il confronto fra due versioni le salta.
 const ACQUISITION_KEYS: ReadonlySet<string> = new Set(["retrievedAt", "fetchedAt"]);
 
+// Dentro `source` c'è anche il giorno in cui l'ente ha ripubblicato la tabella: Eurostat lo sposta
+// senza cambiare le cifre. Fuori da `source` (il catalogo) `updated` è un dato e si confronta.
+const SOURCE_KEYS: ReadonlySet<string> = new Set([...ACQUISITION_KEYS, "updated"]);
+
 export interface SnapshotSummary {
   readonly file: SnapshotFile;
   // Quando lo script ha letto la fonte; null per l'inflazione, che è una serie curata a mano.
@@ -376,16 +380,16 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
 }
 
 // Due versioni di uno snapshot hanno gli stessi valori se sono uguali una volta tolte le date
-// di acquisizione, a qualunque profondità. È il confronto che dice se una nuova sincronizzazione
+// di acquisizione, a qualunque profondità, e quelle di pubblicazione sotto `source`. È il confronto che dice se una nuova sincronizzazione
 // ha portato qualcosa o ha solo riletto la stessa fonte.
-export function sameValues(before: unknown, after: unknown): boolean {
+export function sameValues(before: unknown, after: unknown, skipped = ACQUISITION_KEYS): boolean {
   if (Array.isArray(before) || Array.isArray(after)) {
     if (!Array.isArray(before) || !Array.isArray(after) || before.length !== after.length) return false;
-    return before.every((item: unknown, index) => sameValues(item, after[index]));
+    return before.every((item: unknown, index) => sameValues(item, after[index], skipped));
   }
   if (isRecord(before) && isRecord(after)) {
-    const keys = new Set([...Object.keys(before), ...Object.keys(after)].filter(key => !ACQUISITION_KEYS.has(key)));
-    return [...keys].every(key => key in before && key in after && sameValues(before[key], after[key]));
+    const keys = new Set([...Object.keys(before), ...Object.keys(after)].filter(key => !skipped.has(key)));
+    return [...keys].every(key => key in before && key in after && sameValues(before[key], after[key], key === "source" ? SOURCE_KEYS : skipped));
   }
   return before === after;
 }
