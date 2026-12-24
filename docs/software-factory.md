@@ -27,9 +27,11 @@ always written by a PR the owner reads, never by the watch.
 
 ## The pieces
 
-- **`CLAUDE.md`**: principles, conventions and architecture, read by every session.
-- **`.claude/skills/`**: one skill per check, run in order by `preparing-a-merge`;
-  `writing-site-typescript` before editing code; `steward` holds the house rules for keeping
+- **`CLAUDE.md`**: the principles, how work flows and what the code cannot show, read by every
+  session. Kept short since 24 December 2026: detail that only one kind of work needs is in a skill.
+- **`.claude/skills/`**: one skill per check, run in order by `preparing-a-merge`; one per kind of
+  work (`writing-site-typescript`, `telling-with-data`, `styling-the-site`, `animating-the-site`,
+  `syncing-data`, `adding-a-page`), loaded before starting it; `steward` holds the house rules for keeping
   a PR ready to land (not user-invocable).
 - **`REVIEW.md`**: what a reviewer must look for, with severity tags. Read from `main` by
   Code Review and PR Steward, so a PR cannot loosen the rules it is judged by.
@@ -41,6 +43,11 @@ always written by a PR the owner reads, never by the watch.
     TypeScript file, so a format slip never costs a CI run.
   - No `PreToolUse` or `PermissionRequest` hook on Bash: they stop `/ship` and `/steward`
     from starting.
+- **`.claude/settings.json` permissions**: a safety net for commands that cannot be undone.
+  `deny` stops discarding uncommitted work, force pushes and reading `.env*` files; `ask` wants a
+  person's yes before `gh pr merge` or a merge through `gh api`. The rules match the text of a
+  command, so another spelling gets past them (`sh -c '…'`, `git -C . …`), and a cloud session may
+  not load them: the lock on `main` is the ruleset below.
 - **CI** (`.github/workflows/`): `check` once per change; `e2e` only on demand; `indexnow`
   once per successful Vercel production deploy (`deployment_status`), a few seconds with no
   `npm ci`: `scripts/indexnow.ts` sends IndexNow (Bing, Yandex) the pages whose HTML changed

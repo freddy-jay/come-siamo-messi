@@ -28,7 +28,7 @@ const STEP_TIMEOUT = 30 * MINUTE;
 const MAX_REASON = 260;
 
 // Script che leggono lo stesso dataset e finiscono sulla stessa pagina: se uno fallisce, anche l'altro torna
-// com'era, altrimenti la pagina mostrerebbe due edizioni diverse dello stesso totale (CLAUDE.md, tabella).
+// com'era, altrimenti la pagina mostrerebbe due edizioni diverse dello stesso totale (skill syncing-data, tabella).
 const TOGETHER = [["sync-come-va", "sync-tax-items"]] as const;
 
 // Gli snapshot da cui build:relief disegna le immagini ferme delle mappe.
