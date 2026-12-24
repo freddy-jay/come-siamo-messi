@@ -18,6 +18,10 @@ void test("di una fonte che non risponde resta la riga dell'errore, corta e senz
     failureReason("Lettura…\nSourceHttpError: HTTP 404 da https://x.it. Inizio del corpo: <!DOCTYPE html>\n    at a (b.ts:1)\n  status: 404\n}"),
     "SourceHttpError: HTTP 404 da https://x.it"
   );
+  assert.equal(
+    failureReason("[TypeError: fetch failed] {\n  [cause]: ConnectTimeoutError: Connect Timeout Error (www.istat.it:443)\n      at a (b:1) {\n  }\n}"),
+    "ConnectTimeoutError: Connect Timeout Error (www.istat.it:443)"
+  );
   assert.equal(failureReason("Lettura…\nfermo qui\n"), "fermo qui");
   assert.equal(failureReason(""), "nessun messaggio");
   assert.equal(failureReason("Error: ` @qualcuno `x"), "Error: @qualcuno x");
