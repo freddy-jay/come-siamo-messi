@@ -1403,7 +1403,6 @@ export const EN: Readonly<Record<string, string>> = {
   Eurostat: "Eurostat",
   "Debito, crescita, lavoro, tasse, pensioni, disuguaglianza e spesa dei paesi UE; stipendi, consumi e abitanti":
     "Debt, growth, jobs, taxes, pensions, inequality and spending of EU countries; wages, consumption and residents",
-  "La ricchezza delle famiglie": "Household wealth",
   "MEF · Dipartimento delle Finanze": "MEF · Dipartimento delle Finanze",
   "Redditi e IRPEF dichiarati": "Declared income and IRPEF",
   "Conti Pubblici Territoriali · Presidenza del Consiglio": "Conti Pubblici Territoriali · Presidenza del Consiglio",
@@ -1576,6 +1575,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Il {0} è l’ultimo anno con le cifre di sanità e istruzione.": "{0} is the latest year with figures for health and education.",
   "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
     "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP).",
+  "A fine {0} era {1}: è l’ultimo dato mensile della Banca d’Italia.": "At the end of {0} it was {1}: the latest monthly figure from the Banca d’Italia.",
+  "La ricchezza delle famiglie e il debito pubblico dell’ultimo mese": "Household wealth and the latest month’s public debt",
+  "Debito di tutte le amministrazioni pubbliche a fine mese, l’ultimo pubblicato": "Debt of all general government at month end, the latest published",
   "Italia, persone fra 15 e 64 anni che lavorano: dal {0} al {1}": "Italy, people aged 15 to 64 in work: from {0} to {1}",
   "La distanza dall’UE è passata da {0} a {1} su 100.": "The gap with the EU went from {0} to {1} per 100.",
   "L’Italia è sopra l’UE in ogni trimestre.": "Italy is above the EU in every quarter.",

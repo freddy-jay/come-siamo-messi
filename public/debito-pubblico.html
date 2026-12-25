@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=401">
-    <link rel="stylesheet" href="/styles.css?v=401">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=402">
+    <link rel="stylesheet" href="/styles.css?v=402">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -42,7 +42,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Quanto debito abbiamo e chi lo possiede?","description":"A fine 2025 il debito pubblico italiano ammonta a 3.097,1 mld €. Chi lo detiene? Investitori esteri al 34,3% (calcolo su dati Eurostat). Interessi nel 2025 per 87,2 mld €.","url":"https://www.comesiamomessi.it/debito-pubblico","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"},{"@type":"Organization","name":"Ministero dell’Economia e delle Finanze, Ragioneria Generale dello Stato (BDAP)","url":"https://bdap-opendata.rgs.mef.gov.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe-debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/state-account.json"}]}</script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Quanto debito abbiamo e chi lo possiede?","description":"A fine 2025 il debito pubblico italiano ammonta a 3.097,1 mld €. Chi lo detiene? Investitori esteri al 34,3% (calcolo su dati Eurostat). Interessi nel 2025 per 87,2 mld €.","url":"https://www.comesiamomessi.it/debito-pubblico","inLanguage":"it","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/note-legali#licenze","creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"},{"@type":"Organization","name":"Banca d’Italia","url":"https://www.bancaditalia.it"},{"@type":"Organization","name":"Ministero dell’Economia e delle Finanze, Ragioneria Generale dello Stato (BDAP)","url":"https://bdap-opendata.rgs.mef.gov.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe-debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/europe.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/state-account.json"}]}</script>
     <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Come siamo messi?","item":"https://www.comesiamomessi.it/"},{"@type":"ListItem","position":2,"name":"Quanto debito abbiamo e chi lo possiede?","item":"https://www.comesiamomessi.it/debito-pubblico"}]}</script>
   </head>
   <body>
@@ -85,6 +85,7 @@
           <h1 id="debito-title">Quanto debito abbiamo e chi lo possiede?</h1>
           <p class="phone-answer"><strong data-lead="debt-phone-value">3.097,1 mld €</strong> <span data-lead="debt-phone-context">È il debito pubblico italiano a fine 2025.</span></p>
           <p class="home-lead"><b id="debito-intro-answer" data-lead="debt">A fine 2025 il debito pubblico italiano è 3.097,1 miliardi di euro: 136,7 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) 81,5 euro.</b></p>
+          <p class="debt-latest" data-lead="debt-latest">A fine ottobre 2026 era 3.252,8 miliardi di euro: è l’ultimo dato mensile della Banca d’Italia.</p>
           <div class="debt-share">
             <p><b data-lead="debt-owner-preview">Investitori esteri</b> <strong data-lead="debt-owner-share">34,3%</strong></p>
             <p data-lead="debt-owner-note">del debito a fine 2025. Secondo gruppo: Banche italiane, 20,0%. Calcolo del sito su dati Eurostat.</p>
@@ -104,7 +105,7 @@
           <a class="answer-jump" href="#interessi">Quanto costano gli interessi?<span aria-hidden="true">↓</span></a>
           <details class="card-details">
             <summary><span class="source-line"><span>Dettagli, metodo e fonte</span> <span class="chart-source" data-lead="debito-pubblico-chart-source">Dati Eurostat</span></span></summary>
-            <div class="card-details-body"><p>Fonte: Eurostat, con dati trasmessi dall’ISTAT. È il debito lordo di tutte le amministrazioni pubbliche (Stato, enti locali, enti di previdenza: settore S.13) a fine anno; i debiti fra un ente pubblico e l’altro non si contano (gov_10dd_edpt1, voce GD). L’UE è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi, nello stesso anno dell’Italia.</p><p>Gli «euro ogni 100 euro prodotti» sono il debito in percentuale del PIL (prodotto interno lordo: quanto produce l’economia in un anno) che Eurostat pubblica, detto in euro. La cifra sotto la barra dell’Italia è la differenza fra le due percentuali: calcolo del portale.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_edpt1&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Fonte: Eurostat, con dati trasmessi dall’ISTAT. È il debito lordo di tutte le amministrazioni pubbliche (Stato, enti locali, enti di previdenza: settore S.13) a fine anno; i debiti fra un ente pubblico e l’altro non si contano (gov_10dd_edpt1, voce GD). L’UE è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi, nello stesso anno dell’Italia.</p><p>Gli «euro ogni 100 euro prodotti» sono il debito in percentuale del PIL (prodotto interno lordo: quanto produce l’economia in un anno) che Eurostat pubblica, detto in euro. La cifra sotto la barra dell’Italia è la differenza fra le due percentuali: calcolo del portale.</p><p>L’ultimo mese è della Banca d’Italia, che calcola ogni mese il debito degli stessi enti seguendo le regole europee, in anticipo sul dato di fine anno. Può essere rivisto. Non lo dividiamo per il PIL, che è quello di un anno intero.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_edpt1&nbsp;↗</a></p><p><a href="https://statistiche.bancaditalia.it/aggiornamenti/debito-e-fabbisogno-delle-amministrazioni-pubbliche" target="_blank" rel="noreferrer">Banca d’Italia, debito e fabbisogno delle Amministrazioni pubbliche&nbsp;↗</a></p></div>
           </details>
         </article>
         <div class="reading-notes">
@@ -324,8 +325,8 @@
         "/theme.js",
         "/treemap.js",
         "/types.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=401" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=401" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=402" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=402" }));
     </script>
     <!-- caricatore:fine -->
   </body>

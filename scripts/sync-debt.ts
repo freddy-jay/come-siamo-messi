@@ -8,14 +8,86 @@ import type {
   DebtInstrumentsRow,
   DebtInterestRow,
   DebtMaturityRow,
+  DebtMonthly,
   DebtSnapshot,
   DebtStockRow,
   EurostatDatasetRef
 } from "../src/site/types.ts";
 import { OfficialHostError, SnapshotShapeError } from "./errors.ts";
+import { isRecord, isUnknownArray } from "./guards.ts";
+import { fetchOfficialBody, readText } from "./official-fetch.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/debt.json");
 const EUROSTAT_HOST = /(^|\.)ec\.europa\.eu$/i;
+
+// Il debito dell'ultimo mese: la Banca d'Italia lo calcola per gli stessi enti e con le stesse regole
+// europee, e lo pubblica a metà di ogni mese, mentre lo stock di Eurostat è di fine anno. L'API è
+// quella che usa la pagina pubblica del portale delle statistiche (MONTHLY_URL): dà gli ultimi due
+// mesi della serie. Le cifre scritte dentro il documento di quella pagina NON vanno lette: sono
+// quelle del giorno in cui è stata impaginata (a dicembre 2026 dicevano ancora agosto).
+export const BANCA_ITALIA_HOST = /(^|\.)bancaditalia\.it$/i;
+const PORTAL = "https://statistiche.bancaditalia.it";
+export const MONTHLY_CODE = "FPI_FP.M.IT.S13.MGD.SBI3.101.112.FAV.EUR.EDP";
+export const MONTHLY_URL = `${PORTAL}/aggiornamenti/debito-e-fabbisogno-delle-amministrazioni-pubbliche`;
+const MONTHLY_API = `${PORTAL}/api/indicator/info/BDS/${MONTHLY_CODE}`;
+const MONTHLY_QUERY = JSON.stringify({ timeAttribute: "DATA_OSS", measureAttribute: "VALORE" });
+
+interface MonthValue {
+  readonly date: string;
+  readonly euro: number;
+}
+
+function monthValue(item: unknown): MonthValue {
+  const fail = (): never => {
+    throw new SnapshotShapeError(MONTHLY_API, `Mese del debito non riconosciuto: ${JSON.stringify(item)}`);
+  };
+  if (!isRecord(item) || typeof item["data"] !== "string" || typeof item["value"] !== "string") return fail();
+  const date = /^(\d{4}-\d{2}-\d{2}) 00:00:00$/.exec(item["data"])?.[1];
+  const millions = Number(item["value"]);
+  if (date === undefined || item["value"].trim() === "" || !Number.isFinite(millions)) return fail();
+  // Un dato di fine mese: il giorno dopo è il primo del mese seguente.
+  const day = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime()) || new Date(day.getTime() + 86_400_000).getUTCDate() !== 1) return fail();
+  return { date, euro: Math.round(millions * 1_000_000) };
+}
+
+// La risposta dell'API: la serie chiesta, con l'ultimo mese pubblicato e quello prima, in milioni di euro.
+export function parseMonthlyDebt(body: string): DebtMonthly {
+  const parsed: unknown = JSON.parse(body);
+  const structure = isRecord(parsed) ? parsed["structure"] : undefined;
+  const data = isRecord(parsed) ? parsed["data"] : undefined;
+  const values = isRecord(data) ? data["values"] : undefined;
+  if (!isRecord(structure) || structure["cubeId"] !== MONTHLY_CODE || !isUnknownArray(values))
+    throw new SnapshotShapeError(MONTHLY_API, "La risposta non è la serie mensile del debito");
+  const months = values.map(monthValue).sort((a, b) => a.date.localeCompare(b.date));
+  const latest = months.at(-1);
+  if (latest === undefined) throw new SnapshotShapeError(MONTHLY_API, "Nessun mese nella serie del debito");
+  return {
+    source: {
+      label: "Banca d'Italia · Debito e fabbisogno delle Amministrazioni pubbliche",
+      note: "Debito lordo delle Amministrazioni pubbliche, calcolato ogni mese dalla Banca d'Italia seguendo la metodologia armonizzata a livello europeo. Milioni di euro nella fonte, euro qui. I mesi pubblicati possono essere rivisti.",
+      url: MONTHLY_URL,
+      code: MONTHLY_CODE,
+      apiUrl: MONTHLY_API
+    },
+    date: latest.date,
+    euro: latest.euro
+  };
+}
+
+// Il mese deve avere la stessa grandezza dell'ultimo fine anno di Eurostat ed essere recente:
+// un'unità cambiata o una serie ferma non devono arrivare alla pagina.
+const MAX_DISTANCE = 0.2;
+const MAX_AGE_DAYS = 200;
+
+export function validateMonthlyDebt(monthly: DebtMonthly, stock: readonly DebtStockRow[], now: Date = new Date()): void {
+  const last = stock.at(-1);
+  if (last === undefined) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Nessuno stock con cui confrontare il debito mensile");
+  if (Math.abs(monthly.euro - last.euro) > last.euro * MAX_DISTANCE)
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, `Debito mensile fuori scala: ${monthly.euro} contro ${last.euro} a fine ${last.year}`);
+  const age = (now.getTime() - Date.parse(`${monthly.date}T00:00:00Z`)) / 86_400_000;
+  if (age < 0 || age > MAX_AGE_DAYS) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Debito mensile di una data inattesa: ${monthly.date}`);
+}
 
 // Un'osservazione annuale come esce dal CSV SDMX di Eurostat: l'anno, il valore e la nota
 // di qualità della fonte. Il valore è dichiarato annullabile perché il lettore del CSV
@@ -263,7 +335,7 @@ function validateComposition(
   }
 }
 
-export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapshot {
+export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure, monthly: DebtMonthly): DebtSnapshot {
   const stock = requireRows(
     keepComplete(
       mergeYearRows({
@@ -361,7 +433,8 @@ export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapsho
     instruments,
     holders,
     maturity,
-    interest
+    interest,
+    monthly
   };
 }
 
@@ -370,21 +443,23 @@ export interface SyncDebtOptions {
 }
 
 export async function syncDebt({ output = DEFAULT_OUTPUT }: SyncDebtOptions = {}): Promise<DebtSnapshot> {
-  console.log("Lettura di stock, composizione e scadenze del debito pubblico da Eurostat…");
+  console.log("Lettura di stock, composizione e scadenze del debito pubblico da Eurostat, dell'ultimo mese dalla Banca d'Italia…");
   const results = await Promise.all(
     SOURCE_DATASETS.map(async (item): Promise<readonly [DebtSeriesId, readonly EurostatObservation[]]> => {
       const text = await fetchEurostatCsv(eurostatUrl(item));
       return [item.id, parseEurostatCsv(text)];
     })
   );
-  const snapshot = buildSnapshot(Object.fromEntries(results));
+  const monthly = parseMonthlyDebt(await fetchOfficialBody(MONTHLY_API, readText, { host: BANCA_ITALIA_HOST, timeoutMs: 30_000, jsonBody: MONTHLY_QUERY }));
+  const snapshot = buildSnapshot(Object.fromEntries(results), monthly);
+  validateMonthlyDebt(monthly, snapshot.stock);
 
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.tmp`;
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
   console.log(
-    `Dati sul debito pubblico scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (composizione dal ${snapshot.coverage.compositionStartYear}).`
+    `Dati sul debito pubblico scritti in ${output}: ${snapshot.coverage.startYear}–${snapshot.coverage.latestYear} (composizione dal ${snapshot.coverage.compositionStartYear}), ultimo mese ${snapshot.monthly.date}.`
   );
   return snapshot;
 }

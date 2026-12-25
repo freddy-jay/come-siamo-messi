@@ -3,7 +3,7 @@
     "label": "Eurostat · stock, composizione per strumento, detentore e scadenza del debito pubblico italiano, interessi passivi della PA",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione. Stock (gov_10dd_edpt1) e composizioni (gov_10dd_ggd) sono pubblicati separatamente: i totali possono differire dopo una revisione; ogni composizione è verificata sul totale della propria pubblicazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-12-24T08:51:12.687Z",
+    "retrievedAt": "2026-12-25T22:33:26.250Z",
     "datasets": [
       {
         "id": "stockEuro",
@@ -576,5 +576,16 @@
       "year": 2025,
       "euro": 87158000000
     }
-  ]
+  ],
+  "monthly": {
+    "source": {
+      "label": "Banca d'Italia · Debito e fabbisogno delle Amministrazioni pubbliche",
+      "note": "Debito lordo delle Amministrazioni pubbliche, calcolato ogni mese dalla Banca d'Italia seguendo la metodologia armonizzata a livello europeo. Milioni di euro nella fonte, euro qui. I mesi pubblicati possono essere rivisti.",
+      "url": "https://statistiche.bancaditalia.it/aggiornamenti/debito-e-fabbisogno-delle-amministrazioni-pubbliche",
+      "code": "FPI_FP.M.IT.S13.MGD.SBI3.101.112.FAV.EUR.EDP",
+      "apiUrl": "https://statistiche.bancaditalia.it/api/indicator/info/BDS/FPI_FP.M.IT.S13.MGD.SBI3.101.112.FAV.EUR.EDP"
+    },
+    "date": "2026-10-31",
+    "euro": 3252844300000
+  }
 }

@@ -1579,6 +1579,8 @@ a.term-link { padding-block: 12px; }
   #conti .scale-bars.is-cover .scale-bar-amount { display: none; }
 }
 .phone-answer { display: none; }
+.debt-latest { max-width: 27em; margin: 12px 0 0; color: var(--ink-secondary); line-height: 1.44; text-wrap: pretty; }
+.debt-latest:empty { display: none; }
 .debt-share { max-width: 27em; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .debt-share p { margin: 0; }
 .debt-share p:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 19px; line-height: 1.2; }

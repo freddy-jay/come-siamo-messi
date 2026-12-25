@@ -139,7 +139,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         name: t`Banca d’Italia`,
         short: t`Banca d’Italia`,
         who: t`La banca centrale italiana`,
-        covers: t`La ricchezza delle famiglie`,
+        covers: t`La ricchezza delle famiglie e il debito pubblico dell’ultimo mese`,
         url: "https://statistiche.bancaditalia.it/aggiornamenti/conti-distributivi-sulla-ricchezza-delle-famiglie",
         data: true
       };
@@ -265,7 +265,10 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       const source = data[file].source;
       return [{ key: "nic", family: "istat", code: afterDot(source.label), url: source.url, year: null }];
     }
-    case "debt.json":
+    case "debt.json": {
+      const { source, monthly } = data[file];
+      return [...eurostat(source.datasets), { key: "monthly", family: "bancaditalia", code: monthly.source.code, url: monthly.source.url, year: null }];
+    }
     case "pensions.json":
     case "inequality.json":
     case "savings-debt.json":
@@ -456,6 +459,7 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         keys: ["stockEuro", "stockGdpShare"],
         about: t => t`Debito di tutte le amministrazioni pubbliche a fine anno, in euro e in % del PIL`
       },
+      { file: "debt.json", keys: ["monthly"], about: t => t`Debito di tutte le amministrazioni pubbliche a fine mese, l’ultimo pubblicato` },
       { file: "debt.json", keys: DEBT_HOLDERS, about: t => t`Chi detiene il debito: Banca d’Italia, banche, altri intermediari, famiglie e imprese, estero` },
       { file: "debt.json", keys: DEBT_INSTRUMENTS, about: t => t`In che forma è il debito: titoli, prestiti, valuta e depositi` },
       { file: "debt.json", keys: DEBT_MATURITY, about: t => t`Il debito per durata stabilita al momento dell’emissione` },

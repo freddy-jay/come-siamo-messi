@@ -272,6 +272,14 @@ componenti per farle coincidere con lo stock EDP e rifiuta composizioni incoeren
 totale, salvo gli arrotondamenti della fonte. Quando i due totali differiscono, le didascalie
 ne riportano entrambi. Le quote restano calcoli del portale sulle somme delle componenti.
 
+Il debito dell’ultimo mese, sotto la risposta di `/debito-pubblico`, è della Banca d’Italia (serie
+`FPI_FP.M.IT.S13.MGD.SBI3.101.112.FAV.EUR.EDP`, debito lordo delle Amministrazioni pubbliche, pubblicata a
+metà di ogni mese sul portale `statistiche.bancaditalia.it`): stessi enti e metodologia armonizzata a livello
+europeo, in milioni di euro. `sync-debt.ts` lo conserva in `debt.json` come `monthly` e si ferma se la serie
+cambia codice, se la data non è un fine mese o ha più di 200 giorni, o se la cifra dista più del 20% dallo stock
+Eurostat. La pagina non calcola la differenza dallo stock di fine anno, perché dentro l’anno il debito sale e
+scende anche con la liquidità del Tesoro, e non la divide per il PIL. I mesi pubblicati possono essere rivisti.
+
 Il confronto storico su `/ricchezza` è in euro dell’ultimo anno completo coperto dall’indice NIC ISTAT (`inflation.json`): dal 22 dicembre 2026 è la sola linea del grafico, perché sette lettori alla cieca su sette davanti agli euro correnti chiedevano il calo vero, e la serie come pubblicata è una colonna della tabella nei dettagli. Due linee insieme non si capivano (letture del 14 dicembre 2026). Senza l’indice la linea torna a quella pubblicata e la pagina lo dice. Calcolo del portale: patrimonio × indice dell’anno base ÷ indice dell’anno osservato. L’indice è una media annua e misura prezzi al consumo, non prezzi delle attività patrimoniali. Non si rivaluta il trimestre incompleto né si prolunga l’indice: al 30 ottobre 2026 la serie corretta arriva al 2025, quella nominale al primo trimestre 2026. Su `/disuguaglianza` il rischio di povertà è confrontato fra Italia e UE prima degli esempi di soglia; le serie storiche sono un approfondimento facoltativo.
 
 
