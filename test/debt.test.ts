@@ -3,7 +3,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseEurostatCsv } from "../scripts/sync-households.ts";
-import { BANCA_ITALIA_HOST, SOURCE_DATASETS, mergeYearRows, buildSnapshot, parseMonthlyDebt, validateMonthlyDebt } from "../scripts/sync-debt.ts";
+import {
+  BANCA_ITALIA_HOST,
+  SOURCE_DATASETS,
+  mergeYearRows,
+  buildSnapshot,
+  latestOrPreviousMonth,
+  parseMonthlyDebt,
+  validateMonthlyDebt
+} from "../scripts/sync-debt.ts";
 import {
   isDebtSnapshot,
   isEuropeDebtSnapshot,
@@ -169,6 +177,16 @@ void test("il debito mensile deve essere recente e della stessa grandezza dello 
   assert.throws(() => {
     validateMonthlyDebt(monthly, stock, new Date("2027-12-25T00:00:00Z"));
   }, SnapshotShapeError);
+});
+
+void test("se la Banca d'Italia non risponde resta il mese di prima, e senza un mese di prima il sync si ferma", async () => {
+  const kept = parseMonthlyDebt(monthlyDebtBody());
+  const down = (): Promise<never> => Promise.reject(new SnapshotShapeError("api", "la fonte non risponde"));
+  assert.equal(await latestOrPreviousMonth(down, () => Promise.resolve(kept)), kept);
+  await assert.rejects(
+    latestOrPreviousMonth(down, () => Promise.reject(new Error("nessun file"))),
+    /la fonte non risponde/
+  );
 });
 
 void test("la riga dell'ultimo mese dice cifra, mese e fonte, e tace se un fine anno più recente la supera", async () => {

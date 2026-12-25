@@ -1,7 +1,8 @@
-import { mkdir, writeFile, rename } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { fetchEurostatCsv, parseEurostatCsv } from "./sync-households.ts";
+import { isDebtSnapshot } from "../src/site/types.ts";
 import type {
   DebtCompositionTotalRow,
   DebtHoldersRow,
@@ -438,6 +439,29 @@ export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure, monthly: Deb
   };
 }
 
+async function fetchMonthlyDebt(): Promise<DebtMonthly> {
+  return parseMonthlyDebt(await fetchOfficialBody(MONTHLY_API, readText, { host: BANCA_ITALIA_HOST, timeoutMs: 30_000, jsonBody: MONTHLY_QUERY }));
+}
+
+async function readPreviousMonth(file: string): Promise<DebtMonthly> {
+  const previous: unknown = JSON.parse(await readFile(file, "utf8"));
+  if (!isDebtSnapshot(previous)) throw new SnapshotShapeError(file, "Nessun debito mensile da tenere nello snapshot precedente");
+  return previous.monthly;
+}
+
+// Un guasto della Banca d'Italia non deve fermare i dati Eurostat, che sono il resto della pagina: si
+// tiene il mese già pubblicato, che porta la sua data. Senza un mese da tenere vale il primo errore.
+export async function latestOrPreviousMonth(latest: () => Promise<DebtMonthly>, previous: () => Promise<DebtMonthly>): Promise<DebtMonthly> {
+  try {
+    return await latest();
+  } catch (error) {
+    const kept = await previous().catch((): null => null);
+    if (kept === null) throw error;
+    console.warn(`Debito mensile non aggiornato, resta quello del ${kept.date}: ${error instanceof Error ? error.message : String(error)}`);
+    return kept;
+  }
+}
+
 export interface SyncDebtOptions {
   readonly output?: string;
 }
@@ -450,8 +474,9 @@ export async function syncDebt({ output = DEFAULT_OUTPUT }: SyncDebtOptions = {}
       return [item.id, parseEurostatCsv(text)];
     })
   );
-  const monthly = parseMonthlyDebt(await fetchOfficialBody(MONTHLY_API, readText, { host: BANCA_ITALIA_HOST, timeoutMs: 30_000, jsonBody: MONTHLY_QUERY }));
+  const monthly = await latestOrPreviousMonth(fetchMonthlyDebt, () => readPreviousMonth(output));
   const snapshot = buildSnapshot(Object.fromEntries(results), monthly);
+  // Vale anche per il mese tenuto da prima: dopo MAX_AGE_DAYS il sync si ferma e il guasto si vede.
   validateMonthlyDebt(monthly, snapshot.stock);
 
   await mkdir(dirname(output), { recursive: true });
