@@ -896,6 +896,24 @@ export interface DebtInterestRow {
   readonly flags?: EurostatFlags;
 }
 
+// L'ultimo mese del debito pubblicato dalla Banca d'Italia, che lo calcola con le stesse regole europee
+// dello stock Eurostat: due fonti, perciò ha la sua dichiarazione accanto a quella di Eurostat.
+export interface DebtMonthlySource {
+  readonly label: string;
+  readonly note: string;
+  // La pagina che chi legge può aprire.
+  readonly url: string;
+  readonly code: string;
+  readonly apiUrl: string;
+}
+
+export interface DebtMonthly {
+  readonly source: DebtMonthlySource;
+  // L'ultimo giorno del mese, «2026-10-31».
+  readonly date: string;
+  readonly euro: number;
+}
+
 export interface DebtSnapshot {
   readonly source: DebtSource;
   readonly coverage: DebtCoverage;
@@ -905,11 +923,16 @@ export interface DebtSnapshot {
   readonly holders: readonly DebtHoldersRow[];
   readonly maturity: readonly DebtMaturityRow[];
   readonly interest: readonly DebtInterestRow[];
+  readonly monthly: DebtMonthly;
 }
 
 export function isDebtSnapshot(value: unknown): value is DebtSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
   if (!hasRecordArrays(value, ["stock", "compositionTotals", "instruments", "holders", "maturity", "interest"])) return false;
+  const monthly = recordAt(value, "monthly");
+  if (monthly === undefined || !hasStrings(monthly, ["date"]) || !hasNumbers(monthly, ["euro"])) return false;
+  const monthlySource = recordAt(monthly, "source");
+  if (monthlySource === undefined || !hasStrings(monthlySource, ["label", "note", "url", "code", "apiUrl"])) return false;
   const coverage = recordAt(value, "coverage");
   return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "compositionStartYear", "compositionLatestYear"]);
 }

@@ -99,6 +99,7 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       if (key.startsWith("instrument")) return lastYear(debt.instruments);
       if (key.startsWith("maturity")) return lastYear(debt.maturity);
       if (key === "interestPaid") return lastYear(debt.interest);
+      if (key === "monthly") return Number(debt.monthly.date.slice(0, 4));
       throw unknownKey(file, key);
     }
     case "europe-debt.json":

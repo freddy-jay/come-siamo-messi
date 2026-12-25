@@ -46,7 +46,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   "previsto-e-speso": { sources: [BDAP], files: ["execution.json"] },
   comuni: { sources: [SIOPE, ISTAT, EUROSTAT], files: ["comuni.json", "comuni-elenco.json", "inflation.json"] },
   "le-mie-tasse": { sources: [FINANZE], files: ["irpef.json"] },
-  "debito-pubblico": { sources: [EUROSTAT, BDAP], files: ["debt.json", "europe-debt.json", "europe.json", "state-account.json"] },
+  "debito-pubblico": { sources: [EUROSTAT, BANCA_ITALIA, BDAP], files: ["debt.json", "europe-debt.json", "europe.json", "state-account.json"] },
   "risparmio-e-debito": { sources: [EUROSTAT], files: ["savings-debt.json", "debt.json", "public-spending.json"] },
   pensioni: { sources: [EUROSTAT], files: ["pensions.json"] },
   crescita: { sources: [EUROSTAT], files: ["come-va.json", "growth-rates.json"] },
