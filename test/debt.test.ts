@@ -3,7 +3,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseEurostatCsv } from "../scripts/sync-households.ts";
-import { SOURCE_DATASETS, mergeYearRows, buildSnapshot } from "../scripts/sync-debt.ts";
+import {
+  BANCA_ITALIA_HOST,
+  SOURCE_DATASETS,
+  mergeYearRows,
+  buildSnapshot,
+  latestOrPreviousMonth,
+  parseMonthlyDebt,
+  validateMonthlyDebt
+} from "../scripts/sync-debt.ts";
 import {
   isDebtSnapshot,
   isEuropeDebtSnapshot,
@@ -22,6 +30,7 @@ import {
   debtHolders,
   debtInstruments,
   debtInterest,
+  debtLatestMonth,
   debtMaturity,
   type DebtPageData,
   debtStock,
@@ -38,6 +47,7 @@ import { compactMoney, moneyFormatters, translator } from "../src/site/leads.ts"
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 import { escapeRegExp } from "./regexp-helpers.ts";
+import { monthlyDebtBody } from "./fixtures/monthly-debt.ts";
 import { SITE_DOMAIN, SITE_ORIGIN } from "../scripts/site.ts";
 
 function closeEnough(left: number, right: number): boolean {
@@ -131,7 +141,7 @@ void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP",
       ]
     ])
   );
-  const snapshot = buildSnapshot(seriesByMeasure);
+  const snapshot = buildSnapshot(seriesByMeasure, parseMonthlyDebt(monthlyDebtBody()));
   assert.equal(snapshot.coverage.startYear, 2022);
   assert.equal(snapshot.coverage.latestYear, 2023);
   assert.equal(snapshot.source.datasets.length, SOURCE_DATASETS.length);
@@ -139,6 +149,55 @@ void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP",
     assert.match(new URL(dataset.apiUrl).hostname, /(^|\.)ec\.europa\.eu$/);
     assert.doesNotMatch(dataset.apiUrl, /rgs\.mef\.gov\.it/);
   }
+});
+
+void test("il debito mensile è l'ultimo mese della serie della Banca d'Italia, in euro", () => {
+  const monthly = parseMonthlyDebt(monthlyDebtBody());
+  assert.equal(monthly.date, "2026-10-31");
+  assert.equal(monthly.euro, 3_252_844_300_000);
+  for (const url of [monthly.source.url, monthly.source.apiUrl]) assert.match(new URL(url).hostname, BANCA_ITALIA_HOST);
+});
+
+void test("una risposta che non è la serie mensile del debito ferma il sync", () => {
+  const october = { data: "2026-10-31 00:00:00", value: "3252844.3" };
+  assert.throws(() => parseMonthlyDebt(monthlyDebtBody([october], "ALTRA.SERIE")), SnapshotShapeError);
+  assert.throws(() => parseMonthlyDebt(monthlyDebtBody([])), SnapshotShapeError);
+  assert.throws(() => parseMonthlyDebt(monthlyDebtBody([{ ...october, value: "" }])), SnapshotShapeError);
+  assert.throws(() => parseMonthlyDebt(monthlyDebtBody([{ ...october, data: "2026-10-15 00:00:00" }])), SnapshotShapeError);
+});
+
+void test("il debito mensile deve essere recente e della stessa grandezza dello stock", () => {
+  const monthly = parseMonthlyDebt(monthlyDebtBody());
+  const stock = [{ year: 2025, euro: 3_097_093_300_000, gdpShare: 136.7 }];
+  const now = new Date("2026-12-25T00:00:00Z");
+  validateMonthlyDebt(monthly, stock, now);
+  assert.throws(() => {
+    validateMonthlyDebt({ ...monthly, euro: monthly.euro / 1000 }, stock, now);
+  }, SnapshotShapeError);
+  assert.throws(() => {
+    validateMonthlyDebt(monthly, stock, new Date("2027-12-25T00:00:00Z"));
+  }, SnapshotShapeError);
+});
+
+void test("se la Banca d'Italia non risponde resta il mese di prima, e senza un mese di prima il sync si ferma", async () => {
+  const kept = parseMonthlyDebt(monthlyDebtBody());
+  const down = (): Promise<never> => Promise.reject(new SnapshotShapeError("api", "la fonte non risponde"));
+  assert.equal(await latestOrPreviousMonth(down, () => Promise.resolve(kept)), kept);
+  await assert.rejects(
+    latestOrPreviousMonth(down, () => Promise.reject(new Error("nessun file"))),
+    /la fonte non risponde/
+  );
+});
+
+void test("la riga dell'ultimo mese dice cifra, mese e fonte, e tace se un fine anno più recente la supera", async () => {
+  const debt = { ...(await readDebtSnapshot()), monthly: parseMonthlyDebt(monthlyDebtBody()) };
+  assert.equal(
+    debtLatestMonth(translator({}), moneyFormatters("it-IT"), "it", debt),
+    "A fine ottobre 2026 era 3.252,8\u00a0miliardi di euro: è l’ultimo dato mensile della Banca d’Italia."
+  );
+  assert.match(debtLatestMonth(translator(EN), moneyFormatters("en-GB"), "en", debt), /^At the end of October 2026 it was €3,252\.8.billion: /);
+  const later = { ...debt, stock: [{ year: 2026, euro: 3_200_000_000_000, gdpShare: 137 }] };
+  assert.equal(debtLatestMonth(translator({}), moneyFormatters("it-IT"), "it", later), "");
 });
 
 async function readDebtSnapshot(): Promise<DebtSnapshot> {
@@ -244,6 +303,11 @@ void test("la pagina del debito apre con la risposta e cinque domande che si seg
     );
     assert.equal((html.match(/class="thread-question"/g) ?? []).length, 5, `${page}: cinque domande numerate`);
     assert.equal((html.match(/analysis-card-dark/g) ?? []).length, 1, `${page}: al più una scheda scura`);
+    assert.match(
+      html,
+      /<p class="debt-latest" data-lead="debt-latest">[^<]*\d[^<]*Banca d’Italia[^<]*<\/p>/,
+      `${page}: il debito dell'ultimo mese con la sua fonte`
+    );
     for (const name of ["debt-stock-key", "debt-holders-value", "debt-interest-value", "debt-history-value", "debt-interest-state", "italy-cost-value"])
       assert.match(html, new RegExp(`data-lead="${name}">[^<]*\\d`), `${page}: ${name} già nell'HTML`);
     // «Il dato parla da sé» (13 dicembre 2026): una forma per domanda, nell'ordine delle domande: due
@@ -316,7 +380,11 @@ void test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async ()
     value => new URL(value).hostname
   );
   for (const hostname of externalUrls) {
-    assert.match(hostname, new RegExp(`(^|\\.)(rgs\\.mef\\.gov\\.it|ec\\.europa\\.eu|${escapeRegExp(SITE_DOMAIN)})$`), `fonte non dichiarata: ${hostname}`);
+    assert.match(
+      hostname,
+      new RegExp(`(^|\\.)(rgs\\.mef\\.gov\\.it|ec\\.europa\\.eu|bancaditalia\\.it|${escapeRegExp(SITE_DOMAIN)})$`),
+      `fonte non dichiarata: ${hostname}`
+    );
   }
   // Il collegamento alla fonte arriva dal componente header/footer condiviso,
   // pilotato dal placeholder: la pagina deve dichiararsi "eurostat".

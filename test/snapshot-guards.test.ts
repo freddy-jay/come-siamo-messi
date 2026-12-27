@@ -89,7 +89,9 @@ const GUARD_CASES = [
     recordKeys: ["source", "coverage"],
     missingPaths: [
       ["source", "datasets"],
-      ["coverage", "compositionStartYear"]
+      ["coverage", "compositionStartYear"],
+      ["monthly", "date"],
+      ["monthly", "source"]
     ]
   },
   {

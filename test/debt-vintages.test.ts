@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildSnapshot, type DebtSeriesByMeasure } from "../scripts/sync-debt.ts";
+import { buildSnapshot, parseMonthlyDebt, type DebtSeriesByMeasure } from "../scripts/sync-debt.ts";
 import { debtHolders, debtInstruments, debtMaturity } from "../src/site/debt-model.ts";
 import { moneyFormatters, translator } from "../src/site/leads.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { must } from "../src/site/errors.ts";
+import { monthlyDebtBody } from "./fixtures/monthly-debt.ts";
+
+const MONTHLY = parseMonthlyDebt(monthlyDebtBody());
 
 function differentReleases(): DebtSeriesByMeasure {
   const values: Readonly<Record<string, number>> = {
@@ -31,7 +34,7 @@ function differentReleases(): DebtSeriesByMeasure {
 }
 
 void test("EDP aggiornato e composizione precedente conservano ciascuno il proprio totale ufficiale", () => {
-  const snapshot = buildSnapshot(differentReleases());
+  const snapshot = buildSnapshot(differentReleases(), MONTHLY);
   assert.equal(snapshot.stock[0]?.euro, 1_200_000_000);
   assert.ok(Object.hasOwn(snapshot, "compositionTotals"), "totale ufficiale della composizione presente");
   assert.equal(snapshot.compositionTotals[0]?.euro, 1_000_000_000);
@@ -41,13 +44,13 @@ void test("EDP aggiornato e composizione precedente conservano ciascuno il propr
 
 void test("una componente incoerente con il totale della propria pubblicazione ferma il sync", () => {
   for (const id of ["instrumentSecurities", "holderRestOfWorld", "maturityOver30"]) {
-    assert.throws(() => buildSnapshot({ ...differentReleases(), [id]: [{ year: 2025, value: 0, flag: null }] }), /non riconcilia.*2025/);
+    assert.throws(() => buildSnapshot({ ...differentReleases(), [id]: [{ year: 2025, value: 0, flag: null }] }, MONTHLY), /non riconcilia.*2025/);
   }
-  assert.throws(() => buildSnapshot({ ...differentReleases(), compositionTotal: [] }), /totale.*composizione/);
+  assert.throws(() => buildSnapshot({ ...differentReleases(), compositionTotal: [] }, MONTHLY), /totale.*composizione/);
 });
 
 void test("la pagina spiega la differenza fra pubblicazioni senza cambiare le quote delle componenti", () => {
-  const snapshot = buildSnapshot(differentReleases());
+  const snapshot = buildSnapshot(differentReleases(), MONTHLY);
   for (const [t, locale, caveat] of [
     [translator({}), "it-IT", /pubblicazione Eurostat distinta/],
     [translator(EN), "en-GB", /separate Eurostat publication/]
