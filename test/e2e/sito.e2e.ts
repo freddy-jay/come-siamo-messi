@@ -1243,7 +1243,7 @@ for (const lang of ALL_LANGS) {
   const prefix = lang === "en" ? "/en" : "";
   const expectedGroups = [
     ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/risparmio-e-debito", "/pensioni", "/lavoro"],
-    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/risparmi", "/comuni", "/disuguaglianza"],
+    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/risparmi", "/tobin-tax", "/comuni", "/disuguaglianza"],
     ["/italia-in-numeri", "/regioni", "/mappa-italia", "/italiani-nel-mondo", "/europa", "/crescita", "/pressione-fiscale"]
   ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
   for (const entry of SITE_PAGES) {

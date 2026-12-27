@@ -80,6 +80,10 @@ Update, 13 December 2026: `/crescita` follows «Il dato parla da sé», like `/p
 
 Update, 22 December 2026: `/crescita` has six questions after blind readings. New: real GDP per person and output per hour worked, each a pair of bars on one shared zero scale (`.scale-bars`). The two time strips became the two lines since 2000 shared with `/italia-in-numeri` (`.line-pair`), here with percentage levels and the early 2008 level named in the drawing. The row of twelve squares became twelve rows with name, years in office and both changes (`.period-rows`): figures in a table, no length, no annual rate, no ranking of governments.
 
+### `/tobin-tax` — `transaction-tax-model.ts`
+
+27 December 2026, five questions: tax on one purchase per year of the rate (`.scale-bars`, a proposed rate hatched); tax by type of investment (`.receipt`, zero rows without a bar); purchases in a year (`.paid-years`, twelve months per row; stacks of coins were tried first and four coins could not be counted); revenue per year, the current one partial (`.column-chart`); revenue by month of purchase in two years (`.line-pair`, from zero).
+
 ### `/pressione-fiscale` — `tax-burden-model.ts`, `tax-items-model.ts`
 
 Update, 22 December 2026, after blind readings of the page: four questions. 1 two bars on a zero-based scale (0 to 100 euros); 2 27 ranked rows with the EU line; 3 pairs of columns from zero, Italy and the EU, the latest common year and one year in ten before it (`.column-chart.is-pairs`; every year in the table; it replaces the yearly columns of the distance from the EU, read as taxes going up and down); 4 five parts of the total, Italy's bar and the EU line on one scale (`.ref-bars.is-inline-ref`). The signed rows per government are in the details of question 3, the corporate table in those of question 4. The notes below describe the page before that date.

@@ -35,6 +35,11 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       step: { href: "#senza-casa", label: t`Chi ha la ricchezza, senza la casa?` },
       related: { href: "/ricchezza#soglie", label: t`Dove si colloca il tuo patrimonio?` }
     },
+    "tobin-tax": {
+      source: t`Norme e dati MEF`,
+      step: { href: "#dove", label: t`Su quali investimenti si paga?` },
+      related: { href: "/risparmi", label: t`Quanti soldi hanno in banca le famiglie?` }
+    },
     comuni: {
       source: t`SIOPE e ISTAT`,
       step: { href: "#confronto", label: t`Cerca il tuo comune`, tool: true },

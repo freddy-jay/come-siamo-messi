@@ -6,7 +6,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ## Come si legge
 
-- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`), `DIS` (`/disuguaglianza`), `MAP` (`/mappa-italia`), `MON` (`/italiani-nel-mondo`).
+- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `TOB` (`/tobin-tax`), `VIA` (`/viaggio-di-un-euro`), `DIS` (`/disuguaglianza`), `MAP` (`/mappa-italia`), `MON` (`/italiani-nel-mondo`).
 - **Forma.** `azione → risultato atteso`, poi la fonte fra parentesi quadre:
   - `[#39]`: la descrizione della PR; `[#35 c.8]`: l'ottavo commit elencato nella descrizione della PR;
   - `[brief]`: il brief dei costruttori (il test del cittadino è `[brief 1]`…`[brief 5]`);
@@ -722,6 +722,16 @@ Il mondo in rilievo: ogni paese è alto quanto i cittadini italiani che ci abita
 - **MON-03.** Toccare un paese → la riga sotto ne dice nome e persone; toccarlo di nuovo o toccare il mare la svuota. I due pulsanti «Gira la mappa» girano la carta di 45 gradi, anche da tastiera. [pagina] (selettori: `[data-relief-readout]`, `[data-relief-turns]`)
 - **MON-04.** Toccare «Europa» → restano i paesi europei, da vicino, la frase dice il primo paese d’Europa e la vista sta in `?vista=europa`; «Mondo» torna alla carta intera. [pagina] (selettore: `[data-world-view]`)
 - **MON-05.** Se le forme dei paesi non arrivano → resta l'immagine e la riga sotto lo dice. [pagina] (selettori: `[data-world-map]`, `[data-relief-readout]`)
+
+## Tobin tax (`/tobin-tax`)
+
+L'imposta sulle transazioni finanziarie vista da chi compra azioni (27 dicembre 2026). Tutto è nell'HTML servito, senza JavaScript: `src/site/transaction-tax-model.ts`.
+
+- **TOB-01.** Aprire la pagina, in italiano e in inglese → la frase dice anno, 10.000 euro di azioni e tassa in euro con l'aliquota in vigore; le barre sono gli ultimi tre anni di aliquote sulla stessa scala da zero. Un'aliquota non ancora approvata è tratteggiata, con «se il Parlamento approva» accanto all'anno, e non è mai la risposta. [CLAUDE.md p.3] (selettori: `#tobin-intro-answer`, `#costo .scale-bar`)
+- **TOB-02.** Domanda 2 → uno scontrino con la tassa su 10.000 euro per tipo di investimento; le righe a zero non hanno barra. [pagina] (selettore: `#dove .receipt`)
+- **TOB-03.** Domanda 3 → tre righe di dodici mesi, pieni quelli in cui si compra; la cifra è il numero di mesi pieni per la tassa su un acquisto, detta calcolo di questo sito. [CLAUDE.md p.2] (selettore: `#spesso .paid-months`)
+- **TOB-04.** Domanda 4 → una colonna per anno dal 2015; l'anno in corso dice fino a quale mese arriva, e ogni valore è nella tabella dei dettagli. [CLAUDE.md p.4] (selettore: `#incasso .column-chart`)
+- **TOB-05.** Domanda 5 → le due linee sono per mese di acquisto, cioè il mese prima dell'incasso: gennaio, che incassa dicembre con l'aliquota vecchia, non entra né nelle linee né nel confronto. Nessuna causa: i dettagli dicono che l'incasso cambia anche con prezzi e scambi. [CLAUDE.md p.3] (selettore: `#effetto .line-pair`)
 
 ## Pagina ritirata (`/in-un-grafico`)
 

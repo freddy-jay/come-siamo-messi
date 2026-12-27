@@ -46,6 +46,7 @@ import type {
   Translate,
   PublicSpendingSnapshot,
   GrowthRatesSnapshot,
+  TransactionTaxSnapshot,
   WagesSnapshot,
   WealthSnapshot
 } from "./types.ts";
@@ -79,6 +80,7 @@ export interface SourceSnapshots {
   readonly "tax-items.json": TaxItemsSnapshot;
   readonly "growth-rates.json": GrowthRatesSnapshot;
   readonly "inactivity.json": InactivitySnapshot;
+  readonly "transaction-tax.json": TransactionTaxSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
@@ -146,9 +148,9 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "finanze":
       return {
         name: t`MEF · Dipartimento delle Finanze`,
-        short: t`MEF · Redditi`,
+        short: t`MEF · Finanze`,
         who: t`Ministero dell’Economia e delle Finanze (MEF), l’ufficio che raccoglie i dati delle dichiarazioni`,
-        covers: t`Redditi e IRPEF dichiarati`,
+        covers: t`Redditi e IRPEF dichiarati, incassi della Tobin tax`,
         url: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes",
         data: true
       };
@@ -202,7 +204,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         name: t`Normattiva ed EUR-Lex · le norme`,
         short: t`Norme`,
         who: t`Un riferimento, non una fonte di dati`,
-        covers: t`Le regole su IVA e accise`,
+        covers: t`Le regole su IVA, accise e Tobin tax`,
         url: "https://www.normattiva.it/",
         data: false
       };
@@ -289,6 +291,14 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
           ? { key: item.id, family: "istat", code: t`Inattivi per motivo`, url: data[file].source.url, year: null }
           : { key: item.id, family: "eurostat", code: item.code, url: eurostatPage(item.code), year: null }
       );
+    case "transaction-tax.json":
+      return data[file].source.datasets.map(item => ({
+        key: item.id,
+        family: item.id === "revenue" ? "finanze" : "laws",
+        code: item.code,
+        url: item.url,
+        year: null
+      }));
     case "euro-journey.json": {
       const { source, rates } = data[file];
       const rate = (key: "vatStandard" | "vatReduced" | "vatSuperReduced"): SourceEntry[] =>
@@ -711,6 +721,25 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     ]
   },
   {
+    href: "/tobin-tax",
+    page: "static",
+    // Nessun dato chiesto nel browser: ogni cifra la scrive scripts/build-leads.ts.
+    uses: [
+      {
+        file: "transaction-tax.json",
+        buildOnly: true,
+        keys: ["revenue"],
+        about: t => t`Incasso dell’imposta sulle transazioni finanziarie, per anno e per mese`
+      },
+      {
+        file: "transaction-tax.json",
+        buildOnly: true,
+        keys: ["law", "bill"],
+        about: t => t`Aliquote dell’imposta sulle transazioni finanziarie, in vigore e proposte`
+      }
+    ]
+  },
+  {
     href: "/risparmio-e-debito",
     page: "savingsDebt",
     uses: [
@@ -1016,6 +1045,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "tax-items.json":
     case "growth-rates.json":
     case "inactivity.json":
+    case "transaction-tax.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     case "comuni-elenco.json":
     case "comuni-transfers.json":
