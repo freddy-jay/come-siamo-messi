@@ -2657,10 +2657,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Milioni di euro ogni anno": "Millions of euros a year",
   "Azioni di società italiane che valgono in Borsa meno di {0}\u00a0milioni di euro":
     "Shares in Italian companies worth less than {0}\u00a0million euros on the exchange",
-  "Sugli acquisti da {0} a {1} l’incasso è stato di {2}\u00a0milioni di euro nel {3} e {4} nel {5}.":
-    "On purchases from {0} to {1} revenue was {2}\u00a0million euros in {3} and {4} in {5}.",
-  "Milioni di euro, per mese di acquisto": "Millions of euros, by month of purchase",
-  "Incasso sugli acquisti da {0} a {1} {2}, rispetto al {3}": "Revenue on purchases from {0} to {1} {2}, compared with {3}",
   "Quasi il doppio": "Almost double",
   "{0} volte": "{0} times",
   "{0}\u00a0euro per ogni euro di prima. Calcolo di questo sito.": "{0}\u00a0euros for every euro before. Calculation by this site.",
@@ -2670,5 +2666,15 @@ export const EN: Readonly<Record<string, string>> = {
     "“Tobin tax” is the common name of Italy’s financial transaction tax: in {0} it is {1} of what you buy on the exchange. The {2} figure is in the budget law that Parliament has not approved yet.",
   "Con l’aliquota raddoppiata è raddoppiato anche l’incasso?": "The rate doubled: did revenue double too?",
   "E l’incasso, rispetto all’anno prima?": "And revenue, compared with the year before?",
-  "In tutto il {0} erano {1}.": "In the whole of {0} it was {1}."
+  "In tutto il {0} erano {1}.": "In the whole of {0} it was {1}.",
+  "Incasso {0} {1}, rispetto agli stessi mesi del {2}": "Revenue {0} {1}, compared with the same months of {2}",
+  "Una moneta vale {0}\u00a0milioni di euro": "One coin is worth {0}\u00a0million euros",
+  "Senza gennaio sono {0}\u00a0euro per ogni euro di prima.": "Without January it is {0}\u00a0euros for every euro before.",
+  "Tobin tax {0}, la proposta: {1} ogni {2} di azioni": "Italy Tobin tax {0} proposal: {1} per {2} of shares",
+  "E quanto incasserà lo Stato con l’aliquota del {0}?": "And how much will the State collect at the {0} rate?",
+  "E se nel {0} l’aliquota raddoppia ancora?": "And if the rate doubles again in {0}?",
+  "Incasso sulle azioni nel {0}, secondo il governo": "Revenue on shares in {0}, according to the government",
+  "Se gli acquisti di azioni non calano. Somma di questo sito.": "If share purchases do not fall. Sum by this site.",
+  "{0}, previsione": "{0}, forecast",
+  "{0}, stima": "{0}, estimate"
 };

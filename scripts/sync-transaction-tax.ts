@@ -38,6 +38,11 @@ const RATES = [
   { year: 2027, status: "bill", onExchange: 0.4, offExchange: 0.8, reference: "Disegno di legge di bilancio 2027, art. 15", url: BILL_URL }
 ] as const satisfies readonly TransactionTaxRate[];
 
+// La relazione tecnica all'art. 15 del disegno di legge: previsione 2026 dell'imposta sulle azioni (codice
+// tributo 4058) e maggior gettito annuo dal 2027, il 100% di quella previsione. Se il Parlamento respinge
+// l'aliquota si tolgono la riga del 2027, questa stima e la domanda 6 della pagina.
+const FORECAST = { year: 2027, base: 1380, extra: 1380, url: BILL_URL } as const satisfies TransactionTaxSnapshot["forecast"];
+
 // Per ogni anno il bollettino più recente che lo riporta: consuntivo fino al 2024, preconsuntivo per il 2025.
 const YEARLY = [
   { year: 2015, millions: 480, url: bulletin(2017, "Dicembre") },
@@ -81,6 +86,7 @@ export function buildTransactionTax(): TransactionTaxSnapshot {
     },
     capitalisationThreshold: 500,
     rates: RATES,
+    forecast: FORECAST,
     yearly: YEARLY,
     monthly: MONTHLY
   };
@@ -90,11 +96,18 @@ export function buildTransactionTax(): TransactionTaxSnapshot {
 
 // Prima di scrivere: solo indirizzi ufficiali, anni di fila, in Borsa la metà dell'aliquota ordinaria, un
 // disegno di legge solo in fondo, mesi confrontabili e, per l'anno prima, dentro il totale dell'anno.
-export function validateTransactionTax({ source, rates, yearly, monthly }: TransactionTaxSnapshot): void {
+export function validateTransactionTax({ source, rates, forecast, yearly, monthly }: TransactionTaxSnapshot): void {
   const fail = (message: string): never => {
     throw new SnapshotShapeError(OUTPUT, message);
   };
-  for (const url of [source.url, monthly.url, ...source.datasets.map(item => item.url), ...rates.map(item => item.url), ...yearly.map(item => item.url)])
+  for (const url of [
+    source.url,
+    monthly.url,
+    forecast.url,
+    ...source.datasets.map(item => item.url),
+    ...rates.map(item => item.url),
+    ...yearly.map(item => item.url)
+  ])
     officialUrl(url);
   for (const rows of [rates, yearly])
     if (rows.length < 2 || rows.some((row, index) => index > 0 && row.year !== (rows[index - 1]?.year ?? 0) + 1)) fail("Anni mancanti o fuori ordine");
@@ -102,8 +115,9 @@ export function validateTransactionTax({ source, rates, yearly, monthly }: Trans
     fail("In Borsa l'aliquota è la metà di quella ordinaria");
   if (rates.some((rate, index) => rate.status === "bill" && index < rates.length - 1)) fail("Dopo un disegno di legge non può esserci un'altra aliquota");
   if (rates.filter(rate => rate.status === "law").length < 2) fail("Servono l'aliquota in vigore e quella prima");
+  if (!rates.some(rate => rate.year === forecast.year) || !(forecast.base > 0 && forecast.extra > 0)) fail("La stima del governo non ha la sua aliquota");
   const { millions, yearBefore } = monthly;
-  // Tre mesi almeno: tolto gennaio, ne servono due per una linea.
+  // Tre mesi almeno: con meno il confronto dice quasi solo gennaio, che incassa gli acquisti dell'anno prima.
   if (millions.length < 3 || millions.length > 12 || millions.length !== yearBefore.length) fail("I mesi dei due anni non si confrontano");
   if ([...millions, ...yearBefore, ...yearly.map(item => item.millions)].some(value => !(value > 0))) fail("Incasso non positivo");
   const before = yearly.find(item => item.year === monthly.year - 1)?.millions ?? 0;

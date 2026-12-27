@@ -14,7 +14,7 @@ import {
   transactionTaxClasses,
   transactionTaxColumns,
   transactionTaxHead,
-  transactionTaxLines,
+  transactionTaxHeights,
   transactionTaxRows,
   transactionTaxTexts,
   transactionTaxWidths
@@ -47,6 +47,7 @@ function invented(status: "law" | "bill" = "bill"): TransactionTaxSnapshot {
       { year: 2030, millions: 40, url },
       { year: 2031, millions: 60, url }
     ],
+    forecast: { year: 2032, base: 50, extra: 50, url },
     monthly: { year: 2032, url, millions: [100, 9, 9], yearBefore: [1, 10, 10] }
   };
 }
@@ -79,6 +80,7 @@ void test("Tobin tax: fonti non ufficiali, aliquote incoerenti e mesi scompagnat
     { ...good, rates: [a, c] },
     { ...good, rates: [a, { ...b, offExchange: 0.3 }, c] },
     { ...good, rates: [a, { ...b, status: "bill" as const }, c] },
+    { ...good, forecast: { ...good.forecast, year: 2040 } },
     { ...good, yearly: [...good.yearly].reverse() },
     { ...good, monthly: { ...good.monthly, yearBefore: [1, 10] } },
     { ...good, monthly: { ...good.monthly, millions: [100, 9], yearBefore: [1, 10] } },
@@ -111,6 +113,9 @@ void test("Tobin tax: quando il disegno di legge diventa legge, la risposta e il
   assert.equal(words["tobin-year-3-name"], "2032");
   assert.doesNotMatch(plain(words["tobin-bill-note"]), /Parlamento/);
   assert.equal(words["tobin-checked"], "");
+  assert.match(plain(words["tobin-next-title"]), /incasserà/);
+  assert.doesNotMatch(transactionTaxHead(IT, "it-IT", invented("law")).title, /proposta/);
+  assert.match(transactionTaxHead(IT, "it-IT", published()).title, /^Tobin tax 2027, la proposta: 40/);
   const classes = transactionTaxClasses(invented("law"));
   assert.equal(classes["tobin-year-2"], "scale-bar");
   assert.equal(classes["tobin-year-3"], "scale-bar is-answer");
@@ -118,13 +123,15 @@ void test("Tobin tax: quando il disegno di legge diventa legge, la risposta e il
   assert.doesNotMatch(transactionTaxHead(IT, "it-IT", invented("law")).description, /Parlamento/);
 });
 
-void test("Tobin tax: il confronto fra i due anni lascia fuori gennaio, e «quasi il doppio» si scrive solo quando lo è", () => {
-  assert.deepEqual(rateEffect(invented()), { after: 18, before: 20, ratio: 0.9 });
-  const words = texts(invented());
-  assert.equal(plain(words["tobin-effect-value"]), "0,90 volte");
-  assert.equal(plain(words["tobin-effect-note"]), "0,90 euro per ogni euro di prima. Calcolo di questo sito.");
-  const nearly = { ...invented(), monthly: { ...invented().monthly, millions: [100, 20, 19] } };
-  assert.match(plain(texts(nearly)["tobin-effect-value"]), /^Quasi il doppio/);
+void test("Tobin tax: il confronto fra i due anni è sugli stessi mesi, i dettagli dicono quello senza gennaio, e «quasi il doppio» si scrive solo quando lo è", () => {
+  const data = { ...invented(), monthly: { ...invented().monthly, millions: [10, 9, 9], yearBefore: [20, 10, 10] } };
+  assert.deepEqual(rateEffect(data), { after: 28, before: 40, ratio: 0.7, ratioWithoutJanuary: 0.9 });
+  const words = texts(data);
+  assert.equal(plain(words["tobin-effect-value"]), "0,70 volte");
+  assert.equal(plain(words["tobin-effect-label"]), "Incasso da gennaio a marzo 2032, rispetto agli stessi mesi del 2031");
+  assert.match(plain(words["tobin-effect-january"]), /0,90 euro/);
+  assert.deepEqual(transactionTaxHeights(data), { "tobin-pile-before": "calc(2 * var(--coin))", "tobin-pile-now": "calc(1.4 * var(--coin))" });
+  assert.equal(texts(published())["tobin-effect-value"], "Quasi il doppio");
 });
 
 void test("Tobin tax: le barre stanno sulla stessa scala, colonne e tabelle hanno tutti gli anni e i mesi", () => {
@@ -132,7 +139,6 @@ void test("Tobin tax: le barre stanno sulla stessa scala, colonne e tabelle hann
   const widths = Object.values(transactionTaxWidths(data)).map(value => Number.parseFloat(value));
   assert.ok(widths.every(value => value > 0 && value <= 100));
   assert.equal(transactionTaxColumns("it-IT", data).split("<li>").length - 1, data.yearly.length + 1);
-  assert.match(transactionTaxLines("it-IT", data), new RegExp(String(data.monthly.year)));
   const rows = transactionTaxRows("it-IT", data);
   assert.equal(rows["incasso-tabella"].split("<tr>").length - 1, data.yearly.length);
   assert.equal(rows["mesi-tabella"].split("<tr>").length - 1, data.monthly.millions.length);

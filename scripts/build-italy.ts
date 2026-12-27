@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { debtLines, growthLines, householdBondColumns, householdBudgetColumns, italyEuLines, type ItalyData } from "../src/site/italy-model.ts";
-import { transactionTaxColumns, transactionTaxLines, transactionTaxRows } from "../src/site/transaction-tax-model.ts";
+import { transactionTaxColumns, transactionTaxRows } from "../src/site/transaction-tax-model.ts";
 import { wageLines } from "../src/site/wages-model.ts";
 import { italyData, leadContext, transactionTaxData } from "./build-leads.ts";
 import type { PageLanguage } from "./build-preloads.ts";
@@ -40,7 +40,6 @@ export function withItaly(html: string, lang: PageLanguage, data: ItalyData): st
       : html.includes("numeri:incasso:inizio")
         ? {
             incasso: transactionTaxColumns(locale, transactionTaxData()),
-            mesi: transactionTaxLines(locale, transactionTaxData()),
             ...transactionTaxRows(locale, transactionTaxData())
           }
         : { crescita: growthLines(t, locale, data.comeVa, true) };

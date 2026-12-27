@@ -731,7 +731,8 @@ L'imposta sulle transazioni finanziarie vista da chi compra azioni (27 dicembre 
 - **TOB-02.** Domanda 2 → uno scontrino con la tassa su 10.000 euro per tipo di investimento; le righe a zero non hanno barra. [pagina] (selettore: `#dove .receipt`)
 - **TOB-03.** Domanda 3 → tre righe di dodici mesi, pieni quelli in cui si compra; la cifra è il numero di mesi pieni per la tassa su un acquisto, detta calcolo di questo sito. [CLAUDE.md p.2] (selettore: `#spesso .paid-months`)
 - **TOB-04.** Domanda 4 → una colonna per anno dal 2015; l'anno in corso dice fino a quale mese arriva, e ogni valore è nella tabella dei dettagli. [CLAUDE.md p.4] (selettore: `#incasso .column-chart`)
-- **TOB-05.** Domanda 5 → le due linee sono per mese di acquisto, cioè il mese prima dell'incasso: gennaio, che incassa dicembre con l'aliquota vecchia, non entra né nelle linee né nel confronto. Nessuna causa: i dettagli dicono che l'incasso cambia anche con prezzi e scambi. [CLAUDE.md p.3] (selettore: `#effetto .line-pair`)
+- **TOB-05.** Domanda 5 → due pile di monete da 20 milioni di euro, l'incasso degli stessi mesi dei due anni; la pila dell'anno in corso è la cifra della domanda 4. I dettagli dicono che gennaio incassa gli acquisti di dicembre, con l'aliquota vecchia, danno il rapporto senza gennaio e non attribuiscono cause. [CLAUDE.md p.3] (selettore: `#effetto .coin-stacks`)
+- **TOB-06.** Domanda 6 → la cifra è la previsione del governo più il maggior gettito che stima, e accanto si legge che è una somma del portale; due barre sulla stessa scala da zero, la parte che si aggiunge è tratteggiata. I dettagli dicono che riguarda le sole azioni e l'anno intero, quindi non si confronta con i dieci mesi delle domande 4 e 5. [CLAUDE.md p.2, p.3] (selettore: `#prossimo .scale-bars`)
 
 ## Pagina ritirata (`/in-un-grafico`)
 

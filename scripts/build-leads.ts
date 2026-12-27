@@ -109,7 +109,13 @@ import { ratesTexts, ratesWidths } from "../src/site/growth-rates-model.ts";
 import { growthClasses, growthHeadFigures, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { inactivityTexts, inactivityWidths } from "../src/site/inactivity-model.ts";
 import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
-import { transactionTaxClasses, transactionTaxHead, transactionTaxTexts, transactionTaxWidths } from "../src/site/transaction-tax-model.ts";
+import {
+  transactionTaxClasses,
+  transactionTaxHead,
+  transactionTaxHeights,
+  transactionTaxTexts,
+  transactionTaxWidths
+} from "../src/site/transaction-tax-model.ts";
 import { taxItemTexts, taxItemWidths } from "../src/site/tax-items-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
@@ -525,7 +531,8 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
   ...journeyLeads((_t, _locale, data) => journeyHeights(data)),
   ...wealthLeads((_t, _locale, data) => savingsHeights(data)),
-  ...savingsDebtLeads((_t, _locale, data) => savingsDebtHeights(data))
+  ...savingsDebtLeads((_t, _locale, data) => savingsDebtHeights(data)),
+  ...transactionTaxLeads((_t, _locale, data) => transactionTaxHeights(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

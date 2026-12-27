@@ -3109,6 +3109,9 @@ export interface TransactionTaxSnapshot {
   // Sotto questa capitalizzazione media (milioni di euro) le azioni quotate non pagano.
   readonly capitalisationThreshold: number;
   readonly rates: readonly TransactionTaxRate[];
+  // La stima del governo sull'aliquota di quell'anno, milioni di euro l'anno, sulle sole azioni: base è la
+  // previsione dell'anno prima, extra quello che si aggiunge.
+  readonly forecast: { readonly year: number; readonly base: number; readonly extra: number; readonly url: string };
   // Accertamenti dell'anno intero, milioni di euro, con il bollettino da cui vengono.
   readonly yearly: readonly { readonly year: number; readonly millions: number; readonly url: string }[];
   // Accertamenti mese per mese, da gennaio, milioni di euro: l'ultimo anno e quello prima.
@@ -3127,5 +3130,7 @@ function isNumberList(value: unknown): boolean {
 export function isTransactionTaxSnapshot(value: unknown): value is TransactionTaxSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["rates", "yearly"])) return false;
   const monthly = recordAt(value, "monthly");
+  const forecast = recordAt(value, "forecast");
+  if (forecast === undefined || !hasNumbers(forecast, ["year", "base", "extra"])) return false;
   return hasNumbers(value, ["capitalisationThreshold"]) && monthly !== undefined && isNumberList(monthly["millions"]) && isNumberList(monthly["yearBefore"]);
 }
