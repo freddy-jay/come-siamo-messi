@@ -2657,8 +2657,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Milioni di euro ogni anno": "Millions of euros a year",
   "Azioni di società italiane che valgono in Borsa meno di {0}\u00a0milioni di euro":
     "Shares in Italian companies worth less than {0}\u00a0million euros on the exchange",
-  "Sugli acquisti da {0} a {1} lo Stato ha incassato {2}\u00a0milioni di euro nel {3} e {4} nel {5}.":
-    "On purchases from {0} to {1} the State collected {2}\u00a0million euros in {3} and {4} in {5}.",
+  "Sugli acquisti da {0} a {1} l’incasso è stato di {2}\u00a0milioni di euro nel {3} e {4} nel {5}.":
+    "On purchases from {0} to {1} revenue was {2}\u00a0million euros in {3} and {4} in {5}.",
   "Milioni di euro, per mese di acquisto": "Millions of euros, by month of purchase",
   "Incasso sugli acquisti da {0} a {1} {2}, rispetto al {3}": "Revenue on purchases from {0} to {1} {2}, compared with {3}",
   "Quasi il doppio": "Almost double",

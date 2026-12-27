@@ -190,7 +190,7 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
     "tobin-effect-label": t`Incasso sugli acquisti da ${w.month(0)} a ${lastBought} ${monthly.year}, rispetto al ${monthly.year - 1}`,
     "tobin-effect-value": effect.ratio >= 1.9 && effect.ratio < 2 ? t`Quasi il doppio` : t`${w.ratio(effect.ratio)} volte`,
     "tobin-effect-note": t`${w.ratio(effect.ratio)}\u00a0euro per ogni euro di prima. Calcolo di questo sito.`,
-    "tobin-effect-sums": t`Sugli acquisti da ${w.month(0)} a ${lastBought} lo Stato ha incassato ${w.number(effect.before)}\u00a0milioni di euro nel ${monthly.year - 1} e ${w.number(effect.after)} nel ${monthly.year}.`,
+    "tobin-effect-sums": t`Sugli acquisti da ${w.month(0)} a ${lastBought} l’incasso è stato di ${w.number(effect.before)}\u00a0milioni di euro nel ${monthly.year - 1} e ${w.number(effect.after)} nel ${monthly.year}.`,
     "tobin-effect-key": t`Milioni di euro, per mese di acquisto`
   };
   for (const rate of data.rates.slice(-3)) {
