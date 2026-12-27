@@ -3027,7 +3027,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Un anno di acquisti (.paid-years; /tobin-tax, «E chi compra e rivende spesso?»): dodici mesi per riga, con
    l'iniziale, e pieno il mese in cui si compra e si paga. Nome e cifra sopra la riga come in .scale-bars. */
 .paid-years { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 20px; }
-.paid-months-row { max-width: 640px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.paid-months-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
 .paid-months-row > i { height: 36px; box-sizing: border-box; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-secondary); font-size: 14px; font-style: normal; line-height: 20px; }
 .paid-months-row > .is-paid { border-color: transparent; background: var(--aggregate-grey); color: var(--paper); font-weight: 700; }
 .paid-months.is-answer .is-paid { background: var(--primary); color: var(--on-primary); }
