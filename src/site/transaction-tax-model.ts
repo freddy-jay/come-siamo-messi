@@ -97,6 +97,23 @@ function partialYear({ yearly, monthly }: TransactionTaxSnapshot): number | null
   return yearly.some(item => item.year === monthly.year) ? null : monthly.millions.reduce((sum, value) => sum + value, 0);
 }
 
+// Le aliquote in vigore nei due anni dei mesi pubblicati: null se la tabella non ha uno dei due anni.
+function monthlyRates({ rates, monthly }: TransactionTaxSnapshot): { readonly now: number; readonly before: number } | null {
+  const law = (year: number): number | undefined => rates.find(rate => rate.year === year && rate.status === "law")?.onExchange;
+  const [now, before] = [law(monthly.year), law(monthly.year - 1)];
+  return now === undefined || before === undefined ? null : { now, before };
+}
+
+function rateChanged(data: TransactionTaxSnapshot): boolean {
+  const pair = monthlyRates(data);
+  return pair !== null && pair.now !== pair.before;
+}
+
+function rateDoubled(data: TransactionTaxSnapshot): boolean {
+  const pair = monthlyRates(data);
+  return pair !== null && Math.abs(pair.now - 2 * pair.before) < 1e-9;
+}
+
 // Domanda 4: l'anno in corso fino all'ultimo mese pubblicato, o l'ultimo anno intero se non ce n'è uno in corso.
 function revenueTexts(t: Translate, w: Words, data: TransactionTaxSnapshot): Readonly<Record<string, string>> {
   const { yearly, monthly } = data;
@@ -114,7 +131,9 @@ function revenueTexts(t: Translate, w: Words, data: TransactionTaxSnapshot): Rea
     : {
         "tobin-revenue-label": t`Incasso dello Stato da ${w.month(0)} a ${month} ${monthly.year}`,
         "tobin-revenue-value": w.millions(soFar),
-        "tobin-revenue-note": t`In tutto il ${last.year}, con l’aliquota di prima, erano ${w.millions(last.millions)}.`,
+        "tobin-revenue-note": rateChanged(data)
+          ? t`In tutto il ${last.year}, con l’aliquota di prima, erano ${w.millions(last.millions)}.`
+          : t`In tutto il ${last.year} erano ${w.millions(last.millions)}.`,
         "tobin-revenue-key": t`Milioni di euro ogni anno; il ${monthly.year} fino a ${month}`
       };
 }
@@ -165,6 +184,9 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
     ...revenueTexts(t, w, data),
 
     // Quello che entra in un mese viene dagli acquisti del mese prima: da febbraio a ottobre, gennaio-settembre.
+    "tobin-effect-title": rateDoubled(data) ? t`Con l’aliquota raddoppiata è raddoppiato anche l’incasso?` : t`E l’incasso, rispetto all’anno prima?`,
+    "tobin-month-now": String(monthly.year),
+    "tobin-month-before": String(monthly.year - 1),
     "tobin-effect-label": t`Incasso sugli acquisti da ${w.month(0)} a ${lastBought} ${monthly.year}, rispetto al ${monthly.year - 1}`,
     "tobin-effect-value": effect.ratio >= 1.9 && effect.ratio < 2 ? t`Quasi il doppio` : t`${w.ratio(effect.ratio)} volte`,
     "tobin-effect-note": t`${w.ratio(effect.ratio)}\u00a0euro per ogni euro di prima. Calcolo di questo sito.`,

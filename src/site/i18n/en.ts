@@ -2667,5 +2667,8 @@ export const EN: Readonly<Record<string, string>> = {
   "«Tobin tax» è il nome comune dell’imposta sulle transazioni finanziarie: nel {0} è lo {1} di quanto si compra in Borsa.":
     "“Tobin tax” is the common name of Italy’s financial transaction tax: in {0} it is {1} of what you buy on the exchange.",
   "«Tobin tax» è il nome comune dell’imposta sulle transazioni finanziarie: nel {0} è lo {1} di quanto si compra in Borsa. La cifra del {2} è nella legge di bilancio che il Parlamento non ha ancora approvato.":
-    "“Tobin tax” is the common name of Italy’s financial transaction tax: in {0} it is {1} of what you buy on the exchange. The {2} figure is in the budget law that Parliament has not approved yet."
+    "“Tobin tax” is the common name of Italy’s financial transaction tax: in {0} it is {1} of what you buy on the exchange. The {2} figure is in the budget law that Parliament has not approved yet.",
+  "Con l’aliquota raddoppiata è raddoppiato anche l’incasso?": "The rate doubled: did revenue double too?",
+  "E l’incasso, rispetto all’anno prima?": "And revenue, compared with the year before?",
+  "In tutto il {0} erano {1}.": "In the whole of {0} it was {1}."
 };

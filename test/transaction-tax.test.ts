@@ -81,6 +81,7 @@ void test("Tobin tax: fonti non ufficiali, aliquote incoerenti e mesi scompagnat
     { ...good, rates: [a, { ...b, status: "bill" as const }, c] },
     { ...good, yearly: [...good.yearly].reverse() },
     { ...good, monthly: { ...good.monthly, yearBefore: [1, 10] } },
+    { ...good, monthly: { ...good.monthly, millions: [100, 9], yearBefore: [1, 10] } },
     { ...good, monthly: { ...good.monthly, millions: [100, 0, 9] } },
     { ...good, monthly: { ...good.monthly, yearBefore: [1, 10, 90] } }
   ])
@@ -143,6 +144,24 @@ void test("Tobin tax: l'anno in corso è una colonna sua finché il bollettino d
   const closed = { ...open, yearly: [...open.yearly, { year: 2032, millions: 150, url: "https://www.finanze.gov.it/x" }] };
   assert.equal(plain(texts(closed)["tobin-revenue-label"]), "Incasso dello Stato nel 2032");
   for (const data of [open, closed]) assert.equal(transactionTaxColumns("it-IT", data).split("<li>").length - 1, 4);
+});
+
+void test("Tobin tax: «raddoppiata» e «di prima» si scrivono solo se l'aliquota è cambiata fra i due anni pubblicati", () => {
+  const doubled = texts(published());
+  assert.match(plain(doubled["tobin-effect-title"]), /raddoppiata/);
+  assert.match(plain(doubled["tobin-revenue-note"]), /aliquota di prima/);
+  const waiting = texts(invented("bill"));
+  assert.doesNotMatch(plain(waiting["tobin-effect-title"]), /raddoppi/);
+  assert.doesNotMatch(plain(waiting["tobin-revenue-note"]), /aliquota/);
+});
+
+void test("Le ancore delle fonti sono una per pagina, anche per le pagine scritte tutte nell'HTML", () => {
+  for (const page of ["catalogo.html", "en/catalogo.html"]) {
+    const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
+    const ids = [...html.matchAll(/ id="(fonte-[^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, page);
+    assert.ok(ids.includes("fonte-tobin-tax") && ids.includes("fonte-italia-in-numeri"), page);
+  }
 });
 
 void test("Tobin tax: in inglese ogni scritta è tradotta", () => {

@@ -960,6 +960,11 @@ function codesMarkup(row: SourceRow): string {
   return row.years === null ? codes : `${codes}, ${row.years[0]}-${row.years[1]}`;
 }
 
+// L'ancora di una pagina. Le pagine scritte tutte nell'HTML hanno la stessa chiave («static»): lì vale l'indirizzo.
+function pageAnchor({ page, href }: SourcePageSpec): string {
+  return page === "static" ? href.slice(1) : page;
+}
+
 // Pagina per pagina: una riga chiusa per pagina, con il nome e l'anno dei dati; aperta, i dataset, che
 // cosa misurano e il file. È la strada di chi arriva da un grafico (revisione grafica del 14 dicembre
 // 2026) e la risposta a «Come posso controllarli?»: la tabella di punti in cima porta a ognuna con
@@ -976,7 +981,7 @@ function mapMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
           `<li><p>${escapeHtml(row.about)}</p><p class="sources-map-meta">${escapeHtml(sourceFamily(t, row.family).name)}: ${codesMarkup(row)} · ${t`file`} <a href="/data/${row.file}">${row.file}</a></p></li>`
       )
       .join("");
-    return `<details class="sources-page" id="fonte-${spec.page}"><summary><b>${escapeHtml(page.label)}</b>${latest === null ? "" : `<span>${escapeHtml(latest)}</span>`}</summary><div class="sources-page-body"><p>${pageLink(input, spec.href)}: ${escapeHtml(page.question)}</p><ul>${items}</ul></div></details>`;
+    return `<details class="sources-page" id="fonte-${pageAnchor(spec)}"><summary><b>${escapeHtml(page.label)}</b>${latest === null ? "" : `<span>${escapeHtml(latest)}</span>`}</summary><div class="sources-page-body"><p>${pageLink(input, spec.href)}: ${escapeHtml(page.question)}</p><ul>${items}</ul></div></details>`;
   }).join("");
 }
 
@@ -1001,7 +1006,7 @@ function matrixMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
           : `<td class="${kind(family)}"><span class="visually-hidden">${escapeHtml(t`no`)}</span></td>`
       )
       .join("");
-    return `<tr><th scope="row"><a href="#fonte-${spec.page}">${escapeHtml(pageName(input, spec.href).label)}</a></th>${cells}</tr>`;
+    return `<tr><th scope="row"><a href="#fonte-${pageAnchor(spec)}">${escapeHtml(pageName(input, spec.href).label)}</a></th>${cells}</tr>`;
   }).join("");
   const totals = columns
     .map(family => `<td class="${kind(family)}">${new Set(rows.filter(row => row.family === family).map(row => row.href)).size}</td>`)

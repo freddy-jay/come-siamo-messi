@@ -103,7 +103,8 @@ export function validateTransactionTax({ source, rates, yearly, monthly }: Trans
   if (rates.some((rate, index) => rate.status === "bill" && index < rates.length - 1)) fail("Dopo un disegno di legge non può esserci un'altra aliquota");
   if (rates.filter(rate => rate.status === "law").length < 2) fail("Servono l'aliquota in vigore e quella prima");
   const { millions, yearBefore } = monthly;
-  if (millions.length < 2 || millions.length > 12 || millions.length !== yearBefore.length) fail("I mesi dei due anni non si confrontano");
+  // Tre mesi almeno: tolto gennaio, ne servono due per una linea.
+  if (millions.length < 3 || millions.length > 12 || millions.length !== yearBefore.length) fail("I mesi dei due anni non si confrontano");
   if ([...millions, ...yearBefore, ...yearly.map(item => item.millions)].some(value => !(value > 0))) fail("Incasso non positivo");
   const before = yearly.find(item => item.year === monthly.year - 1)?.millions ?? 0;
   if (yearBefore.reduce((sum, value) => sum + value, 0) > before) fail("I mesi superano il totale dell'anno");

@@ -1265,7 +1265,7 @@ for (const lang of ALL_LANGS) {
         .evaluateAll(groups => groups.map(group => [...group.querySelectorAll("a")].map(anchor => anchor.getAttribute("href") ?? "")));
       assert.equal(nav.length, 3, "tre gruppi nel piè di pagina");
       assert.deepEqual(nav, expectedGroups, "le pagine del menu, per gruppo e in ordine");
-      assert.equal(expectedGroups.flat().length, 20);
+      assert.equal(expectedGroups.flat().length, 21);
       const headerQuestions = await page
         .locator("#primary-nav .nav-group-links a")
         .evaluateAll(anchors => anchors.map(anchor => (anchor.querySelector("span")?.textContent ?? "").trim()));

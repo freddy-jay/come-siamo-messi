@@ -405,11 +405,11 @@ function copyLink(url: string, button: ShareButton | null): void {
     );
 }
 
-// La pagina a cui porta il link dell'altra lingua. La 404 (main con data-static-page) risponde a
+// La pagina a cui porta il link dell'altra lingua. La 404 (la sezione .not-found) risponde a
 // qualunque indirizzo sbagliato: lo stesso indirizzo nell'altra lingua è sbagliato uguale, quindi
 // il link porta alla pagina iniziale dell'altra lingua.
 function languagePath(): string {
-  return document.querySelector("main[data-static-page]") ? "/" : pagePath();
+  return document.querySelector("main > .not-found") ? "/" : pagePath();
 }
 
 // Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.
