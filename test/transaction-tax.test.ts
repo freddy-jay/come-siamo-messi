@@ -114,6 +114,7 @@ void test("Tobin tax: quando il disegno di legge diventa legge, la risposta e il
   assert.doesNotMatch(plain(words["tobin-bill-note"]), /Parlamento/);
   assert.equal(words["tobin-checked"], "");
   assert.match(plain(words["tobin-next-title"]), /incasserà/);
+  assert.doesNotMatch(plain(words["tobin-next-note"]), /Parlamento/);
   assert.doesNotMatch(transactionTaxHead(IT, "it-IT", invented("law")).title, /proposta/);
   assert.match(transactionTaxHead(IT, "it-IT", published()).title, /^Tobin tax 2027, la proposta: 40/);
   const classes = transactionTaxClasses(invented("law"));

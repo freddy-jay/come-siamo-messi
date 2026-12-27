@@ -21,6 +21,7 @@ import {
   DEBT_HOLDER_KEYS,
   debtHolderShort,
   debtLead,
+  longBillions,
   type DebtHolderKey,
   type LeadLanguage,
   type MoneyFormatters,
@@ -100,6 +101,19 @@ export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtP
     // La frase d'apertura nomina l'UE per esteso e dice la sua cifra: i due punti del disegno si leggono da lì.
     union: t`Nell’Unione europea (UE) ${formatters.decimal.format(eu)}\u00a0euro${flag}.`
   };
+}
+
+// La riga sotto la frase d'apertura: il debito dell'ultimo mese, della Banca d'Italia. Lo stock di
+// Eurostat è di fine anno e a dicembre è vecchio di quasi un anno: chi cerca «a quanto ammonta oggi»
+// trova qui la cifra che danno i giornali. Nessuna differenza fra le due e nessuna quota sul PIL, che è
+// di un anno intero. Vuota se il mese non viene dopo l'ultimo fine anno pubblicato.
+export function debtLatestMonth(t: Translate, formatters: MoneyFormatters, lang: LeadLanguage, data: DebtSnapshot): string {
+  const last = data.stock.at(-1);
+  if (last !== undefined && data.monthly.date <= `${String(last.year)}-12-31`) return "";
+  const month = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "it-IT", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${data.monthly.date}T00:00:00Z`)
+  );
+  return t`A fine ${month} era ${longBillions(t, formatters, data.monthly.euro)}: è l’ultimo dato mensile della Banca d’Italia.`;
 }
 
 // Domanda 5, «Il debito è sempre stato così?», la scheda scura: il debito ogni 100 euro di PIL nel primo e
@@ -465,7 +479,7 @@ export function debtHead(t: Translate, formatters: MoneyFormatters, _lang: LeadL
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e
 // le riscrive il browser all'arrivo dei dati (src/site/debt-page.ts), con la stessa funzione.
-export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: LeadLanguage, data: DebtPageData): Readonly<Record<string, string>> | null {
+export function debtTexts(t: Translate, formatters: MoneyFormatters, lang: LeadLanguage, data: DebtPageData): Readonly<Record<string, string>> | null {
   const last = data.debt.stock.at(-1);
   const lead = debtLead(t, formatters, data.debt);
   const stock = debtStock(t, formatters, data);
@@ -480,6 +494,7 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
   const texts: Record<string, string> = {
     // Il confronto con l'UE entra nella frase solo se è dello stesso anno del debito in euro.
     debt: stock.year === last.year ? `${lead} ${stock.union}` : lead,
+    "debt-latest": debtLatestMonth(t, formatters, lang, data.debt),
     "debt-phone-value": compactMoney(t, formatters, last.euro),
     "debt-phone-context": t`È il debito pubblico italiano a fine ${last.year}.`,
     "debt-owner-preview": holders.topName,

@@ -1403,7 +1403,6 @@ export const EN: Readonly<Record<string, string>> = {
   Eurostat: "Eurostat",
   "Debito, crescita, lavoro, tasse, pensioni, disuguaglianza e spesa dei paesi UE; stipendi, consumi e abitanti":
     "Debt, growth, jobs, taxes, pensions, inequality and spending of EU countries; wages, consumption and residents",
-  "La ricchezza delle famiglie": "Household wealth",
   "MEF · Dipartimento delle Finanze": "MEF · Dipartimento delle Finanze",
   "Conti Pubblici Territoriali · Presidenza del Consiglio": "Conti Pubblici Territoriali · Presidenza del Consiglio",
   "Entrate e spese pubbliche attribuite alle regioni": "Public revenue and spending attributed to the regions",
@@ -1574,6 +1573,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Il {0} è l’ultimo anno con le cifre di sanità e istruzione.": "{0} is the latest year with figures for health and education.",
   "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
     "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP).",
+  "A fine {0} era {1}: è l’ultimo dato mensile della Banca d’Italia.": "At the end of {0} it was {1}: the latest monthly figure from the Banca d’Italia.",
+  "La ricchezza delle famiglie e il debito pubblico dell’ultimo mese": "Household wealth and the latest month’s public debt",
+  "Debito di tutte le amministrazioni pubbliche a fine mese, l’ultimo pubblicato": "Debt of all general government at month end, the latest published",
   "Italia, persone fra 15 e 64 anni che lavorano: dal {0} al {1}": "Italy, people aged 15 to 64 in work: from {0} to {1}",
   "La distanza dall’UE è passata da {0} a {1} su 100.": "The gap with the EU went from {0} to {1} per 100.",
   "L’Italia è sopra l’UE in ogni trimestre.": "Italy is above the EU in every quarter.",
@@ -2649,8 +2651,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, se il Parlamento approva": "{0}, if Parliament approves",
   " Nel {0} sarebbero {1}, se il Parlamento approva la legge di bilancio.": " In {0} it would be {1}, if Parliament approves the budget law.",
   "Tobin tax {0}: {1} ogni {2} di azioni": "Tobin tax {0}: {1} on every {2} of shares",
-  "La trattiene la banca a ogni acquisto; chi vende non paga. Calcolo di questo sito.":
-    "The bank withholds it on every purchase; sellers do not pay. Calculation by this site.",
   "Incasso dello Stato da {0} a {1} {2}": "State revenue from {0} to {1} {2}",
   "In tutto il {0}, con l’aliquota di prima, erano {1}.": "In the whole of {0}, at the old rate, it was {1}.",
   "Milioni di euro ogni anno; il {0} fino a {1}": "Millions of euros a year; {0} up to {1}",
@@ -2673,8 +2673,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Tobin tax {0}, la proposta: {1} ogni {2} di azioni": "Italy Tobin tax {0} proposal: {1} per {2} of shares",
   "E quanto incasserà lo Stato con l’aliquota del {0}?": "And how much will the State collect at the {0} rate?",
   "E se nel {0} l’aliquota raddoppia ancora?": "And if the rate doubles again in {0}?",
-  "Incasso sulle azioni nel {0}, secondo il governo": "Revenue on shares in {0}, according to the government",
-  "Se gli acquisti di azioni non calano. Somma di questo sito.": "If share purchases do not fall. Sum by this site.",
-  "{0}, previsione": "{0}, forecast",
+  "Incasso dagli acquisti di azioni nel {0}, secondo il governo": "Revenue from share purchases in {0}, according to the government",
+  "Il doppio del {0}": "Double {0}",
+  "{0} volte il {1}": "{0} times {1}",
+  "Calcolo di questo sito.": "Calculation by this site.",
+  "Stima calcolata sugli stessi acquisti di azioni del {0}.": "Estimate based on the same share purchases as in {0}.",
+  "Se il Parlamento approva, e con gli stessi acquisti di azioni del {0}.": "If Parliament approves, and with the same share purchases as in {0}.",
+  "{0}, previsione per tutto l’anno": "{0}, forecast for the whole year",
   "{0}, stima": "{0}, estimate"
 };

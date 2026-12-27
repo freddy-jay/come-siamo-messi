@@ -578,6 +578,17 @@ check(run, "DEB-02", "la prima frase dice l'importo e il debito ogni 100 euro pr
   );
 });
 
+check(run, "DEB-30", "sotto la risposta il debito dell'ultimo mese, con la fonte, nel primo schermo del telefono", async ({ open }) => {
+  const page = await open(DEB_PATH, { width: 390, height: HEIGHTS[390] });
+  const line = page.locator('[data-lead="debt-latest"]');
+  assert.match(
+    (await textOf(line)).replaceAll(NBSP, " "),
+    /^A fine [a-z]+ \d{4} era [\d.]+,\d miliardi di euro: è l’ultimo dato mensile della Banca d’Italia\.$/
+  );
+  const box = must(await line.boundingBox(), "la riga dell'ultimo mese");
+  assert.ok(box.y + box.height <= FIRST_SCREEN.height, "la riga sta nel primo schermo");
+});
+
 check(run, "DEB-03", "la frase dice il PIL in parole comuni; «prodotto interno lordo» sta nei dettagli della prima scheda", async ({ open }) => {
   const page = await open(DEB_PATH);
   assert.match((await textOf(page.locator("#debito-intro-answer"))).replaceAll(NBSP, " "), /ogni 100 euro che il paese produce in un anno \(il PIL\)/);

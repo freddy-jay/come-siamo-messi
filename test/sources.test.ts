@@ -54,7 +54,10 @@ void test("lavoro: il catalogo include il conteggio annuale, senza scaricarlo ne
 void test("la ricchezza viene da Banca d’Italia e il debito da Eurostat, con perimetri distinti", () => {
   const rows = sourceRows(t, data);
   assert.deepEqual(new Set(rows.filter(row => row.href === "/ricchezza").map(row => row.family)), new Set(["bancaditalia", "istat"]));
-  assert.ok(rows.filter(row => row.href === "/debito-pubblico" && row.file === "debt.json").every(row => row.family === "eurostat"));
+  // Dal 25 dicembre 2026 l'ultimo mese del debito è della Banca d'Italia; tutto il resto è Eurostat.
+  const debtRows = rows.filter(row => row.href === "/debito-pubblico" && row.file === "debt.json");
+  assert.equal(debtRows.filter(row => row.family === "bancaditalia").length, 1);
+  assert.ok(debtRows.every(row => row.family === "eurostat" || (row.family === "bancaditalia" && row.about.includes("fine mese"))));
   const interest = rows.find(row => row.codes.includes("gov_10a_main"));
   assert.ok(interest);
   assert.match(interest.about, /maturati/);

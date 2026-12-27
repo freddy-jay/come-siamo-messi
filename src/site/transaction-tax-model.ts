@@ -186,7 +186,7 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
 
     "tobin-often-label": t`Chi compra ${w.euros(PURCHASE)} di azioni ogni mese, in un anno`,
     "tobin-often-value": w.figure(tax * often),
-    "tobin-often-note": t`La trattiene la banca a ogni acquisto; chi vende non paga. Calcolo di questo sito.`,
+    "tobin-often-note": t`Calcolo di questo sito.`,
     "tobin-often-key": t`Ogni casella piena è un acquisto da ${w.euros(PURCHASE)}: ${w.figure(tax)} di Tobin tax.`,
 
     ...revenueTexts(t, w, data),
@@ -206,10 +206,16 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
 
     "tobin-next-title":
       bill === null ? t`E quanto incasserà lo Stato con l’aliquota del ${forecast.year}?` : t`E se nel ${forecast.year} l’aliquota raddoppia ancora?`,
-    "tobin-next-label": t`Incasso sulle azioni nel ${forecast.year}, secondo il governo`,
-    "tobin-next-value": w.millions(forecast.base + forecast.extra),
-    "tobin-next-note": t`Se gli acquisti di azioni non calano. Somma di questo sito.`,
-    "tobin-next-before-name": t`${forecast.year - 1}, previsione`,
+    "tobin-next-label": t`Incasso dagli acquisti di azioni nel ${forecast.year}, secondo il governo`,
+    "tobin-next-value":
+      forecast.extra === forecast.base
+        ? t`Il doppio del ${forecast.year - 1}`
+        : t`${w.ratio((forecast.base + forecast.extra) / forecast.base)} volte il ${forecast.year - 1}`,
+    "tobin-next-note":
+      bill === null
+        ? t`Stima calcolata sugli stessi acquisti di azioni del ${forecast.year - 1}.`
+        : t`Se il Parlamento approva, e con gli stessi acquisti di azioni del ${forecast.year - 1}.`,
+    "tobin-next-before-name": t`${forecast.year - 1}, previsione per tutto l’anno`,
     "tobin-next-before": w.millions(forecast.base),
     "tobin-next-after-name": t`${forecast.year}, stima`,
     "tobin-next-after": w.millions(forecast.base + forecast.extra)

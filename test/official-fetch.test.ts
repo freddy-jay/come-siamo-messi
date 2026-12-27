@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { OfficialHostError, SourceHttpError } from "../scripts/errors.ts";
 import { fetchOfficialBody, readText } from "../scripts/official-fetch.ts";
+import { must } from "../src/site/errors.ts";
 import { fetchEurostatCsv } from "../scripts/sync-households.ts";
 import { fetchFinanceText, SOURCES } from "../scripts/sync-income.ts";
 import { fetchOfficial } from "../scripts/sync-wealth.ts";
@@ -117,4 +118,20 @@ void test("redditi: il CSV del Dipartimento delle Finanze non arriva da un redir
   const network = stubFetch([redirectTo("https://evil.test/redditi.csv")]);
   await assert.rejects(fetchFinanceText(SOURCES.distribution, network.fetchImpl), isOffHost);
   assert.deepEqual(network.redirects, ["manual"]);
+});
+
+void test("con jsonBody la richiesta è una POST in JSON, con lo stesso controllo dell'host", async () => {
+  const sent: (RequestInit | undefined)[] = [];
+  const fetchImpl: typeof fetch = (_input, init) => {
+    sent.push(init);
+    return Promise.resolve(new Response("{}", { status: 200 }));
+  };
+  const options = { host: /(^|\.)bancaditalia\.it$/i, timeoutMs: 1000, jsonBody: '{"a":1}', fetchImpl };
+  assert.equal(await fetchOfficialBody("https://statistiche.bancaditalia.it/api", readText, options), "{}");
+  const init = must(sent[0], "la richiesta inviata");
+  assert.equal(init.method, "POST");
+  assert.equal(init.body, '{"a":1}');
+  assert.equal(new Headers(init.headers).get("content-type"), "application/json");
+  await assert.rejects(fetchOfficialBody("https://evil.test/api", readText, options), OfficialHostError);
+  assert.equal(sent.length, 1);
 });
