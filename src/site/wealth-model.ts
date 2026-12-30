@@ -414,9 +414,10 @@ export function wealthWidths(data: WealthSnapshot): Readonly<Record<string, stri
   };
 }
 
-// Il risultato di ricerca apre con le parole di chi cerca («ricchezza delle famiglie italiane») e con la
-// quota del 10% più ricco; la mediana, la risposta della prima scheda, e la media se pubblicata per lo
-// stesso periodo stanno nella descrizione.
+// Il risultato di ricerca apre con le parole di chi cerca («ricchezza famiglie italiane», «patrimonio
+// medio») e dà la media e la mediana insieme: la media da sola fa sembrare ricca la famiglia di mezzo. La
+// quota del 10% più ricco sta nella descrizione, se è dello stesso periodo. Se la media manca, il titolo
+// dà la mediana. Fino al 30 dicembre 2026 il titolo apriva con la quota del 10% più ricco.
 export function wealthHead(t: Translate, locale: string, data: WealthSnapshot): SearchHead | null {
   const row = latestMedianRow(data);
   if (row === null) return null;
@@ -424,18 +425,19 @@ export function wealthHead(t: Translate, locale: string, data: WealthSnapshot): 
   const mean = row.meanWealth;
   const period = w.short(row.year);
   const source = t`Stime della Banca d’Italia.`;
-  const median =
-    mean === null || !Number.isFinite(mean)
-      ? t`Metà delle famiglie ha un patrimonio netto fino a ${w.figure(row.medianWealth)} (la mediana).`
-      : t`Metà delle famiglie ha un patrimonio netto fino a ${w.figure(row.medianWealth)} (la mediana), la media è ${w.figure(mean)}.`;
+  const hasMean = mean !== null && Number.isFinite(mean);
+  const title = hasMean
+    ? t`Ricchezza famiglie italiane: media ${w.figure(mean)}, mediana ${w.figure(row.medianWealth)}`
+    : t`Ricchezza delle famiglie italiane: metà ha fino a ${w.figure(row.medianWealth)}`;
+  const median = hasMean
+    ? t`Metà delle famiglie ha un patrimonio netto fino a ${w.figure(row.medianWealth)} (la mediana), la media è ${w.figure(mean)}.`
+    : t`Metà delle famiglie ha un patrimonio netto fino a ${w.figure(row.medianWealth)} (la mediana).`;
   const shares = latestConcentration(data);
   // La quota e la mediana stanno nello stesso risultato solo se sono dello stesso periodo.
-  if (shares?.year !== row.year) {
-    return { title: t`Ricchezza delle famiglie italiane: metà ha fino a ${w.figure(row.medianWealth)}`, description: `${period}. ${median} ${source}` };
-  }
+  if (shares?.year !== row.year) return { title, description: `${period}. ${median} ${source}` };
   return {
-    title: t`Ricchezza delle famiglie italiane: ${percent(w, shares.top10)} al 10% più ricco`,
-    description: t`Il 10% più ricco delle famiglie italiane possiede il ${percent(w, shares.top10)} della ricchezza netta, la metà meno ricca il ${percent(w, shares.bottom50)} (${period}). ${median} ${source}`
+    title,
+    description: `${median} ${t`Il 10% più ricco possiede il ${percent(w, shares.top10)} della ricchezza, la metà meno ricca il ${percent(w, shares.bottom50)} (${period}).`} ${source}`
   };
 }
 
