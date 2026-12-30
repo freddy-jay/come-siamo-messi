@@ -145,7 +145,12 @@ void test("le anteprime delle pagine più lette riprendono le cifre dei rispetti
     assert.ok(lead("home-head-title").startsWith(lang === "it" ? "Come siamo messi?" : "How are we doing?"));
     assert.ok(description("labour").includes(lead("labour-annual-year")));
     assert.ok(description("wealth").includes(lead("wealth-median-value")));
-    assert.ok(lead("labour-head-title").includes(lead("labour-level-it-value")));
+    assert.ok(description("labour").includes(lead("labour-level-it-value")));
+    // Quante persone lavorano, con l'anno: lo stesso numero nel titolo e nella descrizione, che dice l'età.
+    const workers = must(/\d+[.,]\d\u00a0mil\w+/.exec(lead("labour-head-title"))?.[0], "milioni di persone nel titolo");
+    assert.ok(description("labour").includes(workers));
+    assert.ok(lead("labour-head-title").includes(lead("labour-annual-year")));
+    assert.match(description("labour"), lang === "it" ? /fra 15 e 64 anni/ : /aged 15 to 64/);
     assert.ok(description("debt").includes(lead("debt-interest-value")));
     assert.ok(description("debt").includes(lead("debt-owner-preview")));
     assert.ok(description("debt").includes(lead("debt-owner-share")));
