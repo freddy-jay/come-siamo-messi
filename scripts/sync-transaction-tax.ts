@@ -9,14 +9,14 @@ import { OfficialHostError, SnapshotShapeError } from "./errors.ts";
 // hanno una versione da leggere con un programma. Lo script non scarica niente: controlla i valori e scrive.
 //
 // Che cosa aggiornare, e quando:
-// - RATES, quando una legge cambia le aliquote. Una riga «bill» diventa «law» solo con il testo in Gazzetta
+// - RATES, quando una legge cambia le aliquote. Una riga «passed» diventa «law» dal 1° gennaio, con il testo in Gazzetta
 //   Ufficiale (la norma aggiornata è su Normattiva, d.lgs. 174/2024, art. 42), con il suo riferimento;
 // - MONTHLY, con le appendici statistiche del bollettino delle entrate tributarie (tabella 17, capitolo 1211);
 // - YEARLY, con il bollettino di dicembre, che corregge anche i due anni prima.
 const OUTPUT = fileURLToPath(new URL("../public/data/transaction-tax.json", import.meta.url));
-const OFFICIAL_HOST = /^(www\.(finanze\.gov\.it|normattiva\.it|rgs\.mef\.gov\.it))$/;
+const OFFICIAL_HOST = /^(www\.(finanze\.gov\.it|normattiva\.it|rgs\.mef\.gov\.it|senato\.it))$/;
 // Il giorno in cui i valori qui sotto sono stati confrontati con i documenti.
-const CHECKED_AT = "2026-12-27T00:00:00.000Z";
+const CHECKED_AT = "2026-12-30T00:00:00.000Z";
 
 const BULLETINS = "https://www.finanze.gov.it/export/sites/finanze/.galleries/Documenti/entrate_tributarie_";
 const bulletin = (year: number, month: string): string => `${BULLETINS}${String(year)}/Bollettino-entrate-appendici-statistiche_${month}_${String(year)}.pdf`;
@@ -24,6 +24,9 @@ const bulletin = (year: number, month: string): string => `${BULLETINS}${String(
 const LAW_URL = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2024-11-05;174~art42";
 const BILL_URL =
   "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-01-DELIBERATIVO-RELAZIONE-E-ARTICOLATO.pdf";
+
+// Il testo approvato in via definitiva dal Senato il 29 dicembre 2026, uguale a quello della Camera.
+const PASSED_URL = "https://www.senato.it/service/PDF/PDFServer/BGT/01536202.pdf";
 
 const RATES = [
   {
@@ -35,12 +38,18 @@ const RATES = [
     url: LAW_URL
   },
   { year: 2026, status: "law", onExchange: 0.2, offExchange: 0.4, reference: "D.lgs. 174/2024, art. 42, modificato dalla legge 199/2025", url: LAW_URL },
-  { year: 2027, status: "bill", onExchange: 0.4, offExchange: 0.8, reference: "Disegno di legge di bilancio 2027, art. 15", url: BILL_URL }
+  {
+    year: 2027,
+    status: "passed",
+    onExchange: 0.4,
+    offExchange: 0.8,
+    reference: "Legge di bilancio 2027, art. 1, comma 68, testo approvato dal Senato il 29 dicembre 2026",
+    url: PASSED_URL
+  }
 ] as const satisfies readonly TransactionTaxRate[];
 
 // La relazione tecnica all'art. 15 del disegno di legge: previsione 2026 dell'imposta sulle azioni (codice
-// tributo 4058) e maggior gettito annuo dal 2027, il 100% di quella previsione. Se il Parlamento respinge
-// l'aliquota si tolgono la riga del 2027, questa stima e la domanda 6 della pagina.
+// tributo 4058) e maggior gettito annuo dal 2027, il 100% di quella previsione.
 const FORECAST = { year: 2027, base: 1380, extra: 1380, url: BILL_URL } as const satisfies TransactionTaxSnapshot["forecast"];
 
 // Per ogni anno il bollettino più recente che lo riporta: consuntivo fino al 2024, preconsuntivo per il 2025.
@@ -81,7 +90,8 @@ export function buildTransactionTax(): TransactionTaxSnapshot {
       datasets: [
         { id: "revenue", code: "Bollettino delle entrate tributarie, appendici statistiche, tabella 17 (cap. 1211)", url: MONTHLY.url },
         { id: "law", code: "D.lgs. 174/2024, artt. 42-50", url: LAW_URL },
-        { id: "bill", code: "Disegno di legge di bilancio 2027, art. 15", url: BILL_URL }
+        { id: "passed", code: "Legge di bilancio 2027, art. 1, comma 68, testo approvato dal Senato", url: PASSED_URL },
+        { id: "bill", code: "Disegno di legge di bilancio 2027, relazione tecnica all'art. 15", url: BILL_URL }
       ]
     },
     capitalisationThreshold: 500,
@@ -94,8 +104,8 @@ export function buildTransactionTax(): TransactionTaxSnapshot {
   return snapshot;
 }
 
-// Prima di scrivere: solo indirizzi ufficiali, anni di fila, in Borsa la metà dell'aliquota ordinaria, un
-// disegno di legge solo in fondo, mesi confrontabili e, per l'anno prima, dentro il totale dell'anno.
+// Prima di scrivere: solo indirizzi ufficiali, anni di fila, in Borsa la metà dell'aliquota ordinaria, un'aliquota
+// che non vale ancora solo in fondo, mesi confrontabili e, per l'anno prima, dentro il totale dell'anno.
 export function validateTransactionTax({ source, rates, forecast, yearly, monthly }: TransactionTaxSnapshot): void {
   const fail = (message: string): never => {
     throw new SnapshotShapeError(OUTPUT, message);
@@ -113,7 +123,8 @@ export function validateTransactionTax({ source, rates, forecast, yearly, monthl
     if (rows.length < 2 || rows.some((row, index) => index > 0 && row.year !== (rows[index - 1]?.year ?? 0) + 1)) fail("Anni mancanti o fuori ordine");
   if (rates.some(rate => !(rate.onExchange > 0) || Math.abs(rate.onExchange * 2 - rate.offExchange) > 1e-9))
     fail("In Borsa l'aliquota è la metà di quella ordinaria");
-  if (rates.some((rate, index) => rate.status === "bill" && index < rates.length - 1)) fail("Dopo un disegno di legge non può esserci un'altra aliquota");
+  if (rates.some((rate, index) => rate.status === "passed" && index < rates.length - 1))
+    fail("Dopo un'aliquota che non vale ancora non può esserci un'altra aliquota");
   if (rates.filter(rate => rate.status === "law").length < 2) fail("Servono l'aliquota in vigore e quella prima");
   if (!rates.some(rate => rate.year === forecast.year) || !(forecast.base > 0 && forecast.extra > 0)) fail("La stima del governo non ha la sua aliquota");
   const { millions, yearBefore } = monthly;

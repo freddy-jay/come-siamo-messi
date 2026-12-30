@@ -19,11 +19,11 @@ export const PURCHASE = 10_000;
 // Quante volte in un anno si ricompra con gli stessi soldi: una sola, ogni tre mesi, ogni mese.
 const ROUNDS = [1, 4, 12] as const;
 
-// L'aliquota in vigore, quella prima e, se c'è, quella che il Parlamento deve ancora approvare.
+// L'aliquota in vigore, quella prima e, se c'è, quella approvata che vale dall'anno dopo.
 interface Rates {
   readonly now: TransactionTaxRate;
   readonly before: TransactionTaxRate;
-  readonly bill: TransactionTaxRate | null;
+  readonly next: TransactionTaxRate | null;
 }
 
 function currentRates({ rates }: TransactionTaxSnapshot): Rates {
@@ -31,7 +31,7 @@ function currentRates({ rates }: TransactionTaxSnapshot): Rates {
   return {
     now: must(laws.at(-1), "l'aliquota in vigore"),
     before: must(laws.at(-2), "l'aliquota di prima"),
-    bill: rates.find(rate => rate.status === "bill") ?? null
+    next: rates.find(rate => rate.status === "passed") ?? null
   };
 }
 
@@ -149,7 +149,7 @@ function revenueTexts(t: Translate, w: Words, data: TransactionTaxSnapshot): Rea
 export function transactionTaxTexts(t: Translate, locale: string, data: TransactionTaxSnapshot): Readonly<Record<string, string>> {
   const w = words(t, locale);
   const rates = currentRates(data);
-  const { now, bill } = rates;
+  const { now, next } = rates;
   const tax = taxOn(PURCHASE, now.onExchange);
   const limit = barLimit(data);
   const often = must(ROUNDS.at(-1), "gli acquisti di chi compra ogni mese");
@@ -165,18 +165,21 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
     "tobin-scale-mid": w.number(limit / 2),
     "tobin-scale-high": w.figure(limit),
     "tobin-bill-note":
-      bill === null
+      next === null
         ? t`«Tobin tax» è il nome comune dell’imposta sulle transazioni finanziarie: nel ${now.year} è lo ${w.percent(now.onExchange)} di quanto si compra in Borsa.`
-        : t`«Tobin tax» è il nome comune dell’imposta sulle transazioni finanziarie: nel ${now.year} è lo ${w.percent(now.onExchange)} di quanto si compra in Borsa. La cifra del ${bill.year} è nella legge di bilancio che il Parlamento non ha ancora approvato.`,
+        : t`«Tobin tax» è il nome comune dell’imposta sulle transazioni finanziarie: nel ${now.year} è lo ${w.percent(now.onExchange)} di quanto si compra in Borsa. La cifra del ${next.year} è nella legge di bilancio approvata dal Parlamento.`,
     "tobin-rates": data.rates
       .map(rate =>
         rate.status === "law"
           ? t`${rate.year}: ${w.percent(rate.onExchange)} in Borsa, ${w.percent(rate.offExchange)} fuori`
-          : t`${rate.year}, proposta: ${w.percent(rate.onExchange)} in Borsa, ${w.percent(rate.offExchange)} fuori`
+          : t`${rate.year}, dal 1°\u00a0gennaio: ${w.percent(rate.onExchange)} in Borsa, ${w.percent(rate.offExchange)} fuori`
       )
       .join("; "),
 
-    "tobin-checked": bill === null ? "" : t`La proposta è controllata al ${readDate(locale, data.source.retrievedAt)}: se diventa legge, la pagina cambia.`,
+    "tobin-checked":
+      next === null
+        ? ""
+        : t`Per il ${next.year} abbiamo letto il testo approvato dal Parlamento: al ${readDate(locale, data.source.retrievedAt)} non era ancora in Gazzetta Ufficiale.`,
 
     "tobin-where-head": t`${now.year} · Tobin tax su ${w.euros(PURCHASE)}`,
     "tobin-where-on": w.figure(tax),
@@ -204,17 +207,13 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
     "tobin-pile-now": w.millions(effect.after),
     "tobin-pile-now-name": `${months} ${monthly.year}`,
 
-    "tobin-next-title":
-      bill === null ? t`E quanto incasserà lo Stato con l’aliquota del ${forecast.year}?` : t`E se nel ${forecast.year} l’aliquota raddoppia ancora?`,
+    "tobin-next-title": t`E quanto incasserà lo Stato con l’aliquota del ${forecast.year}?`,
     "tobin-next-label": t`Incasso dagli acquisti di azioni nel ${forecast.year}, secondo il governo`,
     "tobin-next-value":
       forecast.extra === forecast.base
         ? t`Il doppio del ${forecast.year - 1}`
         : t`${w.ratio((forecast.base + forecast.extra) / forecast.base)} volte il ${forecast.year - 1}`,
-    "tobin-next-note":
-      bill === null
-        ? t`Stima calcolata sugli stessi acquisti di azioni del ${forecast.year - 1}.`
-        : t`Se il Parlamento approva, e con gli stessi acquisti di azioni del ${forecast.year - 1}.`,
+    "tobin-next-note": t`Stima calcolata sugli stessi acquisti di azioni del ${forecast.year - 1}.`,
     "tobin-next-before-name": t`${forecast.year - 1}, previsione per tutto l’anno`,
     "tobin-next-before": w.millions(forecast.base),
     "tobin-next-after-name": t`${forecast.year}, stima`,
@@ -222,7 +221,7 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
   };
   for (const rate of data.rates.slice(-3)) {
     const key = `tobin-year-${rateSlot(data, rate)}`;
-    texts[`${key}-name`] = rate.status === "law" ? String(rate.year) : t`${rate.year}, se il Parlamento approva`;
+    texts[`${key}-name`] = rate.status === "law" ? String(rate.year) : t`${rate.year}, dal 1°\u00a0gennaio`;
     texts[`${key}-value`] = w.figure(taxOn(PURCHASE, rate.onExchange));
   }
   for (const count of ROUNDS) texts[`tobin-often-${String(count)}`] = w.figure(tax * count);
@@ -257,7 +256,7 @@ export function transactionTaxHeights(data: TransactionTaxSnapshot): Readonly<Re
   return { "tobin-pile-before": pileHeight(before / COIN_MILLIONS), "tobin-pile-now": pileHeight(after / COIN_MILLIONS) };
 }
 
-// L'aliquota in vigore è la risposta; quella di un disegno di legge è tratteggiata.
+// L'aliquota in vigore è la risposta; quella che non vale ancora è tratteggiata.
 export function transactionTaxClasses(data: TransactionTaxSnapshot): Readonly<Record<string, string>> {
   const { now } = currentRates(data);
   return Object.fromEntries(
@@ -265,7 +264,7 @@ export function transactionTaxClasses(data: TransactionTaxSnapshot): Readonly<Re
       const key = `tobin-year-${rateSlot(data, rate)}`;
       return [
         [key, rate === now ? "scale-bar is-answer" : "scale-bar"],
-        [`${key}-fill`, rate.status === "bill" ? "scale-bar-rest" : "scale-bar-fill"]
+        [`${key}-fill`, rate.status === "passed" ? "scale-bar-rest" : "scale-bar-fill"]
       ];
     })
   );
@@ -309,15 +308,12 @@ export function transactionTaxRows(locale: string, { yearly, monthly }: Transact
 
 export function transactionTaxHead(t: Translate, locale: string, data: TransactionTaxSnapshot): SearchHead {
   const w = words(t, locale);
-  const { now, bill } = currentRates(data);
-  const next =
-    bill === null ? "" : t` Nel ${bill.year} sarebbero ${w.number(taxOn(PURCHASE, bill.onExchange))}, se il Parlamento approva la legge di bilancio.`;
+  const { now, next } = currentRates(data);
+  // Chi cerca adesso cerca l'anno che viene: il titolo dà l'aliquota già approvata, se c'è.
+  const latest = next ?? now;
+  const after = next === null ? "" : t` Dal 1°\u00a0gennaio ${next.year} sono ${w.number(taxOn(PURCHASE, next.onExchange))}.`;
   return {
-    // Chi cerca adesso cerca l'anno che viene: finché è un disegno di legge il titolo lo dice prima della cifra.
-    title:
-      bill === null
-        ? t`Tobin tax ${now.year}: ${w.figure(taxOn(PURCHASE, now.onExchange))} ogni ${w.figure(PURCHASE)} di azioni`
-        : t`Tobin tax ${bill.year}, la proposta: ${w.figure(taxOn(PURCHASE, bill.onExchange))} ogni ${w.figure(PURCHASE)} di azioni`,
-    description: `${lead(t, w, currentRates(data))}${next}`
+    title: t`Tobin tax ${latest.year}: ${w.figure(taxOn(PURCHASE, latest.onExchange))} ogni ${w.figure(PURCHASE)} di azioni`,
+    description: `${lead(t, w, currentRates(data))}${after}`
   };
 }

@@ -728,7 +728,7 @@ Il mondo in rilievo: ogni paese è alto quanto i cittadini italiani che ci abita
 
 L'imposta sulle transazioni finanziarie vista da chi compra azioni (27 dicembre 2026). Tutto è nell'HTML servito, senza JavaScript: `src/site/transaction-tax-model.ts`.
 
-- **TOB-01.** Aprire la pagina, in italiano e in inglese → la frase dice anno, 10.000 euro di azioni e tassa in euro con l'aliquota in vigore; le barre sono gli ultimi tre anni di aliquote sulla stessa scala da zero. Un'aliquota non ancora approvata è tratteggiata, con «se il Parlamento approva» accanto all'anno, e non è mai la risposta. [CLAUDE.md p.3] (selettori: `#tobin-intro-answer`, `#costo .scale-bar`)
+- **TOB-01.** Aprire la pagina, in italiano e in inglese → la frase dice anno, 10.000 euro di azioni e tassa in euro con l'aliquota in vigore; le barre sono gli ultimi tre anni di aliquote sulla stessa scala da zero. Un'aliquota approvata che non vale ancora è tratteggiata, con «dal 1° gennaio» accanto all'anno, e non è mai la risposta. [CLAUDE.md p.3] (selettori: `#tobin-intro-answer`, `#costo .scale-bar`)
 - **TOB-02.** Domanda 2 → uno scontrino con la tassa su 10.000 euro per tipo di investimento; le righe a zero non hanno barra. [pagina] (selettore: `#dove .receipt`)
 - **TOB-03.** Domanda 3 → tre righe di dodici mesi, pieni quelli in cui si compra; la cifra è il numero di mesi pieni per la tassa su un acquisto, detta calcolo di questo sito. [CLAUDE.md p.2] (selettore: `#spesso .paid-months`)
 - **TOB-04.** Domanda 4 → una colonna per anno dal 2015; l'anno in corso dice fino a quale mese arriva, e ogni valore è nella tabella dei dettagli. [CLAUDE.md p.4] (selettore: `#incasso .column-chart`)

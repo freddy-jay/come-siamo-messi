@@ -3107,8 +3107,8 @@ export function isInactivitySnapshot(value: unknown): value is InactivitySnapsho
 // legge e incassi del Dipartimento delle Finanze, copiati a mano, scripts/sync-transaction-tax.ts
 // ---------------------------------------------------------------------------
 
-// «law»: aliquota in vigore. «bill»: scritta in un disegno di legge che il Parlamento non ha ancora approvato.
-export type TaxRateStatus = "law" | "bill";
+// «law»: aliquota in vigore. «passed»: approvata dal Parlamento, vale dal 1° gennaio di quell'anno.
+export type TaxRateStatus = "law" | "passed";
 
 // Le aliquote sui trasferimenti di azioni, in % del valore dell'acquisto, valide dal 1° gennaio dell'anno.
 export interface TransactionTaxRate {
@@ -3127,7 +3127,7 @@ export interface TransactionTaxSnapshot {
     readonly note: string;
     readonly url: string;
     readonly retrievedAt: string;
-    readonly datasets: readonly { readonly id: "revenue" | "law" | "bill"; readonly code: string; readonly url: string }[];
+    readonly datasets: readonly { readonly id: "revenue" | "law" | "passed" | "bill"; readonly code: string; readonly url: string }[];
   };
   // Sotto questa capitalizzazione media (milioni di euro) le azioni quotate non pagano.
   readonly capitalisationThreshold: number;

@@ -32,7 +32,7 @@ function published(): TransactionTaxSnapshot {
 }
 
 // Valori inventati, per non legare le prove ai numeri dell'anno: aliquote 1 e 3, un solo disegno di legge.
-function invented(status: "law" | "bill" = "bill"): TransactionTaxSnapshot {
+function invented(status: "law" | "passed" = "passed"): TransactionTaxSnapshot {
   const url = "https://www.finanze.gov.it/x";
   const rate = { reference: "x", url };
   return {
@@ -79,7 +79,7 @@ void test("Tobin tax: fonti non ufficiali, aliquote incoerenti e mesi scompagnat
   for (const broken of [
     { ...good, rates: [a, c] },
     { ...good, rates: [a, { ...b, offExchange: 0.3 }, c] },
-    { ...good, rates: [a, { ...b, status: "bill" as const }, c] },
+    { ...good, rates: [a, { ...b, status: "passed" as const }, c] },
     { ...good, forecast: { ...good.forecast, year: 2040 } },
     { ...good, yearly: [...good.yearly].reverse() },
     { ...good, monthly: { ...good.monthly, yearBefore: [1, 10] } },
@@ -92,7 +92,7 @@ void test("Tobin tax: fonti non ufficiali, aliquote incoerenti e mesi scompagnat
     }, SnapshotShapeError);
 });
 
-void test("Tobin tax: la tassa si calcola sull'aliquota in vigore, la proposta resta una proposta", () => {
+void test("Tobin tax: la tassa si calcola sull'aliquota in vigore, quella approvata per l'anno dopo resta tratteggiata", () => {
   assert.equal(taxOn(10_000, 0.3), 30);
   const words = texts(invented());
   assert.equal(
@@ -100,14 +100,14 @@ void test("Tobin tax: la tassa si calcola sull'aliquota in vigore, la proposta r
     "Nel 2031 chi compra in Borsa 10.000 euro di azioni di una grande società italiana paga 30 euro di Tobin tax; nel 2030 erano 10."
   );
   assert.equal(plain(words["tobin-often-value"]), "360 €");
-  assert.match(plain(words["tobin-year-3-name"]), /se il Parlamento approva/);
-  assert.match(plain(words["tobin-bill-note"]), /non ha ancora approvato/);
+  assert.match(plain(words["tobin-year-3-name"]), /dal 1° gennaio$/);
+  assert.match(plain(words["tobin-bill-note"]), /approvata dal Parlamento/);
   const classes = transactionTaxClasses(invented());
   assert.equal(classes["tobin-year-2"], "scale-bar is-answer");
   assert.equal(classes["tobin-year-3-fill"], "scale-bar-rest");
 });
 
-void test("Tobin tax: quando il disegno di legge diventa legge, la risposta e il disegno cambiano da soli", () => {
+void test("Tobin tax: quando la nuova aliquota entra in vigore, la risposta e il disegno cambiano da soli", () => {
   const words = texts(invented("law"));
   assert.match(plain(words["tobin-lead"]), /^Nel 2032 .* paga 60 euro di Tobin tax, il doppio del 2031\.$/);
   assert.equal(words["tobin-year-3-name"], "2032");
@@ -115,13 +115,12 @@ void test("Tobin tax: quando il disegno di legge diventa legge, la risposta e il
   assert.equal(words["tobin-checked"], "");
   assert.match(plain(words["tobin-next-title"]), /incasserà/);
   assert.doesNotMatch(plain(words["tobin-next-note"]), /Parlamento/);
-  assert.doesNotMatch(transactionTaxHead(IT, "it-IT", invented("law")).title, /proposta/);
-  assert.match(transactionTaxHead(IT, "it-IT", published()).title, /^Tobin tax 2027, la proposta: 40/);
+  assert.match(transactionTaxHead(IT, "it-IT", published()).title, /^Tobin tax 2027: 40/);
   const classes = transactionTaxClasses(invented("law"));
   assert.equal(classes["tobin-year-2"], "scale-bar");
   assert.equal(classes["tobin-year-3"], "scale-bar is-answer");
   assert.equal(classes["tobin-year-3-fill"], "scale-bar-fill");
-  assert.doesNotMatch(transactionTaxHead(IT, "it-IT", invented("law")).description, /Parlamento/);
+  assert.doesNotMatch(transactionTaxHead(IT, "it-IT", invented("law")).description, /Dal 1°/);
 });
 
 void test("Tobin tax: il confronto fra i due anni è sugli stessi mesi, i dettagli dicono quello senza gennaio, e «quasi il doppio» si scrive solo quando lo è", () => {
@@ -157,7 +156,7 @@ void test("Tobin tax: «raddoppiata» e «di prima» si scrivono solo se l'aliqu
   const doubled = texts(published());
   assert.match(plain(doubled["tobin-effect-title"]), /raddoppiata/);
   assert.match(plain(doubled["tobin-revenue-note"]), /aliquota di prima/);
-  const waiting = texts(invented("bill"));
+  const waiting = texts(invented("passed"));
   assert.doesNotMatch(plain(waiting["tobin-effect-title"]), /raddoppi/);
   assert.doesNotMatch(plain(waiting["tobin-revenue-note"]), /aliquota/);
 });
