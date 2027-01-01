@@ -123,6 +123,8 @@ Update, 22 December 2026: item 2 is four bars, the same four groups, names and c
 
 Update, 22 December 2026: on `/redditi` the income lookup is now question 2 and age question 3 (blind reading section by section). The half line over the 100 taxpayers is gone, because three different labels all stopped the readers; the age bars start at 15, carry no half line, their answer is the highest share, and the 0–14 taxpayers (0.1% of the total) stay in the details and tables.
 
+Update, 30 December 2026: `/redditi` has a new question 3, «E quanti dichiarano più di 50.000 euro?» (`income-thresholds.ts`): three nested counts, over 50,000 and, «di cui», over 100,000 and 200,000 euros, as bars on one 0–4 million scale. They overlap by design and must not be summed. Age is now question 4. A first version had a fourth bar (over 35,000) and the note «Ogni barra comprende quelle sotto»: all seven blind readers had to reread it.
+
 ### `/redditi` — `income-model.ts`
 
 1. Five taxpayer bands (`html:65`, model:46,385): disjoint classes, **conditional composition with uncertainty**, not an exact five-part waterfall. National total 42,837,963. Bounds currently: 20,188,865–20,189,693; 14,604,142 exact; 4,764,833 exact; 2,528,859–2,529,694; 750,429–751,264. Suppressed residual cannot be assigned independently to every band (income-counts.ts:20). Existing widths use lower bounds. Safe exact geometry: full total, known parts plus explicitly unallocated suppressed-count residual; keep possible band ranges visible. Or cumulative uncertainty intervals computed with nationalBounds over unions. Never use midpoint guesses or sum all upper bounds.

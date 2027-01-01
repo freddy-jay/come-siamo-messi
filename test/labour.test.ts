@@ -10,6 +10,7 @@ import {
   euSide,
   groupFigures,
   labourFigures,
+  labourHead,
   labourPanels,
   labourTables,
   labourTexts,
@@ -298,4 +299,16 @@ void test("la pagina /lavoro apre con la risposta e ha le cinque domande in ordi
     assert.match(details, /data-lead="labour-history-break">[^<]+</, `${page}: la rottura di serie nei dettagli`);
     assert.doesNotMatch(html, /data-come-va/, `${page}: la scheda per governo di prima non c'è più`);
   }
+});
+
+void test("il titolo per la ricerca dice quante persone lavorano e la fascia d'età, la descrizione anche l'anno; senza il numero resta il tasso", async () => {
+  const data = await snapshot();
+  const employed = { year: 2025, count: 23_251_000 };
+  const it = must(labourHead(italian, "it-IT", data, employed), "testata italiana");
+  const en = must(labourHead(english, "en-GB", data, employed), "testata inglese");
+  assert.equal(it.title, "Quante persone lavorano in Italia? 23,3\u00a0milioni fra 15 e 64 anni");
+  assert.equal(en.title, "How many people are employed in Italy? 23.3\u00a0million aged 15 to 64");
+  assert.match(it.description, /^Nel 2025 .*23,3\u00a0milioni di persone fra 15 e 64 anni/);
+  assert.match(en.description, /^In 2025, 23\.3\u00a0million people aged 15 to 64/);
+  assert.match(must(labourHead(italian, "it-IT", data), "testata senza numero").title, /^Quante persone lavorano in Italia\? Il \d+,\d% fra 15 e 64 anni$/);
 });

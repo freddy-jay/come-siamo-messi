@@ -2542,6 +2542,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Spese dello Stato: pagati {0} ogni 100\u00a0€ autorizzati": "Italy’s State budget: {0} paid per €100 authorised",
   "Quanti soldi ha in banca una famiglia italiana? {0} in media": "Money in the bank per Italian household: {0} on average",
   "Quante persone lavorano in Italia? Il {0} fra 15 e 64 anni": "Italy’s employment rate: {0} for ages 15 to 64",
+  "Quante persone lavorano in Italia? {0}\u00a0milioni fra 15 e 64 anni": "How many people are employed in Italy? {0}\u00a0million aged 15 to 64",
   "A fine {0} il debito pubblico italiano ammonta a {1}. Chi lo detiene? {2} Interessi nel {3} per {4}.":
     "At the end of {0} Italy’s public debt stood at {1}. Who holds it? {2} Interest in {3}: {4}.",
   "Metà delle famiglie ha un patrimonio netto fino a {0} (la mediana).": "Half of households have net wealth of up to {0} (the median).",
@@ -2549,9 +2550,18 @@ export const EN: Readonly<Record<string, string>> = {
     "Half of households have net wealth of up to {0} (the median); the mean is {1}.",
   "Stime della Banca d’Italia.": "Banca d’Italia estimates.",
   "Ricchezza delle famiglie italiane: metà ha fino a {0}": "Italian household wealth: half have up to {0}",
-  "Ricchezza delle famiglie italiane: {0} al 10% più ricco": "Italian household wealth: the richest 10% own {0}",
-  "Il 10% più ricco delle famiglie italiane possiede il {0} della ricchezza netta, la metà meno ricca il {1} ({2}). {3} {4}":
-    "The richest 10% of Italian households own {0} of net wealth, the less wealthy half {1} ({2}). {3} {4}",
+  "Ricchezza famiglie italiane: media {0}, mediana {1}": "Italian household wealth: mean {0}, median {1}",
+  "Il 10% più ricco possiede il {0} della ricchezza, la metà meno ricca il {1} ({2}).":
+    "The richest 10% own {0} of the wealth, the less wealthy half {1} ({2}).",
+  "Più di 50.000 euro: {0}, cioè {1} di contribuenti.": "More than €50,000: {0}, or {1} taxpayers.",
+  "Oltre {0}\u00a0€, nel {1}": "Over €{0}, in {1}",
+  "di contribuenti: {0} su 100.": "taxpayers: {0} out of 100.",
+  "oltre {0}\u00a0€": "over €{0}",
+  "di cui oltre {0}\u00a0€": "of whom over €{0}",
+  "Contribuenti che hanno dichiarato più di ogni soglia, anno d’imposta {0}: somme delle classi MEF e quote sul totale, calcoli del portale.":
+    "Taxpayers who reported more than each threshold, tax year {0}: sums of the MEF classes and shares of the total, calculated by this site.",
+  "Contribuenti di tutte le età per classe di reddito, per contare chi supera una soglia":
+    "Taxpayers of all ages by income class, to count those above a threshold",
   "{0}: secondo la Banca d’Italia il 10% più ricco delle famiglie italiane possiede il {1} della ricchezza netta, la metà meno ricca il {2}.":
     "{0}: according to Banca d’Italia, the richest 10% of Italian households own {1} of net wealth and the less wealthy half {2}.",
   "Pagamenti di ogni comune, per la ricerca e il confronto fra i comuni":

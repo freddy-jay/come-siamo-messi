@@ -175,6 +175,7 @@
   "income-map.js",
   "income-model.js",
   "income-page.js",
+  "income-thresholds.js",
   "index.html",
   "inequality-model.js",
   "inequality-page.js",

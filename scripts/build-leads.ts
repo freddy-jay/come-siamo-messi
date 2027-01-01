@@ -91,6 +91,7 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsClasses, pensionsHeadFigures, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
+import { thresholdTexts, thresholdWidths } from "../src/site/income-thresholds.ts";
 import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
@@ -458,6 +459,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...taxesLeads(taxesTexts),
   // /redditi sul modello A2, come /pensioni: frasi, cifre e righe da src/site/income-model.ts.
   ...incomeLeads(incomeTexts),
+  // La sua terza domanda conta i contribuenti sopra le soglie con irpef.json, lo snapshot di /le-mie-tasse.
+  ...taxesLeads(thresholdTexts),
   // /viaggio-di-un-euro sul modello A2, come /ricchezza: frasi, cifre e righe da src/site/euro-journey-model.ts.
   ...journeyLeads(journeyTexts),
   // /debito-pubblico: la didascalia della classifica europea, sotto le barre della sagoma.
@@ -502,6 +505,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...abroadLeads((_t, _locale, data) => abroadWidths(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsWidths(data)),
   ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
+  ...taxesLeads((_t, _locale, data) => thresholdWidths(data)),
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...executionLeads((_t, _locale, data) => assessedWidths(data)),
