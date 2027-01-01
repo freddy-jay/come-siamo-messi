@@ -98,7 +98,7 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
     case "inc":
       return {
         title: t`Redditi in Italia: ${read("inc-band-1-value")} contribuenti su 100 ${read("inc-band-1-name")}`,
-        lead: `${read("inc-lead")} ${t`Più di 50.000 euro: ${read("inc-over-1-share")}, cioè ${read("inc-over-value")} di contribuenti.`}`,
+        lead: read("inc-lead"),
         source: t`Dati MEF, Dipartimento delle Finanze.`
       };
     case "regions":

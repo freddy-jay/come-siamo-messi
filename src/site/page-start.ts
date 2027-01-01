@@ -80,19 +80,8 @@ const none = (): Promise<null> => Promise.resolve(null);
 // modulo della pagina accetti proprio quei dati.
 export const START = {
   // /redditi sul modello A2, come /pensioni: il modulo scrive le tabelle e accende la ricerca della
-  // classe; nessun grafico ECharts (le barre e gli intervalli per età sono HTML). irpef.json dà i conteggi
-  // sopra le soglie: parte insieme, ma la ricerca non lo aspetta; se non arriva, restano quelli scritti
-  // nell'HTML.
-  income: {
-    selector: "#income-search",
-    snapshots: async get => {
-      const irpef = get(SNAPSHOTS.irpef).catch(() => null);
-      return { income: await get(SNAPSHOTS.income), irpef };
-    },
-    later: [],
-    charts: false,
-    modules: ["/income-page.js"]
-  },
+  // classe; nessun grafico ECharts (le barre e gli intervalli per età sono HTML).
+  income: { selector: "#income-search", snapshots: get => get(SNAPSHOTS.income), later: [], charts: false, modules: ["/income-page.js"] },
   // /pensioni sul modello A2, come /disuguaglianza: il modulo disegna il grafico della quota sul PIL e
   // le tabelle; niente indice dei prezzi (la pagina non rivaluta euro) e niente conto dello Stato.
   pensions: { selector: "#pensions-history-chart", snapshots: get => get(SNAPSHOTS.pensions), later: [], charts: true, modules: ["/pensions-page.js"] },

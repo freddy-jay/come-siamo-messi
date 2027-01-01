@@ -6,8 +6,7 @@ import { DATASET_PAGES, withBreadcrumb, withDataset } from "../scripts/build-dat
 import { SITE_ORIGIN } from "../scripts/site.ts";
 import { LEADS, LEAD_CONTENTS, leadContext } from "../scripts/build-leads.ts";
 import { latestMedianRow, wealthHead } from "../src/site/wealth-model.ts";
-import { thresholdCounts } from "../src/site/income-thresholds.ts";
-import { isIrpefSnapshot, isWealthSnapshot } from "../src/site/types.ts";
+import { isWealthSnapshot } from "../src/site/types.ts";
 
 // Quello che Google legge di ogni pagina oltre all'indicizzazione (indexing.test.ts) e al JSON-LD
 // (structured-data.test.ts): un titolo e una descrizione propri per pagina e per lingua, uguali
@@ -209,22 +208,6 @@ void test("la quota del 10% più ricco e la mediana stanno nello stesso risultat
   const apart = must(wealthHead(t, locale, { ...data, series: [older, { ...row, top10Share: null }] }), "anteprima assente");
   assert.ok(!apart.title.includes("%") && !apart.description.includes("10%"), "la quota di un altro anno resta fuori");
   assert.ok(apart.title.includes(median));
-});
-
-void test("la descrizione di /redditi dà la quota della soglia dei 50.000 euro, la stessa della scheda", async () => {
-  const data: unknown = JSON.parse(await readText("public/data/irpef.json"));
-  assert.ok(isIrpefSnapshot(data));
-  const answer = must(
-    thresholdCounts(data)?.find(row => row.threshold === 50_000),
-    "soglia dei 50.000 euro"
-  );
-  for (const [page, comma] of [
-    ["redditi", ","],
-    ["en/redditi", "."]
-  ] as const) {
-    const description = must(headOf(await readText(`public/${page}.html`)).description, "descrizione");
-    assert.ok(description.includes(`: ${answer.share.toFixed(1).replace(".", comma)} `), `${page}: ${description}`);
-  }
 });
 
 void test("ogni pagina di dati dichiara un Dataset aggiornato, con fonti e file che esistono", async () => {
