@@ -83,10 +83,10 @@
     "@types/node": "^24.19.5",
     "eslint": "^9.39.5",
     "eslint-plugin-import": "^2.32.0",
-    "globals": "^17.15.0",
-    "lighthouse": "^13.8.0",
+    "globals": "^17.15.1",
+    "lighthouse": "^13.9.1",
     "playwright": "^1.56.1",
     "prettier": "^3.10.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.79.0"
   }
 }
