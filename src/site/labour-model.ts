@@ -221,9 +221,9 @@ export function refBar(answer: number, reference: number): RefBar | null {
   return { fill: widthStyle(answer), reference: widthStyle(reference), span: widthStyle(far), gap: widthStyle(gap) };
 }
 
-// Nel titolo quante persone lavorano, con il loro anno, perché chi cerca «quante persone lavorano in
-// Italia» vuole un numero di persone. La descrizione ripete il numero con la fascia d’età (15-64 anni),
-// poi dà il tasso del trimestre e il confronto con l’UE. Se il numero annuale degli occupati manca
+// Nel titolo quante persone lavorano, con la fascia d’età, perché chi cerca «quante persone lavorano in
+// Italia» vuole un numero di persone, e con chi ha più di 64 anni il totale è più alto. La descrizione
+// ripete il numero con il suo anno, poi dà il tasso del trimestre e il confronto con l’UE. Se il numero annuale degli occupati manca
 // (pensions.json, lo stesso della pagina), titolo e descrizione restano sul tasso. Il numero ha
 // il suo anno, il tasso il suo trimestre: mai confusi.
 export interface EmployedCount {
@@ -246,7 +246,7 @@ export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapsho
     title:
       employed === null
         ? t`Quante persone lavorano in Italia? Il ${words.percent(figures.italy)} fra 15 e 64 anni`
-        : t`Quante persone lavorano in Italia? ${millions(employed.count, locale)}\u00a0milioni nel ${employed.year}`,
+        : t`Quante persone lavorano in Italia? ${millions(employed.count, locale)}\u00a0milioni fra 15 e 64 anni`,
     description:
       employed === null
         ? t`Tasso di occupazione nel trimestre ${quarterMonths(t, last)}. Il confronto con l’UE (${words.percent(figures.eu)}), i dati per donne e uomini e la serie dal ${first.year}. Fonte Eurostat.`

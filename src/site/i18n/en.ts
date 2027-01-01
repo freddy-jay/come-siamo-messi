@@ -2545,7 +2545,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Spese dello Stato: pagati {0} ogni 100\u00a0€ autorizzati": "Italy’s State budget: {0} paid per €100 authorised",
   "Quanti soldi ha in banca una famiglia italiana? {0} in media": "Money in the bank per Italian household: {0} on average",
   "Quante persone lavorano in Italia? Il {0} fra 15 e 64 anni": "Italy’s employment rate: {0} for ages 15 to 64",
-  "Quante persone lavorano in Italia? {0}\u00a0milioni nel {1}": "How many people are employed in Italy? {0}\u00a0million in {1}",
+  "Quante persone lavorano in Italia? {0}\u00a0milioni fra 15 e 64 anni": "How many people are employed in Italy? {0}\u00a0million aged 15 to 64",
   "A fine {0} il debito pubblico italiano ammonta a {1}. Chi lo detiene? {2} Interessi nel {3} per {4}.":
     "At the end of {0} Italy’s public debt stood at {1}. Who holds it? {2} Interest in {3}: {4}.",
   "Metà delle famiglie ha un patrimonio netto fino a {0} (la mediana).": "Half of households have net wealth of up to {0} (the median).",
