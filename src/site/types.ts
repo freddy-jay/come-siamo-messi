@@ -3101,3 +3101,59 @@ export function isInactivitySnapshot(value: unknown): value is InactivitySnapsho
   const rates = recordAt(value, "unemployment");
   return rates !== undefined && hasNumbers(rates, Object.keys(rates));
 }
+
+// ---------------------------------------------------------------------------
+// public/data/transaction-tax.json — l'imposta sulle transazioni finanziarie, la «Tobin tax»: aliquote di
+// legge e incassi del Dipartimento delle Finanze, copiati a mano, scripts/sync-transaction-tax.ts
+// ---------------------------------------------------------------------------
+
+// «law»: aliquota in vigore. «passed»: approvata dal Parlamento, vale dal 1° gennaio di quell'anno.
+export type TaxRateStatus = "law" | "passed";
+
+// Le aliquote sui trasferimenti di azioni, in % del valore dell'acquisto, valide dal 1° gennaio dell'anno.
+export interface TransactionTaxRate {
+  readonly year: number;
+  readonly status: TaxRateStatus;
+  // Mercati regolamentati e sistemi multilaterali di negoziazione: la metà dell'aliquota ordinaria.
+  readonly onExchange: number;
+  readonly offExchange: number;
+  readonly reference: string;
+  readonly url: string;
+}
+
+export interface TransactionTaxSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly { readonly id: "revenue" | "law" | "budgetLaw" | "bill"; readonly code: string; readonly url: string }[];
+  };
+  // Sotto questa capitalizzazione media (milioni di euro) le azioni quotate non pagano.
+  readonly capitalisationThreshold: number;
+  readonly rates: readonly TransactionTaxRate[];
+  // La stima del governo sull'aliquota di quell'anno, milioni di euro l'anno, sulle sole azioni: base è la
+  // previsione dell'anno prima, extra quello che si aggiunge.
+  readonly forecast: { readonly year: number; readonly base: number; readonly extra: number; readonly url: string };
+  // Accertamenti dell'anno intero, milioni di euro, con il bollettino da cui vengono.
+  readonly yearly: readonly { readonly year: number; readonly millions: number; readonly url: string }[];
+  // Accertamenti mese per mese, da gennaio, milioni di euro: l'ultimo anno e quello prima.
+  readonly monthly: {
+    readonly year: number;
+    readonly url: string;
+    readonly millions: readonly number[];
+    readonly yearBefore: readonly number[];
+  };
+}
+
+function isNumberList(value: unknown): boolean {
+  return Array.isArray(value) && value.every(item => typeof item === "number");
+}
+
+export function isTransactionTaxSnapshot(value: unknown): value is TransactionTaxSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["rates", "yearly"])) return false;
+  const monthly = recordAt(value, "monthly");
+  const forecast = recordAt(value, "forecast");
+  if (forecast === undefined || !hasNumbers(forecast, ["year", "base", "extra"])) return false;
+  return hasNumbers(value, ["capitalisationThreshold"]) && monthly !== undefined && isNumberList(monthly["millions"]) && isNumberList(monthly["yearBefore"]);
+}

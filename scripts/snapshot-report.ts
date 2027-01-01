@@ -42,6 +42,7 @@ import {
   isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
   isTaxItemsSnapshot,
+  isTransactionTaxSnapshot,
   isGrowthRatesSnapshot,
   isWagesSnapshot,
   isWealthSnapshot,
@@ -107,7 +108,8 @@ export const SNAPSHOT_FILES = [
   "public-spending.json",
   "tax-items.json",
   "growth-rates.json",
-  "inactivity.json"
+  "inactivity.json",
+  "transaction-tax.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -373,6 +375,15 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "inactivity.json": {
       if (!isInactivitySnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `motivi degli inattivi fino al ${value.quarters.at(-1)?.quarter ?? "n.d."}` };
+    }
+    case "transaction-tax.json": {
+      if (!isTransactionTaxSnapshot(value)) throw shapeError(file);
+      const { monthly } = value;
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `incassi della Tobin tax, ${String(monthly.millions.length)} mesi del ${String(monthly.year)}`
+      };
     }
     default:
       return assertNever(file, "snapshot");

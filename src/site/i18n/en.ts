@@ -1404,7 +1404,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Debito, crescita, lavoro, tasse, pensioni, disuguaglianza e spesa dei paesi UE; stipendi, consumi e abitanti":
     "Debt, growth, jobs, taxes, pensions, inequality and spending of EU countries; wages, consumption and residents",
   "MEF · Dipartimento delle Finanze": "MEF · Dipartimento delle Finanze",
-  "Redditi e IRPEF dichiarati": "Declared income and IRPEF",
   "Conti Pubblici Territoriali · Presidenza del Consiglio": "Conti Pubblici Territoriali · Presidenza del Consiglio",
   "Entrate e spese pubbliche attribuite alle regioni": "Public revenue and spending attributed to the regions",
   "Commissione europea · Bollettino petrolifero settimanale": "Commissione europea · Bollettino petrolifero settimanale",
@@ -1416,7 +1415,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Presidenza del Consiglio · i governi": "Presidenza del Consiglio · the governments",
   "Inizio e fine dei governi": "Start and end of governments",
   "Normattiva ed EUR-Lex · le norme": "Normattiva and EUR-Lex · the laws",
-  "Le regole su IVA e accise": "The rules on VAT and excise duties",
   "Governi cessati e in carica": "Past and current governments",
   "Weekly Oil Bulletin, storico dei prezzi": "Weekly Oil Bulletin, price history",
   "Dichiarazioni {0}, anno d’imposta {1}": "{0} tax returns, tax year {1}",
@@ -1902,7 +1900,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} non pagati entro l’anno: {1}": "{0} not paid within the year: {1}",
   "{0}: più del previsto": "{0}: more than forecast",
   "MEF · Bilancio": "MEF · Budget",
-  "MEF · Redditi": "MEF · Incomes",
   "Conti territoriali": "Regional accounts",
   "Ministero dell’Economia e delle Finanze (MEF); BDAP è la Banca Dati delle Amministrazioni Pubbliche":
     "Italy’s Ministry of Economy and Finance (MEF); BDAP is its public administrations database",
@@ -2635,5 +2632,53 @@ export const EN: Readonly<Record<string, string>> = {
     "Municipalities that in {0} received from other public bodies more than half of their receipts under titles 1, 2 and 3, by territory. Calculations by the portal on SIOPE data.",
   "Incassi dei comuni, titoli 1, 2 e 3: quanti ne hanno avuto più di metà da altri enti pubblici":
     "Municipal receipts, titles 1, 2 and 3: how many received more than half from other public bodies",
-  "Oltre la metà": "Over half"
+  "Oltre la metà": "Over half",
+  "Tobin tax": "Tobin tax",
+  "Quanto costa la Tobin tax a chi investe?": "How much does the Tobin tax cost investors?",
+  "L’imposta sulle transazioni finanziarie: quanto si paga su 10.000 euro di azioni, su quali investimenti, che cosa cambia per chi compra spesso e quanto incassa lo Stato. Dati MEF, Dipartimento delle Finanze.":
+    "The financial transaction tax: how much you pay on 10,000 euros of shares, on which investments, what changes for frequent buyers and how much the State collects. MEF data, Dipartimento delle Finanze.",
+  "Dati di legge": "Set by law",
+  "Redditi e IRPEF dichiarati, incassi della Tobin tax": "Declared income and IRPEF, Tobin tax revenue",
+  "MEF · Finanze": "MEF · Finanze",
+  "Le regole su IVA, accise e Tobin tax": "The rules on VAT, excise duties and the Tobin tax",
+  "Incasso dell’imposta sulle transazioni finanziarie, per anno e per mese": "Revenue from the financial transaction tax, by year and by month",
+  "Stima del governo dell’incasso con l’aliquota del 2027": "Government estimate of the revenue at the 2027 rate",
+  "Aliquote dell’imposta sulle transazioni finanziarie": "Financial transaction tax rates",
+  "Nel {0} chi compra in Borsa {1} di azioni di una grande società italiana paga {2} di Tobin tax":
+    "In {0}, buying {1} of shares in a large Italian company on the stock exchange costs {2} in Tobin tax",
+  "{0}, il doppio del {1}.": "{0}, twice as much as in {1}.",
+  "{0}; nel {1} erano {2}.": "{0}; in {1} it was {2}.",
+  "di Tobin tax nel {0} per chi compra in Borsa {1} di azioni di una grande società italiana.":
+    "of Tobin tax in {0} when buying {1} of shares in a large Italian company on the stock exchange.",
+  "Tobin tax su {0} di azioni comprate in Borsa": "Tobin tax on {0} of shares bought on the exchange",
+  "{0}: {1} in Borsa, {2} fuori": "{0}: {1} on the exchange, {2} off it",
+  "{0}, dal 1°\u00a0gennaio: {1} in Borsa, {2} fuori": "{0}, from 1\u00a0January: {1} on the exchange, {2} off it",
+  "Per il {0} abbiamo letto il testo approvato dal Parlamento: al {1} non era ancora in Gazzetta Ufficiale.":
+    "For {0} we read the text passed by Parliament: on {1} it was not yet in the Gazzetta Ufficiale, the official journal.",
+  "{0} · Tobin tax su {1}": "{0} · Tobin tax on {1}",
+  "Incasso dello Stato nel {0}": "State revenue in {0}",
+  "{0}, dal 1°\u00a0gennaio": "{0}, from 1\u00a0January",
+  " Dal 1°\u00a0gennaio {0} sono {1}.": " From 1\u00a0January {0} it is {1}.",
+  "Tobin tax {0}: {1} ogni {2} di azioni": "Italy Tobin tax {0}: {1} on every {2} of shares",
+  "Incasso dello Stato da {0} a {1} {2}": "State revenue from {0} to {1} {2}",
+  "In tutto il {0}, con metà aliquota, erano {1}.": "In the whole of {0}, at half the rate, it was {1}.",
+  "In tutto il {0} erano {1}.": "In the whole of {0} it was {1}.",
+  "Milioni di euro ogni anno; il {0} fino a {1}": "Millions of euros a year; {0} up to {1}",
+  "Milioni di euro ogni anno": "Millions of euros a year",
+  "Azioni di società italiane che valgono in Borsa meno di {0}\u00a0milioni di euro":
+    "Shares in Italian companies worth less than {0}\u00a0million euros on the exchange",
+  "«Tobin tax» è il nome comune dell’imposta sulle transazioni finanziarie: nel {0} è lo {1} di quanto si compra in Borsa.":
+    "“Tobin tax” is the common name of Italy’s financial transaction tax: in {0} it is {1} of what you buy on the exchange.",
+  "«Tobin tax» è il nome comune dell’imposta sulle transazioni finanziarie: nel {0} è lo {1} di quanto si compra in Borsa. La cifra del {2} è nella legge di bilancio approvata dal Parlamento.":
+    "“Tobin tax” is the common name of Italy’s financial transaction tax: in {0} it is {1} of what you buy on the exchange. The {2} figure is in the budget law passed by Parliament.",
+  "Nel {0}, {1}, erano {2}: adesso sono {3}\u00a0euro per ogni euro di allora.": "In {0}, {1}, it was {2}: now it is {3}\u00a0euros for every euro then.",
+  "Senza gennaio sono {0}.": "Without January it is {0}.",
+  "E quanto incasserà dalle azioni nel {0}?": "And how much will it collect from shares in {0}?",
+  "Su quali investimenti si paga?": "Which investments are taxed?",
+  "Stima del governo": "Government estimate",
+  "Il doppio del {0}": "Double {0}",
+  "{0} volte il {1}": "{0} times {1}",
+  "La stima non conta chi, con la tassa più alta, comprerà meno.": "The estimate does not count people who will buy less because the tax is higher.",
+  "{0}, previsione per tutto l’anno": "{0}, forecast for the whole year",
+  "{0}, stima": "{0}, estimate"
 };

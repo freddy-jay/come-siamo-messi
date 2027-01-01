@@ -186,6 +186,14 @@ export const NAV_LINKS = [
     blurb: t`I depositi medi per famiglia, dalla metà meno ricca al 10% più ricco e dal 2010, dove sta il resto del patrimonio e quanto resta senza la casa. Dati Banca d’Italia.`
   },
   {
+    // Accanto ai risparmi: chi li investe in azioni italiane paga questa imposta.
+    href: "/tobin-tax",
+    group: "tu",
+    label: t`Tobin tax`,
+    question: t`Quanto costa la Tobin tax a chi investe?`,
+    blurb: t`L’imposta sulle transazioni finanziarie: quanto si paga su 10.000 euro di azioni, su quali investimenti, che cosa cambia per chi compra spesso e quanto incassa lo Stato. Dati MEF, Dipartimento delle Finanze.`
+  },
+  {
     // Accanto ai risparmi: dopo i soldi della famiglia, quelli del comune dove vive.
     href: "/comuni",
     group: "tu",
@@ -397,11 +405,11 @@ function copyLink(url: string, button: ShareButton | null): void {
     );
 }
 
-// La pagina a cui porta il link dell'altra lingua. La 404 (main con data-static-page) risponde a
+// La pagina a cui porta il link dell'altra lingua. La 404 (la sezione .not-found) risponde a
 // qualunque indirizzo sbagliato: lo stesso indirizzo nell'altra lingua è sbagliato uguale, quindi
 // il link porta alla pagina iniziale dell'altra lingua.
 function languagePath(): string {
-  return document.querySelector("main[data-static-page]") ? "/" : pagePath();
+  return document.querySelector("main > .not-found") ? "/" : pagePath();
 }
 
 // Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.

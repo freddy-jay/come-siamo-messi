@@ -39,6 +39,7 @@ import {
   isPopulationGridSnapshot,
   isStateAccountSnapshot,
   isTaxItemsSnapshot,
+  isTransactionTaxSnapshot,
   isTerritorialAccountsSnapshot,
   isGrowthRatesSnapshot,
   isWagesSnapshot,
@@ -84,7 +85,8 @@ export function sourceSnapshots(): SourceSnapshots {
     "wages.json": read("wages.json", isWagesSnapshot),
     "tax-items.json": read("tax-items.json", isTaxItemsSnapshot),
     "growth-rates.json": read("growth-rates.json", isGrowthRatesSnapshot),
-    "inactivity.json": read("inactivity.json", isInactivitySnapshot)
+    "inactivity.json": read("inactivity.json", isInactivitySnapshot),
+    "transaction-tax.json": read("transaction-tax.json", isTransactionTaxSnapshot)
   };
 }
 

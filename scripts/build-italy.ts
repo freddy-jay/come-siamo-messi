@@ -1,4 +1,4 @@
-// Scrive in /italia-in-numeri, /crescita e /risparmio-e-debito, in italiano e in inglese, i disegni nel tempo: il debito anno per anno, la
+// Scrive in /italia-in-numeri, /crescita, /risparmio-e-debito e /tobin-tax, in italiano e in inglese, i disegni nel tempo: il debito anno per anno, la
 // crescita dal 2000, gli stipendi, il risparmio e i titoli di Stato delle famiglie, gli interessi, con le funzioni di src/site/italy-model.ts e wages-model.ts. Gira con npm run build:leads.
 //
 //   node scripts/build-italy.ts [--check]
@@ -6,8 +6,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { debtLines, growthLines, householdBondColumns, householdBudgetColumns, italyEuLines, type ItalyData } from "../src/site/italy-model.ts";
+import { transactionTaxColumns, transactionTaxRows } from "../src/site/transaction-tax-model.ts";
 import { wageLines } from "../src/site/wages-model.ts";
-import { italyData, leadContext } from "./build-leads.ts";
+import { italyData, leadContext, transactionTaxData } from "./build-leads.ts";
 import type { PageLanguage } from "./build-preloads.ts";
 import { ScriptError } from "./errors.ts";
 
@@ -18,7 +19,9 @@ export const ITALY_PAGES = [
   "crescita.html",
   "en/crescita.html",
   "risparmio-e-debito.html",
-  "en/risparmio-e-debito.html"
+  "en/risparmio-e-debito.html",
+  "tobin-tax.html",
+  "en/tobin-tax.html"
 ] as const;
 
 export function withItaly(html: string, lang: PageLanguage, data: ItalyData): string {
@@ -34,7 +37,12 @@ export function withItaly(html: string, lang: PageLanguage, data: ItalyData): st
           titoli: householdBondColumns(locale, data.savings),
           interessi: italyEuLines(t, locale, data.savings.interest)
         }
-      : { crescita: growthLines(t, locale, data.comeVa, true) };
+      : html.includes("numeri:incasso:inizio")
+        ? {
+            incasso: transactionTaxColumns(locale, transactionTaxData()),
+            ...transactionTaxRows(locale, transactionTaxData())
+          }
+        : { crescita: growthLines(t, locale, data.comeVa, true) };
   return Object.entries(blocks).reduce((page, [name, content]) => {
     const pattern = new RegExp(`(<!-- numeri:${name}:inizio[^>]*-->)[\\s\\S]*?(<!-- numeri:${name}:fine -->)`);
     if (!pattern.test(page)) throw new ScriptError(`manca il segnaposto numeri:${name} nella pagina`);

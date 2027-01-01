@@ -183,6 +183,7 @@
 !/public/social/en-ricchezza.png
 !/public/social/en-risparmi.png
 !/public/social/en-risparmio-e-debito.png
+!/public/social/en-tobin-tax.png
 !/public/social/en-viaggio-di-un-euro.png
 !/public/social/en-vocabolario.png
 !/public/social/europa.png
@@ -200,6 +201,7 @@
 !/public/social/ricchezza.png
 !/public/social/risparmi.png
 !/public/social/risparmio-e-debito.png
+!/public/social/tobin-tax.png
 !/public/social/viaggio-di-un-euro.png
 !/public/social/vocabolario.png
 !/public/pensioni.html
@@ -224,6 +226,8 @@
 !/public/vendor/tokens-italia.css
 !/public/italia-in-numeri.html
 !/public/en/italia-in-numeri.html
+!/public/tobin-tax.html
+!/public/en/tobin-tax.html
 !/public/regioni.html
 !/public/en/regioni.html
 !/public/regioni-page.js
@@ -337,4 +341,5 @@
 !/public/data/comuni-voci-19.json
 !/public/data/comuni-voci-20.json
 !/public/data/comuni.json
+!/public/data/transaction-tax.json
 !/public/en/comuni.html

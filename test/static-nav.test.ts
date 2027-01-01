@@ -26,6 +26,7 @@ const PAGES = [
   "vocabolario",
   "disuguaglianza",
   "italia-in-numeri",
+  "tobin-tax",
   "mappa-italia",
   "italiani-nel-mondo"
 ] as const;

@@ -60,6 +60,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   "italiani-nel-mondo": { sources: [ISTAT, EUROSTAT], files: ["italians-abroad.json", "world-shapes.json"] },
   ricchezza: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
   risparmi: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
+  "tobin-tax": { sources: [FINANZE], files: ["transaction-tax.json"] },
   "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] },
   "italia-in-numeri": {
     sources: [EUROSTAT],

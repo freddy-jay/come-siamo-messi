@@ -3026,6 +3026,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .tone-rest { --tone: var(--aggregate-grey); }
 .tone-ink { --tone: var(--ink); }
 
+
 /* Parti di un totale come pile di monete (.coin-stacks; src/site/coin-piles.ts): il totale sono 100
    monete e una pila è alta quante monete ha, per lo spessore di una moneta (--coin), uguale per tutte
    le pile della scheda: due pile si confrontano anche da una riga all'altra. Sopra ogni pila la sua

@@ -72,7 +72,9 @@ import {
   isIrpefSnapshot,
   isItaliansAbroadSnapshot,
   isTaxItemsSnapshot,
+  isTransactionTaxSnapshot,
   type TaxItemsSnapshot,
+  type TransactionTaxSnapshot,
   isGrowthRatesSnapshot,
   isWagesSnapshot,
   isInequalitySnapshot,
@@ -108,6 +110,7 @@ import { ratesTexts, ratesWidths } from "../src/site/growth-rates-model.ts";
 import { growthClasses, growthHeadFigures, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { inactivityTexts, inactivityWidths } from "../src/site/inactivity-model.ts";
 import { labourHead, labourTexts, labourWidths, type EmployedCount } from "../src/site/labour-model.ts";
+import { transactionTaxClasses, transactionTaxHead, transactionTaxTexts, transactionTaxWidths } from "../src/site/transaction-tax-model.ts";
 import { taxItemTexts, taxItemWidths } from "../src/site/tax-items-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
@@ -176,6 +179,15 @@ function taxItemLeads(read: (t: Translate, locale: string, data: TaxItemsSnapsho
   const data = (): TaxItemsSnapshot => snapshot("tax-items.json", isTaxItemsSnapshot);
   const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
+// La «Tobin tax» (/tobin-tax), da transaction-tax.json.
+export const transactionTaxData = (): TransactionTaxSnapshot => snapshot("transaction-tax.json", isTransactionTaxSnapshot);
+function transactionTaxLeads(
+  read: (t: Translate, locale: string, data: TransactionTaxSnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const keys = Object.keys(read(translator({}), "it-IT", transactionTaxData()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, transactionTaxData())?.[key] ?? null]));
 }
 
 // Le domande per abitante e per ora lavorata di /crescita, da growth-rates.json.
@@ -378,6 +390,7 @@ const HEADS: Readonly<Record<string, Lead>> = {
   ...wealthLeads((t, locale, data) => headTexts("wealth", wealthHead(t, locale, data))),
   ...wealthLeads((t, locale, data) => headTexts("savings", savingsHead(t, locale, data))),
   ...comuniLeads((t, locale, data) => comuniHead(t, locale, data.data)),
+  ...transactionTaxLeads((t, locale, data) => headTexts("tobin", transactionTaxHead(t, locale, data))),
   ...comeVaLeads((t, locale, data) => headTexts("labour", labourHead(t, locale, data, employedCount()))),
   // Le altre pagine di dati compongono il loro risultato di ricerca dalle frasi che già scrivono
   // (src/site/search-heads.ts): la stessa lingua, gli stessi numeri, nessun secondo calcolo.
@@ -467,6 +480,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...inequalityLeads(inequalityTexts),
   // /italia-in-numeri: le cifre delle pagine dei temi accanto a quelle dell'UE (src/site/italy-model.ts).
   ...italyLeads(italyTexts),
+  // /tobin-tax: frasi e cifre da src/site/transaction-tax-model.ts.
+  ...transactionTaxLeads(transactionTaxTexts),
   // /mappa-italia: la frase e la cifra della prima vista e la città più fitta (src/site/map-model.ts).
   ...mapLeads(),
   // /italiani-nel-mondo: le frasi delle quattro domande (src/site/abroad-model.ts).
@@ -499,7 +514,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...wealthLeads((_t, _locale, data) => wealthWidths(data)),
   ...wealthLeads((_t, _locale, data) => savingsWidths(data, snapshot("inflation.json", isInflationSnapshot))),
   ...savingsDebtLeads((_t, _locale, data) => savingsDebtWidths(data)),
-  ...italyLeads(italyWidths)
+  ...italyLeads(italyWidths),
+  ...transactionTaxLeads((_t, _locale, data) => transactionTaxWidths(data))
 };
 
 // Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni e di
@@ -534,7 +550,8 @@ export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...debtLeads((t, formatters, _lang, data) => debtClasses(t, formatters, data)),
   ...incomeLeads((_t, _locale, data) => incomeClasses(data)),
   ...taxesLeads((_t, _locale, data) => taxesClasses(data)),
-  ...executionLeads((_t, _locale, data) => executionClasses(data))
+  ...executionLeads((_t, _locale, data) => executionClasses(data)),
+  ...transactionTaxLeads((_t, _locale, data) => transactionTaxClasses(data))
 };
 
 // Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso

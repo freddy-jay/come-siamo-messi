@@ -23,6 +23,7 @@ export const SOCIAL_CARDS: Readonly<Record<string, () => Promise<{ readonly card
   ricchezza: () => import("./ricchezza.ts"),
   risparmi: () => import("./risparmi.ts"),
   "risparmio-e-debito": () => import("./risparmio-e-debito.ts"),
+  "tobin-tax": () => import("./tobin-tax.ts"),
   "viaggio-di-un-euro": () => import("./viaggio-di-un-euro.ts"),
   vocabolario: () => import("./vocabolario.ts")
 };

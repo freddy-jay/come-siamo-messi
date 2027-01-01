@@ -193,6 +193,10 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       if (key === "reasons") return lastPeriod(data[file].quarters.map(row => row.quarter));
       if (key === "unemploymentRate") return lastPeriod(Object.keys(data[file].unemployment).sort());
       throw unknownKey(file, key);
+    case "transaction-tax.json":
+      if (key === "revenue") return data[file].monthly.year;
+      if (key === "law" || key === "budgetLaw" || key === "bill") return null;
+      throw unknownKey(file, key);
     case "comuni.json":
       if (key === "population") return lastYear(data[file].series);
       return key === "registry" || key === "borders" ? null : data[file].year;
