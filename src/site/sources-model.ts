@@ -687,7 +687,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     page: "income",
     uses: [
       { file: "income.json", keys: ["distribution"], about: t => t`Contribuenti per classe di reddito complessivo dichiarato` },
-      { file: "income.json", keys: ["ageTotals"], about: t => t`Contribuenti e reddito complessivo per classe di età` }
+      { file: "income.json", keys: ["ageTotals"], about: t => t`Contribuenti e reddito complessivo per classe di età` },
+      { file: "irpef.json", keys: ["classes"], about: t => t`Contribuenti di tutte le età per classe di reddito, per contare chi supera una soglia` }
     ]
   },
   {

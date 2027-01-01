@@ -2556,6 +2556,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Ricchezza famiglie italiane: media {0}, mediana {1}": "Italian household wealth: mean {0}, median {1}",
   "Il 10% più ricco possiede il {0} della ricchezza, la metà meno ricca il {1} ({2}).":
     "The richest 10% own {0} of the wealth, the less wealthy half {1} ({2}).",
+  "Più di 50.000 euro: {0}, cioè {1} di contribuenti.": "More than €50,000: {0}, or {1} taxpayers.",
+  "Oltre {0}\u00a0€, nel {1}": "Over €{0}, in {1}",
+  "di contribuenti: {0} su 100.": "taxpayers: {0} out of 100.",
+  "oltre {0}\u00a0€": "over €{0}",
+  "di cui oltre {0}\u00a0€": "of whom over €{0}",
+  "Contribuenti che hanno dichiarato più di ogni soglia, anno d’imposta {0}: somme delle classi MEF e quote sul totale, calcoli del portale.":
+    "Taxpayers who reported more than each threshold, tax year {0}: sums of the MEF classes and shares of the total, calculated by this site.",
+  "Contribuenti di tutte le età per classe di reddito, per contare chi supera una soglia":
+    "Taxpayers of all ages by income class, to count those above a threshold",
   "{0}: secondo la Banca d’Italia il 10% più ricco delle famiglie italiane possiede il {1} della ricchezza netta, la metà meno ricca il {2}.":
     "{0}: according to Banca d’Italia, the richest 10% of Italian households own {1} of net wealth and the less wealthy half {2}.",
   "Pagamenti di ogni comune, per la ricerca e il confronto fra i comuni":

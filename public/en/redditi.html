@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="In 2024, out of 100 taxpayers, 47.1 reported an income of up to 20,000 euros. MEF Dipartimento delle Finanze data." data-lead-content="inc-head-description">
+    <meta name="description" content="In 2024, out of 100 taxpayers, 47.1 reported an income of up to 20,000 euros. More than €50,000: 7.7 out of 100, or 3.3 million taxpayers. MEF Dipartimento delle Finanze data." data-lead-content="inc-head-description">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/redditi">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/redditi">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/redditi">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="en_GB">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Income in Italy: 47.1 in 100 taxpayers report up to €20,000" data-lead-content="inc-head-title">
-    <meta property="og:description" content="In 2024, out of 100 taxpayers, 47.1 reported an income of up to 20,000 euros. MEF Dipartimento delle Finanze data." data-lead-content="inc-head-description">
+    <meta property="og:description" content="In 2024, out of 100 taxpayers, 47.1 reported an income of up to 20,000 euros. More than €50,000: 7.7 out of 100, or 3.3 million taxpayers. MEF Dipartimento delle Finanze data." data-lead-content="inc-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/redditi">
     <meta property="og:image" content="https://www.comesiamomessi.it/social/en-redditi.png?d=97f01fe4">
     <meta property="og:image:width" content="1200">
@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="/vendor/tokens-italia.css?v=404">
     <link rel="stylesheet" href="/styles.css?v=404">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/irpef.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +38,7 @@
     <!-- precarichi:fine -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
-    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"How is reported income distributed?","description":"In 2024, out of 100 taxpayers, 47.1 reported an income of up to 20,000 euros. MEF Dipartimento delle Finanze data.","url":"https://www.comesiamomessi.it/en/redditi","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/en/note-legali#licenze","creator":[{"@type":"Organization","name":"Ministero dell’Economia e delle Finanze, Dipartimento delle Finanze","url":"https://www1.finanze.gov.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/income.json"}]}</script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"How is reported income distributed?","description":"In 2024, out of 100 taxpayers, 47.1 reported an income of up to 20,000 euros. More than €50,000: 7.7 out of 100, or 3.3 million taxpayers. MEF Dipartimento delle Finanze data.","url":"https://www.comesiamomessi.it/en/redditi","inLanguage":"en","isAccessibleForFree":true,"license":"https://www.comesiamomessi.it/en/note-legali#licenze","creator":[{"@type":"Organization","name":"Ministero dell’Economia e delle Finanze, Dipartimento delle Finanze","url":"https://www1.finanze.gov.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/income.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/irpef.json"}]}</script>
     <script type="application/ld+json" data-breadcrumb>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Come siamo messi?","item":"https://www.comesiamomessi.it/en"},{"@type":"ListItem","position":2,"name":"How is reported income distributed?","item":"https://www.comesiamomessi.it/en/redditi"}]}</script>
   </head>
   <body>
@@ -54,8 +55,8 @@
     </header>
     <main id="contenuto">
       <!-- /redditi sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»
-           (14 dicembre 2026): la domanda, la risposta in una frase, poi tre domande, ognuna con la sua
-           forma (100 contribuenti in una griglia sola, un campo, una barra per età) e una
+           (14 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna con la sua
+           forma (100 contribuenti in una griglia sola, quattro barre, un campo, una barra per età) e una
            frase sola. Frasi, cifre, larghezze e classi le scrive scripts/build-leads.ts da
            src/site/income-model.ts: la pagina si legge senza JavaScript; le tabelle dei dettagli, la
            ricerca della classe e l'entrata dei disegni allo scorrimento sono di src/site/income-page.ts. -->
@@ -66,7 +67,7 @@
           <p class="home-lead"><b id="redditi-intro-answer" data-lead="inc-lead">In 2024, out of 100 taxpayers, 47.1 reported an income of up to 20,000 euros.</b></p>
         </div>
         <article class="analysis-card thread-card" id="apertura" aria-labelledby="redditi-title">
-          <p class="thread-question">Question 1 of 3</p>
+          <p class="thread-question">Question 1 of 4</p>
           <div class="chart-panel">
             <p class="unit-key">One figure: one taxpayer in 100.</p>
             <div class="crowd-figure" data-reveal role="img" aria-label="100 taxpayers in one grid, in order of reported income from the left, one figure per taxpayer">
@@ -94,7 +95,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="posizione">
-          <p class="thread-question">Question 2 of 3</p>
+          <p class="thread-question">Question 2 of 4</p>
           <h2 id="posizione-title">Where does your income fall?</h2>
           <article class="analysis-card step-card" aria-labelledby="posizione-title">
             <form id="income-search" class="income-search" aria-busy="true">
@@ -108,8 +109,27 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="oltre-50mila">
+          <p class="thread-question">Question 3 of 4</p>
+          <h2 id="oltre-50mila-title">And how many report more than €50,000?</h2>
+          <article class="analysis-card step-card" aria-labelledby="oltre-50mila-title">
+            <div class="playground-answer"><div><span data-lead="inc-over-label">Over €50,000, in 2024</span><b data-lead="inc-over-value">3.3 million</b><small data-lead="inc-over-note">taxpayers: 7.7 out of 100.</small></div></div>
+            <div class="chart-panel">
+              <ol class="scale-bars is-tight" data-reveal aria-label="How many taxpayers reported more than €50,000 and, among them, more than €100,000 and €200,000: one bar per threshold on the same scale starting from zero">
+                <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="inc-over-1-name">over €50,000</span> <span class="scale-bar-value" data-lead="inc-over-1-count">3,280,120</span> <span data-lead="inc-over-1-share">7.7 out of 100</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="inc-over-1-fill" style="width:82%"></span></span></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="inc-over-2-name">of whom over €100,000</span> <span class="scale-bar-value" data-lead="inc-over-2-count">750,659</span> <span data-lead="inc-over-2-share">1.8 out of 100</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="inc-over-2-fill" style="width:18.8%"></span></span></li>
+                <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="inc-over-3-name">of whom over €200,000</span> <span class="scale-bar-value" data-lead="inc-over-3-count">149,037</span> <span data-lead="inc-over-3-share">0.3 out of 100</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="inc-over-3-fill" style="width:3.7%"></span></span></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>2</span><span>4</span></p><p class="chart-axis-title">Millions of taxpayers</p></div>
+            </div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Calculated by this site: for each threshold, the sum of the taxpayers in the MEF classes above it, and their share of all taxpayers. The thresholds are class limits, so no class is split. Someone who reported exactly €50,000 is not included.</p><p>These are reported incomes, not earnings. Total income includes rents under the flat tax (cedolare secca) and excludes income under the flat-rate schemes for the self-employed (section LM). So someone who earns more than €50,000 under the flat-rate scheme and has no other income is not counted here.</p><div data-income-table="thresholds"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">Taxpayers by income class: original CSV&nbsp;↗</a> · <a href="/data/irpef.json" download>Download this card’s data (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="eta">
-          <p class="thread-question">Question 3 of 3</p>
+          <p class="thread-question">Question 4 of 4</p>
           <h2 id="eta-title">And how does income change with age?</h2>
           <article class="analysis-card step-card" aria-labelledby="eta-title">
             <div class="playground-answer"><div><span data-lead="inc-age-label">Ages 15 to 24, in 2024</span><b data-lead="inc-age-value">87 out of 100</b><small data-lead="inc-age-note">taxpayers reported up to €20,000, more than at any later age.</small></div></div>
@@ -168,6 +188,7 @@
         "/income-counts.js",
         "/income-model.js",
         "/income-page.js",
+        "/income-thresholds.js",
         "/lead-writer.js",
         "/leads.js",
         "/page-module.js",

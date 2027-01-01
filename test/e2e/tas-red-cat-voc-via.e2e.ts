@@ -12,6 +12,7 @@ import type { Locator, Page, Request, Route } from "playwright";
 import { revenueCollectionTotals } from "../../src/site/budget-totals.ts";
 import { must } from "../../src/site/errors.ts";
 import { locateIncome, parseIncomeInput } from "../../src/site/income-classes.ts";
+import { thresholdCounts, thresholdTexts } from "../../src/site/income-thresholds.ts";
 import { ageRows, distributionFigures, drawnAgeShares, incomeTexts, placementText } from "../../src/site/income-model.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import {
@@ -463,8 +464,8 @@ const RED_QUESTION: Readonly<Record<Lang, string>> = {
   en: "How is reported income distributed?"
 };
 const RED_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Dove si colloca il tuo reddito?", "E come cambia il reddito con l’età?"],
-  en: ["Where does your income fall?", "And how does income change with age?"]
+  it: ["Dove si colloca il tuo reddito?", "E quanti dichiarano più di 50.000 euro?", "E come cambia il reddito con l’età?"],
+  en: ["Where does your income fall?", "And how many report more than €50,000?", "And how does income change with age?"]
 };
 const RED_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
 const RED_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
@@ -519,11 +520,11 @@ for (const lang of LANGS_BOTH) {
     }
   );
 
-  check(run, "RED-23", `tre domande in ordine, nessuna scheda scura, «Continua» verso /ricchezza (${lang})`, async ({ open }) => {
+  check(run, "RED-23", `quattro domande in ordine, nessuna scheda scura, «Continua» verso /ricchezza (${lang})`, async ({ open }) => {
     const page = await open(INCOME, { lang, width: 1280, height: 900 });
     assert.deepEqual(
       (await page.locator("main .thread-question").allInnerTexts()).map(plain),
-      [1, 2, 3].map(n => (lang === "it" ? `Domanda ${String(n)} di 3` : `Question ${String(n)} of 3`))
+      [1, 2, 3, 4].map(n => (lang === "it" ? `Domanda ${String(n)} di 4` : `Question ${String(n)} of 4`))
     );
     assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(plain), RED_STEPS[lang]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
@@ -601,10 +602,63 @@ check(
   }
 );
 
+check(run, "RED-30", "domanda 3: tre soglie cumulate su una scala da 0 a 4 milioni, quella da 50.000 euro è la risposta", async ({ open }) => {
+  for (const lang of LANGS_BOTH) {
+    const page = await open(INCOME, { lang, width: 390, height: 844 });
+    const card = page.locator("#oltre-50mila");
+    const counts = must(thresholdCounts(irpef), "conteggi sopra le soglie");
+    const texts = must(thresholdTexts(RED_TRANSLATE[lang], RED_LOCALE[lang], irpef), "testi delle soglie");
+    for (const [selector, key] of [
+      [".playground-answer span", "inc-over-label"],
+      [".playground-answer b", "inc-over-value"],
+      [".playground-answer small", "inc-over-note"]
+    ] as const)
+      assert.equal(plain(await card.locator(selector).innerText()), plain(must(texts[key], key)));
+    await card.locator(".scale-bars").scrollIntoViewIfNeeded();
+    await settle(page);
+    const bars = await card.locator(".scale-bar").evaluateAll(nodes =>
+      nodes.map(node => {
+        const track = node.querySelector(".scale-bar-track")?.getBoundingClientRect();
+        const fill = node.querySelector(".scale-bar-fill")?.getBoundingClientRect();
+        return { width: track && fill ? (fill.width / track.width) * 100 : NaN, answer: node.classList.contains("is-answer") };
+      })
+    );
+    assert.equal(bars.length, counts.length);
+    bars.forEach((bar, index) => {
+      const row = must(counts[index], "soglia");
+      assert.ok(Math.abs(bar.width - row.count / 40_000) < 0.6, `oltre ${String(row.threshold)}: barra al ${String(bar.width)}%`);
+      assert.equal(bar.answer, row.threshold === 50_000);
+    });
+    assert.deepEqual((await card.locator(".bar-scale > span").allInnerTexts()).map(plain), ["0", "2", "4"]);
+    await openAllDetails(page);
+    assert.ok((await card.locator('[data-income-table="thresholds"] tbody tr').count()) >= counts.length);
+    const overflow = await horizontalOverflow(page, { openAllDetails: false });
+    assert.equal(overflow.overflows, false, overflow.offenders.join("; "));
+  }
+});
+
+check(run, "RED-31", "la ricerca della classe si accende anche se i conteggi sopra le soglie non sono ancora arrivati", async ({ open }) => {
+  const page = await open(INCOME, { width: 390, height: 844 });
+  let release: () => void = () => undefined;
+  const held = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  await page.route("**/data/irpef.json*", async route => {
+    await held;
+    await route.continue();
+  });
+  await page.reload({ waitUntil: "commit" });
+  await page.locator("#income-amount:enabled").waitFor();
+  const rows = page.locator('[data-income-table="thresholds"] tbody tr');
+  assert.equal(await rows.count(), 0, "irpef.json è ancora fermo");
+  release();
+  await rows.first().waitFor({ state: "attached" });
+});
+
 check(
   run,
   "RED-25",
-  "domanda 3: per ogni età dai 15 anni una barra da 0 a 100, da sinistra chi ha dichiarato fino a 20.000 euro e da destra chi di più; l'età con più contribuenti fino alla soglia è la risposta",
+  "domanda 4: per ogni età dai 15 anni una barra da 0 a 100, da sinistra chi ha dichiarato fino a 20.000 euro e da destra chi di più; l'età con più contribuenti fino alla soglia è la risposta",
   async ({ open }) => {
     const page = await open(INCOME, { width: 390, height: 844 });
     const card = page.locator("#eta");

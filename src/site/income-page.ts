@@ -1,7 +1,7 @@
 // /redditi sul modello A2, su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, fasce in
 // proporzione e quadratini per età li scrive scripts/build-leads.ts da src/site/income-model.ts. Qui
 // resta quello che ha bisogno del browser: la riscrittura delle frasi dallo snapshot arrivato, le
-// quattro tabelle dei dettagli, l'entrata dei disegni allo scorrimento e la ricerca della classe.
+// cinque tabelle dei dettagli, l'entrata dei disegni allo scorrimento e la ricerca della classe.
 // Conteggi e ammontari sono del MEF; fasce, quote, classi dei quantili e medie sono calcoli del
 // portale, e la pagina lo dice dove li mostra.
 //
@@ -11,15 +11,16 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
-import { cardTableMarkup } from "./card-table.ts";
+import { cardTableMarkup, type CardTable } from "./card-table.ts";
 import { classPositionMarkup } from "./class-position.ts";
 import { bindAmountInput } from "./amount-input.ts";
 import { parseIncomeInput } from "./income-classes.ts";
+import { thresholdTable, thresholdTexts, thresholdWidths } from "./income-thresholds.ts";
 import { incomeClasses, incomeTables, incomeTexts, incomeWidths, placementText } from "./income-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
-import type { IncomeSnapshot, PlaygroundController } from "./types.ts";
+import type { IncomeSnapshot, IrpefSnapshot, PlaygroundController } from "./types.ts";
 import type { AppContext } from "./context.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato, con le stesse funzioni di
@@ -27,6 +28,22 @@ import type { AppContext } from "./context.ts";
 // che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(data: IncomeSnapshot): void {
   writeLeads({ texts: incomeTexts(t, LOCALE_TAG, data), widths: incomeWidths(data), classes: incomeClasses(data) });
+}
+
+// La domanda sulle soglie, da irpef.json: arriva per conto suo, così la ricerca non lo aspetta.
+function renderThresholds(irpef: IrpefSnapshot): void {
+  writeLeads({ texts: thresholdTexts(t, LOCALE_TAG, irpef), widths: thresholdWidths(irpef) });
+  const node = document.querySelector('[data-income-table="thresholds"]');
+  const table = thresholdTable(t, LOCALE_TAG, irpef);
+  if (node instanceof HTMLElement && table !== null) writeTable(node, table);
+}
+
+function writeTable(node: HTMLElement, table: CardTable): void {
+  node.innerHTML = cardTableMarkup(table);
+  // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
+  // altro da vedere (data-more), come le tabelle di /pensioni.
+  const box = node.querySelector(".card-table");
+  if (box instanceof HTMLElement) bindScrollEdge(box);
 }
 
 function renderTables(data: IncomeSnapshot): void {
@@ -37,12 +54,7 @@ function renderTables(data: IncomeSnapshot): void {
     const kind = node.dataset["incomeTable"];
     const table =
       kind === "bands" ? tables.bands : kind === "ages" ? tables.ages : kind === "cells" ? tables.cells : kind === "classes" ? tables.classes : null;
-    if (table === null) continue;
-    node.innerHTML = cardTableMarkup(table);
-    // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
-    // altro da vedere (data-more), come le tabelle di /pensioni.
-    const box = node.querySelector(".card-table");
-    if (box instanceof HTMLElement) bindScrollEdge(box);
+    if (table !== null) writeTable(node, table);
   }
 }
 
@@ -120,6 +132,11 @@ export function createIncomeController(data: IncomeSnapshot): PlaygroundControll
   };
 }
 
+interface IncomePageData {
+  readonly income: IncomeSnapshot;
+  readonly irpef: Promise<IrpefSnapshot | null>;
+}
+
 // Senza lo snapshot la ricerca non può rispondere: lo dice nel suo riquadro, invece di restare spenta
 // senza spiegazione. Frasi e barre restano quelle scritte nell'HTML.
 export function showUnavailable(): void {
@@ -160,9 +177,12 @@ export function restoreIncomeLocation(): void {
 }
 
 // A dati arrivati (src/site/pages.ts): le tabelle dei dettagli e la ricerca della classe.
-export function startPage(_context: AppContext, data: IncomeSnapshot): void {
-  const page = createIncomeController(data);
+export function startPage(_context: AppContext, { income, irpef }: IncomePageData): void {
+  const page = createIncomeController(income);
   page.render();
   page.bind();
   restoreIncomeLocation();
+  void irpef.then(data => {
+    if (data !== null) renderThresholds(data);
+  });
 }
