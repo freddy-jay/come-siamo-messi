@@ -14,9 +14,9 @@ import { OfficialHostError, SnapshotShapeError } from "./errors.ts";
 // - MONTHLY, con le appendici statistiche del bollettino delle entrate tributarie (tabella 17, capitolo 1211);
 // - YEARLY, con il bollettino di dicembre, che corregge anche i due anni prima.
 const OUTPUT = fileURLToPath(new URL("../public/data/transaction-tax.json", import.meta.url));
-const OFFICIAL_HOST = /^(www\.(finanze\.gov\.it|normattiva\.it|rgs\.mef\.gov\.it|senato\.it))$/;
+const OFFICIAL_HOST = /^(www\.(finanze\.gov\.it|normattiva\.it|rgs\.mef\.gov\.it))$/;
 // Il giorno in cui i valori qui sotto sono stati confrontati con i documenti.
-const CHECKED_AT = "2026-12-30T00:00:00.000Z";
+const CHECKED_AT = "2027-01-01T00:00:00.000Z";
 
 const BULLETINS = "https://www.finanze.gov.it/export/sites/finanze/.galleries/Documenti/entrate_tributarie_";
 const bulletin = (year: number, month: string): string => `${BULLETINS}${String(year)}/Bollettino-entrate-appendici-statistiche_${month}_${String(year)}.pdf`;
@@ -25,8 +25,8 @@ const LAW_URL = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.le
 const BILL_URL =
   "https://www.rgs.mef.gov.it/_Documenti/VERSIONE-I/attivita_istituzionali/formazione_e_gestione_del_bilancio/bilancio_di_previsione/bilancio_finanziario/2027-2029/DLB/DLB-01-DELIBERATIVO-RELAZIONE-E-ARTICOLATO.pdf";
 
-// Il testo approvato in via definitiva dal Senato il 29 dicembre 2026, uguale a quello della Camera.
-const PASSED_URL = "https://www.senato.it/service/PDF/PDFServer/BGT/01536202.pdf";
+// La legge di bilancio 2027: Gazzetta Ufficiale n. 302 del 30 dicembre 2026, supplemento ordinario 48/L.
+const BUDGET_LAW_URL = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2026-12-30;242";
 
 const RATES = [
   {
@@ -40,11 +40,11 @@ const RATES = [
   { year: 2026, status: "law", onExchange: 0.2, offExchange: 0.4, reference: "D.lgs. 174/2024, art. 42, modificato dalla legge 199/2025", url: LAW_URL },
   {
     year: 2027,
-    status: "passed",
+    status: "law",
     onExchange: 0.4,
     offExchange: 0.8,
-    reference: "Legge di bilancio 2027, art. 1, comma 68, testo approvato dal Senato il 29 dicembre 2026",
-    url: PASSED_URL
+    reference: "D.lgs. 174/2024, art. 42, modificato dalla legge 242/2026, art. 1, comma 68",
+    url: BUDGET_LAW_URL
   }
 ] as const satisfies readonly TransactionTaxRate[];
 
@@ -90,7 +90,7 @@ export function buildTransactionTax(): TransactionTaxSnapshot {
       datasets: [
         { id: "revenue", code: "Bollettino delle entrate tributarie, appendici statistiche, tabella 17 (cap. 1211)", url: MONTHLY.url },
         { id: "law", code: "D.lgs. 174/2024, artt. 42-50", url: LAW_URL },
-        { id: "passed", code: "Legge di bilancio 2027, art. 1, comma 68, testo approvato dal Senato", url: PASSED_URL },
+        { id: "budgetLaw", code: "Legge 242/2026 (bilancio 2027), art. 1, comma 68", url: BUDGET_LAW_URL },
         { id: "bill", code: "Disegno di legge di bilancio 2027, relazione tecnica all'art. 15", url: BILL_URL }
       ]
     },

@@ -738,8 +738,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       {
         file: "transaction-tax.json",
         buildOnly: true,
-        keys: ["law", "passed"],
-        about: t => t`Aliquote dell’imposta sulle transazioni finanziarie, in vigore e dal 2027`
+        keys: ["law", "budgetLaw"],
+        about: t => t`Aliquote dell’imposta sulle transazioni finanziarie`
       },
       {
         file: "transaction-tax.json",

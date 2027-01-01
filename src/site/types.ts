@@ -3127,7 +3127,7 @@ export interface TransactionTaxSnapshot {
     readonly note: string;
     readonly url: string;
     readonly retrievedAt: string;
-    readonly datasets: readonly { readonly id: "revenue" | "law" | "passed" | "bill"; readonly code: string; readonly url: string }[];
+    readonly datasets: readonly { readonly id: "revenue" | "law" | "budgetLaw" | "bill"; readonly code: string; readonly url: string }[];
   };
   // Sotto questa capitalizzazione media (milioni di euro) le azioni quotate non pagano.
   readonly capitalisationThreshold: number;

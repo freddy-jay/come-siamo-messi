@@ -82,7 +82,7 @@ Update, 22 December 2026: `/crescita` has six questions after blind readings. Ne
 
 ### `/tobin-tax` — `transaction-tax-model.ts`
 
-27 December 2026, six questions: tax on one purchase per year of the rate (`.scale-bars`, a rate not yet in force hatched); tax by type of investment (`.receipt`, zero rows without a bar); purchases in a year (`.paid-years`, twelve months per row; stacks of coins were tried first and four coins could not be counted); revenue per year, the current one partial (`.column-chart`); revenue in the same months of two years (`.coin-stacks.is-two`; two lines by month of purchase were tried first and took every blind reader effort); the government's estimate for the next rate (`.scale-bars`, the added part hatched).
+27 December 2026, four questions since 1 January 2027: tax on one purchase per year of the rate (`.scale-bars`, a rate not yet in force hatched); tax by type of investment (`.receipt`, zero rows without a bar); revenue per year, the current one partial (`.column-chart`); the government's estimate for 2027 (`.scale-bars`, the added part hatched). The same months of 2025 and 2026 had a drawing of their own, two lines and then two stacks of coins: blind readers said it repeated the columns, so it is now in the details. Purchases in a year, twelve boxes per row, went too: an obvious multiplication wherever it stood.
 
 ### `/pressione-fiscale` — `tax-burden-model.ts`, `tax-items-model.ts`
 

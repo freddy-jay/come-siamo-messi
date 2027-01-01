@@ -6,7 +6,6 @@
 // Dipartimento delle Finanze; gli euro di tassa sull'acquisto d'esempio, i giri di acquisti in un anno, le
 // somme dei mesi e il rapporto fra i due anni sono calcoli del portale, e la pagina lo scrive.
 import { roundedLimit } from "./answer-bars.ts";
-import { pileHeight } from "./coin-piles.ts";
 import { columnChart } from "./column-chart.ts";
 import { must } from "./errors.ts";
 import type { SearchHead } from "./leads.ts";
@@ -16,8 +15,6 @@ import type { TransactionTaxRate, TransactionTaxSnapshot, Translate } from "./ty
 
 // L'acquisto d'esempio, in euro.
 export const PURCHASE = 10_000;
-// Quante volte in un anno si ricompra con gli stessi soldi: una sola, ogni tre mesi, ogni mese.
-const ROUNDS = [1, 4, 12] as const;
 
 // L'aliquota in vigore, quella prima e, se c'è, quella approvata che vale dall'anno dopo.
 interface Rates {
@@ -42,7 +39,7 @@ export function taxOn(amount: number, rate: number): number {
 
 // Gli stessi mesi dei due anni. L'imposta si versa entro il 16 del mese dopo l'acquisto: quello che entra a
 // gennaio viene dagli acquisti di dicembre, con l'aliquota dell'anno prima. La pagina confronta tutti i mesi
-// pubblicati, gli stessi della domanda prima, e i dettagli dicono il rapporto senza gennaio.
+// pubblicati, e i dettagli dicono il rapporto senza gennaio.
 export interface RateEffect {
   readonly after: number;
   readonly before: number;
@@ -59,9 +56,6 @@ export function rateEffect({ monthly }: TransactionTaxSnapshot): RateEffect {
   const [after, before] = [sum(monthly.millions), sum(monthly.yearBefore)];
   return { after, before, ratio: after / before, ratioWithoutJanuary: sum(monthly.millions.slice(1)) / sum(monthly.yearBefore.slice(1)) };
 }
-
-// Domanda 5: quanti milioni vale una moneta delle due pile.
-const COIN_MILLIONS = 20;
 
 interface Words {
   readonly figure: (value: number) => string;
@@ -111,11 +105,6 @@ function monthlyRates({ rates, monthly }: TransactionTaxSnapshot): { readonly no
   return now === undefined || before === undefined ? null : { now, before };
 }
 
-function rateChanged(data: TransactionTaxSnapshot): boolean {
-  const pair = monthlyRates(data);
-  return pair !== null && pair.now !== pair.before;
-}
-
 function rateDoubled(data: TransactionTaxSnapshot): boolean {
   const pair = monthlyRates(data);
   return pair !== null && Math.abs(pair.now - 2 * pair.before) < 1e-9;
@@ -138,8 +127,8 @@ function revenueTexts(t: Translate, w: Words, data: TransactionTaxSnapshot): Rea
     : {
         "tobin-revenue-label": t`Incasso dello Stato da ${w.month(0)} a ${month} ${monthly.year}`,
         "tobin-revenue-value": w.millions(soFar),
-        "tobin-revenue-note": rateChanged(data)
-          ? t`In tutto il ${last.year}, con l’aliquota di prima, erano ${w.millions(last.millions)}.`
+        "tobin-revenue-note": rateDoubled(data)
+          ? t`In tutto il ${last.year}, con metà aliquota, erano ${w.millions(last.millions)}.`
           : t`In tutto il ${last.year} erano ${w.millions(last.millions)}.`,
         "tobin-revenue-key": t`Milioni di euro ogni anno; il ${monthly.year} fino a ${month}`
       };
@@ -152,7 +141,6 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
   const { now, next } = rates;
   const tax = taxOn(PURCHASE, now.onExchange);
   const limit = barLimit(data);
-  const often = must(ROUNDS.at(-1), "gli acquisti di chi compra ogni mese");
   const { monthly } = data;
   const effect = rateEffect(data);
   const months = t`da ${w.month(0)} a ${w.month(monthly.millions.length - 1)}`;
@@ -187,33 +175,20 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
     "tobin-where-none": w.figure(0),
     "tobin-where-small": t`Azioni di società italiane che valgono in Borsa meno di ${w.number(data.capitalisationThreshold)}\u00a0milioni di euro`,
 
-    "tobin-often-label": t`Chi compra ${w.euros(PURCHASE)} di azioni ogni mese, in un anno`,
-    "tobin-often-value": w.figure(tax * often),
-    "tobin-often-note": t`Calcolo di questo sito.`,
-    "tobin-often-key": t`Ogni casella piena è un acquisto da ${w.euros(PURCHASE)}: ${w.figure(tax)} di Tobin tax.`,
-
     ...revenueTexts(t, w, data),
 
-    "tobin-effect-title": rateDoubled(data) ? t`Con l’aliquota raddoppiata è raddoppiato anche l’incasso?` : t`E l’incasso, rispetto all’anno prima?`,
     "tobin-month-now": String(monthly.year),
     "tobin-month-before": String(monthly.year - 1),
-    "tobin-effect-label": t`Incasso ${months} ${monthly.year}, rispetto agli stessi mesi del ${monthly.year - 1}`,
-    "tobin-effect-value": effect.ratio >= 1.85 && effect.ratio < 2 ? t`Quasi il doppio` : t`${w.ratio(effect.ratio)} volte`,
-    "tobin-effect-note": t`${w.ratio(effect.ratio)}\u00a0euro per ogni euro di prima. Calcolo di questo sito.`,
-    "tobin-effect-key": t`Una moneta vale ${w.number(COIN_MILLIONS)}\u00a0milioni di euro`,
-    "tobin-effect-january": t`Senza gennaio sono ${w.ratio(effect.ratioWithoutJanuary)}\u00a0euro per ogni euro di prima.`,
-    "tobin-pile-before": w.millions(effect.before),
-    "tobin-pile-before-name": `${months} ${monthly.year - 1}`,
-    "tobin-pile-now": w.millions(effect.after),
-    "tobin-pile-now-name": `${months} ${monthly.year}`,
+    "tobin-effect-sums": t`Nel ${monthly.year - 1}, ${months}, erano ${w.millions(effect.before)}: adesso sono ${w.ratio(effect.ratio)}\u00a0euro per ogni euro di allora.`,
+    "tobin-effect-january": t`Senza gennaio sono ${w.ratio(effect.ratioWithoutJanuary)}.`,
 
-    "tobin-next-title": t`E quanto incasserà lo Stato con l’aliquota del ${forecast.year}?`,
-    "tobin-next-label": t`Incasso dagli acquisti di azioni nel ${forecast.year}, secondo il governo`,
+    "tobin-next-title": t`E quanto incasserà dalle azioni nel ${forecast.year}?`,
+    "tobin-next-label": t`Stima del governo`,
     "tobin-next-value":
       forecast.extra === forecast.base
         ? t`Il doppio del ${forecast.year - 1}`
         : t`${w.ratio((forecast.base + forecast.extra) / forecast.base)} volte il ${forecast.year - 1}`,
-    "tobin-next-note": t`Stima calcolata sugli stessi acquisti di azioni del ${forecast.year - 1}.`,
+    "tobin-next-note": t`La stima non conta chi, con la tassa più alta, comprerà meno.`,
     "tobin-next-before-name": t`${forecast.year - 1}, previsione per tutto l’anno`,
     "tobin-next-before": w.millions(forecast.base),
     "tobin-next-after-name": t`${forecast.year}, stima`,
@@ -224,7 +199,6 @@ export function transactionTaxTexts(t: Translate, locale: string, data: Transact
     texts[`${key}-name`] = rate.status === "law" ? String(rate.year) : t`${rate.year}, dal 1°\u00a0gennaio`;
     texts[`${key}-value`] = w.figure(taxOn(PURCHASE, rate.onExchange));
   }
-  for (const count of ROUNDS) texts[`tobin-often-${String(count)}`] = w.figure(tax * count);
   return texts;
 }
 
@@ -248,12 +222,6 @@ export function transactionTaxWidths(data: TransactionTaxSnapshot): Readonly<Rec
     "tobin-next-base": width(data.forecast.base, data.forecast.base + data.forecast.extra),
     "tobin-next-extra": width(data.forecast.extra, data.forecast.base + data.forecast.extra)
   };
-}
-
-// Le due pile della domanda 5, alte quante monete valgono.
-export function transactionTaxHeights(data: TransactionTaxSnapshot): Readonly<Record<string, string>> {
-  const { after, before } = rateEffect(data);
-  return { "tobin-pile-before": pileHeight(before / COIN_MILLIONS), "tobin-pile-now": pileHeight(after / COIN_MILLIONS) };
 }
 
 // L'aliquota in vigore è la risposta; quella che non vale ancora è tratteggiata.

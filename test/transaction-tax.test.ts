@@ -14,7 +14,6 @@ import {
   transactionTaxClasses,
   transactionTaxColumns,
   transactionTaxHead,
-  transactionTaxHeights,
   transactionTaxRows,
   transactionTaxTexts,
   transactionTaxWidths
@@ -99,7 +98,6 @@ void test("Tobin tax: la tassa si calcola sull'aliquota in vigore, quella approv
     plain(words["tobin-lead"]),
     "Nel 2031 chi compra in Borsa 10.000 euro di azioni di una grande società italiana paga 30 euro di Tobin tax; nel 2030 erano 10."
   );
-  assert.equal(plain(words["tobin-often-value"]), "360 €");
   assert.match(plain(words["tobin-year-3-name"]), /dal 1° gennaio$/);
   assert.match(plain(words["tobin-bill-note"]), /approvata dal Parlamento/);
   const classes = transactionTaxClasses(invented());
@@ -123,15 +121,14 @@ void test("Tobin tax: quando la nuova aliquota entra in vigore, la risposta e il
   assert.doesNotMatch(transactionTaxHead(IT, "it-IT", invented("law")).description, /Dal 1°/);
 });
 
-void test("Tobin tax: il confronto fra i due anni è sugli stessi mesi, i dettagli dicono quello senza gennaio, e «quasi il doppio» si scrive solo quando lo è", () => {
+void test("Tobin tax: il confronto fra i due anni è sugli stessi mesi, i dettagli dicono quello senza gennaio, e «metà aliquota» si scrive solo quando lo è", () => {
   const data = { ...invented(), monthly: { ...invented().monthly, millions: [10, 9, 9], yearBefore: [20, 10, 10] } };
   assert.deepEqual(rateEffect(data), { after: 28, before: 40, ratio: 0.7, ratioWithoutJanuary: 0.9 });
   const words = texts(data);
-  assert.equal(plain(words["tobin-effect-value"]), "0,70 volte");
-  assert.equal(plain(words["tobin-effect-label"]), "Incasso da gennaio a marzo 2032, rispetto agli stessi mesi del 2031");
-  assert.match(plain(words["tobin-effect-january"]), /0,90 euro/);
-  assert.deepEqual(transactionTaxHeights(data), { "tobin-pile-before": "calc(2 * var(--coin))", "tobin-pile-now": "calc(1.4 * var(--coin))" });
-  assert.equal(texts(published())["tobin-effect-value"], "Quasi il doppio");
+  assert.match(plain(words["tobin-effect-sums"]), /^Nel 2031, da gennaio a marzo, erano 40 mln €: adesso sono 0,70 euro/);
+  assert.match(plain(words["tobin-effect-january"]), /0,90/);
+  assert.doesNotMatch(plain(words["tobin-revenue-note"]), /aliquota/);
+  assert.match(plain(texts(published())["tobin-revenue-note"]), /con metà aliquota/);
 });
 
 void test("Tobin tax: le barre stanno sulla stessa scala, colonne e tabelle hanno tutti gli anni e i mesi", () => {
@@ -150,15 +147,6 @@ void test("Tobin tax: l'anno in corso è una colonna sua finché il bollettino d
   const closed = { ...open, yearly: [...open.yearly, { year: 2032, millions: 150, url: "https://www.finanze.gov.it/x" }] };
   assert.equal(plain(texts(closed)["tobin-revenue-label"]), "Incasso dello Stato nel 2032");
   for (const data of [open, closed]) assert.equal(transactionTaxColumns("it-IT", data).split("<li>").length - 1, 4);
-});
-
-void test("Tobin tax: «raddoppiata» e «di prima» si scrivono solo se l'aliquota è cambiata fra i due anni pubblicati", () => {
-  const doubled = texts(published());
-  assert.match(plain(doubled["tobin-effect-title"]), /raddoppiata/);
-  assert.match(plain(doubled["tobin-revenue-note"]), /aliquota di prima/);
-  const waiting = texts(invented("passed"));
-  assert.doesNotMatch(plain(waiting["tobin-effect-title"]), /raddoppi/);
-  assert.doesNotMatch(plain(waiting["tobin-revenue-note"]), /aliquota/);
 });
 
 void test("Le ancore delle fonti sono una per pagina, anche per le pagine scritte tutte nell'HTML", () => {

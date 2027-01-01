@@ -195,7 +195,7 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
       throw unknownKey(file, key);
     case "transaction-tax.json":
       if (key === "revenue") return data[file].monthly.year;
-      if (key === "law" || key === "passed" || key === "bill") return null;
+      if (key === "law" || key === "budgetLaw" || key === "bill") return null;
       throw unknownKey(file, key);
     case "comuni.json":
       if (key === "population") return lastYear(data[file].series);

@@ -36,7 +36,7 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       related: { href: "/ricchezza#soglie", label: t`Dove si colloca il tuo patrimonio?` }
     },
     "tobin-tax": {
-      source: t`Norme e dati MEF`,
+      source: t`Dati di legge`,
       step: { href: "#dove", label: t`Su quali investimenti si paga?` },
       related: { href: "/risparmi", label: t`Quanti soldi hanno in banca le famiglie?` }
     },
