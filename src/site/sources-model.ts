@@ -46,6 +46,7 @@ import type {
   Translate,
   PublicSpendingSnapshot,
   GrowthRatesSnapshot,
+  SpeedCamerasSnapshot,
   WagesSnapshot,
   WealthSnapshot
 } from "./types.ts";
@@ -79,13 +80,14 @@ export interface SourceSnapshots {
   readonly "tax-items.json": TaxItemsSnapshot;
   readonly "growth-rates.json": GrowthRatesSnapshot;
   readonly "inactivity.json": InactivitySnapshot;
+  readonly "speed-cameras.json": SpeedCamerasSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
 
-// Le fonti, in famiglie. Le prime otto danno dati; le ultime due sono riferimenti che alcune pagine
+// Le fonti, in famiglie. Le prime nove danno dati; le ultime due sono riferimenti che alcune pagine
 // citano (le norme dell'IVA, le date dei governi), non numeri.
-export type SourceFamily = "bdap" | "eurostat" | "bancaditalia" | "finanze" | "cpt" | "siope" | "oilBulletin" | "istat" | "governments" | "laws";
+export type SourceFamily = "bdap" | "eurostat" | "bancaditalia" | "finanze" | "cpt" | "siope" | "oilBulletin" | "istat" | "mit" | "governments" | "laws";
 
 export const SOURCE_FAMILIES = [
   "bdap",
@@ -96,6 +98,7 @@ export const SOURCE_FAMILIES = [
   "siope",
   "oilBulletin",
   "istat",
+  "mit",
   "governments",
   "laws"
 ] as const satisfies readonly SourceFamily[];
@@ -184,8 +187,17 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         name: t`ISTAT`,
         short: t`ISTAT`,
         who: t`L’Istituto nazionale di statistica`,
-        covers: t`Prezzi al consumo, italiani all’estero, residenti e confini dei comuni`,
+        covers: t`Prezzi al consumo, italiani all’estero, residenti e confini dei comuni, multe per velocità`,
         url: "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/",
+        data: true
+      };
+    case "mit":
+      return {
+        name: t`Ministero delle Infrastrutture e dei Trasporti`,
+        short: t`Trasporti`,
+        who: t`Il ministero che omologa gli autovelox`,
+        covers: t`Autovelox in regola e spenti`,
+        url: "https://www.mit.gov.it/",
         data: true
       };
     case "governments":
@@ -202,7 +214,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         name: t`Normattiva ed EUR-Lex · le norme`,
         short: t`Norme`,
         who: t`Un riferimento, non una fonte di dati`,
-        covers: t`Le regole su IVA e accise`,
+        covers: t`Le regole su IVA, accise e multe per velocità`,
         url: "https://www.normattiva.it/",
         data: false
       };
@@ -292,6 +304,14 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
           ? { key: item.id, family: "istat", code: t`Inattivi per motivo`, url: data[file].source.url, year: null }
           : { key: item.id, family: "eurostat", code: item.code, url: eurostatPage(item.code), year: null }
       );
+    case "speed-cameras.json":
+      return data[file].source.datasets.map(({ id, code, url }) => ({
+        key: id,
+        family: id === "census" || id === "regions" ? "mit" : id === "fines" ? "istat" : "laws",
+        code,
+        url,
+        year: null
+      }));
     case "euro-journey.json": {
       const { source, rates } = data[file];
       const rate = (key: "vatStandard" | "vatReduced" | "vatSuperReduced"): SourceEntry[] =>
@@ -518,6 +538,26 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "pensions.json",
         keys: ["expenditureFR", "expenditureDE", "expenditureES"],
         about: t => t`Spesa per pensioni in euro di Francia, Germania e Spagna`
+      }
+    ]
+  },
+  {
+    href: "/autovelox",
+    page: "static",
+    // Nessun dato chiesto nel browser: ogni cifra la scrive scripts/build-leads.ts.
+    uses: [
+      { file: "speed-cameras.json", buildOnly: true, keys: ["census", "regions"], about: t => t`Autovelox omologati e spenti, in Italia e per regione` },
+      {
+        file: "speed-cameras.json",
+        buildOnly: true,
+        keys: ["law", "tolerance", "freeze"],
+        about: t => t`Quanto costa una multa per velocità e quanti km/h si tolgono`
+      },
+      {
+        file: "speed-cameras.json",
+        buildOnly: true,
+        keys: ["fines"],
+        about: t => t`Multe per velocità di Polizia stradale, carabinieri e polizie locali dei capoluoghi`
       }
     ]
   },
@@ -936,6 +976,11 @@ function codesMarkup(row: SourceRow): string {
   return row.years === null ? codes : `${codes}, ${row.years[0]}-${row.years[1]}`;
 }
 
+// L'ancora di una pagina. Le pagine scritte tutte nell'HTML hanno la stessa chiave («static»): lì vale l'indirizzo.
+function pageAnchor({ page, href }: SourcePageSpec): string {
+  return page === "static" ? href.slice(1) : page;
+}
+
 // Pagina per pagina: una riga chiusa per pagina, con il nome e l'anno dei dati; aperta, i dataset, che
 // cosa misurano e il file. È la strada di chi arriva da un grafico (revisione grafica del 14 dicembre
 // 2026) e la risposta a «Come posso controllarli?»: la tabella di punti in cima porta a ognuna con
@@ -952,7 +997,7 @@ function mapMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
           `<li><p>${escapeHtml(row.about)}</p><p class="sources-map-meta">${escapeHtml(sourceFamily(t, row.family).name)}: ${codesMarkup(row)} · ${t`file`} <a href="/data/${row.file}">${row.file}</a></p></li>`
       )
       .join("");
-    return `<details class="sources-page" id="fonte-${spec.page}"><summary><b>${escapeHtml(page.label)}</b>${latest === null ? "" : `<span>${escapeHtml(latest)}</span>`}</summary><div class="sources-page-body"><p>${pageLink(input, spec.href)}: ${escapeHtml(page.question)}</p><ul>${items}</ul></div></details>`;
+    return `<details class="sources-page" id="fonte-${pageAnchor(spec)}"><summary><b>${escapeHtml(page.label)}</b>${latest === null ? "" : `<span>${escapeHtml(latest)}</span>`}</summary><div class="sources-page-body"><p>${pageLink(input, spec.href)}: ${escapeHtml(page.question)}</p><ul>${items}</ul></div></details>`;
   }).join("");
 }
 
@@ -977,7 +1022,7 @@ function matrixMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
           : `<td class="${kind(family)}"><span class="visually-hidden">${escapeHtml(t`no`)}</span></td>`
       )
       .join("");
-    return `<tr><th scope="row"><a href="#fonte-${spec.page}">${escapeHtml(pageName(input, spec.href).label)}</a></th>${cells}</tr>`;
+    return `<tr><th scope="row"><a href="#fonte-${pageAnchor(spec)}">${escapeHtml(pageName(input, spec.href).label)}</a></th>${cells}</tr>`;
   }).join("");
   const totals = columns
     .map(family => `<td class="${kind(family)}">${new Set(rows.filter(row => row.family === family).map(row => row.href)).size}</td>`)
@@ -1021,6 +1066,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "tax-items.json":
     case "growth-rates.json":
     case "inactivity.json":
+    case "speed-cameras.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     case "comuni-elenco.json":
     case "comuni-transfers.json":

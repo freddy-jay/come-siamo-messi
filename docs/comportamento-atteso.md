@@ -6,7 +6,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ## Come si legge
 
-- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`), `DIS` (`/disuguaglianza`), `MAP` (`/mappa-italia`), `MON` (`/italiani-nel-mondo`).
+- **Codici.** `SITO` vale per ogni pagina. Poi uno per pagina: `HOME` (`/`), `PES` (`/previsto-e-speso`), `DEB` (`/debito-pubblico`), `PEN` (`/pensioni`), `LAV` (`/lavoro`), `VEL` (`/autovelox`), `REG` (`/regioni`), `EUR` (`/europa`), `CRE` (`/crescita`), `PRF` (`/pressione-fiscale`), `TAS` (`/le-mie-tasse`), `RED` (`/redditi`), `RIC` (`/ricchezza`), `CAT` (`/catalogo`), `VOC` (`/vocabolario`), `VIA` (`/viaggio-di-un-euro`), `DIS` (`/disuguaglianza`), `MAP` (`/mappa-italia`), `MON` (`/italiani-nel-mondo`).
 - **Forma.** `azione → risultato atteso`, poi la fonte fra parentesi quadre:
   - `[#39]`: la descrizione della PR; `[#35 c.8]`: l'ottavo commit elencato nella descrizione della PR;
   - `[brief]`: il brief dei costruttori (il test del cittadino è `[brief 1]`…`[brief 5]`);
@@ -725,6 +725,15 @@ Il mondo in rilievo: ogni paese è alto quanto i cittadini italiani che ci abita
 - **MON-03.** Toccare un paese → la riga sotto ne dice nome e persone; toccarlo di nuovo o toccare il mare la svuota. I due pulsanti «Gira la mappa» girano la carta di 45 gradi, anche da tastiera. [pagina] (selettori: `[data-relief-readout]`, `[data-relief-turns]`)
 - **MON-04.** Toccare «Europa» → restano i paesi europei, da vicino, la frase dice il primo paese d’Europa e la vista sta in `?vista=europa`; «Mondo» torna alla carta intera. [pagina] (selettore: `[data-world-view]`)
 - **MON-05.** Se le forme dei paesi non arrivano → resta l'immagine e la riga sotto lo dice. [pagina] (selettori: `[data-world-map]`, `[data-relief-readout]`)
+
+## Autovelox (`/autovelox`)
+
+Gli autovelox omologati e le multe per velocità (2 gennaio 2027). Tutto è nell'HTML servito, senza JavaScript: `src/site/speed-cameras-model.ts`.
+
+- **VEL-01.** Aprire la pagina, in italiano e in inglese → la frase dice il giorno del conteggio, gli autovelox in regola sul totale e quelli spenti; i quadratini pieni su 100 sono la stessa quota. La riga sotto dice che cosa vuol dire omologato. [CLAUDE.md p.1, p.4] (selettori: `#velox-intro-answer`, `#regola .unit-blocks`)
+- **VEL-02.** Domanda 2 → 21 territori in ordine, dal numero più alto di autovelox spenti, ognuno con nome e cifra; la frase dice che manca il totale di ogni regione. Nessuna quota per regione. [CLAUDE.md p.3] (selettore: `#dove .rank-bars`)
+- **VEL-03.** Domanda 3 → quattro barre sulla stessa scala da zero, una per fascia di velocità, con la multa minima. Nei dettagli ci sono i massimi, lo sconto del 30% detto calcolo del portale, la sospensione della patente e l'aumento sospeso per il 2027. [CLAUDE.md p.2] (selettore: `#costo .scale-bars`)
+- **VEL-04.** Domanda 4 → una colonna per anno dal 2019; la frase dice chi ha fatto le multe contate e che mancano quelle dei comuni che non sono capoluogo. Non dice mai «multe da autovelox»: ISTAT non le separa. [CLAUDE.md p.3] (selettore: `#multe .column-chart`)
 
 ## Pagina ritirata (`/in-un-grafico`)
 

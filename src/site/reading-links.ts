@@ -35,6 +35,11 @@ export function readingLinks(t: Translate): Readonly<Record<string, ReadingPath>
       step: { href: "#senza-casa", label: t`Chi ha la ricchezza, senza la casa?` },
       related: { href: "/ricchezza#soglie", label: t`Dove si colloca il tuo patrimonio?` }
     },
+    autovelox: {
+      source: t`Dati del ministero dei Trasporti`,
+      step: { href: "#dove", label: t`Dove ne sono stati spenti di più?` },
+      related: { href: "/comuni", label: t`Quanto spende il mio comune?` }
+    },
     comuni: {
       source: t`SIOPE e ISTAT`,
       step: { href: "#confronto", label: t`Cerca il tuo comune`, tool: true },

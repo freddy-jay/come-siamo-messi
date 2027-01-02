@@ -39,6 +39,7 @@ import {
   isPublicSpendingSnapshot,
   isPopulationGridSnapshot,
   isStateAccountSnapshot,
+  isSpeedCamerasSnapshot,
   isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
   isTaxItemsSnapshot,
@@ -107,7 +108,8 @@ export const SNAPSHOT_FILES = [
   "public-spending.json",
   "tax-items.json",
   "growth-rates.json",
-  "inactivity.json"
+  "inactivity.json",
+  "speed-cameras.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -373,6 +375,14 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
     case "inactivity.json": {
       if (!isInactivitySnapshot(value)) throw shapeError(file);
       return { file, acquiredAt: value.source.retrievedAt, period: `motivi degli inattivi fino al ${value.quarters.at(-1)?.quarter ?? "n.d."}` };
+    }
+    case "speed-cameras.json": {
+      if (!isSpeedCamerasSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.source.retrievedAt,
+        period: `autovelox al ${value.census.date}, multe fino al ${String(value.yearly.at(-1)?.year ?? "n.d.")}`
+      };
     }
     default:
       return assertNever(file, "snapshot");

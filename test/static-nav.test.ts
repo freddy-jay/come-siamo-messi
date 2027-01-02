@@ -19,6 +19,7 @@ const PAGES = [
   "redditi",
   "regioni",
   "lavoro",
+  "autovelox",
   "crescita",
   "pressione-fiscale",
   "viaggio-di-un-euro",

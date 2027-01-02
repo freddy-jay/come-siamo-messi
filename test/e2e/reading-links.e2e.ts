@@ -45,8 +45,8 @@ for (const lang of LANGS) {
     check(run, lang === "it" ? "SITO-01" : "SITO-02", `${path} (${lang}): domanda, risposta, disegno e un solo invito prima dei dettagli`, async ({ open }) => {
       // /risparmio-e-debito non è nel registro della suite: le sue tabelle si scrivono all’arrivo dei dati.
       const unregistered = path === "/risparmio-e-debito";
-      // /italia-in-numeri è tutta nell'HTML: non chiede dati, quindi non sta nel registro.
-      const page = await open(path, { lang, width: 390, height: 844, waitForData: !unregistered && path !== "/italia-in-numeri" });
+      // /italia-in-numeri e /autovelox sono tutte nell'HTML: non chiedono dati, quindi non stanno nel registro.
+      const page = await open(path, { lang, width: 390, height: 844, waitForData: !unregistered && path !== "/italia-in-numeri" && path !== "/autovelox" });
       if (unregistered) await page.locator('[data-sd-table="countries"] table').waitFor({ state: "attached" });
       const long = page.locator(".home-lead");
       const answer = page.locator(".phone-answer");

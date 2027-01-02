@@ -136,6 +136,13 @@ export const NAV_LINKS = [
     blurb: t`Il tasso di occupazione dal 2009, l’Italia accanto all’UE-27, donne e uomini, e chi non lavora su 100 persone. Dati Eurostat.`
   },
   {
+    href: "/autovelox",
+    group: "stato",
+    label: t`Autovelox`,
+    question: t`Quanti autovelox sono in regola?`,
+    blurb: t`Gli autovelox omologati e quelli spenti, regione per regione, quanto costa una multa per velocità e quante se ne fanno in un anno. Dati del ministero dei Trasporti e ISTAT.`
+  },
+  {
     href: "/crescita",
     group: "confronti",
     label: t`Crescita`,
@@ -205,6 +212,7 @@ export const NAV_LINKS = [
 ] as const satisfies readonly NavLink[];
 
 const NAV_SOURCES = {
+  mit: { href: "https://www.mit.gov.it/", label: "MIT · Trasporti" },
   finanze: { href: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes", label: "MEF · Finanze" },
   mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
@@ -397,11 +405,11 @@ function copyLink(url: string, button: ShareButton | null): void {
     );
 }
 
-// La pagina a cui porta il link dell'altra lingua. La 404 (main con data-static-page) risponde a
+// La pagina a cui porta il link dell'altra lingua. La 404 (la sezione .not-found) risponde a
 // qualunque indirizzo sbagliato: lo stesso indirizzo nell'altra lingua è sbagliato uguale, quindi
 // il link porta alla pagina iniziale dell'altra lingua.
 function languagePath(): string {
-  return document.querySelector("main[data-static-page]") ? "/" : pagePath();
+  return document.querySelector("main > .not-found") ? "/" : pagePath();
 }
 
 // Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.
@@ -422,19 +430,21 @@ export function renderSiteFooter(): void {
   footer.querySelector("[data-static-links]")?.remove();
   const sourceKey = document.querySelector(".site-header[data-source]")?.getAttribute("data-source") ?? "mef";
   const sourceLink =
-    sourceKey === "finanze"
-      ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
-      : sourceKey === "eurostat"
-        ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
-        : sourceKey === "istat"
-          ? `<a href="${NAV_SOURCES.istat.href}" target="_blank" rel="noreferrer">${t`Banche dati ISTAT`} ↗</a>`
-          : sourceKey === "bancaditalia"
-            ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
-            : sourceKey === "cpt"
-              ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
-              : sourceKey === "siope"
-                ? `<a href="${NAV_SOURCES.siope.href}" target="_blank" rel="noreferrer">${t`Dati aperti SIOPE`} ↗</a>`
-                : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
+    sourceKey === "mit"
+      ? `<a href="${NAV_SOURCES.mit.href}" target="_blank" rel="noreferrer">${t`Ministero dei Trasporti`} ↗</a>`
+      : sourceKey === "finanze"
+        ? `<a href="${NAV_SOURCES.finanze.href}" target="_blank" rel="noreferrer">${t`Statistiche fiscali del Dipartimento delle Finanze`} ↗</a>`
+        : sourceKey === "eurostat"
+          ? `<a href="${NAV_SOURCES.eurostat.href}" target="_blank" rel="noreferrer">${t`Banca dati Eurostat`} ↗</a>`
+          : sourceKey === "istat"
+            ? `<a href="${NAV_SOURCES.istat.href}" target="_blank" rel="noreferrer">${t`Banche dati ISTAT`} ↗</a>`
+            : sourceKey === "bancaditalia"
+              ? `<a href="${NAV_SOURCES.bancaditalia.href}" target="_blank" rel="noreferrer">${t`Conti distributivi Banca d’Italia`} ↗</a>`
+              : sourceKey === "cpt"
+                ? `<a href="${NAV_SOURCES.cpt.href}" target="_blank" rel="noreferrer">${t`Catalogo open dei Conti Pubblici Territoriali`} ↗</a>`
+                : sourceKey === "siope"
+                  ? `<a href="${NAV_SOURCES.siope.href}" target="_blank" rel="noreferrer">${t`Dati aperti SIOPE`} ↗</a>`
+                  : `<a href="${NAV_SOURCES.mef.href}" target="_blank" rel="noreferrer">${t`API ufficiali BDAP`} ↗</a>`;
   // In fondo a ogni pagina, l'elenco completo delle pagine per gruppo, dallo stesso registro del menu.
   const path = pagePath();
   const pages = NAV_GROUPS.map(
