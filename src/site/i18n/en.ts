@@ -2669,8 +2669,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}\u00a0punti in meno sulla patente": "{0}\u00a0points off the licence",
   "{0}\u00a0punti in meno, patente sospesa da {1} a {2} mesi": "{0}\u00a0points off, licence suspended for {1} to {2} months",
   "Multa {0} oltre il limite": "Fine for {0} over the limit",
-  "Si arriva a {0}, se si paga entro 60 giorni. Entro cinque c’è il 30% di sconto, ma non se la patente è sospesa.":
-    "It goes up to {0}, if paid within 60 days. Within five days there is a 30% discount, but not if the licence is suspended.",
+  "Oltre i {0}\u00a0km/h in più sono {1}. Chi paga entro cinque giorni ha il 30% di sconto, se la patente non è sospesa.":
+    "More than {0}\u00a0km/h over, it is {1}. Paying within five days earns a 30% discount, unless the licence is suspended.",
   "Multe per velocità nel {0}, da autovelox e pattuglie": "Speeding fines in {0}, from cameras and patrols",
   "Nel {0} {1} multe su 100 le hanno fatte le polizie locali dei capoluoghi.":
     "In {0}, {1} fines in 100 were issued by the local police of provincial capitals.",

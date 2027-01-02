@@ -87,7 +87,7 @@ export function speedCamerasTexts(t: Translate, locale: string, data: SpeedCamer
 
     "velox-cost-label": t`Multa ${bandName(t, lowest).toLocaleLowerCase(locale)} oltre il limite`,
     "velox-cost-value": w.euros(lowest.minimum),
-    "velox-cost-note": t`Si arriva a ${w.euros(highest.minimum)}, se si paga entro 60 giorni. Entro cinque c’è il 30% di sconto, ma non se la patente è sospesa.`,
+    "velox-cost-note": t`Oltre i ${highest.over}\u00a0km/h in più sono ${w.euros(highest.minimum)}. Chi paga entro cinque giorni ha il 30% di sconto, se la patente non è sospesa.`,
     "velox-cost-mid": w.whole(limit / 2),
     "velox-cost-high": w.euros(limit),
     ...Object.fromEntries(
