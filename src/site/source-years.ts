@@ -196,7 +196,7 @@ export function sourceYear(data: SourceSnapshots, file: SnapshotFile, key: strin
     case "speed-cameras.json":
       if (key === "census" || key === "regions") return Number(data[file].census.date.slice(0, 4));
       if (key === "fines") return data[file].yearly.at(-1)?.year ?? null;
-      if (key === "law" || key === "tolerance" || key === "freeze") return null;
+      if (key === "law" || key === "points" || key === "tolerance" || key === "freeze") return null;
       throw unknownKey(file, key);
     case "comuni.json":
       if (key === "population") return lastYear(data[file].series);

@@ -550,8 +550,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       {
         file: "speed-cameras.json",
         buildOnly: true,
-        keys: ["law", "tolerance", "freeze"],
-        about: t => t`Quanto costa una multa per velocità e quanti km/h si tolgono`
+        keys: ["law", "points", "tolerance", "freeze"],
+        about: t => t`Quanto costa una multa per velocità, punti della patente e km/h che si tolgono`
       },
       {
         file: "speed-cameras.json",

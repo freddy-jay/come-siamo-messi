@@ -732,7 +732,7 @@ Gli autovelox omologati e le multe per velocità (2 gennaio 2027). Tutto è nell
 
 - **VEL-01.** Aprire la pagina, in italiano e in inglese → la frase dice il giorno del conteggio, gli autovelox in regola sul totale e quelli spenti; i quadratini pieni su 100 sono la stessa quota. La riga sotto dice che cosa vuol dire omologato. [CLAUDE.md p.1, p.4] (selettori: `#velox-intro-answer`, `#regola .unit-blocks`)
 - **VEL-02.** Domanda 2 → 21 territori in ordine, dal numero più alto di autovelox spenti, ognuno con nome e cifra; la frase dice che manca il totale di ogni regione. Nessuna quota per regione. [CLAUDE.md p.3] (selettore: `#dove .rank-bars`)
-- **VEL-03.** Domanda 3 → quattro barre sulla stessa scala da zero, una per fascia di velocità, con la multa minima. Nei dettagli ci sono i massimi, lo sconto del 30% detto calcolo del portale, la sospensione della patente e l'aumento sospeso per il 2027. [CLAUDE.md p.2] (selettore: `#costo .scale-bars`)
+- **VEL-03.** Domanda 3 → quattro barre sulla stessa scala da zero, una per fascia di velocità, con la multa di chi paga entro 60 giorni e, sotto ogni barra, punti tolti e sospensione della patente. Nei dettagli ci sono i massimi, la multa con lo sconto detta calcolo del portale e l'aumento sospeso per il 2027. [CLAUDE.md p.2] (selettore: `#costo .scale-bars`)
 - **VEL-04.** Domanda 4 → una colonna per anno dal 2019; la frase dice chi ha fatto le multe contate e che mancano quelle dei comuni che non sono capoluogo. Non dice mai «multe da autovelox»: ISTAT non le separa. [CLAUDE.md p.3] (selettore: `#multe .column-chart`)
 
 ## Pagina ritirata (`/in-un-grafico`)

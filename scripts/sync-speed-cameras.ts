@@ -20,6 +20,7 @@ const CHECKED_AT = "2027-01-02T00:00:00.000Z";
 const MINISTRY_URL = "https://www.mit.gov.it/comunicazione/news/autovelox-disattivati-i-dispositivi-non-regola";
 const REGIONS_URL = "https://www.mit.gov.it/nfsmitgov/files/media/notizia/2026-07/autovelox%20dettaglio%20regionale%20per%20sito%2018lug26.pdf";
 const LAW_URL = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art142";
+const POINTS_URL = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art126-bis";
 const TOLERANCE_URL = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1992-12-16;495~art345";
 const FREEZE_URL = "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2026-12-31;244~art8";
 const istat = (path: string): string => `https://www.istat.it/wp-content/uploads/${path}`;
@@ -52,11 +53,12 @@ const REGIONS = [
 ] as const satisfies SpeedCamerasSnapshot["regions"];
 
 // Art. 142, commi 7, 8, 9 e 9-bis: euro, minimo e massimo; over è il primo eccesso escluso, in km/h.
+// I punti sono nella tabella dell'articolo 126-bis, la sospensione nello stesso articolo 142.
 const BANDS = [
-  { over: 0, upTo: 10, minimum: 42, maximum: 173 },
-  { over: 10, upTo: 40, minimum: 173, maximum: 694 },
-  { over: 40, upTo: 60, minimum: 543, maximum: 2170 },
-  { over: 60, upTo: null, minimum: 845, maximum: 3382 }
+  { over: 0, upTo: 10, minimum: 42, maximum: 173, points: 0, suspension: null },
+  { over: 10, upTo: 40, minimum: 173, maximum: 694, points: 3, suspension: null },
+  { over: 40, upTo: 60, minimum: 543, maximum: 2170, points: 6, suspension: { from: 1, to: 3 } },
+  { over: 60, upTo: null, minimum: 845, maximum: 3382, points: 10, suspension: { from: 6, to: 12 } }
 ] as const satisfies SpeedCamerasSnapshot["bands"];
 
 // Multe per l'art. 142 contate da ISTAT: Polizia stradale, carabinieri e polizie locali dei capoluoghi di
@@ -96,6 +98,7 @@ export function buildSpeedCameras(): SpeedCamerasSnapshot {
         { id: "regions", code: "Elenco dispositivi spenti, 18 luglio 2026", url: REGIONS_URL },
         { id: "fines", code: "Incidenti stradali in Italia, sanzioni per l’art. 142", url: istat("2026/07/REPORT_INCIDENTI_STRADALI_2025.pdf") },
         { id: "law", code: "Codice della strada (d.lgs. 285/1992), art. 142", url: LAW_URL },
+        { id: "points", code: "Codice della strada (d.lgs. 285/1992), tabella dei punteggi dell’art. 126-bis", url: POINTS_URL },
         { id: "tolerance", code: "Regolamento del codice della strada (d.P.R. 495/1992), art. 345", url: TOLERANCE_URL },
         { id: "freeze", code: "Decreto-legge 244/2026, art. 8, comma 1", url: FREEZE_URL }
       ]
@@ -123,7 +126,7 @@ export function validateSpeedCameras({ source, census, regions, bands, yearly }:
   bands.forEach((band, index) => {
     const before = bands[index - 1];
     if (band.over !== (before === undefined ? 0 : before.upTo) || !(band.minimum < band.maximum)) fail("Fasce di velocità staccate");
-    if (before !== undefined && band.minimum <= before.minimum) fail("Una fascia più veloce non costa di più");
+    if (before !== undefined && (band.minimum <= before.minimum || band.points <= before.points)) fail("Una fascia più veloce non costa di più");
   });
   if (bands.length < 2 || bands.at(-1)?.upTo !== null) fail("L'ultima fascia deve essere aperta");
   if (yearly.length < 2 || yearly.some((row, index) => index > 0 && row.year !== (yearly[index - 1]?.year ?? 0) + 1)) fail("Anni mancanti o fuori ordine");

@@ -2642,14 +2642,14 @@ export const EN: Readonly<Record<string, string>> = {
     "Approved speed cameras and those switched off, region by region, how much a speeding fine costs and how many are issued in a year. Ministry of Transport and ISTAT data.",
   "Ministero dei Trasporti": "Ministry of Transport",
   "Dati del ministero dei Trasporti": "Ministry of Transport data",
-  "Dove ne sono stati spenti di più?": "Where were most of them switched off?",
+  "Dove ne sono stati spenti di più?": "Where were the most switched off?",
   "Ministero delle Infrastrutture e dei Trasporti": "Ministry of Infrastructure and Transport",
   Trasporti: "Transport",
   "Il ministero che omologa gli autovelox": "The ministry that approves speed cameras",
   "Autovelox in regola e spenti": "Legal and switched-off speed cameras",
   "Le regole su IVA, accise e multe per velocità": "Rules on VAT, excise duties and speeding fines",
   "Autovelox omologati e spenti, in Italia e per regione": "Speed cameras approved and switched off, in Italy and by region",
-  "Quanto costa una multa per velocità e quanti km/h si tolgono": "How much a speeding fine costs and how many km/h are deducted",
+  "Quanto costa una multa per velocità, punti della patente e km/h che si tolgono": "How much a speeding fine costs, licence points and km/h deducted",
   "Multe per velocità di Polizia stradale, carabinieri e polizie locali dei capoluoghi":
     "Speeding fines by the road police, the Carabinieri and the local police of provincial capitals",
   "Oltre {0}\u00a0km/h": "More than {0}\u00a0km/h",
@@ -2663,8 +2663,14 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} spenti": "{0} switched off",
   "da {0} a {1}\u00a0€": "€{0} to €{1}",
   "Autovelox spenti in {0}": "Speed cameras switched off in {0}",
-  "Chi paga entro cinque giorni ha il 30% di sconto: {0} invece di {1}, un calcolo del portale.":
-    "Paying within five days earns a 30% discount: {0} instead of {1}, the portal’s calculation.",
+  "Con lo sconto del 30% la multa più bassa è di {0} invece di {1}: è un calcolo del portale.":
+    "With the 30% discount the lowest fine is {0} instead of {1}: the portal’s calculation.",
+  "nessun punto tolto dalla patente": "no points off the licence",
+  "{0}\u00a0punti in meno sulla patente": "{0}\u00a0points off the licence",
+  "{0}\u00a0punti in meno, patente sospesa da {1} a {2} mesi": "{0}\u00a0points off, licence suspended for {1} to {2} months",
+  "Multa {0} oltre il limite": "Fine for {0} over the limit",
+  "Si arriva a {0}, se si paga entro 60 giorni. Entro cinque c’è il 30% di sconto, ma non se la patente è sospesa.":
+    "It goes up to {0}, if paid within 60 days. Within five days there is a 30% discount, but not if the licence is suspended.",
   "Multe per velocità nel {0}, da autovelox e pattuglie": "Speeding fines in {0}, from cameras and patrols",
   "Nel {0} {1} multe su 100 le hanno fatte le polizie locali dei capoluoghi.":
     "In {0}, {1} fines in 100 were issued by the local police of provincial capitals.",

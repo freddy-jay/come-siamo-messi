@@ -52,6 +52,14 @@ function bandName(t: Translate, { over, upTo }: SpeedingBand): string {
   return over === 0 ? t`Fino a ${upTo}\u00a0km/h` : t`Oltre ${over} e fino a ${upTo}\u00a0km/h`;
 }
 
+// La riga sotto la barra: i punti tolti e, se c'è, la sospensione della patente.
+function licenceLoss(t: Translate, { points, suspension }: SpeedingBand): string {
+  if (points === 0) return t`nessun punto tolto dalla patente`;
+  return suspension === null
+    ? t`${points}\u00a0punti in meno sulla patente`
+    : t`${points}\u00a0punti in meno, patente sospesa da ${suspension.from} a ${suspension.to} mesi`;
+}
+
 function lead(t: Translate, locale: string, data: SpeedCamerasSnapshot): string {
   const w = words(t, locale);
   const { census } = data;
@@ -77,17 +85,20 @@ export function speedCamerasTexts(t: Translate, locale: string, data: SpeedCamer
     "velox-where-label": t`Autovelox spenti in ${top.name}`,
     "velox-where-value": w.whole(top.off),
 
-    "velox-cost-value": t`Da ${w.whole(lowest.minimum)} a ${w.whole(highest.minimum)}\u00a0€`,
+    "velox-cost-label": t`Multa ${bandName(t, lowest).toLocaleLowerCase(locale)} oltre il limite`,
+    "velox-cost-value": w.euros(lowest.minimum),
+    "velox-cost-note": t`Si arriva a ${w.euros(highest.minimum)}, se si paga entro 60 giorni. Entro cinque c’è il 30% di sconto, ma non se la patente è sospesa.`,
     "velox-cost-mid": w.whole(limit / 2),
     "velox-cost-high": w.euros(limit),
     ...Object.fromEntries(
       bands.flatMap((band, index) => [
         [`velox-band-${String(index + 1)}-name`, bandName(t, band)],
         [`velox-band-${String(index + 1)}-value`, w.euros(band.minimum)],
+        [`velox-band-${String(index + 1)}-licence`, licenceLoss(t, band)],
         [`velox-band-${String(index + 1)}-range`, t`da ${w.whole(band.minimum)} a ${w.whole(band.maximum)}\u00a0€`]
       ])
     ),
-    "velox-cost-discount": t`Chi paga entro cinque giorni ha il 30% di sconto: ${w.cents(lowest.minimum * 0.7)} invece di ${w.euros(lowest.minimum)}, un calcolo del portale.`,
+    "velox-cost-discount": t`Con lo sconto del 30% la multa più bassa è di ${w.cents(lowest.minimum * 0.7)} invece di ${w.euros(lowest.minimum)}: è un calcolo del portale.`,
 
     "velox-fines-label": t`Multe per velocità nel ${last.year}, da autovelox e pattuglie`,
     "velox-fines-value": t`${w.millions(finesOf(last))}\u00a0milioni`,
@@ -114,8 +125,6 @@ export function speedCamerasBlocks(locale: string, { regions, yearly }: SpeedCam
   const whole = numberFormat(locale, { maximumFractionDigits: 0, useGrouping: "always" });
   const millions = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const bars = must(rankBars(regions.map(region => region.off)), "le barre dei territori");
-  const highest = Math.max(...yearly.map(finesOf));
-  const lowest = Math.min(...yearly.map(finesOf));
   return {
     spenti: regions
       .map(
@@ -127,8 +136,7 @@ export function speedCamerasBlocks(locale: string, { regions, yearly }: SpeedCam
       yearly.map((row, index) => {
         const value = finesOf(row);
         const last = index === yearly.length - 1;
-        const named = last || index === 0 || value === highest || value === lowest;
-        return { tick: String(row.year), columns: [{ value, tone: last ? "answer" : "rest", figure: named ? millions.format(value / 1_000_000) : "" }] };
+        return { tick: String(row.year), columns: [{ value, tone: last ? "answer" : "rest", figure: millions.format(value / 1_000_000) }] };
       })
     ),
     "multe-tabella": yearly

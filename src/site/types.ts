@@ -3114,6 +3114,9 @@ export interface SpeedingBand {
   readonly upTo: number | null;
   readonly minimum: number;
   readonly maximum: number;
+  // I punti tolti dalla patente e i mesi di sospensione, dal minimo al massimo; null senza sospensione.
+  readonly points: number;
+  readonly suspension: { readonly from: number; readonly to: number } | null;
 }
 
 export interface SpeedCamerasSnapshot {
@@ -3123,7 +3126,7 @@ export interface SpeedCamerasSnapshot {
     readonly url: string;
     readonly retrievedAt: string;
     readonly datasets: readonly {
-      readonly id: "census" | "regions" | "fines" | "law" | "tolerance" | "freeze";
+      readonly id: "census" | "regions" | "fines" | "law" | "points" | "tolerance" | "freeze";
       readonly code: string;
       readonly url: string;
     }[];

@@ -82,7 +82,7 @@ Update, 22 December 2026: `/crescita` has six questions after blind readings. Ne
 
 ### `/autovelox` — `speed-cameras-model.ts`
 
-2 January 2027, four questions: legal cameras in every 100 (`.unit-blocks`); cameras switched off in the 21 territories (`.rank-bars`, no share because regional totals are not published); minimum fine by speed band (`.scale-bars`); speeding fines per year since 2019 (`.column-chart`).
+2 January 2027, four questions: legal cameras in every 100 (`.unit-blocks`); cameras switched off in the 21 territories (`.rank-bars`, no share because regional totals are not published); minimum fine by speed band, with licence points and suspension under each bar (`.scale-bars.has-marks`); speeding fines per year since 2019 (`.column-chart`).
 
 ### `/pressione-fiscale` — `tax-burden-model.ts`, `tax-items-model.ts`
 
