@@ -27,8 +27,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=404">
-    <link rel="stylesheet" href="/styles.css?v=404">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=406">
+    <link rel="stylesheet" href="/styles.css?v=406">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -60,7 +60,7 @@
         <a href="/mappa-italia">La mappa</a>
         <a href="/italiani-nel-mondo">Nel mondo</a>
         <a href="/europa">Europa</a>
-        <a href="/lavoro">Lavoro</a>
+        <a href="/lavoro">Lavoro</a><a href="/autovelox">Autovelox</a>
         <a href="/crescita">Crescita</a>
         <a href="/pressione-fiscale">Pressione fiscale</a>
         <a href="/redditi">Redditi</a>
@@ -259,7 +259,7 @@
       </section>
     </main>
 
-    <!-- domande:inizio (scritto da scripts/build-vocabulary.ts) --><section class="related-questions" aria-label="Altre domande"><p class="eyebrow"><span></span> Altre domande · Lo Stato</p><div class="next-grid"><a href="/#conti"><span>I conti</span><h3>Le entrate bastano per le spese?</h3></a><a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto è stato pagato dell’autorizzato?</h3></a><a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3></a><a href="/risparmio-e-debito"><span>Risparmio e debito</span><h3>Nei paesi con più debito pubblico si risparmia di più?</h3></a><a href="/pensioni"><span>Pensioni</span><h3>Quanto pesano le pensioni?</h3></a><a href="/lavoro"><span>Lavoro</span><h3>Quante persone lavorano in Italia?</h3></a></div></section><!-- domande:fine -->
+    <!-- domande:inizio (scritto da scripts/build-vocabulary.ts) --><section class="related-questions" aria-label="Altre domande"><p class="eyebrow"><span></span> Altre domande · Lo Stato</p><div class="next-grid"><a href="/#conti"><span>I conti</span><h3>Le entrate bastano per le spese?</h3></a><a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto è stato pagato dell’autorizzato?</h3></a><a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3></a><a href="/risparmio-e-debito"><span>Risparmio e debito</span><h3>Nei paesi con più debito pubblico si risparmia di più?</h3></a><a href="/pensioni"><span>Pensioni</span><h3>Quanto pesano le pensioni?</h3></a><a href="/lavoro"><span>Lavoro</span><h3>Quante persone lavorano in Italia?</h3></a><a href="/autovelox"><span>Autovelox</span><h3>Quanti autovelox sono in regola?</h3></a></div></section><!-- domande:fine -->
 
     <footer data-footer>
       <p>Le definizioni sono testo del portale, scritto seguendo l’uso della fonte ufficiale indicata sotto ogni parola. Gli esempi usano gli stessi dati delle altre pagine (ISTAT, Banca d’Italia, rendiconto dello Stato su BDAP); ogni calcolo del portale è dichiarato accanto al numero.</p>
@@ -307,8 +307,8 @@
         "/theme.js",
         "/types.js",
         "/vocabolario.js"
-      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=404" }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=404" }));
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: href + "?v=406" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=406" }));
     </script>
     <!-- caricatore:fine -->
   </body>

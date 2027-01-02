@@ -3101,3 +3101,53 @@ export function isInactivitySnapshot(value: unknown): value is InactivitySnapsho
   const rates = recordAt(value, "unemployment");
   return rates !== undefined && hasNumbers(rates, Object.keys(rates));
 }
+
+// ---------------------------------------------------------------------------
+// public/data/speed-cameras.json — gli autovelox omologati e spenti, le multe per velocità e quanto costano,
+// copiati a mano da ministero dei Trasporti, ISTAT e codice della strada, scripts/sync-speed-cameras.ts
+// ---------------------------------------------------------------------------
+
+// Una fascia dell'articolo 142: di quanti km/h si supera il limite (oltre `over`, fino a `upTo` compreso; null
+// senza un massimo) e la multa in euro, dal minimo al massimo.
+export interface SpeedingBand {
+  readonly over: number;
+  readonly upTo: number | null;
+  readonly minimum: number;
+  readonly maximum: number;
+  // I punti tolti dalla patente e i mesi di sospensione, dal minimo al massimo; null senza sospensione.
+  readonly points: number;
+  readonly suspension: { readonly from: number; readonly to: number } | null;
+}
+
+export interface SpeedCamerasSnapshot {
+  readonly source: {
+    readonly label: string;
+    readonly note: string;
+    readonly url: string;
+    readonly retrievedAt: string;
+    readonly datasets: readonly {
+      readonly id: "census" | "regions" | "fines" | "law" | "points" | "tolerance" | "freeze";
+      readonly code: string;
+      readonly url: string;
+    }[];
+  };
+  // Gli autovelox omologati e quelli spenti in tutta Italia, al giorno del comunicato.
+  readonly census: { readonly date: string; readonly approved: number; readonly off: number };
+  // Gli spenti per regione o provincia autonoma, dal numero più alto: la somma è census.off.
+  readonly regions: readonly { readonly name: string; readonly off: number }[];
+  readonly bands: readonly SpeedingBand[];
+  // Le multe per l'art. 142 di ogni anno, per chi le ha fatte; localPolice sono i soli capoluoghi di provincia.
+  readonly yearly: readonly {
+    readonly year: number;
+    readonly roadPolice: number;
+    readonly carabinieri: number;
+    readonly localPolice: number;
+    readonly url: string;
+  }[];
+}
+
+export function isSpeedCamerasSnapshot(value: unknown): value is SpeedCamerasSnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["regions", "bands", "yearly"])) return false;
+  const census = recordAt(value, "census");
+  return census !== undefined && typeof census["date"] === "string" && hasNumbers(census, ["approved", "off"]);
+}

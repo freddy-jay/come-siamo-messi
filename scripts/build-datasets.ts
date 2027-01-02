@@ -33,6 +33,7 @@ const FINANZE: Readonly<Source> = { name: "Ministero dell’Economia e delle Fin
 const CPT: Readonly<Source> = { name: "Conti Pubblici Territoriali", url: "https://politichecoesione.governo.it" };
 const ISTAT: Readonly<Source> = { name: "ISTAT", url: "https://www.istat.it" };
 const COMMISSION: Readonly<Source> = { name: "Commissione europea, Weekly Oil Bulletin", url: "https://energy.ec.europa.eu" };
+const MIT: Readonly<Source> = { name: "Ministero delle Infrastrutture e dei Trasporti", url: "https://www.mit.gov.it" };
 const SIOPE: Readonly<Source> = { name: "SIOPE, Ragioneria Generale dello Stato e Banca d’Italia", url: "https://www.siope.it" };
 
 interface DatasetPage {
@@ -51,6 +52,7 @@ export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
   pensioni: { sources: [EUROSTAT], files: ["pensions.json"] },
   crescita: { sources: [EUROSTAT], files: ["come-va.json", "growth-rates.json"] },
   lavoro: { sources: [EUROSTAT, ISTAT], files: ["come-va.json", "inactivity.json", "pensions.json"] },
+  autovelox: { sources: [MIT, ISTAT], files: ["speed-cameras.json"] },
   "pressione-fiscale": { sources: [EUROSTAT], files: ["come-va.json", "tax-items.json"] },
   europa: { sources: [EUROSTAT], files: ["europe.json"] },
   disuguaglianza: { sources: [EUROSTAT], files: ["inequality.json"] },

@@ -183,6 +183,7 @@
 !/public/social/en-ricchezza.png
 !/public/social/en-risparmi.png
 !/public/social/en-risparmio-e-debito.png
+!/public/social/en-autovelox.png
 !/public/social/en-viaggio-di-un-euro.png
 !/public/social/en-vocabolario.png
 !/public/social/europa.png
@@ -200,6 +201,7 @@
 !/public/social/ricchezza.png
 !/public/social/risparmi.png
 !/public/social/risparmio-e-debito.png
+!/public/social/autovelox.png
 !/public/social/viaggio-di-un-euro.png
 !/public/social/vocabolario.png
 !/public/pensioni.html
@@ -223,7 +225,9 @@
 !/public/vendor/echarts.min.js
 !/public/vendor/tokens-italia.css
 !/public/italia-in-numeri.html
+!/public/autovelox.html
 !/public/en/italia-in-numeri.html
+!/public/en/autovelox.html
 !/public/regioni.html
 !/public/en/regioni.html
 !/public/regioni-page.js
@@ -299,6 +303,7 @@
 
 # Risparmio e debito (/risparmio-e-debito): pagine, modulo, modello e snapshot dei conti per settore.
 !/public/data/savings-debt.json
+!/public/data/speed-cameras.json
 !/public/data/public-spending.json
 !/public/data/wages.json
 !/public/data/tax-items.json

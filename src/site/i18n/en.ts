@@ -1412,11 +1412,11 @@ export const EN: Readonly<Record<string, string>> = {
   ISTAT: "ISTAT",
   "Conti dei comuni": "Municipal accounts",
   "Il sistema che registra ogni incasso e pagamento degli enti pubblici": "The system that records every receipt and payment of public bodies",
-  "Prezzi al consumo, italiani all’estero, residenti e confini dei comuni": "Consumer prices, Italians abroad, municipal residents and boundaries",
+  "Prezzi al consumo, italiani all’estero, residenti e confini dei comuni, multe per velocità":
+    "Consumer prices, Italians abroad, municipal residents and boundaries, speeding fines",
   "Presidenza del Consiglio · i governi": "Presidenza del Consiglio · the governments",
   "Inizio e fine dei governi": "Start and end of governments",
   "Normattiva ed EUR-Lex · le norme": "Normattiva and EUR-Lex · the laws",
-  "Le regole su IVA e accise": "The rules on VAT and excise duties",
   "Governi cessati e in carica": "Past and current governments",
   "Weekly Oil Bulletin, storico dei prezzi": "Weekly Oil Bulletin, price history",
   "Dichiarazioni {0}, anno d’imposta {1}": "{0} tax returns, tax year {1}",
@@ -2635,5 +2635,44 @@ export const EN: Readonly<Record<string, string>> = {
     "Municipalities that in {0} received from other public bodies more than half of their receipts under titles 1, 2 and 3, by territory. Calculations by the portal on SIOPE data.",
   "Incassi dei comuni, titoli 1, 2 e 3: quanti ne hanno avuto più di metà da altri enti pubblici":
     "Municipal receipts, titles 1, 2 and 3: how many received more than half from other public bodies",
-  "Oltre la metà": "Over half"
+  "Oltre la metà": "Over half",
+  Autovelox: "Speed cameras",
+  "Quanti autovelox sono in regola?": "How many speed cameras are legal?",
+  "Gli autovelox omologati e quelli spenti, regione per regione, quanto costa una multa per velocità e quante se ne fanno in un anno. Dati del ministero dei Trasporti e ISTAT.":
+    "Approved speed cameras and those switched off, region by region, how much a speeding fine costs and how many are issued in a year. Ministry of Transport and ISTAT data.",
+  "Ministero dei Trasporti": "Ministry of Transport",
+  "Dati del ministero dei Trasporti": "Ministry of Transport data",
+  "Dove ne sono stati spenti di più?": "Where were the most switched off?",
+  "Ministero delle Infrastrutture e dei Trasporti": "Ministry of Infrastructure and Transport",
+  Trasporti: "Transport",
+  "Il ministero che omologa gli autovelox": "The ministry that approves speed cameras",
+  "Autovelox in regola e spenti": "Legal and switched-off speed cameras",
+  "Le regole su IVA, accise e multe per velocità": "Rules on VAT, excise duties and speeding fines",
+  "Autovelox omologati e spenti, in Italia e per regione": "Speed cameras approved and switched off, in Italy and by region",
+  "Quanto costa una multa per velocità, punti della patente e km/h che si tolgono": "How much a speeding fine costs, licence points and km/h deducted",
+  "Multe per velocità di Polizia stradale, carabinieri e polizie locali dei capoluoghi":
+    "Speeding fines by the road police, the Carabinieri and the local police of provincial capitals",
+  "Oltre {0}\u00a0km/h": "More than {0}\u00a0km/h",
+  "Fino a {0}\u00a0km/h": "Up to {0}\u00a0km/h",
+  "Oltre {0} e fino a {1}\u00a0km/h": "More than {0} and up to {1}\u00a0km/h",
+  "Il {0} erano in regola {1} autovelox su {2}. Gli altri {3} sono stati spenti.":
+    "On {0}, {1} speed cameras out of {2} were legal. The other {3} were switched off.",
+  "gli autovelox in regola il {0}: {1} su {2}. Gli altri {3} sono stati spenti.":
+    "speed cameras were legal on {0}: {1} out of {2}. The other {3} were switched off.",
+  "{0} in regola": "{0} legal",
+  "{0} spenti": "{0} switched off",
+  "da {0} a {1}\u00a0€": "€{0} to €{1}",
+  "Autovelox spenti in {0}": "Speed cameras switched off in {0}",
+  "Con lo sconto del 30% la multa più bassa è di {0} invece di {1}: è un calcolo del portale.":
+    "With the 30% discount the lowest fine is {0} instead of {1}: the portal’s calculation.",
+  "nessun punto tolto dalla patente": "no points off the licence",
+  "{0}\u00a0punti in meno sulla patente": "{0}\u00a0points off the licence",
+  "{0}\u00a0punti in meno, patente sospesa da {1} a {2} mesi": "{0}\u00a0points off, licence suspended for {1} to {2} months",
+  "Multa {0} oltre il limite": "Fine for {0} over the limit",
+  "Oltre i {0}\u00a0km/h in più sono {1}. Chi paga entro cinque giorni ha il 30% di sconto, se la patente non è sospesa.":
+    "More than {0}\u00a0km/h over, it is {1}. Paying within five days earns a 30% discount, unless the licence is suspended.",
+  "Multe per velocità nel {0}, da autovelox e pattuglie": "Speeding fines in {0}, from cameras and patrols",
+  "Nel {0} {1} multe su 100 le hanno fatte le polizie locali dei capoluoghi.":
+    "In {0}, {1} fines in 100 were issued by the local police of provincial capitals.",
+  "Autovelox omologati: {0} in regola, {1} spenti": "Speed cameras in Italy: {0} legal, {1} switched off"
 };
